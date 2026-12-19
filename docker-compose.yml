@@ -32,6 +32,10 @@ services:
       # PDS_HANDLES_ADDRESS=*.leksis.eu in .env to go live (see .env.example).
       PDS_ADDRESS: ${PDS_ADDRESS:-:3000}
       PDS_HANDLES_ADDRESS: ${PDS_HANDLES_ADDRESS:-:3001}
+      # Cloze exercise (elo) exposure — fail-closed like the PDS: ":8081" is an
+      # unpublished internal listener. Set ELO_ADDRESS=elo.leksis.eu in .env to
+      # go live (see .env.example).
+      ELO_ADDRESS: ${ELO_ADDRESS:-:8081}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
@@ -40,6 +44,8 @@ services:
       - web
       - api
       - arangodb
+      - elo-web
+      - elo-api
 
   web:
     build:
@@ -66,6 +72,38 @@ services:
       # CORS is handled by Caddy (see Caddyfile), not the API.
     depends_on:
       - arangodb
+
+  # Cloze exercise rated with Glicko (elo.leksis.eu): its own API and static
+  # front, the SAME ArangoDB but a SEPARATE database ("elo"), so it can be
+  # dropped without touching the dictionary. Reachable only through Caddy.
+  # Corpus loading is a manual step (docs/elo/README.md), not part of deploys.
+  elo-api:
+    build:
+      context: .
+      dockerfile: apps/elo-api/Dockerfile
+    restart: unless-stopped
+    expose:
+      - "8080"
+    environment:
+      PORT: "8080"
+      NODE_ENV: production
+      ARANGO_URL: http://arangodb:8529
+      ELO_ARANGO_DB: elo
+      ARANGO_USER: root
+      ARANGO_PASSWORD: ${ARANGO_ROOT_PASSWORD:?set ARANGO_ROOT_PASSWORD in .env}
+      # Validated DIDs (direct writes of linguistic data): did=role=languages.
+      ELO_DIDS_VALIDES: ${ELO_DIDS_VALIDES:-}
+      # Never ELO_AUTH_SIMULEE here: the API refuses to start with it in production.
+    depends_on:
+      - arangodb
+
+  elo-web:
+    build:
+      context: .
+      dockerfile: apps/elo-web/Dockerfile
+    restart: unless-stopped
+    expose:
+      - "8080"
 
   # Bot-only AT Proto PDS (pds.leksis.eu). Hosts the accounts of the scraper
   # bots; their eu.leksis.* records reach the AppView the normal way (this PDS

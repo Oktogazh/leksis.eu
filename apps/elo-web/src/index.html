@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1E2A3B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>elo · texte à trous</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:,">
+<!--
+  elo.leksis.eu, front en ligne. Repris de l'interface du prototype hors ligne (v9) :
+  mêmes écrans, clavier virtuel, langues d'interface. L'objet `api` simulé est remplacé par le client HTTP (api.js) ;
+  nouveaux écrans « Comment ça marche » (simulateur Glicko) et « Atelier » (plus.js) ; mode détails sous chaque partie.
+  Chaînes d'interface en breton, ukrainien et tamoul écrites par Claude : à relire.
+-->
+<style>
+:root{
+  --brume:#EEF1F5; --ardoise:#1E2A3B; --carte:#FFFFFF; --trait:#D5DCE5; --doux:#5E6B7C;
+  --kelp:#2F7D69; --groseille:#B8325A; --ambre:#F0B43C; --ambre-encre:#3A2A05;
+  --bg:var(--brume); --fg:var(--ardoise); --surf:var(--carte);
+  --tab:64px; --rail:0px; --clav:0px;
+  --f-ui: ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-texte: "Charter", "Bitstream Charter", "Sitka Text", "Iowan Old Style", Georgia, "Tamil Sangam MN", "Noto Serif Tamil", "Latha", serif;
+  --f-chiffres: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+:root[data-theme=sombre]{--bg:#111720;--fg:#E6EBF2;--surf:#1A2230;--trait:#2C3748;--doux:#93A0B2;--kelp:#4FB394;--groseille:#E0668A}
+@media (prefers-color-scheme:dark){:root:not([data-theme=clair]){--bg:#111720;--fg:#E6EBF2;--surf:#1A2230;--trait:#2C3748;--doux:#93A0B2;--kelp:#4FB394;--groseille:#E0668A}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--fg);font:16px/1.45 var(--f-ui);-webkit-tap-highlight-color:transparent}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ambre);outline-offset:2px;border-radius:10px}
+[hidden]{display:none!important}
+
+/* ---------- Coquille ---------- */
+.haut{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:var(--bg)}
+.marque{font:800 22px/1 var(--f-ui);letter-spacing:-.02em;display:flex;align-items:baseline}
+.marque b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--ambre);color:var(--ambre-encre);font-size:18px;margin-right:2px}
+.marque i{font-style:normal;color:var(--doux)}
+.chip{margin-left:auto;display:flex;align-items:center;gap:8px;border:1.5px solid var(--trait);background:var(--surf);border-radius:999px;padding:6px 12px 6px 8px;font-weight:700;font-size:14px}
+.chip .niv{font:700 12px var(--f-chiffres);background:var(--fg);color:var(--bg);border-radius:6px;padding:2px 6px}
+.horsligne{font-size:12px;font-weight:700;color:var(--doux);display:flex;align-items:center;gap:5px}
+.horsligne::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--doux)}
+
+.onglets{position:fixed;z-index:6;left:0;right:0;bottom:0;height:calc(var(--tab) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(5,1fr);background:var(--surf);border-top:1px solid var(--trait)}
+.onglets button{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:700;color:var(--doux)}
+.onglets svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.onglets button[aria-current=page]{color:var(--fg)}
+.onglets button[aria-current=page] svg{stroke:var(--fg)}
+.onglets button[aria-current=page]::after{content:"";width:18px;height:3px;border-radius:2px;background:var(--ambre)}
+
+main{padding:0 16px calc(var(--tab) + var(--clav) + 24px + env(safe-area-inset-bottom));max-width:680px;margin:0 auto}
+.ecran{animation:entre .22s ease-out}
+@keyframes entre{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- Pratique ---------- */
+#e-pratique{display:flex;flex-direction:column;min-height:calc(100dvh - 60px - var(--tab) - var(--clav) - 24px)}
+.points{display:flex;gap:4px;list-style:none;margin:4px 0 14px;padding:0}
+.points li{flex:1;height:6px;border-radius:3px;background:var(--trait)}
+.points li.v{background:var(--kelp)}.points li.m{background:var(--ambre)}.points li.x{background:var(--groseille)}
+.carte{position:relative;background:var(--surf);border-radius:22px;padding:28px 22px 30px;box-shadow:0 1px 0 var(--trait),0 12px 30px -18px #1E2A3B55}
+.plus{position:absolute;top:8px;right:8px;width:40px;height:40px;border:0;border-radius:12px;background:none;color:var(--doux);font-size:22px;line-height:1}
+.relire{margin:0 0 10px;font-size:12px;font-weight:700;color:var(--doux);text-transform:uppercase;letter-spacing:.06em}
+.phrase{font:400 clamp(22px,5.6vw,30px)/1.65 var(--f-texte);overflow-wrap:anywhere;margin:0;padding-right:18px}
+.phrase:lang(ta){font-size:clamp(20px,5vw,26px);line-height:1.9}
+/* Signature : le trou, une tuile ambre pour la lettre donnée et une case par lettre restante */
+.trou{display:inline-flex;flex-direction:column;vertical-align:baseline;margin:0 2px}
+.trou .ligne-trou{display:inline-flex;align-items:baseline}
+.trou .ind{display:inline-grid;place-items:center;min-width:1.15em;height:1.3em;padding:0 .12em;border-radius:.22em;background:var(--ambre);color:var(--ambre-encre);font-weight:700;align-self:center;margin-right:.08em}
+.trou input{border:0;background:transparent;font:inherit;padding:0 .05em;outline:none;min-width:3ch;border-bottom:2px solid var(--fg)}
+.trou input:focus{border-bottom-color:var(--ambre)}
+.cases{display:flex;gap:3px;margin-left:1.25em;height:6px;margin-top:2px}
+.cases span{width:6px;height:6px;border-radius:50%;background:var(--trait);transition:background .15s}
+.cases span.p{background:var(--fg)}
+.rep{font-weight:700;color:var(--kelp);background:color-mix(in srgb,var(--kelp) 14%,transparent);border-radius:.2em;padding:0 .15em}
+.rep.ko{color:var(--groseille);background:color-mix(in srgb,var(--groseille) 12%,transparent)}
+.vide{color:var(--doux);font-size:18px}
+.tape{color:var(--groseille);text-decoration:underline wavy var(--groseille);text-decoration-thickness:1.5px;text-underline-offset:.18em}
+.tape mark{background:color-mix(in srgb,var(--groseille) 22%,transparent);color:var(--groseille);font-weight:700;border-radius:.15em;padding:0 .03em}
+.tape mark.manque{background:none;opacity:.7}
+.fleche{color:var(--doux);margin:0 .25em;font-family:var(--f-ui);font-size:.8em}
+.rep.corr{color:var(--kelp);background:color-mix(in srgb,var(--kelp) 14%,transparent)}
+
+.pied{position:sticky;bottom:calc(var(--tab) + var(--clav) + 10px + env(safe-area-inset-bottom));margin-top:auto;padding-top:16px}
+/* v6 : après une réponse, le pied quitte le mode collant et suit la carte dans le flux : il ne peut plus la recouvrir (retour d'Alan, 2026-12-13). */
+/* v9 : avec le clavier, une longue phrase passe derrière le pied collant : fond plein pour rester lisible (on fait défiler pour lire la fin). */
+.pied:not(.apres){background:var(--bg);box-shadow:0 12px 0 var(--bg)}
+.pied.apres{position:static;margin-top:14px;padding-top:0}
+.extra:empty{display:none}
+.extra{margin-top:6px}
+.lien-prop{border:0;background:none;color:var(--doux);font-weight:700;font-size:14px;padding:10px 2px;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+.lien-prop[aria-expanded=true]{color:var(--fg)}
+.extra .prop{margin-top:4px}
+.retour{border-radius:20px;padding:0;margin-bottom:10px}
+.retour:not(:empty){padding:14px 16px;background:var(--surf);border:1.5px solid var(--trait);animation:monte .25s ease-out}
+.retour[data-etat=ok]{border-color:var(--kelp)}.retour[data-etat=presque]{border-color:var(--ambre)}.retour[data-etat=ko]{border-color:var(--groseille)}
+@keyframes monte{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.titre-retour{font-weight:800;font-size:18px;margin:0}
+.retour[data-etat=ok] .titre-retour{color:var(--kelp)}.ecrit{margin:6px 0 0;font-size:15px;color:var(--doux)}.ecrit b{font:600 17px var(--f-texte);color:var(--fg)}.iface{font-size:13px;color:var(--doux);margin:0 0 12px}.retour[data-etat=ko] .titre-retour{color:var(--groseille)}
+.carte .trad{margin:16px 0 0;font-size:18px;color:var(--fg)}
+.trad{margin:10px 0 0;font:italic 17px/1.5 var(--f-texte);padding-left:12px;border-left:3px solid var(--ambre)}
+.prop{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.prop label{font-size:14px;color:var(--doux)}
+textarea,.champ{width:100%;background:var(--bg);border:1.5px solid var(--trait);border-radius:12px;padding:10px 12px;min-height:44px}
+textarea{min-height:64px;resize:vertical}
+.boutons{display:flex;gap:10px}
+.bt{flex:1;min-height:54px;border-radius:16px;border:0;font-weight:800;font-size:17px;padding:0 16px}
+.bt.prim{background:var(--fg);color:var(--bg);box-shadow:0 4px 0 color-mix(in srgb,var(--fg) 60%,#000)}
+.bt.prim:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--fg) 60%,#000)}
+.bt.sec{background:transparent;border:1.5px solid var(--trait);color:var(--fg);flex:.8}
+.bt.petit{min-height:44px;font-size:15px;flex:none}
+.bt:disabled{opacity:.5}
+.merci{color:var(--kelp);font-weight:700;font-size:14px}
+
+/* ---------- Feuille (signalement) ---------- */
+.voile{position:fixed;inset:0;z-index:20;background:#0B111A88}
+.feuille{position:fixed;z-index:21;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:var(--surf);border-radius:24px 24px 0 0;padding:10px 18px calc(20px + env(safe-area-inset-bottom));animation:monte .25s ease-out}
+.feuille::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:var(--trait);margin:0 auto 12px}
+.feuille h2{margin:0 0 12px;font-size:20px}
+.options{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.options label{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1.5px solid var(--trait);border-radius:12px;font-weight:600}
+.options input{accent-color:var(--fg);width:18px;height:18px}
+.options label:has(input:checked){border-color:var(--fg)}
+.feuille .champ,.feuille textarea{margin-bottom:8px}
+
+/* ---------- Progrès ---------- */
+h1.titre{font:800 28px/1.15 var(--f-ui);letter-spacing:-.02em;margin:8px 0 16px}
+.langue{background:var(--surf);border-radius:22px;padding:18px;margin-bottom:12px;border:2px solid transparent}
+.langue.cur{border-color:var(--fg)}
+.langue .tete{display:flex;align-items:center;gap:12px}
+.langue .nom{font:800 22px var(--f-ui);margin:0}
+.cecr{font:800 26px var(--f-chiffres);background:var(--ambre);color:var(--ambre-encre);border-radius:12px;padding:6px 10px;margin-left:auto}
+.sous-cecr{font-size:13px;color:var(--doux)}
+.chip .delta{font:700 12px var(--f-chiffres);margin-left:2px;animation:delta-vole 1.6s ease-out forwards}
+.delta.plus{color:#1f9d55}.delta.moins{color:#d64545}
+@keyframes delta-vole{0%{opacity:0;transform:translateY(4px)}15%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
+.score-ligne{margin:6px 0 0;font-size:14px;color:var(--doux);display:flex;gap:8px;align-items:baseline}
+.score-ligne b{font:800 18px var(--f-chiffres);color:var(--fg)}
+.score-ligne .delta{font:700 14px var(--f-chiffres)}
+.lien-aide{display:block;margin:10px auto 0;background:none;border:0;color:var(--doux);font-weight:700;font-size:15px;text-decoration:underline;text-underline-offset:3px;padding:8px}
+.cons{display:table;margin:0 0 12px;padding:4px 10px;border-radius:8px;background:color-mix(in srgb,var(--ambre) 30%,transparent);font-size:15px;font-weight:700;color:var(--fg)}
+/* ---------- Clavier virtuel (v9) ---------- */
+.clavier{position:fixed;z-index:5;left:var(--rail);right:0;bottom:calc(var(--tab) + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--trait);padding:6px 4px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.clavier .rang{display:flex;gap:4px;justify-content:center;max-width:640px;margin:0 auto 5px}.clavier .rang:last-child{margin-bottom:0}
+.clavier button{flex:1 1 0;min-width:0;max-width:64px;height:42px;padding:0;border:0;border-radius:7px;background:var(--surf);box-shadow:0 1px 0 var(--trait);font:500 19px/1 var(--f-ui);color:var(--fg);touch-action:manipulation}
+.clavier button:active{background:var(--ambre);color:var(--ambre-encre)}
+.clavier button:disabled{opacity:.3}
+.clavier .voy{background:color-mix(in srgb,var(--ambre) 22%,var(--surf))}
+.clavier .fn{background:var(--trait);flex-grow:1.4;max-width:90px}.clavier .esp{flex-grow:4;max-width:none;font-size:13px;color:var(--doux)}
+.clavier .ok{background:var(--fg);color:var(--bg);flex-grow:1.8;max-width:110px}
+.clavier[lang=ta] button{font-size:17px}
+.source{margin:10px 0 0;font-size:12px;color:var(--doux)}.source a{color:inherit}
+.phrase.long{font-size:max(16px,.82em);line-height:1.55}
+.manquantes{margin-top:22px;border-top:1px solid var(--trait);padding-top:12px}.manquantes summary{font-weight:800;cursor:pointer}
+.manquantes ol{padding-left:18px}.manquantes li{margin:12px 0}.manq-ph{margin:0 0 4px;font-size:17px}
+.manquantes textarea{width:100%;box-sizing:border-box;font:inherit;border-radius:10px;border:1.5px solid var(--trait);padding:8px;background:transparent;color:var(--fg);margin:4px 0}
+.test-auteurs{display:flex;gap:8px;align-items:center;font-size:14px;margin:0 0 12px}
+.courbe{width:100%;height:64px;margin:12px 0 4px;display:block}
+.courbe path.l{fill:none;stroke:var(--fg);stroke-width:2.2;stroke-linejoin:round}
+.courbe path.a{fill:color-mix(in srgb,var(--ambre) 30%,transparent);stroke:none}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 14px}
+.stats div{font-size:12px;color:var(--doux);line-height:1.25}
+.stats b{display:block;font:700 19px var(--f-chiffres);color:var(--fg)}
+.vide-prog{color:var(--doux)}
+.actions-langue{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ---------- Réglages ---------- */
+.groupe{background:var(--surf);border-radius:20px;padding:6px 16px;margin-bottom:14px}
+.groupe h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--doux);margin:12px 0 4px}
+.choix{display:flex;flex-wrap:wrap;gap:8px;padding:6px 0 14px}
+.choix button{border:1.5px solid var(--trait);background:var(--bg);border-radius:999px;padding:8px 14px;font-weight:700;min-height:44px}
+.choix button[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.relire-note{font-size:12px;color:var(--doux);margin:-6px 0 12px}
+.ligne-reg{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--trait)}
+.ligne-reg:first-of-type{border-top:0}
+.lien{border:0;background:none;padding:12px 0;font-weight:700;text-align:left;width:100%;border-top:1px solid var(--trait)}
+.lien.danger{color:var(--groseille)}
+.etat-reseau{display:flex;gap:8px;align-items:center;font-weight:700}
+.etat-reseau i{width:10px;height:10px;border-radius:50%;background:var(--kelp)}
+.etat-reseau.off i{background:var(--doux)}
+.petit{font-size:13px;color:var(--doux)}
+
+/* ---------- Accueil (premier lancement, ajout d'une langue) ---------- */
+.accueil{position:fixed;inset:0;z-index:30;background:var(--bg);overflow:auto;padding:calc(24px + env(safe-area-inset-top)) 20px 32px}
+.accueil .dedans{max-width:520px;margin:0 auto;display:flex;flex-direction:column;min-height:100%}
+.accueil .grand{font:800 clamp(30px,8vw,44px)/1.05 var(--f-ui);letter-spacing:-.03em;margin:28px 0 8px}
+.accueil .grand .ind{display:inline-grid;place-items:center;width:1.1em;height:1.1em;border-radius:.2em;background:var(--ambre);color:var(--ambre-encre);margin-right:.04em}
+.accueil p.explique{color:var(--doux);margin:0 0 22px;font-size:17px}
+.etapes{display:flex;gap:6px;margin-bottom:8px}
+.etapes span{height:5px;flex:1;border-radius:3px;background:var(--trait)}
+.etapes span.f{background:var(--fg)}
+.liste{display:flex;flex-direction:column;gap:10px}
+.liste button{display:flex;align-items:center;gap:14px;text-align:left;border:2px solid var(--trait);background:var(--surf);border-radius:18px;padding:14px 16px;min-height:64px}
+.liste button:hover{border-color:var(--fg)}
+.liste .code{font:800 13px var(--f-chiffres);width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--bg);flex:none}
+.liste .nom{font-weight:800;font-size:18px;display:block}
+.liste .desc{font-size:14px;color:var(--doux);display:block}
+.liste .barres{margin-left:auto;display:flex;gap:3px;align-items:flex-end;flex:none}
+.liste .barres i{width:6px;border-radius:2px;background:var(--trait)}
+.liste .barres i.p{background:var(--ambre)}
+.retourner{border:0;background:none;color:var(--doux);font-weight:700;padding:8px 0;align-self:flex-start}
+
+/* ---------- Bureau ---------- */
+@media (min-width:860px){
+  :root{--tab:0px;--rail:96px}
+  .onglets{top:0;right:auto;width:var(--rail);height:auto;grid-template-columns:1fr;grid-auto-rows:84px;align-content:center;border-top:0;border-right:1px solid var(--trait);padding:0}
+  body{padding-left:var(--rail)}
+  .haut{padding:18px 32px}
+  main{padding:0 32px calc(40px + var(--clav))}
+  #e-pratique{min-height:0;padding-top:6vh}
+  .pied{margin-top:0;position:static}
+  .haut{max-width:none}
+  .carte{padding:44px 44px 48px}
+  .progres-grille{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .progres-grille .langue{margin:0}
+  main:has(#e-progres:not([hidden])){max-width:920px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---- détails, documentation, simulateur, atelier ---- */
+.onglets button{font-size:11px;min-width:0}
+.details-partie{margin:10px 0 0;background:var(--bg);border-radius:14px;padding:8px 12px;font-size:14px}
+.details-partie summary{font-weight:700;cursor:pointer}
+.details-partie table{border-collapse:collapse;width:100%;font-family:var(--f-chiffres);font-size:13px}
+.details-partie th,.details-partie td{text-align:left;padding:3px 6px;border-bottom:1px solid var(--trait)}
+.doc{background:var(--surf);border-radius:20px;padding:4px 18px 16px;line-height:1.55;overflow-wrap:anywhere}
+.doc h2{font-size:1.15em;margin:1.4em 0 .4em}.doc h3{font-size:1em;margin:1.2em 0 .3em}
+.doc table{border-collapse:collapse;display:block;overflow-x:auto;font-size:14px;margin:8px 0}
+.doc th,.doc td{border-bottom:1px solid var(--trait);padding:4px 8px;text-align:left;white-space:nowrap}
+.doc pre{background:var(--bg);padding:10px;border-radius:10px;overflow-x:auto;font-size:13px}
+.doc blockquote{border-left:3px solid var(--ambre);margin:8px 0;padding:2px 12px;color:var(--doux)}
+.simulateur{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.simulateur fieldset{border:1px solid var(--trait);border-radius:12px;display:flex;gap:8px;padding:6px 10px}
+.simulateur input{width:5.5em}.simulateur input,.simulateur select,.at-filtres input,.at-filtres select,.at-form input{font:inherit;padding:6px 8px;border:1px solid var(--trait);border-radius:10px;background:var(--surf);color:var(--fg)}
+.at-filtres{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:10px 0;font-size:14px}
+.at-filtres input[type=number]{width:5.5em}.at-filtres input[name=langue]{width:5em}.at-filtres .large input{width:12em}
+.at-table{overflow-x:auto;background:var(--surf);border-radius:16px}
+.at-table table{border-collapse:collapse;width:100%;font-size:14px}
+.at-table th,.at-table td{padding:6px 8px;border-bottom:1px solid var(--trait);text-align:left;vertical-align:top}
+.at-table td.at-ex{min-width:16em;font-family:var(--f-texte);font-size:15px}
+.at-table mark{background:var(--ambre);color:var(--ambre-encre);border-radius:4px;padding:0 3px}
+.at-table tr.inactif{opacity:.55}
+.at-form{background:var(--surf);border-radius:16px;padding:8px 16px 14px;margin:10px 0;display:flex;flex-direction:column;gap:8px}
+.at-form fieldset{border:1px solid var(--trait);border-radius:12px;display:flex;flex-wrap:wrap;gap:8px}
+.at-form label{display:flex;flex-direction:column;gap:3px;font-size:14px}
+.erreur{color:var(--groseille);font-weight:700}
+.autres-langues{margin-top:10px}.autres-langues summary{cursor:pointer;font-weight:700;padding:8px 0}
+#e-comment,#e-atelier{padding-bottom:30px}
+main:has(#e-atelier:not([hidden])){max-width:1180px}
+</style>
+</head>
+<body>
+<header class="haut">
+  <span class="marque" aria-label="a_"><b>a</b><i>_</i></span>
+  <span class="horsligne" id="horsligne" hidden></span>
+  <button type="button" class="chip" id="chip"></button>
+</header>
+
+<nav class="onglets" id="onglets">
+  <button type="button" data-ecran="pratique"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 14h3M13 14h4"/></svg><span data-t="nav_pratique"></span></button>
+  <button type="button" data-ecran="progres"><svg viewBox="0 0 24 24"><path d="M4 19V10M10 19V5M16 19v-6M22 19H2"/></svg><span data-t="nav_progres"></span></button>
+  <button type="button" data-ecran="comment"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg><span data-t="nav_comment"></span></button>
+  <button type="button" data-ecran="atelier"><svg viewBox="0 0 24 24"><path d="M4 20h16M6 16l9-9 3 3-9 9H6v-3zM13 6l3-3 3 3-3 3"/></svg><span data-t="nav_atelier"></span></button>
+  <button type="button" data-ecran="reglages"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span data-t="nav_reglages"></span></button>
+</nav>
+
+<main>
+  <section class="ecran" id="e-pratique">
+    <ol class="points" id="points" aria-hidden="true"></ol>
+    <article class="carte">
+      <button type="button" class="plus" id="b-sig">⋯</button>
+      <p class="relire" id="relire" hidden></p>
+      <p class="cons" id="cons" hidden></p>
+      <p class="phrase" id="phrase"></p>
+      <p class="trad" id="trad" hidden></p>
+      <p class="source" id="source" hidden></p>
+    </article>
+    <div class="pied">
+      <div class="retour" id="retour" aria-live="polite"></div>
+      <div class="boutons" id="boutons">
+        <button type="button" class="bt sec" id="passer"></button>
+        <button type="button" class="bt prim" id="valider"></button>
+      </div>
+      <button type="button" class="lien-aide" id="voir-trad" hidden></button>
+      <button type="button" class="lien-aide" id="clav-ouvrir" hidden></button>
+      <div class="extra" id="extra"></div>
+    </div>
+  </section>
+
+  <section class="ecran" id="e-progres" hidden>
+    <h1 class="titre" data-t="prog_titre"></h1>
+    <div class="progres-grille" id="langues"></div>
+    <div class="actions-langue" style="margin-top:12px"><button type="button" class="bt sec petit" id="ajouter" data-t="ajouter"></button></div>
+    <details class="manquantes" id="manquantes"><summary id="manq-titre"></summary><p class="petit" id="manq-x"></p><ol id="manq-liste"></ol></details>
+  </section>
+
+  <section class="ecran" id="e-comment" hidden></section>
+  <section class="ecran" id="e-atelier" hidden></section>
+
+  <section class="ecran" id="e-reglages" hidden>
+    <h1 class="titre" data-t="nav_reglages"></h1>
+    <div class="groupe">
+      <h2 data-t="reg_interface"></h2>
+      <div class="choix" id="choix-interface"></div>
+      <p class="relire-note" id="note-interface" hidden></p>
+    </div>
+    <div class="groupe">
+      <h2 data-t="reg_theme"></h2>
+      <div class="choix" id="choix-theme"></div>
+    </div>
+    <div class="groupe">
+      <h2 data-t="reg_donnees"></h2>
+      <div class="ligne-reg"><span class="etat-reseau" id="etat-reseau"><i></i><span></span></span></div>
+      <p class="petit" data-t="hors_ligne_ok" style="margin:0 0 12px"></p>
+      <label class="test-auteurs"><input type="checkbox" id="test-auteurs"> <span data-t="test_auteurs"></span></label>
+      <label class="test-auteurs"><input type="checkbox" id="mode-details"> <span data-t="mode_details"></span></label>
+      <p class="petit" id="persistance" style="margin:0 0 8px"></p>
+      <button type="button" class="lien" id="exporter" data-t="exporter"></button>
+      <button type="button" class="lien" id="importer" data-t="importer"></button><input type="file" id="fichier-import" accept="application/json" hidden>
+      <button type="button" class="lien danger" id="effacer" data-t="effacer"></button>
+    </div>
+  </section>
+</main>
+
+<div class="clavier" id="clavier" role="group" hidden></div>
+<div class="voile" id="voile" hidden></div>
+<div class="feuille" id="feuille" role="dialog" aria-modal="true" hidden></div>
+<section class="accueil" id="accueil" hidden><div class="dedans" id="accueil-dedans"></div></section>
+
+
+<script type="module">
+import { api, synchroniser } from "./api.js";
+import { installerPlus, panneauDetails, afficherNotes } from "./plus.js";
+/* ================= Langues et chaînes d'interface ================= */
+const NOMS={fr:'Français',en:'English',uk:'Українська',br:'Brezhoneg',ta:'தமிழ்'};
+const CODES={fr:'FR',en:'EN',uk:'УК',br:'BR',ta:'த'};
+const A_RELIRE=['br','ta']; // chaînes écrites par Claude, à faire relire
+/* v7 : plus aucune référence au CECR (retour d'Alan, 2026-12-13). Les niveaux se lisent en score brut (Elo) et en échelons de 100 points ;
+   les percentiles parmi les apprenants viendront avec le back-end. Les identifiants internes des phrases (uk-A1-01…) ne sont pas affichés. */
+/* v9 : 400 points entre deux niveaux (200 avant), soit dix fois plus de chances de réussite, comme aux échecs. */
+const NIVEAUX=[{elo:400},{elo:800},{elo:1200},{elo:1600},{elo:2000}]; /* v10 : niveau 400 « très débutant » (mots seuls) */
+const T={
+fr:{voir_trad:"Voir la traduction",tag_lettres:"Complète les lettres manquantes.",score:"score",echelon:"échelon %n",manq_titre:"Traductions manquantes",manq_x:"Phrases que tu as déjà vues, sans traduction validée dans ta langue. Une traduction est validée quand trois personnes proposent la même, chacune de son côté.",manq_vide:"Toutes les phrases que tu as vues ont une traduction.",votes:"%n sur 3 propositions identiques",test_auteurs:"Test : chaque proposition compte comme une personne différente",source:"Source",prop_ouvrir:"Proposer une traduction",presque:"Presque !",presque_x:"Un caractère d'écart. Corrige et revalide.",tu_as_ecrit:"Tu as écrit :",prop_q_ko:"Tu as compris la phrase sans trouver le mot ? Propose une traduction.",iface:"Interface : %n chaînes sur %t en %l",iface_proch:"Prochaine : « %s » à partir de %e",iface_tout:"Toute l'interface de pratique est en %l.",tag:"Trouve le mot manquant. La première lettre est donnée.",q_parle:"Quelle langue parles-tu ?",q_parle_x:"L'application s'affichera dans cette langue. Tu pourras la changer à tout moment sans perdre ta progression.",q_apprend:"Quelle langue veux-tu pratiquer ?",q_apprend_x:"Chaque langue a son propre niveau.",q_niveau:"Où en es-tu ?",q_niveau_x:"On commence là, puis on s'ajuste vite à tes réponses.",
+n1:"Débutant",n1x:"Je connais quelques mots",n2:"Élémentaire",n2x:"Je me débrouille dans des situations simples",n3:"Intermédiaire",n3x:"Je suis une conversation de tous les jours",n4:"Avancé",n4x:"Je lis la presse sans trop de peine",
+retour:"Retour",verifier:"Vérifier",nsp:"Je ne sais pas",suivante:"Continuer",reessayer:"Réessayer",nsp2:"Je ne sais toujours pas",
+juste:"Juste !",pas_tout:"Pas tout à fait",voici_trad:"Voici la traduction. Réessaie.",reponse:"La réponse :",avec_trad:"Trouvé avec la traduction.",a_apprendre:"Un mot à apprendre.",sans_perte:"Aucun point perdu : la traduction t'a suffi.",rendu:"Points rendus : tu as compris la phrase.",
+prop_q:"Pas encore de traduction dans ta langue. Tu en proposes une ?",prop_b:"Proposer cette traduction",prop_ok:"Merci, c'est noté.",
+sig_titre:"Signaler une erreur",sig_1:"Faute d'orthographe ou de grammaire",sig_2:"Ma réponse aurait dû être acceptée",sig_3:"Phrase incompréhensible ou ambiguë",sig_4:"Traduction fausse",sig_5:"Autre",sig_corr:"Correction proposée (facultatif)",sig_expl:"Explication (facultatif)",sig_env:"Envoyer le signalement",sig_ok:"Signalement enregistré.",annuler:"Annuler",
+nav_pratique:"Pratique",nav_progres:"Progrès",nav_reglages:"Réglages",
+prog_titre:"Ta progression",niv_estime:"niveau estimé",n_rep:"réponses",reussite:"réussite récente",serie:"d'affilée",jours:"jours",prog_vide:"Pas encore de réponse : lance une séance.",pratiquer:"Pratiquer",en_cours:"En cours",ajouter:"Ajouter une langue",changer_niv:"Changer de niveau",
+reg_interface:"Langue de l'interface",reg_theme:"Thème",auto:"Auto",clair:"Clair",sombre:"Sombre",reg_donnees:"Données",en_ligne:"En ligne",hors_ligne:"Hors ligne",hors_ligne_ok:"Tout fonctionne sans réseau : les phrases sont dans l'application, ta progression reste sur cet appareil.",exporter:"Exporter mes données (JSON)",effacer:"Tout effacer sur cet appareil",effacer_q:"Effacer toutes tes réponses et ta progression sur cet appareil ?",
+plus_de_phrase:"Plus de phrase pour cette langue pour l'instant.",non_relu:"Phrases pas encore relues par un locuteur natif",a_relire:"Traduction de l'interface à relire",plus:"Signaler une erreur"},
+en:{voir_trad:"Show the translation",tag_lettres:"Fill in the missing letters.",score:"score",echelon:"step %n",manq_titre:"Missing translations",manq_x:"Sentences you have already seen, with no validated translation in your language. A translation is validated when three people suggest the same one independently.",manq_vide:"Every sentence you have seen has a translation.",votes:"%n of 3 matching suggestions",test_auteurs:"Test: each suggestion counts as a different person",source:"Source",prop_ouvrir:"Suggest a translation",presque:"Almost!",presque_x:"One character off. Fix it and check again.",tu_as_ecrit:"You wrote:",prop_q_ko:"Understood the sentence but not the word? Suggest a translation.",iface:"Interface: %n of %t labels in %l",iface_proch:"Next: “%s” from %e",iface_tout:"The whole practice interface is in %l.",tag:"Find the missing word. The first letter is given.",q_parle:"Which language do you speak?",q_parle_x:"The app will use this language. You can change it any time without losing your progress.",q_apprend:"Which language do you want to practise?",q_apprend_x:"Each language keeps its own level.",q_niveau:"Where are you at?",q_niveau_x:"We start there, then adjust quickly to your answers.",
+n1:"Beginner",n1x:"I know a few words",n2:"Elementary",n2x:"I get by in simple situations",n3:"Intermediate",n3x:"I can follow everyday conversations",n4:"Advanced",n4x:"I read the news without much trouble",
+retour:"Back",verifier:"Check",nsp:"I don't know",suivante:"Continue",reessayer:"Try again",nsp2:"Still don't know",
+juste:"Correct!",pas_tout:"Not quite",voici_trad:"Here's the translation. Try again.",reponse:"The answer:",avec_trad:"Found it with the translation.",a_apprendre:"A word to learn.",sans_perte:"No points lost: the translation was enough.",rendu:"Points returned: you understood the sentence.",
+prop_q:"No translation in your language yet. Want to suggest one?",prop_b:"Suggest this translation",prop_ok:"Thanks, saved.",
+sig_titre:"Report a mistake",sig_1:"Spelling or grammar mistake",sig_2:"My answer should have been accepted",sig_3:"Sentence is unclear or ambiguous",sig_4:"Wrong translation",sig_5:"Other",sig_corr:"Suggested correction (optional)",sig_expl:"Explanation (optional)",sig_env:"Send report",sig_ok:"Report saved.",annuler:"Cancel",
+nav_pratique:"Practice",nav_progres:"Progress",nav_reglages:"Settings",
+prog_titre:"Your progress",niv_estime:"estimated level",n_rep:"answers",reussite:"recent success",serie:"in a row",jours:"days",prog_vide:"No answers yet: start a session.",pratiquer:"Practise",en_cours:"Current",ajouter:"Add a language",changer_niv:"Change level",
+reg_interface:"Interface language",reg_theme:"Theme",auto:"Auto",clair:"Light",sombre:"Dark",reg_donnees:"Data",en_ligne:"Online",hors_ligne:"Offline",hors_ligne_ok:"Everything works without a connection: sentences are built into the app and your progress stays on this device.",exporter:"Export my data (JSON)",effacer:"Erase everything on this device",effacer_q:"Erase all your answers and progress on this device?",
+plus_de_phrase:"No more sentences for this language for now.",non_relu:"Sentences not yet reviewed by a native speaker",a_relire:"Interface translation to be reviewed",plus:"Report a mistake"},
+uk:{voir_trad:"Показати переклад",tag_lettres:"Допиши пропущені літери.",score:"рейтинг",echelon:"щабель %n",manq_titre:"Бракує перекладів",manq_x:"Речення, які ти вже бачив, без підтвердженого перекладу твоєю мовою. Переклад підтверджено, коли троє людей незалежно пропонують однаковий.",manq_vide:"Усі речення, які ти бачив, мають переклад.",votes:"%n із 3 однакових пропозицій",test_auteurs:"Тест: кожна пропозиція рахується як окрема людина",source:"Джерело",prop_ouvrir:"Запропонувати переклад",presque:"Майже!",presque_x:"Різниця в один символ. Виправ і перевір ще раз.",tu_as_ecrit:"Твоя відповідь:",prop_q_ko:"Речення зрозуміле, а слово ні? Запропонуй переклад.",iface:"Інтерфейс: %n із %t написів мовою %l",iface_proch:"Наступний: «%s» від %e",iface_tout:"Увесь інтерфейс практики мовою %l.",tag:"Знайди пропущене слово. Першу літеру підказано.",q_parle:"Якою мовою ти розмовляєш?",q_parle_x:"Застосунок буде цією мовою. Її можна змінити будь-коли, прогрес не зникне.",q_apprend:"Яку мову хочеш практикувати?",q_apprend_x:"Кожна мова має свій рівень.",q_niveau:"Який у тебе рівень?",q_niveau_x:"Почнемо звідси, а потім швидко підлаштуємося під твої відповіді.",
+n1:"Початковий",n1x:"Знаю кілька слів",n2:"Елементарний",n2x:"Даю собі раду в простих ситуаціях",n3:"Середній",n3x:"Розумію повсякденні розмови",n4:"Просунутий",n4x:"Читаю новини без особливих труднощів",
+retour:"Назад",verifier:"Перевірити",nsp:"Не знаю",suivante:"Далі",reessayer:"Спробувати ще",nsp2:"Досі не знаю",
+juste:"Правильно!",pas_tout:"Не зовсім",voici_trad:"Ось переклад. Спробуй ще раз.",reponse:"Відповідь:",avec_trad:"Знайдено з перекладом.",a_apprendre:"Слово, яке варто вивчити.",sans_perte:"Бали не втрачено: переклад допоміг.",rendu:"Бали повернуто: речення зрозуміле.",
+prop_q:"Перекладу твоєю мовою ще немає. Запропонуєш свій?",prop_b:"Запропонувати переклад",prop_ok:"Дякуємо, збережено.",
+sig_titre:"Повідомити про помилку",sig_1:"Орфографічна чи граматична помилка",sig_2:"Мою відповідь мали б зарахувати",sig_3:"Незрозуміле чи двозначне речення",sig_4:"Неправильний переклад",sig_5:"Інше",sig_corr:"Запропоноване виправлення (необов’язково)",sig_expl:"Пояснення (необов’язково)",sig_env:"Надіслати",sig_ok:"Повідомлення збережено.",annuler:"Скасувати",
+nav_pratique:"Практика",nav_progres:"Прогрес",nav_reglages:"Налаштування",
+prog_titre:"Твій прогрес",niv_estime:"оцінений рівень",n_rep:"відповідей",reussite:"успіх (ост. 20)",serie:"поспіль",jours:"днів",prog_vide:"Ще немає відповідей: почни практику.",pratiquer:"Практикувати",en_cours:"Зараз",ajouter:"Додати мову",changer_niv:"Змінити рівень",
+reg_interface:"Мова інтерфейсу",reg_theme:"Тема",auto:"Авто",clair:"Світла",sombre:"Темна",reg_donnees:"Дані",en_ligne:"Онлайн",hors_ligne:"Офлайн",hors_ligne_ok:"Усе працює без мережі: речення вбудовані в застосунок, а прогрес зберігається на цьому пристрої.",exporter:"Експортувати мої дані (JSON)",effacer:"Стерти все на цьому пристрої",effacer_q:"Стерти всі відповіді й прогрес на цьому пристрої?",
+plus_de_phrase:"Для цієї мови речень поки більше немає.",non_relu:"Речення ще не перевірив носій мови",a_relire:"Переклад інтерфейсу треба перевірити",plus:"Повідомити про помилку"},
+br:{voir_trad:"Gwelet an droidigezh",tag_lettres:"Leun al lizherennoù a vank.",score:"skor",echelon:"derez %n",manq_titre:"Troidigezhioù a vank",manq_x:"Frazennoù gwelet ganit dija, hep troidigezh gwiriet en da yezh. Gwiriet e vez un droidigezh pa vez kinniget an hevelep hini gant tri den, pep hini en e du.",manq_vide:"Un droidigezh he deus pep frazenn welet ganit.",votes:"%n kinnig heñvel war 3",test_auteurs:"Amprou : pep kinnig a gont evel un den disheñvel",source:"Mammenn",prop_ouvrir:"Kinnig un droidigezh",presque:"Tost eo !",presque_x:"Un arouezenn a ziforc'h. Reizh ha gwir en-dro.",tu_as_ecrit:"Skrivet ec'h eus :",prop_q_ko:"Komprenet ec'h eus ar frazenn hep kavout ar ger ? Kinnig un droidigezh.",iface:"Etrefas : %n skritell war %t e %l",iface_proch:"Da-heul : « %s » adalek %e",iface_tout:"An etrefas pleustr a-bezh a zo e %l.",tag:"Kav ar ger a vank. Roet eo al lizherenn gentañ.",q_parle:"Peseurt yezh a gomzez ?",q_parle_x:"En yezh-se e vo diskouezet an arload. Gallout a ri he cheñch pa gari hep koll da araokadennoù.",q_apprend:"Peseurt yezh a fell dit pleustriñ ?",q_apprend_x:"Pep yezh he deus he live dezhi.",q_niveau:"Petra eo da live ?",q_niveau_x:"Kregiñ a raimp eno, ha goude e vo reizhet buan hervez da respontoù.",
+n1:"Deraouad",n1x:"Un nebeud gerioù a anavezan",n2:"Diazez",n2x:"En em zibab a ran en degouezhioù eeun",n3:"Etre",n3x:"Kompren a ran ar c'hendivizoù pemdeziek",n4:"Barrek",n4x:"Lenn a ran ar c'heleier hep re a boan",
+retour:"Distreiñ",verifier:"Gwiriañ",nsp:"N'ouzon ket",suivante:"Kenderc'hel",reessayer:"Klask en-dro",nsp2:"N'ouzon ket c'hoazh",
+juste:"Mat eo !",pas_tout:"N'eo ket se",voici_trad:"Setu an droidigezh. Klask en-dro.",reponse:"Ar respont :",avec_trad:"Kavet gant an droidigezh.",a_apprendre:"Ur ger da zeskiñ.",sans_perte:"Poent ebet kollet : a-walc'h e oa an droidigezh.",rendu:"Poentoù adroet : komprenet eo bet ar frazenn ganit.",
+prop_q:"N'eus troidigezh ebet c'hoazh en da yezh. Kinnig a rez unan ?",prop_b:"Kinnig an droidigezh-mañ",prop_ok:"Trugarez, enrollet eo.",
+sig_titre:"Diskleriañ ur fazi",sig_1:"Fazi reizhskrivañ pe yezhadur",sig_2:"Ma respont a zlee bezañ degemeret",sig_3:"Frazenn diaes da gompren pe daouster",sig_4:"Troidigezh fall",sig_5:"All",sig_corr:"Reizhadenn kinniget (ma kerez)",sig_expl:"Displegadenn (ma kerez)",sig_env:"Kas an diskleriadur",sig_ok:"Enrollet eo an diskleriadur.",annuler:"Nullañ",
+nav_pratique:"Pleustr",nav_progres:"Araokadennoù",nav_reglages:"Arventennoù",
+prog_titre:"Da araokadennoù",niv_estime:"live priziet",n_rep:"respont",reussite:"berzh (20 diwezhañ)",serie:"diouzh renk",jours:"devezh",prog_vide:"Respont ebet c'hoazh : krog gant ur pleustr.",pratiquer:"Pleustriñ",en_cours:"Bremañ",ajouter:"Ouzhpennañ ur yezh",changer_niv:"Cheñch live",
+reg_interface:"Yezh an etrefas",reg_theme:"Neuz",auto:"Emgefreek",clair:"Sklaer",sombre:"Teñval",reg_donnees:"Roadennoù",en_ligne:"Enlinenn",hors_ligne:"Ezlinenn",hors_ligne_ok:"Pep tra a ya en-dro hep kevreadenn : ar frazennoù a zo en arload, ha da araokadennoù a chom war an trevnad-mañ.",exporter:"Ezporzhiañ ma roadennoù (JSON)",effacer:"Diverkañ pep tra war an trevnad-mañ",effacer_q:"Diverkañ da holl respontoù ha da araokadennoù war an trevnad-mañ ?",
+plus_de_phrase:"N'eus frazenn ebet ken evit ar yezh-mañ evit poent.",non_relu:"Frazennoù n'int ket bet adlennet gant ur yezher a vihanik",a_relire:"Troidigezh an etrefas da adlenn",plus:"Diskleriañ ur fazi"},
+ta:{voir_trad:"மொழிபெயர்ப்பைப் பார்",tag_lettres:"விடுபட்ட எழுத்துகளை நிரப்புங்கள்.",score:"மதிப்பெண்",echelon:"படி %n",manq_titre:"விடுபட்ட மொழிபெயர்ப்புகள்",manq_x:"நீங்கள் ஏற்கெனவே பார்த்த, உங்கள் மொழியில் உறுதிசெய்யப்பட்ட மொழிபெயர்ப்பு இல்லாத வாக்கியங்கள். மூவர் தனித்தனியாக ஒரே மொழிபெயர்ப்பைப் பரிந்துரைத்தால் அது உறுதிசெய்யப்படும்.",manq_vide:"நீங்கள் பார்த்த எல்லா வாக்கியங்களுக்கும் மொழிபெயர்ப்பு உள்ளது.",votes:"3 இல் %n ஒரே மாதிரியான பரிந்துரைகள்",test_auteurs:"சோதனை: ஒவ்வொரு பரிந்துரையும் தனி நபராகக் கணக்கிடப்படும்",source:"மூலம்",prop_ouvrir:"மொழிபெயர்ப்பைப் பரிந்துரை",presque:"கிட்டத்தட்ட!",presque_x:"ஒரு எழுத்து வேறுபாடு. திருத்தி மீண்டும் சரிபாருங்கள்.",tu_as_ecrit:"நீங்கள் எழுதியது:",prop_q_ko:"வாக்கியம் புரிந்தது, ஆனால் சொல் கிடைக்கவில்லையா? ஒரு மொழிபெயர்ப்பைப் பரிந்துரையுங்கள்.",iface:"இடைமுகம்: %t இல் %n %l மொழியில்",iface_proch:"அடுத்தது: «%s» — %e முதல்",iface_tout:"பயிற்சி இடைமுகம் முழுவதும் %l மொழியில்.",tag:"விடுபட்ட சொல்லைக் கண்டுபிடியுங்கள். முதல் எழுத்து கொடுக்கப்பட்டுள்ளது.",q_parle:"நீங்கள் எந்த மொழி பேசுவீர்கள்?",q_parle_x:"செயலி இந்த மொழியில் காட்டப்படும். உங்கள் முன்னேற்றத்தை இழக்காமல் எப்போது வேண்டுமானாலும் மாற்றலாம்.",q_apprend:"எந்த மொழியைப் பயிற்சி செய்ய விரும்புகிறீர்கள்?",q_apprend_x:"ஒவ்வொரு மொழிக்கும் தனி நிலை உண்டு.",q_niveau:"உங்கள் நிலை என்ன?",q_niveau_x:"அங்கிருந்து தொடங்கி, உங்கள் பதில்களுக்கு ஏற்ப விரைவாகச் சரிசெய்வோம்.",
+n1:"தொடக்க நிலை",n1x:"சில சொற்கள் தெரியும்",n2:"அடிப்படை",n2x:"எளிய சூழல்களில் சமாளிப்பேன்",n3:"இடைநிலை",n3x:"அன்றாட உரையாடல்களைப் புரிந்துகொள்வேன்",n4:"மேம்பட்ட நிலை",n4x:"செய்திகளைச் சிரமமின்றிப் படிப்பேன்",
+retour:"பின்செல்",verifier:"சரிபார்",nsp:"தெரியவில்லை",suivante:"தொடர்க",reessayer:"மீண்டும் முயல்க",nsp2:"இன்னும் தெரியவில்லை",
+juste:"சரி!",pas_tout:"சரியில்லை",voici_trad:"இதோ மொழிபெயர்ப்பு. மீண்டும் முயலுங்கள்.",reponse:"பதில்:",avec_trad:"மொழிபெயர்ப்பின் உதவியுடன் கண்டுபிடித்தீர்கள்.",a_apprendre:"கற்றுக்கொள்ள வேண்டிய சொல்.",sans_perte:"புள்ளிகள் இழக்கப்படவில்லை: மொழிபெயர்ப்பு போதுமானது.",rendu:"புள்ளிகள் திருப்பித் தரப்பட்டன: வாக்கியம் புரிந்தது.",
+prop_q:"உங்கள் மொழியில் இன்னும் மொழிபெயர்ப்பு இல்லை. ஒன்றைப் பரிந்துரைக்கிறீர்களா?",prop_b:"இந்த மொழிபெயர்ப்பைப் பரிந்துரை",prop_ok:"நன்றி, சேமிக்கப்பட்டது.",
+sig_titre:"பிழையைப் புகாரளி",sig_1:"எழுத்து அல்லது இலக்கணப் பிழை",sig_2:"என் பதில் ஏற்கப்பட்டிருக்க வேண்டும்",sig_3:"புரியாத அல்லது தெளிவற்ற வாக்கியம்",sig_4:"தவறான மொழிபெயர்ப்பு",sig_5:"மற்றவை",sig_corr:"பரிந்துரைக்கும் திருத்தம் (விருப்பம்)",sig_expl:"விளக்கம் (விருப்பம்)",sig_env:"புகாரை அனுப்பு",sig_ok:"புகார் சேமிக்கப்பட்டது.",annuler:"ரத்து செய்",
+nav_pratique:"பயிற்சி",nav_progres:"முன்னேற்றம்",nav_reglages:"அமைப்புகள்",
+prog_titre:"உங்கள் முன்னேற்றம்",niv_estime:"மதிப்பிட்ட நிலை",n_rep:"பதில்கள்",reussite:"வெற்றி (கடைசி 20)",serie:"தொடர்ச்சியாக",jours:"நாட்கள்",prog_vide:"இன்னும் பதில்கள் இல்லை: பயிற்சியைத் தொடங்குங்கள்.",pratiquer:"பயிற்சி செய்",en_cours:"நடப்பு",ajouter:"மொழியைச் சேர்",changer_niv:"நிலையை மாற்று",
+reg_interface:"இடைமுக மொழி",reg_theme:"தோற்றம்",auto:"தானியங்கி",clair:"வெளிர்",sombre:"இருள்",reg_donnees:"தரவு",en_ligne:"இணைப்பில்",hors_ligne:"இணைப்பு இல்லை",hors_ligne_ok:"இணையம் இல்லாமலும் எல்லாம் இயங்கும்: வாக்கியங்கள் செயலியிலேயே உள்ளன, உங்கள் முன்னேற்றம் இந்தச் சாதனத்தில் சேமிக்கப்படுகிறது.",exporter:"என் தரவை ஏற்றுமதி செய் (JSON)",effacer:"இந்தச் சாதனத்தில் உள்ள அனைத்தையும் அழி",effacer_q:"இந்தச் சாதனத்தில் உள்ள உங்கள் பதில்கள், முன்னேற்றம் அனைத்தையும் அழிக்கவா?",
+plus_de_phrase:"இந்த மொழிக்குத் தற்போது வேறு வாக்கியங்கள் இல்லை.",non_relu:"தாய்மொழியாளர் இன்னும் சரிபார்க்காத வாக்கியங்கள்",a_relire:"இடைமுக மொழிபெயர்ப்பு சரிபார்க்கப்பட வேண்டும்",plus:"பிழையைப் புகாரளி"}
+};
+
+/* v9 : chaînes du clavier virtuel. uk, br et ta écrites par Claude : à relire. */
+const CHAINES_V9={fr:{clavier:"Clavier virtuel",clav_cacher:"Masquer le clavier",clav_eff:"Effacer",clav_esp:"Espace",clav_autres:"Autres lettres"},
+en:{clavier:"On-screen keyboard",clav_cacher:"Hide the keyboard",clav_eff:"Delete",clav_esp:"Space",clav_autres:"More letters"},
+uk:{clavier:"Екранна клавіатура",clav_cacher:"Сховати клавіатуру",clav_eff:"Стерти",clav_esp:"Пробіл",clav_autres:"Інші літери"},
+br:{clavier:"Klavier war ar skramm",clav_cacher:"Kuzhat ar c'hlavier",clav_eff:"Diverkañ",clav_esp:"Esaouenn",clav_autres:"Lizherennoù all"},
+ta:{clavier:"திரை விசைப்பலகை",clav_cacher:"விசைப்பலகையை மறை",clav_eff:"அழி",clav_esp:"இடைவெளி",clav_autres:"பிற எழுத்துகள்"}};
+Object.keys(CHAINES_V9).forEach(l=>Object.assign(T[l],CHAINES_V9[l]));
+/* niveau très débutant, hors ligne, mode détails, nouveaux écrans. uk, br et ta écrites par Claude : à relire. */
+const CHAINES_V10={
+fr:{n0:"Très débutant",n0x:"Je découvre la langue",autres_langues:"Autres langues (%n, Belebele)",enregistre_hl:"Réponse gardée",enregistre_hl_x:"Tu es hors ligne : ta réponse sera corrigée et comptée au retour du réseau.",nav_comment:"Comment ?",nav_atelier:"Atelier",mode_details:"Mode détails : sous chaque partie, la prédiction, l'incertitude et la surprise en bits",importer:"Importer mes données (JSON)",import_ko:"Ce fichier n'est pas un export de cette application.",persistant_oui:"Stockage persistant accordé par le navigateur",persistant_non:"Le navigateur peut effacer ce stockage : pense à exporter tes données",file_attente:"%n réponse(s) en attente d'envoi",hors_ligne_ok:"Hors ligne, tu peux jouer quelques exercices gardés d'avance ; tes réponses partent au retour du réseau. Tes parties sont gardées anonymement sur le serveur."},
+en:{n0:"Absolute beginner",n0x:"I'm discovering the language",autres_langues:"Other languages (%n, Belebele)",enregistre_hl:"Answer saved",enregistre_hl_x:"You are offline: your answer will be checked and counted when the connection is back.",nav_comment:"How?",nav_atelier:"Workshop",mode_details:"Details mode: prediction, uncertainty and surprise in bits under each round",importer:"Import my data (JSON)",import_ko:"This file is not an export from this app.",persistant_oui:"Persistent storage granted by the browser",persistant_non:"The browser may erase this storage: remember to export your data",file_attente:"%n answer(s) waiting to be sent",hors_ligne_ok:"Offline, you can play a few exercises kept in advance; your answers are sent when the connection is back. Your rounds are kept anonymously on the server."},
+uk:{n0:"Зовсім початківець",n0x:"Тільки знайомлюся з мовою",autres_langues:"Інші мови (%n, Belebele)",enregistre_hl:"Відповідь збережено",enregistre_hl_x:"Ти офлайн: відповідь перевірять і зарахують, коли з'явиться мережа.",nav_comment:"Як це працює",nav_atelier:"Майстерня",importer:"Імпортувати мої дані (JSON)",hors_ligne_ok:"Офлайн можна зіграти кілька збережених заздалегідь вправ; відповіді надійдуть, коли з'явиться мережа."},
+br:{n0:"Deraouad a-grenn",n0x:"O tizoloiñ ar yezh emaon",autres_langues:"Yezhoù all (%n, Belebele)",enregistre_hl:"Respont enrollet",enregistre_hl_x:"Ezlinenn emaout : reizhet ha kontet e vo da respont pa vo distro ar rouedad.",nav_comment:"Penaos ?",nav_atelier:"Atalier",importer:"Enporzhiañ ma roadennoù (JSON)",hors_ligne_ok:"Ezlinenn e c'hallez c'hoari un nebeud poelladennoù miret a-raok ; kaset e vo da respontoù pa vo distro ar rouedad."},
+ta:{n0:"முற்றிலும் தொடக்க நிலை",n0x:"மொழியை இப்போதுதான் அறிகிறேன்",autres_langues:"பிற மொழிகள் (%n, Belebele)",enregistre_hl:"பதில் சேமிக்கப்பட்டது",enregistre_hl_x:"இணைப்பு இல்லை: இணைப்பு வந்ததும் உங்கள் பதில் சரிபார்க்கப்படும்.",nav_comment:"எப்படி?",nav_atelier:"பட்டறை",importer:"என் தரவை இறக்குமதி செய் (JSON)",hors_ligne_ok:"இணைப்பு இல்லாதபோது முன்பே சேமித்த சில பயிற்சிகளைச் செய்யலாம்; இணைப்பு வந்ததும் உங்கள் பதில்கள் அனுப்பப்படும்."}};
+Object.keys(CHAINES_V10).forEach(l=>Object.assign(T[l],CHAINES_V10[l]));
+
+/* ================= Graphèmes ================= */
+const seg=(typeof Intl!=='undefined'&&Intl.Segmenter)?new Intl.Segmenter():null;
+const graphemes=s=>seg?[...seg.segment(s)].map(x=>x.segment):[...s];
+/* Lettres manquantes et mots seuls : aucune lettre n'est donnée, on tape seulement ce qui manque. */
+const estL=p=>!!p&&(p.type==='lettres'||p.type==='mot-seul');
+/* Noms des langues apprises : les cinq langues d'interface, puis Intl.DisplayNames pour les 122 variantes de Belebele. */
+const nomLangue=c=>{if(NOMS[c])return NOMS[c];try{const n=new Intl.DisplayNames([U.ui,'en'],{type:'language'}).of(c);return n&&n!==c?n.charAt(0).toUpperCase()+n.slice(1):c;}catch(e){return c;}};
+const PRINCIPALES=['uk','br','fr','ta','en'];
+/* ================= Comparaison des réponses (v5) =================
+   Saisie et réponse passent par la même normalisation : Unicode NFC, caractères invisibles retirés (U+200B, U+00AD, U+FEFF…),
+   espaces de toute sorte, apostrophes (’ ʼ ‘ ` ´ ′), ponctuation en bord de mot, casse, accent tonique ukrainien (U+0301),
+   ґ = г, homoglyphes latins tapés dans un mot cyrillique (a c e i o p x y k m t ï → а с е і о р х у к м т ї) et l'inverse pour fr/br/en.
+   On accepte le mot entier ou la suite après la lettre donnée (et la lettre donnée tapée deux fois).
+   Distance de Levenshtein 1 (en graphèmes, mot de 3 graphèmes ou plus) : « presque », seconde chance. */
+const LAT_CYR={a:'а',c:'с',e:'е',i:'і',o:'о',p:'р',x:'х',y:'у',k:'к',m:'м',t:'т',b:'в',h:'н','ï':'ї'};
+const CYR_LAT={'а':'a','с':'c','е':'e','і':'i','о':'o','р':'p','х':'x','у':'y','к':'k'};
+const CYRILLIQUE=['uk'];
+function norm(s,langue){
+  s=String(s==null?'':s).normalize('NFC');
+  if(CYRILLIQUE.includes(langue))s=s.normalize('NFD').replace(/[̀́]/g,'').normalize('NFC');
+  s=s.replace(/[\p{Cf}]/gu,'').replace(/[\p{Zs}\t\n\r]+/gu,' ').replace(/[’ʼ`‘´′ʹʻ]/g,"'").toLowerCase().trim()
+     .replace(/^[\s.,!?;:…«»"“”„()\[\]\-–—]+|[\s.,!?;:…«»"“”„()\[\]\-–—]+$/gu,'');
+  if(CYRILLIQUE.includes(langue))s=[...s].map(ch=>LAT_CYR[ch]||ch).join('').replace(/ґ/g,'г');
+  else if(langue==='fr'||langue==='br'||langue==='en')s=[...s].map(ch=>CYR_LAT[ch]||ch).join('');
+  return s;}
+function lev(a,b){const A=graphemes(a),B=graphemes(b);let d=Array.from({length:B.length+1},(_,j)=>j);
+  for(let i=1;i<=A.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=B.length;j++){const q=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(A[i-1]===B[j-1]?0:1));p=q;}}return d[B.length];}
+function comparer(saisie,reps,langue,modeLettres){
+  const s=norm(saisie,langue);if(!s)return{juste:false,presque:false,distance:Infinity};let best=Infinity;
+  for(const r of reps){const n=norm(r,langue),h=graphemes(n)[0]||'';
+    const cands=modeLettres?[s]:[s,h+s];if(!modeLettres&&s.startsWith(h+h)&&!n.startsWith(h+h))cands.push(s.slice(h.length));
+    for(const c of cands){const d=c===n?0:lev(c,n);if(d<best)best=d;if(best===0)return{juste:true,presque:false,distance:0};}
+    if(best===1&&(modeLettres||graphemes(n).length<3))best=2;}
+  return{juste:false,presque:best===1,distance:best};}
+function juste(saisie,reps,langue){return comparer(saisie,reps,langue).juste;}
+const echelon=elo=>Math.max(1,Math.floor(elo/100));
+const scoreAff=a=>String(a.elo);
+
+/* ================= Interface ================= */
+const $=id=>document.getElementById(id);
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
+const U={ui:'fr',cible:null,theme:'auto',clavier:true,cur:null,phase:'saisie',ecran:'pratique'};
+const t=k=>(T[U.ui]&&T[U.ui][k])||T.en[k]||k;
+/* ---------- Interface progressive (v5) ----------
+   Chaque chaîne de l'écran de pratique, des onglets et du tableau de progression a un Elo (sa difficulté dans la langue apprise).
+   Elo de l'apprenant dans la langue apprise ≥ Elo de la chaîne → la chaîne s'affiche dans la langue apprise ; sinon dans la langue connue.
+   Boutons simples d'abord, puis retours courts, puis « Proposer une traduction » (1200, exemple d'Alan), puis les phrases longues.
+   Accueil et réglages restent dans la langue connue (il faut pouvoir revenir en arrière). Chaînes br et ta : à relire. */
+const ELO_UI={verifier:1000,juste:1000,suivante:1050,nsp:1050,nav_pratique:1100,reponse:1100,pas_tout:1150,pratiquer:1150,
+  prop_b:1200,prop_ouvrir:1200,reessayer:1200,presque:1250,nav_progres:1250,jours:1250,annuler:1300,nsp2:1300,tu_as_ecrit:1300,n_rep:1300,
+  a_apprendre:1350,nav_reglages:1350,prop_ok:1400,avec_trad:1400,prog_titre:1400,en_cours:1400,serie:1450,reussite:1450,
+  voici_trad:1450,presque_x:1500,prop_q:1500,sig_titre:1500,plus:1500,sig_ok:1500,score:1100,voir_trad:1250,tag_lettres:1600,prop_q_ko:1550,changer_niv:1550,
+  ajouter:1550,sig_env:1600,tag:1600,prog_vide:1600,sig_1:1650,sig_2:1650,sig_3:1700,sig_4:1650,sig_5:1300,sig_corr:1700,sig_expl:1700,plus_de_phrase:1650};
+const enCible=(k,elo,c)=>!!(c&&c!==U.ui&&T[c]&&T[c][k]&&elo!=null&&ELO_UI[k]!=null&&elo>=ELO_UI[k]);
+const tl=k=>enCible(k,U.elo,U.cible)?U.cible:U.ui;      // langue dans laquelle la chaîne s'affiche
+const tp=k=>tl(k)===U.ui?t(k):T[U.cible][k];             // texte progressif
+const elp=(tag,cls,k,suffixe)=>{const e=el(tag,cls,tp(k)+(suffixe||''));e.lang=tl(k);return e;};
+function bilanInterface(c,elo){const ks=Object.keys(ELO_UI).filter(k=>T[c]&&T[c][k]);const n=ks.filter(k=>enCible(k,elo,c)).length;
+  const proch=ks.filter(k=>!enCible(k,elo,c)).sort((x,y)=>ELO_UI[x]-ELO_UI[y])[0];return{n,total:ks.length,proch};}
+
+function traduireDOM(){
+  document.documentElement.lang=U.ui;
+  document.querySelectorAll('[data-t]').forEach(n=>{n.textContent=tp(n.dataset.t);n.lang=tl(n.dataset.t);});
+  $('b-sig').setAttribute('aria-label',tp('plus'));$('b-sig').title=tp('plus');
+}
+function appliquerTheme(){if(U.theme==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=U.theme;}
+function reseau(){const on=navigator.onLine;$('horsligne').hidden=on;$('horsligne').textContent=t('hors_ligne');
+  const r=$('etat-reseau');r.classList.toggle('off',!on);r.querySelector('span').textContent=on?t('en_ligne'):t('hors_ligne');}
+addEventListener('online',reseau);addEventListener('offline',reseau);
+
+async function chip(){const a=U.cible&&await api.etat(U.cible);const c=$('chip');c.replaceChildren();
+  const avant=U.elo;U.elo=a?a.elo:null;if(avant!==U.elo)traduireDOM();
+  if(!a)return;const sc=el('span','niv',scoreAff(a));sc.title=t('score');c.append(sc,nomLangue(U.cible));
+  if(U.delta){const d=el('span','delta '+(U.delta>0?'plus':'moins'),(U.delta>0?'+':'−')+Math.abs(U.delta));c.append(d);U.delta=0;}
+  c.onclick=()=>aller('progres');}
+
+function aller(ecran){U.ecran=ecran;['pratique','progres','reglages','comment','atelier'].forEach(e=>$('e-'+e).hidden=e!==ecran);
+  document.querySelectorAll('#onglets button').forEach(b=>b.toggleAttribute('aria-current',false)||b.dataset.ecran===ecran&&b.setAttribute('aria-current','page'));
+  if(ecran==='progres')progres();if(ecran==='reglages')reglages();if(ecran==='comment'||ecran==='atelier')window.dispatchEvent(new CustomEvent('elo:ecran',{detail:ecran}));if(ecran==='pratique'&&!U.cur)suivante();clavier();scrollTo(0,0);}
+document.querySelectorAll('#onglets button').forEach(b=>b.addEventListener('click',()=>aller(b.dataset.ecran)));
+
+/* ---------- Accueil : langue connue → langue à pratiquer → niveau ---------- */
+async function accueil(etape){
+  const A=$('accueil'),D=$('accueil-dedans');A.hidden=false;D.replaceChildren();
+  const etapes=el('div','etapes');['parle','apprend','niveau'].forEach((x,i)=>{const s=el('span');if(['parle','apprend','niveau'].indexOf(etape)>=i)s.className='f';etapes.append(s);});
+  D.append(etapes);
+  if(etape!=='parle'){const r=el('button','retourner','← '+t('retour'));r.type='button';
+    r.onclick=()=>etape==='niveau'?accueil('apprend'):(U.profilFait?fermerAccueil():accueil('parle'));D.append(r);}
+  const h=el('h1','grand');const L=await api.langues();const liste=el('div','liste');
+  const bouton=(code,nom,desc,fn,barres)=>{const b=el('button');b.type='button';b.append(el('span','code',code));
+    const tx=el('span');tx.append(el('span','nom',nom));if(desc)tx.append(el('span','desc',desc));b.append(tx);
+    if(barres){const z=el('span','barres');for(let i=0;i<5;i++){const k=el('i',i<barres?'p':'');k.style.height=(6+i*4)+'px';z.append(k);}b.append(z);}
+    b.onclick=fn;liste.append(b);};
+  if(etape==='parle'){
+    h.append(el('span','ind','a'),'_');D.append(h,el('p','explique',t('q_parle')));
+    L.interface.forEach(c=>bouton(CODES[c],NOMS[c],A_RELIRE.includes(c)?t('a_relire'):'',async()=>{U.ui=c;await api.majProfil({ui:c});traduireDOM();accueil('apprend');}));
+  }else if(etape==='apprend'){
+    h.textContent=t('q_apprend');D.append(h,el('p','explique',t('q_apprend_x')));
+    const etats=await api.tousEtats();
+    const choisir=c=>async()=>{U.cible=c;await api.majProfil({cible:c});if(etats[c])fermerAccueil(true);else accueil('niveau');};
+    const desc=c=>c==='ta'?t('non_relu'):(etats[c]?t('en_cours')+' · '+t('score')+' '+scoreAff(etats[c]):'');
+    const tri=[...PRINCIPALES.filter(c=>L.apprises.includes(c)),...Object.keys(etats).filter(c=>!PRINCIPALES.includes(c)&&L.apprises.includes(c))];
+    tri.forEach(c=>bouton(CODES[c]||c.toUpperCase().slice(0,3),nomLangue(c),desc(c),choisir(c)));
+    const autres=L.apprises.filter(c=>!tri.includes(c)).sort((x,y)=>nomLangue(x).localeCompare(nomLangue(y)));
+    if(autres.length){D.append(liste);const det=el('details','autres-langues');det.append(el('summary',null,t('autres_langues').replace('%n',autres.length)));
+      const l2=el('div','liste');autres.forEach(c=>{const b=el('button');b.type='button';b.append(el('span','code',c.slice(0,3).toUpperCase()));const tx=el('span');tx.append(el('span','nom',nomLangue(c)),el('span','desc','Belebele · '+c));b.append(tx);b.onclick=choisir(c);l2.append(b);});
+      det.append(l2);D.append(det);return;}
+  }else{
+    h.textContent=t('q_niveau');D.append(h,el('p','explique',t('q_niveau_x')));
+    NIVEAUX.forEach((n,i)=>bouton(String(n.elo),t('n'+i),t('n'+i+'x'),async()=>{await api.choisirNiveau(U.cible,i);await api.majProfil({cible:U.cible});fermerAccueil(true);},i+1));
+  }
+  D.append(liste);
+}
+function fermerAccueil(relancer){$('accueil').hidden=true;U.profilFait=true;chip();if(relancer){U.cur=null;aller('pratique');}}
+
+/* ---------- Pratique ---------- */
+function points(a){const P=$('points');P.replaceChildren();const h=(a&&a.histo)||[];for(let i=0;i<20;i++){const v=h[h.length-20+i];P.append(el('li',v===1?'v':v===0?'x':v===0.5?'m':''));}}
+function champ(p){
+  const i=el('input');i.type='text';i.id='saisie';i.autocomplete='off';i.spellcheck=false;i.inputMode=U.clavier?'none':'text';i.setAttribute('autocapitalize','off');i.setAttribute('autocorrect','off');
+  i.setAttribute('aria-label',t(estL(p)?'tag_lettres':'tag'));i.lang=p.langue;i.style.width=Math.max(3,p.reste+1.5)+'ch';
+  i.addEventListener('input',()=>{const n=graphemes(i.value).length;[...$('cases').children].forEach((c,k)=>c.classList.toggle('p',k<n));});
+  i.addEventListener('input',majVoyelles);
+  i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();valider();}});return i;}
+/* Retour d'Alan (2026-12-13) : après une erreur, la réponse tapée disparaissait au profit de la correction, si bien qu'on croyait
+   la bonne réponse refusée. On montre maintenant ce qui a été tapé (en rouge, lettres fausses surlignées) à côté de la bonne réponse. */
+function aligner(saisie,mot,langue,modeLettres){
+  const n=graphemes(norm(mot,langue)),h=n[0]||'',s0=norm(saisie,langue);
+  const cands=[saisie.trim(),(graphemes(mot)[0]||'')+saisie.trim()];
+  const brut=modeLettres?cands[0]:cands[lev(s0,n.join(''))<=lev(h+s0,n.join(''))?0:1];   // ce que la personne voyait dans le trou
+  const A=graphemes(brut),An=A.map(g=>norm(g,langue)),B=n;const D=[];
+  for(let i=0;i<=A.length;i++){D[i]=[];for(let j=0;j<=B.length;j++)D[i][j]=i&&j?Math.min(D[i-1][j]+1,D[i][j-1]+1,D[i-1][j-1]+(An[i-1]===B[j-1]?0:1)):i+j;}
+  const faux=new Array(A.length).fill(false);let i=A.length,j=B.length,manque=0;
+  while(i>0||j>0){if(i&&j&&D[i][j]===D[i-1][j-1]+(An[i-1]===B[j-1]?0:1)){if(An[i-1]!==B[j-1])faux[i-1]=true;i--;j--;}
+    else if(i&&D[i][j]===D[i-1][j]+1){faux[i-1]=true;i--;}else{manque++;j--;}}
+  return{A,faux,manque};}
+function tape(saisie,mot,langue){const x=aligner(saisie,mot,langue,estL(U.cur));const w=el('span','tape');w.lang=langue;
+  x.A.forEach((g,k)=>w.append(x.faux[k]?el('mark',null,g):g));if(x.manque&&!x.faux.some(Boolean))w.append(el('mark','manque','_'));return w;}
+function dessiner(p,mot,ko,saisie){
+  const P=$('phrase');P.lang=p.langue;P.classList.toggle('long',!!p.long);P.classList.toggle('lettres',estL(p));P.replaceChildren(p.avant);
+  if(mot&&ko&&saisie&&saisie.trim()){P.append(tape(saisie,mot,p.langue),el('span','fleche','→'),el('span','rep corr',mot));}
+  else if(mot)P.append(el('span','rep'+(ko?' ko':''),mot));
+  else{const tr=el('span','trou'),l=el('span','ligne-trou'),c=el('span','cases');c.id='cases';
+    for(let k=0;k<p.reste;k++)c.append(el('span'));if(p.indice)l.append(el('span','ind',p.indice));l.append(champ(p));tr.append(l,c);P.append(tr);
+    setTimeout(()=>{const s=$('saisie');if(s&&(U.clavier||!matchMedia('(pointer:coarse)').matches))s.focus({preventScroll:true});montrerTrou();},0);}
+  P.append(p.apres);clavier();}
+function boutons(kp,ks,kt){const V=$('valider'),P=$('passer'),W=$('voir-trad');V.textContent=tp(kp);V.lang=tl(kp);V.dataset.k=kp;
+  P.textContent=ks?tp(ks):'';P.lang=ks?tl(ks):'';P.dataset.k=ks||'';P.hidden=!ks;
+  /* v7 : troisième option, quand une traduction existe — voir la traduction au lieu de dire « je ne sais pas » */
+  W.hidden=!kt;W.textContent=kt?tp(kt):'';W.lang=kt?tl(kt):'';}
+async function suivante(){
+  if(!U.cible)return;U.phase='saisie';const R=$('retour');R.replaceChildren();R.removeAttribute('data-etat');apres(false);$('trad').hidden=true;$('trad').replaceChildren();$('extra').replaceChildren();$('source').hidden=true;
+  const p=await api.phraseSuivante(U.ui,U.cible);U.cur=p;points(await api.etat(U.cible));
+  $('relire').hidden=!(p&&(p.aRelire||U.cible==='ta'));$('relire').textContent=t('non_relu');
+  if(!p){$('cons').hidden=true;$('phrase').replaceChildren(elp('span','vide','plus_de_phrase'));clavier();boutons('pratiquer');U.phase='vide';return;}
+  {const C=$('cons');C.hidden=!estL(p);C.textContent=tp('tag_lettres');C.lang=tl('tag_lettres');}
+  dessiner(p);boutons('verifier','nsp',p.aTraduction?'voir_trad':null);montrerSource(p);}
+function valider(passer){if(U.phase==='saisie')premier(passer,1);else if(U.phase==='presque')premier(passer,2);else if(U.phase==='second')second(passer);else if(U.phase==='fini')suivante();else if(U.phase==='vide')aller('progres');}
+/* « Je ne sais pas » avec du texte dans le champ : on valide le texte (sur mobile, la fermeture du clavier peut déplacer les boutons sous le doigt). */
+const lire=passer=>{const v=$('saisie')?$('saisie').value:'';return v;};
+function ecrit(R,saisie){if(!saisie||!saisie.trim())return;const p=elp('p','ecrit','tu_as_ecrit',' ');const b=el('b');b.append(tape(saisie,U.res.mot,U.cible));p.append(b);R.append(p);}
+async function premier(passer,essai,aide){U.phase='attente';const saisie=aide?'':lire(passer);const r=await api.repondre(U.ui,U.cible,U.cur,saisie,essai,aide);U.res=r;if(r.delta)U.delta=r.delta;
+  const a=await api.etat(U.cible);points(a);await chip();const R=$('retour');R.replaceChildren();
+  apres(true);
+  if(r.horsLigne){R.dataset.etat='presque';R.append(elp('p','titre-retour','enregistre_hl'),el('p','petit',t('enregistre_hl_x')));fin();return;}
+  if(r.presque){U.phase='presque';R.dataset.etat='presque';R.append(elp('p','titre-retour','presque'),elp('p','petit','presque_x'));
+    boutons('verifier','nsp');const i=$('saisie');if(i){i.focus();i.select();}return;}
+  if(r.elo!=null)R.append(scoreLigne(r));
+  if(r.details&&U.details)R.append(panneauDetails(r.details,t));
+  if(r.juste){dessiner(U.cur,r.mot);R.dataset.etat='ok';R.prepend(el('p','titre-retour',tp('juste')+(r.r===0.5?' ½':'')));if(!U.cur.aTraduction)proposition(false);fin();}
+  else if(U.cur.aTraduction){U.phase='second';R.dataset.etat='ko';const ti=el('p','titre-retour',aide?tp('voici_trad'):tp('pas_tout')+' · '+tp('voici_trad'));R.prepend(ti);ecrit(R,saisie);
+    /* v6 : la traduction va dans la carte, sous la phrase, et y reste après le second essai, à côté de la correction. */
+    const tr=r.traduction||await api.traduction(U.ui,U.cur);const d=$('trad');d.textContent=tr;d.lang=U.ui;d.hidden=false;dessiner(U.cur);boutons('reessayer','nsp2');}
+  else{dessiner(U.cur,r.mot,true,saisie);R.dataset.etat='ko';R.prepend(el('p','titre-retour',tp('reponse')+' '+r.mot));proposition(true);fin();}}
+/* v7 : le score en direct et son évolution, après chaque premier essai (le seul qui fait bouger l'Elo). */
+function scoreLigne(r){const p=el('p','score-ligne');const k=el('span',null,tp('score')+' ');k.lang=tl('score');const b=el('b',null,String(r.elo));p.append(k,b);
+  if(r.delta){p.append(el('span','delta '+(r.delta>0?'plus':'moins'),(r.delta>0?'+':'−')+Math.abs(r.delta)));}return p;}
+function montrerSource(p){const S=$('source');S.replaceChildren();if(!p||!p.source){S.hidden=true;return;}
+  S.append(t('source')+' : ');if(p.source.lien&&/^https:\/\//.test(p.source.lien)){const a=el('a',null,p.source.nom);a.href=p.source.lien;a.target='_blank';a.rel='noopener';S.append(a);}else S.append(p.source.nom);
+  if(p.source.licence)S.append(' · '+p.source.licence);S.hidden=false;}
+async function second(passer){U.phase='attente';const saisie=lire(passer);const s=await api.secondEssai(U.cur,saisie);const R=$('retour');
+  dessiner(U.cur,U.res.mot,!s.juste,s.juste?'':saisie);R.replaceChildren(el('p','titre-retour',s.juste?tp('avec_trad'):tp('reponse')+' '+U.res.mot));
+  if(s.juste)R.append(elp('p','petit','sans_perte'));else R.append(elp('p','petit','a_apprendre'));
+  if(s.details&&U.details)R.append(panneauDetails(s.details,t));
+  if(s.elo!=null){R.append(scoreLigne({elo:s.elo,delta:s.delta}));if(s.delta)U.delta=s.delta;points(await api.etat(U.cible));await chip();}
+  R.dataset.etat=s.juste?'ok':'ko';fin();}
+/* Proposition de traduction vers la langue connue : après une réussite, et aussi après un échec (phrase comprise, mot introuvable → pertinence −1). */
+/* v6 : repliée par défaut. Un lien discret « Proposer une traduction » déplie la zone sous les boutons, dans le flux, jamais par-dessus la phrase. */
+function proposition(apresEchec){const X=$('extra');X.replaceChildren();
+  const o=elp('button','lien-prop','prop_ouvrir');o.type='button';o.id='prop-ouvrir';o.setAttribute('aria-expanded','false');o.setAttribute('aria-controls','prop-zone');
+  const d=el('div','prop');d.id='prop-zone';d.hidden=true;const lab=elp('label',null,apresEchec?'prop_q_ko':'prop_q');const ta=el('textarea');ta.id='prop';lab.htmlFor='prop';ta.lang=U.ui;
+  ta.addEventListener('keydown',e=>e.stopPropagation());const b=elp('button','bt sec petit','prop_b');b.type='button';
+  b.onclick=async()=>{if(!ta.value.trim())return;b.disabled=true;const q=await api.proposerTraduction(U.cur.id,U.ui,ta.value.trim(),apresEchec);ta.disabled=true;b.replaceWith(elp('span','merci','prop_ok'));
+    if(q&&q.rendu){const R=$('retour');R.dataset.etat='ok';R.append(elp('p','petit','rendu'),scoreLigne({elo:q.elo,delta:q.rendu}));points(await api.etat(U.cible));await chip();}};
+  o.onclick=()=>{const ouvrir=d.hidden;d.hidden=!ouvrir;o.setAttribute('aria-expanded',String(ouvrir));if(ouvrir){ta.focus({preventScroll:true});d.scrollIntoView({block:'nearest'});}};
+  d.append(lab,ta,b);X.append(o,d);}
+/* Après une réponse, le pied (retour + boutons) suit la carte au lieu de rester collé en bas de l'écran. */
+function apres(oui){$('e-pratique').querySelector('.pied').classList.toggle('apres',oui);}
+function fin(){U.phase='fini';boutons('suivante');if(U.cur&&!U.cur.horsLigne)api.preparerReserve(U.ui,U.cible);if(U.cur&&U.cur.aNotes&&!U.cur.horsLigne)afficherNotes(api,U.cur,$('extra')).catch(()=>{});montrerSource(U.cur);if(!matchMedia('(pointer:coarse)').matches)$('valider').focus();else scrollTo({top:0});}
+/* Garder le focus du champ pendant l'appui : le clavier ne se ferme pas avant le clic, la mise en page ne bouge pas sous le doigt. */
+['valider','passer','voir-trad'].forEach(id=>$(id).addEventListener('mousedown',e=>{if(document.activeElement&&document.activeElement.id==='saisie')e.preventDefault();}));
+$('valider').addEventListener('click',()=>valider(false));
+$('passer').addEventListener('click',()=>valider(true));
+$('voir-trad').addEventListener('click',()=>{if(U.phase==='saisie'&&U.cur&&U.cur.aTraduction){$('voir-trad').hidden=true;premier(false,1,'traduction');}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&U.phase==='fini'&&U.ecran==='pratique'&&$('feuille').hidden&&!/TEXTAREA|INPUT|SELECT|BUTTON/.test(e.target.tagName)){e.preventDefault();suivante();}
+  if(e.key==='Escape'&&!$('feuille').hidden)fermerFeuille();});
+
+/* ---------- Clavier virtuel (v9) ----------
+   Un clavier par langue cible, posé au-dessus des onglets tant qu'il y a un trou à remplir. Le champ passe en inputmode="none" :
+   le clavier du téléphone ne s'ouvre pas par-dessus. Un clavier physique marche toujours. Masqué, le clavier du téléphone revient.
+   Ukrainien : ЙЦУКЕН. Français et breton : AZERTY, accents en haut ; le breton a c'h, ch, zh et ñ.
+   Tamoul : ordre alphabétique (voyelles, puis consonnes). Après une consonne, les touches de voyelles montrent la syllabe obtenue (க → கா கி கீ…)
+   et ajoutent le signe ; sinon elles écrivent la voyelle indépendante. ⌫ retire un signe à la fois. */
+const CLAVIERS={
+  uk:['й ц у к е н г ш щ з х','ф і в а п р о л д ж є','ґ я ч с м и т ь б ю ї'],
+  fr:['é è ê ë à â ç î ï ô','a z e r t y u i o p','q s d f g h j k l m',"w x c v b n û ù œ ' -"],
+  br:["c'h ch zh ñ ù ê é è ü ' -",'a z e r t y u i o p','q s d f g h j k l m','w x c v b n'],
+  ta:['க ங ச ஞ ட ண த ந ன','ப ம ய ர ற ல ள ழ வ']};
+const TA_AUTRES='ஜ ஷ ஸ ஹ க்ஷ ஸ்ரீ',TA_VOY=[['அ','ஆ','இ','ஈ','உ','ஊ','எ'],['ஏ','ஐ','ஒ','ஓ','ஔ','்','ஃ']];
+const TA_SIGNE={'ஆ':'ா','இ':'ி','ஈ':'ீ','உ':'ு','ஊ':'ூ','எ':'ெ','ஏ':'ே','ஐ':'ை','ஒ':'ொ','ஓ':'ோ','ஔ':'ௌ','்':'்'};
+const curseur=i=>i.selectionStart==null?i.value.length:i.selectionStart;
+function inserer(x){const i=$('saisie');if(!i)return;const a=curseur(i),b=i.selectionEnd==null?a:i.selectionEnd;
+  const g=x===null?(a===b?i.value.slice(0,a).replace(/.$/su,''):i.value.slice(0,a)):i.value.slice(0,a)+x;
+  i.value=g+i.value.slice(b);i.focus({preventScroll:true});i.setSelectionRange(g.length,g.length);i.dispatchEvent(new Event('input',{bubbles:true}));}
+/* Consonne tamoule nue juste avant le curseur : elle attend une voyelle (ou le pulli). */
+function consonneTa(){const i=$('saisie');if(!i)return'';const m=/(க்ஷ|[க-ஹ])$/u.exec(i.value.slice(0,curseur(i)));return m?m[1]:'';}
+function majVoyelles(){const K=$('clavier');if(K.hidden||K.lang!=='ta')return;const c=consonneTa();
+  K.querySelectorAll('[data-voy]').forEach(b=>{const v=b.dataset.voy,s=TA_SIGNE[v];b.textContent=c&&s?c+s:v==='்'?'◌்':v;b.disabled=v==='்'&&!c;});}
+document.addEventListener('selectionchange',majVoyelles);
+function touche(txt,cls,fn,nom){const b=el('button',cls,txt);b.type='button';b.tabIndex=-1;if(nom)b.setAttribute('aria-label',nom);
+  b.addEventListener('mousedown',e=>e.preventDefault()); // le champ garde le curseur
+  b.addEventListener('click',fn);return b;}
+function clavier(){const K=$('clavier'),O=$('clav-ouvrir'),lg=U.cur&&U.cur.langue,utile=!!($('saisie')&&CLAVIERS[lg]&&U.ecran==='pratique');
+  O.hidden=!utile||U.clavier;O.textContent='⌨ '+t('clavier');K.hidden=!utile||!U.clavier;
+  if(!K.hidden){K.lang=lg;K.setAttribute('aria-label',t('clavier'));K.replaceChildren();
+    const rang=L=>{const r=el('div','rang');r.append(...L);K.append(r);};const lettre=x=>touche(x,'',()=>inserer(x));
+    if(lg==='ta')TA_VOY.forEach(r=>rang(r.map(v=>{const b=touche(v,'voy',()=>{const c=consonneTa();inserer(c&&TA_SIGNE[v]?TA_SIGNE[v]:v);});b.dataset.voy=v;return b;})));
+    CLAVIERS[lg].forEach((r,k)=>rang((lg==='ta'&&k===1&&U.taAutres?TA_AUTRES:r).split(' ').map(lettre)));
+    const bas=[touche('⌨↓','fn',()=>basculerClavier(false),t('clav_cacher'))];
+    if(lg==='ta'){const b=touche(U.taAutres?'ப ம':'ஜ ஸ','fn',()=>{U.taAutres=!U.taAutres;clavier();},t('clav_autres'));b.setAttribute('aria-pressed',!!U.taAutres);bas.push(b);}
+    if(lg==='uk')bas.push(lettre("'"),lettre('-'));
+    bas.push(touche(t('clav_esp'),'esp',()=>inserer(' ')),touche('⌫','fn',()=>inserer(null),t('clav_eff')),touche('↵','ok',()=>valider(false),t('verifier')));
+    rang(bas);majVoyelles();}
+  document.documentElement.style.setProperty('--clav',K.hidden?'0px':K.offsetHeight+'px');}
+async function basculerClavier(on){U.clavier=on;await api.majProfil({clavier:on});clavier();const i=$('saisie');if(i){i.inputMode=on?'none':'text';i.blur();i.focus({preventScroll:true});montrerTrou();}}
+$('clav-ouvrir').addEventListener('click',()=>basculerClavier(true));
+/* Phrase longue : amener le trou dans la partie visible, entre l'en-tête et le pied. */
+function montrerTrou(){const s=$('saisie');if(!s)return;const r=s.getBoundingClientRect(),P=$('e-pratique').querySelector('.pied'),K=$('clavier');
+  const bas=P.classList.contains('apres')?(K.hidden?innerHeight-70:K.getBoundingClientRect().top):Math.min(P.getBoundingClientRect().top,innerHeight);
+  if(r.bottom>bas-8||r.top<60)scrollBy({top:r.top-Math.max(70,(bas-60)/2)});}
+
+/* ---------- Signalement (feuille du bas) ---------- */
+function fermerFeuille(){$('feuille').hidden=true;$('voile').hidden=true;}
+$('voile').addEventListener('click',fermerFeuille);
+$('b-sig').addEventListener('click',()=>{if(!U.cur)return;const F=$('feuille');F.replaceChildren();F.setAttribute('aria-label',tp('sig_titre'));
+  F.append(elp('h2',null,'sig_titre'));const o=el('div','options');
+  ['orthographe','reponse','sens','traduction','autre'].forEach((v,i)=>{const l=el('label');const r=el('input');r.type='radio';r.name='sig';r.value=v;if(!i)r.checked=true;const sp=elp('span',null,'sig_'+(i+1));l.append(r,sp);o.append(l);});
+  const c=el('input','champ');c.type='text';c.placeholder=tp('sig_corr');const x=el('textarea');x.placeholder=tp('sig_expl');
+  const b=el('div','boutons');const an=elp('button','bt sec','annuler');an.type='button';an.onclick=fermerFeuille;
+  const env=elp('button','bt prim','sig_env');env.type='button';
+  env.onclick=async()=>{await api.signaler(U.cur.id,F.querySelector('input[name=sig]:checked').value,c.value.trim(),x.value.trim());F.replaceChildren(elp('h2',null,'sig_ok'));setTimeout(fermerFeuille,900);};
+  b.append(an,env);F.append(o,c,x,b);F.hidden=false;$('voile').hidden=false;F.querySelector('input').focus();});
+
+/* ---------- Progrès ---------- */
+function courbe(v){const W=300,H=64;if(v.length<2)v=[v[0]||1000,v[0]||1000];const mn=Math.min(...v)-20,mx=Math.max(...v)+20;
+  const pts=v.map((y,i)=>[i*W/(v.length-1),H-4-(y-mn)/(mx-mn)*(H-8)]);const d='M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L');
+  const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 '+W+' '+H);s.setAttribute('preserveAspectRatio','none');s.classList.add('courbe');
+  s.innerHTML='<path class="a" d="'+d+' L'+W+' '+H+' L0 '+H+' Z"/><path class="l" d="'+d+'" vector-effect="non-scaling-stroke"/>';return s;}
+async function progres(){manquantes();const E=await api.tousEtats();const B=$('langues');B.replaceChildren();
+  const ordre=Object.keys(E).sort((x,y)=>(y===U.cible)-(x===U.cible)||E[y].n-E[x].n);
+  ordre.forEach(c=>{const a=E[c];const d=el('article','langue'+(c===U.cible?' cur':''));
+    const h=el('div','tete');const nm=el('div');nm.append(el('p','nom',nomLangue(c)),el('span','sous-cecr',(c===U.cible?tp('score'):t('score'))+' · '+t('echelon').replace('%n',echelon(a.elo))));h.append(nm,el('span','cecr',scoreAff(a)));d.append(h);
+    if(c!==U.ui&&T[c]){const b=bilanInterface(c,a.elo);const q=el('p','iface');
+      q.textContent=(b.n===b.total?t('iface_tout'):t('iface')).replace('%n',b.n).replace('%t',b.total).replace('%l',NOMS[c])+(A_RELIRE.includes(c)&&b.n?' · '+t('a_relire'):'');
+      if(b.proch){q.append(el('br'),t('iface_proch').replace('%s',T[c][b.proch]).replace('%e','Elo '+ELO_UI[b.proch]));}d.append(q);}
+    if(a.n){d.append(courbe(a.courbe));const st=el('div','stats');
+      const taux=a.histo.length?Math.round(100*a.histo.reduce((x,y)=>x+y,0)/a.histo.length)+'%':'—';
+      [[a.n,'n_rep'],[taux,'reussite'],[a.serie,'serie'],[a.jours.length,'jours']].forEach(([v,l])=>{const x=el('div');x.append(el('b',null,String(v)),c===U.cible?elp('span',null,l):t(l));st.append(x);});d.append(st);}
+    else d.append(c===U.cible?elp('p','vide-prog','prog_vide'):el('p','vide-prog',t('prog_vide')));
+    const ac=el('div','actions-langue');const p=c===U.cible?elp('button','bt prim petit','pratiquer'):el('button','bt prim petit',t('pratiquer'));p.type='button';
+    p.onclick=async()=>{U.cible=c;await api.majProfil({cible:c});U.cur=null;chip();aller('pratique');};
+    const n=c===U.cible?elp('button','bt sec petit','changer_niv'):el('button','bt sec petit',t('changer_niv'));n.type='button';n.onclick=()=>{U.cible=c;accueil('niveau');};
+    ac.append(p,n);d.append(ac);B.append(d);});}
+$('ajouter').addEventListener('click',()=>accueil('apprend'));
+async function manquantes(){const D=$('manquantes');if(!U.cible){D.hidden=true;return;}const L=await api.manquantes(U.ui,U.cible);D.hidden=false;
+  $('manq-titre').textContent=t('manq_titre')+' · '+L.length;$('manq-x').textContent=L.length?t('manq_x'):t('manq_vide');
+  const O=$('manq-liste');O.replaceChildren();L.slice(0,20).forEach(m=>{const li=el('li');const ph=el('p','manq-ph',m.texte);ph.lang=m.langue;
+    const v=el('p','petit',t('votes').replace('%n',m.votes));const ta=el('textarea');ta.lang=U.ui;ta.value=m.mien||'';ta.rows=2;ta.addEventListener('keydown',e=>e.stopPropagation());
+    const b=el('button','bt sec petit',t('prop_b'));b.type='button';b.onclick=async()=>{if(!ta.value.trim())return;b.disabled=true;await api.proposerTraduction(m.id,U.ui,ta.value.trim(),false);manquantes();};
+    li.append(ph,v,ta,b);O.append(li);});}
+
+/* ---------- Réglages ---------- */
+function reglages(){const C=$('choix-interface');C.replaceChildren();
+  Object.keys(NOMS).forEach(c=>{const b=el('button',null,NOMS[c]);b.type='button';b.setAttribute('aria-pressed',c===U.ui);b.lang=c;
+    b.onclick=async()=>{U.ui=c;await api.majProfil({ui:c});traduireDOM();reglages();reseau();chip();clavier();
+      /* la phrase en cours reste ; seule la langue des traductions et de l'interface change */
+      if(U.cur){if(U.phase==='saisie')boutons('verifier','nsp',U.cur.aTraduction?'voir_trad':null);else if(U.phase==='presque')boutons('verifier','nsp');else if(U.phase==='fini')boutons('suivante');}};
+    C.append(b);});
+  $('note-interface').hidden=!A_RELIRE.includes(U.ui);$('note-interface').textContent=t('a_relire');
+  const H=$('choix-theme');H.replaceChildren();['auto','clair','sombre'].forEach(v=>{const b=el('button',null,t(v));b.type='button';b.setAttribute('aria-pressed',v===U.theme);
+    b.onclick=async()=>{U.theme=v;await api.majProfil({theme:v});appliquerTheme();reglages();};H.append(b);});
+  api.profil().then(p=>{$('test-auteurs').checked=!!(p&&p.testAuteurs);$('mode-details').checked=!!U.details;});
+  {const L=api.etatLocal();$('persistance').textContent=(L.persistant?t('persistant_oui'):t('persistant_non'))+(L.file.length?' · '+t('file_attente').replace('%n',L.file.length):'');}
+  reseau();}
+$('test-auteurs').addEventListener('change',e=>api.majProfil({testAuteurs:e.target.checked}));
+$('exporter').addEventListener('click',async()=>{const d=await api.exporter();const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:'application/json'}));a.download='elo-mes-donnees.json';a.click();});
+$('importer').addEventListener('click',()=>$('fichier-import').click());
+$('fichier-import').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{await api.importer(JSON.parse(await f.text()));location.reload();}catch(x){alert(t('import_ko'));}});
+$('mode-details').addEventListener('change',e=>{U.details=e.target.checked;api.majProfil({details:U.details});});
+$('effacer').addEventListener('click',async()=>{if(!confirm(t('effacer_q')))return;await api.effacer();location.reload();});
+
+/* ---------- Démarrage ---------- */
+(async()=>{
+  const p=await api.profil();
+  if(p){U.ui=p.ui||U.ui;U.cible=p.cible||null;U.theme=p.theme||'auto';U.clavier=p.clavier!==false;U.details=!!p.details;}
+  else{const n=(navigator.language||'fr').slice(0,2);U.ui=NOMS[n]?n:'en';}
+  installerPlus({api,U,t,$,el,aller,nomLangue,NOMS});
+  appliquerTheme();traduireDOM();reseau();
+  if(!p||!p.cible||!(await api.etat(p.cible))){U.cible=undefined;accueil(p&&p.ui?'apprend':'parle');aller('pratique');return;}
+  U.profilFait=true;chip();aller('pratique');
+})();
+/* Une erreur du serveur (limite de débit, émission expirée…) ne doit pas bloquer l'écran : on l'affiche et on rend la main. */
+addEventListener('unhandledrejection',e=>{const R=$('retour');if(!R)return;R.dataset.etat='ko';R.append(el('p','petit',(U.ui==='fr'?'Le serveur a refusé : ':'Server refused: ')+((e.reason&&e.reason.message)||e.reason)));
+  if(U.phase==='attente'){U.phase='fini';boutons('suivante');}});
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

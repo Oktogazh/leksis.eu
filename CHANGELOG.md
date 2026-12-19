@@ -4,6 +4,23 @@ All notable changes to Leksis. Each section is one loop — a unit of work, not 
 unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
+
+## Learning the words: the cloze exercise arrives
+
+**ADR-0021**, not yet released. A dictionary describes words; this loop adds a way to learn
+them. The cloze exercise hides a letter or a word in a real sentence and rates the learner and
+the exercise on one scale with Glicko.
+
+- **`packages/glicko`**: the rating model (Rasch logistic regression with uncertainty),
+  starting difficulties, the "understand, don't guess" scoring, exercise selection.
+- **`apps/elo-api`**: Hono API on its own ArangoDB database `elo` — anonymous sessions, an
+  append-only attempt log with predictions and surprise in bits, anti-cheating guards,
+  translations by consensus, notes, and the speakers' workshop.
+- **`apps/elo-web`**: the static front — offline queue, details mode under each attempt, a
+  "how it works" page with a simulator, the workshop.
+- **Deploy**: two services in `docker-compose.yml`, a fail-closed `elo.leksis.eu` block in the
+  `Caddyfile`, a `test-elo` CI job against a real ArangoDB.
+
 ## A category says what a headword is, and the tables say how it varies
 
 **ADR-0020**, released as **v0.29.0**. The merge above asked a language to

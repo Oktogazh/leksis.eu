@@ -6,3 +6,7 @@ dist/
 .env.local
 .DS_Store
 .fly/
+
+# Exercice à trous (elo) : fichiers d'import construits localement
+/data/elo/import/
+/data/elo/sources/
