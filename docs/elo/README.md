@@ -9,6 +9,7 @@ Un exercice de langue à trous, omnilingue : on masque une lettre ou un mot d'un
 | `packages/glicko` | module partagé (TypeScript, testé) : formules Glicko, niveaux et difficultés de départ, barème « comprendre, pas deviner », tirage, comparaison des réponses |
 | `apps/elo-api` | API Hono + arangojs, base ArangoDB **`elo`** (séparée de `leksis`) : sessions anonymes, journal des parties en ajout seul, garde-fous anti-triche, traductions (consensus à trois), notes, atelier des locuteurs |
 | `apps/elo-api/import/construire.py` | import du corpus (Belebele complet, sources non téléchargeables) vers des JSONL, chargés par `db:charger` |
+| `apps/elo-api/import/couverture.py` | couverture du corpus par langue et par source (CSV), lue par le tableau de bord de suivi des données |
 | `apps/elo-web` | front statique : hors ligne, mode détails, « Comment ça marche » avec simulateur, atelier |
 | `docs/elo/ALGORITHME.md` | documentation de l'algorithme (aussi affichée dans l'application) |
 
