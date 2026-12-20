@@ -1,0 +1,407 @@
+// Learning, server side (ADR-0022 §14–19): anonymous learners, the next-item draw, exercise
+// documents (one per item, masks inside), the append-only attempts log and Glicko-2 ratings.
+// Replaces apps/elo-api's service on the new data model; the front derives masks on the fly
+// and the server checks them against the item's text.
+
+import { createHash, randomBytes } from "node:crypto";
+import { aql, type Database } from "arangojs";
+import {
+  choisir,
+  GLICKO2,
+  GLICKO2_VERSION,
+  newLearnerRating,
+  newMaskRating,
+  playRound2,
+  rdAfterAbsence2,
+} from "@leksis/glicko";
+import {
+  isValidLanguageTag,
+  LEARNING_SETTINGS,
+  type AttemptDoc,
+  type AttemptRequest,
+  type AttemptResponse,
+  type ExerciseDoc,
+  type ExerciseWriteResponse,
+  type ItemRef,
+  type LearnerDoc,
+  type LearnerLanguage,
+  type LearnerSessionResponse,
+  type LearnerView,
+  type LearnItem,
+  type Mask,
+  type MaskProposal,
+  type NextItemResponse,
+} from "@leksis/types";
+import { checkProposal, maskId, maskStart, nextState, scoreAnswer, summarize } from "./masks";
+
+export class LearnError extends Error {
+  constructor(
+    public status: 400 | 401 | 403 | 404 | 409 | 429,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
+const now = () => new Date().toISOString();
+
+/** Exercise key of an item: `s:{segment key}` or `e:{entryKey}`. */
+export const exerciseKey = (item: ItemRef): string => `${item.kind === "segment" ? "s" : "e"}:${item.key}`;
+
+const ITEM_KEY = /^[A-Za-z0-9_\-:.@()+,=;$!*'%]{1,254}$/;
+
+interface ItemSource extends LearnItem {
+  difficulty?: number;
+}
+
+export class LearningService {
+  private certifiedCache: { at: number; corpora: string[] } | null = null;
+
+  constructor(private db: Database) {}
+
+  // ---------------------------------------------------------------- learners
+
+  async createLearner(): Promise<LearnerSessionResponse> {
+    const learner = "l" + randomBytes(9).toString("base64url").replace(/[^A-Za-z0-9]/g, "x");
+    const secret = randomBytes(24).toString("base64url");
+    const doc: LearnerDoc = { _key: learner, secretHash: sha256(secret), did: null, languages: {}, known: [], createdAt: now() };
+    await this.db.collection("learners").save(doc);
+    return { learner, secret };
+  }
+
+  async learnerFromSecret(secret: string | undefined): Promise<LearnerDoc> {
+    if (!secret) throw new LearnError(401, "missing learner session (X-Learner-Session header)");
+    const cursor = await this.db.query(aql`
+      FOR l IN learners FILTER l.secretHash == ${sha256(secret)} LIMIT 1 RETURN l`);
+    const doc = (await cursor.next()) as LearnerDoc | undefined;
+    if (!doc) throw new LearnError(401, "unknown learner session");
+    return doc;
+  }
+
+  view(l: LearnerDoc): LearnerView {
+    const languages: LearnerView["languages"] = {};
+    for (const [tag, v] of Object.entries(l.languages)) languages[tag] = { rating: v.rating, plays: v.plays, lastPlayedAt: v.lastPlayedAt };
+    return { learner: l._key, did: l.did, known: l.known, languages };
+  }
+
+  async setKnown(l: LearnerDoc, known: unknown): Promise<LearnerView> {
+    if (!Array.isArray(known) || known.length > 20 || !known.every((t) => typeof t === "string" && isValidLanguageTag(t)))
+      throw new LearnError(400, "known must be an array of at most 20 language tags");
+    const unique = [...new Set(known as string[])];
+    await this.db.collection("learners").update(l._key, { known: unique });
+    return this.view({ ...l, known: unique });
+  }
+
+  /** The learner's state in one language, its RD grown by the time since the last round. */
+  private languageState(l: LearnerDoc, language: string): LearnerLanguage {
+    const st = l.languages[language] ?? { rating: newLearnerRating(), plays: 0, lastPlayedAt: null, recent: [] };
+    if (!st.lastPlayedAt) return st;
+    const days = (Date.now() - Date.parse(st.lastPlayedAt)) / 86_400_000;
+    return { ...st, rating: { ...st.rating, rd: rdAfterAbsence2(st.rating, days) } };
+  }
+
+  // ---------------------------------------------------------------- items
+
+  private async certifiedCorpora(): Promise<string[]> {
+    if (this.certifiedCache && Date.now() - this.certifiedCache.at < 60_000) return this.certifiedCache.corpora;
+    const cursor = await this.db.query(aql`FOR c IN corpora FILTER c.certified == true RETURN c._key`);
+    const corpora = (await cursor.all()) as string[];
+    this.certifiedCache = { at: Date.now(), corpora };
+    return corpora;
+  }
+
+  /** Load a playable item: a current segment of a certified corpus, or a current entry's headword. */
+  async item(ref: ItemRef): Promise<ItemSource> {
+    if (!ref || (ref.kind !== "segment" && ref.kind !== "entry") || typeof ref.key !== "string" || !ITEM_KEY.test(ref.key))
+      throw new LearnError(400, "invalid item");
+    if (ref.kind === "segment") {
+      const s = (await this.db.collection("segments").document(ref.key, { graceful: true })) as {
+        text: string; language: string; current: boolean; origin: { corpus: string; address: number }; difficulty?: number;
+      } | null;
+      if (!s || !s.current) throw new LearnError(404, "segment not found");
+      if (!(await this.certifiedCorpora()).includes(s.origin.corpus)) throw new LearnError(403, "segment is not in a certified corpus");
+      return { kind: "segment", key: ref.key, language: s.language, text: s.text, origin: { corpus: s.origin.corpus, address: s.origin.address }, difficulty: s.difficulty };
+    }
+    const cursor = await this.db.query(aql`
+      FOR e IN entries FILTER e.entryKey == ${ref.key} AND e.current == true LIMIT 1
+      RETURN { language: e.languageID, text: FIRST(e.orthography) }`);
+    const e = (await cursor.next()) as { language: string; text: string | null } | undefined;
+    if (!e || !e.text) throw new LearnError(404, "entry not found");
+    return { kind: "entry", key: ref.key, language: e.language, text: e.text, origin: null };
+  }
+
+  /** A translation of a segment into the hint language: one or two `translations` hops, either way. */
+  private async hint(item: LearnItem, hintLanguage: string | undefined): Promise<NextItemResponse["hint"]> {
+    if (!hintLanguage || hintLanguage === item.language || item.kind !== "segment") return null;
+    const cursor = await this.db.query(aql`
+      FOR v, e, p IN 1..2 ANY ${"segments/" + item.key} translations
+        PRUNE v.language == ${hintLanguage}
+        OPTIONS { uniqueVertices: "path" }
+        FILTER v.language == ${hintLanguage} AND v.current == true
+        FILTER p.edges[*].current ALL == true
+        SORT LENGTH(p.edges), SUM(p.edges[*].preference) DESC
+        LIMIT 1
+        RETURN v.text`);
+    const text = (await cursor.next()) as string | undefined;
+    return text ? { language: hintLanguage, text } : null;
+  }
+
+  // ---------------------------------------------------------------- next item
+
+  async next(l: LearnerDoc, language: string, hintLanguage: string | undefined, rng: () => number = Math.random): Promise<NextItemResponse | null> {
+    const st = this.languageState(l, language);
+    const S = LEARNING_SETTINGS;
+    const ideal = st.rating.r - 400 * Math.log10(S.targetSuccess / (1 - S.targetSuccess));
+    const recent = new Set(st.recent);
+
+    const candCursor = await this.db.query(aql`
+      LET near = (FOR e IN exercises FILTER e.language == ${language} AND e.rating != null
+          AND e.rating >= ${ideal - 350} AND e.rating <= ${ideal + 350}
+          SORT RAND() LIMIT 300 RETURN { id: e._key, type: "segment", score: e.rating, rd: e.rd })
+      LET fallback = LENGTH(near) >= 30 ? [] : (FOR e IN exercises FILTER e.language == ${language} AND e.rating != null
+          SORT ABS(e.rating - ${ideal}) LIMIT 200 RETURN { id: e._key, type: "segment", score: e.rating, rd: e.rd })
+      RETURN UNION_DISTINCT(near, fallback)`);
+    const candidates = ((await candCursor.next()) as { id: string; type: string; score: number; rd: number }[]).filter(
+      (c) => !recent.has(c.id),
+    );
+
+    let item: ItemSource | null = null;
+    let exercise: ExerciseDoc | null = null;
+    if (candidates.length && rng() >= S.freshShare) {
+      const pick = choisir({ x: st.rating.r, rd: st.rating.rd, vues: st.recent }, candidates, () => "segment", rng);
+      if (pick) {
+        exercise = (await this.db.collection("exercises").document(pick.id, { graceful: true })) as ExerciseDoc | null;
+        if (exercise) item = await this.item(exercise.item).catch(() => null);
+        if (!item) exercise = null;
+      }
+    }
+    if (!item) {
+      const corpora = await this.certifiedCorpora();
+      const cursor = await this.db.query(aql`
+        FOR s IN segments
+          FILTER s.language == ${language} AND s.current == true AND s.origin.corpus IN ${corpora}
+          FILTER DOCUMENT("exercises", CONCAT("s:", s._key)) == null
+          SORT ABS(NOT_NULL(s.difficulty, ${ideal}) - ${ideal}) + RAND() * 300
+          LIMIT 1
+          RETURN { kind: "segment", key: s._key, language: s.language, text: s.text,
+                   origin: { corpus: s.origin.corpus, address: s.origin.address } }`);
+      item = ((await cursor.next()) as ItemSource | undefined) ?? null;
+    }
+    if (!item && candidates.length) {
+      // Every fresh item is used up: fall back to any known exercise.
+      const pick = candidates[Math.floor(rng() * candidates.length)]!;
+      exercise = (await this.db.collection("exercises").document(pick.id, { graceful: true })) as ExerciseDoc | null;
+      if (exercise) item = await this.item(exercise.item).catch(() => null);
+    }
+    if (!item) return null;
+
+    const key = exerciseKey(item);
+    const nextRecent = [...st.recent.filter((k) => k !== key), key].slice(-S.recentWindow);
+    // Only `recent` is written here: the rating's absence growth is derived on read, never
+    // stored, and a concurrent attempt's rating update must not be overwritten.
+    const known = l.languages[language];
+    await this.db.collection("learners").update(l._key, {
+      languages: { [language]: known ? { recent: nextRecent } : { ...st, recent: nextRecent } },
+    }, { mergeObjects: true });
+
+    const { difficulty: _d, ...publicItem } = item;
+    void _d;
+    return {
+      item: publicItem,
+      exercise,
+      hint: await this.hint(publicItem, hintLanguage),
+      learner: { rating: st.rating, plays: st.plays },
+    };
+  }
+
+  // ---------------------------------------------------------------- exercises
+
+  async getExercise(key: string): Promise<ExerciseDoc> {
+    if (!ITEM_KEY.test(key)) throw new LearnError(400, "invalid exercise key");
+    const doc = (await this.db.collection("exercises").document(key, { graceful: true })) as ExerciseDoc | null;
+    if (!doc) throw new LearnError(404, "exercise not found");
+    return doc;
+  }
+
+  /** Build the masks a proposal list adds to an exercise; never re-creates a present or failed mask. */
+  private buildMasks(item: ItemSource, existing: Mask[], proposals: unknown): Pick<ExerciseWriteResponse, "skipped"> & { masks: Mask[] } {
+    if (!Array.isArray(proposals) || proposals.length > 20) throw new LearnError(400, "masks must be an array of at most 20 proposals");
+    const present = new Map(existing.map((m) => [m.id, m]));
+    const masks: Mask[] = [];
+    const skipped: ExerciseWriteResponse["skipped"] = [];
+    for (const raw of proposals as MaskProposal[]) {
+      const p: MaskProposal = { kind: raw?.kind, start: raw?.start, end: raw?.end };
+      const id = maskId(p);
+      const old = present.get(id);
+      if (old) {
+        skipped.push({ mask: p, reason: old.state === "failed" ? "failed before: not retried" : "already present" });
+        continue;
+      }
+      if (existing.length + masks.length >= LEARNING_SETTINGS.maxMasks) {
+        skipped.push({ mask: p, reason: "exercise is full" });
+        continue;
+      }
+      const check = checkProposal(item.text, item.language, p);
+      if (!check.ok) {
+        skipped.push({ mask: p, reason: check.reason });
+        continue;
+      }
+      const m: Mask = {
+        ...p, id, answers: check.answers, rating: newMaskRating(maskStart(p.kind, item.difficulty)),
+        plays: 0, correct: 0, draws: 0, relevance: 0, state: "trial", createdAt: now(),
+      };
+      present.set(id, m);
+      masks.push(m);
+    }
+    return { masks, skipped };
+  }
+
+  /** Create the item's exercise document, or add masks to it when it already exists. */
+  async createExercise(ref: ItemRef, proposals: unknown): Promise<ExerciseWriteResponse & { created: boolean }> {
+    const item = await this.item(ref);
+    const key = exerciseKey(item);
+    const { masks, skipped } = this.buildMasks(item, [], proposals);
+    // An exercise with no mask would be out of the draw and block its item for good.
+    const existing = await this.db.collection("exercises").document(key, { graceful: true });
+    if (!existing && !masks.length) {
+      throw new LearnError(400, `no valid mask: ${skipped.map((x) => x.reason).join("; ") || "none proposed"}`);
+    }
+    const at = now();
+    const doc: ExerciseDoc = {
+      _key: key, item: { kind: item.kind, key: item.key }, language: item.language, text: item.text, masks,
+      ...summarize(masks), plays: 0, createdAt: at, updatedAt: at,
+    };
+    try {
+      await this.db.collection("exercises").save(doc);
+      return { exercise: doc, added: masks.map((m) => m.id), skipped, created: true };
+    } catch (err) {
+      if ((err as { errorNum?: number }).errorNum !== 1210) throw err; // unique constraint: it exists
+      return { ...(await this.addMasks(key, proposals)), created: false };
+    }
+  }
+
+  async addMasks(key: string, proposals: unknown): Promise<ExerciseWriteResponse> {
+    return this.withExercise(key, async (doc) => {
+      const item = await this.item(doc.item);
+      const { masks, skipped } = this.buildMasks({ ...item, text: doc.text }, doc.masks, proposals);
+      const all = [...doc.masks, ...masks];
+      return { patch: { masks: all, ...summarize(all) }, result: { added: masks.map((m) => m.id), skipped } };
+    }).then(({ doc, result }) => ({ exercise: doc, ...result }));
+  }
+
+  /** Read-modify-write of one exercise document, guarded by its revision (retried on a race). */
+  private async withExercise<T>(
+    key: string,
+    f: (doc: ExerciseDoc) => Promise<{ patch: Partial<ExerciseDoc>; result: T }>,
+  ): Promise<{ doc: ExerciseDoc; result: T }> {
+    const col = this.db.collection("exercises");
+    for (let i = 0; i < 5; i++) {
+      const doc = (await this.getExercise(key)) as ExerciseDoc & { _rev: string };
+      const { patch, result } = await f(doc);
+      const next = { ...doc, ...patch, updatedAt: now() };
+      try {
+        await col.update(key, { ...patch, updatedAt: next.updatedAt }, { ifMatch: doc._rev, mergeObjects: false });
+        return { doc: next, result };
+      } catch (err) {
+        if ((err as { errorNum?: number }).errorNum !== 1200) throw err; // conflict: someone else wrote
+      }
+    }
+    throw new LearnError(409, "exercise is busy, try again");
+  }
+
+  // ---------------------------------------------------------------- attempts
+
+  /**
+   * Score one answer and apply the round. The exercise, the learner and the attempt are written
+   * in one stream transaction, each document guarded by the revision it was read at; on a
+   * concurrent write the whole round is recomputed, so the log and the ratings never disagree.
+   */
+  async attempt(l: LearnerDoc, body: AttemptRequest): Promise<AttemptResponse> {
+    const exerciseKeyIn = String(body?.exercise ?? "");
+    const maskIdIn = String(body?.mask ?? "");
+    const answer = String(body?.answer ?? "").slice(0, 200);
+    const attemptNo: 1 | 2 = body?.try === 2 ? 2 : 1;
+    const hintShown = body?.hintShown === true;
+    const hintLanguage = typeof body?.hintLanguage === "string" && isValidLanguageTag(body.hintLanguage) ? body.hintLanguage : null;
+    const playedAt = typeof body?.playedAt === "string" && !Number.isNaN(Date.parse(body.playedAt)) ? body.playedAt : null;
+    if (!answer.trim()) throw new LearnError(400, "empty answer");
+
+    for (let i = 0; i < 10; i++) {
+      const ex = (await this.getExercise(exerciseKeyIn)) as ExerciseDoc & { _rev: string };
+      const idx = ex.masks.findIndex((m) => m.id === maskIdIn);
+      const mask = ex.masks[idx];
+      if (!mask) throw new LearnError(404, "mask not found");
+      if (mask.state === "failed") throw new LearnError(409, "mask has failed and is no longer played");
+      const learner = (await this.db.collection("learners").document(l._key)) as LearnerDoc & { _rev: string };
+      const st = this.languageState(learner, ex.language);
+
+      const s = scoreAnswer(mask, answer, ex.language, attemptNo, hintShown);
+      let learnerAfter = st.rating;
+      let maskAfter = mask.rating;
+      let weight = 0;
+      if (s.score !== null) {
+        const round = playRound2(st.rating, mask.rating, s.score);
+        learnerAfter = round.learner.after;
+        maskAfter = round.mask.after;
+        weight = round.learner.weight;
+      }
+      const counted = s.verdict !== "almost";
+      const updated: Mask = {
+        ...mask,
+        rating: maskAfter,
+        plays: mask.plays + (s.score !== null ? 1 : 0),
+        correct: mask.correct + (s.score === 1 ? 1 : 0),
+        draws: mask.draws + (counted && s.score === null ? 1 : 0),
+        relevance: mask.relevance + s.relevance,
+      };
+      updated.state = nextState(updated);
+      const masks = ex.masks.map((m, k) => (k === idx ? updated : m));
+      const at = now();
+      const attempt: Omit<AttemptDoc, "_key"> = {
+        exercise: exerciseKeyIn, mask: maskIdIn, learner: l._key, language: ex.language, answer, verdict: s.verdict, try: attemptNo,
+        hintShown, hintLanguage, score: s.score, learnerBefore: st.rating, maskBefore: mask.rating, learnerAfter,
+        maskAfter, weight, algorithm: GLICKO2_VERSION, playedAt, receivedAt: at,
+      };
+
+      const trx = await this.db.beginTransaction({ write: ["exercises", "learners", "attempts"] });
+      try {
+        if (counted) {
+          await trx.step(() =>
+            this.db.collection("exercises").update(exerciseKeyIn,
+              { masks, ...summarize(masks), plays: ex.plays + (s.score !== null ? 1 : 0), updatedAt: at },
+              { ifMatch: ex._rev, mergeObjects: false }),
+          );
+        }
+        if (s.score !== null) {
+          await trx.step(() =>
+            this.db.collection("learners").update(l._key,
+              { languages: { [ex.language]: { ...st, rating: learnerAfter, plays: st.plays + 1, lastPlayedAt: at } } },
+              { ifMatch: learner._rev, mergeObjects: true }),
+          );
+        }
+        const saved = await trx.step(() => this.db.collection("attempts").save(attempt));
+        await trx.commit();
+        return {
+          attempt: saved._key,
+          verdict: s.verdict,
+          score: s.score,
+          solution: s.verdict === "almost" ? null : mask.answers[0] ?? null,
+          learner: { before: st.rating, after: learnerAfter, weight },
+          mask: { before: mask.rating, after: maskAfter, state: updated.state },
+        };
+      } catch (err) {
+        await trx.abort().catch(() => undefined);
+        const num = (err as { errorNum?: number }).errorNum;
+        if (num !== 1200) throw err; // 1200: revision or write-write conflict, recompute the round
+        await new Promise((r) => setTimeout(r, 10 + Math.random() * 40 * (i + 1)));
+      }
+    }
+    throw new LearnError(409, "exercise is busy, try again");
+  }
+
+  /** The settings the front and the docs show. */
+  static settings() {
+    return { algorithm: GLICKO2_VERSION, glicko2: GLICKO2, learning: LEARNING_SETTINGS };
+  }
+}

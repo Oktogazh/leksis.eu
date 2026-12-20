@@ -1,0 +1,238 @@
+// Learning (ADR-0022 §14–19): the exercise documents, the attempts log and the learners of
+// the `leksis` database, and the `/learn/*` API contract. None of this is a PDS record: the
+// PDS is only the login (§18); ratings and attempts live in ArangoDB.
+
+/** What an exercise is built on: a corpus segment, or a dictionary entry's headword (§15). */
+export type ItemKind = "segment" | "entry";
+
+export interface ItemRef {
+  kind: ItemKind;
+  /** `segments` key, or an entry's `entryKey`. */
+  key: string;
+}
+
+/**
+ * The three mask kinds tried at random (§14). Positions are Unicode grapheme-cluster indices
+ * into the item's text, `end` exclusive.
+ *  - `word-minus-first`: a whole word except its first grapheme, which stays visible;
+ *  - `word-part`: a run of graphemes strictly inside one word (not the whole word);
+ *  - `letter`: one grapheme inside a word.
+ */
+export type MaskKind = "word-minus-first" | "word-part" | "letter";
+
+export const MASK_KINDS: readonly MaskKind[] = ["word-minus-first", "word-part", "letter"];
+
+/** `proven`: playable and relevant. `trial`: still being tried. `failed`: kept only as "do not retry". */
+export type MaskState = "proven" | "trial" | "failed";
+
+/** A Glicko-2 rating (ADR-0022 §19). */
+export interface Rating {
+  r: number;
+  rd: number;
+  vol: number;
+}
+
+/** What a client sends to propose a mask; the server derives the answer from the text. */
+export interface MaskProposal {
+  kind: MaskKind;
+  start: number;
+  end: number;
+}
+
+export interface Mask extends MaskProposal {
+  /** `{kind}:{start}-{end}`: deterministic, so a failed mask is never re-created. */
+  id: string;
+  /** Accepted answers: the hidden graphemes (for `word-minus-first`, also the whole word). */
+  answers: string[];
+  rating: Rating;
+  /** Rated rounds (wins, half points, losses). */
+  plays: number;
+  /** Rounds won outright. */
+  correct: number;
+  /** Rounds found only with the translation shown: rating unchanged. */
+  draws: number;
+  /**
+   * Relevance tally (ADR-0021 scoring, kept): −1 for a round found only with the translation,
+   * +1 for a round missed even with it. A mask too low here is guessed, not known: it fails.
+   */
+  relevance: number;
+  state: MaskState;
+  createdAt: string;
+}
+
+/** `exercises` document: one per item (§16), key `{s|e}:{item key}`. */
+export interface ExerciseDoc {
+  _key: string;
+  item: ItemRef;
+  language: string;
+  /** The item's text when the exercise was created (segment keys are content-addressed). */
+  text: string;
+  masks: Mask[];
+  /** Mean rating of the playable (non-failed) masks; null when none. Drives the next-item draw. */
+  rating: number | null;
+  /** Mean RD of the playable masks; null when none. */
+  rd: number | null;
+  plays: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** The learner's result of one round, as the server scored it. */
+export type AttemptVerdict = "correct" | "almost" | "wrong";
+
+/** `attempts` document: append-only, one per submitted answer (§17). */
+export interface AttemptDoc {
+  _key: string;
+  exercise: string;
+  mask: string;
+  learner: string;
+  language: string;
+  answer: string;
+  verdict: AttemptVerdict;
+  /** 1 first try, 2 second try after "almost". */
+  try: 1 | 2;
+  hintShown: boolean;
+  hintLanguage: string | null;
+  /** Score counted for the round (1, 0.5, 0), or null when nothing was rated (almost, or a draw). */
+  score: 1 | 0.5 | 0 | null;
+  learnerBefore: Rating;
+  maskBefore: Rating;
+  learnerAfter: Rating;
+  maskAfter: Rating;
+  /** Certainty weight applied to the learner's update. */
+  weight: number;
+  algorithm: string;
+  /** Client clock, as sent; informative only. */
+  playedAt: string | null;
+  receivedAt: string;
+}
+
+/** One studied language of a learner. */
+export interface LearnerLanguage {
+  rating: Rating;
+  plays: number;
+  lastPlayedAt: string | null;
+  /** Most recent exercise keys, oldest first (bounded), so the draw avoids repeats. */
+  recent: string[];
+}
+
+/** `learners` document. Anonymous first (a session secret), a DID later (§9). */
+export interface LearnerDoc {
+  _key: string;
+  secretHash: string;
+  did: string | null;
+  /** One rating per studied language (ADR-0022 default: not per hint language). */
+  languages: Record<string, LearnerLanguage>;
+  /** Languages the learner already knows, offered as hint languages. */
+  known: string[];
+  createdAt: string;
+}
+
+/** Tunable thresholds of the mask life cycle and the draw, shown by the docs. */
+export const LEARNING_SETTINGS = {
+  /** Starting rating of a new mask by kind, when the item gives no difficulty. */
+  maskStart: { letter: 800, "word-part": 1000, "word-minus-first": 1100 } as Record<MaskKind, number>,
+  /** Offset of each kind from an item's own difficulty, when it has one. */
+  maskOffset: { letter: -200, "word-part": 0, "word-minus-first": 100 } as Record<MaskKind, number>,
+  /** A trial mask becomes proven after this many rated rounds… */
+  provenPlays: 5,
+  /** …and once its RD is at most this. */
+  provenRd: 200,
+  /** A mask fails once its relevance is at or below this, after at least `failMinRounds` rounds. */
+  failRelevance: -3,
+  failMinRounds: 6,
+  /** At most this many masks per exercise document. */
+  maxMasks: 40,
+  /** Remembered recent exercises per language (excluded from the draw). */
+  recentWindow: 80,
+  /** Share of draws that offer a fresh item (no exercise document yet) when old ones exist. */
+  freshShare: 0.3,
+  /** Target success rate: the draw aims at rating − 400·log10(p / (1 − p)). */
+  targetSuccess: 0.75,
+} as const;
+
+/** Header carrying the anonymous learner's secret. */
+export const LEARNER_SESSION_HEADER = "x-learner-session";
+
+// ---- API contract ----------------------------------------------------------------------
+
+/** POST /learn/sessions → 201. The secret is returned once; the server keeps only its hash. */
+export interface LearnerSessionResponse {
+  learner: string;
+  secret: string;
+}
+
+/** GET /learn/me. */
+export interface LearnerView {
+  learner: string;
+  did: string | null;
+  known: string[];
+  languages: Record<string, { rating: Rating; plays: number; lastPlayedAt: string | null }>;
+}
+
+/** PUT /learn/me body. */
+export interface LearnerUpdateRequest {
+  known: string[];
+}
+
+/** The item the front builds a round on. */
+export interface LearnItem {
+  kind: ItemKind;
+  key: string;
+  language: string;
+  text: string;
+  /** Corpus and address, for a segment. */
+  origin: { corpus: string; address: number } | null;
+}
+
+/** GET /learn/next?language=&hint= */
+export interface NextItemResponse {
+  item: LearnItem;
+  /** The exercise document, or null when the item has none yet (the front creates it). */
+  exercise: ExerciseDoc | null;
+  /** A translation of the item into the hint language, when one exists. */
+  hint: { language: string; text: string } | null;
+  learner: { rating: Rating; plays: number };
+}
+
+/** POST /learn/exercises body: create (or extend) the item's exercise document. */
+export interface ExerciseCreateRequest {
+  item: ItemRef;
+  masks: MaskProposal[];
+}
+
+/** POST /learn/exercises/:key/masks body. */
+export interface MasksAddRequest {
+  masks: MaskProposal[];
+}
+
+/** Answer of POST /learn/exercises and POST /learn/exercises/:key/masks. */
+export interface ExerciseWriteResponse {
+  exercise: ExerciseDoc;
+  /** Mask ids added by this call. */
+  added: string[];
+  /** Proposals refused, with the reason (already present, failed before, invalid…). */
+  skipped: { mask: MaskProposal; reason: string }[];
+}
+
+/** POST /learn/attempts body. */
+export interface AttemptRequest {
+  exercise: string;
+  mask: string;
+  answer: string;
+  try?: 1 | 2;
+  hintShown?: boolean;
+  hintLanguage?: string | null;
+  playedAt?: string;
+}
+
+/** POST /learn/attempts → 201. */
+export interface AttemptResponse {
+  attempt: string;
+  verdict: AttemptVerdict;
+  score: 1 | 0.5 | 0 | null;
+  /** The hidden text, revealed once the round is over (not on "almost"). */
+  solution: string | null;
+  learner: { before: Rating; after: Rating; weight: number };
+  mask: { before: Rating; after: Rating; state: MaskState };
+}

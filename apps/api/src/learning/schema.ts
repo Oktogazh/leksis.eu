@@ -1,0 +1,30 @@
+// The learning collections of the `leksis` database (ADR-0022 §2): exercise documents, the
+// append-only attempts log and the learners. Shared by db:init and the API's start-up.
+
+import type { Database } from "arangojs";
+
+export const LEARNING_COLLECTIONS = ["exercises", "attempts", "learners"] as const;
+
+const INDEXES: { collection: string; name: string; fields: string[]; unique?: boolean; sparse?: boolean }[] = [
+  // The next-item draw: playable exercises of a language near a rating.
+  { collection: "exercises", name: "idx_exercise_language_rating", fields: ["language", "rating"] },
+  { collection: "attempts", name: "idx_attempt_learner", fields: ["learner", "receivedAt"] },
+  { collection: "attempts", name: "idx_attempt_exercise", fields: ["exercise", "mask"] },
+  { collection: "learners", name: "idx_learner_secret", fields: ["secretHash"], unique: true },
+  { collection: "learners", name: "idx_learner_did", fields: ["did"], sparse: true },
+];
+
+/** Create the learning collections and indexes when missing. Idempotent. */
+export async function ensureLearningCollections(db: Database, log: (m: string) => void = () => undefined): Promise<void> {
+  for (const name of LEARNING_COLLECTIONS) {
+    const col = db.collection(name);
+    if (!(await col.exists())) {
+      await col.create();
+      log(`created document collection "${name}"`);
+    }
+  }
+  for (const { collection, name, fields, unique, sparse } of INDEXES) {
+    await db.collection(collection).ensureIndex({ type: "persistent", name, fields, unique: unique ?? false, sparse: sparse ?? false });
+  }
+  log(`ensured ${INDEXES.length} learning indexes`);
+}

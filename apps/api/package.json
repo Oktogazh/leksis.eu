@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@leksis/types": "*",
+    "@leksis/glicko": "*",
     "@hono/node-server": "^1.13.1",
     "arangojs": "^9.1.0",
     "hono": "^4.6.3",

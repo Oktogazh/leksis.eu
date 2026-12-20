@@ -19,7 +19,9 @@ import {
 import { listLabels, sampleLabelEntry } from "./labels";
 import { getCognateNetwork } from "./cognates";
 import { getLanguageDashboard } from "./dashboard";
-import { pingDb } from "./db";
+import { db, pingDb } from "./db";
+import { learnRoutes } from "./learning/routes";
+import { ensureLearningCollections } from "./learning/schema";
 import { getEntry, resolveEntryKeys, searchEntries } from "./entries";
 import { getEntryRelations, getTranslations } from "./relations";
 import { getCurrentLanguageRecord, listLanguages } from "./languages";
@@ -301,10 +303,15 @@ app.get("/entries/:key", async (c) => {
   }
 });
 
+// Learning (ADR-0022): learners, the next-item draw, exercise documents, attempts.
+app.route("/learn", learnRoutes(db));
+
 const port = Number(process.env.PORT ?? 8080);
 serve({ fetch: app.fetch, port }, (info) => {
   console.log(`leksis-api listening on :${info.port}`);
   // The consumer manages its own reconnection and never throws; this catch
   // only guards startup so a firehose problem cannot take down HTTP.
   startJetstream().catch((err) => console.error("jetstream: failed to start:", err));
+  // Idempotent; db:init does the same on deploy. A failure here only logs.
+  ensureLearningCollections(db).catch((err) => console.error("learning: collections not ensured:", err));
 });

@@ -1,0 +1,128 @@
+// `/learn/*` routes (ADR-0022): the learning API that replaces apps/elo-api's. Mounted on the
+// AppView's root, so production serves them at leksis.eu/api/learn/*.
+//
+// Identity: an anonymous learner session, `X-Learner-Session: <secret>` (returned once by
+// POST /learn/sessions). The API is never in the AT Proto auth path (ADR-0002), so attaching a
+// DID to a learner waits for a server-verifiable proof; `did` stays null for now.
+
+import { Hono, type Context } from "hono";
+import type { Database } from "arangojs";
+import {
+  isValidLanguageTag,
+  LEARNER_SESSION_HEADER,
+  normalizeLanguageTag,
+  type AttemptRequest,
+  type ExerciseCreateRequest,
+  type MasksAddRequest,
+} from "@leksis/types";
+import { LearnError, LearningService } from "./service";
+
+/** In-memory per-key limiter: at most `perHour` hits an hour and one per `minIntervalMs`. */
+class Limiter {
+  private hits = new Map<string, number[]>();
+  constructor(
+    private perHour: number,
+    private minIntervalMs = 0,
+  ) {
+    setInterval(() => {
+      const cutoff = Date.now() - 3_600_000;
+      for (const [k, v] of this.hits) if ((v[v.length - 1] ?? 0) < cutoff) this.hits.delete(k);
+    }, 600_000).unref();
+  }
+  check(key: string): void {
+    const t = Date.now();
+    const list = (this.hits.get(key) ?? []).filter((x) => x > t - 3_600_000);
+    const last = list[list.length - 1];
+    if (list.length >= this.perHour || (last !== undefined && t - last < this.minIntervalMs)) {
+      throw new LearnError(429, "too many requests, slow down");
+    }
+    list.push(t);
+    this.hits.set(key, list);
+  }
+}
+
+function clientIp(c: Context): string {
+  const xff = c.req.header("x-forwarded-for");
+  return xff ? (xff.split(",").pop() ?? "").trim() : "local";
+}
+
+async function body<T>(c: Context): Promise<T> {
+  try {
+    return ((await c.req.json()) ?? {}) as T;
+  } catch {
+    throw new LearnError(400, "invalid JSON body");
+  }
+}
+
+function languageParam(v: string | undefined, name: string): string {
+  const tag = normalizeLanguageTag(v ?? "");
+  if (!isValidLanguageTag(tag)) throw new LearnError(400, `invalid ${name}`);
+  return tag;
+}
+
+export function learnRoutes(db: Database, opts: { unlimited?: boolean } = {}): Hono {
+  const app = new Hono();
+  const S = new LearningService(db);
+  const sessions = new Limiter(30);
+  const attempts = new Limiter(1_500, 250);
+  const writes = new Limiter(600);
+  const limit = (l: Limiter, key: string) => {
+    if (!opts.unlimited) l.check(key);
+  };
+  const learner = (c: Context) => S.learnerFromSecret(c.req.header(LEARNER_SESSION_HEADER));
+
+  app.onError((err, c) => {
+    if (err instanceof LearnError) return c.json({ error: err.message }, err.status);
+    console.error(`${c.req.method} ${c.req.path} failed:`, err);
+    return c.json({ error: "database unavailable" }, 503);
+  });
+
+  app.get("/settings", (c) => c.json(LearningService.settings()));
+
+  app.post("/sessions", async (c) => {
+    limit(sessions, "ip:" + clientIp(c));
+    return c.json(await S.createLearner(), 201);
+  });
+
+  app.get("/me", async (c) => c.json(S.view(await learner(c))));
+  app.put("/me", async (c) => {
+    const l = await learner(c);
+    const b = await body<{ known?: unknown }>(c);
+    return c.json(await S.setKnown(l, b.known));
+  });
+
+  app.get("/next", async (c) => {
+    const l = await learner(c);
+    const language = languageParam(c.req.query("language"), "language");
+    const hintRaw = c.req.query("hint");
+    const hint = hintRaw ? languageParam(hintRaw, "hint") : undefined;
+    const next = await S.next(l, language, hint);
+    if (!next) return c.json({ error: "no playable item in this language" }, 404);
+    return c.json(next);
+  });
+
+  app.get("/exercises/:key", async (c) => c.json(await S.getExercise(c.req.param("key"))));
+
+  app.post("/exercises", async (c) => {
+    const l = await learner(c);
+    limit(writes, l._key);
+    const b = await body<ExerciseCreateRequest>(c);
+    const { created, ...res } = await S.createExercise(b.item, b.masks);
+    return c.json(res, created ? 201 : 200);
+  });
+
+  app.post("/exercises/:key/masks", async (c) => {
+    const l = await learner(c);
+    limit(writes, l._key);
+    const b = await body<MasksAddRequest>(c);
+    return c.json(await S.addMasks(c.req.param("key"), b.masks));
+  });
+
+  app.post("/attempts", async (c) => {
+    const l = await learner(c);
+    limit(attempts, l._key);
+    return c.json(await S.attempt(l, await body<AttemptRequest>(c)), 201);
+  });
+
+  return app;
+}

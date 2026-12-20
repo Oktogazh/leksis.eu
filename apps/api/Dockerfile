@@ -10,11 +10,13 @@ WORKDIR /app
 COPY package.json package-lock.json* ./
 COPY apps/api/package.json ./apps/api/package.json
 COPY packages/types/package.json ./packages/types/package.json
+COPY packages/glicko/package.json ./packages/glicko/package.json
 RUN npm install --omit=dev --workspaces --include-workspace-root
 
 # App source.
 COPY tsconfig.base.json ./
 COPY packages/types ./packages/types
+COPY packages/glicko ./packages/glicko
 COPY apps/api ./apps/api
 
 ENV NODE_ENV=production

@@ -46,3 +46,4 @@ export interface HealthResponse {
 export type Session =
   | { state: "disconnected" }
   | { state: "connected"; did: string; handle: string };
+export * from "./learning.js";

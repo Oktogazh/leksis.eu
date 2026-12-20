@@ -24,6 +24,20 @@ exercise document per item; Glicko-2 weighted by mask certainty, floored at 0.
   409,836 segments, 407,827 translations) with a committed FLORES → BCP 47 table; the Ukrainian
   learning corpus (152 sentences + French hints) committed in the same format. Shared types in
   `packages/types/src/corpus.ts`; `db:init` creates the new collections.
+- **Learning API in `apps/api`** (`/learn/*`, replacing `apps/elo-api`'s routes on the new
+  model): anonymous learner sessions (`X-Learner-Session`), `GET /learn/me` / `PUT /learn/me`
+  (known languages), `GET /learn/next?language=&hint=` (draw near the 75 % target among
+  exercises, or a fresh segment of a certified corpus, with a hint translation found through
+  the `translations` edges), `GET /learn/exercises/:key`, `POST /learn/exercises` and
+  `POST /learn/exercises/:key/masks` (one exercise document per segment or entry; the server
+  checks each proposed mask against the text in grapheme clusters, derives its answers, and
+  never re-creates a failed mask), `POST /learn/attempts` (server-side scoring, Glicko-2
+  update, append-only `attempts` log), `GET /learn/settings`. New collections `exercises`,
+  `attempts`, `learners`, created by `db:init` and at API start.
+- **`packages/glicko`: Glicko-2** (`glicko2.ts`): Glickman's algorithm with volatility, the
+  learner's update weighted by the mask's certainty (0.1 for a brand-new mask, 1 from RD 80
+  down) and the learner's rating floored at 0; tests include Glickman's worked example.
+  Shared types and the mask life-cycle settings in `packages/types/src/learning.ts`.
 
 ## Learning the words: the cloze exercise arrives
 
