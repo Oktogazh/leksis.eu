@@ -1,0 +1,171 @@
+// Corpora (ADR-0022 §6–12): the directory format a corpus is brought in with, and the
+// documents the importer writes into the `leksis` database. Corpora are NOT PDS records —
+// they are too heavy — so this file is the whole contract between an importer, the API
+// and the front. The format is documented for humans in apps/api/corpora/README.md.
+
+/** Version of the directory format; bumped on any breaking change to the manifest or lines. */
+export const CORPUS_FORMAT_VERSION = 1;
+
+/** Plugin visibility (ADR-0022 §9): what evaluates stays accessible, what teaches may be private. */
+export type PluginVisibility = "public" | "private";
+
+/** The state of one address in one language (an edition row). */
+export type EditionState = "translated" | "to-verify" | "to-translate";
+
+/** A named band of starting difficulty, on the rating scale (e.g. A1 = 800–1100). */
+export interface DifficultyBand {
+  label: string;
+  from: number;
+  to: number;
+}
+
+/** `manifest.json` at the root of a corpus directory. */
+export interface CorpusManifest {
+  /** Format version, `CORPUS_FORMAT_VERSION`. */
+  format: number;
+  /** Corpus id, `[a-z0-9][a-z0-9-]*` — the `corpora` document key. */
+  id: string;
+  title: string;
+  /** Prose description shown in the store. */
+  summary: string;
+  /** SPDX licence identifier (`CC-BY-SA-4.0`). */
+  licence: string;
+  /** How the corpus must be cited. */
+  citation: string;
+  url?: string;
+  /** Semantic version of this corpus; a patch bumps it (ADR-0022 §11). */
+  version: string;
+  /** Lowercase BCP 47 tag of the language the others were translated from. */
+  sourceLanguage: string;
+  /** Number of addresses: every line's `address` is an integer in 1..addresses. */
+  addresses: number;
+  /** The description range: the first and last address that describe the corpus to a reader. */
+  description?: [number, number];
+  difficultyBands?: DifficultyBand[];
+  /** The plugin this corpus belongs to (created or updated by the import). */
+  plugin: {
+    id: string;
+    title: string;
+    summary: string;
+    visibility: PluginVisibility;
+    /** Display price in euros, null when free. No payment code exists (ADR-0022 §22). */
+    price: number | null;
+  };
+  /** Language tag → JSON-lines file name, relative to the directory. */
+  files: Record<string, string>;
+  /**
+   * When the lines are not in the directory: the upstream archive an adapter reads at import
+   * time (ADR-0022 §5 default). `files` then names the files the adapter would emit.
+   */
+  upstream?: {
+    adapter: string;
+    url: string;
+    sha256?: string;
+  };
+}
+
+/** One line of a language file: one address in that language. */
+export interface CorpusLine {
+  /** Integer in 1..manifest.addresses, unique within the file. */
+  address: number;
+  /** The segment text: non-empty, trimmed, one line. */
+  text: string;
+  /** Language this text was translated from; absent on the source language. */
+  from?: string;
+  /** Default `translated`. */
+  state?: "translated" | "to-verify";
+  /** Upstream position, for provenance only (`dev 1`, `GEN 1:1`). */
+  label?: string;
+  /** Starting difficulty on the rating scale, when the corpus grades its segments. */
+  difficulty?: number;
+  /** Free tags (grammar point, register…). */
+  tags?: string[];
+}
+
+/** `plugins` document. */
+export interface PluginDoc {
+  _key: string;
+  title: string;
+  summary: string;
+  ownerDID: string;
+  visibility: PluginVisibility;
+  price: number | null;
+  /** Uploaded by an allow-listed account: drawn from in normal play. */
+  certified: boolean;
+  corpora: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** `corpora` document. */
+export interface CorpusDoc {
+  _key: string;
+  plugin: string;
+  title: string;
+  summary: string;
+  licence: string;
+  citation: string;
+  url: string | null;
+  version: string;
+  /** Size, in addresses. */
+  addresses: number;
+  description: [number, number] | null;
+  difficultyBands: DifficultyBand[];
+  sourceLanguage: string;
+  languages: string[];
+  certified: boolean;
+  importedBy: string;
+  importedAt: string;
+}
+
+/** One address of an edition. Addresses absent from `rows` are `to-translate`. */
+export interface EditionRow {
+  state: "translated" | "to-verify";
+  /** `segments` key of the current segment at this address. */
+  segment: string;
+  from: string | null;
+}
+
+/** `editions` document: one per corpus × language (ADR-0022 §12). */
+export interface EditionDoc {
+  /** `{corpus}:{language}` */
+  _key: string;
+  corpus: string;
+  language: string;
+  /** Address (as a decimal string) → row. */
+  rows: Record<string, EditionRow>;
+  counts: { translated: number; toVerify: number; toTranslate: number };
+  /** Translated share of the corpus's addresses, 0–100, one decimal. */
+  completion: number;
+  updatedAt: string;
+}
+
+/** `segments` document. Versioned: a superseded text keeps `current: false`. */
+export interface SegmentDoc {
+  /** `{corpus}.{language}.{address}.{sha256(text) first 10 hex}` — content-addressed. */
+  _key: string;
+  text: string;
+  language: string;
+  /** A DID, or `import` for text brought in by an importer. */
+  author: string;
+  /** Corpus version that introduced this text. */
+  version: string;
+  current: boolean;
+  /** Provenance only: translations are edges, never "same corpus, same address". */
+  origin: { corpus: string; address: number; label?: string };
+  difficulty?: number;
+  tags?: string[];
+  createdAt: string;
+}
+
+/** `translations` edge: source segment → translation segment. */
+export interface TranslationEdge {
+  _key: string;
+  _from: string;
+  _to: string;
+  /** Higher wins among competing translations of one source. */
+  preference: number;
+  corpus: string;
+  current: boolean;
+  createdAt: string;
+}

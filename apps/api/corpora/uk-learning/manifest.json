@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "id": "uk-learning",
+  "title": "Ukrainian learning corpus",
+  "summary": "152 Ukrainian sentences around the intermediate level (rating 1500), each built around one grammar point, with a French translation as a hint. Synthetic: written by Claude for the cloze exercise and not yet reviewed by a speaker, so every segment is marked to verify. Meant for learning Ukrainian, not as a source corpus for other languages.",
+  "licence": "CC-BY-SA-4.0",
+  "citation": "Leksis, Ukrainian learning corpus (synthetic sentences written by Claude, unreviewed), 2026.",
+  "version": "1.0.0",
+  "sourceLanguage": "uk",
+  "addresses": 152,
+  "description": [1, 3],
+  "difficultyBands": [{ "label": "B1–B2", "from": 1400, "to": 1600 }],
+  "plugin": {
+    "id": "uk-learning",
+    "title": "Ukrainian learning corpus",
+    "summary": "Graded Ukrainian sentences for the cloze exercise, with French hints.",
+    "visibility": "public",
+    "price": null
+  },
+  "files": { "uk": "uk.jsonl", "fr": "fr.jsonl" }
+}

@@ -1,0 +1,177 @@
+// Tests for the corpus format, the FLORES mapping and adapter, the import plan and the
+// uploader allow-list. Pure: no database (the importer's writes are verified by running it
+// against a local ArangoDB, see apps/api/corpora/README.md).
+//   npm test -w @leksis/api
+
+import assert from "node:assert/strict";
+import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { test } from "node:test";
+import { isValidLanguageTag, type CorpusLine, type CorpusManifest } from "@leksis/types";
+import { FLORES_TO_BCP47, floresToBcp47 } from "./flores-codes";
+import { FLORES_DEV, FLORES_DEVTEST, loadFlores } from "./flores";
+import { loadCorpusDir, validateCorpus, type LoadedCorpus } from "./format";
+import { keyIndex, planCorpus, planLanguage, segmentKey } from "./import";
+import { allowedBecause, parseAllowList, resolveUploader } from "./uploaders";
+
+const corpora = join(dirname(fileURLToPath(import.meta.url)), "../../corpora");
+const ctx = { ownerDID: "did:plc:test", certified: true, now: "2026-12-20T00:00:00.000Z" };
+
+function tiny(lines: Record<string, CorpusLine[]>, over: Partial<CorpusManifest> = {}): LoadedCorpus {
+  const manifest: CorpusManifest = {
+    format: 1,
+    id: "tiny",
+    title: "Tiny",
+    summary: "A test corpus.",
+    licence: "CC0-1.0",
+    citation: "Test.",
+    version: "1.0.0",
+    sourceLanguage: "en",
+    addresses: 3,
+    plugin: { id: "tiny", title: "Tiny", summary: "Test.", visibility: "public", price: null },
+    files: Object.fromEntries(Object.keys(lines).map((t) => [t, `${t}.jsonl`])),
+    ...over,
+  };
+  return { manifest, lines: new Map(Object.entries(lines)) };
+}
+
+const en: CorpusLine[] = [
+  { address: 1, text: "One." },
+  { address: 2, text: "Two." },
+  { address: 3, text: "Three." },
+];
+const br: CorpusLine[] = [
+  { address: 1, text: "Unan.", from: "en" },
+  { address: 3, text: "Tri.", from: "en", state: "to-verify" },
+];
+
+test("FLORES table: 204 codes, unique valid lowercase tags", () => {
+  const entries = Object.entries(FLORES_TO_BCP47);
+  assert.equal(entries.length, 204);
+  const tags = entries.map(([, v]) => v.tag);
+  assert.equal(new Set(tags).size, 204, "two FLORES codes map to one tag");
+  for (const [code, { tag, doubtful, note }] of entries) {
+    assert.match(code, /^[a-z]{3}_[A-Z][a-z]{3}$/);
+    assert.ok(isValidLanguageTag(tag) && tag === tag.toLowerCase(), `${code} → ${tag}`);
+    if (doubtful) assert.ok(note, `${code} is doubtful without a note`);
+  }
+  assert.equal(floresToBcp47("ukr_Cyrl"), "uk");
+  assert.throws(() => floresToBcp47("xxx_Latn"));
+});
+
+test("FLORES manifest lists exactly the mapped tags", async () => {
+  const m = JSON.parse(await readFile(join(corpora, "flores200/manifest.json"), "utf-8")) as CorpusManifest;
+  assert.deepEqual(Object.keys(m.files).sort(), Object.values(FLORES_TO_BCP47).map((v) => v.tag).sort());
+  assert.equal(m.addresses, FLORES_DEV + FLORES_DEVTEST);
+  assert.equal(m.upstream?.adapter, "flores200");
+});
+
+test("FLORES adapter merges dev and devtest into 2,009 addresses", async () => {
+  const root = await mkdtemp(join(tmpdir(), "leksis-flores-test-"));
+  await mkdir(join(root, "dev"));
+  await mkdir(join(root, "devtest"));
+  for (const code of Object.keys(FLORES_TO_BCP47)) {
+    const dev = Array.from({ length: FLORES_DEV }, (_, i) => `${code} dev ${i + 1} `);
+    const devtest = Array.from({ length: FLORES_DEVTEST }, (_, i) => `${code} devtest ${i + 1}`);
+    await writeFile(join(root, "dev", `${code}.dev`), dev.join("\n") + "\n");
+    await writeFile(join(root, "devtest", `${code}.devtest`), devtest.join("\n") + "\n");
+  }
+  const m = JSON.parse(await readFile(join(corpora, "flores200/manifest.json"), "utf-8")) as CorpusManifest;
+  const { corpus } = await loadFlores({ ...m, upstream: { adapter: "flores200", url: "x" } }, root);
+  const uk = corpus.lines.get("uk")!;
+  assert.equal(uk.length, 2009);
+  assert.deepEqual(uk[0], { address: 1, text: "ukr_Cyrl dev 1", from: "en", label: "dev 1" });
+  assert.deepEqual(uk[997], { address: 998, text: "ukr_Cyrl devtest 1", from: "en", label: "devtest 1" });
+  assert.equal(corpus.lines.get("en")![0]!.from, undefined);
+  const report = validateCorpus(corpus);
+  assert.deepEqual(report.errors, []);
+  assert.deepEqual(report.warnings, []);
+  await rm(root, { recursive: true, force: true });
+});
+
+test("the Ukrainian learning corpus is a valid directory", async () => {
+  const { corpus, errors } = await loadCorpusDir(join(corpora, "uk-learning"));
+  assert.deepEqual(errors, []);
+  assert.ok(corpus);
+  const report = validateCorpus(corpus);
+  assert.deepEqual(report.errors, []);
+  assert.equal(corpus.lines.get("uk")!.length, 152);
+  assert.equal(corpus.lines.get("fr")!.length, 152);
+  for (const l of corpus.lines.get("uk")!) assert.doesNotMatch(l.text, /[[\]]/);
+});
+
+test("validator accepts a partial edition with a warning", () => {
+  const r = validateCorpus(tiny({ en, br }));
+  assert.deepEqual(r.errors, []);
+  assert.deepEqual(r.warnings, ["br: 2 of 3 addresses (partial edition)"]);
+});
+
+test("validator rejects broken lines", () => {
+  const cases: [Record<string, CorpusLine[]>, RegExp][] = [
+    [{ en: [...en, { address: 2, text: "Again." }] }, /address 2 repeated/],
+    [{ en: [{ address: 4, text: "Four." }] }, /address: integer in 1\.\.3/],
+    [{ en: [{ address: 1, text: " padded" }] }, /whitespace/],
+    [{ en: [{ address: 1, text: "" }] }, /text: non-empty/],
+    [{ en: [{ address: 1, text: "One.", from: "br" }] }, /source language carries no "from"/],
+    [{ en, br: [{ address: 1, text: "Unan." }] }, /"from" required/],
+    [{ en: en.slice(0, 1), br: [{ address: 2, text: "Daou.", from: "en" }] }, /has no segment at address 2/],
+    [{ en, br: [{ address: 1, text: "Unan.", from: "EN" }] }, /from: lowercase BCP 47/],
+  ];
+  for (const [lines, re] of cases) {
+    const r = validateCorpus(tiny(lines));
+    assert.ok(r.errors.some((e) => re.test(e)), `${re} not in ${JSON.stringify(r.errors)}`);
+  }
+  assert.ok(validateCorpus(tiny({ en }, { sourceLanguage: "fr" })).errors.some((e) => /sourceLanguage: must have a file/.test(e)));
+  assert.ok(validateCorpus(tiny({ en }, { id: "Bad Id" })).errors.some((e) => /manifest\.id/.test(e)));
+});
+
+test("import plan: content-addressed segments, edges into translations, edition counts", () => {
+  const c = tiny({ en, br });
+  const idx = keyIndex(c);
+  const plan = planLanguage(c, "br", idx, ctx);
+  assert.equal(plan.segments.length, 2);
+  assert.equal(plan.segments[0]!._key, segmentKey("tiny", "br", 1, "Unan."));
+  assert.equal(segmentKey("tiny", "br", 1, "Unan."), segmentKey("tiny", "br", 1, "Unan."));
+  assert.notEqual(segmentKey("tiny", "br", 1, "Unan."), segmentKey("tiny", "br", 1, "Unan!"));
+  assert.equal(plan.edges.length, 2);
+  assert.equal(plan.edges[0]!._from, `segments/${segmentKey("tiny", "en", 1, "One.")}`);
+  assert.equal(plan.edges[0]!._to, `segments/${plan.segments[0]!._key}`);
+  assert.deepEqual(plan.edition.counts, { translated: 1, toVerify: 1, toTranslate: 1 });
+  assert.equal(plan.edition.completion, 33.3);
+  assert.equal(plan.edition._key, "tiny:br");
+  assert.equal(planLanguage(c, "en", idx, ctx).edges.length, 0);
+  const { plugin, corpus } = planCorpus(c, ctx);
+  assert.equal(plugin.certified, true);
+  assert.deepEqual(corpus.languages, ["br", "en"]);
+});
+
+test("allow-list: handle, DID and PDS entries; everything else refused", () => {
+  const list = parseAllowList("alankersaudy.bsky.social, pds:https://pds.leksis.eu/, did:plc:abc");
+  assert.ok(allowedBecause({ did: "did:plc:x", handle: "alankersaudy.bsky.social", pds: "https://bsky.network" }, list));
+  assert.ok(allowedBecause({ did: "did:plc:y", handle: "testaccount.leksis.eu", pds: "https://pds.leksis.eu" }, list));
+  assert.ok(allowedBecause({ did: "did:plc:abc", handle: null, pds: null }, list));
+  assert.equal(allowedBecause({ did: "did:plc:z", handle: "someone.bsky.social", pds: "https://morel.us-east.host.bsky.network" }, list), null);
+  assert.equal(allowedBecause({ did: "did:plc:z", handle: "evil.pds.leksis.eu.example", pds: "https://pds.leksis.eu.example" }, list), null);
+  // The default allows Alan and Leksis's PDS, nothing else.
+  const def = parseAllowList(undefined);
+  assert.deepEqual([...def.handles], ["alankersaudy.bsky.social"]);
+  assert.deepEqual([...def.pdsOrigins], ["https://pds.leksis.eu"]);
+});
+
+test("uploader resolution reads the PDS from the DID document and fails closed on a foreign handle", async () => {
+  const doc = {
+    alsoKnownAs: ["at://someone.invalid"],
+    service: [{ id: "#atproto_pds", type: "AtprotoPersonalDataServer", serviceEndpoint: "https://pds.leksis.eu" }],
+  };
+  const fakeFetch = (async (url: string) => {
+    if (url === "https://plc.directory/did:plc:abc") return new Response(JSON.stringify(doc));
+    if (url === "https://someone.invalid/.well-known/atproto-did") return new Response("did:plc:abc");
+    if (url === "https://other.invalid/.well-known/atproto-did") return new Response("did:plc:abc");
+    return new Response("", { status: 404 });
+  }) as typeof fetch;
+  assert.deepEqual(await resolveUploader("did:plc:abc", fakeFetch), { did: "did:plc:abc", handle: "someone.invalid", pds: "https://pds.leksis.eu" });
+  await assert.rejects(resolveUploader("other.invalid", fakeFetch), /not claimed/);
+  await assert.rejects(resolveUploader("nobody.invalid", fakeFetch), /cannot resolve/);
+});

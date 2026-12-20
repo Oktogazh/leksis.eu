@@ -1,0 +1,232 @@
+// Corpus importer core: turns a validated LoadedCorpus into the documents of ADR-0022 §2
+// (`plugins`, `corpora`, `editions`, `segments`, `translations`) and writes them.
+//
+// Idempotent and patch-shaped (ADR-0022 §11): a segment's key is derived from its corpus,
+// language, address and text, so re-importing the same corpus writes nothing new, and a
+// changed text becomes a new segment while the old one keeps `current: false`. Nothing is
+// ever deleted.
+
+import { createHash } from "node:crypto";
+import { aql, type Database } from "arangojs";
+import type {
+  CorpusDoc,
+  EditionDoc,
+  EditionRow,
+  PluginDoc,
+  SegmentDoc,
+  TranslationEdge,
+} from "@leksis/types";
+import type { LoadedCorpus } from "./format";
+import { ensureCorpusCollections } from "./schema";
+
+const hex = (s: string, n: number) => createHash("sha256").update(s).digest("hex").slice(0, n);
+
+export function segmentKey(corpus: string, language: string, address: number, text: string): string {
+  return `${corpus}.${language}.${address}.${hex(text, 10)}`;
+}
+
+export function editionKey(corpus: string, language: string): string {
+  return `${corpus}:${language}`;
+}
+
+export function translationKey(fromKey: string, toKey: string): string {
+  return hex(`${fromKey}>${toKey}`, 24);
+}
+
+export interface ImportContext {
+  ownerDID: string;
+  certified: boolean;
+  now: string;
+}
+
+/** What one language contributes: its segments, its edition, and the edges INTO it. */
+export interface LanguagePlan {
+  language: string;
+  segments: SegmentDoc[];
+  edition: EditionDoc;
+  edges: TranslationEdge[];
+}
+
+/** Address → segment key, per language: what an edge needs to find its source. */
+export function keyIndex(c: LoadedCorpus): Map<string, Map<number, string>> {
+  const idx = new Map<string, Map<number, string>>();
+  for (const [tag, lines] of c.lines) {
+    idx.set(tag, new Map(lines.map((l) => [l.address, segmentKey(c.manifest.id, tag, l.address, l.text)])));
+  }
+  return idx;
+}
+
+export function planLanguage(c: LoadedCorpus, tag: string, idx: Map<string, Map<number, string>>, ctx: ImportContext): LanguagePlan {
+  const m = c.manifest;
+  const lines = c.lines.get(tag) ?? [];
+  const segments: SegmentDoc[] = [];
+  const edges: TranslationEdge[] = [];
+  const rows: Record<string, EditionRow> = {};
+  let translated = 0;
+  let toVerify = 0;
+  for (const l of lines) {
+    const key = idx.get(tag)!.get(l.address)!;
+    const seg: SegmentDoc = {
+      _key: key,
+      text: l.text,
+      language: tag,
+      author: "import",
+      version: m.version,
+      current: true,
+      origin: l.label ? { corpus: m.id, address: l.address, label: l.label } : { corpus: m.id, address: l.address },
+      createdAt: ctx.now,
+    };
+    if (l.difficulty !== undefined) seg.difficulty = l.difficulty;
+    if (l.tags?.length) seg.tags = l.tags;
+    segments.push(seg);
+    const state = l.state ?? "translated";
+    if (state === "translated") translated++;
+    else toVerify++;
+    rows[String(l.address)] = { state, segment: key, from: l.from ?? null };
+    if (l.from) {
+      const src = idx.get(l.from)?.get(l.address);
+      if (src) {
+        edges.push({
+          _key: translationKey(src, key),
+          _from: `segments/${src}`,
+          _to: `segments/${key}`,
+          preference: 1,
+          corpus: m.id,
+          current: true,
+          createdAt: ctx.now,
+        });
+      }
+    }
+  }
+  const toTranslate = m.addresses - translated - toVerify;
+  return {
+    language: tag,
+    segments,
+    edges,
+    edition: {
+      _key: editionKey(m.id, tag),
+      corpus: m.id,
+      language: tag,
+      rows,
+      counts: { translated, toVerify, toTranslate },
+      completion: Math.round((translated / m.addresses) * 1000) / 10,
+      updatedAt: ctx.now,
+    },
+  };
+}
+
+export function planCorpus(c: LoadedCorpus, ctx: ImportContext): { plugin: PluginDoc; corpus: CorpusDoc } {
+  const m = c.manifest;
+  return {
+    plugin: {
+      _key: m.plugin.id,
+      title: m.plugin.title,
+      summary: m.plugin.summary,
+      ownerDID: ctx.ownerDID,
+      visibility: m.plugin.visibility,
+      price: m.plugin.price,
+      certified: ctx.certified,
+      corpora: [m.id],
+      createdAt: ctx.now,
+      updatedAt: ctx.now,
+    },
+    corpus: {
+      _key: m.id,
+      plugin: m.plugin.id,
+      title: m.title,
+      summary: m.summary,
+      licence: m.licence,
+      citation: m.citation,
+      url: m.url ?? null,
+      version: m.version,
+      addresses: m.addresses,
+      description: m.description ?? null,
+      difficultyBands: m.difficultyBands ?? [],
+      sourceLanguage: m.sourceLanguage,
+      languages: Object.keys(m.files).sort(),
+      certified: ctx.certified,
+      importedBy: ctx.ownerDID,
+      importedAt: ctx.now,
+    },
+  };
+}
+
+export interface ImportResult {
+  segmentsCreated: number;
+  segmentsArchived: number;
+  edgesCreated: number;
+  edgesArchived: number;
+  editions: number;
+}
+
+const BATCH = 5000;
+
+async function importBatches(db: Database, collection: string, docs: object[]): Promise<number> {
+  let created = 0;
+  for (let i = 0; i < docs.length; i += BATCH) {
+    const r = await db.collection(collection).import(docs.slice(i, i + BATCH), { onDuplicate: "ignore", complete: true });
+    created += r.created;
+  }
+  return created;
+}
+
+/** Write a validated corpus. The caller has validated it and checked the uploader. */
+export async function writeCorpus(
+  db: Database,
+  c: LoadedCorpus,
+  ctx: ImportContext,
+  log: (m: string) => void = () => undefined,
+): Promise<ImportResult> {
+  await ensureCorpusCollections(db, log);
+  const m = c.manifest;
+  const { plugin, corpus } = planCorpus(c, ctx);
+
+  // Plugin: created once; later imports add the corpus and refresh the display fields,
+  // keeping the original owner and creation date.
+  await db.query(aql`
+    UPSERT { _key: ${plugin._key} }
+    INSERT ${plugin}
+    UPDATE {
+      title: ${plugin.title}, summary: ${plugin.summary}, visibility: ${plugin.visibility},
+      price: ${plugin.price}, certified: ${plugin.certified}, updatedAt: ${plugin.updatedAt},
+      corpora: UNION_DISTINCT(OLD.corpora, ${plugin.corpora})
+    }
+    IN plugins`);
+  await db.query(aql`UPSERT { _key: ${corpus._key} } INSERT ${corpus} REPLACE ${corpus} IN corpora`);
+
+  const idx = keyIndex(c);
+  const result: ImportResult = { segmentsCreated: 0, segmentsArchived: 0, edgesCreated: 0, edgesArchived: 0, editions: 0 };
+  // Segments first, every language, so each edge's both ends exist when edges go in.
+  const tags = [...c.lines.keys()].sort();
+  for (const tag of tags) {
+    const plan = planLanguage(c, tag, idx, ctx);
+    result.segmentsCreated += await importBatches(db, "segments", plan.segments);
+    const keys = plan.segments.map((s) => s._key);
+    // Archive what this import superseded; revive a text that came back.
+    const cur = await db.query(aql`
+      FOR s IN segments
+        FILTER s.origin.corpus == ${m.id} AND s.language == ${tag}
+        LET want = POSITION(${keys}, s._key)
+        FILTER s.current != want
+        UPDATE s WITH { current: want } IN segments
+        RETURN NEW.current`);
+    for (const v of await cur.all()) if (v === false) result.segmentsArchived++;
+    await db.query(aql`UPSERT { _key: ${plan.edition._key} } INSERT ${plan.edition} REPLACE ${plan.edition} IN editions`);
+    result.editions++;
+  }
+  for (const tag of tags) {
+    const plan = planLanguage(c, tag, idx, ctx);
+    result.edgesCreated += await importBatches(db, "translations", plan.edges);
+    log(`${tag}: ${plan.segments.length} segments, ${plan.edges.length} edges`);
+  }
+  // An edge whose end is no longer current is history, not a live translation.
+  const arch = await db.query(aql`
+    FOR e IN translations
+      FILTER e.corpus == ${m.id}
+      LET live = DOCUMENT(e._from).current == true AND DOCUMENT(e._to).current == true
+      FILTER e.current != live
+      UPDATE e WITH { current: live } IN translations
+      RETURN NEW.current`);
+  for (const v of await arch.all()) if (v === false) result.edgesArchived++;
+  return result;
+}

@@ -14,6 +14,16 @@ of `apps/elo-*` and the `elo` database; corpora imported as plugins, FLORES-200 
 exercise document per item; Glicko-2 weighted by mask certainty, floored at 0.
 
 - **Decision recorded**: ADR-0022; ADR-0021 marked superseded; README banner updated.
+- **Corpus format and importer**: a corpus is a directory (`manifest.json` + one JSON-lines
+  file per language, documented in `apps/api/corpora/README.md`); a validator that judges the
+  whole corpus before writing; `npm run import-corpus` writing `plugins`, `corpora`, `editions`,
+  `segments` (content-addressed, superseded texts kept with `current: false`) and the
+  `translations` edge collection, idempotently. Only allow-listed uploaders (`CORPUS_UPLOADERS`,
+  default Alan + `pds.leksis.eu`) may import, and what they import is certified. FLORES-200
+  adapter reading the upstream archive (dev + devtest merged: 2,009 addresses, 204 languages,
+  409,836 segments, 407,827 translations) with a committed FLORES → BCP 47 table; the Ukrainian
+  learning corpus (152 sentences + French hints) committed in the same format. Shared types in
+  `packages/types/src/corpus.ts`; `db:init` creates the new collections.
 
 ## Learning the words: the cloze exercise arrives
 

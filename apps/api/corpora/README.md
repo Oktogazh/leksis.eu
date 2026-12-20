@@ -1,0 +1,112 @@
+# Corpora
+
+A corpus is a repository of sentences brought into the `leksis` database by an importer
+(ADR-0022 §6). It is not a PDS record: FLORES or a Bible is far too heavy for a PDS. This
+directory holds the corpora Leksis ships, one sub-directory each, in the format below.
+
+| Directory | Corpus | Lines committed? |
+|---|---|---|
+| `flores200/` | FLORES-200, dev + devtest merged: 2,009 addresses in 204 language varieties (CC BY-SA 4.0) | No. The importer reads the upstream archive; only the manifest is here, and the code table is `src/corpus/flores-codes.ts` |
+| `uk-learning/` | Ukrainian learning corpus: 152 synthetic sentences (unreviewed, so `to-verify`) with French hints | Yes, a few dozen KB |
+
+## The directory format (version 1)
+
+```
+<corpus>/
+  manifest.json      the corpus, its plugin, and one file per language
+  <tag>.jsonl        one JSON object per line, one line per address
+```
+
+### `manifest.json`
+
+```json
+{
+  "format": 1,
+  "id": "uk-learning",
+  "title": "Ukrainian learning corpus",
+  "summary": "Prose shown in the store.",
+  "licence": "CC-BY-SA-4.0",
+  "citation": "How to cite it.",
+  "url": "https://…",
+  "version": "1.0.0",
+  "sourceLanguage": "uk",
+  "addresses": 152,
+  "description": [1, 3],
+  "difficultyBands": [{ "label": "B1–B2", "from": 1400, "to": 1600 }],
+  "plugin": { "id": "uk-learning", "title": "…", "summary": "…", "visibility": "public", "price": null },
+  "files": { "uk": "uk.jsonl", "fr": "fr.jsonl" },
+  "upstream": { "adapter": "flores200", "url": "https://…", "sha256": "…" }
+}
+```
+
+- `id` and `plugin.id`: lowercase letters, digits and hyphens. They are the document keys.
+- `licence`: an SPDX identifier. `version`: bumped by every patch (ADR-0022 §11).
+- `sourceLanguage` and every key of `files`: **lowercase BCP 47 tags** (`uk`, `zh-hans`).
+  The source language must have a file.
+- `addresses`: the size of the corpus. Every address is an integer from 1 to this number.
+- `description` (optional): the first and last address that describe the corpus to a reader.
+- `difficultyBands` (optional): named ranges of starting difficulty, on the rating scale.
+- `plugin`: the plugin the corpus belongs to; created on first import, the corpus added to it
+  afterwards. `price` is display only (no payment code exists).
+- `upstream` (optional): when the lines are not in the directory but read from an upstream
+  archive at import time by the named adapter. `files` then names the files the adapter would
+  emit, and `sha256` pins the archive.
+
+### `<tag>.jsonl`
+
+```json
+{"address": 1, "text": "Мене звати Олена.", "state": "to-verify", "difficulty": 950, "tags": ["présent"]}
+{"address": 1, "text": "Je m'appelle Olena.", "from": "uk", "label": "A1 1"}
+```
+
+| Field | Required | Meaning |
+|---|---|---|
+| `address` | yes | Integer in 1..`addresses`, unique within the file. The same address in two files is the same sentence. |
+| `text` | yes | Non-empty, one line, no leading or trailing whitespace. |
+| `from` | outside the source language | The language this text was translated from; it must have a line at the same address. The source language has no `from`. |
+| `state` | no | `translated` (default) or `to-verify`. An address with no line is `to-translate`. |
+| `label` | no | The upstream position (`dev 1`, `GEN 1:1`), provenance only. |
+| `difficulty` | no | Starting difficulty on the rating scale. |
+| `tags` | no | Free strings (grammar point, register). |
+
+A language file may be partial: missing addresses are a warning, not an error.
+
+## What the importer writes
+
+| Collection | One document per | Key |
+|---|---|---|
+| `plugins` | plugin | `plugin.id` |
+| `corpora` | corpus | `id` |
+| `editions` | corpus × language: per-address state, segment, source language; counts and completion | `{corpus}:{tag}` |
+| `segments` | address × language × text; `current: false` once superseded | `{corpus}.{tag}.{address}.{sha256(text)[0:10]}` |
+| `translations` (edges) | line with a `from`: source segment → this segment | hash of both ends |
+
+Segment keys are derived from the text, so a re-import writes nothing, a changed text becomes
+a new segment and archives the old one (`current: false`) with its edges, and nothing is ever
+deleted. Translations are graph edges, not "same address": the address is provenance only.
+
+## Running it
+
+```bash
+# validate and plan only (no database connection)
+npm run import-corpus -- corpora/uk-learning --uploader alankersaudy.bsky.social --dry-run
+
+# write into the database named by ARANGO_URL / ARANGO_DB (apps/api/.env locally)
+npm run import-corpus -- corpora/uk-learning --uploader alankersaudy.bsky.social
+
+# FLORES: point --source at the upstream archive (sha256-checked, extracted to a temp
+# directory and removed) or at its extracted directory; --emit writes the directory format
+npm run import-corpus -- corpora/flores200 --uploader alankersaudy.bsky.social \
+  --source /path/to/flores200_dataset.tar.gz [--emit /tmp/flores-dir]
+```
+
+Paths are relative to `apps/api`. The whole corpus is validated before anything is written.
+
+**Who may import.** `--uploader` is resolved (handle → DID → DID document, both directions
+verified) and must be on the allow-list (ADR-0022 §10): the `CORPUS_UPLOADERS` variable, a
+comma-separated list of handles, DIDs and `pds:<origin>` entries, defaulting to
+`alankersaudy.bsky.social,pds:https://pds.leksis.eu`. Everything an allowed account imports is
+certified for normal play. Resolution fails closed.
+
+**Where it writes.** Only to `127.0.0.1`, `localhost` or the compose stack's internal
+`arangodb` host, unless `--allow-remote` is passed.

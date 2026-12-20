@@ -18,7 +18,8 @@
     "typecheck": "turbo run typecheck",
     "db:init": "npm run db:init --workspace @leksis/api",
     "test": "turbo run test",
-    "elo:db:init": "npm run db:init --workspace @leksis/elo-api"
+    "elo:db:init": "npm run db:init --workspace @leksis/elo-api",
+    "import-corpus": "npm run corpus:import --workspace @leksis/api --"
   },
   "devDependencies": {
     "@eslint/js": "^9.9.1",

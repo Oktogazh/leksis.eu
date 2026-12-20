@@ -20,6 +20,7 @@ import { rebuildGeneratedForms } from "../firehose/expand-forms";
 import { rebuildCognateNetwork } from "../firehose/ingest-cognate";
 import { rebuildSemanticNetwork } from "../firehose/ingest-relation";
 import { syncLocalLanguages } from "../firehose/local-languages";
+import { ensureCorpusCollections } from "../corpus/schema";
 
 const url = process.env.ARANGO_URL ?? "http://127.0.0.1:8529";
 const dbName = process.env.ARANGO_DB ?? "leksis";
@@ -548,6 +549,10 @@ async function main() {
     `rebuilt generated forms: cleared ${forms.cleared} entry version(s), ` +
       `re-expanded ${forms.expanded} across ${forms.languages} language(s) with paradigms`,
   );
+
+  // The learning collections (ADR-0022): corpora are imported off-protocol by
+  // `npm run import-corpus`, which ensures the same collections itself.
+  await ensureCorpusCollections(db, (m) => console.log(m));
 
   console.log("database init complete.");
 }
