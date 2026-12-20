@@ -169,3 +169,80 @@ export interface TranslationEdge {
   current: boolean;
   createdAt: string;
 }
+
+// ---- Read API (store and corpus viewer) -----------------------------------------------
+
+/** A corpus as the store lists it. */
+export interface CorpusSummary {
+  key: string;
+  title: string;
+  summary: string;
+  licence: string;
+  version: string;
+  addresses: number;
+  sourceLanguage: string;
+  languages: string[];
+  certified: boolean;
+}
+
+/** A plugin as the store lists it. */
+export interface PluginSummary {
+  key: string;
+  title: string;
+  summary: string;
+  ownerDID: string;
+  visibility: PluginVisibility;
+  price: number | null;
+  certified: boolean;
+  corpora: CorpusSummary[];
+}
+
+/** GET /corpora/plugins */
+export interface PluginsResponse {
+  plugins: PluginSummary[];
+}
+
+/** One language that normal play can draw from: segments of certified corpora. */
+export interface PlayableLanguage {
+  language: string;
+  segments: number;
+}
+
+/** GET /corpora/languages */
+export interface PlayableLanguagesResponse {
+  languages: PlayableLanguage[];
+}
+
+/** An edition without its rows. */
+export interface EditionSummary {
+  language: string;
+  counts: EditionDoc["counts"];
+  completion: number;
+}
+
+/** GET /corpora/:key */
+export interface CorpusViewResponse {
+  corpus: Omit<CorpusDoc, "_key"> & { key: string };
+  plugin: { key: string; title: string; visibility: PluginVisibility; price: number | null };
+  editions: EditionSummary[];
+  /** Private plugins are not browsable (ADR-0022 §9): their addresses are not served. */
+  browsable: boolean;
+}
+
+/** One address of an edition, with the source-language text beside it. */
+export interface CorpusAddressRow {
+  address: number;
+  source: string | null;
+  text: string | null;
+  state: EditionState;
+  from: string | null;
+}
+
+/** GET /corpora/:key/segments?language=&from=&limit= */
+export interface CorpusSegmentsResponse {
+  language: string;
+  sourceLanguage: string;
+  from: number;
+  rows: CorpusAddressRow[];
+  addresses: number;
+}

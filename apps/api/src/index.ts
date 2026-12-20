@@ -21,6 +21,7 @@ import { getCognateNetwork } from "./cognates";
 import { getLanguageDashboard } from "./dashboard";
 import { db, pingDb } from "./db";
 import { learnRoutes } from "./learning/routes";
+import { corpusRoutes } from "./corpus/routes";
 import { ensureLearningCollections } from "./learning/schema";
 import { getEntry, resolveEntryKeys, searchEntries } from "./entries";
 import { getEntryRelations, getTranslations } from "./relations";
@@ -305,6 +306,9 @@ app.get("/entries/:key", async (c) => {
 
 // Learning (ADR-0022): learners, the next-item draw, exercise documents, attempts.
 app.route("/learn", learnRoutes(db));
+
+// Corpora (ADR-0022): the store, the plugin page and the corpus viewer read these.
+app.route("/corpora", corpusRoutes(db));
 
 const port = Number(process.env.PORT ?? 8080);
 serve({ fetch: app.fetch, port }, (info) => {

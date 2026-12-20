@@ -24,7 +24,7 @@ import { UserPage } from "./UserPage";
 import { fetchEntry, fetchEntryRelations, fetchLanguages } from "../lib/api";
 import { fetchEntryRecord } from "../lib/atproto-record";
 import { SourcePage } from "./SourcePage";
-import { entryPath, languagePath, routeFromLocation, sourcePath, type Route } from "../lib/routes";
+import { DICTIONARY_BASE, entryPath, languagePath, routeFromLocation, sourcePath, type Route } from "../lib/routes";
 import {
   DEFAULT_SEARCH_KIND,
   parseSearchKind,
@@ -93,7 +93,7 @@ function searchPath(search: SubmittedSearch | null): string {
     if (search.kind !== DEFAULT_SEARCH_KIND) params.set("kind", search.kind);
   }
   const query = params.toString();
-  return query === "" ? "/" : `/?${query}`;
+  return query === "" ? DICTIONARY_BASE : `${DICTIONARY_BASE}?${query}`;
 }
 
 // Connected surface: the language scope + term box stay on every page, with

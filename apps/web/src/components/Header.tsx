@@ -4,6 +4,7 @@ import { useLoginPrompt } from "../auth/LoginPrompt";
 import { AccountMenu } from "./AccountMenu";
 import { Brand } from "./Brand";
 import { ThemeToggle } from "./ThemeToggle";
+import { learnPath, navigateTo, storePath, type Section } from "../lib/routes";
 
 /**
  * The header is the same for a reader and a contributor except for its last
@@ -11,15 +12,39 @@ import { ThemeToggle } from "./ThemeToggle";
  * (ADR-0017). The theme switch sits on both sides of that line, because how the
  * page looks is a property of the browser rather than of an account.
  */
-export function Header() {
+export function Header({ section }: { section: Section }) {
   const { t } = useTranslation();
   const { status } = useSession();
   const { requestLogin } = useLoginPrompt();
 
   return (
     <header className="border-b bg-surface">
-      <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <Brand className="text-base sm:text-lg" />
+      <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <div className="flex items-center gap-4">
+          <Brand className="text-base sm:text-lg" />
+          {/* Main navigation (ADR-0022): Learn and the store. The dictionary is reached from the footer. */}
+          <nav aria-label={t("nav.label")} className="flex items-center gap-1 text-sm">
+            {(
+              [
+                ["learn", learnPath(), section.kind === "learn"],
+                ["store", storePath(), section.kind === "store" || section.kind === "plugin" || section.kind === "corpus"],
+              ] as const
+            ).map(([key, href, active]) => (
+              <a
+                key={key}
+                href={href}
+                aria-current={active ? "page" : undefined}
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateTo(href);
+                }}
+                className={`rounded-lg px-2.5 py-1 ${active ? "bg-primary/10 font-medium text-primary" : "text-content-muted hover:text-content"}`}
+              >
+                {t(`nav.${key}`)}
+              </a>
+            ))}
+          </nav>
+        </div>
         <div className="flex items-center gap-2">
           <ThemeToggle />
           {status === "connected" ? (

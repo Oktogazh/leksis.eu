@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSession } from "./auth/SessionProvider";
 import { LoginPromptProvider } from "./auth/LoginPrompt";
@@ -5,6 +6,11 @@ import { Header } from "./components/Header";
 import { Footer } from "./components/Footer";
 import { LoadingScreen } from "./components/LoadingScreen";
 import { HomePage } from "./pages/HomePage";
+import { LearnPage } from "./pages/LearnPage";
+import { StorePage } from "./pages/StorePage";
+import { PluginPage } from "./pages/PluginPage";
+import { CorpusPage } from "./pages/CorpusPage";
+import { sectionFromLocation, type Section } from "./lib/routes";
 
 /**
  * One surface for everyone (ADR-0017).
@@ -22,10 +28,39 @@ import { HomePage } from "./pages/HomePage";
  * enforced where it always was: every write goes browser → the author's own
  * PDS, so having no session is not a permission check that could be bypassed —
  * there is simply no repository to write to.
+ *
+ * Since the learning-first plan (ADR-0022) the root is Learn; the dictionary (`HomePage`)
+ * lives under /dictionary, out of the main navigation, unchanged otherwise.
  */
+function useSection(): Section {
+  const [section, setSection] = useState<Section>(sectionFromLocation);
+  useEffect(() => {
+    const onPopState = () => setSection(sectionFromLocation());
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+  return section;
+}
+
+function SectionPage({ section }: { section: Section }) {
+  switch (section.kind) {
+    case "learn":
+      return <LearnPage />;
+    case "store":
+      return <StorePage />;
+    case "plugin":
+      return <PluginPage pluginKey={section.key} />;
+    case "corpus":
+      return <CorpusPage corpusKey={section.key} language={section.language} />;
+    case "dictionary":
+      return <HomePage />;
+  }
+}
+
 export default function App() {
   const { t } = useTranslation();
   const { status } = useSession();
+  const section = useSection();
 
   // Hold the chrome back until we know whether a session was restored, so a
   // connected user never sees the logged-out header flash past.
@@ -44,8 +79,8 @@ export default function App() {
         >
           {t("common.skipToContent")}
         </a>
-        <Header />
-        <HomePage />
+        <Header section={section} />
+        <SectionPage section={section} />
         <Footer />
       </div>
     </LoginPromptProvider>

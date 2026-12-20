@@ -15,9 +15,46 @@ export type Route =
   /** `oclc` is always the normalized number — the source's identity. */
   | { kind: "source"; oclc: string };
 
-/** Parse the current pathname; unknown paths land on the search surface. */
-export function routeFromLocation(): Route {
+/**
+ * The dictionary lives under /dictionary since the learning-first plan (ADR-0022): the site
+ * root is Learn. Resource paths moved with it (`/dictionary/entry/<key>`…); the old root paths
+ * are rewritten by `normalizeLegacyRoutes`, so links shared before keep working.
+ */
+export const DICTIONARY_BASE = "/dictionary";
+
+const DICTIONARY_RESOURCES = new Set(["entry", "language", "user", "source"]);
+
+/** The app's top-level sections. Learn is the home; the dictionary is out of the main navigation. */
+export type Section =
+  | { kind: "learn" }
+  | { kind: "store" }
+  | { kind: "plugin"; key: string }
+  | { kind: "corpus"; key: string; language: string | null }
+  | { kind: "dictionary" };
+
+export function sectionFromLocation(): Section {
   const segments = window.location.pathname.split("/").filter((s) => s !== "");
+  const [head, second] = segments;
+  if (head === "dictionary") return { kind: "dictionary" };
+  if (head === "store" && segments.length === 1) return { kind: "store" };
+  if (head === "store" && segments.length === 2) return { kind: "plugin", key: decodeURIComponent(second!) };
+  if (head === "corpus" && segments.length === 2) {
+    return { kind: "corpus", key: decodeURIComponent(second!), language: new URLSearchParams(window.location.search).get("l") };
+  }
+  return { kind: "learn" };
+}
+
+export const storePath = (): string => "/store";
+export const pluginPath = (key: string): string => `/store/${encodeURIComponent(key)}`;
+export const corpusPath = (key: string, language?: string | null): string =>
+  `/corpus/${encodeURIComponent(key)}${language ? `?l=${encodeURIComponent(language)}` : ""}`;
+export const learnPath = (language?: string | null): string =>
+  language ? `/?study=${encodeURIComponent(language)}` : "/";
+
+/** Parse the current pathname under /dictionary; unknown paths land on the search surface. */
+export function routeFromLocation(): Route {
+  const all = window.location.pathname.split("/").filter((s) => s !== "");
+  const segments = all[0] === "dictionary" ? all.slice(1) : all;
   if (segments.length === 2 && segments[0] === "entry") {
     return { kind: "entry", entryKey: decodeURIComponent(segments[1]!) };
   }
@@ -38,9 +75,9 @@ export function routeFromLocation(): Route {
   return { kind: "search" };
 }
 
-export const entryPath = (entryKey: string): string => `/entry/${encodeURIComponent(entryKey)}`;
+export const entryPath = (entryKey: string): string => `${DICTIONARY_BASE}/entry/${encodeURIComponent(entryKey)}`;
 
-export const languagePath = (tag: string): string => `/language/${encodeURIComponent(tag)}`;
+export const languagePath = (tag: string): string => `${DICTIONARY_BASE}/language/${encodeURIComponent(tag)}`;
 
 /**
  * A contributor's page. AT identifiers — handles and DIDs — are made of
@@ -48,10 +85,10 @@ export const languagePath = (tag: string): string => `/language/${encodeURICompo
  * goes in verbatim and `/user/did:plc:…` stays readable in the address bar
  * instead of becoming `did%3Aplc%3A…`.
  */
-export const userPath = (id: string): string => `/user/${id}`;
+export const userPath = (id: string): string => `${DICTIONARY_BASE}/user/${id}`;
 
 /** A described work. `oclc` should already be normalized — it is the identity. */
-export const sourcePath = (oclc: string): string => `/source/${encodeURIComponent(oclc)}`;
+export const sourcePath = (oclc: string): string => `${DICTIONARY_BASE}/source/${encodeURIComponent(oclc)}`;
 
 /**
  * Navigate to a resource path from outside the routed surface (e.g. a dialog in
@@ -71,8 +108,19 @@ export function navigateTo(path: string): void {
  * Runs once before the app renders.
  */
 export function normalizeLegacyRoutes(): void {
-  const legacyEntry = new URLSearchParams(window.location.search).get("e");
+  const params = new URLSearchParams(window.location.search);
+  const legacyEntry = params.get("e");
   if (legacyEntry) {
     window.history.replaceState(null, "", entryPath(legacyEntry));
+    return;
+  }
+  // Before the dictionary moved under /dictionary: a root search (/?q=…) and the root
+  // resource paths (/entry/<key>, /language/<tag>, /user/<id>, /source/<oclc>).
+  const path = window.location.pathname;
+  const head = path.split("/").filter((s) => s !== "")[0];
+  if (path === "/" && params.has("q")) {
+    window.history.replaceState(null, "", `${DICTIONARY_BASE}${window.location.search}`);
+  } else if (head !== undefined && DICTIONARY_RESOURCES.has(head)) {
+    window.history.replaceState(null, "", `${DICTIONARY_BASE}${path}${window.location.search}`);
   }
 }

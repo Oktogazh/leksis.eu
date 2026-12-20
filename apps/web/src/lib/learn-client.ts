@@ -1,0 +1,325 @@
+// Client of the `/learn/*` and `/corpora/*` API (ADR-0022), ported from apps/elo-web's api.js.
+//
+// Usage tiers, as in elo-web:
+//  1. an anonymous learner session drawn by the server (POST /learn/sessions); its secret is
+//     kept in this browser's localStorage, every round is kept server-side;
+//  2. offline: a small reserve of ready rounds (item + exercise document + chosen mask) per
+//     studied language, and a queue of answers that is sent when the network returns;
+//  3. an AT Proto account later (the PDS is the login; attaching a DID waits for the API).
+
+import { comparer } from "@leksis/glicko";
+import {
+  LEARNER_SESSION_HEADER,
+  type AttemptRequest,
+  type AttemptResponse,
+  type AttemptVerdict,
+  type CorpusSegmentsResponse,
+  type CorpusViewResponse,
+  type ExerciseDoc,
+  type ExerciseWriteResponse,
+  type LearnerSessionResponse,
+  type LearnItem,
+  type Mask,
+  type NextItemResponse,
+  type PlayableLanguagesResponse,
+  type PluginSummary,
+  type PluginsResponse,
+  type Rating,
+} from "@leksis/types";
+import { chooseMask, freshProposals } from "./learn-masks";
+
+const BASE = (import.meta.env.VITE_API_URL ?? "/api").replace(/\/$/, "");
+const STORAGE_KEY = "leksis.learn.v1";
+const RESERVE_SIZE = 3;
+const RESERVE_MAX_AGE_MS = 23 * 3600e3;
+
+/** A round ready to play: what the play screen needs, online or not. */
+export interface Round {
+  item: LearnItem;
+  hint: { language: string; text: string } | null;
+  exercise: ExerciseDoc;
+  mask: Mask;
+  learner: Rating;
+  /** Drawn from the offline reserve. */
+  offline?: boolean;
+  receivedAt: number;
+  hintLanguage: string | null;
+}
+
+interface QueuedAttempt extends AttemptRequest {
+  queuedAt: string;
+}
+
+interface LocalState {
+  secret: string | null;
+  learner: string | null;
+  queue: QueuedAttempt[];
+  reserve: Record<string, Round[]>;
+  /** Last known rating per studied language, shown offline. */
+  ratings: Record<string, Rating>;
+  study: string | null;
+  hint: string | null;
+  keyboard: boolean;
+}
+
+const empty = (): LocalState => ({ secret: null, learner: null, queue: [], reserve: {}, ratings: {}, study: null, hint: null, keyboard: true });
+
+let S: LocalState = load();
+function load(): LocalState {
+  try {
+    return { ...empty(), ...(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") as Partial<LocalState>) };
+  } catch {
+    return empty();
+  }
+}
+function save(): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(S));
+  } catch {
+    // Storage full or unavailable: play goes on, only offline play is lost.
+  }
+  listeners.forEach((f) => f());
+}
+const listeners = new Set<() => void>();
+export function onLocalChange(f: () => void): () => void {
+  listeners.add(f);
+  return () => listeners.delete(f);
+}
+export const localState = (): Readonly<LocalState> => S;
+export function setPreference(p: Partial<Pick<LocalState, "study" | "hint" | "keyboard">>): void {
+  S = { ...S, ...p };
+  save();
+}
+
+export class OfflineError extends Error {}
+/** The network is down, or the API is (5xx): either way, play from the reserve and queue answers. */
+const unreachable = (err: unknown) => err instanceof OfflineError || (err instanceof HttpError && err.status >= 500);
+
+export class HttpError extends Error {
+  constructor(
+    public status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+const online = () => navigator.onLine !== false;
+
+async function raw<T>(method: string, path: string, body?: unknown, withSession = true): Promise<T> {
+  const headers: Record<string, string> = { "content-type": "application/json" };
+  if (withSession && S.secret) headers[LEARNER_SESSION_HEADER] = S.secret;
+  let res: Response;
+  try {
+    res = await fetch(BASE + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  } catch {
+    throw new OfflineError("network unreachable");
+  }
+  const json = (await res.json().catch(() => null)) as (T & { error?: string }) | null;
+  if (!res.ok) throw new HttpError(res.status, json?.error ?? res.statusText);
+  return json as T;
+}
+
+async function ensureSession(): Promise<void> {
+  if (S.secret) return;
+  const s = await raw<LearnerSessionResponse>("POST", "/learn/sessions", undefined, false);
+  S = { ...S, secret: s.secret, learner: s.learner };
+  save();
+}
+
+/** An authenticated call; a session the server no longer knows (database reset) is replaced once. */
+async function http<T>(method: string, path: string, body?: unknown): Promise<T> {
+  await ensureSession();
+  try {
+    return await raw<T>(method, path, body);
+  } catch (err) {
+    if (err instanceof HttpError && err.status === 401) {
+      S = { ...S, secret: null, learner: null };
+      await ensureSession();
+      return raw<T>(method, path, body);
+    }
+    if (err instanceof HttpError && err.status === 429) {
+      await new Promise((r) => setTimeout(r, 1000));
+      return raw<T>(method, path, body);
+    }
+    throw err;
+  }
+}
+
+// ---- offline queue ---------------------------------------------------------------------
+
+let syncing: Promise<void> | null = null;
+export function synchronize(): Promise<void> {
+  if (syncing || !S.queue.length || !online()) return syncing ?? Promise.resolve();
+  syncing = (async () => {
+    while (S.queue.length) {
+      const { queuedAt: _q, ...attempt } = S.queue[0]!;
+      void _q;
+      try {
+        await http<AttemptResponse>("POST", "/learn/attempts", attempt);
+      } catch (err) {
+        if (err instanceof OfflineError) break;
+        if (err instanceof HttpError && (err.status === 429 || err.status >= 500)) break;
+        // 404 (mask gone), 409 (mask failed meanwhile), 400: the answer is dropped.
+      }
+      S = { ...S, queue: S.queue.slice(1) };
+      save();
+    }
+    syncing = null;
+  })();
+  return syncing;
+}
+if (typeof window !== "undefined") window.addEventListener("online", () => void synchronize());
+
+// ---- rounds ------------------------------------------------------------------------------
+
+/** Turn a /learn/next answer into a playable round: pick a mask, or propose new ones. */
+async function prepare(next: NextItemResponse, hintLanguage: string | null): Promise<Round> {
+  const { item } = next;
+  let exercise = next.exercise;
+  let mask = exercise ? chooseMask(exercise.masks, next.learner.rating.r) : null;
+  if (!mask) {
+    const taken = new Set((exercise?.masks ?? []).map((m) => m.id));
+    const proposals = freshProposals(item.text, item.language, taken);
+    if (proposals.length) {
+      const res = exercise
+        ? await http<ExerciseWriteResponse>("POST", `/learn/exercises/${encodeURIComponent(exercise._key)}/masks`, { masks: proposals })
+        : await http<ExerciseWriteResponse>("POST", "/learn/exercises", { item: { kind: item.kind, key: item.key }, masks: proposals });
+      exercise = res.exercise;
+      const added = exercise.masks.filter((m) => res.added.includes(m.id));
+      mask = added[Math.floor(Math.random() * added.length)] ?? null;
+    }
+    // Nothing new could be proposed (a short item): fall back on any playable mask.
+    if (!mask && exercise) {
+      const live = exercise.masks.filter((m) => m.state !== "failed");
+      mask = live[Math.floor(Math.random() * live.length)] ?? null;
+    }
+  }
+  if (!exercise || !mask) throw new HttpError(404, "no playable mask on this item");
+  return { item, hint: next.hint, exercise, mask, learner: next.learner.rating, receivedAt: Date.now(), hintLanguage };
+}
+
+async function fetchRound(language: string, hint: string | null): Promise<Round> {
+  const q = new URLSearchParams({ language });
+  if (hint && hint !== language) q.set("hint", hint);
+  // An item too short to mask is skipped: try a few draws.
+  for (let i = 0; ; i++) {
+    const next = await http<NextItemResponse>("GET", `/learn/next?${q}`);
+    try {
+      return await prepare(next, hint);
+    } catch (err) {
+      // 404: nothing maskable; 400: every proposal refused by the server's own segmentation.
+      if (i >= 3 || !(err instanceof HttpError) || (err.status !== 404 && err.status !== 400)) throw err;
+    }
+  }
+}
+
+/** The next round: from the server when online, from the reserve otherwise. Null when nothing is left. */
+export async function nextRound(language: string, hint: string | null): Promise<Round | null> {
+  await synchronize();
+  if (online()) {
+    try {
+      const round = await fetchRound(language, hint);
+      S = { ...S, ratings: { ...S.ratings, [language]: round.learner } };
+      save();
+      return round;
+    } catch (err) {
+      if (!unreachable(err)) throw err;
+    }
+  }
+  const reserve = (S.reserve[language] ?? []).filter((r) => Date.now() - r.receivedAt < RESERVE_MAX_AGE_MS);
+  const round = reserve.shift() ?? null;
+  S = { ...S, reserve: { ...S.reserve, [language]: reserve } };
+  save();
+  return round ? { ...round, offline: true, learner: S.ratings[language] ?? round.learner } : null;
+}
+
+let filling = false;
+/** Keep a few rounds ahead for offline play. Called after a round is over. */
+export async function fillReserve(language: string, hint: string | null): Promise<void> {
+  if (filling || !online()) return;
+  filling = true;
+  try {
+    const kept = (S.reserve[language] ?? []).filter((r) => Date.now() - r.receivedAt < RESERVE_MAX_AGE_MS && r.hintLanguage === hint);
+    const fresh: Round[] = [];
+    while (kept.length + fresh.length < RESERVE_SIZE) {
+      const round = await fetchRound(language, hint).catch(() => null);
+      if (!round) break;
+      if ([...kept, ...fresh].some((r) => r.exercise._key === round.exercise._key)) break;
+      fresh.push(round);
+    }
+    // Re-read the reserve: a round may have been taken from it while we were fetching.
+    const now = (S.reserve[language] ?? []).filter((r) => Date.now() - r.receivedAt < RESERVE_MAX_AGE_MS && r.hintLanguage === hint);
+    S = { ...S, reserve: { ...S.reserve, [language]: [...now, ...fresh].slice(0, RESERVE_SIZE) } };
+    save();
+  } finally {
+    filling = false;
+  }
+}
+
+export interface AnswerResult {
+  verdict: AttemptVerdict;
+  solution: string | null;
+  /** The server's answer, or null when the attempt waits in the offline queue. */
+  server: AttemptResponse | null;
+}
+
+/** The server's scoring (apps/api/src/learning/masks.ts), for a verdict shown offline. */
+function localVerdict(round: Round, answer: string, attempt: 1 | 2, hintShown: boolean): AttemptVerdict {
+  const base = round.item.language.split("-")[0] ?? round.item.language;
+  const c = comparer(answer, round.mask.answers, base, round.mask.kind !== "word-minus-first");
+  if (c.juste) return "correct";
+  if (c.presque && attempt === 1 && !hintShown) return "almost";
+  return "wrong";
+}
+
+export async function answer(round: Round, text: string, attempt: 1 | 2, hintShown: boolean): Promise<AnswerResult> {
+  const body: AttemptRequest = {
+    exercise: round.exercise._key,
+    mask: round.mask.id,
+    answer: text,
+    try: attempt,
+    hintShown,
+    hintLanguage: hintShown ? (round.hint?.language ?? null) : null,
+    playedAt: new Date().toISOString(),
+  };
+  const queue = (): AnswerResult => {
+    S = { ...S, queue: [...S.queue, { ...body, queuedAt: new Date().toISOString() }] };
+    save();
+    const verdict = localVerdict(round, text, attempt, hintShown);
+    return { verdict, solution: verdict === "almost" ? null : (round.mask.answers[0] ?? null), server: null };
+  };
+  if (round.offline || !online()) return queue();
+  try {
+    const res = await http<AttemptResponse>("POST", "/learn/attempts", body);
+    S = { ...S, ratings: { ...S.ratings, [round.item.language]: res.learner.after } };
+    save();
+    return { verdict: res.verdict, solution: res.solution, server: res };
+  } catch (err) {
+    if (unreachable(err)) return queue();
+    throw err;
+  }
+}
+
+// ---- corpora -------------------------------------------------------------------------------
+
+export const fetchPlayableLanguages = () => raw<PlayableLanguagesResponse>("GET", "/corpora/languages", undefined, false);
+export const fetchPlugins = () => raw<PluginsResponse>("GET", "/corpora/plugins", undefined, false);
+export const fetchPlugin = (key: string) => raw<PluginSummary>("GET", `/corpora/plugins/${encodeURIComponent(key)}`, undefined, false);
+export const fetchCorpus = (key: string) => raw<CorpusViewResponse>("GET", `/corpora/${encodeURIComponent(key)}`, undefined, false);
+export const fetchCorpusSegments = (key: string, language: string, from: number, limit = 50) =>
+  raw<CorpusSegmentsResponse>(
+    "GET",
+    `/corpora/${encodeURIComponent(key)}/segments?${new URLSearchParams({ language, from: String(from), limit: String(limit) })}`,
+    undefined,
+    false,
+  );
+
+/** A language tag's name in the reader's locale, falling back to the tag itself. */
+export function languageName(tag: string, locale: string): string {
+  try {
+    return new Intl.DisplayNames([locale], { type: "language", fallback: "code" }).of(tag) ?? tag;
+  } catch {
+    return tag;
+  }
+}

@@ -38,6 +38,20 @@ exercise document per item; Glicko-2 weighted by mask certainty, floored at 0.
   learner's update weighted by the mask's certainty (0.1 for a brand-new mask, 1 from RD 80
   down) and the learner's rating floored at 0; tests include Glickman's worked example.
   Shared types and the mask life-cycle settings in `packages/types/src/learning.ts`.
+- **Learn is the home of `apps/web`**: the play screen ported from `apps/elo-web` (offline
+  queue of answers and a reserve of three ready rounds per language kept), masks derived on the
+  fly in the three kinds (word minus its first letter, part of a word, one letter) and balanced
+  against the item's exercise document, the hint translation (answering after it is a draw), a
+  virtual keyboard hook (`useVirtualKeyboard`: built-in uk/ru/fr/br layouts, a door for the
+  language record's `keyboards[]`). The **corpus store** (`/store`: plugin cards, filters by
+  language, visibility, price, certification), the **plugin page** (`/store/<plugin>`) and the
+  **corpus viewer** (`/corpus/<corpus>`: per-language edition progress, description range,
+  addresses beside the source text). Read routes `GET /corpora/languages`, `/corpora/plugins`,
+  `/corpora/plugins/:key`, `/corpora/:key`, `/corpora/:key/segments` (a private plugin's
+  addresses are not browsable). **The dictionary moves under `/dictionary`**, reached from the
+  footer, nothing deleted; old links (`/entry/…`, `/language/…`, `/user/…`, `/source/…`,
+  `/?q=…`) are rewritten to their `/dictionary/…` form. `apps/web`'s image now copies
+  `packages/glicko` (offline scoring uses its `comparer`).
 
 ## Learning the words: the cloze exercise arrives
 

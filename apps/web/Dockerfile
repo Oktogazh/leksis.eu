@@ -8,12 +8,14 @@ COPY apps/web/package.json ./apps/web/package.json
 COPY packages/types/package.json ./packages/types/package.json
 COPY packages/ud/package.json ./packages/ud/package.json
 COPY packages/oclc/package.json ./packages/oclc/package.json
+COPY packages/glicko/package.json ./packages/glicko/package.json
 RUN npm install --workspaces --include-workspace-root
 
 COPY tsconfig.base.json ./
 COPY packages/types ./packages/types
 COPY packages/ud ./packages/ud
 COPY packages/oclc ./packages/oclc
+COPY packages/glicko ./packages/glicko
 COPY apps/web ./apps/web
 RUN npm run build --workspace @leksis/web
 
