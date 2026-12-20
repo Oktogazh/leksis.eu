@@ -1,6 +1,8 @@
 # ADR-0021 — The cloze exercise (elo) lives in the monorepo, with its own database
 
-- **Status:** **Accepted**, integrated on 2026-12-19, not yet released.
+- **Status:** **Superseded by [ADR-0022](0022-learning-first.md)** (2026-12-20) as to its shape:
+  separate apps, separate `elo` database, `elo.leksis.eu` and the `test-elo` job are folded into
+  `apps/web`, `apps/api` and the `leksis` database. Integrated on 2026-12-19, never released.
 - **Date:** 2026-12-19
 - **Deciders:** Alan Kersaudy
 - **Builds on:** ADR-0014 (sources and example sentences), the weighted-voting design note.

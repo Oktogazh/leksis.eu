@@ -5,6 +5,15 @@ built on the AT Protocol and ArangoDB. See [leksis.eu](https://leksis.eu).
 
 > **Status:** In development, continuously released — `CHANGELOG.md`, the git
 > tags and [docs/adr](docs/adr) are the source of truth for what exists.
+>
+> **Direction since 2026-12-20: learning first**
+> ([ADR-0022](docs/adr/0022-learning-first.md)). `leksis.eu/` is becoming a
+> language-learning app — cloze exercises on real sentences, rated with Glicko,
+> drawn from corpora packaged as plugins (FLORES-200 first) — so that learners
+> become the dictionary's contributors. The dictionary below is kept, nothing
+> deleted, and moves under `/dictionary`; its loops pause meanwhile. The work is
+> in progress on master and not yet released.
+>
 > Content loops 1–5 are live (languages, entries, definitions, tree-shaped
 > definitions with a grammatical-tag worklist, and **translations as a graph of
 > senses** — [ADR-0011](docs/adr/0011-semantic-network.md)). Loop 6 is under way:

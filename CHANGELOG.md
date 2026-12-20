@@ -5,9 +5,19 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
 
+## Unreleased — Learning first
+
+**ADR-0022**, accepted 2026-12-20, supersedes ADR-0021's shape. Learning becomes the front door:
+`leksis.eu/` turns into the learning app and the dictionary moves under `/dictionary`, kept but
+out of the main navigation. One app (`apps/web`, `apps/api`) and one database (`leksis`) instead
+of `apps/elo-*` and the `elo` database; corpora imported as plugins, FLORES-200 first; one
+exercise document per item; Glicko-2 weighted by mask certainty, floored at 0.
+
+- **Decision recorded**: ADR-0022; ADR-0021 marked superseded; README banner updated.
+
 ## Learning the words: the cloze exercise arrives
 
-**ADR-0021**, not yet released. A dictionary describes words; this loop adds a way to learn
+**ADR-0021**, never released; its shape is superseded by ADR-0022 (above). A dictionary describes words; this loop adds a way to learn
 them. The cloze exercise hides a letter or a word in a real sentence and rates the learner and
 the exercise on one scale with Glicko.
 

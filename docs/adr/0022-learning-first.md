@@ -1,0 +1,164 @@
+# ADR-0022 — Learning first: one app, one database, corpora as plugins
+
+- **Status:** **Accepted** on 2026-12-20, not yet built.
+- **Date:** 2026-12-20
+- **Deciders:** Alan Kersaudy
+- **Supersedes:** ADR-0021's shape — the separate `apps/elo-api` and `apps/elo-web`, the separate
+  `elo` database, the `elo.leksis.eu` exposure and the separate `test-elo` CI job. What ADR-0021
+  kept server-side stays server-side (attempts never go through a PDS), and `packages/glicko`
+  stays.
+- **Builds on:** ADR-0014 (sources and example sentences), ADR-0021 (the cloze exercise).
+- **Source:** `docs/plan/2026-12-20-learning-first.md` (Alan's answers of 20 December). Where an
+  older ADR and that plan disagree, the plan wins.
+
+## Context
+
+ADR-0021 brought a cloze exercise into the monorepo as a guest: its own API, its own front, its
+own database, its own host name. One day later the question changed. Leksis needs contributors
+before its dictionary is complete, and the people most likely to contribute to a low-resource
+language's dictionary are the people learning it. A learning app that rates its learners also
+tells the project who knows a language well enough to be trusted with its translations — the
+ability that the weighted-voting design was going to have to infer some other way.
+
+So learning stops being a side project and becomes the front door. This inverts the white
+paper's priority ladder (dictionary → corpora → translation → usage tools) on purpose: the
+dictionary is not abandoned, it is put behind the learning app that will feed it.
+
+## Decision
+
+### Product
+
+1. **Learning comes first.** `leksis.eu/` becomes the learning app. The dictionary is kept — no
+   code deleted — and moves under `/dictionary`, out of the main navigation.
+2. **Learners and teachers are the same people.** Ability is shown first by rating in the cloze
+   exercises; consensus voting on proposals comes later and builds on that rating. This
+   supersedes the weighted-voting design note when it is written up.
+3. **A documentation section** at `/docs` explains, for newcomers, the philosophy, the rating
+   algorithm in full, the corpus format, the settings that build an exercise, and how to build,
+   load and (later) sell a plugin.
+4. **The speakers' workshop** of ADR-0021 is set aside.
+
+### One app, one database
+
+5. Learning lives in `apps/web` and `apps/api`, in the `leksis` ArangoDB database. `apps/elo-api`,
+   `apps/elo-web`, the `elo` database, the `elo.leksis.eu` Caddy block, `ELO_ADDRESS`,
+   `ELO_DIDS_VALIDES` and the `test-elo` job are folded in or removed. `packages/glicko` stays.
+
+### Corpora
+
+6. **Corpora are not PDS records.** A corpus (FLORES, a Bible) is far too heavy for a PDS. It is
+   a repository of sentences, in whatever upstream file format, brought in by an **importer** —
+   a script now, an interface later where anyone may add their own segments.
+7. **The first corpus is FLORES-200** (CC BY-SA 4.0): dev (997) and devtest (1,012) merged into
+   one corpus of 2,009 addresses in 204 language codes. Belebele, ADR-0021's corpus, is not the
+   first. A second corpus is the **Ukrainian learning corpus** (152 synthetic sentences), meant for
+   learning Ukrainian; its translations help learners but it is not a source corpus for others.
+8. **Languages are BCP 47 tags.** Upstream codes (`ukr_Cyrl`, `cmn_Hans`, …) are mapped by a
+   table committed as code; every doubtful mapping is checked and listed for Alan. A corpus may
+   contain languages that are not playable yet.
+9. **Plugins.** Corpora are packaged like a skill or plugin library: a store where people browse,
+   select, play, learn and — later — buy. A plugin holds one or more corpora and, later, media and
+   lessons. Public by default; a teacher's plugin may be private and paid. **What evaluates stays
+   accessible, what teaches may be private**: a private plugin's segments are still served to
+   everyone, at random inside normal play, never browsable or selectable by plugin. Normal play
+   draws from every available **certified** corpus, so playing both teaches the player and rates
+   the masks.
+10. **Who may upload and certify, for now**: Alan (`alankersaudy.bsky.social`) and the accounts
+    on Leksis's own PDS (`pds.leksis.eu`), through an allow-list in configuration enforced by the
+    importer and any upload route. Everything they upload is certified for normal play.
+11. **Corpus versions** evolve as patches to a plugin (with conversion rules where needed), not
+    as a new corpus. A superseded segment keeps `current: false`, as everywhere else in Leksis.
+12. **Translations are graph edges** between segments (later entries too), not "same corpus, same
+    address". Competing translations are several edges from one source. A **per-language corpus
+    document** — an *edition*, one per corpus × language — tracks every address in that language
+    (translated, to translate, to verify, translated from which language), which is what makes a
+    corpus observable per language.
+13. **Example sentences live in segments only.** Entries reference segments and no longer hold
+    sentences. This is a dictionary change, made when dictionary work resumes; until then
+    ADR-0014's example sentences stand.
+
+### Exercises and ratings
+
+14. **Exercises are derived on the fly by the front**, with a door open for richer kinds. Three
+    mask kinds are tried at random: a whole word minus its first letter; part of a word; one letter
+    inside a word. The hidden unit is a **Unicode grapheme cluster**; a language may declare its own
+    `alphabet` (Breton `c'h` as one letter) as a typed, optional field on the language, unused when
+    absent. Scripts without spaces or without an alphabet (Japanese, Chinese) are played through a
+    **virtual keyboard**, declared per language (`keyboards[]`).
+15. **Entries can be exercised**: an entry's headword is masked like a mini segment.
+16. **One exercise document per item** (a segment, or an entry). It lists every mask tried on that
+    item with its own rating and counts and a state — proven, trial or failed. The front fetches
+    it: if it exists, it balances proven masks against new ones and never re-creates a failed one;
+    if not, it creates it. Only masks that prove relevant stay playable; failed ones are kept only
+    as "do not retry". One document per mask was weighed and rejected for now; it is the fallback
+    if contention on hot items appears.
+17. **Attempts** are logged per round in an append-only collection, server-side.
+18. **No progress records on the PDS for now.** The PDS is the login. Only translations, media,
+    definitions and votes will ever be published as records; ratings and attempts live in
+    ArangoDB.
+19. **Ratings are Glicko-2 with two changes**: an update is weighted by the mask's certainty (a
+    miss on a mask whose rating is still uncertain costs the learner little), and a learner's
+    rating never drops below 0.
+
+### Data model (database `leksis`)
+
+| Collection | Kind | Holds |
+|---|---|---|
+| `languages` | document (existing) | + `keyboards[]`, + optional `alphabet` |
+| `entries` | document (existing) | unchanged for now |
+| `plugins` | document | title, owner DID, visibility, price, certified, corpora[] |
+| `corpora` | document | plugin, title, licence, source citation, version, size, description range, difficulty bands, source language |
+| `editions` | document | one per corpus × language: per-address state, segment key, translated-from, counts, completion |
+| `segments` | document | text, language, author (DID or import), version, current, origin {corpus, address} for provenance only |
+| `translations` | **edge** | segment → segment (source → translation), preference |
+| `exercises` | document | one per item: masks[] {kind, start, end (graphemes), answers[], rating, rd, vol, plays, correct, state} |
+| `attempts` | document | append-only: exercise, mask, learner, answer, correct, hint, ratings before, playedAt, receivedAt |
+| `learners` | document | session id, DID after login, ratings per language {r, rd, vol} floored at 0, known languages |
+
+Media and lessons arrive with paid plugins, after the first release.
+
+### Process
+
+20. **Release gate.** The old testset is set aside, to be reviewed with Alan as its own project. A
+    **new tiny testset** checks the learning section; the `docker compose build` gate stays.
+21. **Infra files** (`docker-compose.yml`, `Caddyfile`, `.github/workflows`) may be changed by
+    Claude without asking first; every change is reported to Alan.
+22. **Payments**: Stripe, much later. No payment code now; the store may show a price.
+
+### Defaults taken where the plan left a question open
+
+- **Where corpus files live**: the importer reads the upstream archive; the repository keeps only
+  the manifest and the code mapping (the Ukrainian learning corpus's 152 sentences excepted). Raw
+  corpora are never committed.
+- **One rating per studied language, or per (studied, hint) pair**: per studied language.
+
+Both are recorded as open questions for Alan.
+
+## Consequences
+
+- The white paper's priority ladder is inverted for the learning app: usage tools now come before
+  corpora and translation tools are finished. Deliberate, and to be recorded as an amendment to
+  the white paper.
+- Dictionary loops (content loop 6, morphology layer 6) pause; nothing is deleted, and the routes
+  stay reachable under `/dictionary`.
+- One database means the guard ADR-0021 relied on — the exercise refusing to write into `leksis` —
+  disappears. Learning collections are new and disjoint from the dictionary's; the reviewer's
+  archival guardrails apply to `segments` as to `entries`.
+- Corpora and ratings live off-protocol. Data ownership for corpora is the importer's allow-list,
+  not a PDS; this is a conscious exception to "every linguistic resource is a user-authored
+  record", justified by size, and limited to imported corpora — translations, media, definitions
+  and votes will still be records.
+- A private plugin cannot hide its segments from evaluation, by design.
+- ADR-0021's French-language UI and documentation are folded into the main app's i18n.
+
+## Action items
+
+1. Corpus format, validator and importer (FLORES adapter, BCP 47 mapping table, Ukrainian corpus).
+2. Learning routes moved into `apps/api`; Glicko changes in `packages/glicko`; shared types.
+3. Front: Learn as home, play screen with the three mask kinds and the virtual keyboard, store,
+   corpus viewer, dictionary under `/dictionary`.
+4. `/docs` section.
+5. Fold-in cleanup: remove `apps/elo-*`, the `elo` service and Caddy block, `ELO_*` variables;
+   merge `test-elo` into the main CI job; idempotent corpus import on deploy.
+6. Tiny learning testset; `docker compose build` gate; release.
+7. White-paper amendment recording the inverted priority ladder.
