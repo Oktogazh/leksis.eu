@@ -1,0 +1,48 @@
+# Night queue: learning first (from 2026-12-20)
+
+Read by the night lead ("Leksis · la nuit" scheduled task). Each item is done by **one opus
+sub-agent**, one after the other, never two at once. The lead ticks the status and adds one
+line to the log after each item. A worker does its item and only its item.
+
+Plan to follow: `docs/plan/2026-12-20-learning-first.md` (Alan's decisions; it wins over
+older ADRs). Repo rules: `CLAUDE.md`, the `leksis` and `leksis-evolution` skills, the
+`verify` skill.
+
+## Standing permissions and limits (Alan, 2026-12-20)
+
+- Commit to `master` and push: **allowed**, one commit (or a few) per item, each leaving
+  master building. Conventional messages, ending with the Co-Authored-By line.
+- Edit `docker-compose.yml`, `Caddyfile`, `.github/workflows`: **allowed**, and every such
+  change is listed in the morning report.
+- Tag a release (`v*`, deploys to production): **allowed once, in item 9 only**, and only if
+  the gate there passes. Never a second tag in the night.
+- Download the FLORES-200 archive (`https://dl.fbaipublicfiles.com/nllb/flores200_dataset.tar.gz`,
+  about 25 MB, CC BY-SA 4.0) into a scratch folder outside the repo: **allowed**. Never
+  commit the raw corpus to git.
+- Never: type a password; write to anyone's PDS except through the existing dev test
+  account flows; delete data in the production database; publish or share the board.
+- No question can be asked at night: take the default in the plan's §5, note the question
+  in the morning report, and go on.
+- Before saying an item is done: typecheck, lint, the tests of the touched workspace, and a
+  browser check for UI items (preview server `web`), per the `verify` skill.
+
+## Items
+
+| # | Item | Status |
+|---|---|---|
+| 1 | **ADR-0022** from the plan (supersedes ADR-0021); README banner and `leksis` skill status line updated; CHANGELOG "Unreleased" section started. | done |
+| 2 | **Mock-up artifact**: one self-contained HTML page (no network) showing every interface: the play screen (cloze, hint translation, virtual keyboard, rating), the corpus store (like Claude's plugin library: cards, filters by language, public / private / price, certified badge), a plugin page, a corpus viewer (description segments, per-language edition progress), the importer, and the docs entry. Publish it with the claude-artifacts server (`publish_version`, title "Leksis · interface mock-ups", icon "layout"), then add a link card to it on the board's page "Priorities" (`board` slug `6431e14a-23b3-4e8c-9ac2-d774cda7d763`, page `p6`; read the whiteboard type's instructions first with `describe_type b4ef24ed-f310-48cd-8ab3-011fe096f376`). | to do |
+| 3 | **Corpus format and importer**: a documented directory format (manifest JSON + one JSON-lines file per language), a validator, and `scripts/import-corpus` writing `plugins`, `corpora`, `editions`, `segments`, `translations` into `leksis`. FLORES adapter (dev + devtest merged, 2,009 addresses, FLORES codes → BCP 47 with a checked mapping table committed as code). Ukrainian learning corpus converted to the same format (its source files are in `~/Repos/labour-noz`; only its 152 sentences, a few KB, may be committed). Run against a local ArangoDB and report counts. | to do |
+| 4 | **Backend**: learning routes moved from `apps/elo-api` into `apps/api` (next item for a learner, exercise fetch / create / update, attempts, ratings), the exercise-document model of the plan §2, Glicko changes (certainty weighting, floor 0) in `packages/glicko` with tests, shared types in `packages/types`. | to do |
+| 5 | **Frontend**: `apps/web` home becomes Learn; the play screen ported from `apps/elo-web` (offline queue kept) with on-the-fly masks of the three kinds and a virtual keyboard hook; the corpus store; the corpus viewer; the dictionary moved under `/dictionary`, out of the main navigation, nothing deleted. | to do |
+| 6 | **Docs section** at `/docs` in the app: philosophy; the rating algorithm in full (formulas, constants, the two changes); the corpus format; the settings that build an exercise; building, loading and (later) selling a plugin. Markdown sources under `apps/web/src/docs/` rendered by the app. | to do |
+| 7 | **Fold-in cleanup**: remove `apps/elo-api`, `apps/elo-web`, the `elo` service and Caddy block, `ELO_ADDRESS`, `ELO_DIDS_VALIDES`; merge `test-elo` into the main CI job; deploy step imports the corpora on the server (idempotent). | to do |
+| 8 | **Tiny testset for learning**: a 10-segment fixture corpus in two languages plus browser checks of play, store, viewer and docs; `docker compose build` passes locally. | to do |
+| 9 | **Release**: if items 3 to 8 are done and both gates pass, tag the next minor version and push the tag; watch the deploy; check the live site (Learn home, FLORES visible in the store, one exercise playable). If anything fails, do not tag; write why. | to do |
+| 10 | **Board and morning report**: update pages 1 to 4 of the board to the plan (data model, architecture, roadmap, conflicts), then write `docs/plan/night/REPORT-2026-12-21.md`: what landed (commits), what did not, infra changes, open questions, what Alan should look at first. | to do |
+
+## Log
+
+(one line per item: time, item, result, commit)
+
+- 21:17 · item 1 · done · ADR-0022, README banner, CHANGELOG Unreleased; `leksis` skill is outside the repo (not edited in git) · 2d20dc5. Question for Alan: white-paper amendment (Oktogazh.github.io repo) not done tonight.
