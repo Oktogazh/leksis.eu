@@ -1,0 +1,10 @@
+{"address": 1, "text": "Lxc tavesk ombrena dal sirun.", "difficulty": 1000, "tags": ["lxc-01 description"], "label": "lxc 1"}
+{"address": 2, "text": "Ombrena veska tavesk lùran morit.", "difficulty": 1000, "tags": ["lxc-01 description"], "label": "lxc 2"}
+{"address": 3, "text": "Sirun dal maveno kesta.", "difficulty": 1000, "label": "lxc 3"}
+{"address": 4, "text": "Kesta ombrena lùran tavesk.", "difficulty": 1000, "label": "lxc 4"}
+{"address": 5, "text": "Maveno sirun veska dal ombrena.", "difficulty": 1000, "label": "lxc 5"}
+{"address": 6, "text": "Tavesk morit kesta sirun.", "difficulty": 1500, "tags": ["lxc hard"], "label": "lxc 6"}
+{"address": 7, "text": "Lùran dal maveno veska morit.", "difficulty": 1500, "tags": ["lxc hard"], "label": "lxc 7"}
+{"address": 8, "text": "Ombrena kesta tavesk dal.", "difficulty": 1500, "state": "to-verify", "label": "lxc 8"}
+{"address": 9, "text": "Veska sirun lùran maveno.", "difficulty": 1500, "state": "to-verify", "label": "lxc 9"}
+{"address": 10, "text": "Morit tavesk ombrena kesta sirun.", "difficulty": 1500, "label": "lxc 10"}

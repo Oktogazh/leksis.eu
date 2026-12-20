@@ -67,6 +67,11 @@ exercise document per item; Glicko-2 weighted by mask certainty, floored at 0.
   which now runs `npm run test` (packages/glicko, apps/api). The deploy job imports the shipped
   corpora after `db:init` (`uk-learning`, then FLORES-200), idempotently; the FLORES archive is
   fetched into the api image at build time, sha256-checked, and never committed.
+- **Learning testset**: a 10-address fixture corpus `lxc-learning` in the quarantined tags
+  `qtp` (studied) and `qtq` (hint, partial edition) at `scripts/fixtures/corpora/`, with its
+  expect lines in `expect.json` and rows C-01…C-13 in the `leksis-testset` skill (§3.6). Local
+  data only: outside the api image and the deploy's import list. Store, plugin page, viewer,
+  play (correct, draw after hint, miss) and docs driven in the browser against a local API.
 
 ## Learning the words: the cloze exercise arrives
 

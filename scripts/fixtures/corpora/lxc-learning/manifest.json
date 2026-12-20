@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "id": "lxc-learning",
+  "title": "Leksis test corpus (lxc-01)",
+  "summary": "Leksis fixture lxc-01: ten sentences in the quarantined test language qtp, with hints in qtq, for the learning testset. Not a real language; never imported on a production deploy.",
+  "licence": "CC0-1.0",
+  "citation": "Leksis testset fixture lxc-01 (scripts/fixtures/corpora/lxc-learning).",
+  "url": "https://leksis.eu/docs",
+  "version": "1.0.0",
+  "sourceLanguage": "qtp",
+  "addresses": 10,
+  "description": [1, 2],
+  "difficultyBands": [
+    { "label": "lxc easy", "from": 900, "to": 1100 },
+    { "label": "lxc hard", "from": 1400, "to": 1600 }
+  ],
+  "plugin": {
+    "id": "lxc-learning",
+    "title": "Leksis test plugin (lxc-01)",
+    "summary": "Leksis fixture lxc-01: a one-corpus plugin with a display price, for the store check.",
+    "visibility": "public",
+    "price": 3
+  },
+  "files": { "qtp": "qtp.jsonl", "qtq": "qtq.jsonl" }
+}

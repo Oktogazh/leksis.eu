@@ -1,0 +1,23 @@
+{
+  "fixture": "lxc-learning",
+  "note": "The learning testset's corpus fixture (leksis-testset §3.6). Local AppView data, not PDS records: import it into the LOCAL database only, never on a production deploy. Segment keys are content-addressed, so these lines stay valid across re-imports. Import: npm run import-corpus -- ../../scripts/fixtures/corpora/lxc-learning --uploader testaccount.leksis.eu",
+  "languages": [
+    { "tag": "qtp", "role": "studied (source)", "addresses": 10 },
+    { "tag": "qtq", "role": "hint", "addresses": 8 }
+  ],
+  "rows": [
+    { "id": "C-01", "url": "/store", "expect": "a card 'Leksis test plugin (lxc-01)': Certified, Public, €3.00, '2 languages · 10 addresses'; language qtp + price Paid leaves only this card" },
+    { "id": "C-02", "url": "/store/lxc-learning", "expect": "one corpus row 'Leksis test corpus (lxc-01)', 10 addresses, 2 languages, source qtp, version 1.0.0; licence CC0-1.0; owner is testaccount's DID; 'Certified for normal play'" },
+    { "id": "C-03", "url": "/corpus/lxc-learning", "expect": "two editions: qtp 80% translated + 20% to verify; qtq 70% translated, 10% to verify, 20% to translate" },
+    { "id": "C-04", "url": "/corpus/lxc-learning", "expect": "the description shows addresses 1 and 2 ('Lxc tavesk ombrena dal sirun.' first), in qtp when the UI language has no edition" },
+    { "id": "C-05", "url": "/corpus/lxc-learning", "expect": "addresses in qtq: 1-7 translated, 8 to verify, 9 and 10 'to translate' with '—', every 'From' is qtp, source column in qtp" },
+    { "id": "C-06", "url": "/", "expect": "GET /corpora/languages lists qtp (10) and qtq (8); both are in the Studying selector" },
+    { "id": "C-07", "url": "/", "expect": "studying qtp draws only 'lxc-learning · address N' items; the exercise document lists the three mask kinds (word minus first letter, part of a word, one letter); a correct answer on a fresh learner moves the rating up from 1000 and 'Why the change' shows '1000 → …' and a weight of 0.10" },
+    { "id": "C-08", "url": "/", "expect": "with hint qtq, from a later round (the reserve keeps up to three rounds drawn with the old hint), 'Show the translation' shows the qtq line of that address; a correct answer after it reads 'a draw, nothing moves' and the rating is unchanged" },
+    { "id": "C-09", "url": "/", "expect": "'I don't know' shows 'Not quite. The answer was: …' and the rating goes down, never below 0" },
+    { "id": "C-10", "url": "/", "expect": "addresses 9 and 10 have no qtq line: with hint qtq they show 'No translation in this language yet' (GET /learn/next returns hint null)" },
+    { "id": "C-11", "url": "/docs", "expect": "five pages (philosophy, rating, corpus-format, exercise-settings, plugins) render with their numbers filled, no '{{' left; /docs/nope reads 'There is no docs page called “nope”'" },
+    { "id": "C-12", "url": null, "expect": "re-running the import writes 0 segments and 0 translations" },
+    { "id": "C-13", "url": null, "expect": "the fixture is not imported on deploy: .github/workflows/ci.yml imports only uk-learning and flores200, and the api image (which copies apps/api only) does not contain scripts/fixtures" }
+  ]
+}

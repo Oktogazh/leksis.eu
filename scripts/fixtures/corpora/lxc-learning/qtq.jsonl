@@ -1,0 +1,8 @@
+{"address": 1, "text": "Test corpus: the river carries the stone.", "from": "qtp"}
+{"address": 2, "text": "The stone sees the river under the bridge.", "from": "qtp"}
+{"address": 3, "text": "The bridge is old and long.", "from": "qtp"}
+{"address": 4, "text": "Long is the stone beneath the river.", "from": "qtp"}
+{"address": 5, "text": "The old bridge sees the stone.", "from": "qtp"}
+{"address": 6, "text": "The river crosses the long bridge.", "from": "qtp"}
+{"address": 7, "text": "Under the old stone the bridge sleeps.", "from": "qtp"}
+{"address": 8, "text": "The stone is long by the river.", "from": "qtp", "state": "to-verify"}

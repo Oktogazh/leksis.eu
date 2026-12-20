@@ -9,6 +9,11 @@ directory holds the corpora Leksis ships, one sub-directory each, in the format 
 | `flores200/` | FLORES-200, dev + devtest merged: 2,009 addresses in 204 language varieties (CC BY-SA 4.0) | No. The importer reads the upstream archive; only the manifest is here, and the code table is `src/corpus/flores-codes.ts` |
 | `uk-learning/` | Ukrainian learning corpus: 152 synthetic sentences (unreviewed, so `to-verify`) with French hints | Yes, a few dozen KB |
 
+The **testset fixture** `lxc-learning` (10 addresses in the quarantined tags `qtp`/`qtq`) is in
+the same format but lives at `scripts/fixtures/corpora/lxc-learning/`, outside this directory,
+so the api image never carries it and no deploy imports it. Import it into a local database
+only (`leksis-testset` skill, §3.6).
+
 ## The directory format (version 1)
 
 ```

@@ -427,6 +427,50 @@ no asserted form fills it, which is what every generated table now is).
 | P-11 | an asserted form overriding a generated cell | an entry whose own `otherForms` occupy a cell a rule would otherwise fill — the entry wins, and is **marked** as asserted over a generated one, which is the third form state and the one that tells a rule wrong for a word from a rule wrong for the language |
 | P-12 | **authored geometry** | in one record: a `title` cell spanning a whole table, a blank corner drawn as `empty` rather than as an untitled heading, and a merged form cell — the table shape the paradigm record took over from `grammar.layout` |
 
+### 3.6 Learning — the corpus fixture `lxc-learning` (ADR-0022)
+
+**Not a PDS record, and not ephemeral.** A corpus is local AppView data brought in by the
+importer (ADR-0022 §3), so this fixture follows different rules from everything above:
+
+- It lives in the repo, in the corpus directory format, at
+  **`scripts/fixtures/corpora/lxc-learning/`** — outside `apps/api`, so the api image never
+  carries it, and absent from the deploy's import list (`ci.yml` imports `uk-learning` and
+  `flores200` only). **It must never be imported on a production deploy.**
+- It is imported into the **local** database only (the importer refuses a non-local host),
+  with the dev test account as uploader — resolution only, nothing is written to its PDS:
+  `npm run import-corpus -- ../../scripts/fixtures/corpora/lxc-learning --uploader testaccount.leksis.eu`
+- **No teardown**: segment keys are content-addressed, so a re-import writes nothing and the
+  URLs (`/store/lxc-learning`, `/corpus/lxc-learning`) are stable. It stays in the local
+  database between sessions; nothing reaches production.
+- **Quarantined tags `qtp` (studied, source) and `qtq` (hint)**, the next free ones after
+  `qto` (§1), so the fixture never enters a real language's normal play. Size: 10 addresses
+  in qtp, 8 in qtq (a partial edition on purpose); learning needs no login, so the browser
+  pass writes only local learner/attempt documents.
+- **The expect lines are in `scripts/fixtures/corpora/lxc-learning/expect.json`** (the
+  manifest of this fixture), one per row below. Learning reads need no session: drive
+  `/store`, `/store/lxc-learning`, `/corpus/lxc-learning`, `/` (Studying = qtp, hint = qtq)
+  and `/docs` against a local API (`LEKSIS_API=http://127.0.0.1:8080`), since production
+  carries no fixture.
+
+| # | Covers | Fixture requirement |
+|---|---|---|
+| C-01 | store card and filters | a public plugin **with a display price**, so price and certified badges render and the Paid + language filters isolate it |
+| C-02 | plugin page | one corpus, its licence, version, source language and uploader DID |
+| C-03 | edition progress | two editions with all three states (translated, to verify, to translate) |
+| C-04 | description range | `description: [1, 2]` shown on the viewer |
+| C-05 | the address table | a **partial** hint edition: a to-verify line and two missing addresses (`—`) |
+| C-06 | playable languages | both tags on `/corpora/languages` and in the Studying selector |
+| C-07 | play, correct answer | the rating moves up from 1000 with the certainty weight shown; the exercise document lists the three mask kinds |
+| C-08 | the hint | a qtq translation reached through a `translations` edge; answering after it is a draw |
+| C-09 | play, a miss | the rating goes down (floor 0) and the answer is revealed |
+| C-10 | no hint available | addresses without a qtq line say so, and `/learn/next` returns `hint: null` |
+| C-11 | docs | all five `/docs` pages render with their numbers filled; an unknown slug has its own page |
+| C-12 | idempotent import | a re-import writes nothing |
+| C-13 | kept off production | not in the deploy's import list, not in the api image |
+
+**Verified 2026-12-20** (night item 8): every row passed in the browser against a local API,
+except C-10 and C-12, checked with curl and the importer.
+
 ---
 
 ## 4. Publishing rules
