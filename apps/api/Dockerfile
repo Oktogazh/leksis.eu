@@ -5,6 +5,16 @@ FROM node:22-slim
 
 WORKDIR /app
 
+# FLORES-200 upstream archive (~25 MB, CC BY-SA 4.0), read by the corpus importer at deploy
+# time (`npm run import-corpus -- corpora/flores200 --source /opt/corpora/...`; see
+# .github/workflows/ci.yml). The raw corpus is never committed to git: the image fetches it,
+# pinned by the same sha256 as apps/api/corpora/flores200/manifest.json, so a changed or
+# corrupted download fails the build (the importer checks it again). Plain ADD + sha256sum
+# rather than `ADD --checksum`, which needs a recent Dockerfile frontend. Early layers, so
+# the download is cached across source changes.
+ADD https://dl.fbaipublicfiles.com/nllb/flores200_dataset.tar.gz /opt/corpora/flores200_dataset.tar.gz
+RUN echo "b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6  /opt/corpora/flores200_dataset.tar.gz" | sha256sum -c -
+
 # Install workspace deps using only the manifests, so this layer is cached
 # until a package.json actually changes.
 COPY package.json package-lock.json* ./

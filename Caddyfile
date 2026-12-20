@@ -17,7 +17,7 @@
 # with SSL_ERROR_INTERNAL_ERROR_ALERT. So we approve our known static hostnames
 # here first, then defer to the PDS for genuine bot-handle subdomains.
 :9999 {
-	@known_hosts expression {query.domain} in ["aardvark.leksis.eu", "leksis.eu", "pds.leksis.eu", "elo.leksis.eu"]
+	@known_hosts expression {query.domain} in ["aardvark.leksis.eu", "leksis.eu", "pds.leksis.eu"]
 	respond @known_hosts 200
 	reverse_proxy pds:3000
 }
@@ -170,20 +170,4 @@
 		# com.atproto.sync.subscribeRepos WebSocket the relay consumes.
 		reverse_proxy pds:3000
 	}
-}
-
-# Cloze exercise rated with Glicko (apps/elo-api, apps/elo-web). DISABLED by
-# default: ELO_ADDRESS is ":8081", an unpublished internal listener. Set
-# ELO_ADDRESS=elo.leksis.eu in .env to go live. This exact-host block is more
-# specific than the PDS wildcard *.leksis.eu, so it wins over it (like
-# aardvark.leksis.eu); the name is also on the :9999 gateway's known hosts.
-# Public, not IP-gated: anonymous sessions are the first usage tier. The API
-# applies its own rate limits (keyed on the X-Forwarded-For entry Caddy writes).
-{$ELO_ADDRESS} {
-	encode zstd gzip
-	# The API lives under /api/* — handle_path strips the prefix, as for leksis.eu.
-	handle_path /api/* {
-		reverse_proxy elo-api:8080
-	}
-	reverse_proxy elo-web:8080
 }

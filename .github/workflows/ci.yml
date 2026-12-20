@@ -8,7 +8,8 @@ on:
     branches: [main]
 
 jobs:
-  # Type-check, lint and build on every push, PR and tag.
+  # Type-check, lint, test and build on every push, PR and tag. The tests are the
+  # workspaces' `test` scripts (packages/glicko, apps/api); none needs a database.
   verify:
     runs-on: ubuntu-latest
     steps:
@@ -20,36 +21,17 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
+      - run: npm run test
       - run: npm run build
 
-  # Cloze exercise (elo): Glicko module, API against a real ArangoDB, front build.
-  test-elo:
-    runs-on: ubuntu-latest
-    services:
-      arangodb:
-        image: arangodb/arangodb:3.12
-        env:
-          ARANGO_NO_AUTH: "1"
-        ports:
-          - 8529:8529
-    env:
-      ARANGO_URL: http://127.0.0.1:8529
-      ARANGO_PASSWORD: ""
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - name: Wait for ArangoDB
-        run: for i in $(seq 1 30); do curl -sf http://127.0.0.1:8529/_api/version && break; sleep 2; done
-      - run: npx turbo run test --filter=@leksis/glicko --filter=@leksis/elo-api --filter=@leksis/elo-web
-
   # Deploy to the VPS ONLY when a version tag (v*) is pushed. CI SSHes in,
-  # checks out the tag, and rebuilds the compose stack.
+  # checks out the tag, rebuilds the compose stack, then imports the shipped corpora.
+  # The import is idempotent (content-addressed segment keys, inserts that ignore
+  # duplicates): an unchanged corpus writes nothing, a patched one archives what it
+  # replaces (current: false) and never deletes. FLORES-200 is read from the archive
+  # baked into the api image (apps/api/Dockerfile), never from git.
   deploy:
-    needs: [verify, test-elo]
+    needs: [verify]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     concurrency: deploy-production
@@ -61,6 +43,8 @@ jobs:
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
           port: ${{ secrets.VPS_SSH_PORT || 22 }}
+          # The default 10m can be too short for an image rebuild plus the FLORES import.
+          command_timeout: 30m
           envs: GITHUB_REF_NAME
           script: |
             set -euo pipefail
@@ -70,6 +54,7 @@ jobs:
             docker compose pull arangodb caddy
             docker compose up -d --build
             docker compose exec -T api npm run db:init
-            docker compose exec -T elo-api npm run db:init
+            docker compose exec -T api npm run import-corpus -- corpora/uk-learning --uploader alankersaudy.bsky.social
+            docker compose exec -T api npm run import-corpus -- corpora/flores200 --uploader alankersaudy.bsky.social --source /opt/corpora/flores200_dataset.tar.gz
         env:
           GITHUB_REF_NAME: ${{ github.ref_name }}

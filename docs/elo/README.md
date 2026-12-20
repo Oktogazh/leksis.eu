@@ -1,5 +1,8 @@
 # elo — l'exercice à trous noté par Glicko (elo.leksis.eu)
 
+> **Historical.** `apps/elo-api` and `apps/elo-web` were removed by ADR-0022 (learning folded into `apps/web` and `apps/api`); this page describes the superseded ADR-0021 design. The current rating algorithm is documented in the app at `/docs`.
+
+
 Un exercice de langue à trous, omnilingue : on masque une lettre ou un mot d'un texte réel, l'apprenant le retrouve. Un même modèle (Glicko, une régression logistique de Rasch avec incertitude) classe le **niveau de l'apprenant** dans la langue apprise et la **difficulté de chaque exercice**. Chaque partie est journalisée, avec sa prédiction et sa **surprise en bits**, pour mesurer un jour la surprise nécessaire à l'acquisition d'un mot. Voir [`ALGORITHME.md`](ALGORITHME.md) et la décision d'architecture [ADR-0021](../adr/0021-cloze-exercise-elo.md).
 
 ## Où est le code

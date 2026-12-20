@@ -60,6 +60,13 @@ exercise document per item; Glicko-2 weighted by mask certainty, floored at 0.
   `apps/web/src/docs/`, bundled and rendered with `marked` (new dependency, no network at
   runtime); numbers are `{{…}}` placeholders filled from `GLICKO2`, `LEARNING_SETTINGS` and the
   draw settings, so the pages follow the code.
+- **Fold-in cleanup**: `apps/elo-api` and `apps/elo-web` removed (nothing imported them;
+  their routes and play screen live in `apps/api` and `apps/web`), with the `elo-api` /
+  `elo-web` services, `ELO_ADDRESS`, `ELO_DIDS_VALIDES`, the `elo.leksis.eu` Caddy block and
+  gateway host, and the `elo:db:init` script. The `test-elo` CI job is folded into `verify`,
+  which now runs `npm run test` (packages/glicko, apps/api). The deploy job imports the shipped
+  corpora after `db:init` (`uk-learning`, then FLORES-200), idempotently; the FLORES archive is
+  fetched into the api image at build time, sha256-checked, and never committed.
 
 ## Learning the words: the cloze exercise arrives
 

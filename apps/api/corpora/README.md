@@ -102,6 +102,11 @@ npm run import-corpus -- corpora/flores200 --uploader alankersaudy.bsky.social \
 
 Paths are relative to `apps/api`. The whole corpus is validated before anything is written.
 
+**On the server.** The deploy job (`.github/workflows/ci.yml`) runs both imports inside the
+`api` container after `db:init`, on every tag; re-running an unchanged corpus writes nothing.
+The api image carries the FLORES archive at `/opt/corpora/flores200_dataset.tar.gz`, fetched
+and sha256-checked at build time (`apps/api/Dockerfile`), so git never holds the sentences.
+
 **Who may import.** `--uploader` is resolved (handle → DID → DID document, both directions
 verified) and must be on the allow-list (ADR-0022 §10): the `CORPUS_UPLOADERS` variable, a
 comma-separated list of handles, DIDs and `pds:<origin>` entries, defaulting to
