@@ -21,6 +21,11 @@
 //
 // `doubtful` marks the mappings a reviewer should look at (macrolanguage choices, script
 // defaults, near-collisions). `note` says why, and records the review's verdict.
+//
+// Reviewed 2026-12-20 by a separate pass against the IANA Language Subtag Registry and CLDR
+// (supplementalMetadata languageAlias, likelySubtags): changed ajp, crh, dik and knc; kept
+// pbt -> ps, twi -> tw and tgl -> tl as recorded exceptions. These tags must NOT be run
+// through CLDR/Intl canonicalization: it maps tw -> ak and ajp -> apc, merging languages.
 
 export interface FloresMapping {
   /** Lowercase BCP 47 tag stored in Leksis. */
@@ -40,7 +45,7 @@ export const FLORES_TO_BCP47: Readonly<Record<string, FloresMapping>> = {
   acq_Arab: { tag: "acq" },
   aeb_Arab: { tag: "aeb" },
   afr_Latn: { tag: "af" },
-  ajp_Arab: { tag: "ajp" },
+  ajp_Arab: { tag: "apc-jo", doubtful: D, note: "South Levantine Arabic. IANA deprecated `ajp` in 2023 (Preferred-Value apc), which would merge it with apc_Arab (North Levantine); review: use apc with the Jordan region to keep the two apart." },
   aka_Latn: { tag: "ak", doubtful: D, note: "Akan; FLORES also has twi_Latn, so Akan and Twi must stay two tags (ak, tw)." },
   als_Latn: { tag: "sq", doubtful: D, note: "Tosk Albanian (als) as the predominant member of Albanian (sq)." },
   amh_Ethi: { tag: "am" },
@@ -74,11 +79,11 @@ export const FLORES_TO_BCP47: Readonly<Record<string, FloresMapping>> = {
   ces_Latn: { tag: "cs" },
   cjk_Latn: { tag: "cjk" },
   ckb_Arab: { tag: "ckb" },
-  crh_Latn: { tag: "crh" },
+  crh_Latn: { tag: "crh-latn", doubtful: D, note: "Crimean Tatar: CLDR likely script is Cyrillic, so the Latin edition carries the subtag (review, rule 3)." },
   cym_Latn: { tag: "cy" },
   dan_Latn: { tag: "da" },
   deu_Latn: { tag: "de" },
-  dik_Latn: { tag: "dik" },
+  dik_Latn: { tag: "din", doubtful: D, note: "Southwestern Dinka: CLDR aliases dik -> din (macrolanguage), FLORES has one Dinka (review, rule 2)." },
   dyu_Latn: { tag: "dyu" },
   dzo_Tibt: { tag: "dz" },
   ell_Grek: { tag: "el" },
@@ -132,8 +137,8 @@ export const FLORES_TO_BCP47: Readonly<Record<string, FloresMapping>> = {
   kir_Cyrl: { tag: "ky" },
   kmb_Latn: { tag: "kmb" },
   kmr_Latn: { tag: "ku", doubtful: D, note: "Northern Kurdish (kmr) as Kurdish (ku); Central Kurdish stays ckb." },
-  knc_Arab: { tag: "knc-arab", doubtful: D, note: "Central Kanuri in Ajami; Latin taken as the usual script." },
-  knc_Latn: { tag: "knc", doubtful: D, note: "Central Kanuri kept as its own subtag rather than Kanuri (kr)." },
+  knc_Arab: { tag: "kr-arab", doubtful: D, note: "Central Kanuri in Ajami: CLDR aliases knc -> kr (macrolanguage), likely script Latin (review: changed from knc-arab)." },
+  knc_Latn: { tag: "kr", doubtful: D, note: "Central Kanuri: CLDR aliases knc -> kr (macrolanguage) (review: changed from knc)." },
   kon_Latn: { tag: "kg", doubtful: D, note: "FLORES `kon` (Kikongo) mapped to Kongo (kg)." },
   kor_Hang: { tag: "ko" },
   lao_Laoo: { tag: "lo" },
@@ -173,7 +178,7 @@ export const FLORES_TO_BCP47: Readonly<Record<string, FloresMapping>> = {
   pag_Latn: { tag: "pag" },
   pan_Guru: { tag: "pa" },
   pap_Latn: { tag: "pap" },
-  pbt_Arab: { tag: "ps", doubtful: D, note: "Southern Pashto (pbt) as the predominant member of Pashto (ps)." },
+  pbt_Arab: { tag: "ps", doubtful: D, note: "Southern Pashto. Exception to rule 2: CLDR has no pbt alias (its Pashto alias is pbu -> ps), so the rule gives `pbt`; kept `ps`, the tag Pashto is written with. For Alan to confirm." },
   pes_Arab: { tag: "fa", doubtful: D, note: "Iranian Persian (pes) as Persian (fa)." },
   plt_Latn: { tag: "mg", doubtful: D, note: "Plateau Malagasy (plt) as the predominant member of Malagasy (mg)." },
   pol_Latn: { tag: "pl" },
@@ -210,7 +215,7 @@ export const FLORES_TO_BCP47: Readonly<Record<string, FloresMapping>> = {
   tat_Cyrl: { tag: "tt" },
   tel_Telu: { tag: "te" },
   tgk_Cyrl: { tag: "tg" },
-  tgl_Latn: { tag: "tl" },
+  tgl_Latn: { tag: "tl", doubtful: D, note: "Tagalog: valid IANA tl; CLDR canonicalizes tl -> fil (legacy), deliberately not followed." },
   tha_Thai: { tag: "th" },
   tir_Ethi: { tag: "ti" },
   tpi_Latn: { tag: "tpi" },
@@ -219,7 +224,7 @@ export const FLORES_TO_BCP47: Readonly<Record<string, FloresMapping>> = {
   tuk_Latn: { tag: "tk" },
   tum_Latn: { tag: "tum" },
   tur_Latn: { tag: "tr" },
-  twi_Latn: { tag: "tw", doubtful: D, note: "Twi kept apart from Akan (ak) because FLORES has both." },
+  twi_Latn: { tag: "tw", doubtful: D, note: "Exception to rule 2: CLDR aliases tw/twi -> ak, which would merge Twi with Akan (aka_Latn -> ak); tw is a valid IANA subtag. Never canonicalize these tags through CLDR/Intl." },
   tzm_Tfng: { tag: "tzm-tfng", doubtful: D, note: "Central Atlas Tamazight in Tifinagh; Latin taken as its usual script." },
   uig_Arab: { tag: "ug" },
   ukr_Cyrl: { tag: "uk" },
