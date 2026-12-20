@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leksis · interface mock-ups</title>
+<meta name="claude:search" content="Clickable mock-ups of the Leksis learning app: a cloze play screen with hint translation, virtual keyboard and rating, a corpus store of plugin cards with language, visibility and price filters, a plugin page, a corpus viewer with per-language edition progress, a corpus importer and the docs entry. Tabs switch between the six screens; everything runs offline with sample content.">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#EEF1F5,#111720);--ink:light-dark(#1E2A3B,#E6EBF2);--surf:light-dark(#fff,#1A2230);--line:light-dark(#D5DCE5,#2C3748);--soft:light-dark(#5E6B7C,#93A0B2);
+--kelp:light-dark(#2F7D69,#4FB394);--red:light-dark(#B8325A,#E0668A);--amber:#F0B43C;--amberInk:#3A2A05;--deep:#1E2A3B;
+--ui:"Nunito",ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif;--txt:"Charter","Iowan Old Style",Georgia,serif;--num:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--ui);overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:8px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-family:var(--num);font-size:.9em}
+[hidden]{display:none!important}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 8px}
+h2{font-size:24px;line-height:1.15;margin:0 0 6px}
+h3{font-size:18px;margin:0 0 4px}
+p{margin:0 0 10px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+/* top band */
+.band{background:var(--deep);color:#E6EBF2}
+.band .wrap{padding-top:22px;padding-bottom:0}
+.brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.brand b{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--amber);color:var(--amberInk);font-size:22px;font-weight:800}
+.brand span{font-weight:800;font-size:26px;letter-spacing:-.02em}
+.brand small{color:#93A0B2;font-size:14px}
+.lede{color:#C8D1DD;max-width:70ch;margin:10px 0 16px}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:#C8D1DD;text-decoration:none;padding:12px 16px;border-radius:10px 10px 0 0;font-weight:700;min-height:44px}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+.note{font-size:13px;color:var(--soft)}
+main .wrap{padding-top:28px;padding-bottom:48px}
+.view{display:none}.view.on{display:block}
+.card{background:var(--surf);border:1.5px solid var(--line);border-radius:16px;padding:18px}
+.grid{display:grid;gap:16px}
+.two{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;border:1.5px solid var(--line);background:var(--surf)}
+.pill.cert{background:var(--kelp);border-color:var(--kelp);color:#fff}
+.pill.priv{border-color:var(--red);color:var(--red)}
+.btn{border:0;border-radius:12px;padding:10px 18px;min-height:44px;font-weight:800;background:var(--amber);color:var(--amberInk)}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.k{font-family:var(--num)}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700}
+select,input[type=text]{min-height:44px;font-size:16px;border:1.5px solid var(--line);background:var(--surf);border-radius:10px;padding:8px 10px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--soft)}
+/* play */
+.play{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+@media(max-width:860px){.play{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--surf);border:1.5px solid var(--line);border-radius:20px;padding:22px}
+.sent{font:clamp(22px,3vw,30px)/1.5 var(--txt);margin:14px 0 6px}
+.gap{display:inline-block;min-width:4ch;border-bottom:3px solid var(--amber);padding:0 4px;color:var(--kelp);font-weight:700}
+.gap.bad{border-color:var(--red);color:var(--red)}
+.gap.good{border-color:var(--kelp)}
+.hint{border-left:4px solid var(--kelp);padding:6px 12px;margin:10px 0 14px;color:var(--soft);font:17px/1.5 var(--txt)}
+.ans{display:flex;gap:10px;flex-wrap:wrap}
+.ans input{flex:1 1 200px;font:20px var(--txt)}
+.kb{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:5px;margin-top:14px}
+.kb button{min-height:44px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);font:18px var(--txt)}
+.kb button.wide{grid-column:span 2;font:700 14px var(--ui)}
+.seg{display:flex;gap:4px;background:var(--bg);border-radius:12px;padding:4px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;border-radius:9px;padding:8px 12px;min-height:40px;font-weight:700;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--surf);box-shadow:0 1px 0 var(--line)}
+.big{font:800 44px/1 var(--num)}
+.delta{font:700 15px var(--num)}
+.up{color:var(--kelp)}.down{color:var(--red)}
+.mask{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;font-size:14px;align-items:center}
+.st{font-size:12px;font-weight:800;border-radius:6px;padding:1px 7px}
+.st.proven{background:var(--kelp);color:#fff}.st.trial{background:var(--amber);color:var(--amberInk)}.st.failed{background:var(--line);color:var(--soft);text-decoration:line-through}
+/* store */
+.filters{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:16px 0 20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.pcard{display:flex;flex-direction:column;gap:10px;background:var(--surf);border:1.5px solid var(--line);border-radius:16px;padding:18px;cursor:pointer;text-align:left}
+.pcard:hover{border-color:var(--soft)}
+.ico{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:20px;color:#fff}
+.pcard .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+.price{font-weight:800}
+/* viewer */
+.ed{display:grid;grid-template-columns:9em minmax(0,1fr) 4.5em;gap:8px 12px;align-items:center;font-size:14px}
+.ed button{all:unset;cursor:pointer;font-weight:700}
+.ed button:focus-visible{outline:3px solid var(--amber)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--soft)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0 20px}
+.step{border-radius:12px;padding:12px;background:var(--surf);border:1.5px solid var(--line);font-size:14px}
+.step b{display:block;font-size:15px}
+.step.done{border-color:var(--kelp)}.step.now{border-color:var(--amber);box-shadow:0 0 0 2px var(--amber) inset}
+.ok{color:var(--kelp);font-weight:800}.warn{color:var(--red);font-weight:800}
+.docs{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:24px}
+@media(max-width:760px){.docs{grid-template-columns:minmax(0,1fr)}}
+.toc a{display:block;padding:9px 12px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:700}
+.toc a[aria-current=true]{background:var(--surf);border:1.5px solid var(--line)}
+.prose{max-width:70ch;font:17px/1.6 var(--txt)}
+.prose h2{font-family:var(--ui)}
+.prose pre{background:var(--surf);border:1.5px solid var(--line);border-radius:12px;padding:14px;font:14px/1.5 var(--num)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}.kb{grid-template-columns:repeat(7,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="brand"><b>L</b><span>Leksis</span><small>learning first · interface mock-ups for the plan of 20 December 2026</small></div>
+  <p class="lede">Six screens of the one app at <code>leksis.eu</code>: learners play cloze items drawn from certified corpora, and the same play rates the masks. The dictionary moves under <code>/dictionary</code>, out of the main navigation. Every screen here is a clickable sketch with sample content; nothing is fetched.</p>
+  <nav aria-label="Screens">
+   <a href="#play">Play</a><a href="#store">Store</a><a href="#plugin">Plugin page</a><a href="#corpus">Corpus viewer</a><a href="#import">Importer</a><a href="#docs">Docs</a>
+  </nav>
+ </div>
+</header>
+<main><div class="wrap">
+
+<!-- PLAY -->
+<section class="view" id="v-play" aria-labelledby="h-play">
+ <div class="row" style="justify-content:space-between">
+  <div><h1 id="h-play">Fill the gap</h1><p class="note">Home (<code>/</code>) is Learn. Items come at random from every certified corpus in the studied language, private plugins included.</p></div>
+  <label class="f">Studying<select id="lang"><option value="uk">Ukrainian · uk</option><option value="ja">Japanese · ja</option><option value="br">Breton · br</option></select></label>
+ </div>
+ <div class="play" style="margin-top:14px">
+  <div class="stage">
+   <div class="row" style="justify-content:space-between">
+    <div class="seg" role="group" aria-label="Mask kind (shown for the mock-up; chosen at random in play)">
+     <button data-k="first" aria-pressed="true">Word minus first letter</button><button data-k="part" aria-pressed="false">Part of a word</button><button data-k="one" aria-pressed="false">One letter</button>
+    </div>
+    <span class="pill" id="src">FLORES-200 · address 0412</span>
+   </div>
+   <p class="sent" id="sent"></p>
+   <div class="row"><label class="f" style="flex-direction:row;align-items:center;gap:8px">Hint in<select id="hl"><option value="en">English · en</option><option value="fr">French · fr</option></select></label><button class="btn ghost" id="hb" type="button">Show hint</button></div>
+   <p class="hint" id="hint" hidden></p>
+   <form class="ans" id="af"><input id="ai" type="text" autocomplete="off" aria-label="Your answer" placeholder="Type the missing letters"><button class="btn" type="submit">Check</button><button class="btn ghost" type="button" id="skip">Next</button></form>
+   <p id="fb" class="note" aria-live="polite" style="margin-top:10px"></p>
+   <div class="kb" id="kb" aria-label="Virtual keyboard"></div>
+   <p class="note" style="margin-top:8px">Virtual keyboard from the language record's <code>keyboards[]</code>; scripts without spaces (Japanese, Chinese) get a kana or IME-style layout. Hidden units are grapheme clusters, or a language's declared <code>alphabet</code> (Breton <code>c'h</code> counts as one letter).</p>
+  </div>
+  <div class="grid">
+   <div class="card">
+    <h3>Your rating in <span id="ln">Ukrainian</span></h3>
+    <div class="row" style="align-items:baseline"><span class="big" id="r">1 342</span><span class="delta" id="d"></span></div>
+    <p class="note">± <span id="rd">96</span> · Glicko-2, never below 0. One rating per studied language (plan §5 default), whatever the hint language.</p>
+   </div>
+   <div class="card">
+    <h3>This item's exercise document</h3>
+    <p class="note">One per segment. Proven masks are balanced against new trials; failed ones are never re-created.</p>
+    <div class="mask" id="masks"></div>
+   </div>
+   <div class="card">
+    <h3>Why the change</h3>
+    <p class="note" id="why">Answer to see how the update is weighted. A miss on a mask whose own rating is still uncertain costs you little.</p>
+    <p class="note">Attempts queue offline and sync when the connection returns: <b id="q">0</b> waiting.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- STORE -->
+<section class="view" id="v-store" aria-labelledby="h-store">
+ <h1 id="h-store">Corpus store</h1>
+ <p>Plugins hold one or more corpora, and later media and lessons. Public by default; a teacher's plugin may be private and paid. What evaluates stays accessible: a private plugin's segments still turn up at random in normal play, but cannot be browsed or selected without access.</p>
+ <div class="filters">
+  <label class="f">Language<select id="fl"><option value="">All languages</option></select></label>
+  <label class="f">Visibility<select id="fv"><option value="">Public and private</option><option value="public">Public</option><option value="private">Private</option></select></label>
+  <label class="f">Price<select id="fp"><option value="">Any</option><option value="free">Free</option><option value="paid">Paid</option></select></label>
+  <label class="f" style="flex-direction:row;align-items:center;gap:8px;min-height:44px"><input type="checkbox" id="fc" style="width:20px;height:20px"> Certified only</label>
+  <label class="f" style="flex:1 1 200px">Search<input type="text" id="fs" placeholder="Title or description"></label>
+ </div>
+ <div class="cards" id="cards"></div>
+ <p class="note" style="margin-top:14px">Sample plugins. Prices are displayed only: payments come with Stripe, much later, and no payment code is built now.</p>
+</section>
+
+<!-- PLUGIN -->
+<section class="view" id="v-plugin" aria-labelledby="h-plugin">
+ <p><a href="#store">← Store</a></p>
+ <div class="grid two">
+  <div>
+   <div class="row"><div class="ico" style="background:#2F7D69">F</div><div><h1 id="h-plugin" style="margin:0">FLORES-200</h1><p class="note" style="margin:0">by Leksis (pds.leksis.eu) · version 1.0.0 · CC BY-SA 4.0</p></div></div>
+   <p style="margin-top:14px">2,009 English sentences from Wikinews, Wikijunior and Wikivoyage, professionally translated into 204 language varieties. Leksis merges the dev (997) and devtest (1,012) splits into one corpus. Well segmented and aligned: the reference first corpus for rating masks in many languages at once.</p>
+   <div class="row"><span class="pill cert">Certified</span><span class="pill">Public</span><span class="pill">Free</span><span class="pill">204 languages · 2,009 addresses</span></div>
+   <div class="row" style="margin-top:16px"><button class="btn" type="button" data-go="play">Play this plugin</button><button class="btn ghost" type="button" data-go="corpus">Open the corpus</button></div>
+   <h2 style="margin-top:28px">Corpora in this plugin</h2>
+   <table class="stack"><thead><tr><th>Corpus</th><th>Addresses</th><th>Languages</th><th>Source language</th></tr></thead>
+   <tbody><tr><td><a href="#corpus">flores200 (dev + devtest)</a></td><td class="k">2,009</td><td class="k">204</td><td>English · en</td></tr></tbody></table>
+   <h2 style="margin-top:28px">Versions</h2>
+   <p class="note">A corpus evolves as patches to its plugin, with conversion rules when addresses move. Superseded segments keep <code>current: false</code>.</p>
+   <table class="stack"><thead><tr><th>Version</th><th>Change</th><th>Segments touched</th></tr></thead>
+   <tbody><tr><td class="k">1.0.0</td><td>First import from the upstream archive</td><td class="k">409,836</td></tr><tr><td class="k">1.0.1</td><td>Example patch: typo fixes in two editions</td><td class="k">7</td></tr></tbody></table>
+  </div>
+  <div class="grid" style="align-content:start">
+   <div class="card"><h3>Certified for normal play</h3><p class="note">Uploaded by an allow-listed account (for now one maintainer account and the accounts on <code>pds.leksis.eu</code>), so its segments feed everyone's random play.</p></div>
+   <div class="card"><h3>Source citation</h3><p class="note">NLLB Team et al., <i>No Language Left Behind: Scaling Human-Centered Machine Translation</i>, 2022. Goyal et al., <i>The FLORES-101 Evaluation Benchmark</i>, 2022.</p></div>
+   <div class="card"><h3>Files</h3><p class="note">Read from the upstream archive by the importer; the repo keeps only the manifest and the code mapping (plan §5 default).</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- CORPUS -->
+<section class="view" id="v-corpus" aria-labelledby="h-corpus">
+ <p><a href="#plugin">← FLORES-200</a></p>
+ <h1 id="h-corpus">flores200 · editions</h1>
+ <p>One edition per corpus × language tracks every address: translated, to verify, to translate, and the language each translation came from. Translations are graph edges between segments, so a corpus can be watched growing language by language.</p>
+ <div class="grid two" style="margin-top:16px">
+  <div class="card">
+   <div class="row" style="justify-content:space-between"><h3>Per-language progress</h3><div class="legend"><span><i style="background:var(--kelp)"></i>Translated</span><span><i style="background:var(--amber)"></i>To verify</span><span><i style="background:var(--line)"></i>To translate</span></div></div>
+   <div class="ed" id="eds" style="margin-top:12px"></div>
+   <p class="note" style="margin-top:12px">Showing 8 of 204 editions plus one new one; select a language to see its addresses.</p>
+  </div>
+  <div class="card">
+   <h3>Description</h3>
+   <p class="note">The corpus's description range: its first addresses, shown in the reader's language when an edition has them.</p>
+   <ol id="desc" style="font:17px/1.55 var(--txt);padding-left:1.3em"></ol>
+   <p class="note">Sample sentences written for this mock-up.</p>
+  </div>
+ </div>
+ <div class="card" style="margin-top:16px">
+  <h3 id="adh">Addresses in Breton · br</h3>
+  <table class="stack"><thead><tr><th>Address</th><th>Source (en)</th><th>Segment</th><th>State</th><th>From</th></tr></thead><tbody id="adr"></tbody></table>
+ </div>
+</section>
+
+<!-- IMPORT -->
+<section class="view" id="v-import" aria-labelledby="h-import">
+ <h1 id="h-import">Import a corpus</h1>
+ <p>A script tonight (<code>scripts/import-corpus</code>); this screen is the interface it grows into, where anyone adds their own segments. Upload and certification are limited to allow-listed accounts for now.</p>
+ <div class="steps" id="steps"></div>
+ <div class="grid two">
+  <div class="card">
+   <h3>1 · Source</h3>
+   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:8px">
+    <label class="f">Adapter<select><option>FLORES-200 archive</option><option>Leksis directory (manifest + JSONL)</option></select></label>
+    <label class="f">Archive<input type="text" value="flores200_dataset.tar.gz" aria-label="Archive"></label>
+   </div>
+   <h3 style="margin-top:20px">2 · Manifest</h3>
+<pre>{
+  "id": "flores200",
+  "plugin": "flores-200",
+  "title": "FLORES-200",
+  "licence": "CC-BY-SA-4.0",
+  "version": "1.0.0",
+  "sourceLanguage": "en",
+  "addresses": 2009,
+  "description": [1, 3],
+  "files": { "uk": "uk.jsonl", "zh-Hans": "zh-Hans.jsonl", "…": "…" }
+}</pre>
+   <h3 style="margin-top:20px">3 · Language codes → BCP 47</h3>
+   <p class="note">FLORES codes are mapped to IETF tags; doubtful ones are listed for review before import.</p>
+   <table class="stack"><thead><tr><th>FLORES</th><th>BCP 47</th><th>Check</th></tr></thead><tbody id="map"></tbody></table>
+  </div>
+  <div class="grid" style="align-content:start">
+   <div class="card">
+    <h3>4 · Validation</h3>
+    <ul style="padding-left:1.2em;margin:6px 0" id="val"></ul>
+   </div>
+   <div class="card">
+    <h3>5 · Writes to <code>leksis</code></h3>
+    <table><tbody id="cnt"></tbody></table>
+    <div class="row" style="margin-top:12px"><button class="btn ghost" type="button" id="dry">Dry run</button><button class="btn" type="button" id="run">Import</button></div>
+    <p class="note" id="runmsg" aria-live="polite" style="margin-top:8px">Signed in as an allow-listed account: the corpus will be certified for normal play.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- DOCS -->
+<section class="view" id="v-docs" aria-labelledby="h-docs">
+ <h1 id="h-docs">Docs</h1>
+ <p class="note">At <code>/docs</code>, written for newcomers; Markdown sources under <code>apps/web/src/docs/</code>.</p>
+ <div class="docs" style="margin-top:16px">
+  <nav class="toc" id="toc" aria-label="Docs sections"></nav>
+  <article class="prose" id="doc"></article>
+ </div>
+</section>
+
+</div></main>
+<footer class="wrap note" style="padding-bottom:32px">Mock-up for the plan "Learning first" (20 December 2026). Back to the board: <a href="https://claude.ai/artifact/DNc3ajkyQEkiUqMHBJ4JFC">Leksis × Elo: plan and maps</a>.</footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* routing */
+const views=['play','store','plugin','corpus','import','docs'];
+function route(){
+  const h=location.hash.slice(1),v=views.includes(h)?h:'play';
+  views.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
+  document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+}
+addEventListener('hashchange',route);route();
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>location.hash=b.dataset.go));
+
+/* PLAY — sample items, written for the mock-up */
+const items={
+ uk:{name:'Ukrainian',src:'Ukrainian learning corpus · s-031',words:['Вранці','я','п\u2019ю','каву','і','читаю','новини','.'],t:5,
+  hint:{en:'In the morning I drink coffee and read the news.',fr:'Le matin, je bois du café et je lis les nouvelles.'},
+  kb:'й ц у к е н г ш щ з х ї ф і в а п р о л д ж є я ч с м и т ь б ю ʼ'.split(' '),r:1342,rd:96},
+ ja:{name:'Japanese',src:'FLORES-200 · address 0412',words:['駅','まで','歩いて','十分','かかります','。'],t:2,sep:'',
+  hint:{en:'It takes ten minutes to walk to the station.',fr:'Il faut dix minutes à pied jusqu\u2019à la gare.'},
+  kb:'あ い う え お か き く け こ さ し す せ そ た ち つ て と な に ぬ ね の は ひ ふ へ ほ ま み む め も や ゆ よ ら り る れ ろ わ を ん ゛ ゜'.split(' '),r:410,rd:180},
+ br:{name:'Breton',src:'FLORES-200 · address 0087 (edition in progress)',words:['Ar','c\u2019hoarierien','a','zo','o','tont','d\u2019ar','gêr','.'],t:1,
+  hint:{en:'The players are coming home.',fr:'Les joueurs rentrent à la maison.'},
+  kb:['a','b','ch','c\u2019h','d','e','f','g','h','i','j','k','l','m','n','o','p','r','s','t','u','v','w','y','z','ñ','ê','ù'],alpha:['ch','c\u2019h'],r:0,rd:350}
+};
+const masks={
+ uk:[['first','читаю',1488,62,'proven'],['part','чит_',1210,88,'proven'],['one','чит_ю',905,140,'trial'],['first','каву',1120,74,'proven'],['part','_',0,0,'failed']],
+ ja:[['first','歩いて',820,110,'trial'],['one','十_',640,160,'trial']],
+ br:[['first','c\u2019hoarierien',1300,190,'trial'],['one','c\u2019hoar_erien',980,250,'trial']]
+};
+let L='uk',K='first',queue=0;
+function units(w,alpha){ // grapheme clusters, or the language's declared letters first
+  const g=[...new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(w)].map(s=>s.segment),out=[];
+  for(let i=0;i<g.length;){const m=(alpha||[]).slice().sort((a,b)=>b.length-a.length).find(a=>g.slice(i).join('').startsWith(a));
+    if(m){out.push(m);i+=[...new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(m)].length}else out.push(g[i++])}
+  return out;
+}
+function cut(){
+  const it=items[L],u=units(it.words[it.t],it.alpha);
+  if(K==='first')return{pre:u[0],ans:u.slice(1).join(''),post:''};
+  if(K==='part'){const k=Math.ceil(u.length/2);return{pre:u.slice(0,k).join(''),ans:u.slice(k).join(''),post:''}}
+  const k=Math.min(Math.max(1,Math.floor(u.length/2)),u.length-1);return{pre:u.slice(0,k).join(''),ans:u[k],post:u.slice(k+1).join('')};
+}
+let cur;
+function drawPlay(state){
+  const it=items[L];cur=cut();
+  const sep=it.sep??' ';
+  $('sent').innerHTML=it.words.map((w,i)=>i===it.t?esc(cur.pre)+'<span class="gap'+(state?' '+state:'')+'" id="gap">'+(state?esc(cur.ans):'&nbsp;'.repeat(Math.max(2,[...cur.ans].length*2)))+'</span>'+esc(cur.post):esc(w)).join(sep).replace(/ ([.。])/,'$1');
+  $('src').textContent=it.src;$('ln').textContent=it.name;
+  $('r').textContent=it.r.toLocaleString('en').replace(',', '\u202f');$('rd').textContent=it.rd;
+  $('hint').textContent=it.hint[$('hl').value];
+  $('masks').innerHTML=masks[L].map(m=>'<span class="k">'+m[0]+'</span><span>'+esc(m[1])+(m[4]==='failed'?' <span class="note">do not retry</span>':' <span class="note k">'+m[2]+' ± '+m[3]+'</span>')+'</span><span class="st '+m[4]+'">'+m[4]+'</span>').join('');
+  $('kb').innerHTML=it.kb.map(c=>'<button type="button" data-c="'+esc(c)+'">'+esc(c)+'</button>').join('')+'<button type="button" class="wide" data-c="⌫">Delete</button>';
+}
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{K=b.dataset.k;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('ai').value='';$('fb').textContent='';$('d').textContent='';drawPlay()}));
+$('lang').addEventListener('change',e=>{L=e.target.value;$('ai').value='';$('fb').textContent='';$('d').textContent='';$('hint').hidden=true;$('hb').textContent='Show hint';drawPlay()});
+$('hl').addEventListener('change',()=>$('hint').textContent=items[L].hint[$('hl').value]);
+$('hb').addEventListener('click',()=>{const h=$('hint');h.hidden=!h.hidden;$('hb').textContent=h.hidden?'Show hint':'Hide hint'});
+$('kb').addEventListener('click',e=>{const c=e.target.closest('button')?.dataset.c;if(!c)return;const i=$('ai');i.value=c==='⌫'?[...i.value].slice(0,-1).join(''):i.value+c;i.focus()});
+$('af').addEventListener('submit',e=>{
+  e.preventDefault();const it=items[L],ok=$('ai').value.trim()===cur.ans,hinted=!$('hint').hidden;
+  const m=masks[L].find(x=>x[0]===K&&x[4]!=='failed')||masks[L][0],cert=Math.max(.25,1-m[3]/350);
+  let dl=Math.round((ok?14:-18)*(ok?1:cert)*(hinted&&ok?.7:1)*(it.rd/96>1.5?2:1));
+  const before=it.r;it.r=Math.max(0,it.r+dl);dl=it.r-before;it.rd=Math.max(40,it.rd-6);
+  queue++;$('q').textContent=queue;drawPlay(ok?'good':'bad');
+  $('d').className='delta '+(dl>=0?'up':'down');$('d').textContent=(dl>=0?'+':'')+dl;
+  $('fb').textContent=ok?'Right.':'The answer was \u201c'+cur.ans+'\u201d.';
+  $('why').textContent=(ok?'A success':'A miss')+' on a \u201c'+({first:'word minus first letter',part:'part of a word',one:'one letter'})[m[0]]+'\u201d mask rated '+m[2]+' ± '+m[3]+'. Certainty weight '+cert.toFixed(2)+(ok?'':' scales the loss')+(hinted?'; the hint was shown and is logged with the attempt':'')+(it.r===0?'; your rating is floored at 0':'')+'.';
+});
+$('skip').addEventListener('click',()=>{$('ai').value='';$('fb').textContent='';$('d').textContent='';drawPlay()});
+drawPlay();
+
+/* STORE */
+const plugins=[
+ {id:'flores',t:'FLORES-200',by:'Leksis',c:'#2F7D69',d:'2,009 aligned sentences in 204 language varieties. The reference corpus for rating masks.',langs:['204 languages'],lf:['uk','ja','br','fr','en','ta','zh-Hans'],v:'public',p:0,cert:true,n:'2,009 addresses'},
+ {id:'ukl',t:'Ukrainian learning corpus',by:'Leksis',c:'#3B6FB6',d:'152 everyday sentences graded from beginner to advanced, with English and French hints.',langs:['Ukrainian'],lf:['uk'],v:'public',p:0,cert:true,n:'152 addresses'},
+ {id:'fluens',t:'Fluens · Breton method',by:'A teacher',c:'#B8325A',d:'A full Breton course: graded dialogues, lessons and audio. Segments play at random for everyone; buy to select and follow the course.',langs:['Breton'],lf:['br'],v:'private',p:39,cert:true,n:'coming later'},
+ {id:'tamil',t:'Tamil proverbs',by:'A contributor',c:'#8A5A00',d:'Short proverbs with literal and idiomatic translations. Not yet certified: plays only when selected.',langs:['Tamil'],lf:['ta'],v:'public',p:0,cert:false,n:'310 addresses'},
+ {id:'jlpt',t:'Station Japanese',by:'A teacher',c:'#5B4BB5',d:'Travel phrases for train stations and timetables, kana first.',langs:['Japanese'],lf:['ja'],v:'private',p:12,cert:false,n:'480 addresses'}
+];
+const LN={uk:'Ukrainian',ja:'Japanese',br:'Breton',fr:'French',en:'English',ta:'Tamil','zh-Hans':'Chinese (Simplified)'};
+$('fl').innerHTML+=Object.entries(LN).map(([k,v])=>'<option value="'+k+'">'+v+' · '+k+'</option>').join('');
+function drawStore(){
+  const l=$('fl').value,v=$('fv').value,p=$('fp').value,c=$('fc').checked,s=$('fs').value.toLowerCase();
+  const rows=plugins.filter(x=>(!l||x.lf.includes(l))&&(!v||x.v===v)&&(!p||(p==='free'?!x.p:x.p))&&(!c||x.cert)&&(!s||(x.t+x.d).toLowerCase().includes(s)));
+  $('cards').innerHTML=rows.length?rows.map(x=>'<button class="pcard" type="button" data-id="'+x.id+'"><div class="row"><div class="ico" style="background:'+x.c+'">'+esc(x.t[0])+'</div><div><h3>'+esc(x.t)+'</h3><span class="note">by '+esc(x.by)+' · '+esc(x.n)+'</span></div></div><p class="note" style="margin:0">'+esc(x.d)+'</p><div class="meta">'+(x.cert?'<span class="pill cert">Certified</span>':'')+'<span class="pill'+(x.v==='private'?' priv':'')+'">'+(x.v==='private'?'Private':'Public')+'</span><span class="pill">'+esc(x.langs.join(', '))+'</span><span class="pill price">'+(x.p?'€'+x.p:'Free')+'</span></div></button>').join(''):'<p>No plugin matches these filters.</p>';
+}
+['fl','fv','fp','fc','fs'].forEach(i=>$(i).addEventListener('input',drawStore));
+$('cards').addEventListener('click',e=>{if(e.target.closest('.pcard'))location.hash='plugin'});
+drawStore();
+
+/* CORPUS */
+const eds=[['English · en',2009,0,0,'source'],['Ukrainian · uk',2009,0,0,'en'],['Japanese · ja',2009,0,0,'en'],['French · fr',2009,0,0,'en'],['Tamil · ta',2009,0,0,'en'],['Chinese · zh-Hans',2009,0,0,'en'],['Basque · eu',2009,0,0,'en'],['Welsh · cy',2009,0,0,'en'],['Breton · br',214,37,1758,'fr, en']];
+$('eds').innerHTML=eds.map(e=>{const t=e[1]+e[2]+e[3],pc=x=>(x/t*100).toFixed(1)+'%';return'<button type="button" data-l="'+esc(e[0])+'">'+esc(e[0])+'</button><div class="bar" title="'+e[1]+' translated, '+e[2]+' to verify, '+e[3]+' to translate"><i style="width:'+pc(e[1])+';background:var(--kelp)"></i><i style="width:'+pc(e[2])+';background:var(--amber)"></i></div><span class="k">'+Math.round(e[1]/t*100)+'%</span>'}).join('');
+$('desc').innerHTML=['A new bridge opened over the river on Monday.','Engineers said it would carry trains and cyclists.','Local shops expect more visitors in the spring.'].map(s=>'<li>'+esc(s)+'</li>').join('');
+const addr=[['0001','A new bridge opened over the river on Monday.','Ur pont nevez a zo bet digoret dilun war ar stêr.','translated','fr'],['0002','Engineers said it would carry trains and cyclists.','Lavaret o deus an ijinourien e vefe tremenet gant an trenioù hag ar varc\u2019hourien-houarn.','to verify','en'],['0003','Local shops expect more visitors in the spring.','','to translate',''],['0087','The players are coming home.','Ar c\u2019hoarierien a zo o tont d\u2019ar gêr.','translated','en']];
+function drawAddr(lang){
+  $('adh').textContent='Addresses in '+lang;
+  $('adr').innerHTML=addr.map(a=>{const cls=a[3]==='translated'?'ok':a[3]==='to verify'?'warn':'note';return'<tr><td class="k">'+a[0]+'</td><td>'+esc(a[1])+'</td><td>'+(lang.startsWith('Breton')?esc(a[2])||'<span class="note">—</span>':'<span class="note">sample shown for Breton only</span>')+'</td><td class="'+cls+'">'+a[3]+'</td><td>'+esc(a[4])+'</td></tr>'}).join('');
+}
+$('eds').addEventListener('click',e=>{const b=e.target.closest('button');if(b)drawAddr(b.dataset.l)});
+drawAddr('Breton · br');
+
+/* IMPORT */
+const st=[['Source','Archive found, 25 MB','done'],['Manifest','Read and valid','done'],['Code mapping','201 sure, 3 to check','now'],['Validation','Waiting on mapping',''],['Write','Dry run first','']];
+$('steps').innerHTML=st.map((s,i)=>'<div class="step '+s[2]+'"><b>'+(i+1)+' · '+s[0]+'</b>'+s[1]+'</div>').join('');
+const mp=[['ukr_Cyrl','uk','sure'],['cmn_Hans','zh-Hans','sure'],['yue_Hant','yue-Hant','sure'],['arb_Arab','ar','check: arb or ar?'],['prs_Arab','prs','check: prs or fa-AF?'],['zsm_Latn','ms','check: zsm or ms?'],['taq_Tfng','taq-Tfng','sure']];
+$('map').innerHTML=mp.map(m=>'<tr><td class="k">'+m[0]+'</td><td class="k">'+m[1]+'</td><td class="'+(m[2]==='sure'?'ok':'warn')+'">'+m[2]+'</td></tr>').join('');
+$('val').innerHTML=['2,009 addresses in every file','No empty segment','Every language tag valid BCP 47','3 mappings waiting for review','Uploader on the allow-list'].map((v,i)=>'<li class="'+(i===3?'warn':'ok')+'">'+v+'</li>').join('');
+const cn=[['plugins',1],['corpora',1],['editions',204],['segments','409,836'],['translations (edges)','407,827']];
+$('cnt').innerHTML=cn.map(c=>'<tr><td><code>'+c[0]+'</code></td><td class="k" style="text-align:right">'+c[1]+'</td></tr>').join('');
+$('dry').addEventListener('click',()=>$('runmsg').textContent='Dry run: nothing written. Counts above match the archive; 3 mappings still to confirm.');
+$('run').addEventListener('click',()=>$('runmsg').textContent='Mock-up only: in the app this button waits until the 3 mappings are confirmed.');
+
+/* DOCS */
+const docs={
+ philosophy:['Philosophy','<p>Leksis teaches languages that have few resources, and lets the people who learn them become the people who extend them. You play short gap-filling exercises drawn from real sentences. Every answer rates you and rates the exercise, so the app learns which gaps teach and which are noise.</p><p>Corpora that evaluate stay open to all. Lessons and media that teach may be private and sold by their authors.</p>'],
+ rating:['The rating algorithm','<p>Leksis uses Glicko-2. Each learner has a rating <i>r</i>, a deviation <i>RD</i> and a volatility <i>σ</i> per studied language; each mask has the same three numbers. An attempt is a game between the learner and the mask.</p><pre>E = 1 / (1 + exp(−g(φ_m) · (μ_l − μ_m)))\ng(φ) = 1 / √(1 + 3φ² / π²)\nμ′ = μ + w · φ′² · g(φ_m) · (s − E)</pre><p><b>Two changes.</b> The weight <i>w</i> shrinks when the mask\u2019s own deviation is large: a miss on an unproven mask costs little. And a learner\u2019s rating never drops below 0.</p>'],
+ format:['The corpus format','<p>A corpus is a directory: one <code>manifest.json</code> and one JSON-lines file per language, one line per address.</p><pre>{"address":"0001","text":"…","from":"en"}</pre><p>Languages are BCP 47 tags. The importer validates the directory before writing anything.</p>'],
+ settings:['Settings that build an exercise','<p>Mask kinds: a whole word minus its first letter; part of a word; one letter inside a word. Units are grapheme clusters, or the letters a language declares in its alphabet. Proven masks are replayed, new ones tried, failed ones never re-created.</p>'],
+ plugins:['Build, load and sell a plugin','<p>A plugin bundles corpora, and later media and lessons. Package it, run the importer, and it appears in the store. Allow-listed uploads are certified for normal play. Selling comes later, with Stripe.</p>']
+};
+let D='rating';
+function drawDocs(){
+  $('toc').innerHTML=Object.entries(docs).map(([k,v])=>'<a href="#docs" data-d="'+k+'" aria-current="'+(k===D)+'">'+v[0]+'</a>').join('');
+  $('doc').innerHTML='<h2>'+docs[D][0]+'</h2>'+docs[D][1];
+}
+$('toc').addEventListener('click',e=>{const a=e.target.closest('a');if(a){e.preventDefault();D=a.dataset.d;drawDocs()}});
+drawDocs();
+}
+</script>
+</body>
+</html>
