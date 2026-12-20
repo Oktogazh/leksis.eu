@@ -959,7 +959,8 @@
     "learn": "Learn",
     "store": "Store",
     "dictionary": "The dictionary",
-    "dictionaryNote": "The dictionary is a sub-project: kept, out of the main navigation."
+    "dictionaryNote": "The dictionary is a sub-project: kept, out of the main navigation.",
+    "docs": "Docs"
   },
   "learn": {
     "title": "Fill the gap",
@@ -1081,5 +1082,10 @@
       "to-verify": "to verify",
       "to-translate": "to translate"
     }
+  },
+  "docs": {
+    "label": "Docs sections",
+    "notFound": "There is no docs page called “{{page}}”.",
+    "backToFirst": "Open the first page"
   }
 }

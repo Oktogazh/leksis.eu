@@ -30,12 +30,15 @@ export type Section =
   | { kind: "store" }
   | { kind: "plugin"; key: string }
   | { kind: "corpus"; key: string; language: string | null }
+  /** `page` is a docs page slug; null opens the first page. */
+  | { kind: "docs"; page: string | null }
   | { kind: "dictionary" };
 
 export function sectionFromLocation(): Section {
   const segments = window.location.pathname.split("/").filter((s) => s !== "");
   const [head, second] = segments;
   if (head === "dictionary") return { kind: "dictionary" };
+  if (head === "docs" && segments.length <= 2) return { kind: "docs", page: second ? decodeURIComponent(second) : null };
   if (head === "store" && segments.length === 1) return { kind: "store" };
   if (head === "store" && segments.length === 2) return { kind: "plugin", key: decodeURIComponent(second!) };
   if (head === "corpus" && segments.length === 2) {
@@ -48,6 +51,7 @@ export const storePath = (): string => "/store";
 export const pluginPath = (key: string): string => `/store/${encodeURIComponent(key)}`;
 export const corpusPath = (key: string, language?: string | null): string =>
   `/corpus/${encodeURIComponent(key)}${language ? `?l=${encodeURIComponent(language)}` : ""}`;
+export const docsPath = (page?: string | null): string => (page ? `/docs/${encodeURIComponent(page)}` : "/docs");
 export const learnPath = (language?: string | null): string =>
   language ? `/?study=${encodeURIComponent(language)}` : "/";
 

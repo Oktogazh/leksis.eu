@@ -1,0 +1,108 @@
+# The corpus format
+
+A **corpus** is a set of sentences, each at a numbered **address**, in one or more languages:
+the same address in two languages is the same sentence translated. FLORES-200 is one (2,009
+addresses in 204 language varieties); a teacher's graded sentences can be another. Corpora are
+too large to be published as AT Protocol records, so they are brought into Leksis by an
+**importer** from a directory on disk. This page describes that directory, format version 1.
+The validator and the importer live in `apps/api/src/corpus/`; the shipped corpora in
+`apps/api/corpora/`.
+
+## The directory
+
+```
+<corpus>/
+  manifest.json      the corpus, its plugin, and one file per language
+  <tag>.jsonl        one JSON object per line, one line per address
+```
+
+## `manifest.json`
+
+```json
+{
+  "format": 1,
+  "id": "uk-learning",
+  "title": "Ukrainian learning corpus",
+  "summary": "Prose shown in the store.",
+  "licence": "CC-BY-SA-4.0",
+  "citation": "How to cite it.",
+  "url": "https://…",
+  "version": "1.0.0",
+  "sourceLanguage": "uk",
+  "addresses": 152,
+  "description": [1, 3],
+  "difficultyBands": [{ "label": "B1–B2", "from": 1400, "to": 1600 }],
+  "plugin": { "id": "uk-learning", "title": "…", "summary": "…", "visibility": "public", "price": null },
+  "files": { "uk": "uk.jsonl", "fr": "fr.jsonl" }
+}
+```
+
+| Field | Required | Meaning |
+|---|---|---|
+| `format` | yes | Always `1` for this version of the format. |
+| `id` | yes | Lowercase letters, digits and hyphens (at most 64). The corpus's key in the database. |
+| `title`, `summary`, `citation` | yes | Shown in the store and on the corpus page. |
+| `licence` | yes | An SPDX identifier, such as `CC-BY-SA-4.0`. |
+| `url` | no | Where the corpus comes from. |
+| `version` | yes | Bumped by every patch of the corpus. |
+| `sourceLanguage` | yes | The language the others were translated from. It must have a file. |
+| `addresses` | yes | The size of the corpus: every address is an integer from 1 to this number. |
+| `description` | no | The first and last address of the sentences that describe the corpus to a reader. |
+| `difficultyBands` | no | Named ranges of starting difficulty, on the [rating](/docs/rating) scale. |
+| `plugin` | yes | The [plugin](/docs/plugins) the corpus belongs to: `id`, `title`, `summary`, `visibility` (`public` or `private`), `price` (`null` or a number, display only). |
+| `files` | yes | One `.jsonl` file name per language. |
+| `upstream` | no | `{ adapter, url, sha256 }`: the lines are not in the directory but read at import time from an upstream archive, by the named adapter, the archive checked against `sha256`. |
+
+Languages are **BCP 47 tags in lower case** (`uk`, `zh-hans`, `ar-eg`), in `sourceLanguage`, in
+the keys of `files` and in every `from`.
+
+## `<tag>.jsonl`
+
+One JSON object per line:
+
+```json
+{"address": 1, "text": "Мене звати Олена.", "state": "to-verify", "difficulty": 950, "tags": ["present"]}
+{"address": 1, "text": "Je m'appelle Olena.", "from": "uk", "label": "A1 1"}
+```
+
+| Field | Required | Meaning |
+|---|---|---|
+| `address` | yes | An integer from 1 to `addresses`, unique within the file. |
+| `text` | yes | Not empty, on one line, with no space at either end. |
+| `from` | outside the source language | The language this text was translated from. That language must have a line at the same address. The source language has no `from`. |
+| `state` | no | `translated` (the default) or `to-verify`. An address with no line is "to translate". |
+| `label` | no | The address in the upstream source (`dev 1`, `GEN 1:1`), kept for provenance. |
+| `difficulty` | no | Starting difficulty on the rating scale (see [the settings](/docs/exercise-settings#starting-difficulty)). |
+| `tags` | no | Free strings: a grammar point, a register. |
+
+A language file may be partial: missing addresses are a warning, not an error.
+
+## Validation
+
+The whole directory is checked before a single document is written: the manifest's shape,
+every line's shape, unique addresses, a `from` on every line outside the source language and
+pointing at a language that has the same address, no `from` in the source language, no file
+for a language the manifest does not list. Any error stops the import; warnings (partial
+languages) are reported.
+
+## What the importer writes
+
+| Collection | One document per | Key |
+|---|---|---|
+| `plugins` | plugin | `plugin.id` |
+| `corpora` | corpus | `id` |
+| `editions` | corpus × language: the state of every address, its segment, its source language; counts and completion | `{corpus}:{tag}` |
+| `segments` | address × language × text | `{corpus}.{tag}.{address}.{first 10 hex digits of sha256(text)}` |
+| `translations` (graph edges) | line with a `from`: source segment → this segment | a hash of both ends |
+
+A **segment's key is derived from its text**, which gives three useful properties:
+
+- importing the same corpus twice writes nothing new;
+- a corrected text becomes a new segment, and the old one is kept with `current: false`
+  together with its translation links: nothing is ever deleted;
+- translations are links between two sentences, not "the same address": the address is only
+  provenance, so a sentence can one day be translated outside its corpus, or several times.
+
+An **edition** (one corpus in one language) is what lets you watch a corpus grow language by
+language: the corpus page shows, for every language, how many addresses are translated, to
+verify, or still to translate.

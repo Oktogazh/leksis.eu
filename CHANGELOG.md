@@ -52,6 +52,14 @@ exercise document per item; Glicko-2 weighted by mask certainty, floored at 0.
   footer, nothing deleted; old links (`/entry/…`, `/language/…`, `/user/…`, `/source/…`,
   `/?q=…`) are rewritten to their `/dictionary/…` form. `apps/web`'s image now copies
   `packages/glicko` (offline scoring uses its `comparer`).
+- **Docs section at `/docs`** (main navigation): five pages for newcomers — philosophy; the
+  rating algorithm in full (Glicko-2 step by step, the certainty weight and the floor at 0, RD
+  bounds, absence growth, worked rounds, answer scoring); the corpus format; the settings that
+  build an exercise (mask kinds, starting difficulties, mask life cycle, mask choice, the
+  next-item draw, the hint); building, loading and (later) selling a plugin. Markdown sources in
+  `apps/web/src/docs/`, bundled and rendered with `marked` (new dependency, no network at
+  runtime); numbers are `{{…}}` placeholders filled from `GLICKO2`, `LEARNING_SETTINGS` and the
+  draw settings, so the pages follow the code.
 
 ## Learning the words: the cloze exercise arrives
 

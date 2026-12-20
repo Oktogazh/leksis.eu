@@ -10,6 +10,7 @@ import { LearnPage } from "./pages/LearnPage";
 import { StorePage } from "./pages/StorePage";
 import { PluginPage } from "./pages/PluginPage";
 import { CorpusPage } from "./pages/CorpusPage";
+import { DocsPage } from "./pages/DocsPage";
 import { sectionFromLocation, type Section } from "./lib/routes";
 
 /**
@@ -52,6 +53,8 @@ function SectionPage({ section }: { section: Section }) {
       return <PluginPage pluginKey={section.key} />;
     case "corpus":
       return <CorpusPage corpusKey={section.key} language={section.language} />;
+    case "docs":
+      return <DocsPage page={section.page} />;
     case "dictionary":
       return <HomePage />;
   }

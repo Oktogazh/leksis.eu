@@ -88,3 +88,61 @@
     @apply bg-canvas text-content antialiased;
   }
 }
+
+/*
+ * The docs pages (src/docs/*.md, rendered by DocsPage): Markdown output has no classes, so its
+ * elements are styled here from the theme tokens. Wide tables and code blocks scroll on their
+ * own instead of widening the page on a phone.
+ */
+@layer components {
+  .docs-prose {
+    @apply max-w-[72ch] text-[16px] leading-relaxed text-content;
+  }
+  .docs-prose h1 {
+    @apply mb-4 text-3xl font-semibold tracking-tight;
+  }
+  .docs-prose h2 {
+    @apply mb-3 mt-10 scroll-mt-4 text-xl font-semibold;
+  }
+  .docs-prose h3 {
+    @apply mb-2 mt-6 scroll-mt-4 text-lg font-semibold;
+  }
+  .docs-prose p,
+  .docs-prose ul,
+  .docs-prose ol,
+  .docs-prose pre,
+  .docs-prose table {
+    @apply mb-4;
+  }
+  .docs-prose ul {
+    @apply list-disc pl-6;
+  }
+  .docs-prose ol {
+    @apply list-decimal pl-6;
+  }
+  .docs-prose li {
+    @apply mb-1;
+  }
+  .docs-prose a {
+    @apply text-primary underline-offset-2 hover:underline;
+  }
+  .docs-prose code {
+    @apply rounded bg-surface-muted px-1 py-0.5 font-mono text-[0.9em];
+  }
+  .docs-prose pre {
+    @apply overflow-x-auto rounded-xl border bg-surface p-4 text-sm leading-normal;
+  }
+  .docs-prose pre code {
+    @apply bg-transparent p-0;
+  }
+  .docs-prose table {
+    @apply block w-full overflow-x-auto border-collapse text-sm;
+  }
+  .docs-prose th,
+  .docs-prose td {
+    @apply border-b px-3 py-2 text-left align-top;
+  }
+  .docs-prose th {
+    @apply font-semibold;
+  }
+}
