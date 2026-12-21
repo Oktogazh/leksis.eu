@@ -5,7 +5,7 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
 
-## Unreleased — Learning first
+## Learning first
 
 **ADR-0022**, accepted 2026-12-20, supersedes ADR-0021's shape. Learning becomes the front door:
 `leksis.eu/` turns into the learning app and the dictionary moves under `/dictionary`, kept but
