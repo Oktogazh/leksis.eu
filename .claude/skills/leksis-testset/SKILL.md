@@ -460,11 +460,11 @@ importer (ADR-0022 §3), so this fixture follows different rules from everything
 | C-04 | no sentence on the viewer | the viewer shows editions, completion, summary and citation, **no sentence and no address** (since 2026-12-21), and `GET /corpora/:key/segments` is 404 |
 | C-05 | partial edition | the **partial** hint edition's progress bar shows to-verify and to-translate shares |
 | C-06 | playable languages | both tags on `/corpora/languages` and in the Studying selector |
-| C-07 | play, correct answer | the masked word is one framed unit with one dash per missing letter; no kind or source chip before answering; the rating moves up with the certainty weight shown; the exercise document and the reference (corpus · address) appear only after answering; one contest is earned |
+| C-07 | play, correct answer | the masked word is one framed unit with exactly one dash per missing letter, no count beside it, and the field accepts no more letters than dashes; no kind or source chip before answering; a fresh item plays a **new gap**, stored by the rated round; the rating moves up with the certainty weight shown; the exercise document and the reference (corpus · address) appear only after answering; one contest is earned |
 | C-08 | the hint | a qtq translation reached through a `translations` edge; answering after it is a draw |
-| C-09 | play, a miss | the rating goes down (floor 0) and the answer is revealed |
-| C-14 | contest | after a miss with a contest banked: "This gap is not relevant" fails the mask, "This sentence is unfit" writes an `itemExclusions` document and nulls the exercise's rating; either way the rating returns to its value before the round and one contest is spent |
-| C-15 | internal word-part | `POST /learn/exercises` refuses a `word-part` touching its word's first or last letter |
+| C-09 | play, a miss | the rating goes down (floor 0); the correction shows the learner's answer struck through beside the expected one |
+| C-14 | contest | after a miss with a contest banked, three choices: "My answer fits this sentence too" fails the mask and stores `reason: "alternative"` on the attempt, "This gap tests guessing, not the language" fails it with `reason: "irrelevant"`, "This sentence is unfit" writes an `itemExclusions` document and nulls the exercise's rating; either way the rating returns to its value before the round and one contest is spent |
+| C-15 | gap rules | `POST /learn/attempts` with a new gap (`item` + `proposal`): a `word-part` at a word's start is accepted, one hiding a whole word or whose kind does not match its shape is refused; answered after the translation (a draw), a new gap is not stored (`stored: false`) |
 | C-10 | no hint available | addresses without a qtq line say so, and `/learn/next` returns `hint: null` |
 | C-11 | docs | all five `/docs` pages render with their numbers filled; an unknown slug has its own page |
 | C-12 | idempotent import | a re-import writes nothing |
@@ -475,6 +475,8 @@ except C-10 and C-12, checked with curl and the importer.
 **Verified 2026-12-21** (v0.32.0 gate, first field report): every row passed against a local
 API, C-01 to C-11 and C-14 in the browser, C-12 with the importer, C-13 against `ci.yml` and the
 Dockerfile, C-15 with curl.
+**Verified 2026-12-21** (v0.33.0 gate, random gaps): rows rerun against a local API after the gap
+rules and the selection changed; see the CHANGELOG section "Learning, random gaps".
 
 ---
 

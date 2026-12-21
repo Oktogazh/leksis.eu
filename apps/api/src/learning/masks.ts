@@ -3,6 +3,7 @@
 
 import { comparer } from "@leksis/glicko";
 import {
+  checkGap,
   LEARNING_SETTINGS,
   MASK_KINDS,
   type AttemptVerdict,
@@ -11,73 +12,29 @@ import {
   type MaskProposal,
 } from "@leksis/types";
 
-const graphemeSegmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
-
-/** The text's grapheme clusters with their UTF-16 offsets. */
-export function graphemeSpans(text: string): { g: string; at: number }[] {
-  return [...graphemeSegmenter.segment(text)].map((s) => ({ g: s.segment, at: s.index }));
-}
-
-/** Word-like runs of the text, as grapheme index ranges [start, end). Locale-aware (ICU), so
- *  scripts written without spaces (Japanese, Chinese) are segmented too. */
-export function wordRanges(text: string, language: string): [number, number][] {
-  const spans = graphemeSpans(text);
-  const byOffset = new Map(spans.map((s, i) => [s.at, i]));
-  let segmenter: Intl.Segmenter;
-  try {
-    segmenter = new Intl.Segmenter(language, { granularity: "word" });
-  } catch {
-    segmenter = new Intl.Segmenter(undefined, { granularity: "word" });
-  }
-  const out: [number, number][] = [];
-  for (const w of segmenter.segment(text)) {
-    if (!w.isWordLike) continue;
-    const start = byOffset.get(w.index);
-    const endOffset = w.index + w.segment.length;
-    const end = endOffset >= text.length ? spans.length : byOffset.get(endOffset);
-    // A word boundary that falls inside a grapheme cluster cannot be masked cleanly: skip it.
-    if (start === undefined || end === undefined || end <= start) continue;
-    out.push([start, end]);
-  }
-  return out;
-}
-
 export const maskId = (p: MaskProposal): string => `${p.kind}:${p.start}-${p.end}`;
 
 export const isMaskKind = (v: unknown): v is MaskKind => typeof v === "string" && (MASK_KINDS as readonly string[]).includes(v);
 
-/** Validate a proposal against the text; on success return the accepted answers. */
+/**
+ * Validate a proposal against the text (the shared rule, `checkGap` in packages/types); on
+ * success return the accepted answers. The kind must be the one the gap's shape gives.
+ */
 export function checkProposal(
   text: string,
   language: string,
   p: MaskProposal,
 ): { ok: true; answers: string[] } | { ok: false; reason: string } {
   if (!isMaskKind(p.kind)) return { ok: false, reason: "unknown mask kind" };
-  if (!Number.isInteger(p.start) || !Number.isInteger(p.end)) return { ok: false, reason: "start and end must be integers" };
-  const graphemes = graphemeSpans(text).map((s) => s.g);
-  if (p.start < 0 || p.end > graphemes.length || p.start >= p.end) return { ok: false, reason: "range out of the text" };
-  const word = wordRanges(text, language).find(([ws, we]) => ws <= p.start && p.end <= we);
-  if (!word) return { ok: false, reason: "range is not inside one word" };
-  const [ws, we] = word;
-  const length = p.end - p.start;
-  const wordLength = we - ws;
-  if (wordLength < 2) return { ok: false, reason: "word too short to mask" };
-  const hidden = graphemes.slice(p.start, p.end).join("");
-  switch (p.kind) {
-    case "word-minus-first":
-      if (p.start !== ws + 1 || p.end !== we) return { ok: false, reason: "word-minus-first must hide a word after its first grapheme" };
-      return { ok: true, answers: [hidden, graphemes.slice(ws, we).join("")] };
-    case "word-part":
-      if (length < 2) return { ok: false, reason: "word-part hides at least two graphemes" };
-      // Strictly inside the word: a visible grapheme on each side, so the learner always knows
-      // the hidden run neither starts nor ends the word.
-      if (p.start <= ws || p.end >= we) return { ok: false, reason: "word-part must keep the word's first and last graphemes visible" };
-      return { ok: true, answers: [hidden] };
-    case "letter":
-      if (length !== 1) return { ok: false, reason: "letter hides exactly one grapheme" };
-      return { ok: true, answers: [hidden] };
-  }
+  const c = checkGap(text, language, p.start, p.end);
+  if (!c.ok) return c;
+  if (c.kind !== p.kind) return { ok: false, reason: `this gap is a ${c.kind}, not a ${p.kind}` };
+  return { ok: true, answers: c.answers };
 }
+
+/** False for a stored mask the current rule no longer allows (it is then never played). */
+export const fitsRules = (text: string, language: string, m: Pick<Mask, "start" | "end">): boolean =>
+  checkGap(text, language, m.start, m.end).ok;
 
 /** Starting difficulty of a new mask: the item's difficulty plus the kind's offset, or the kind's default. */
 export function maskStart(kind: MaskKind, itemDifficulty: number | undefined): number {

@@ -5,6 +5,46 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
 
+## Learning, random gaps
+
+Released as **v0.33.0** (2026-12-21). Alan's second review of the play screen, and the decisions
+behind it, recorded as an amendment to ADR-0022 and, for readers, on the docs' *Philosophy* and
+*Settings* pages.
+
+- **What is measured, written down.** The exercises measure vocabulary knowledge in context, as
+  an observable trace of fluency; every gap rule exists to remove guessing; one measure across
+  languages makes ratings, and later teaching methods (plugins), comparable.
+- **Words cut by spaces and punctuation.** ICU's dictionary segmentation is no longer what defines
+  a word: it cut names, compounds and conjugated verbs apart. A run of a script written without
+  spaces is detected with no language list (the run written twice: an alphabetic script glues the
+  copies, a dictionary script splits them). The rule lives once, in
+  `packages/types/src/segmentation.ts`, shared by the browser and the API.
+- **Random gaps.** A random word, a random number of letters (one to all but one), a random start:
+  at least one letter of the word always shows, at its start, middle or end. No preference for
+  long words. **One character only** in a script without spaces (Japanese, Chinese, Thai…), for
+  fairness across writing systems. The kind is derived from the shape and checked by the server.
+  The v0.32.0 rule "a word-part stays strictly inside its word" is lifted, since the frame shows
+  the word's edges.
+- **Which gap is played.** The stored mask nearest the learner's target (within
+  `LEARNING_SETTINGS.nearMask`), otherwise a new random gap. Replaces `maskMix` and
+  `maxTrialMasks`. A new gap travels with the answer (`item` + `proposal` on
+  `POST /learn/attempts`) and is stored only by a rated round, with that round's outcome as its
+  first rating; a draw leaves no trace. The app no longer calls `POST /learn/exercises`.
+- **The gap's slots.** Exactly one dash per missing letter, the count beside it removed, the stray
+  partial dash at the end gone, and the field takes no more letters than it has dashes (left alone
+  during IME composition). No frame round a one-character gap in a script without spaces.
+- **The correction first, then the contest.** A miss shows the learner's answer struck through
+  beside the expected one, in the sentence and below it. Contests gain a reason: "My answer fits
+  this sentence too" (`alternative`) and "This gap tests guessing, not the language"
+  (`irrelevant`) both fail the mask, beside "This sentence is unfit for learning"; the reason is
+  stored on the attempt.
+- **Progress page** (`/progress`, in the main navigation): the learner's rating in every language
+  played, as a radar (one ray per language, 0 at the centre, ± RD across each point), with the
+  same numbers as a table; `GET /learn/me` feeds it.
+- **To do, recorded in the ADR:** masks inside the segment document (a mask's fate follows its
+  sentence's once sentences have versions), learner-proposed corrections, more keyboard layouts.
+
+
 ## Learning, first field report
 
 Released as **v0.32.0** (2026-12-21). The first play on a phone after v0.31.0 found a Ukrainian gap marked wrong

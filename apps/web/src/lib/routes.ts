@@ -28,6 +28,7 @@ const DICTIONARY_RESOURCES = new Set(["entry", "language", "user", "source"]);
 export type Section =
   | { kind: "learn" }
   | { kind: "store" }
+  | { kind: "progress" }
   | { kind: "plugin"; key: string }
   | { kind: "corpus"; key: string; language: string | null }
   /** `page` is a docs page slug; null opens the first page. */
@@ -40,6 +41,7 @@ export function sectionFromLocation(): Section {
   if (head === "dictionary") return { kind: "dictionary" };
   if (head === "docs" && segments.length <= 2) return { kind: "docs", page: second ? decodeURIComponent(second) : null };
   if (head === "store" && segments.length === 1) return { kind: "store" };
+  if (head === "progress" && segments.length === 1) return { kind: "progress" };
   if (head === "store" && segments.length === 2) return { kind: "plugin", key: decodeURIComponent(second!) };
   if (head === "corpus" && segments.length === 2) {
     return { kind: "corpus", key: decodeURIComponent(second!), language: new URLSearchParams(window.location.search).get("l") };
@@ -48,6 +50,7 @@ export function sectionFromLocation(): Section {
 }
 
 export const storePath = (): string => "/store";
+export const progressPath = (): string => "/progress";
 export const pluginPath = (key: string): string => `/store/${encodeURIComponent(key)}`;
 export const corpusPath = (key: string, language?: string | null): string =>
   `/corpus/${encodeURIComponent(key)}${language ? `?l=${encodeURIComponent(language)}` : ""}`;

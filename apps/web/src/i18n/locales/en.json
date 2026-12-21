@@ -960,7 +960,8 @@
     "store": "Store",
     "dictionary": "The dictionary",
     "dictionaryNote": "The dictionary is a sub-project: kept, out of the main navigation.",
-    "docs": "Docs"
+    "docs": "Docs",
+    "progress": "Progress"
   },
   "learn": {
     "title": "Fill the gap",
@@ -984,7 +985,7 @@
     "offlineRound": "Offline item: your answer is kept and sent when the connection returns.",
     "correct": "Right!",
     "almost": "Almost! One character off: correct it and check again.",
-    "wrong": "Not quite. The answer was:",
+    "wrong": "Not quite.",
     "draw": "Found with the translation: a draw, nothing moves.",
     "kinds": {
       "word-minus-first": "Word minus its first letter",
@@ -996,7 +997,7 @@
     "ratingTitle": "Your rating in {{language}}",
     "ratingNote": "± {{rd}} · Glicko-2, never below 0. One rating per studied language, whatever the hint language.",
     "exerciseTitle": "This item's exercise document",
-    "exerciseNote": "One per item, shown once you have answered. Proven masks are balanced against new trials; failed ones are never re-created.",
+    "exerciseNote": "One per item, shown once you have answered. The stored gap nearest your level is played; when none is near enough a new gap is drawn, and kept only if the round is rated. Failed gaps are never drawn again.",
     "maskState": {
       "proven": "proven",
       "trial": "trial",
@@ -1016,16 +1017,23 @@
     "delete": "Delete",
     "slots_one": "{{count}} letter missing",
     "slots_other": "{{count}} letters missing",
-    "contestTitle": "Was this exercise unfair?",
+    "contestTitle": "Do you contest this correction?",
     "contestNote": "Contesting takes this round back: your rating is restored. You earn one contest per right answer found without the translation, up to {{max}}.",
     "contestLeft": "Contests available: {{count}}",
-    "contestMask": "This gap is not relevant",
+    "contestMask": "This gap tests guessing, not the language",
     "contestItem": "This sentence is unfit for learning",
     "contestNone": "Answer right without the translation to earn a contest.",
     "contestOffline": "Contesting needs a connection: this answer was kept offline.",
     "contestedMask": "Contest saved: this gap will not be played again. Your rating is back to {{rating}}.",
     "contestedItem": "Contest saved: this sentence leaves the exercises. Your rating is back to {{rating}}.",
-    "contestError": "Could not save the contest: {{message}}"
+    "contestError": "Could not save the contest: {{message}}",
+    "youWrote": "You wrote",
+    "answerWas": "the answer was",
+    "newGap": "new gap",
+    "newGapNotStored": "New gap, not kept: found with the translation, the round said nothing about it.",
+    "contestAlternative": "My answer fits this sentence too",
+    "contestedAlternative": "Contest saved: your answer is recorded as fitting too, and this gap will not be played again. Your rating is back to {{rating}}.",
+    "theAnswerWas": "The answer was"
   },
   "store": {
     "title": "Corpus store",
@@ -1084,5 +1092,22 @@
     "label": "Docs sections",
     "notFound": "There is no docs page called “{{page}}”.",
     "backToFirst": "Open the first page"
+  },
+  "progress": {
+    "title": "Your levels",
+    "lede": "One ray per language you play. The centre is 0; the further out a point sits, the higher your rating in that language. The thin bar across each point is its uncertainty (± RD): it shrinks as you play.",
+    "loading": "Loading your ratings…",
+    "error": "Could not load your ratings: {{message}}",
+    "none": "Play a few rounds first: each language you play gets its own ray.",
+    "fewNote": "A polygon needs three languages: with fewer, each rating is shown on its own ray.",
+    "chartLabel": "Ratings by language, from 0 at the centre to {{max}} at the edge",
+    "tableTitle": "As a table",
+    "language": "Language",
+    "rating": "Rating",
+    "rd": "± RD",
+    "plays": "Rounds",
+    "lastPlayed": "Last played",
+    "tooltip": "{{language}}: {{rating}} ± {{rd}} · {{plays}} rounds",
+    "play": "Play {{language}}"
   }
 }

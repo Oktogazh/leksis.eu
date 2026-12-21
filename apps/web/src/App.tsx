@@ -8,6 +8,7 @@ import { LoadingScreen } from "./components/LoadingScreen";
 import { HomePage } from "./pages/HomePage";
 import { LearnPage } from "./pages/LearnPage";
 import { StorePage } from "./pages/StorePage";
+import { ProgressPage } from "./pages/ProgressPage";
 import { PluginPage } from "./pages/PluginPage";
 import { CorpusPage } from "./pages/CorpusPage";
 import { DocsPage } from "./pages/DocsPage";
@@ -49,6 +50,8 @@ function SectionPage({ section }: { section: Section }) {
       return <LearnPage />;
     case "store":
       return <StorePage />;
+    case "progress":
+      return <ProgressPage />;
     case "plugin":
       return <PluginPage pluginKey={section.key} />;
     case "corpus":

@@ -14,41 +14,58 @@ Unicode needs several code points for it (an accented letter, an emoji, a Devana
 Later, a language will be able to declare its own alphabet, for example Breton counting `c'h`
 as one letter; until then, the grapheme is the unit everywhere.
 
-Words are found with the browser's and the server's Unicode word segmentation for the item's
-language, so languages written without spaces (Japanese, Chinese) are split into words too.
-Only word-like runs can be masked; your browser never proposes a word containing a digit.
+A **word** is what the text itself shows: a run of letters between spaces and punctuation. So
+`l'auteur` is two words (`l` and `auteur`) and `peut-être` two words too. A word holding a digit
+is never masked (numbers are not language).
 
-## The three mask kinds
+Some scripts write no space between their words: Japanese, Chinese, Thai, Khmer, Burmese… There,
+punctuation only separates clauses, and nothing in the text says where a word starts or ends.
+Which runs are like that is not a list of languages: the run is written twice in a row and given
+to the language's own word segmentation (the Unicode library every browser and the server use).
+An alphabetic script glues the two copies into one word ("auteurauteur"); a script that is
+segmented with a dictionary cuts them apart ("大学|大学"). The test works for any language and
+any script, including ones nobody thought of.
 
-| Kind | What is hidden | What you type | Accepted answers |
-|---|---|---|---|
-| `word-minus-first` | a whole word except its first letter, which stays visible | the rest of the word | the hidden part, or the whole word |
-| `word-part` | two or more letters strictly inside one word: its first and last letters always stay visible | the hidden letters | the hidden letters |
-| `letter` | exactly one letter inside a word | that letter | that letter |
+## How a gap is made
 
-A mask is named by its kind and its position, `kind:start-end` (for example
-`letter:12-13`), so the same gap on the same sentence is always the same mask, and a mask that
-failed is recognised and never created again.
+Decided 2026-12-21. A new gap is drawn **at random**, in three steps:
 
-When your browser proposes masks, it prefers words of four letters or more (a two-letter word
-is rarely the point of a sentence); a `word-part` mask needs a word of at least four letters,
-the other kinds at least two.
+1. a random **word** of the sentence (in a run without spaces, a random character instead);
+2. a random **number of letters** to hide, from one to all but one of the word's letters;
+3. a random **start**, so that the hidden letters fit in the word.
+
+So **at least one letter of the word always stays visible**, and the gap may sit at the start,
+in the middle or at the end of the word. Long words are not preferred over short ones. In a run
+without spaces, a gap is always **exactly one character**.
+
+The gap's kind is read off its shape:
+
+| Kind | What is hidden | Accepted answers |
+|---|---|---|
+| `letter` | one letter (the only kind in a script without spaces) | that letter |
+| `word-minus-first` | the word after its first letter | the hidden part, or the whole word |
+| `word-part` | any other two or more letters of the word | the hidden letters |
+
+A gap is named by its kind and its position, `kind:start-end` (for example `letter:12-13`), so
+the same gap on the same sentence is always the same mask, and a mask that failed is recognised
+and never drawn again. Your browser draws the gap; the server checks it with the same rule
+(`checkGap` in `packages/types/src/segmentation.ts`) before keeping it.
 
 ## How a gap is shown
 
-The rule every mask follows is that **a gap never leaves you guessing where its word starts or
-ends**. So:
+**A gap never leaves you guessing where its word starts or ends, or how long it is.**
 
-- the masked word is drawn as **one framed unit** that never breaks across two lines: its
-  visible letters and the gap stay together, and the frame shows where the word begins and
-  ends; whatever follows the frame is another word;
-- the gap shows **one dash per missing letter** (and the count beside it), so you always know
-  how many letters to type;
-- a `word-part` gap is always **inside** its word, never at its first or last letter, so the
-  visible letters on each side belong to the same word.
+- In a script with spaces, the masked word is drawn as **one framed unit** that never breaks
+  across two lines: its visible letters and the gap stay together, and the frame shows where the
+  word begins and ends.
+- The gap shows **exactly one dash per missing letter**, and accepts no more letters than it has
+  dashes.
+- In a script without spaces, the gap (one character) is shown without a frame, since no word
+  boundary is known there.
 
-Masks created before this rule (a `word-part` touching its word's edge) are kept in their
-exercise documents for their history but no longer played.
+Masks made under earlier rules that the current rule no longer allows (for example several
+characters hidden in a Japanese clause) are kept in their exercise documents for their history,
+but no longer played.
 
 The corpus and address a sentence comes from are shown only **after** you answer, as a
 reference for corrections; the corpus pages show which languages a corpus has and how far each
@@ -88,47 +105,47 @@ the language). A mask that keeps being guessed from the translation teaches noth
 fails.
 
 An exercise document holds at most {{LEARNING_SETTINGS.maxMasks}} masks. Its own rating, used
-to draw the next item, is the mean rating (and mean RD) of its masks that have not failed.
+to draw the next item, is the mean rating (and mean RD) of its masks that have not failed. It
+is created by the first rated round played on its sentence.
 
-## Which mask you play
+## Which gap you play
 
-On an item that already has an exercise document, rounds are shared between three jobs:
+Decided 2026-12-21. The server draws a sentence near your level (see *Which sentence comes next*
+below). Then:
 
-| Job | Share | What is played |
-|---|---|---|
-| **measure** you | {{LEARNING_SETTINGS.maskMix.proven}} | the **proven** mask whose difficulty is closest to your rating |
-| **calibrate** a mask | {{LEARNING_SETTINGS.maskMix.trial}} | a **trial** mask at random, which moves its rating and brings it closer to proven or failed |
-| **create** a mask | {{LEARNING_SETTINGS.maskMix.fresh}} | new masks proposed by your browser: one of each kind in random order (up to four attempts per kind to find one the document does not hold yet); you play one the server accepted |
+1. if the sentence's exercise document holds a mask whose rating is within
+   **±{{LEARNING_SETTINGS.nearMask}}** of your target, you play the closest one;
+2. otherwise your browser **draws a new gap** at random (see *How a gap is made*), one the
+   document does not hold yet.
 
-When a job has nothing to offer (no proven mask yet, no trial left), its share passes to the
-next one, in the order of the table. Creation stops while the item already holds
-{{LEARNING_SETTINGS.maxTrialMasks}} trial masks: they must be calibrated (proven or failed)
-before more are made, so an item never collects many masks nobody has measured. The server
-enforces the same limit.
+A new gap is not stored before you answer. It is sent with your answer, checked by the server,
+and stored only if the round is **rated**: its first rating is the outcome of that round. A gap
+you find only after showing the translation is a draw, which says nothing about it: it is not
+stored at all. A gap you contest after the correction is stored as **failed**, so it is never
+drawn again.
 
-This rule is a proposal (2026-12-21), meant to be tuned once real play shows how fast masks
-become proven: raising the calibration share makes new masks trustworthy sooner, raising the
-creation share explores more of each sentence.
-
-An item without an exercise document gets one the first time it is drawn, with the masks the
-browser proposed. If nothing new can be proposed (a very short item), any playable mask is
-played.
+When no new gap can be drawn (a very short sentence, or a document already holding
+{{LEARNING_SETTINGS.maxMasks}} masks), the closest playable mask is played, however far.
 
 ## Contesting an exercise
 
-After a round you lost, you may **contest** it, if you have earned the right to: every gap you
-find without the translation earns one contest, and at most {{LEARNING_SETTINGS.maxContests}}
-are kept. Two kinds of contest:
+After a round you lost, the correction is shown first: what you wrote, struck through, beside the
+expected answer. You may then **contest** the round, if you have earned the right to: every gap
+you find without the translation earns one contest, and at most
+{{LEARNING_SETTINGS.maxContests}} are kept. Three kinds of contest:
 
-- **This gap is not relevant**: the mask fails at once and is never played or re-created;
+- **My answer fits this sentence too**: another word, or another form, fills the gap as well.
+  The mask fails at once, and your answer is kept with the contest;
+- **This gap tests guessing, not the language**: the mask fails at once;
 - **This sentence is unfit for learning** (a misspelling, an odd or wrong sentence): the
   sentence is excluded, and no exercise is drawn, created or played on it any more. Since a
   sentence is identified by its exact text, a corrected version of it, imported later, is a new
   sentence and is not excluded.
 
-Either way the round is taken back: your rating moves back by what the round cost you, and the
-contest is recorded. Proposing a corrected sentence is not possible yet; it needs a way to check
-corrections first.
+Each takes the round back: your rating moves back by what the round cost you, and the contest is
+recorded with its reason. These records are the signal that a gap is contentious: that it
+measured the ability to guess rather than knowledge of the language. Proposing a corrected
+sentence is not possible yet; it needs a way to check corrections first.
 
 Contests are counted by your browser only, so they could be cheated. That is accepted on
 purpose: a contest can only take an exercise away, and taking away exercises that are not worth

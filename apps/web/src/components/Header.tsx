@@ -4,7 +4,7 @@ import { useLoginPrompt } from "../auth/LoginPrompt";
 import { AccountMenu } from "./AccountMenu";
 import { Brand } from "./Brand";
 import { ThemeToggle } from "./ThemeToggle";
-import { docsPath, learnPath, navigateTo, storePath, type Section } from "../lib/routes";
+import { docsPath, learnPath, navigateTo, progressPath, storePath, type Section } from "../lib/routes";
 
 /**
  * The header is the same for a reader and a contributor except for its last
@@ -22,11 +22,12 @@ export function Header({ section }: { section: Section }) {
       <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <div className="flex items-center gap-4">
           <Brand className="text-base sm:text-lg" />
-          {/* Main navigation (ADR-0022): Learn, the store and the docs. The dictionary is reached from the footer. */}
+          {/* Main navigation (ADR-0022): Learn, progress, the store and the docs. The dictionary is reached from the footer. */}
           <nav aria-label={t("nav.label")} className="flex items-center gap-1 text-sm">
             {(
               [
                 ["learn", learnPath(), section.kind === "learn"],
+                ["progress", progressPath(), section.kind === "progress"],
                 ["store", storePath(), section.kind === "store" || section.kind === "plugin" || section.kind === "corpus"],
                 ["docs", docsPath(), section.kind === "docs"],
               ] as const

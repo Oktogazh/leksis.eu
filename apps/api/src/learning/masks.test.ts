@@ -1,40 +1,52 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { Mask } from "@leksis/types";
-import { checkProposal, maskId, maskStart, nextState, scoreAnswer, summarize, wordRanges } from "./masks";
+import { randomGap, wordRuns, type Mask } from "@leksis/types";
+import { checkProposal, maskId, maskStart, nextState, scoreAnswer, summarize } from "./masks";
 
 const text = "Мама мила раму.";
 
-test("word ranges are grapheme ranges of word-like runs", () => {
-  assert.deepEqual(wordRanges(text, "uk"), [[0, 4], [5, 9], [10, 14]]);
+test("word runs are cut by spaces and punctuation, and know whether the script spaces its words", () => {
+  assert.deepEqual(wordRuns(text, "uk"), [{ start: 0, end: 4, spaced: true }, { start: 5, end: 9, spaced: true }, { start: 10, end: 14, spaced: true }]);
+  assert.deepEqual(wordRuns("l'auteur, peut-être", "fr").map((r) => [r.start, r.end]), [[0, 1], [2, 8], [10, 14], [15, 19]]);
+  const ja = wordRuns("私は学生です。", "ja");
+  assert.equal(ja.length, 1);
+  assert.equal(ja[0]!.spaced, false);
+  assert.equal(wordRuns("แมวกินปลา", "th")[0]!.spaced, false);
+  assert.equal(wordRuns("학교에 갑니다", "ko")[0]!.spaced, true);
 });
 
-test("word ranges segment Japanese without spaces", () => {
-  const r = wordRanges("私は学生です", "ja");
-  assert.ok(r.length >= 2, JSON.stringify(r));
-});
-
-test("grapheme clusters count as one: combining accent and emoji", () => {
+test("grapheme clusters count as one: combining accent", () => {
   const t = "cafe\u0301 noir";
-  assert.deepEqual(wordRanges(t, "fr"), [[0, 4], [5, 9]]);
-  const ok = checkProposal(t, "fr", { kind: "letter", start: 3, end: 4 });
-  assert.deepEqual(ok, { ok: true, answers: ["e\u0301"] });
+  assert.deepEqual(checkProposal(t, "fr", { kind: "letter", start: 3, end: 4 }), { ok: true, answers: ["e\u0301"] });
 });
 
-test("word-minus-first hides the word after its first grapheme and accepts the whole word", () => {
+test("a gap may sit anywhere in its word but leaves one letter visible", () => {
   assert.deepEqual(checkProposal(text, "uk", { kind: "word-minus-first", start: 6, end: 9 }), { ok: true, answers: ["ила", "мила"] });
-  assert.equal(checkProposal(text, "uk", { kind: "word-minus-first", start: 5, end: 9 }).ok, false);
+  assert.deepEqual(checkProposal(text, "uk", { kind: "word-part", start: 11, end: 13 }), { ok: true, answers: ["ам"] });
+  // At a word's edge is allowed again: the frame drawn round the word shows where it starts and ends.
+  assert.equal(checkProposal("Вона мала слабшу армію.", "uk", { kind: "word-part", start: 0, end: 2 }).ok, true);
+  assert.equal(checkProposal(text, "uk", { kind: "word-part", start: 10, end: 14 }).ok, false, "the whole word");
+  assert.equal(checkProposal(text, "uk", { kind: "word-part", start: 3, end: 6 }).ok, false, "across a space");
+  assert.equal(checkProposal(text, "uk", { kind: "word-part", start: 6, end: 9 }).ok, false, "kind must match the shape");
 });
 
-test("word-part stays inside one word and leaves two graphemes", () => {
-  assert.deepEqual(checkProposal(text, "uk", { kind: "word-part", start: 11, end: 13 }), { ok: true, answers: ["ам"] });
-  assert.equal(checkProposal(text, "uk", { kind: "word-part", start: 11, end: 14 }).ok, false);
-  assert.equal(checkProposal(text, "uk", { kind: "word-part", start: 3, end: 6 }).ok, false, "across a space");
-  // Never at a word's edge: the learner must know the hidden run neither starts nor ends it.
-  assert.equal(checkProposal(text, "uk", { kind: "word-part", start: 10, end: 12 }).ok, false, "at the word's start");
-  assert.equal(checkProposal(text, "uk", { kind: "word-part", start: 12, end: 14 }).ok, false, "at the word's end");
-  // The FLORES uk 398 case from the first field report: "Во|на" is no longer a valid word-part.
-  assert.equal(checkProposal("Вона мала слабшу армію.", "uk", { kind: "word-part", start: 0, end: 2 }).ok, false);
+test("a script without spaces hides exactly one character", () => {
+  assert.equal(checkProposal("私は学生です。", "ja", { kind: "letter", start: 2, end: 3 }).ok, true);
+  assert.equal(checkProposal("私は学生です。", "ja", { kind: "word-part", start: 2, end: 4 }).ok, false);
+  for (let i = 0; i < 200; i++) {
+    const g = randomGap("月曜日にスタンフォード大学医学部の科学者たちは発表した。", "ja");
+    assert.ok(g && g.end - g.start === 1 && g.kind === "letter");
+  }
+});
+
+test("random gaps always pass the server's check", () => {
+  for (const [t, l] of [[text, "uk"], ["cette civilisation est proche de la littérature grecque", "fr"], ["Сьогодні дуже холодно.", "uk"]] as const) {
+    for (let i = 0; i < 300; i++) {
+      const g = randomGap(t, l)!;
+      assert.ok(checkProposal(t, l, g).ok, JSON.stringify(g));
+    }
+  }
+  assert.equal(randomGap("12 3", "fr"), null);
 });
 
 test("letter hides one grapheme; out-of-range and punctuation refused", () => {

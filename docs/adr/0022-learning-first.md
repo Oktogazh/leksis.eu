@@ -1,6 +1,6 @@
 # ADR-0022 — Learning first: one app, one database, corpora as plugins
 
-- **Status:** **Accepted** on 2026-12-20, not yet built.
+- **Status:** **Accepted** on 2026-12-20; built (v0.31.0); **amended 2026-12-21** (below).
 - **Date:** 2026-12-20
 - **Deciders:** Alan Kersaudy
 - **Supersedes:** ADR-0021's shape — the separate `apps/elo-api` and `apps/elo-web`, the separate
@@ -162,3 +162,59 @@ Both are recorded as open questions for Alan.
    merge `test-elo` into the main CI job; idempotent corpus import on deploy.
 6. Tiny learning testset; `docker compose build` gate; release.
 7. White-paper amendment recording the inverted priority ladder.
+
+## Amendment — 2026-12-21: what is measured, how gaps are made, which gap is played (v0.33.0)
+
+Decided by Alan Kersaudy on 2026-12-21, after the first field reports. Amends decisions 14 and 16.
+
+**What is measured.** The exercises measure vocabulary knowledge in context, taken as an
+observable trace of the latent trait that fluency is (vocabulary is among the best predictors of
+reading, listening, writing and speaking proficiency). Every rule below exists to remove gaps that
+measure guessing instead. The same measure across every language makes ratings comparable between
+languages, and between teaching methods inside one language: methods are to be plugins written by
+teachers, whose results become visible because their learners keep playing the same open
+exercises. Written up for readers in `apps/web/src/docs/philosophy.md`.
+
+1. **A word is cut by spaces and punctuation**, not by the dictionary segmentation of ICU (which
+   cut names, compounds and conjugated verbs apart). A run of a script written without spaces is
+   detected without a language list: the run written twice is given to the language's ICU word
+   segmenter, which glues the copies in an alphabetic script and splits them in a dictionary one
+   (`wordRuns` in `packages/types/src/segmentation.ts`, shared by the browser and the API).
+2. **A gap is random and always leaves one letter of its word visible**: a random word, a random
+   number of letters (one to all but one), a random start. No preference for long words. The rule
+   that a `word-part` stays strictly inside its word (v0.32.0) is lifted: the frame drawn round
+   the word shows where it starts and ends. **In a run without spaces, a gap is one character**,
+   for fairness across writing systems (the entropy of one character there already defeats
+   guessing). The kind is derived from the gap's shape and checked by the server.
+3. **Which gap is played**: the stored mask closest to the learner's target when it lies within
+   `LEARNING_SETTINGS.nearMask`; otherwise a new random gap. This replaces the measure / calibrate /
+   create shares (`maskMix`) and the trial cap (`maxTrialMasks`) of v0.32.0.
+4. **A new gap is created by its first rated round**: the browser sends it with the answer
+   (`item` + `proposal` on `POST /learn/attempts`), the server checks and stores it then, with the
+   rating that round gives it. A draw (found only with the translation) leaves no trace; a
+   contested gap is stored as failed so it is never drawn again. `POST /learn/exercises` stays for
+   tools and tests, unused by the app.
+5. **The correction comes first, then the contest**: the learner's answer is shown struck through
+   beside the expected one. A gap is contested either because the learner's answer fits too
+   (`reason: "alternative"`) or because it tests guessing (`reason: "irrelevant"`); a sentence as
+   unfit for learning, as before. The reason is stored on the attempt.
+6. **A progress page** (`/progress`) shows the learner's rating in every language played on one
+   radar: one ray per language, 0 at the centre.
+
+### Open items (to do, not yet decided in detail)
+
+- **Masks inside the segment document.** A mask belongs to a sentence's exact text: segments are
+  content-addressed, and once sentences can evolve (competing translations proposed, one version
+  discarded), every mask built on a discarded version must be discarded with it. Moving `masks`
+  from the `exercises` collection onto the segment (or keying exercises strictly by segment
+  version, which they already are) would make a mask's fate follow its sentence's by construction.
+  To weigh when sentence versions arrive: the cost is a write on the segment for every round, on
+  a collection that is otherwise read-mostly.
+- **Learner-proposed corrections** of a sentence, after contesting it. Not a priority; needs a
+  way to check a correction first (voting, or a rated reviewer).
+- **A virtual keyboard for more scripts** (no layout for Arabic yet, seen in the field).
+- **Edge cases of the run test, recorded, not fixed:** Tibetan separates syllables with a tsheg
+  (punctuation), so each syllable counts as a spaced word; a lone Han character whose doubled
+  form is a dictionary word (谢 → 谢谢) counts as a one-letter spaced word and is never masked;
+  browser engines ship different segmentation data (Firefox uses ICU4X models), so a browser
+  may draw a gap the server refuses: the round is then shown with a local verdict and not rated.

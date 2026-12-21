@@ -14,12 +14,12 @@ import {
   type AttemptRequest,
   type AttemptResponse,
   type AttemptVerdict,
+  type ContestReason,
   type ContestResponse,
   type ContestScope,
   type CorpusViewResponse,
-  type ExerciseDoc,
-  type ExerciseWriteResponse,
   type LearnerSessionResponse,
+  type LearnerView,
   type LearnItem,
   type Mask,
   type NextItemResponse,
@@ -28,7 +28,7 @@ import {
   type PluginsResponse,
   type Rating,
 } from "@leksis/types";
-import { chooseMask, freshProposals, maskFitsRules } from "./learn-masks";
+import { chooseMask, maskFitsRules, newGap, provisionalMask } from "./learn-masks";
 
 const BASE = (import.meta.env.VITE_API_URL ?? "/api").replace(/\/$/, "");
 const STORAGE_KEY = "leksis.learn.v1";
@@ -39,8 +39,13 @@ const RESERVE_MAX_AGE_MS = 23 * 3600e3;
 export interface Round {
   item: LearnItem;
   hint: { language: string; text: string } | null;
-  exercise: ExerciseDoc;
+  /** The item's exercise key (`s:…` / `e:…`), whether or not the document exists yet. */
+  key: string;
+  /** The exercise's stored masks, as drawn (shown after the round). */
+  masks: Mask[];
   mask: Mask;
+  /** The mask is a new gap drawn for this round: stored by the server only if the round is rated. */
+  isNew: boolean;
   learner: Rating;
   /** Drawn from the offline reserve. */
   offline?: boolean;
@@ -71,7 +76,14 @@ const empty = (): LocalState => ({ secret: null, learner: null, queue: [], reser
 let S: LocalState = load();
 function load(): LocalState {
   try {
-    return { ...empty(), ...(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") as Partial<LocalState>) };
+    const s = { ...empty(), ...(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") as Partial<LocalState>) };
+    // Rounds kept ahead by an older version (before v0.33.0) lack `key`, `masks` and `isNew`:
+    // drop them rather than play a round the page and the server can no longer read.
+    const reserve: LocalState["reserve"] = {};
+    for (const [lang, rounds] of Object.entries(s.reserve ?? {})) {
+      reserve[lang] = (rounds ?? []).filter((r) => typeof r?.key === "string" && Array.isArray(r?.masks) && typeof r?.isNew === "boolean");
+    }
+    return { ...s, reserve };
   } catch {
     return empty();
   }
@@ -177,31 +189,35 @@ if (typeof window !== "undefined") window.addEventListener("online", () => void 
 
 // ---- rounds ------------------------------------------------------------------------------
 
-/** Turn a /learn/next answer into a playable round: pick a mask, or propose new ones. */
-async function prepare(next: NextItemResponse, hintLanguage: string | null): Promise<Round> {
-  const { item } = next;
-  let exercise = next.exercise;
-  const fits = (m: Mask) => maskFitsRules(item.text, item.language, m);
-  let mask = exercise ? chooseMask(exercise.masks, next.learner.rating.r, Math.random, fits) : null;
+/**
+ * Turn a /learn/next answer into a playable round (docs "Which gap you play"): the stored mask
+ * closest to the learner's target when one is near enough, otherwise a new random gap. Nothing
+ * is written to the server here: a new gap is sent with the answer.
+ */
+function prepare(next: NextItemResponse, hintLanguage: string | null): Round {
+  const { item, exercise } = next;
+  const key = `${item.kind === "segment" ? "s" : "e"}:${item.key}`;
+  const text = exercise?.text ?? item.text;
+  const masks = exercise?.masks ?? [];
+  const fits = (m: Mask) => maskFitsRules(text, item.language, m);
+  // Masks made under an older rule are never played, so they do not hold a place either.
+  const live = masks.filter(fits).length;
+  const p = LEARNING_SETTINGS.targetSuccess;
+  const target = next.learner.rating.r - 400 * Math.log10(p / (1 - p));
+  let mask = chooseMask(masks, target, fits);
+  let isNew = false;
   if (!mask) {
-    const taken = new Set((exercise?.masks ?? []).map((m) => m.id));
-    const proposals = freshProposals(item.text, item.language, taken);
-    if (proposals.length) {
-      const res = exercise
-        ? await http<ExerciseWriteResponse>("POST", `/learn/exercises/${encodeURIComponent(exercise._key)}/masks`, { masks: proposals })
-        : await http<ExerciseWriteResponse>("POST", "/learn/exercises", { item: { kind: item.kind, key: item.key }, masks: proposals });
-      exercise = res.exercise;
-      const added = exercise.masks.filter((m) => res.added.includes(m.id));
-      mask = added[Math.floor(Math.random() * added.length)] ?? null;
-    }
-    // Nothing new could be proposed (a short item): fall back on any playable mask.
-    if (!mask && exercise) {
-      const live = exercise.masks.filter((m) => m.state !== "failed" && fits(m));
-      mask = live[Math.floor(Math.random() * live.length)] ?? null;
-    }
+    const gap = live < LEARNING_SETTINGS.maxMasks ? newGap(text, item.language, new Set(masks.map((m) => m.id))) : null;
+    mask = gap && provisionalMask(text, item.language, gap);
+    isNew = !!mask;
   }
-  if (!exercise || !mask) throw new HttpError(404, "no playable mask on this item");
-  return { item, hint: next.hint, exercise, mask, learner: next.learner.rating, receivedAt: Date.now(), hintLanguage };
+  // No new gap could be drawn (a short or full item): the closest playable mask, however far.
+  if (!mask) {
+    const live = masks.filter((m) => m.state !== "failed" && fits(m));
+    mask = live.sort((a, b) => Math.abs(a.rating.r - target) - Math.abs(b.rating.r - target))[0] ?? null;
+  }
+  if (!mask) throw new HttpError(404, "no playable gap on this item");
+  return { item, hint: next.hint, key, masks, mask, isNew, learner: next.learner.rating, receivedAt: Date.now(), hintLanguage };
 }
 
 async function fetchRound(language: string, hint: string | null): Promise<Round> {
@@ -211,7 +227,7 @@ async function fetchRound(language: string, hint: string | null): Promise<Round>
   for (let i = 0; ; i++) {
     const next = await http<NextItemResponse>("GET", `/learn/next?${q}`);
     try {
-      return await prepare(next, hint);
+      return prepare(next, hint);
     } catch (err) {
       // 404: nothing maskable; 400: every proposal refused by the server's own segmentation.
       if (i >= 3 || !(err instanceof HttpError) || (err.status !== 404 && err.status !== 400)) throw err;
@@ -250,7 +266,7 @@ export async function fillReserve(language: string, hint: string | null): Promis
     while (kept.length + fresh.length < RESERVE_SIZE) {
       const round = await fetchRound(language, hint).catch(() => null);
       if (!round) break;
-      if ([...kept, ...fresh].some((r) => r.exercise._key === round.exercise._key)) break;
+      if ([...kept, ...fresh].some((r) => r.key === round.key)) break;
       fresh.push(round);
     }
     // Re-read the reserve: a round may have been taken from it while we were fetching.
@@ -289,18 +305,20 @@ function earned(verdict: AttemptVerdict, hintShown: boolean): number {
 }
 
 /** Contest a lost round (it needs the server's attempt key, so it is online only). Spends one contest. */
-export async function contest(attempt: string, scope: ContestScope, language: string): Promise<ContestResponse> {
+export async function contest(attempt: string, scope: ContestScope, language: string, reason?: ContestReason): Promise<ContestResponse> {
   if (S.contests < 1) throw new HttpError(403, "no contest left");
-  const res = await http<ContestResponse>("POST", `/learn/attempts/${encodeURIComponent(attempt)}/contest`, { scope });
+  const res = await http<ContestResponse>("POST", `/learn/attempts/${encodeURIComponent(attempt)}/contest`, { scope, ...(reason ? { reason } : {}) });
   S = { ...S, contests: S.contests - 1, ratings: { ...S.ratings, [language]: res.learner } };
   save();
   return res;
 }
 
 export async function answer(round: Round, text: string, attempt: 1 | 2, hintShown: boolean): Promise<AnswerResult> {
+  const where: Pick<AttemptRequest, "exercise" | "mask" | "item" | "proposal"> = round.isNew
+    ? { item: { kind: round.item.kind, key: round.item.key }, proposal: { kind: round.mask.kind, start: round.mask.start, end: round.mask.end } }
+    : { exercise: round.key, mask: round.mask.id };
   const body: AttemptRequest = {
-    exercise: round.exercise._key,
-    mask: round.mask.id,
+    ...where,
     answer: text,
     try: attempt,
     hintShown,
@@ -323,9 +341,19 @@ export async function answer(round: Round, text: string, attempt: 1 | 2, hintSho
     return { verdict: res.verdict, solution: res.solution, server: res };
   } catch (err) {
     if (unreachable(err)) return queue();
+    // A new gap the server refused (its word segmentation disagrees with this browser's, or the
+    // exercise filled up meanwhile): the round was still played, so show its verdict locally
+    // instead of losing it. Nothing is rated or stored.
+    if (round.isNew && err instanceof HttpError && (err.status === 400 || err.status === 409)) {
+      const verdict = localVerdict(round, text, attempt, hintShown);
+      return { verdict, solution: verdict === "almost" ? null : (round.mask.answers[0] ?? null), server: null };
+    }
     throw err;
   }
 }
+
+/** The learner's rating in every language played (GET /learn/me). */
+export const fetchMe = () => http<LearnerView>("GET", "/learn/me");
 
 // ---- corpora -------------------------------------------------------------------------------
 

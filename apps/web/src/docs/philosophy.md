@@ -7,7 +7,7 @@ few textbooks, few teachers, few people writing software for them. It is built o
 ## Learning first
 
 You come to Leksis to learn. You play short gap-filling exercises ("cloze") drawn from real
-sentences: a word, part of a word or a single letter is hidden, and you type what is missing.
+sentences: some letters of one word are hidden, and you type what is missing.
 If you know another language, you may show a translation of the sentence as a hint.
 
 Every answer does two things at once:
@@ -18,6 +18,46 @@ Every answer does two things at once:
 
 So by playing, learners calibrate the exercises for the next learners. Nobody has to grade
 the sentences by hand. How that works is explained in [The rating algorithm](/docs/rating).
+
+## What Leksis measures, and why
+
+Leksis measures one thing: **how well you know a language's vocabulary**, in context. That is
+not an arbitrary choice. Research on language acquisition consistently finds vocabulary
+knowledge to be one of the best predictors of proficiency as a whole: of reading and listening,
+of writing and speaking. Fluency itself cannot be observed directly; it is a *latent trait*.
+Understanding and producing the right word, in a real sentence, is a trace of it that can be
+observed, many times, cheaply. Each gap you fill is one such observation, and your rating is
+the estimate they add up to.
+
+That only holds if a gap tests the language and not luck. A gap that can be filled by guessing,
+or that several different words would fill equally well, says nothing about your level. So
+everything about how gaps are made aims to remove guessing:
+
+- a gap always leaves at least one letter of its word visible, and shows how many letters are
+  missing;
+- in a script written without spaces between words (Japanese, Chinese, Thai…), where the text
+  does not show where a word ends, a gap hides **one character** only. One character is already
+  hard: those writing systems have thousands of characters, or long syllable inventories, so a
+  random guess is almost always wrong, and a guesser's results stay poor in the long run. This
+  keeps the exercise fair from one writing system to another;
+- gaps that are found only once the translation is shown, and gaps learners contest, are
+  dropped: they measure guessing, not the language (see
+  [the settings](/docs/exercise-settings)).
+
+## One scale, across languages and across methods
+
+Because every language is measured the same way, by gaps drawn under the same rules and rated by
+the same algorithm, a rating means comparable things from one language to another: the
+[Progress](/progress) page shows your levels in all your languages on one chart.
+
+This is the ground Leksis is building for teachers. A language method (a course, a set of
+lessons, a sequence of texts) will be a [plugin](/docs/plugins), written by a teacher or an
+expert. Learners who follow it keep being measured by the same open exercises as everyone else,
+so its results can be seen: how fast its learners progress, and how far, compared with other
+methods for the same language. Methods can then compete on proven results, each learner choosing
+one that suits their own pace, faster or slower. The aim is not to find one recipe that worked
+for one language and copy it to the others, but to have one framework in which every method, in
+every language, can be measured and compared.
 
 ## Learners and teachers are the same people
 
@@ -56,6 +96,6 @@ browsed or chosen sentence by sentence; it can still be met by chance.
 
 - [The rating algorithm](/docs/rating): Glicko-2, in full, with the two changes Leksis makes.
 - [The corpus format](/docs/corpus-format): how a corpus is laid out on disk.
-- [The settings that build an exercise](/docs/exercise-settings): mask kinds, starting
-  difficulties, the life of a mask, how the next sentence is drawn.
+- [The settings that build an exercise](/docs/exercise-settings): how a gap is made and shown,
+  which gap you play, contesting, the life of a mask, how the next sentence is drawn.
 - [Plugins](/docs/plugins): building one, loading it, and (later) selling it.

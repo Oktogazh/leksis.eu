@@ -35,7 +35,7 @@ import {
   type MaskProposal,
   type NextItemResponse,
 } from "@leksis/types";
-import { checkProposal, maskId, maskStart, nextState, scoreAnswer, summarize } from "./masks";
+import { checkProposal, fitsRules, maskId, maskStart, nextState, scoreAnswer, summarize } from "./masks";
 
 export class LearnError extends Error {
   constructor(
@@ -245,13 +245,6 @@ export class LearningService {
         skipped.push({ mask: p, reason: "exercise is full" });
         continue;
       }
-      // Trials created before a rule tightened (a word-part at a word's edge) are never played, so
-      // they do not hold a slot.
-      const liveTrials = existing.filter((m) => m.state === "trial" && checkProposal(item.text, item.language, m).ok).length;
-      if (liveTrials + masks.length >= LEARNING_SETTINGS.maxTrialMasks) {
-        skipped.push({ mask: p, reason: "too many masks on trial: calibrate them first" });
-        continue;
-      }
       const check = checkProposal(item.text, item.language, p);
       if (!check.ok) {
         skipped.push({ mask: p, reason: check.reason });
@@ -325,7 +318,11 @@ export class LearningService {
   // ---------------------------------------------------------------- attempts
 
   /**
-   * Score one answer and apply the round. The exercise, the learner and the attempt are written
+   * Score one answer and apply the round. The round is played on a stored mask (`exercise` +
+   * `mask`) or on a new gap the browser drew (`item` + `proposal`, docs "Which gap you play"):
+   * a new gap is checked here and stored only when the round is rated, so a gap found only with
+   * the translation (a draw) is not stored (the attempt is still logged, naming a mask that does
+   * not exist); its first rating is the outcome of that round. The exercise, the learner and the attempt are written
    * in one stream transaction, each document guarded by the revision it was read at; on a
    * concurrent write the whole round is recomputed, so the log and the ratings never disagree.
    */
@@ -338,18 +335,45 @@ export class LearningService {
     const hintLanguage = typeof body?.hintLanguage === "string" && isValidLanguageTag(body.hintLanguage) ? body.hintLanguage : null;
     const playedAt = typeof body?.playedAt === "string" && !Number.isNaN(Date.parse(body.playedAt)) ? body.playedAt : null;
     if (!answer.trim()) throw new LearnError(400, "empty answer");
+    const proposal = body?.proposal
+      ? ({ kind: body.proposal.kind, start: body.proposal.start, end: body.proposal.end } as MaskProposal)
+      : null;
+    if (!proposal && (!exerciseKeyIn || !maskIdIn)) throw new LearnError(400, "send exercise and mask, or item and proposal");
+    const source = proposal ? await this.item(body.item as ItemRef) : null;
 
     for (let i = 0; i < 10; i++) {
-      const ex = (await this.getExercise(exerciseKeyIn)) as ExerciseDoc & { _rev: string };
-      const idx = ex.masks.findIndex((m) => m.id === maskIdIn);
-      const mask = ex.masks[idx];
-      if (!mask) throw new LearnError(404, "mask not found");
-      if (ex.excluded) throw new LearnError(409, "this item was contested and is no longer played");
+      let ex: (ExerciseDoc & { _rev?: string }) | null;
+      let mask: Mask | undefined;
+      let created = false;
+      if (proposal && source) {
+        ex = (await this.db.collection("exercises").document(exerciseKey(source), { graceful: true })) as (ExerciseDoc & { _rev: string }) | null;
+        const id = maskId(proposal);
+        mask = ex?.masks.find((m) => m.id === id);
+        if (!mask) {
+          const check = checkProposal(ex?.text ?? source.text, source.language, proposal);
+          if (!check.ok) throw new LearnError(400, check.reason);
+          // Masks made under an older rule are never played, so they do not hold a place.
+          const live = (ex?.masks ?? []).filter((m) => fitsRules(ex!.text, source.language, m)).length;
+          if (live >= LEARNING_SETTINGS.maxMasks) throw new LearnError(409, "exercise is full");
+          mask = {
+            ...proposal, id, answers: check.answers, rating: newMaskRating(maskStart(proposal.kind, source.difficulty)),
+            plays: 0, correct: 0, draws: 0, relevance: 0, state: "trial", createdAt: now(),
+          };
+          created = true;
+        }
+      } else {
+        ex = (await this.getExercise(exerciseKeyIn)) as ExerciseDoc & { _rev: string };
+        mask = ex.masks.find((m) => m.id === maskIdIn);
+        if (!mask) throw new LearnError(404, "mask not found");
+      }
+      if (ex?.excluded) throw new LearnError(409, "this item was contested and is no longer played");
       if (mask.state === "failed") throw new LearnError(409, "mask has failed and is no longer played");
+      const language = ex?.language ?? source!.language;
+      const key = ex?._key ?? exerciseKey(source!);
       const learner = (await this.db.collection("learners").document(l._key)) as LearnerDoc & { _rev: string };
-      const st = this.languageState(learner, ex.language);
+      const st = this.languageState(learner, language);
 
-      const s = scoreAnswer(mask, answer, ex.language, attemptNo, hintShown);
+      const s = scoreAnswer(mask, answer, language, attemptNo, hintShown);
       let learnerAfter = st.rating;
       let maskAfter = mask.rating;
       let weight = 0;
@@ -369,27 +393,35 @@ export class LearningService {
         relevance: mask.relevance + s.relevance,
       };
       updated.state = nextState(updated);
-      const masks = ex.masks.map((m, k) => (k === idx ? updated : m));
+      // A stored mask records every finished round; a new one only a rated round.
+      const store = created ? s.score !== null : counted;
+      const masks = created ? [...(ex?.masks ?? []), updated] : ex!.masks.map((m) => (m.id === mask.id ? updated : m));
       const at = now();
       const attempt: Omit<AttemptDoc, "_key"> = {
-        exercise: exerciseKeyIn, mask: maskIdIn, learner: l._key, language: ex.language, answer, verdict: s.verdict, try: attemptNo,
+        exercise: key, mask: mask.id, learner: l._key, language, answer, verdict: s.verdict, try: attemptNo,
         hintShown, hintLanguage, score: s.score, learnerBefore: st.rating, maskBefore: mask.rating, learnerAfter,
-        maskAfter, weight, algorithm: GLICKO2_VERSION, playedAt, receivedAt: at,
+        maskAfter, weight, algorithm: GLICKO2_VERSION, playedAt, receivedAt: at, ...(created && store ? { created: true } : {}),
       };
 
       const trx = await this.db.beginTransaction({ write: ["exercises", "learners", "attempts"] });
       try {
-        if (counted) {
+        if (store && ex) {
           await trx.step(() =>
-            this.db.collection("exercises").update(exerciseKeyIn,
+            this.db.collection("exercises").update(key,
               { masks, ...summarize(masks), plays: ex.plays + (s.score !== null ? 1 : 0), updatedAt: at },
               { ifMatch: ex._rev, mergeObjects: false }),
           );
+        } else if (store && source) {
+          const doc: ExerciseDoc = {
+            _key: key, item: { kind: source.kind, key: source.key }, language, text: source.text, masks,
+            ...summarize(masks), plays: s.score !== null ? 1 : 0, createdAt: at, updatedAt: at,
+          };
+          await trx.step(() => this.db.collection("exercises").save(doc));
         }
         if (s.score !== null) {
           await trx.step(() =>
             this.db.collection("learners").update(l._key,
-              { languages: { [ex.language]: { ...st, rating: learnerAfter, plays: st.plays + 1, lastPlayedAt: at } } },
+              { languages: { [language]: { ...st, rating: learnerAfter, plays: st.plays + 1, lastPlayedAt: at } } },
               { ifMatch: learner._rev, mergeObjects: true }),
           );
         }
@@ -397,6 +429,9 @@ export class LearningService {
         await trx.commit();
         return {
           attempt: saved._key,
+          exercise: key,
+          maskId: mask.id,
+          stored: store,
           verdict: s.verdict,
           score: s.score,
           solution: s.verdict === "almost" ? null : mask.answers[0] ?? null,
@@ -406,7 +441,8 @@ export class LearningService {
       } catch (err) {
         await trx.abort().catch(() => undefined);
         const num = (err as { errorNum?: number }).errorNum;
-        if (num !== 1200) throw err; // 1200: revision or write-write conflict, recompute the round
+        // 1200: revision or write-write conflict; 1210: the exercise was created meanwhile. Recompute.
+        if (num !== 1200 && num !== 1210) throw err;
         await new Promise((r) => setTimeout(r, 10 + Math.random() * 40 * (i + 1)));
       }
     }
@@ -426,6 +462,7 @@ export class LearningService {
   async contest(l: LearnerDoc, attemptKey: string, body: ContestRequest): Promise<ContestResponse> {
     const scope = body?.scope === "item" ? "item" : body?.scope === "mask" ? "mask" : null;
     if (!scope) throw new LearnError(400, "scope must be mask or item");
+    const reason = scope === "mask" ? (body?.reason === "alternative" ? "alternative" : "irrelevant") : undefined;
     if (!/^[0-9A-Za-z_-]{1,64}$/.test(attemptKey)) throw new LearnError(400, "invalid attempt key");
     const attempts = this.db.collection("attempts");
     for (let i = 0; i < 10; i++) {
@@ -465,7 +502,7 @@ export class LearningService {
             this.db.collection("learners").update(l._key, { languages: { [a.language]: { ...st, rating } } }, { ifMatch: learner._rev, mergeObjects: true }),
           );
         }
-        await trx.step(() => attempts.update(a._key, { contested: { scope, at } }, { ifMatch: a._rev }));
+        await trx.step(() => attempts.update(a._key, { contested: { scope, ...(reason ? { reason } : {}), at } }, { ifMatch: a._rev }));
         if (scope === "item") {
           const doc: ItemExclusionDoc = { _key: ex._key, item: ex.item, language: ex.language, attempt: a._key, learner: l._key, createdAt: at };
           await trx.step(() => this.db.collection("itemExclusions").save(doc, { overwriteMode: "ignore" }));

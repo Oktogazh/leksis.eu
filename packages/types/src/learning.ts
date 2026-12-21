@@ -12,11 +12,12 @@ export interface ItemRef {
 }
 
 /**
- * The three mask kinds tried at random (§14). Positions are Unicode grapheme-cluster indices
- * into the item's text, `end` exclusive.
- *  - `word-minus-first`: a whole word except its first grapheme, which stays visible;
- *  - `word-part`: a run of graphemes strictly inside one word (not the whole word);
- *  - `letter`: one grapheme inside a word.
+ * The shape of a gap (§14), read off its position since 2026-12-21 (`checkGap` in
+ * segmentation.ts): a gap is drawn at random inside one word and always leaves at least one of
+ * its letters visible. Positions are Unicode grapheme-cluster indices, `end` exclusive.
+ *  - `word-minus-first`: the word after its first grapheme (the whole word is accepted too);
+ *  - `word-part`: any other run of two or more graphemes of the word;
+ *  - `letter`: one grapheme — the only shape in a script written without spaces.
  */
 export type MaskKind = "word-minus-first" | "word-part" | "letter";
 
@@ -95,9 +96,18 @@ export interface ItemExclusionDoc {
 /** What a contest is about: the mask chosen in the item, or the item (sentence) itself. */
 export type ContestScope = "mask" | "item";
 
+/**
+ * Why a gap is contested: the learner's own answer fits the sentence too (`alternative`), or
+ * the gap tests guessing rather than knowing the language (`irrelevant`). Either way the mask
+ * fails; the reason is kept with the attempt, so contentious gaps can be studied.
+ */
+export type ContestReason = "alternative" | "irrelevant";
+
 /** POST /learn/attempts/:key/contest body. */
 export interface ContestRequest {
   scope: ContestScope;
+  /** For `scope: "mask"`. */
+  reason?: ContestReason;
 }
 
 /** POST /learn/attempts/:key/contest → 200. */
@@ -136,7 +146,9 @@ export interface AttemptDoc {
   playedAt: string | null;
   receivedAt: string;
   /** Set when the learner contested the round: its rating change was taken back. */
-  contested?: { scope: ContestScope; at: string };
+  contested?: { scope: ContestScope; reason?: ContestReason; at: string };
+  /** The mask was proposed with this attempt and created by it (docs "Which gap you play"). */
+  created?: boolean;
 }
 
 /** One studied language of a learner. */
@@ -180,13 +192,11 @@ export const LEARNING_SETTINGS = {
   /** Share of draws that offer a fresh item (no exercise document yet) when old ones exist. */
   freshShare: 0.3,
   /**
-   * Which mask to play on an item that already has an exercise document (docs: "Mask choice").
-   * Shares of rounds that measure the learner on a proven mask, calibrate a mask still on trial,
-   * or create a new mask. When a bucket is empty its share falls to the next one in that order.
+   * Which gap to play on the drawn sentence (docs: "Which gap you play"): the stored mask
+   * closest to the learner's target, if it is at most this far from it; otherwise a new gap,
+   * drawn at random and stored only once a rated round has given it a rating.
    */
-  maskMix: { proven: 0.55, trial: 0.3, fresh: 0.15 },
-  /** No new mask is created on an exercise already holding this many trial masks: calibrate first. */
-  maxTrialMasks: 6,
+  nearMask: 150,
   /** A correct answer (not a draw) earns the right to contest one exercise; at most this many banked. */
   maxContests: 3,
   /** Target success rate: the draw aims at rating − 400·log10(p / (1 − p)). */
@@ -257,10 +267,15 @@ export interface ExerciseWriteResponse {
   skipped: { mask: MaskProposal; reason: string }[];
 }
 
-/** POST /learn/attempts body. */
+/**
+ * POST /learn/attempts body: a stored mask (`exercise` + `mask`), or a new gap (`item` +
+ * `proposal`), created by the round if the round is rated.
+ */
 export interface AttemptRequest {
-  exercise: string;
-  mask: string;
+  exercise?: string;
+  mask?: string;
+  item?: ItemRef;
+  proposal?: MaskProposal;
   answer: string;
   try?: 1 | 2;
   hintShown?: boolean;
@@ -271,6 +286,10 @@ export interface AttemptRequest {
 /** POST /learn/attempts → 201. */
 export interface AttemptResponse {
   attempt: string;
+  exercise: string;
+  /** The played mask's id; for a new gap, whether the round stored it. */
+  maskId: string;
+  stored: boolean;
   verdict: AttemptVerdict;
   score: 1 | 0.5 | 0 | null;
   /** The hidden text, revealed once the round is over (not on "almost"). */

@@ -876,7 +876,7 @@
 {"address":876,"text":"Offline item: your answer is kept and sent when the connection returns.","label":"learn.offlineRound"}
 {"address":877,"text":"Right!","label":"learn.correct"}
 {"address":878,"text":"Almost! One character off: correct it and check again.","label":"learn.almost"}
-{"address":879,"text":"Not quite. The answer was:","label":"learn.wrong"}
+{"address":879,"text":"Not quite.","label":"learn.wrong"}
 {"address":880,"text":"Found with the translation: a draw, nothing moves.","label":"learn.draw"}
 {"address":881,"text":"Word minus its first letter","label":"learn.kinds.word-minus-first"}
 {"address":882,"text":"Part of a word","label":"learn.kinds.word-part"}
@@ -886,7 +886,7 @@
 {"address":886,"text":"Your rating in {{language}}","label":"learn.ratingTitle"}
 {"address":887,"text":"± {{rd}} · Glicko-2, never below 0. One rating per studied language, whatever the hint language.","label":"learn.ratingNote"}
 {"address":888,"text":"This item's exercise document","label":"learn.exerciseTitle"}
-{"address":889,"text":"One per item, shown once you have answered. Proven masks are balanced against new trials; failed ones are never re-created.","label":"learn.exerciseNote"}
+{"address":889,"text":"One per item, shown once you have answered. The stored gap nearest your level is played; when none is near enough a new gap is drawn, and kept only if the round is rated. Failed gaps are never drawn again.","label":"learn.exerciseNote"}
 {"address":890,"text":"proven","label":"learn.maskState.proven"}
 {"address":891,"text":"trial","label":"learn.maskState.trial"}
 {"address":892,"text":"failed","label":"learn.maskState.failed"}
@@ -904,10 +904,10 @@
 {"address":904,"text":"Delete","label":"learn.delete"}
 {"address":905,"text":"{{count}} letter missing","label":"learn.slots_one"}
 {"address":906,"text":"{{count}} letters missing","label":"learn.slots_other"}
-{"address":907,"text":"Was this exercise unfair?","label":"learn.contestTitle"}
+{"address":907,"text":"Do you contest this correction?","label":"learn.contestTitle"}
 {"address":908,"text":"Contesting takes this round back: your rating is restored. You earn one contest per right answer found without the translation, up to {{max}}.","label":"learn.contestNote"}
 {"address":909,"text":"Contests available: {{count}}","label":"learn.contestLeft"}
-{"address":910,"text":"This gap is not relevant","label":"learn.contestMask"}
+{"address":910,"text":"This gap tests guessing, not the language","label":"learn.contestMask"}
 {"address":911,"text":"This sentence is unfit for learning","label":"learn.contestItem"}
 {"address":912,"text":"Answer right without the translation to earn a contest.","label":"learn.contestNone"}
 {"address":913,"text":"Contesting needs a connection: this answer was kept offline.","label":"learn.contestOffline"}
@@ -966,3 +966,26 @@
 {"address":966,"text":"Docs sections","label":"docs.label"}
 {"address":967,"text":"There is no docs page called “{{page}}”.","label":"docs.notFound"}
 {"address":968,"text":"Open the first page","label":"docs.backToFirst"}
+{"address":969,"text":"Progress","label":"nav.progress"}
+{"address":970,"text":"You wrote","label":"learn.youWrote"}
+{"address":971,"text":"the answer was","label":"learn.answerWas"}
+{"address":972,"text":"new gap","label":"learn.newGap"}
+{"address":973,"text":"New gap, not kept: found with the translation, the round said nothing about it.","label":"learn.newGapNotStored"}
+{"address":974,"text":"My answer fits this sentence too","label":"learn.contestAlternative"}
+{"address":975,"text":"Contest saved: your answer is recorded as fitting too, and this gap will not be played again. Your rating is back to {{rating}}.","label":"learn.contestedAlternative"}
+{"address":976,"text":"The answer was","label":"learn.theAnswerWas"}
+{"address":977,"text":"Your levels","label":"progress.title"}
+{"address":978,"text":"One ray per language you play. The centre is 0; the further out a point sits, the higher your rating in that language. The thin bar across each point is its uncertainty (± RD): it shrinks as you play.","label":"progress.lede"}
+{"address":979,"text":"Loading your ratings…","label":"progress.loading"}
+{"address":980,"text":"Could not load your ratings: {{message}}","label":"progress.error"}
+{"address":981,"text":"Play a few rounds first: each language you play gets its own ray.","label":"progress.none"}
+{"address":982,"text":"A polygon needs three languages: with fewer, each rating is shown on its own ray.","label":"progress.fewNote"}
+{"address":983,"text":"Ratings by language, from 0 at the centre to {{max}} at the edge","label":"progress.chartLabel"}
+{"address":984,"text":"As a table","label":"progress.tableTitle"}
+{"address":985,"text":"Language","label":"progress.language"}
+{"address":986,"text":"Rating","label":"progress.rating"}
+{"address":987,"text":"± RD","label":"progress.rd"}
+{"address":988,"text":"Rounds","label":"progress.plays"}
+{"address":989,"text":"Last played","label":"progress.lastPlayed"}
+{"address":990,"text":"{{language}}: {{rating}} ± {{rd}} · {{plays}} rounds","label":"progress.tooltip"}
+{"address":991,"text":"Play {{language}}","label":"progress.play"}
