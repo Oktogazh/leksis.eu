@@ -3,7 +3,8 @@
 
 import type { Database } from "arangojs";
 
-export const LEARNING_COLLECTIONS = ["exercises", "attempts", "learners"] as const;
+// `itemExclusions`: items contested as unfit for teaching (one document per exercise key).
+export const LEARNING_COLLECTIONS = ["exercises", "attempts", "learners", "itemExclusions"] as const;
 
 const INDEXES: { collection: string; name: string; fields: string[]; unique?: boolean; sparse?: boolean }[] = [
   // The next-item draw: playable exercises of a language near a rating.

@@ -69,7 +69,9 @@ export function checkProposal(
       return { ok: true, answers: [hidden, graphemes.slice(ws, we).join("")] };
     case "word-part":
       if (length < 2) return { ok: false, reason: "word-part hides at least two graphemes" };
-      if (length >= wordLength - 1) return { ok: false, reason: "word-part must leave at least two graphemes of the word" };
+      // Strictly inside the word: a visible grapheme on each side, so the learner always knows
+      // the hidden run neither starts nor ends the word.
+      if (p.start <= ws || p.end >= we) return { ok: false, reason: "word-part must keep the word's first and last graphemes visible" };
       return { ok: true, answers: [hidden] };
     case "letter":
       if (length !== 1) return { ok: false, reason: "letter hides exactly one grapheme" };

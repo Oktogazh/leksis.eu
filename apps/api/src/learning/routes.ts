@@ -12,6 +12,7 @@ import {
   LEARNER_SESSION_HEADER,
   normalizeLanguageTag,
   type AttemptRequest,
+  type ContestRequest,
   type ExerciseCreateRequest,
   type MasksAddRequest,
 } from "@leksis/types";
@@ -122,6 +123,12 @@ export function learnRoutes(db: Database, opts: { unlimited?: boolean } = {}): H
     const l = await learner(c);
     limit(attempts, l._key);
     return c.json(await S.attempt(l, await body<AttemptRequest>(c)), 201);
+  });
+
+  app.post("/attempts/:key/contest", async (c) => {
+    const l = await learner(c);
+    limit(writes, l._key);
+    return c.json(await S.contest(l, c.req.param("key"), await body<ContestRequest>(c)));
   });
 
   return app;

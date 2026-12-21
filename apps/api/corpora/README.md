@@ -47,6 +47,8 @@ only (`leksis-testset` skill, §3.6).
 - `id` and `plugin.id`: lowercase letters, digits and hyphens. They are the document keys.
 - `licence`: an SPDX identifier. `version`: bumped by every patch (ADR-0022 §11).
 - `sourceLanguage` and every key of `files`: **lowercase BCP 47 tags** (`uk`, `zh-hans`).
+- `purpose` (optional): `learning` (default, played as exercises) or `reference` (listed and
+  translatable, never played — `leksis-interface`, built by `scripts/build-interface-corpus.mjs`).
   The source language must have a file.
 - `addresses`: the size of the corpus. Every address is an integer from 1 to this number.
 - `description` (optional): the first and last address that describe the corpus to a reader.

@@ -30,6 +30,11 @@ test("word-part stays inside one word and leaves two graphemes", () => {
   assert.deepEqual(checkProposal(text, "uk", { kind: "word-part", start: 11, end: 13 }), { ok: true, answers: ["ам"] });
   assert.equal(checkProposal(text, "uk", { kind: "word-part", start: 11, end: 14 }).ok, false);
   assert.equal(checkProposal(text, "uk", { kind: "word-part", start: 3, end: 6 }).ok, false, "across a space");
+  // Never at a word's edge: the learner must know the hidden run neither starts nor ends it.
+  assert.equal(checkProposal(text, "uk", { kind: "word-part", start: 10, end: 12 }).ok, false, "at the word's start");
+  assert.equal(checkProposal(text, "uk", { kind: "word-part", start: 12, end: 14 }).ok, false, "at the word's end");
+  // The FLORES uk 398 case from the first field report: "Во|на" is no longer a valid word-part.
+  assert.equal(checkProposal("Вона мала слабшу армію.", "uk", { kind: "word-part", start: 0, end: 2 }).ok, false);
 });
 
 test("letter hides one grapheme; out-of-range and punctuation refused", () => {

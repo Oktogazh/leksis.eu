@@ -40,6 +40,7 @@ export function manifestErrors(m: unknown): string[] {
     if (!isStr(m[k])) e.push(`manifest.${k}: non-empty string required`);
   }
   if (m.url !== undefined && !isStr(m.url)) e.push("manifest.url: string");
+  if (m.purpose !== undefined && m.purpose !== "learning" && m.purpose !== "reference") e.push("manifest.purpose: learning or reference");
   if (typeof m.sourceLanguage !== "string" || !isTag(m.sourceLanguage)) {
     e.push("manifest.sourceLanguage: lowercase BCP 47 tag required");
   }

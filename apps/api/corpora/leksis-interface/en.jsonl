@@ -1,0 +1,968 @@
+{"address":1,"text":"Leksis","label":"app.name"}
+{"address":2,"text":"A dictionary built by its speakers.","label":"app.tagline"}
+{"address":3,"text":"Loading…","label":"common.loading"}
+{"address":4,"text":"Built on the AT Protocol — your words, your server.","label":"common.poweredBy"}
+{"address":5,"text":"Skip to content","label":"common.skipToContent"}
+{"address":6,"text":"English","label":"languages.en"}
+{"address":7,"text":"Appearance","label":"themes.label"}
+{"address":8,"text":"Light","label":"themes.light"}
+{"address":9,"text":"Dark","label":"themes.dark"}
+{"address":10,"text":"Switch to the light theme","label":"themes.toLight"}
+{"address":11,"text":"Switch to the dark theme","label":"themes.toDark"}
+{"address":12,"text":"Your handle","label":"auth.handleLabel"}
+{"address":13,"text":"alice.bsky.social","label":"auth.handlePlaceholder"}
+{"address":14,"text":"Log in","label":"auth.logIn"}
+{"address":15,"text":"Redirecting to your PDS…","label":"auth.connecting"}
+{"address":16,"text":"Log out","label":"auth.disconnect"}
+{"address":17,"text":"Connect your account","label":"auth.promptTitle"}
+{"address":18,"text":"Reading Leksis needs no account. Contributing to it does — so that what you write lives on your own server, under your name.","label":"auth.promptDefault"}
+{"address":19,"text":"Any AT Protocol account works, including a Bluesky one. Your password is only ever typed on your own server.","label":"auth.promptReassurance"}
+{"address":20,"text":"Keep reading without an account","label":"auth.promptDismiss"}
+{"address":21,"text":"Adding a word publishes a record to your own server, so the entry stays yours. Connect an account to write it.","label":"auth.reasonEntry"}
+{"address":22,"text":"Proposing a change publishes your version alongside the existing one — nothing is overwritten and nothing is lost. Connect an account to propose it.","label":"auth.reasonEditEntry"}
+{"address":23,"text":"Registering a language publishes a record under your name. Connect an account to add it.","label":"auth.reasonLanguage"}
+{"address":24,"text":"Describing a work publishes a record every citation of it will render from. Connect an account to describe it.","label":"auth.reasonSource"}
+{"address":25,"text":"A language's grammar is declared in a record you author. Connect an account to edit it.","label":"auth.reasonGrammar"}
+{"address":26,"text":"A translation is an assertion you publish and stand behind. Connect an account to add or correct one.","label":"auth.reasonTranslate"}
+{"address":27,"text":"A cognate is an assertion you publish and stand behind. Connect an account to add one.","label":"auth.reasonCognate"}
+{"address":28,"text":"Enter your handle to continue.","label":"auth.errors.handleRequired"}
+{"address":29,"text":"We couldn't reach that handle's server. Check the handle and try again.","label":"auth.errors.signInFailed"}
+{"address":30,"text":"Welcome to Leksis","label":"onboarding.title"}
+{"address":31,"text":"Two quick choices and you're set — both are saved to your own PDS and can be changed any time from your profile.","label":"onboarding.intro"}
+{"address":32,"text":"Step {{current}} of {{total}}","label":"onboarding.step"}
+{"address":33,"text":"Choose your interface language","label":"onboarding.interfaceTitle"}
+{"address":34,"text":"The language Leksis speaks to you in. More languages are coming.","label":"onboarding.interfaceHint"}
+{"address":35,"text":"Pick your languages of interest","label":"onboarding.languagesTitle"}
+{"address":36,"text":"These appear first in the search bar. Choose the ones you'll look words up in — you can add or change them later.","label":"onboarding.languagesHint"}
+{"address":37,"text":"No language is registered in Leksis yet. Add one to get started.","label":"onboarding.languagesEmpty"}
+{"address":38,"text":"{{count}} selected","label":"onboarding.selectedCount"}
+{"address":39,"text":"{{count}} selected","label":"onboarding.selectedCount_one"}
+{"address":40,"text":"＋ Add a language…","label":"onboarding.addLanguage"}
+{"address":41,"text":"Back","label":"onboarding.back"}
+{"address":42,"text":"Next","label":"onboarding.next"}
+{"address":43,"text":"Finish","label":"onboarding.finish"}
+{"address":44,"text":"Saving to your PDS…","label":"onboarding.saving"}
+{"address":45,"text":"Your profile could not be saved to your PDS. Try again.","label":"onboarding.error"}
+{"address":46,"text":"Your preferences","label":"profile.title"}
+{"address":47,"text":"Change your interface language and the languages shown in your search bar. Saved to your own PDS.","label":"profile.intro"}
+{"address":48,"text":"Interface language","label":"profile.interfaceLabel"}
+{"address":49,"text":"Languages of interest","label":"profile.languagesLabel"}
+{"address":50,"text":"Shown first in the search bar. Tick the ones you want, or add a new language to Leksis. Open a language's dashboard from the button beside it.","label":"profile.languagesHint"}
+{"address":51,"text":"No language is registered in Leksis yet. Add one below.","label":"profile.languagesEmpty"}
+{"address":52,"text":"＋ Add a language…","label":"profile.addLanguage"}
+{"address":53,"text":"Open the {{language}} dashboard","label":"profile.openDashboard"}
+{"address":54,"text":"Dashboard →","label":"profile.openDashboardShort"}
+{"address":55,"text":"Cancel","label":"profile.cancel"}
+{"address":56,"text":"Save","label":"profile.save"}
+{"address":57,"text":"Saving to your PDS…","label":"profile.saving"}
+{"address":58,"text":"Your profile could not be saved to your PDS. Try again.","label":"profile.error"}
+{"address":59,"text":"Your account","label":"accountMenu.open"}
+{"address":60,"text":"Account","label":"accountMenu.label"}
+{"address":61,"text":"Your profile","label":"accountMenu.profile"}
+{"address":62,"text":"Loading this contributor…","label":"userPage.loading"}
+{"address":63,"text":"No account answers to that handle.","label":"userPage.notFound"}
+{"address":64,"text":"This profile could not be loaded — the account may not exist, or its server may be unreachable.","label":"userPage.loadFailed"}
+{"address":65,"text":"Languages of interest","label":"userPage.interestsTitle"}
+{"address":66,"text":"No language of interest declared.","label":"userPage.interestsEmpty"}
+{"address":67,"text":"This contributor has no Leksis profile yet.","label":"userPage.noProfile"}
+{"address":68,"text":"Edit preferences","label":"userPage.editPreferences"}
+{"address":69,"text":"Open the {{language}} dashboard","label":"userPage.openLanguage"}
+{"address":70,"text":"Activity","label":"userPage.activityTitle"}
+{"address":71,"text":"Reading their records…","label":"userPage.activityLoading"}
+{"address":72,"text":"Their records could not be read from their server right now.","label":"userPage.activityFailed"}
+{"address":73,"text":"This contributor hasn't published anything to Leksis yet.","label":"userPage.activityEmpty"}
+{"address":74,"text":"You haven't published anything to Leksis yet. Add a word and it appears here.","label":"userPage.activityEmptyOwn"}
+{"address":75,"text":"Only the most recent records are shown — this repository holds more than this page reads.","label":"userPage.activityTruncated"}
+{"address":76,"text":"{{count}} records in this repository","label":"userPage.recordCount"}
+{"address":77,"text":"{{count}} record in this repository","label":"userPage.recordCount_one"}
+{"address":78,"text":"The omnilingual dictionary","label":"landing.hero.title"}
+{"address":79,"text":"Leksis is a distributed, multilingual dictionary, with a low entry barrier for the world's under-resourced languages — built one richly described word at a time.","label":"landing.hero.subtitle"}
+{"address":80,"text":"Own your contributions — every entry lives on your own AT Protocol server, never locked inside ours.","label":"landing.points.own"}
+{"address":81,"text":"Built for every language — designed from the ground up for low-resource and minority languages, not retrofitted from a big one. Unilike Wiktionary, we don't have to replicate dictionary for every language, the definitions are homolingual and translations helps learners fill the gaps.","label":"landing.points.universal"}
+{"address":82,"text":"Structure over density — one richly annotated entry is worth more than a pile of raw text. Through its complex design, the dictionary breaks the barriers between languages and between new learners and professional lexicographers. This design is thought to counter resource scarcity and to describe exhaustively the world's languages with minimum redundancy.","label":"landing.points.depth"}
+{"address":83,"text":"Connect your PDS to start","label":"landing.cta.title"}
+{"address":84,"text":"Log in with your Bluesky or AT Protocol handle. We never see your password — authentication happens on your own server.","label":"landing.cta.subtitle"}
+{"address":85,"text":"Recently used","label":"languageSelector.shortlist"}
+{"address":86,"text":"All languages","label":"languageSelector.all"}
+{"address":87,"text":"＋ Add a language…","label":"languageSelector.add"}
+{"address":88,"text":"Find a language","label":"languageSearch.label"}
+{"address":89,"text":"Search by name, endonym or code…","label":"languageSearch.placeholder"}
+{"address":90,"text":"No language matches.","label":"languageSearch.empty"}
+{"address":91,"text":"Edit the language record","label":"languageRecord.editTitle"}
+{"address":92,"text":"Correct or add this language's names. Only your languages of interest and your interface language are shown — search below to add another. Saving publishes a new version of the record to your own PDS; untouched names are kept.","label":"languageRecord.editIntro"}
+{"address":93,"text":"Name in {{language}}","label":"languageRecord.codesTitle"}
+{"address":94,"text":"Give or correct how a language is named in {{language}}. Pick the language to name, then its name in {{language}}. Saving updates only that one name on the chosen language's record, on your own PDS.","label":"languageRecord.codesIntro"}
+{"address":95,"text":"Name in the language itself","label":"languageRecord.endonymRow"}
+{"address":96,"text":"Add another language's name","label":"languageRecord.revealLabel"}
+{"address":97,"text":"Language to name","label":"languageRecord.targetLabel"}
+{"address":98,"text":"Pick the language to name in {{language}}…","label":"languageRecord.targetPick"}
+{"address":99,"text":"Name","label":"languageRecord.nameLabel"}
+{"address":100,"text":"Name…","label":"languageRecord.namePlaceholder"}
+{"address":101,"text":"Remove","label":"languageRecord.removeRow"}
+{"address":102,"text":"Loading the record…","label":"languageRecord.loading"}
+{"address":103,"text":"The record could not be read from its author's PDS, so it cannot be edited right now.","label":"languageRecord.recordUnavailable"}
+{"address":104,"text":"Save","label":"languageRecord.save"}
+{"address":105,"text":"Writing to your PDS…","label":"languageRecord.saving"}
+{"address":106,"text":"Cancel","label":"languageRecord.cancel"}
+{"address":107,"text":"The record could not be written to your PDS. Try again.","label":"languageRecord.error"}
+{"address":108,"text":"Add a language","label":"addLanguage.title"}
+{"address":109,"text":"Create the language's record so words can be added to it. Anyone can improve it later — records prove authorship, not ownership.","label":"addLanguage.intro"}
+{"address":110,"text":"Language code","label":"addLanguage.tagLabel"}
+{"address":111,"text":"br, br-gw, oc…","label":"addLanguage.tagPlaceholder"}
+{"address":112,"text":"The language's IETF (BCP 47) tag — the code used everywhere on the web to identify it.","label":"addLanguage.tagHelp"}
+{"address":113,"text":"Name in the language itself","label":"addLanguage.endonymLabel"}
+{"address":114,"text":"Brezhoneg…","label":"addLanguage.endonymPlaceholder"}
+{"address":115,"text":"Names in other languages","label":"addLanguage.translationsLegend"}
+{"address":116,"text":"In language","label":"addLanguage.translationLanguageLabel"}
+{"address":117,"text":"Name","label":"addLanguage.translationNameLabel"}
+{"address":118,"text":"＋ Add a translation","label":"addLanguage.addTranslation"}
+{"address":119,"text":"Remove","label":"addLanguage.removeTranslation"}
+{"address":120,"text":"Create the record","label":"addLanguage.submit"}
+{"address":121,"text":"Writing to your PDS…","label":"addLanguage.submitting"}
+{"address":122,"text":"Cancel","label":"addLanguage.cancel"}
+{"address":123,"text":"Record created — waiting for the network to index it…","label":"addLanguage.syncing"}
+{"address":124,"text":"This is not a well-formed language code (like \"br\" or \"br-gw\").","label":"addLanguage.errors.invalidTag"}
+{"address":125,"text":"This language already exists in Leksis — pick it in the list instead.","label":"addLanguage.errors.duplicateTag"}
+{"address":126,"text":"Give the language's name in the language itself.","label":"addLanguage.errors.endonymRequired"}
+{"address":127,"text":"Writing the record to your PDS failed. Try again.","label":"addLanguage.errors.writeFailed"}
+{"address":128,"text":"Search the dictionary","label":"search.title"}
+{"address":129,"text":"Language","label":"search.languageLabel"}
+{"address":130,"text":"Any language","label":"search.languageAny"}
+{"address":131,"text":"Search for a word…","label":"search.placeholder"}
+{"address":132,"text":"Search","label":"search.submit"}
+{"address":133,"text":"Results for “{{query}}”","label":"search.resultsTitle"}
+{"address":134,"text":"across all languages","label":"search.scopeAll"}
+{"address":135,"text":"in {{language}}","label":"search.scopeLanguage"}
+{"address":136,"text":"No entry matches this word yet.","label":"search.empty"}
+{"address":137,"text":"Leksis is young — every word starts with someone adding it. Choose a language above to add this one.","label":"search.emptyHintAll"}
+{"address":138,"text":"Leksis is young — every word starts with someone adding it. You can be the one.","label":"search.emptyHintLanguage"}
+{"address":139,"text":"{{count}} entries match.","label":"search.resultsCount"}
+{"address":140,"text":"{{count}} entry matches.","label":"search.resultsCount_one"}
+{"address":141,"text":"Which matches to show","label":"search.matchLabel"}
+{"address":142,"text":"All ({{n}})","label":"search.matchAll"}
+{"address":143,"text":"Headwords ({{n}})","label":"search.matchHeadwords"}
+{"address":144,"text":"Word forms ({{n}})","label":"search.matchForms"}
+{"address":145,"text":"matching forms:","label":"search.formMatch"}
+{"address":146,"text":"matching form:","label":"search.formMatch_one"}
+{"address":147,"text":"Generated from this language’s inflection rules.","label":"search.formGenerated"}
+{"address":148,"text":"The search could not reach the dictionary. Try again shortly.","label":"search.loadFailed"}
+{"address":149,"text":"Searches from your network are arriving faster than the dictionary answers them. Wait a few seconds and search again.","label":"search.rateLimited"}
+{"address":150,"text":"Publishing your entry — it appears here once the network has indexed it (usually under a minute).","label":"search.syncingEntry"}
+{"address":151,"text":"Translate into","label":"search.targetLabel"}
+{"address":152,"text":"No translation","label":"search.targetNone"}
+{"address":153,"text":"What to search","label":"search.kindLabel"}
+{"address":154,"text":"Words","label":"search.kindWords"}
+{"address":155,"text":"Languages","label":"search.kindLanguages"}
+{"address":156,"text":"Sources","label":"search.kindSources"}
+{"address":157,"text":"Languages matching “{{query}}”","label":"search.languagesResultsTitle"}
+{"address":158,"text":"No language matches this name or code.","label":"search.languagesEmpty"}
+{"address":159,"text":"A language can be found by its own name, by its name in your interface language, or by its code.","label":"search.languagesEmptyHint"}
+{"address":160,"text":"Sources matching “{{query}}”","label":"search.sourcesResultsTitle"}
+{"address":161,"text":"No source matches this yet.","label":"search.sourcesEmpty"}
+{"address":162,"text":"A work becomes searchable once somebody describes it — that description is what every citation of it renders from.","label":"search.sourcesEmptyHint"}
+{"address":163,"text":"The sources could not be loaded. Try again shortly.","label":"search.sourcesLoadFailed"}
+{"address":164,"text":"main language","label":"search.sourceMain"}
+{"address":165,"text":"Publishing your source — it appears here once the network has indexed it (usually under a minute).","label":"search.syncingSource"}
+{"address":166,"text":"What would you like to add?","label":"create.chooserTitle"}
+{"address":167,"text":"Whatever you add lives as a record on your own PDS. Anyone can improve it later — records prove authorship, not ownership.","label":"create.chooserHint"}
+{"address":168,"text":"A word","label":"create.optionEntry"}
+{"address":169,"text":"An entry: its spellings, its grammatical categories and its definitions.","label":"create.optionEntryHint"}
+{"address":170,"text":"A language","label":"create.optionLanguage"}
+{"address":171,"text":"A language Leksis does not know yet, named in itself and in the languages you speak.","label":"create.optionLanguageHint"}
+{"address":172,"text":"A source","label":"create.optionSource"}
+{"address":173,"text":"A work an example sentence can be cited from, written once so every entry that quotes it renders the same citation.","label":"create.optionSourceHint"}
+{"address":174,"text":"Add a language","label":"create.ctaLanguage"}
+{"address":175,"text":"Describe a source","label":"create.ctaSource"}
+{"address":176,"text":"← Choose something else","label":"create.back"}
+{"address":177,"text":"Cancel","label":"create.cancel"}
+{"address":178,"text":"“{{query}}” in {{language}}","label":"translate.resultsTitle"}
+{"address":179,"text":"Words meaning “{{query}}”","label":"translate.synonymsTitle"}
+{"address":180,"text":"from {{from}} into {{to}}","label":"translate.scope"}
+{"address":181,"text":"Choose the language you are searching in — a translation needs to know where the word comes from.","label":"translate.needSource"}
+{"address":182,"text":"Searching the network…","label":"translate.loading"}
+{"address":183,"text":"The translation search could not reach the dictionary. Try again shortly.","label":"translate.loadFailed"}
+{"address":184,"text":"No entry matches this word yet.","label":"translate.empty"}
+{"address":185,"text":"Nothing to translate from — try another spelling, or add the word first.","label":"translate.emptyHint"}
+{"address":186,"text":"This sense's definition could not be read from its author's PDS.","label":"translate.senseUnnamed"}
+{"address":187,"text":"No equivalent recorded for this sense yet.","label":"translate.senseEmpty"}
+{"address":188,"text":"propose a correction","label":"translate.correct"}
+{"address":189,"text":"This word's entry could not be read from its author's PDS, so the relation editor cannot open on it. Try again in a moment, or open the entry's own page.","label":"translate.correctionUnavailable"}
+{"address":190,"text":"Your correction is published. Search again in a moment — these results were computed before it reached the network.","label":"translate.correctionPublished"}
+{"address":191,"text":"direct","label":"translate.direct"}
+{"address":192,"text":"via {{word}}","label":"translate.via"}
+{"address":193,"text":"via {{word}} +{{count}} more","label":"translate.viaMore"}
+{"address":194,"text":"all senses","label":"translate.allSenses"}
+{"address":195,"text":"This word as a whole","label":"relations.wholeEntryLabel"}
+{"address":196,"text":"Translations","label":"relations.translations"}
+{"address":197,"text":"Synonyms","label":"relations.synonyms"}
+{"address":198,"text":"Antonyms","label":"relations.antonyms"}
+{"address":199,"text":"opposite","label":"relations.antonym"}
+{"address":200,"text":"details","label":"relations.details"}
+{"address":201,"text":"Reading the assertion's record…","label":"relations.notesLoading"}
+{"address":202,"text":"No remarks on this assertion.","label":"relations.noNotes"}
+{"address":203,"text":"View this relation's source record ↗","label":"relations.viewRecord"}
+{"address":204,"text":"This word's entry is not indexed — the spelling comes from the relation's own record.","label":"relations.unresolvedSide"}
+{"address":205,"text":"Relations needing repair","label":"relations.parkedLabel"}
+{"address":206,"text":"These assertions cannot currently be vouched for, so they are withheld from translation results until someone re-affirms them.","label":"relations.parkedHint"}
+{"address":207,"text":"entry restructured","label":"relations.stateStale"}
+{"address":208,"text":"entry not indexed","label":"relations.stateUnresolved"}
+{"address":209,"text":"too broad","label":"relations.stateOversize"}
+{"address":210,"text":"edit","label":"relations.edit"}
+{"address":211,"text":"re-affirm","label":"relations.reaffirm"}
+{"address":212,"text":"＋ relate this sense","label":"relations.addLabel"}
+{"address":213,"text":"Assert that this sense corresponds to a word in another language, to a synonym, or to its opposite.","label":"relations.addHint"}
+{"address":214,"text":"Publishing to the network — this relation will appear here once indexed.","label":"relations.syncing"}
+{"address":215,"text":"Relate “{{word}}” to another word","label":"relationEditor.title"}
+{"address":216,"text":"Edit this relation of “{{word}}”","label":"relationEditor.editTitle"}
+{"address":217,"text":"The assertion will live as a record on your own PDS, pointing at both entries as they are now. It is symmetric — you are not adding a translation to one word, you are stating that two senses correspond.","label":"relationEditor.intro"}
+{"address":218,"text":"This relation is withheld because an entry has changed since it was written. Re-pick the senses it means today and publish it again to revive it.","label":"relationEditor.reaffirmIntro"}
+{"address":219,"text":"What are you asserting?","label":"relationEditor.kindLabel"}
+{"address":220,"text":"They mean the same","label":"relationEditor.kind.equivalence"}
+{"address":221,"text":"They are opposites","label":"relationEditor.kind.antonym"}
+{"address":222,"text":"Translation and synonymy are the same assertion: a synonym is a translation whose two languages are equal. Only these are followed when chaining translations.","label":"relationEditor.equivalenceHelp"}
+{"address":223,"text":"Stored and shown on both words, but never followed when chaining translations — an opposite inverts meaning.","label":"relationEditor.antonymHelp"}
+{"address":224,"text":"Which senses of “{{word}}”","label":"relationEditor.sourceLabel"}
+{"address":225,"text":"The other word","label":"relationEditor.targetLabel"}
+{"address":226,"text":"Pick the language it belongs to — the same language for a synonym or an opposite.","label":"relationEditor.targetLanguageHelp"}
+{"address":227,"text":"change language","label":"relationEditor.changeLanguage"}
+{"address":228,"text":"Word","label":"relationEditor.wordLabel"}
+{"address":229,"text":"Start typing a spelling…","label":"relationEditor.wordPlaceholder"}
+{"address":230,"text":"No entry with that spelling yet. It has to exist before it can be related to.","label":"relationEditor.noWordFound"}
+{"address":231,"text":"change word","label":"relationEditor.changeWord"}
+{"address":232,"text":"Reading that entry's senses…","label":"relationEditor.loadingTarget"}
+{"address":233,"text":"Which senses","label":"relationEditor.sensesLegend"}
+{"address":234,"text":"The whole entry","label":"relationEditor.wholeEntryOption"}
+{"address":235,"text":"Every sense, including ones added later — the broadest claim, and the one that goes stale most easily.","label":"relationEditor.wholeEntryHelp"}
+{"address":236,"text":"Remarks (optional)","label":"relationEditor.notesLabel"}
+{"address":237,"text":"Caveats about the assertion itself — a partial equivalence, a register it holds in. One per line. Kept on the record, not in the index.","label":"relationEditor.notesHelp"}
+{"address":238,"text":"Only in the legal register.","label":"relationEditor.notesPlaceholder"}
+{"address":239,"text":"Cancel","label":"relationEditor.cancel"}
+{"address":240,"text":"Publish","label":"relationEditor.submit"}
+{"address":241,"text":"Publishing…","label":"relationEditor.submitting"}
+{"address":242,"text":"Withdraw my record","label":"relationEditor.delete"}
+{"address":243,"text":"Removes your own record from your PDS. If someone published an earlier version of this relation, that version becomes current again — withdrawing yours is not the same as removing the relation.","label":"relationEditor.deleteHint"}
+{"address":244,"text":"Withdrawing…","label":"relationEditor.deleting"}
+{"address":245,"text":"This address no longer matches any sense of the entry as it stands today — that is why the relation is withheld. Pick the senses it means now.","label":"relationEditor.staleSideWarning"}
+{"address":246,"text":"Claims {{count}} sense.","label":"relationEditor.coarseHint_one"}
+{"address":247,"text":"Claims all {{count}} senses — a broad assertion, and one that goes stale as soon as either entry gains a sense.","label":"relationEditor.coarseHint_other"}
+{"address":248,"text":"A relation needs exactly two sides.","label":"relationEditor.errors.sides"}
+{"address":249,"text":"One side does not point at a record.","label":"relationEditor.errors.entry-uri"}
+{"address":250,"text":"One side's language tag is not well-formed.","label":"relationEditor.errors.language"}
+{"address":251,"text":"One side addresses senses that cannot exist.","label":"relationEditor.errors.place"}
+{"address":252,"text":"Both sides name the same senses of the same entry — that asserts nothing.","label":"relationEditor.errors.self"}
+{"address":253,"text":"This relation's own record could not be read, so editing it would discard any remarks it carries. Try again in a moment.","label":"relationEditor.errors.notesUnreadable"}
+{"address":254,"text":"Could not write the record to your PDS. Try again.","label":"relationEditor.errors.writeFailed"}
+{"address":255,"text":"Could not remove the record from your PDS. Try again.","label":"relationEditor.errors.deleteFailed"}
+{"address":256,"text":"Cognates","label":"cognates.title"}
+{"address":257,"text":"Words sharing a historical origin with this one. The chain of forms behind them is prose, told in the etymology; this is the part the dictionary can follow, so it reaches words nobody linked to this one directly.","label":"cognates.hint"}
+{"address":258,"text":"No cognate has been recorded for this word yet. If you know a word — in any language, including a historical or reconstructed one — that shares its origin, link the two.","label":"cognates.empty"}
+{"address":259,"text":"directly asserted","label":"cognates.directLabel"}
+{"address":260,"text":"through {{count}} assertion","label":"cognates.steps_one"}
+{"address":261,"text":"through {{count}} assertions","label":"cognates.steps_other"}
+{"address":262,"text":"Distance counts the assertions between two words. It says how the dictionary got there, not how closely the words are related.","label":"cognates.distanceHint"}
+{"address":263,"text":"This network is larger than can be shown at once — only part of it is displayed.","label":"cognates.truncated"}
+{"address":264,"text":"Linked by","label":"cognates.assertionsLabel"}
+{"address":265,"text":"with","label":"cognates.withLabel"}
+{"address":266,"text":"details","label":"cognates.details"}
+{"address":267,"text":"Reading the assertion's record…","label":"cognates.notesLoading"}
+{"address":268,"text":"No remarks on this assertion.","label":"cognates.noNotes"}
+{"address":269,"text":"View this cognate's source record ↗","label":"cognates.viewRecord"}
+{"address":270,"text":"This word's entry is not indexed — the spelling comes from the cognate's own record.","label":"cognates.unresolvedSide"}
+{"address":271,"text":"＋ add a cognate","label":"cognates.addLabel"}
+{"address":272,"text":"Assert that this word and another share a historical origin.","label":"cognates.addHint"}
+{"address":273,"text":"Cognates needing repair","label":"cognates.parkedLabel"}
+{"address":274,"text":"These assertions cannot currently be vouched for, so they are kept out of the network until someone re-affirms them.","label":"cognates.parkedHint"}
+{"address":275,"text":"entry withdrawn","label":"cognates.stateStale"}
+{"address":276,"text":"entry not indexed","label":"cognates.stateUnresolved"}
+{"address":277,"text":"edit","label":"cognates.edit"}
+{"address":278,"text":"re-affirm","label":"cognates.reaffirm"}
+{"address":279,"text":"Publishing to the network — this cognate will appear here once indexed.","label":"cognates.syncing"}
+{"address":280,"text":"Add a cognate of “{{word}}”","label":"cognateEditor.title"}
+{"address":281,"text":"Edit this cognate of “{{word}}”","label":"cognateEditor.editTitle"}
+{"address":282,"text":"The assertion will live as a record on your own PDS, pointing at both entries. It is symmetric and says one thing: these two words share a historical origin. Which came first, and by what route, belongs in each entry’s etymology.","label":"cognateEditor.intro"}
+{"address":283,"text":"This cognate is withheld because one of its entries is no longer readable. Re-pick the word it means today and publish it again to revive it.","label":"cognateEditor.reaffirmIntro"}
+{"address":284,"text":"The other word","label":"cognateEditor.targetLabel"}
+{"address":285,"text":"Pick the language it belongs to. The same language is valid — two words of one language can descend from one origin by different routes.","label":"cognateEditor.targetLanguageHelp"}
+{"address":286,"text":"change language","label":"cognateEditor.changeLanguage"}
+{"address":287,"text":"Word","label":"cognateEditor.wordLabel"}
+{"address":288,"text":"Start typing a spelling…","label":"cognateEditor.wordPlaceholder"}
+{"address":289,"text":"No entry with that spelling yet. It has to exist before it can be linked to — including a historical or reconstructed form, which is an entry in its own language like any other.","label":"cognateEditor.noWordFound"}
+{"address":290,"text":"change word","label":"cognateEditor.changeWord"}
+{"address":291,"text":"Remarks (optional)","label":"cognateEditor.notesLabel"}
+{"address":292,"text":"A source, a caveat that the cognacy is disputed, or the mechanism if you know it. One per line. Kept on the record, not in the index.","label":"cognateEditor.notesHelp"}
+{"address":293,"text":"Borrowed rather than inherited; see Matasović 2009.","label":"cognateEditor.notesPlaceholder"}
+{"address":294,"text":"Cancel","label":"cognateEditor.cancel"}
+{"address":295,"text":"Publish","label":"cognateEditor.submit"}
+{"address":296,"text":"Publishing…","label":"cognateEditor.submitting"}
+{"address":297,"text":"Withdraw my record","label":"cognateEditor.delete"}
+{"address":298,"text":"Removes your own record from your PDS. If someone published an earlier version of this cognate, that version becomes current again — withdrawing yours is not the same as removing the cognate.","label":"cognateEditor.deleteHint"}
+{"address":299,"text":"Withdrawing…","label":"cognateEditor.deleting"}
+{"address":300,"text":"A cognate needs exactly two sides.","label":"cognateEditor.errors.sides"}
+{"address":301,"text":"One side does not point at a record.","label":"cognateEditor.errors.entry-uri"}
+{"address":302,"text":"One side's language tag is not well-formed.","label":"cognateEditor.errors.language"}
+{"address":303,"text":"Both sides name the same entry — a word shares an origin with itself, which asserts nothing.","label":"cognateEditor.errors.self"}
+{"address":304,"text":"This cognate's own record could not be read, so editing it would discard any remarks it carries. Try again in a moment.","label":"cognateEditor.errors.notesUnreadable"}
+{"address":305,"text":"Could not write the record to your PDS. Try again.","label":"cognateEditor.errors.writeFailed"}
+{"address":306,"text":"Could not remove the record from your PDS. Try again.","label":"cognateEditor.errors.deleteFailed"}
+{"address":307,"text":"Add “{{word}}” to {{language}}","label":"createEntry.title"}
+{"address":308,"text":"Add “{{word}}” to a language","label":"createEntry.titleNoLanguage"}
+{"address":309,"text":"Language","label":"createEntry.languagePickLabel"}
+{"address":310,"text":"Choose a language…","label":"createEntry.languagePickPlaceholder"}
+{"address":311,"text":"The entry will live as a record on your own PDS; the network indexes it from there. Anyone can improve it later — records prove authorship, not ownership.","label":"createEntry.intro"}
+{"address":312,"text":"Spellings","label":"createEntry.orthographyLegend"}
+{"address":313,"text":"All valid written forms — variants, archaic or regional spellings included.","label":"createEntry.orthographyHelp"}
+{"address":314,"text":"Spelling","label":"createEntry.spellingLabel"}
+{"address":315,"text":"＋ Add a spelling","label":"createEntry.addSpelling"}
+{"address":316,"text":"Remove","label":"createEntry.removeSpelling"}
+{"address":317,"text":"Pronunciation (IPA)","label":"createEntry.transcriptionLegend"}
+{"address":318,"text":"Phonetic transcription in the International Phonetic Alphabet.","label":"createEntry.transcriptionHelp"}
+{"address":319,"text":"[ˈbrɛːzɔ̃nɛk]","label":"createEntry.transcriptionPlaceholder"}
+{"address":320,"text":"{{count}} existing entry already uses this spelling in this language — check it isn't the same word before publishing.","label":"createEntry.duplicateWarning_one"}
+{"address":321,"text":"{{count}} existing entries already use this spelling in this language — check they aren't the same word before publishing.","label":"createEntry.duplicateWarning_other"}
+{"address":322,"text":"▾ preview","label":"createEntry.showPreview"}
+{"address":323,"text":"▴ hide","label":"createEntry.hidePreview"}
+{"address":324,"text":"Grammatical categories","label":"createEntry.categoriesLabel"}
+{"address":325,"text":"The word's grammatical categories, picked from what this language has declared. Each shows the name this language gives it.","label":"createEntry.categoriesHelp"}
+{"address":326,"text":"Add this category","label":"createEntry.addCategory"}
+{"address":327,"text":"Remove this category","label":"createEntry.removeCategory"}
+{"address":328,"text":"This language has not declared any grammatical vocabulary yet. Declare it from the language page, or write a tag below.","label":"createEntry.categoriesNoneBound"}
+{"address":329,"text":"Tag","label":"createEntry.categoryManualLabel"}
+{"address":330,"text":"NOUN|Gender=Fem","label":"createEntry.categoryManualPlaceholder"}
+{"address":331,"text":"For a tag this language has not bound yet — a bot's, or one you are about to declare. It will show as written until someone gives it a name here.","label":"createEntry.categoryManualHelp"}
+{"address":332,"text":"Definitions","label":"createEntry.definitionsLegend"}
+{"address":333,"text":"Definition","label":"createEntry.definitionTextLabel"}
+{"address":334,"text":"Written in the language itself…","label":"createEntry.definitionTextPlaceholder"}
+{"address":335,"text":"＋ Add a definition","label":"createEntry.addDefinition"}
+{"address":336,"text":"Remove","label":"createEntry.removeDefinition"}
+{"address":337,"text":"Pending work","label":"createEntry.todoLegend"}
+{"address":338,"text":"Tasks this version still needs — one per line, so several bots or editors can each track their own. Reviewers see them on the entry; an empty list marks the entry as complete.","label":"createEntry.todoHelp"}
+{"address":339,"text":"Pending task","label":"createEntry.todoItemLabel"}
+{"address":340,"text":"e.g. verify the definitions against the source","label":"createEntry.todoItemPlaceholder"}
+{"address":341,"text":"＋ Add a task","label":"createEntry.addTodoItem"}
+{"address":342,"text":"Remove","label":"createEntry.removeTodoItem"}
+{"address":343,"text":"Example sentences, recordings and dialectal forms join the entry in later milestones.","label":"createEntry.laterFields"}
+{"address":344,"text":"Cancel","label":"createEntry.cancel"}
+{"address":345,"text":"Create the entry","label":"createEntry.submit"}
+{"address":346,"text":"Propose changes to “{{word}}”","label":"createEntry.titleModify"}
+{"address":347,"text":"Your proposal is published as a record on your own PDS and becomes the entry's current version. The previous version is archived, never lost.","label":"createEntry.introModify"}
+{"address":348,"text":"Written in the language itself. Arrange them with the arrows: ↑ ↓ move a definition through the list (crossing group edges), → nests it one level deeper, ← brings it back up — up to three levels, numbered like a dictionary (A. I. 1.). A heading with sub-senses carries its own notes but no text.","label":"createEntry.definitionsHelp"}
+{"address":349,"text":"These definitions don't form a valid hierarchy yet — every deepest sense needs its own text.","label":"createEntry.definitionsInvalid"}
+{"address":350,"text":"A heading over the senses nested below — its notes apply to all of them (e.g. add the abbreviation “v.t.” / “transitive verb” once here instead of on every sense).","label":"createEntry.groupNotesHelp"}
+{"address":351,"text":"grouping","label":"createEntry.groupBadge"}
+{"address":352,"text":"Free-text note","label":"createEntry.plainNoteLabel"}
+{"address":353,"text":"A remark that is neither a label nor definition text…","label":"createEntry.plainNotePlaceholder"}
+{"address":354,"text":"＋ Add a free-text note","label":"createEntry.addPlainNote"}
+{"address":355,"text":"Remove","label":"createEntry.removePlainNote"}
+{"address":356,"text":"Other forms","label":"createEntry.otherFormsLegend"}
+{"address":357,"text":"Other grammatical forms — plural, gerund, construct state… Each is a spelling plus the tags saying which form it is (drawn from the same pool as the categories). Inflected forms are searchable, so they lead back to this entry.","label":"createEntry.otherFormsHelp"}
+{"address":358,"text":"Form","label":"createEntry.otherFormLabel"}
+{"address":359,"text":"e.g. bugale","label":"createEntry.otherFormPlaceholder"}
+{"address":360,"text":"Remove this form","label":"createEntry.removeOtherForm"}
+{"address":361,"text":"＋ Add a form","label":"createEntry.addOtherForm"}
+{"address":362,"text":"Notes","label":"createEntry.notesLegend"}
+{"address":363,"text":"Free-text notes shown below the definitions — usage remarks, provenance, editorial comments.","label":"createEntry.notesLegendHelp"}
+{"address":364,"text":"Note","label":"createEntry.entryNoteLabel"}
+{"address":365,"text":"A remark about the whole entry…","label":"createEntry.entryNotePlaceholder"}
+{"address":366,"text":"＋ Add a note","label":"createEntry.addEntryNote"}
+{"address":367,"text":"Remove","label":"createEntry.removeEntryNote"}
+{"address":368,"text":"References","label":"createEntry.referencesLegend"}
+{"address":369,"text":"Sources for this entry, shown at the bottom. Each has a display text and, optionally, a link.","label":"createEntry.referencesHelp"}
+{"address":370,"text":"Reference","label":"createEntry.referenceTextLabel"}
+{"address":371,"text":"e.g. Favereau, Dict. bret., 1992","label":"createEntry.referenceTextPlaceholder"}
+{"address":372,"text":"Reference URL","label":"createEntry.referenceUrlLabel"}
+{"address":373,"text":"https:// (optional)","label":"createEntry.referenceUrlPlaceholder"}
+{"address":374,"text":"Remove this reference","label":"createEntry.removeReference"}
+{"address":375,"text":"＋ Add a reference","label":"createEntry.addReference"}
+{"address":376,"text":"Publishing…","label":"createEntry.submitting"}
+{"address":377,"text":"Publish the proposal","label":"createEntry.submitModify"}
+{"address":378,"text":"The entry could not be written to your PDS. Try again.","label":"createEntry.errors.writeFailed"}
+{"address":379,"text":"Move up","label":"createEntry.moveUp"}
+{"address":380,"text":"Move down","label":"createEntry.moveDown"}
+{"address":381,"text":"Move one level deeper","label":"createEntry.moveDeeper"}
+{"address":382,"text":"Move one level up","label":"createEntry.moveShallower"}
+{"address":383,"text":"Keep as is","label":"createEntry.categoryKeep"}
+{"address":384,"text":"Abandon this category","label":"createEntry.categoryAbandon"}
+{"address":385,"text":"Clear this form's tag","label":"createEntry.formTagClear"}
+{"address":386,"text":"Tag for this form, typed by hand","label":"createEntry.formTagManualLabel"}
+{"address":387,"text":"Set","label":"createEntry.formTagSet"}
+{"address":388,"text":"Etymology","label":"createEntry.etymologyLegend"}
+{"address":389,"text":"Where the word comes from, in prose, written in this entry's own language — one paragraph per box. Dates, uncertainty and disagreement between sources belong here: a word's history rarely fits a form. To state that this word and another share an origin in a way the dictionary can follow, add a cognate on the entry's page instead.","label":"createEntry.etymologyHelp"}
+{"address":390,"text":"Etymology paragraph","label":"createEntry.etymologyItemLabel"}
+{"address":391,"text":"From Proto-Celtic *ɸatīr, itself from Proto-Indo-European *ph₂tḗr…","label":"createEntry.etymologyPlaceholder"}
+{"address":392,"text":"＋ Add a paragraph","label":"createEntry.addEtymology"}
+{"address":393,"text":"Remove","label":"createEntry.removeEtymology"}
+{"address":394,"text":"Sentences showing this sense in use, written in the entry's own language. Each may name the work it was taken from — the citation a reader sees comes from that work's own record, so it is written once and stays correctable.","label":"createEntry.examplesHelp"}
+{"address":395,"text":"Example sentence","label":"createEntry.exampleTextLabel"}
+{"address":396,"text":"A sentence using the word in this sense…","label":"createEntry.exampleTextPlaceholder"}
+{"address":397,"text":"＋ Add an example","label":"createEntry.addExample"}
+{"address":398,"text":"Remove this example","label":"createEntry.removeExample"}
+{"address":399,"text":"Find the source","label":"createEntry.exampleSourceSearchLabel"}
+{"address":400,"text":"Search the works described for this language…","label":"createEntry.exampleSourceSearchPlaceholder"}
+{"address":401,"text":"Searching…","label":"createEntry.exampleSourceSearching"}
+{"address":402,"text":"No described work matches. Cite its OCLC number below, or describe it.","label":"createEntry.exampleSourceNoResults"}
+{"address":403,"text":"Remove this source","label":"createEntry.exampleSourceClear"}
+{"address":404,"text":"nobody has described this number yet","label":"createEntry.exampleSourceUndescribed"}
+{"address":405,"text":"described — waiting for the network to index it","label":"createEntry.exampleSourceIndexing"}
+{"address":406,"text":"OCLC number","label":"createEntry.exampleOclcLabel"}
+{"address":407,"text":"e.g. 300375","label":"createEntry.exampleOclcPlaceholder"}
+{"address":408,"text":"Cite it","label":"createEntry.exampleOclcUse"}
+{"address":409,"text":"This is not an OCLC number — digits, with or without a catalogue prefix.","label":"createEntry.exampleOclcInvalid"}
+{"address":410,"text":"A work nobody has described yet can still be cited: the reference is to the number, so the citation resolves the day somebody describes the work.","label":"createEntry.exampleOclcHelp"}
+{"address":411,"text":"＋ Describe a new source","label":"createEntry.exampleDescribeSource"}
+{"address":412,"text":"Where in the source","label":"createEntry.exampleLocatorLabel"}
+{"address":413,"text":"p. 142, s.v. gwerzenn, §4, 14:03… (optional)","label":"createEntry.exampleLocatorPlaceholder"}
+{"address":414,"text":"Describe a source","label":"sourceEditor.title"}
+{"address":415,"text":"Edit this source","label":"sourceEditor.titleEdit"}
+{"address":416,"text":"A source is a work an example sentence can be cited from. Describing it once here is what lets every entry that quotes it render the same citation — and lets a typo be fixed in one place instead of in everybody's entries.","label":"sourceEditor.intro"}
+{"address":417,"text":"Your version becomes this source's current description. The previous one is archived, never lost.","label":"sourceEditor.introEdit"}
+{"address":418,"text":"Loading the source…","label":"sourceEditor.loading"}
+{"address":419,"text":"Kind of source","label":"sourceEditor.categoryLabel"}
+{"address":420,"text":"Bibliographic work","label":"sourceEditor.categoryBibliographic"}
+{"address":421,"text":"Only published works for now. A recording, a web page and a named informant are sources too, and this field is here so they can be added later without invalidating what has already been described.","label":"sourceEditor.categoryHint"}
+{"address":422,"text":"OCLC number","label":"sourceEditor.oclcLabel"}
+{"address":423,"text":"e.g. 300375","label":"sourceEditor.oclcPlaceholder"}
+{"address":424,"text":"The number the work carries in library catalogues. It is this source's identity, which is what lets an example cite the work before anyone has described it. Prefixes and padding are fine — “(OCoLC)ocm00300375” is the same number as “300375”.","label":"sourceEditor.oclcHint"}
+{"address":425,"text":"The number identifies this source, so it cannot be changed here. If it is wrong, describe the right one instead.","label":"sourceEditor.oclcLocked"}
+{"address":426,"text":"Looking the number up…","label":"sourceEditor.lookupSearching"}
+{"address":427,"text":"Filled in from OpenLibrary — correct anything it got wrong.","label":"sourceEditor.lookupFound"}
+{"address":428,"text":"Nothing found for this number. Fill the fields in by hand: many of the works worth citing here were never catalogued.","label":"sourceEditor.lookupNone"}
+{"address":429,"text":"Look it up again","label":"sourceEditor.lookupRetry"}
+{"address":430,"text":"Title","label":"sourceEditor.titleLabel"}
+{"address":431,"text":"The work's title as it is printed on it","label":"sourceEditor.titlePlaceholder"}
+{"address":432,"text":"Author","label":"sourceEditor.authorLabel"}
+{"address":433,"text":"Leave empty for an anonymous or collective work","label":"sourceEditor.authorPlaceholder"}
+{"address":434,"text":"Year","label":"sourceEditor.yearLabel"}
+{"address":435,"text":"1904, c. 1850, 1904–1911…","label":"sourceEditor.yearPlaceholder"}
+{"address":436,"text":"Link","label":"sourceEditor.urlLabel"}
+{"address":437,"text":"https:// — a catalogue page or a digitized copy","label":"sourceEditor.urlPlaceholder"}
+{"address":438,"text":"Languages in this source","label":"sourceEditor.languagesLegend"}
+{"address":439,"text":"The languages the work covers. The entry editors of each will offer it, and each language's page will list it — so a bilingual dictionary belongs to both.","label":"sourceEditor.languagesHint"}
+{"address":440,"text":"Main language","label":"sourceEditor.mainLanguageLabel"}
+{"address":441,"text":"Set once, when the source is first described, and never changed afterwards: a citation that changed language under its readers would be a different work.","label":"sourceEditor.mainLanguageHint"}
+{"address":442,"text":"Fixed for this source. If it is wrong, describe the work again under the right one.","label":"sourceEditor.mainLanguageLocked"}
+{"address":443,"text":"＋ Add a language","label":"sourceEditor.addLanguage"}
+{"address":444,"text":"Remove this language","label":"sourceEditor.removeLanguage"}
+{"address":445,"text":"Citation","label":"sourceEditor.citationLegend"}
+{"address":446,"text":"What a reader sees after an example sentence taken from this work. Written here rather than in each entry, so correcting it corrects every entry that quotes it.","label":"sourceEditor.citationHint"}
+{"address":447,"text":"Short form","label":"sourceEditor.shortLabel"}
+{"address":448,"text":"GBAV, Ernault 1904…","label":"sourceEditor.shortPlaceholder"}
+{"address":449,"text":"Full form","label":"sourceEditor.longLabel"}
+{"address":450,"text":"The full bibliographic line the short form expands to.","label":"sourceEditor.longPlaceholder"}
+{"address":451,"text":"Describe this source","label":"sourceEditor.submit"}
+{"address":452,"text":"Publish the changes","label":"sourceEditor.submitEdit"}
+{"address":453,"text":"Writing to your PDS…","label":"sourceEditor.submitting"}
+{"address":454,"text":"Cancel","label":"sourceEditor.cancel"}
+{"address":455,"text":"Say what kind of source this is.","label":"sourceEditor.errors.category"}
+{"address":456,"text":"This is not an OCLC number — it should be digits, with or without a catalogue prefix.","label":"sourceEditor.errors.oclc"}
+{"address":457,"text":"Give the work its title.","label":"sourceEditor.errors.title"}
+{"address":458,"text":"Name at least one language the work covers.","label":"sourceEditor.errors.languages"}
+{"address":459,"text":"Both citation forms are needed: the short one is shown after an example, the full one is what it expands to.","label":"sourceEditor.errors.citation"}
+{"address":460,"text":"The source could not be written to your PDS. Try again.","label":"sourceEditor.errors.writeFailed"}
+{"address":461,"text":"Somebody else changed this source while you had it open. Reload it and make your changes again, so theirs are not overwritten.","label":"sourceEditor.errors.stale"}
+{"address":462,"text":"This source could not be loaded for editing. Try again shortly.","label":"sourceEditor.errors.loadFailed"}
+{"address":463,"text":"Loading the source…","label":"sourcePage.loading"}
+{"address":464,"text":"The source could not be loaded. Try again shortly.","label":"sourcePage.loadFailed"}
+{"address":465,"text":"Nobody has described this source yet","label":"sourcePage.undescribedTitle"}
+{"address":466,"text":"Entries may already cite this number. A citation is valid before the work is described and resolves the moment somebody describes it — so nothing is broken here, only unnamed.","label":"sourcePage.undescribedHint"}
+{"address":467,"text":"This source has been described, but the record could not be read from its author's PDS. It may have been withdrawn, or the server may be unreachable.","label":"sourcePage.unreadable"}
+{"address":468,"text":"Describe this source","label":"sourcePage.describe"}
+{"address":469,"text":"Edit this source","label":"sourcePage.edit"}
+{"address":470,"text":"OCLC number","label":"sourcePage.oclcLabel"}
+{"address":471,"text":"Author","label":"sourcePage.authorLabel"}
+{"address":472,"text":"Year","label":"sourcePage.yearLabel"}
+{"address":473,"text":"Link","label":"sourcePage.linkLabel"}
+{"address":474,"text":"Languages","label":"sourcePage.languagesLabel"}
+{"address":475,"text":"main","label":"sourcePage.mainLanguage"}
+{"address":476,"text":"Short citation","label":"sourcePage.citationShortLabel"}
+{"address":477,"text":"Full citation","label":"sourcePage.citationLongLabel"}
+{"address":478,"text":"Described by","label":"sourcePage.describedBy"}
+{"address":479,"text":"Published — waiting for the network to index it…","label":"sourcePage.syncing"}
+{"address":480,"text":"OCLC","label":"examples.oclcLabel"}
+{"address":481,"text":"Open this source","label":"examples.openSource"}
+{"address":482,"text":"· nobody has described this source yet","label":"examples.undescribed"}
+{"address":483,"text":"The citation is valid all the same: an example cites a work by its catalogue number, so it resolves the day somebody describes the work.","label":"examples.undescribedHint"}
+{"address":484,"text":"Describe it","label":"examples.describeSource"}
+{"address":485,"text":"· this source could not be read","label":"examples.unreadable"}
+{"address":486,"text":"Somebody has described this work, but the description could not be read just now — its author's server may be unreachable.","label":"examples.unreadableHint"}
+{"address":487,"text":"Source described — waiting for the network to index it, then the citation will show its short form…","label":"examples.syncing"}
+{"address":488,"text":"Delete these {{count}} records?","label":"deleteRecords.oneTitle"}
+{"address":489,"text":"Delete this record?","label":"deleteRecords.oneTitle_one"}
+{"address":490,"text":"It will be removed from your PDS. Nothing keeps a copy.","label":"deleteRecords.oneIntro"}
+{"address":491,"text":"Delete all your Leksis records?","label":"deleteRecords.allTitle"}
+{"address":492,"text":"All {{count}} of your records will be removed from your PDS. This is as close to deleting your Leksis account as the protocol allows.","label":"deleteRecords.allIntro"}
+{"address":493,"text":"This is not the same as withdrawing an entry. Withdrawing leaves a version explaining why, which others can read and contest. Deleting removes your record entirely — there is nothing left to undo it with.","label":"deleteRecords.notWithdrawal"}
+{"address":494,"text":"Entries: your version leaves the dictionary. If someone published an earlier version, theirs becomes current again; if yours was the only one, the entry disappears.","label":"deleteRecords.consequenceEntry"}
+{"address":495,"text":"Translations: the assertion leaves the graph, so the words it linked stop being translations of each other.","label":"deleteRecords.consequenceRelation"}
+{"address":496,"text":"Language records: this withdraws the language's names and its entire grammar declaration — the labels, features and tables every reader of that language sees, not just your own view of it. If someone else has described the language too, their version takes over; if yours was the only one, the language itself leaves Leksis, and its words are left in a language nothing names.","label":"deleteRecords.consequenceLanguage"}
+{"address":497,"text":"Your preferences record is kept, so your interface language and languages of interest survive. Nothing else does.","label":"deleteRecords.profileKept"}
+{"address":498,"text":"Type {{handle}} to confirm.","label":"deleteRecords.confirmLabel"}
+{"address":499,"text":"Deleting… {{done}} of {{total}}.","label":"deleteRecords.progress"}
+{"address":500,"text":"Cancel","label":"deleteRecords.cancel"}
+{"address":501,"text":"Delete","label":"deleteRecords.submit"}
+{"address":502,"text":"Deleting…","label":"deleteRecords.deleting"}
+{"address":503,"text":"Delete this record","label":"deleteRecords.deleteRecord"}
+{"address":504,"text":"Delete all my records","label":"deleteRecords.deleteAll"}
+{"address":505,"text":"Some records could not be deleted. The ones that were are gone; reload to see what is left.","label":"deleteRecords.errors.writeFailed"}
+{"address":506,"text":"All","label":"repoFeed.filterAll"}
+{"address":507,"text":"Entries","label":"repoFeed.filterEntries"}
+{"address":508,"text":"Translations","label":"repoFeed.filterRelations"}
+{"address":509,"text":"Languages","label":"repoFeed.filterLanguages"}
+{"address":510,"text":"Preferences","label":"repoFeed.filterProfile"}
+{"address":511,"text":"created","label":"repoFeed.created"}
+{"address":512,"text":"edited","label":"repoFeed.edited"}
+{"address":513,"text":"translation","label":"repoFeed.equivalence"}
+{"address":514,"text":"Entry with no spelling","label":"repoFeed.untitledEntry"}
+{"address":515,"text":"Relation","label":"repoFeed.untitledRelation"}
+{"address":516,"text":"Preferences record","label":"repoFeed.profileRecord"}
+{"address":517,"text":"Show {{count}} more","label":"repoFeed.showMore"}
+{"address":518,"text":"Show {{count}} more","label":"repoFeed.showMore_one"}
+{"address":519,"text":"{{count}} changes on {{date}}","label":"activityGrid.cellLabel"}
+{"address":520,"text":"{{count}} change on {{date}}","label":"activityGrid.cellLabel_one"}
+{"address":521,"text":"Less","label":"activityGrid.legendLess"}
+{"address":522,"text":"More","label":"activityGrid.legendMore"}
+{"address":523,"text":"Loading the language…","label":"languagePage.loading"}
+{"address":524,"text":"This language does not exist (or is not indexed yet).","label":"languagePage.notFound"}
+{"address":525,"text":"The language could not be loaded. Try again shortly.","label":"languagePage.loadFailed"}
+{"address":526,"text":"entries","label":"languagePage.statsEntries"}
+{"address":527,"text":"flagged for review","label":"languagePage.statsTodo"}
+{"address":528,"text":"entries missing a base form","label":"languagePage.statsMissingForms"}
+{"address":529,"text":"Entries missing a base form","label":"languagePage.missingFormsTitle"}
+{"address":530,"text":"A paradigm cannot generate these words' forms until someone supplies the form it starts from. Each note below was written by the author of the rule.","label":"languagePage.missingFormsHint"}
+{"address":531,"text":"No entry is missing a base form.","label":"languagePage.missingFormsEmpty"}
+{"address":532,"text":"senses with no translation","label":"languagePage.statsUntranslated"}
+{"address":533,"text":"relations needing repair","label":"languagePage.statsParked"}
+{"address":534,"text":"Relations needing repair","label":"languagePage.parkedTitle"}
+{"address":535,"text":"These assertions cannot currently be vouched for — an entry was restructured, or a side is not indexed — so they are withheld from translation results. Open a word to re-affirm the assertion against the entries as they are now.","label":"languagePage.parkedHint"}
+{"address":536,"text":"Nothing to repair in this language.","label":"languagePage.parkedEmpty"}
+{"address":537,"text":"…and {{count}} more — this list shows the {{shown}} most recent.","label":"languagePage.parkedMore"}
+{"address":538,"text":"Edit language record","label":"languagePage.editRecord"}
+{"address":539,"text":"Correct or add this language's names.","label":"languagePage.editRecordHint"}
+{"address":540,"text":"Names in {{language}}","label":"languagePage.codesCardTitle"}
+{"address":541,"text":"How other languages are named in {{language}}.","label":"languagePage.codesCardHint"}
+{"address":542,"text":"Flagged for review","label":"languagePage.todoTitle"}
+{"address":543,"text":"Entries whose current version carries pending work — open one to review it and clear its tasks.","label":"languagePage.todoHint"}
+{"address":544,"text":"No entry is waiting for review.","label":"languagePage.todoEmpty"}
+{"address":545,"text":"…and {{count}} more — this list shows the {{shown}} most recent.","label":"languagePage.todoMore"}
+{"address":546,"text":"Labels & abbreviations","label":"languagePage.abbreviationsTitle"}
+{"address":547,"text":"Everything this language names: its grammatical tags, its lexicographic labels and its plain abbreviations, with the number of entries using each.","label":"languagePage.abbreviationsHint"}
+{"address":548,"text":"Nothing named yet — open the editor above to say what this language calls its grammatical tags and abbreviations.","label":"languagePage.abbreviationsEmpty"}
+{"address":549,"text":"Conflicts with {{pairs}}","label":"languagePage.abbreviationsConflict"}
+{"address":550,"text":"bound to {{tag}}","label":"languagePage.abbreviationBound"}
+{"address":551,"text":"declared","label":"languagePage.abbreviationBoundBadge"}
+{"address":552,"text":"Tags used here with no name yet","label":"languagePage.unboundTagsTitle"}
+{"address":553,"text":"Entries use these grammatical tags, but this language has not said what to call them — so readers see the raw identifier. Pick one to name it.","label":"languagePage.unboundTagsHint"}
+{"address":554,"text":"Sources","label":"languagePage.sourcesTitle"}
+{"address":555,"text":"The works entries in this language can cite, this language's own first. Each is described once, and every example sentence quoting it renders that description.","label":"languagePage.sourcesHint"}
+{"address":556,"text":"No source describes this language yet.","label":"languagePage.sourcesEmpty"}
+{"address":557,"text":"＋ Describe a source","label":"languagePage.sourcesAdd"}
+{"address":558,"text":"main","label":"languagePage.sourcesMain"}
+{"address":559,"text":"Published — waiting for the network to index it…","label":"languagePage.sourcesSyncing"}
+{"address":560,"text":"Activity","label":"languagePage.activityTitle"}
+{"address":561,"text":"Recent changes","label":"languagePage.feedTitle"}
+{"address":562,"text":"No indexed changes yet.","label":"languagePage.feedEmpty"}
+{"address":563,"text":"“{{label}}” was created","label":"languagePage.feedEntryCreated"}
+{"address":564,"text":"“{{label}}” was edited","label":"languagePage.feedEntryEdited"}
+{"address":565,"text":"The language record was created","label":"languagePage.feedLanguageCreated"}
+{"address":566,"text":"The language record was edited","label":"languagePage.feedLanguageEdited"}
+{"address":567,"text":"Published — waiting for the network to index it…","label":"languagePage.namesSyncing"}
+{"address":568,"text":"View the accepted language record ↗","label":"languagePage.viewRecord"}
+{"address":569,"text":"Review how other languages are named here — each links to its own page.","label":"languagePage.namedInHint"}
+{"address":570,"text":"No other language names this one yet — add one below.","label":"languagePage.namedInEmpty"}
+{"address":571,"text":"part of speech","label":"languagePage.labelKind.pos"}
+{"address":572,"text":"feature","label":"languagePage.labelKind.feature"}
+{"address":573,"text":"value","label":"languagePage.labelKind.value"}
+{"address":574,"text":"combination","label":"languagePage.labelKind.combination"}
+{"address":575,"text":"abbreviation","label":"languagePage.labelKind.abbreviation"}
+{"address":576,"text":"Named categories","label":"languagePage.labels.tabCombinations"}
+{"address":577,"text":"Pick one above to see the labels it declares — a feature is the question, its values are the answers.","label":"languagePage.labels.pickFeature"}
+{"address":578,"text":"Nothing named under this one yet.","label":"languagePage.labels.noValues"}
+{"address":579,"text":"Short","label":"languagePage.labels.colShort"}
+{"address":580,"text":"Full form","label":"languagePage.labels.colLabel"}
+{"address":581,"text":"Tag","label":"languagePage.labels.colTag"}
+{"address":582,"text":"Entries","label":"languagePage.labels.colUses"}
+{"address":583,"text":"Declare or rename a label","label":"languagePage.labels.edit"}
+{"address":584,"text":"Loading the entry…","label":"entry.loading"}
+{"address":585,"text":"This entry does not exist (or is not indexed yet).","label":"entry.notFound"}
+{"address":586,"text":"The entry's record could not be read from its author's PDS.","label":"entry.recordGone"}
+{"address":587,"text":"The entry could not be loaded. Try again shortly.","label":"entry.loadFailed"}
+{"address":588,"text":"← Back to search","label":"entry.backToSearch"}
+{"address":589,"text":"Grammatical categories","label":"entry.categoriesLabel"}
+{"address":590,"text":"This tag has no name in this language yet.","label":"entry.unboundTag"}
+{"address":591,"text":"Pronunciation","label":"entry.transcriptionLabel"}
+{"address":592,"text":"Other forms","label":"entry.otherFormsLabel"}
+{"address":593,"text":"Forms of this word","label":"entry.paradigmLabel"}
+{"address":594,"text":"Generated from this language’s inflection rules, not written in the entry.","label":"entry.formGenerated"}
+{"address":595,"text":"Nobody has written this form yet","label":"entry.formUnknown"}
+{"address":596,"text":"This language’s rules build no form here","label":"entry.formNotGenerated"}
+{"address":597,"text":"built from this language’s rules","label":"entry.legendDerived"}
+{"address":598,"text":"written in the entry","label":"entry.legendAsserted"}
+{"address":599,"text":"not written yet — no rule fills this cell","label":"entry.legendEmpty"}
+{"address":600,"text":"the rules build no form here","label":"entry.legendNotGenerated"}
+{"address":601,"text":"Definitions","label":"entry.definitionsLabel"}
+{"address":602,"text":"Notes","label":"entry.notesLabel"}
+{"address":603,"text":"References","label":"entry.referencesLabel"}
+{"address":604,"text":"Open the language's page","label":"entry.openLanguage"}
+{"address":605,"text":"Homonyms","label":"entry.homonymsLabel"}
+{"address":606,"text":"Other entries written the same way in this language — distinct words, or possibly duplicates.","label":"entry.homonymsHint"}
+{"address":607,"text":"View this version's source record ↗","label":"entry.viewRecord"}
+{"address":608,"text":"Pending work","label":"entry.todoLabel"}
+{"address":609,"text":"This version asks for review — propose changes to complete these tasks, and clear the ones you finish.","label":"entry.todoHint"}
+{"address":610,"text":"Propose changes","label":"entry.propose"}
+{"address":611,"text":"Publishing your proposal — the entry updates once the network has indexed it (usually under a minute).","label":"entry.syncing"}
+{"address":612,"text":"Open ↗","label":"entry.viewFull"}
+{"address":613,"text":"This entry was deleted","label":"entry.deletedTitle"}
+{"address":614,"text":"Reason","label":"entry.deletedReasonLabel"}
+{"address":615,"text":"The correct entry is:","label":"entry.deletedRedirectLabel"}
+{"address":616,"text":"Delete this entry","label":"entry.deleteAction"}
+{"address":617,"text":"Etymology","label":"entry.etymologyLabel"}
+{"address":618,"text":"Written in the entry, in place of the form this language’s rules build here.","label":"entry.formOverridden"}
+{"address":619,"text":"written in the entry, replacing a built form","label":"entry.legendOverridden"}
+{"address":620,"text":"Delete “{{word}}”","label":"deleteEntry.title"}
+{"address":621,"text":"This publishes a new version marking the entry as withdrawn — the previous content is archived, never lost, and the entry stays reachable at its current address to contest the deletion later.","label":"deleteEntry.intro"}
+{"address":622,"text":"This is a duplicate of another entry","label":"deleteEntry.duplicateLabel"}
+{"address":623,"text":"Correct entry","label":"deleteEntry.correctEntryLabel"}
+{"address":624,"text":"Search for the correct entry…","label":"deleteEntry.correctEntryPlaceholder"}
+{"address":625,"text":"Change","label":"deleteEntry.changeCorrectEntry"}
+{"address":626,"text":"Reason","label":"deleteEntry.reasonLabel"}
+{"address":627,"text":"Required — explain why this entry is being withdrawn.","label":"deleteEntry.reasonHelp"}
+{"address":628,"text":"e.g. duplicate, not an attested word…","label":"deleteEntry.reasonPlaceholder"}
+{"address":629,"text":"Anyone who already links to this entry will still be able to open it and see this reason.","label":"deleteEntry.legacyNote"}
+{"address":630,"text":"Cancel","label":"deleteEntry.cancel"}
+{"address":631,"text":"Publishing…","label":"deleteEntry.submitting"}
+{"address":632,"text":"Delete","label":"deleteEntry.submit"}
+{"address":633,"text":"The deletion could not be written to your PDS. Try again.","label":"deleteEntry.errors.writeFailed"}
+{"address":634,"text":"Grammar & labels","label":"grammar.title"}
+{"address":635,"text":"Declare the grammatical vocabulary this language uses, and how it is named here. What you bind is what the entry editor will offer — anything left unbound simply never comes up.","label":"grammar.intro"}
+{"address":636,"text":"This language was declared under an older shape of the record. Everything it named has been carried over above — a category that held several abbreviations is now one category per abbreviation, and the feature telling them apart is declared as part of what those headwords are. What it said about table shapes has not been carried over: a table now belongs to a set of rules. Publishing rewrites the record with what you see here.","label":"grammar.migrated"}
+{"address":637,"text":"Primitives","label":"grammar.tabPrimitives"}
+{"address":638,"text":"Loading the language record…","label":"grammar.loading"}
+{"address":639,"text":"This language's record could not be loaded, so it cannot be edited safely.","label":"grammar.recordUnavailable"}
+{"address":640,"text":"Grammar","label":"grammar.crumbRoot"}
+{"address":641,"text":"Parts of speech","label":"grammar.posLevel"}
+{"address":642,"text":"Features","label":"grammar.featuresLevel"}
+{"address":643,"text":"Inflection classes","label":"grammar.classesLevel"}
+{"address":644,"text":"Lexicographic labels","label":"grammar.lexicalLevel"}
+{"address":645,"text":"{{count}} declared","label":"grammar.lexicalCount"}
+{"address":646,"text":"Register, domain and editorial usage — “archaic”, “familiar”, “neologism”, “by extension”. Group them the way this dictionary uses them: name the group, then name the labels inside it. They are picked on an entry or a sense like any other label, but they never take part in the grammar: a word is not inflected for “by extension”, so these never become a category’s inherent feature, an axis of its forms, or a column of a table.","label":"grammar.lexicalHint"}
+{"address":647,"text":"No lexicographic label declared yet.","label":"grammar.lexicalEmpty"}
+{"address":648,"text":"Register","label":"grammar.addLexicalPlaceholder"}
+{"address":649,"text":"A capitalised name for the group as a whole, e.g. Register, Domain, Usage — the labels themselves are named inside it.","label":"grammar.addLexicalHint"}
+{"address":650,"text":"The labels of {{feature}} — “archaic”, “familiar”, and so on. Each is yours to name: Universal Dependencies documents no values for a feature it does not define.","label":"grammar.lexicalValuesHint"}
+{"address":651,"text":"Remove this label set","label":"grammar.unbindLexical"}
+{"address":652,"text":"Abbreviations","label":"grammar.abbreviationsLevel"}
+{"address":653,"text":"{{count}} declared","label":"grammar.abbreviationsCount"}
+{"address":654,"text":"The plain abbreviations a dictionary spells out in its front matter — “udb.” for “un dra bennak”, “s.o.” for “someone”. They stand for no grammatical tag, so there is nothing to bind them to. Each is added under a short identifier, and the form it prints is written inside — so you can correct the printed form later without losing the row.","label":"grammar.abbreviationsHint"}
+{"address":655,"text":"No abbreviation declared yet.","label":"grammar.abbreviationsEmpty"}
+{"address":656,"text":"udb","label":"grammar.addAbbreviationPlaceholder"}
+{"address":657,"text":"A short identifier for the row: ASCII letters and digits only. It is never shown — the form this dictionary prints (“udb.”, “u.d.b.”) is written on the next screen, where you can change it whenever you like.","label":"grammar.addAbbreviationHint"}
+{"address":658,"text":"Stands for","label":"grammar.abbreviationLongLabel"}
+{"address":659,"text":"Remove this abbreviation","label":"grammar.removeAbbreviation"}
+{"address":660,"text":"The classes a word can belong to under {{feature}} — a first declension, a second, and so on. Each is yours to name: Universal Dependencies documents no values for a feature it does not define.","label":"grammar.classValuesHint"}
+{"address":661,"text":"Values","label":"grammar.valuesLevel"}
+{"address":662,"text":"{{bound}} of {{total}} bound","label":"grammar.posCount"}
+{"address":663,"text":"{{count}} bound","label":"grammar.featuresCount"}
+{"address":664,"text":"{{count}} bound","label":"grammar.valuesCount"}
+{"address":665,"text":"The parts of speech a headword can take. The list is fixed, so the task visibly ends — add one below only if none of them fits this language.","label":"grammar.posHint"}
+{"address":666,"text":"Grammatical features this language uses, such as gender, case or tense. Inflection classes are here too — a declension, a conjugation group, a mutation class is a feature this language declares itself, whose values are the classes a word can belong to. Bind a feature's name first; its values open up once you have.","label":"grammar.featuresHint"}
+{"address":667,"text":"No feature bound yet.","label":"grammar.featuresEmpty"}
+{"address":668,"text":"The values {{feature}} can take in this language. Leave a value unbound and it never appears as an option anywhere.","label":"grammar.valuesHint"}
+{"address":669,"text":"No value bound yet.","label":"grammar.valuesEmpty"}
+{"address":670,"text":"Not bound","label":"grammar.unbound"}
+{"address":671,"text":"declared here","label":"grammar.mintedBadge"}
+{"address":672,"text":"1 indexed entry carries this tag — on the word, one of its senses, or one of its forms","label":"grammar.usageCount_one"}
+{"address":673,"text":"{{count}} indexed entries carry this tag — on the word, one of their senses, or one of their forms","label":"grammar.usageCount_other"}
+{"address":674,"text":"Show an entry that carries it","label":"grammar.usageSample"}
+{"address":675,"text":"Show another one","label":"grammar.usageReroll"}
+{"address":676,"text":"Nothing left carrying it","label":"grammar.usageSampleEmpty"}
+{"address":677,"text":"Could not reach the index","label":"grammar.usageSampleFailed"}
+{"address":678,"text":"Bind this name","label":"grammar.bindName"}
+{"address":679,"text":"Universal Dependencies documentation","label":"grammar.udDocs"}
+{"address":680,"text":"Full form","label":"grammar.longLabel"}
+{"address":681,"text":"Abbreviation (optional)","label":"grammar.shortLabel"}
+{"address":682,"text":"Write it in this language, for a reader of this language — the way it would appear in a dictionary printed here.","label":"grammar.homolingualHint"}
+{"address":683,"text":"e.g. anv-kadarn","label":"grammar.longPlaceholder"}
+{"address":684,"text":"e.g. an.","label":"grammar.shortPlaceholder"}
+{"address":685,"text":"Note (optional)","label":"grammar.noteLabel"}
+{"address":686,"text":"What this covers in this language, and where its border with a neighbouring one falls — the sentence a dictionary's front matter puts under the heading. Also in this language, and shown to readers beside the label.","label":"grammar.noteHint"}
+{"address":687,"text":"e.g. the singulative: one item drawn from a collective, distinct from the plural.","label":"grammar.notePlaceholder"}
+{"address":688,"text":"Nothing in Universal Dependencies fits — {{tag}} declares this itself","label":"grammar.mintLabel"}
+{"address":689,"text":"Check this only after looking for an existing term. Declaring your own is expected and legitimate, and it stays compatible as long as you say where it comes from.","label":"grammar.mintHint"}
+{"address":690,"text":"Where this comes from","label":"grammar.referencesLabel"}
+{"address":691,"text":"Grammar, dictionary or article","label":"grammar.referenceTextPlaceholder"}
+{"address":692,"text":"Link (optional)","label":"grammar.referenceUrlPlaceholder"}
+{"address":693,"text":"+ add a source","label":"grammar.addReference"}
+{"address":694,"text":"Documented by Universal Dependencies","label":"grammar.udFeatures"}
+{"address":695,"text":"Documented by Universal Dependencies","label":"grammar.udValues"}
+{"address":696,"text":"Looking up what Universal Dependencies documents…","label":"grammar.udLoading"}
+{"address":697,"text":"Add","label":"grammar.add"}
+{"address":698,"text":"Typing filters the list below; when nothing is left, Add declares what you typed.","label":"grammar.filterHint"}
+{"address":699,"text":"Filter by name, abbreviation or tag…","label":"grammar.l2FilterPlaceholder"}
+{"address":700,"text":"NEWPOS","label":"grammar.mintPosPlaceholder"}
+{"address":701,"text":"Capitals and digits, starting with a letter. Only for a part of speech none of the above covers.","label":"grammar.mintPosHint"}
+{"address":702,"text":"Gender","label":"grammar.addFeaturePlaceholder"}
+{"address":703,"text":"A capitalised name, e.g. Gender, Case, Tense. A possessor's feature is written Number[psor].","label":"grammar.addFeatureHint"}
+{"address":704,"text":"Fem","label":"grammar.addValuePlaceholder"}
+{"address":705,"text":"Capitalised, or starting with a digit — e.g. Fem, Plur, 1.","label":"grammar.addValueHint"}
+{"address":706,"text":"Bind","label":"grammar.bind"}
+{"address":707,"text":"Unbind","label":"grammar.unbind"}
+{"address":708,"text":"Unbind this feature name","label":"grammar.unbindFeature"}
+{"address":709,"text":"Unbind its values first — they would otherwise be left pointing at a name nobody declared.","label":"grammar.unbindBlocked"}
+{"address":710,"text":"Cancel","label":"grammar.cancel"}
+{"address":711,"text":"Publish","label":"grammar.publish"}
+{"address":712,"text":"Publishing…","label":"grammar.publishing"}
+{"address":713,"text":"This cannot be published yet — a record whose declarations contradict each other is not indexed, so the version would be dropped without a word. Fix these first:","label":"grammar.errors.defects"}
+{"address":714,"text":"Someone published a new version of this record while you were editing. Reopen this dialog to start from theirs — publishing now would silently drop their changes.","label":"grammar.errors.stale"}
+{"address":715,"text":"The record could not be written to your PDS. Nothing was changed.","label":"grammar.errors.writeFailed"}
+{"address":716,"text":"{{key}} — the feature “{{feature}}” is not bound","label":"grammar.issue.unbound-feature"}
+{"address":717,"text":"{{key}} — bound twice, so which label applies is undefined","label":"grammar.issue.duplicate"}
+{"address":718,"text":"{{key}} — built on “{{atom}}”, which this language has not bound","label":"grammar.issue.unbound-atom"}
+{"address":719,"text":"{{key}} — no feature is declared inherent to the category it refines, so nothing leads to it","label":"grammar.issue.ungrounded-combination"}
+{"address":720,"text":"{{key}} — uses “{{feature}}”, a lexicographic label set: it says how a word is used, not what it is, so no paradigm can be built on it","label":"grammar.issue.lexicographic-in-grammar"}
+{"address":721,"text":"{{key}} — two abbreviations share this identifier","label":"grammar.issue.duplicate-abbreviation"}
+{"address":722,"text":"Categories","label":"grammar.tabCategories"}
+{"address":723,"text":"Categories","label":"grammar.crumbL2Root"}
+{"address":724,"text":"Pick a category to say what this dictionary calls it and which features define one of its headwords — its gender, its conjugation group, the number a collective noun is cited in. Categories you have already named appear here too, so you can go one step deeper.","label":"grammar.l2RootHint"}
+{"address":725,"text":"Bind a part of speech under Primitives first — a category is made of what this language has declared.","label":"grammar.l2NoPos"}
+{"address":726,"text":"The features declared here are what the entry editor offers next, one step at a time, after a contributor picks this category. Each of their values opens a category of its own, as deep as this dictionary needs. What a word's forms vary over is not declared here: the inflection tables say which cells exist.","label":"grammar.l2CategoryHint"}
+{"address":727,"text":"No feature declared yet.","label":"grammar.l2NoInherent"}
+{"address":728,"text":"Withdraw {{feature}}","label":"grammar.l2Withdraw"}
+{"address":729,"text":"Categories below stand on this declaration — remove them first, or nothing would lead to them.","label":"grammar.l2WithdrawBlocked"}
+{"address":730,"text":"Only bound features are offered; bind a feature under Primitives first.","label":"grammar.l2DeclareHint"}
+{"address":731,"text":"One category per bound value of {{feature}} — {{bound}} of {{total}} named here. Open one to name it, or to go a step deeper. Naming is optional at every level: a level no word is ever cited at needs no abbreviation, and its own subcategories still do.","label":"grammar.l2FeatureHint"}
+{"address":732,"text":"No value of {{feature}} is bound yet — bind them under Primitives first.","label":"grammar.l2NoValues"}
+{"address":733,"text":"Rendered from its parts","label":"grammar.l2Decomposed"}
+{"address":734,"text":"What this dictionary calls it","label":"grammar.l2NamesTitle"}
+{"address":735,"text":"One abbreviation for this category. Where your tradition prints one label (“nf.”), name it here; where it prints two (“n. f.”), leave it unnamed and the parts render on their own. A headword flavour cited differently — a collective noun cited in the plural — is a category of its own, one step deeper.","label":"grammar.l2NamesHint"}
+{"address":736,"text":"This is the part of speech's own name, the one under Primitives — a bare part of speech has no separate category to name, so editing it here edits that row. To name what a feature adds, go a step deeper.","label":"grammar.l2NamesPosHint"}
+{"address":737,"text":"Not named yet — its parts render on their own.","label":"grammar.l2NoName"}
+{"address":738,"text":"+ name this category","label":"grammar.l2AddName"}
+{"address":739,"text":"Remove this name","label":"grammar.l2RemoveName"}
+{"address":740,"text":"What defines a headword of it","label":"grammar.l2InherentTitle"}
+{"address":741,"text":"Paradigms","label":"grammar.tabParadigms"}
+{"address":742,"text":"Paradigms","label":"grammar.crumbL5Root"}
+{"address":743,"text":"Rules that generate a word's forms from its headword — one set of tables per headword category, published as its own record.","label":"grammar.l5RootHint"}
+{"address":744,"text":"{{count}} value","label":"grammar.valueCount_one"}
+{"address":745,"text":"{{count}} values","label":"grammar.valueCount_other"}
+{"address":746,"text":"Declare a paradigm","label":"grammar.l5New"}
+{"address":747,"text":"No inflection tables declared yet.","label":"grammar.l5Empty"}
+{"address":748,"text":"Published. It appears in this list once the network has indexed it — usually a few seconds.","label":"grammar.l5Syncing"}
+{"address":749,"text":"Printed form","label":"grammar.abbreviationShortLabel"}
+{"address":750,"text":"Exactly as it appears in this dictionary, stops and all.","label":"grammar.abbreviationShortHint"}
+{"address":751,"text":"When to reach for it, and what it covers — “stands for” is the expansion, which is not always the explanation. In this language, and shown to readers.","label":"grammar.abbreviationNoteHint"}
+{"address":752,"text":"Which words fall under this category and how they are cited, in this language — the paragraph a dictionary's front matter puts under the heading. Shown to readers beside the label.","label":"grammar.categoryNoteHint"}
+{"address":753,"text":"Name","label":"grammar.l2NameCrumb"}
+{"address":754,"text":"nothing below","label":"grammar.l2SubcategoryCount_zero"}
+{"address":755,"text":"1 below","label":"grammar.l2SubcategoryCount_one"}
+{"address":756,"text":"{{count}} below","label":"grammar.l2SubcategoryCount_other"}
+{"address":757,"text":"Inflection tables","label":"paradigmEditor.title"}
+{"address":758,"text":"How this language builds a word's forms from its headword: the tables those forms are printed in, and the rules that fill each cell. Every entry of these categories inherits them; an entry's own irregular forms always win their cell.","label":"paradigmEditor.intro"}
+{"address":759,"text":"Loading the tables…","label":"paradigmEditor.loading"}
+{"address":760,"text":"These tables could not be read from their author's server, so they cannot be rewritten here without discarding them. Try again shortly.","label":"paradigmEditor.recordUnavailable"}
+{"address":761,"text":"Which headwords these tables are for","label":"paradigmEditor.selectorsTitle"}
+{"address":762,"text":"Pick the categories exactly as an entry is categorised. The tables reach a word whose headword is one of these and nothing broader, so a category and a narrower flavour of it are two paradigms rather than a rule and an exception. Several categories may share one set of tables.","label":"paradigmEditor.selectorsHint"}
+{"address":763,"text":"The record is filed under these categories, so they cannot be changed here: a different set of them is a different paradigm.","label":"paradigmEditor.selectorsLocked"}
+{"address":764,"text":"Remove this category","label":"paradigmEditor.removeSelector"}
+{"address":765,"text":"Use this one","label":"paradigmEditor.selectorKeep"}
+{"address":766,"text":"Start again","label":"paradigmEditor.selectorAbandon"}
+{"address":767,"text":"Write a category by hand","label":"paradigmEditor.selectorManualLabel"}
+{"address":768,"text":"NOUN|Gender=Masc","label":"paradigmEditor.selectorManualPlaceholder"}
+{"address":769,"text":"Add","label":"paradigmEditor.selectorSet"}
+{"address":770,"text":"These categories already have a paradigm. Rewriting one is a different act from starting one — open the published tables, so that nobody's work is overwritten unseen.","label":"paradigmEditor.collision"}
+{"address":771,"text":"Open the published tables","label":"paradigmEditor.collisionOpen"}
+{"address":772,"text":"Pick at least one headword category: it is what the record is filed under.","label":"paradigmEditor.needSelector"}
+{"address":773,"text":"What this paradigm is called","label":"paradigmEditor.labelTitle"}
+{"address":774,"text":"Full name (\"first declension\")","label":"paradigmEditor.labelLong"}
+{"address":775,"text":"Short form (\"1st decl.\")","label":"paradigmEditor.labelShort"}
+{"address":776,"text":"The tables","label":"paradigmEditor.tablesTitle"}
+{"address":777,"text":"Write the grid out as it should be printed: headings where a reader needs them, one cell per form, and a blank where a table has an empty corner. Click a cell to say what it is.","label":"paradigmEditor.tablesHint"}
+{"address":778,"text":"Caption (optional)","label":"paradigmEditor.tableName"}
+{"address":779,"text":"Remove this table","label":"paradigmEditor.removeTable"}
+{"address":780,"text":"Add a table","label":"paradigmEditor.addTable"}
+{"address":781,"text":"Insert a row here","label":"paradigmEditor.insertRow"}
+{"address":782,"text":"Remove this row","label":"paradigmEditor.removeRow"}
+{"address":783,"text":"Add a row at the end","label":"paradigmEditor.addRow"}
+{"address":784,"text":"Insert a column here","label":"paradigmEditor.insertColumn"}
+{"address":785,"text":"Remove this column","label":"paradigmEditor.removeColumn"}
+{"address":786,"text":"Add a column at the end","label":"paradigmEditor.addColumn"}
+{"address":787,"text":"The selected cell","label":"paradigmEditor.cellTitle"}
+{"address":788,"text":"Heading","label":"paradigmEditor.cellKind.title"}
+{"address":789,"text":"Form","label":"paradigmEditor.cellKind.form"}
+{"address":790,"text":"Blank","label":"paradigmEditor.cellKind.empty"}
+{"address":791,"text":"Covers {{rows}} × {{columns}}","label":"paradigmEditor.cellSpan"}
+{"address":792,"text":"Merge right","label":"paradigmEditor.mergeRight"}
+{"address":793,"text":"Merge down","label":"paradigmEditor.mergeDown"}
+{"address":794,"text":"Unmerge","label":"paradigmEditor.unmerge"}
+{"address":795,"text":"A merge only takes in blank cells, so nothing already written is lost — clear a cell first to merge over it. One form covering two cells is written as a single cell carrying both values (Gender=Fem,Masc), never as two cells that agree.","label":"paradigmEditor.mergeHint"}
+{"address":796,"text":"Heading, in this language","label":"paradigmEditor.cellTitleText"}
+{"address":797,"text":"(no heading yet)","label":"paradigmEditor.cellTitleEmpty"}
+{"address":798,"text":"Which form this cell holds","label":"paradigmEditor.cellAddress"}
+{"address":799,"text":"no rule","label":"paradigmEditor.cellManual"}
+{"address":800,"text":"{{count}} rule","label":"paradigmEditor.cellRules_one"}
+{"address":801,"text":"{{count}} rules","label":"paradigmEditor.cellRules_other"}
+{"address":802,"text":"Clear this address","label":"paradigmEditor.clearAddress"}
+{"address":803,"text":"Write an address by hand","label":"paradigmEditor.addressManualLabel"}
+{"address":804,"text":"Case=Gen|Number=Plur","label":"paradigmEditor.addressManualPlaceholder"}
+{"address":805,"text":"Set","label":"paradigmEditor.addressSet"}
+{"address":806,"text":"Forms the entry must supply","label":"paradigmEditor.requiresTitle"}
+{"address":807,"text":"Principal parts the rules cannot derive — a genitive, a preterite. Write the message in this language: a contributor whose entry lacks the form reads it exactly as you write it.","label":"paradigmEditor.requiresHint"}
+{"address":808,"text":"What to tell a contributor whose entry lacks this form","label":"paradigmEditor.requiresMessage"}
+{"address":809,"text":"Require another form","label":"paradigmEditor.requiresAdd"}
+{"address":810,"text":"Remove this requirement","label":"paradigmEditor.removeRequirement"}
+{"address":811,"text":"How this cell is built","label":"paradigmEditor.rulesTitle"}
+{"address":812,"text":"The first rule whose condition the base satisfies fills the cell, so order matters. Put the specific ones above the general one.","label":"paradigmEditor.rulesOrderHint"}
+{"address":813,"text":"No rule. This cell can only be filled by an entry writing the form out — which is what a reader is shown, differently from a cell whose rules produced nothing.","label":"paradigmEditor.rulesEmpty"}
+{"address":814,"text":"Add a rule","label":"paradigmEditor.rulesAdd"}
+{"address":815,"text":"Built from","label":"paradigmEditor.ruleBase"}
+{"address":816,"text":"the headword","label":"paradigmEditor.ruleBaseLemma"}
+{"address":817,"text":"Only when the base ends in (pattern)","label":"paradigmEditor.ruleMatch"}
+{"address":818,"text":"Remove from the end","label":"paradigmEditor.ruleStrip"}
+{"address":819,"text":"Add to the end","label":"paradigmEditor.ruleAdd"}
+{"address":820,"text":"Remove from the front","label":"paradigmEditor.rulePrefixStrip"}
+{"address":821,"text":"Add to the front","label":"paradigmEditor.rulePrefixAdd"}
+{"address":822,"text":"Apply this rule earlier","label":"paradigmEditor.moveEarlier"}
+{"address":823,"text":"Apply this rule later","label":"paradigmEditor.moveLater"}
+{"address":824,"text":"Remove this rule","label":"paradigmEditor.removeRule"}
+{"address":825,"text":"Try it on a word","label":"paradigmEditor.previewTitle"}
+{"address":826,"text":"A headword to test the tables on","label":"paradigmEditor.previewLemma"}
+{"address":827,"text":"Draw one","label":"paradigmEditor.previewRoll"}
+{"address":828,"text":"Its {{address}}","label":"paradigmEditor.previewSample"}
+{"address":829,"text":"This word is missing a form the rules need","label":"paradigmEditor.previewMissingTitle"}
+{"address":830,"text":"Notes","label":"paradigmEditor.notesTitle"}
+{"address":831,"text":"Add a note","label":"paradigmEditor.addNote"}
+{"address":832,"text":"Remove this note","label":"paradigmEditor.removeNote"}
+{"address":833,"text":"References","label":"paradigmEditor.referencesTitle"}
+{"address":834,"text":"Reference","label":"paradigmEditor.referenceText"}
+{"address":835,"text":"Link (optional)","label":"paradigmEditor.referenceUrl"}
+{"address":836,"text":"Add a reference","label":"paradigmEditor.addReference"}
+{"address":837,"text":"Remove this reference","label":"paradigmEditor.removeReference"}
+{"address":838,"text":"Publish the tables","label":"paradigmEditor.publish"}
+{"address":839,"text":"Publishing…","label":"paradigmEditor.publishing"}
+{"address":840,"text":"Cancel","label":"paradigmEditor.cancel"}
+{"address":841,"text":"These tables address no form at all: add at least one form cell, or the paradigm generates nothing.","label":"paradigmEditor.issue.no-cells"}
+{"address":842,"text":"This grid does not tile a rectangle once the merged cells are counted, so no reader can draw it.","label":"paradigmEditor.issue.ragged-table"}
+{"address":843,"text":"Two cells hold the same form, so which of them a word's form lands in would be an accident of order.","label":"paradigmEditor.issue.duplicate-cell"}
+{"address":844,"text":"This rule builds on a form nothing supplies: neither a required form nor another cell of these tables.","label":"paradigmEditor.issue.unknown-base"}
+{"address":845,"text":"These cells build on each other in a circle, so none of them can start.","label":"paradigmEditor.issue.base-cycle"}
+{"address":846,"text":"This condition is not a usable pattern.","label":"paradigmEditor.issue.invalid-match"}
+{"address":847,"text":"A required form needs a message: it is what a contributor is shown when their entry lacks it.","label":"paradigmEditor.issue.empty-message"}
+{"address":848,"text":"These tables cover more cells than a page can hold. Remove rows, columns or a whole table.","label":"paradigmEditor.issue.too-many-cells"}
+{"address":849,"text":"Somebody else changed these tables while you had them open. Reload and make your changes again, so theirs are not overwritten.","label":"paradigmEditor.errors.stale"}
+{"address":850,"text":"The tables could not be written to your PDS. Try again.","label":"paradigmEditor.errors.writeFailed"}
+{"address":851,"text":"These tables could not be loaded for editing. Try again shortly.","label":"paradigmEditor.errors.loadFailed"}
+{"address":852,"text":"Main","label":"nav.label"}
+{"address":853,"text":"Learn","label":"nav.learn"}
+{"address":854,"text":"Store","label":"nav.store"}
+{"address":855,"text":"The dictionary","label":"nav.dictionary"}
+{"address":856,"text":"The dictionary is a sub-project: kept, out of the main navigation.","label":"nav.dictionaryNote"}
+{"address":857,"text":"Docs","label":"nav.docs"}
+{"address":858,"text":"Fill the gap","label":"learn.title"}
+{"address":859,"text":"Items come at random from every certified corpus in the language you study. Playing teaches you and rates the masks at once.","label":"learn.lede"}
+{"address":860,"text":"Studying","label":"learn.studying"}
+{"address":861,"text":"Hint in","label":"learn.hintIn"}
+{"address":862,"text":"No hint","label":"learn.noHintLanguage"}
+{"address":863,"text":"Show the translation","label":"learn.showHint"}
+{"address":864,"text":"No translation in this language yet.","label":"learn.hintUnavailable"}
+{"address":865,"text":"Answering after seeing the translation counts as a draw: nothing moves.","label":"learn.hintCost"}
+{"address":866,"text":"Your answer","label":"learn.answer"}
+{"address":867,"text":"Type the missing letters","label":"learn.placeholder"}
+{"address":868,"text":"Check","label":"learn.check"}
+{"address":869,"text":"Next","label":"learn.next"}
+{"address":870,"text":"I don't know","label":"learn.skip"}
+{"address":871,"text":"Drawing an item…","label":"learn.loading"}
+{"address":872,"text":"Nothing to play in this language yet.","label":"learn.nothing"}
+{"address":873,"text":"Could not load an item: {{message}}","label":"learn.error"}
+{"address":874,"text":"Try again","label":"learn.retry"}
+{"address":875,"text":"You are offline and no item is kept ahead for this language.","label":"learn.offlineEmpty"}
+{"address":876,"text":"Offline item: your answer is kept and sent when the connection returns.","label":"learn.offlineRound"}
+{"address":877,"text":"Right!","label":"learn.correct"}
+{"address":878,"text":"Almost! One character off: correct it and check again.","label":"learn.almost"}
+{"address":879,"text":"Not quite. The answer was:","label":"learn.wrong"}
+{"address":880,"text":"Found with the translation: a draw, nothing moves.","label":"learn.draw"}
+{"address":881,"text":"Word minus its first letter","label":"learn.kinds.word-minus-first"}
+{"address":882,"text":"Part of a word","label":"learn.kinds.word-part"}
+{"address":883,"text":"One letter","label":"learn.kinds.letter"}
+{"address":884,"text":"Reference: {{corpus}} · address {{address}}","label":"learn.origin"}
+{"address":885,"text":"Dictionary entry","label":"learn.entryOrigin"}
+{"address":886,"text":"Your rating in {{language}}","label":"learn.ratingTitle"}
+{"address":887,"text":"± {{rd}} · Glicko-2, never below 0. One rating per studied language, whatever the hint language.","label":"learn.ratingNote"}
+{"address":888,"text":"This item's exercise document","label":"learn.exerciseTitle"}
+{"address":889,"text":"One per item, shown once you have answered. Proven masks are balanced against new trials; failed ones are never re-created.","label":"learn.exerciseNote"}
+{"address":890,"text":"proven","label":"learn.maskState.proven"}
+{"address":891,"text":"trial","label":"learn.maskState.trial"}
+{"address":892,"text":"failed","label":"learn.maskState.failed"}
+{"address":893,"text":"{{kind}} · {{rating}} ± {{rd}} · {{plays}} plays","label":"learn.maskLine"}
+{"address":894,"text":"playing","label":"learn.playing"}
+{"address":895,"text":"Why the change","label":"learn.whyTitle"}
+{"address":896,"text":"Answer to see how the update is weighted. A miss on a mask whose own rating is still uncertain costs you little.","label":"learn.whyBefore"}
+{"address":897,"text":"{{before}} → {{after}}. Weight of this round for you: {{weight}} (the mask's certainty).","label":"learn.whyAfter"}
+{"address":898,"text":"Answers waiting to be sent: {{count}}","label":"learn.queue"}
+{"address":899,"text":"On-screen keyboard","label":"learn.keyboard"}
+{"address":900,"text":"Hide the keyboard","label":"learn.keyboardHide"}
+{"address":901,"text":"Show the on-screen keyboard","label":"learn.keyboardShow"}
+{"address":902,"text":"No on-screen layout for this language yet: use your device's keyboard or input method.","label":"learn.keyboardNone"}
+{"address":903,"text":"Space","label":"learn.space"}
+{"address":904,"text":"Delete","label":"learn.delete"}
+{"address":905,"text":"{{count}} letter missing","label":"learn.slots_one"}
+{"address":906,"text":"{{count}} letters missing","label":"learn.slots_other"}
+{"address":907,"text":"Was this exercise unfair?","label":"learn.contestTitle"}
+{"address":908,"text":"Contesting takes this round back: your rating is restored. You earn one contest per right answer found without the translation, up to {{max}}.","label":"learn.contestNote"}
+{"address":909,"text":"Contests available: {{count}}","label":"learn.contestLeft"}
+{"address":910,"text":"This gap is not relevant","label":"learn.contestMask"}
+{"address":911,"text":"This sentence is unfit for learning","label":"learn.contestItem"}
+{"address":912,"text":"Answer right without the translation to earn a contest.","label":"learn.contestNone"}
+{"address":913,"text":"Contesting needs a connection: this answer was kept offline.","label":"learn.contestOffline"}
+{"address":914,"text":"Contest saved: this gap will not be played again. Your rating is back to {{rating}}.","label":"learn.contestedMask"}
+{"address":915,"text":"Contest saved: this sentence leaves the exercises. Your rating is back to {{rating}}.","label":"learn.contestedItem"}
+{"address":916,"text":"Could not save the contest: {{message}}","label":"learn.contestError"}
+{"address":917,"text":"Corpus store","label":"store.title"}
+{"address":918,"text":"Plugins hold one or more corpora, and later media and lessons. Public by default; a teacher's plugin may be private and paid. What evaluates stays accessible: a private plugin's segments still turn up at random in normal play, but cannot be browsed.","label":"store.lede"}
+{"address":919,"text":"Language","label":"store.language"}
+{"address":920,"text":"All languages","label":"store.allLanguages"}
+{"address":921,"text":"Visibility","label":"store.visibility"}
+{"address":922,"text":"Public and private","label":"store.anyVisibility"}
+{"address":923,"text":"Public","label":"store.public"}
+{"address":924,"text":"Private","label":"store.private"}
+{"address":925,"text":"Price","label":"store.price"}
+{"address":926,"text":"Any","label":"store.anyPrice"}
+{"address":927,"text":"Free","label":"store.free"}
+{"address":928,"text":"Paid","label":"store.paid"}
+{"address":929,"text":"Certified only","label":"store.certifiedOnly"}
+{"address":930,"text":"Certified","label":"store.certified"}
+{"address":931,"text":"Search","label":"store.search"}
+{"address":932,"text":"Title or description","label":"store.searchPlaceholder"}
+{"address":933,"text":"No plugin matches these filters.","label":"store.empty"}
+{"address":934,"text":"Could not load the store: {{message}}","label":"store.loadError"}
+{"address":935,"text":"{{languages}} languages · {{addresses}} addresses","label":"store.stats"}
+{"address":936,"text":"€{{price}}","label":"store.priceValue"}
+{"address":937,"text":"Prices are displayed only: no payment exists yet.","label":"store.priceNote"}
+{"address":938,"text":"← Store","label":"store.back"}
+{"address":939,"text":"Play this plugin","label":"store.play"}
+{"address":940,"text":"Open the corpus","label":"store.openCorpus"}
+{"address":941,"text":"Corpora in this plugin","label":"store.corpora"}
+{"address":942,"text":"Corpus","label":"store.corpus"}
+{"address":943,"text":"Addresses","label":"store.addresses"}
+{"address":944,"text":"Languages","label":"store.languages"}
+{"address":945,"text":"Source language","label":"store.sourceLanguage"}
+{"address":946,"text":"Certified for normal play","label":"store.certifiedTitle"}
+{"address":947,"text":"Uploaded by an allow-listed account, so its segments feed everyone's random play.","label":"store.certifiedNote"}
+{"address":948,"text":"Not certified: its segments are not drawn in normal play.","label":"store.uncertifiedNote"}
+{"address":949,"text":"Licence","label":"store.licence"}
+{"address":950,"text":"Version","label":"store.version"}
+{"address":951,"text":"This plugin does not exist.","label":"store.notFound"}
+{"address":952,"text":"← {{plugin}}","label":"corpusView.back"}
+{"address":953,"text":"{{corpus}} · editions","label":"corpusView.title"}
+{"address":954,"text":"One edition per corpus × language tracks how far each translation has come. The sentences themselves are not shown here: you meet them, at random, as exercises.","label":"corpusView.lede"}
+{"address":955,"text":"Per-language progress","label":"corpusView.progress"}
+{"address":956,"text":"Translated","label":"corpusView.translated"}
+{"address":957,"text":"To verify","label":"corpusView.toVerify"}
+{"address":958,"text":"To translate","label":"corpusView.toTranslate"}
+{"address":959,"text":"Filter languages","label":"corpusView.filter"}
+{"address":960,"text":"Showing {{shown}} of {{total}} editions.","label":"corpusView.showing"}
+{"address":961,"text":"Show all","label":"corpusView.showAll"}
+{"address":962,"text":"Description","label":"corpusView.description"}
+{"address":963,"text":"This corpus belongs to a private plugin: its segments are played at random.","label":"corpusView.private"}
+{"address":964,"text":"This corpus does not exist.","label":"corpusView.notFound"}
+{"address":965,"text":"Citation","label":"corpusView.citation"}
+{"address":966,"text":"Docs sections","label":"docs.label"}
+{"address":967,"text":"There is no docs page called “{{page}}”.","label":"docs.notFound"}
+{"address":968,"text":"Open the first page","label":"docs.backToFirst"}

@@ -457,12 +457,14 @@ importer (ADR-0022 §3), so this fixture follows different rules from everything
 | C-01 | store card and filters | a public plugin **with a display price**, so price and certified badges render and the Paid + language filters isolate it |
 | C-02 | plugin page | one corpus, its licence, version, source language and uploader DID |
 | C-03 | edition progress | two editions with all three states (translated, to verify, to translate) |
-| C-04 | description range | `description: [1, 2]` shown on the viewer |
-| C-05 | the address table | a **partial** hint edition: a to-verify line and two missing addresses (`—`) |
+| C-04 | no sentence on the viewer | the viewer shows editions, completion, summary and citation, **no sentence and no address** (since 2026-12-21), and `GET /corpora/:key/segments` is 404 |
+| C-05 | partial edition | the **partial** hint edition's progress bar shows to-verify and to-translate shares |
 | C-06 | playable languages | both tags on `/corpora/languages` and in the Studying selector |
-| C-07 | play, correct answer | the rating moves up from 1000 with the certainty weight shown; the exercise document lists the three mask kinds |
+| C-07 | play, correct answer | the masked word is one framed unit with one dash per missing letter; no kind or source chip before answering; the rating moves up with the certainty weight shown; the exercise document and the reference (corpus · address) appear only after answering; one contest is earned |
 | C-08 | the hint | a qtq translation reached through a `translations` edge; answering after it is a draw |
 | C-09 | play, a miss | the rating goes down (floor 0) and the answer is revealed |
+| C-14 | contest | after a miss with a contest banked: "This gap is not relevant" fails the mask, "This sentence is unfit" writes an `itemExclusions` document and nulls the exercise's rating; either way the rating returns to its value before the round and one contest is spent |
+| C-15 | internal word-part | `POST /learn/exercises` refuses a `word-part` touching its word's first or last letter |
 | C-10 | no hint available | addresses without a qtq line say so, and `/learn/next` returns `hint: null` |
 | C-11 | docs | all five `/docs` pages render with their numbers filled; an unknown slug has its own page |
 | C-12 | idempotent import | a re-import writes nothing |
@@ -470,6 +472,9 @@ importer (ADR-0022 §3), so this fixture follows different rules from everything
 
 **Verified 2026-12-20** (night item 8): every row passed in the browser against a local API,
 except C-10 and C-12, checked with curl and the importer.
+**Verified 2026-12-21** (v0.32.0 gate, first field report): every row passed against a local
+API, C-01 to C-11 and C-14 in the browser, C-12 with the importer, C-13 against `ci.yml` and the
+Dockerfile, C-15 with curl.
 
 ---
 

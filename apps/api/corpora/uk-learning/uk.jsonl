@@ -150,3 +150,13 @@
 {"address": 150, "text": "Він устиг вскочити в останній вагон, коли двері вже зачинялися.", "state": "to-verify", "difficulty": 1500, "tags": ["simultanéité"]}
 {"address": 151, "text": "Ця стежка веде до старого млина, що стоїть на березі річки.", "state": "to-verify", "difficulty": 1500, "tags": ["relative що"]}
 {"address": 152, "text": "Краще запитати двічі, ніж потім переробляти всю роботу.", "state": "to-verify", "difficulty": 1500, "tags": ["comparaison ніж"]}
+{"address": 153, "text": "Я п'ю чай з молоком.", "state": "to-verify", "difficulty": 1000, "tags": ["présent"]}
+{"address": 154, "text": "Сьогодні дуже холодно.", "state": "to-verify", "difficulty": 1000, "tags": ["adverbe"]}
+{"address": 155, "text": "Мій брат живе в Києві.", "state": "to-verify", "difficulty": 1050, "tags": ["locatif"]}
+{"address": 156, "text": "Котра зараз година?", "state": "to-verify", "difficulty": 1000, "tags": ["question"]}
+{"address": 157, "text": "У неї є маленький собака.", "state": "to-verify", "difficulty": 1050, "tags": ["у кого є"]}
+{"address": 158, "text": "Мама готує борщ на вечерю.", "state": "to-verify", "difficulty": 1050, "tags": ["accusatif"]}
+{"address": 159, "text": "Де ти купила цей хліб?", "state": "to-verify", "difficulty": 1100, "tags": ["passé"]}
+{"address": 160, "text": "Ми йдемо в парк після школи.", "state": "to-verify", "difficulty": 1100, "tags": ["після + génitif"]}
+{"address": 161, "text": "Мені подобається читати книжки.", "state": "to-verify", "difficulty": 1100, "tags": ["подобатися"]}
+{"address": 162, "text": "Я не розумію цього слова.", "state": "to-verify", "difficulty": 1150, "tags": ["négation + génitif"]}

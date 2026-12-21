@@ -2,7 +2,7 @@
 // server validates every proposal with the same rules (apps/api/src/learning/masks.ts), so a
 // proposal refused there is simply skipped. Positions are Unicode grapheme-cluster indices.
 
-import { MASK_KINDS, type Mask, type MaskKind, type MaskProposal } from "@leksis/types";
+import { LEARNING_SETTINGS, MASK_KINDS, type Mask, type MaskKind, type MaskProposal } from "@leksis/types";
 
 const graphemeSegmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 
@@ -51,8 +51,9 @@ export function proposeMask(text: string, language: string, kind: MaskKind, rng:
     case "word-minus-first":
       return { kind, start: ws + 1, end: we };
     case "word-part": {
+      // Strictly inside the word: its first and last graphemes stay visible.
       const length = 2 + Math.floor(rng() * (wl - 3)); // 2 … wl − 2
-      const start = ws + Math.floor(rng() * (wl - length + 1));
+      const start = ws + 1 + Math.floor(rng() * (wl - 1 - length)); // ws + 1 … we − 1 − length
       return { kind, start, end: start + length };
     }
     case "letter": {
@@ -82,20 +83,82 @@ export function freshProposals(text: string, language: string, taken: Set<string
 }
 
 /**
- * What to play on an existing exercise document (ADR-0022 §7): proven masks are balanced against
- * trials and new ones; failed masks are never played or re-created. Returns a mask to play, or
- * null when a new proposal should be tried instead.
+ * What to play on an existing exercise document (ADR-0022 §7, docs "Mask choice"): rounds are
+ * shared between measuring the learner on a proven mask, calibrating a mask on trial and
+ * creating a new mask, by `LEARNING_SETTINGS.maskMix`; an empty bucket passes its share on, in
+ * that order. Failed masks are never played or re-created, and no new mask is created while the
+ * exercise holds `maxTrialMasks` trials. Returns a mask to play, or null when a new proposal
+ * should be tried instead.
+ *
+ * `playable` filters out masks the current display rules no longer allow (a word-part touching
+ * its word's edge, created before the rule existed).
  */
-export function chooseMask(masks: Mask[], learnerRating: number, rng: () => number = Math.random): Mask | null {
-  const proven = masks.filter((m) => m.state === "proven");
-  const trial = masks.filter((m) => m.state === "trial");
+export function chooseMask(
+  masks: Mask[],
+  learnerRating: number,
+  rng: () => number = Math.random,
+  playable: (m: Mask) => boolean = () => true,
+): Mask | null {
+  const { proven: pShare, trial: tShare } = LEARNING_SETTINGS.maskMix;
+  const live = masks.filter(playable);
+  const proven = live.filter((m) => m.state === "proven");
+  const trial = live.filter((m) => m.state === "trial");
+  // Only trials still allowed by the rules hold a slot (the server counts the same way).
+  const canCreate = trial.length < LEARNING_SETTINGS.maxTrialMasks;
   const r = rng();
-  // Closest to the learner among the proven ones: they are what the rating can trust.
-  if (proven.length && r < 0.5) {
-    return [...proven].sort((a, b) => Math.abs(a.rating.r - learnerRating) - Math.abs(b.rating.r - learnerRating))[0]!;
-  }
-  if (trial.length && r < 0.85) return pick(trial, rng);
-  return null;
+  const closest = (xs: Mask[]) => [...xs].sort((a, b) => Math.abs(a.rating.r - learnerRating) - Math.abs(b.rating.r - learnerRating))[0]!;
+  // Proven first (closest to the learner: they are what the rating can trust), then trials, then new.
+  if (proven.length && (r < pShare || (!trial.length && !canCreate))) return closest(proven);
+  if (trial.length && (r < pShare + tShare || !canCreate || !proven.length)) return pick(trial, rng);
+  if (canCreate) return null;
+  return proven.length ? closest(proven) : null;
+}
+
+/** False for a word-part mask that starts or ends its word (allowed before 2026-12-21). */
+export function maskFitsRules(text: string, language: string, m: Pick<Mask, "kind" | "start" | "end">): boolean {
+  if (m.kind !== "word-part") return true;
+  const w = wordRanges(text, language).find(([ws, we]) => ws <= m.start && m.end <= we);
+  return !!w && m.start > w[0] && m.end < w[1];
+}
+
+/** The text around a mask, cut at the masked word so that word is drawn as one unbreakable unit. */
+export interface MaskedParts {
+  /** Text before the masked word. */
+  before: string;
+  /** Visible graphemes of the masked word before the hidden run (may be empty). */
+  wordBefore: string;
+  hidden: string;
+  /** Visible graphemes of the masked word after the hidden run (may be empty). */
+  wordAfter: string;
+  /** Text after the masked word. */
+  after: string;
+  /** Number of hidden graphemes: what the slots show. */
+  slots: number;
+}
+
+/** Cut the split around the word that contains the hidden run. */
+export function splitAtMaskWord(
+  text: string,
+  language: string,
+  mask: Pick<MaskProposal, "start" | "end"> & { answers?: string[] },
+): MaskedParts {
+  const p = splitAtMask(text, mask);
+  const slots = graphemes(p.hidden).length;
+  // The unit is the word as the language's own word segmentation sees it (the same ranges the
+  // mask rules use), so it works for every language, with or without spaces between words.
+  const g = graphemes(text);
+  const local = g.slice(mask.start, mask.end).join("") === p.hidden;
+  const word = local ? wordRanges(text, language).find(([ws, we]) => ws <= mask.start && mask.end <= we) : undefined;
+  if (!word) return { before: p.before, wordBefore: "", hidden: p.hidden, wordAfter: "", after: p.after, slots };
+  const [ws, we] = word;
+  return {
+    before: g.slice(0, ws).join(""),
+    wordBefore: g.slice(ws, mask.start).join(""),
+    hidden: p.hidden,
+    wordAfter: g.slice(mask.end, we).join(""),
+    after: g.slice(we).join(""),
+    slots,
+  };
 }
 
 /**

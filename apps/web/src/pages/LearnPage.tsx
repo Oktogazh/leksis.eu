@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import type { PlayableLanguage } from "@leksis/types";
+import { LEARNING_SETTINGS, type ContestScope, type PlayableLanguage, type Rating } from "@leksis/types";
 import { VirtualKeyboard } from "../components/VirtualKeyboard";
 import {
   answer,
+  contest,
   fetchPlayableLanguages,
   fillReserve,
   languageName,
@@ -14,8 +15,7 @@ import {
   type AnswerResult,
   type Round,
 } from "../lib/learn-client";
-import { splitAtMask } from "../lib/learn-masks";
-import { corpusPath, navigateTo } from "../lib/routes";
+import { splitAtMaskWord } from "../lib/learn-masks";
 import { useVirtualKeyboard } from "../lib/virtual-keyboard";
 
 type Phase = "loading" | "answer" | "almost" | "done" | "empty" | "error";
@@ -35,6 +35,88 @@ function initialHint(): string | null {
  * time, drawn by the server near the learner's rating; the mask is chosen here, on the fly,
  * from the item's exercise document (or proposed and added to it).
  */
+/** The input of a masked run: one dash per hidden grapheme, in a monospace face so letters land on them. */
+function slotStyle(slots: number): CSSProperties {
+  return {
+    // One extra half-ch so the last letter's trailing spacing never scrolls the field.
+    width: `${slots * 1.5 + 0.5}ch`,
+    paddingLeft: "0.25ch",
+    letterSpacing: "0.5ch",
+    backgroundImage: "repeating-linear-gradient(90deg, currentColor 0 1.1ch, transparent 1.1ch 1.5ch)",
+    backgroundSize: "100% 2px",
+    backgroundRepeat: "no-repeat",
+    backgroundPosition: "0.2ch 100%",
+  };
+}
+
+/**
+ * After a lost round: contest it, if the learner has earned the right (docs: "Contesting an
+ * exercise"). Either the gap is not relevant (the mask fails) or the sentence is unfit for
+ * learning (the item is excluded). Either way the round is taken back.
+ */
+function ContestPanel({
+  round,
+  result,
+  contests,
+  onContested,
+}: {
+  round: Round;
+  result: AnswerResult;
+  contests: number;
+  onContested: (rating: Rating) => void;
+}) {
+  const { t } = useTranslation();
+  const [done, setDone] = useState<{ scope: ContestScope; rating: Rating } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const attempt = result.server?.attempt ?? null;
+
+  async function send(scope: ContestScope) {
+    if (!attempt) return;
+    setBusy(true);
+    setError("");
+    try {
+      const res = await contest(attempt, scope, round.item.language);
+      setDone({ scope, rating: res.learner });
+      onContested(res.learner);
+    } catch (err) {
+      setError(t("learn.contestError", { message: err instanceof Error ? err.message : String(err) }));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (done) {
+    return (
+      <p className="rounded-lg bg-surface-muted px-3 py-2 text-sm text-content">
+        {t(done.scope === "mask" ? "learn.contestedMask" : "learn.contestedItem", { rating: Math.round(done.rating.r) })}
+      </p>
+    );
+  }
+  return (
+    <div className="space-y-2 rounded-lg border border-dashed px-3 py-2">
+      <p className="text-sm font-medium text-content">{t("learn.contestTitle")}</p>
+      <p className="text-xs text-content-muted">{t("learn.contestNote", { max: LEARNING_SETTINGS.maxContests })}</p>
+      {!attempt ? (
+        <p className="text-xs text-content-subtle">{t("learn.contestOffline")}</p>
+      ) : contests < 1 ? (
+        <p className="text-xs text-content-subtle">{t("learn.contestNone")}</p>
+      ) : (
+        <div className="flex flex-wrap gap-2">
+          <button type="button" disabled={busy} onClick={() => void send("mask")} className="rounded-lg border px-3 py-1.5 text-sm text-content hover:border-primary disabled:opacity-50">
+            {t("learn.contestMask")}
+          </button>
+          <button type="button" disabled={busy} onClick={() => void send("item")} className="rounded-lg border px-3 py-1.5 text-sm text-content hover:border-primary disabled:opacity-50">
+            {t("learn.contestItem")}
+          </button>
+          <span className="self-center text-xs text-content-subtle">{t("learn.contestLeft", { count: contests })}</span>
+        </div>
+      )}
+      {error && <p className="text-xs text-danger">{error}</p>}
+    </div>
+  );
+}
+
 export function LearnPage() {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
@@ -47,8 +129,10 @@ export function LearnPage() {
   const [value, setValue] = useState("");
   const [hintShown, setHintShown] = useState(false);
   const [result, setResult] = useState<AnswerResult | null>(null);
+  const [restored, setRestored] = useState<Rating | null>(null);
   const [busy, setBusy] = useState(false);
   const [queued, setQueued] = useState(() => localState().queue.length);
+  const [contests, setContests] = useState(() => localState().contests);
   const input = useRef<HTMLInputElement>(null);
   const nextButton = useRef<HTMLButtonElement>(null);
   const keyboard = useVirtualKeyboard(round?.item.language ?? study, input, setValue, {
@@ -56,7 +140,14 @@ export function LearnPage() {
     onShownChange: (keyboard) => setPreference({ keyboard }),
   });
 
-  useEffect(() => onLocalChange(() => setQueued(localState().queue.length)), []);
+  useEffect(
+    () =>
+      onLocalChange(() => {
+        setQueued(localState().queue.length);
+        setContests(localState().contests);
+      }),
+    [],
+  );
 
   useEffect(() => {
     fetchPlayableLanguages()
@@ -88,6 +179,7 @@ export function LearnPage() {
     setValue("");
     setHintShown(false);
     setResult(null);
+    setRestored(null);
     try {
       const r = await nextRound(study, hintRef.current);
       if (id !== loadId.current) return;
@@ -149,9 +241,9 @@ export function LearnPage() {
     else void submit(value);
   }
 
-  const rating = result?.server?.learner.after ?? round?.learner ?? (study ? localState().ratings[study] : undefined);
+  const rating = restored ?? result?.server?.learner.after ?? round?.learner ?? (study ? localState().ratings[study] : undefined);
   const name = (tag: string) => languageName(tag, locale);
-  const parts = round ? splitAtMask(round.item.text, round.mask) : null;
+  const parts = round ? splitAtMaskWord(round.item.text, round.item.language, round.mask) : null;
   const answering = phase === "answer" || phase === "almost";
 
   return (
@@ -180,26 +272,6 @@ export function LearnPage() {
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
         <section className="space-y-4 rounded-2xl border bg-surface p-5" aria-live="polite">
-          {round && (
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="rounded-full bg-primary/10 px-3 py-1 font-medium text-primary">{t(`learn.kinds.${round.mask.kind}`)}</span>
-              {round.item.origin ? (
-                <a
-                  href={corpusPath(round.item.origin.corpus, round.item.language)}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    navigateTo(corpusPath(round.item.origin!.corpus, round.item.language));
-                  }}
-                  className="rounded-full border px-3 py-1 text-content-muted hover:text-primary"
-                >
-                  {t("learn.origin", { corpus: round.item.origin.corpus, address: round.item.origin.address })}
-                </a>
-              ) : (
-                <span className="rounded-full border px-3 py-1 text-content-muted">{t("learn.entryOrigin")}</span>
-              )}
-            </div>
-          )}
-
           {phase === "loading" && <p className="py-8 text-content-muted">{t("learn.loading")}</p>}
           {phase === "empty" && <p className="py-8 text-content-muted">{navigator.onLine === false ? t("learn.offlineEmpty") : t("learn.nothing")}</p>}
           {phase === "error" && (
@@ -215,28 +287,36 @@ export function LearnPage() {
             <form onSubmit={onSubmit} className="space-y-4">
               <p lang={round.item.language} className="font-serif text-2xl leading-relaxed text-content">
                 {parts.before}
-                {answering ? (
-                  <input
-                    ref={input}
-                    value={value}
-                    onChange={(e) => setValue(e.target.value)}
-                    inputMode={keyboard.inputMode}
-                    autoComplete="off"
-                    autoCapitalize="off"
-                    autoCorrect="off"
-                    spellCheck={false}
-                    aria-label={t("learn.answer")}
-                    placeholder="…"
-                    size={Math.max(3, [...parts.hidden].length + 1)}
-                    className="mx-0.5 inline-block rounded-md border-b-2 border-primary bg-primary/5 px-1 text-center font-serif text-2xl text-content focus:outline-none focus:ring-2"
-                  />
-                ) : (
-                  <mark
-                    className={`rounded px-0.5 ${result?.verdict === "correct" ? "bg-primary/20 text-content" : "bg-danger/20 text-content"}`}
-                  >
-                    {result?.solution ?? parts.hidden}
-                  </mark>
-                )}
+                {/* The masked word is one unit that never breaks across lines: its visible letters,
+                    then one slot per hidden letter, framed so where the word starts and ends is plain. */}
+                <span className="inline-flex items-baseline whitespace-nowrap rounded-md bg-primary/5 px-1 ring-1 ring-primary/30">
+                  {parts.wordBefore}
+                  {answering ? (
+                    <>
+                      <input
+                        ref={input}
+                        value={value}
+                        onChange={(e) => setValue(e.target.value)}
+                        inputMode={keyboard.inputMode}
+                        autoComplete="off"
+                        autoCapitalize="off"
+                        autoCorrect="off"
+                        spellCheck={false}
+                        aria-label={`${t("learn.answer")} (${t("learn.slots", { count: parts.slots })})`}
+                        style={slotStyle(parts.slots)}
+                        className="mx-px inline-block bg-transparent font-mono text-2xl text-content focus:outline-none"
+                      />
+                      <sup className="ml-0.5 select-none font-sans text-[0.55rem] text-content-subtle" aria-hidden>
+                        {parts.slots}
+                      </sup>
+                    </>
+                  ) : (
+                    <mark className={`rounded px-0.5 ${result?.verdict === "correct" ? "bg-primary/20 text-content" : "bg-danger/20 text-content"}`}>
+                      {result?.solution ?? parts.hidden}
+                    </mark>
+                  )}
+                  {parts.wordAfter}
+                </span>
                 {parts.after}
               </p>
 
@@ -287,6 +367,12 @@ export function LearnPage() {
                     : `${t("learn.wrong")} ${result.solution ?? parts.hidden}`}
                 </p>
               )}
+              {phase === "done" && round.item.origin && (
+                <p className="text-xs text-content-subtle">{t("learn.origin", { corpus: round.item.origin.corpus, address: round.item.origin.address })}</p>
+              )}
+              {phase === "done" && result?.verdict === "wrong" && (
+                <ContestPanel round={round} result={result} contests={contests} onContested={setRestored} />
+              )}
               {round.offline && <p className="text-xs text-content-subtle">{t("learn.offlineRound")}</p>}
 
               <div className="flex flex-wrap gap-2">
@@ -332,7 +418,7 @@ export function LearnPage() {
             <p className="mt-1 font-mono text-3xl text-content">{rating ? Math.round(rating.r) : "—"}</p>
             <p className="mt-1 text-xs text-content-muted">{t("learn.ratingNote", { rd: rating ? Math.round(rating.rd) : "—" })}</p>
           </div>
-          {round && (
+          {round && phase === "done" && (
             <div className="rounded-2xl border bg-surface p-4">
               <h2 className="text-sm font-semibold text-content">{t("learn.exerciseTitle")}</h2>
               <p className="mt-1 text-xs text-content-muted">{t("learn.exerciseNote")}</p>
@@ -362,6 +448,7 @@ export function LearnPage() {
                 : t("learn.whyBefore")}
             </p>
             <p className="mt-2 text-xs text-content-muted">{t("learn.queue", { count: queued })}</p>
+            <p className="mt-1 text-xs text-content-muted">{t("learn.contestLeft", { count: contests })}</p>
           </div>
         </aside>
       </div>

@@ -20,7 +20,10 @@ import {
   type AttemptDoc,
   type AttemptRequest,
   type AttemptResponse,
+  type ContestRequest,
+  type ContestResponse,
   type ExerciseDoc,
+  type ItemExclusionDoc,
   type ExerciseWriteResponse,
   type ItemRef,
   type LearnerDoc,
@@ -105,7 +108,7 @@ export class LearningService {
 
   private async certifiedCorpora(): Promise<string[]> {
     if (this.certifiedCache && Date.now() - this.certifiedCache.at < 60_000) return this.certifiedCache.corpora;
-    const cursor = await this.db.query(aql`FOR c IN corpora FILTER c.certified == true RETURN c._key`);
+    const cursor = await this.db.query(aql`FOR c IN corpora FILTER c.certified == true AND c.purpose != "reference" RETURN c._key`);
     const corpora = (await cursor.all()) as string[];
     this.certifiedCache = { at: Date.now(), corpora };
     return corpora;
@@ -156,10 +159,10 @@ export class LearningService {
     const recent = new Set(st.recent);
 
     const candCursor = await this.db.query(aql`
-      LET near = (FOR e IN exercises FILTER e.language == ${language} AND e.rating != null
+      LET near = (FOR e IN exercises FILTER e.language == ${language} AND e.rating != null AND e.excluded != true
           AND e.rating >= ${ideal - 350} AND e.rating <= ${ideal + 350}
           SORT RAND() LIMIT 300 RETURN { id: e._key, type: "segment", score: e.rating, rd: e.rd })
-      LET fallback = LENGTH(near) >= 30 ? [] : (FOR e IN exercises FILTER e.language == ${language} AND e.rating != null
+      LET fallback = LENGTH(near) >= 30 ? [] : (FOR e IN exercises FILTER e.language == ${language} AND e.rating != null AND e.excluded != true
           SORT ABS(e.rating - ${ideal}) LIMIT 200 RETURN { id: e._key, type: "segment", score: e.rating, rd: e.rd })
       RETURN UNION_DISTINCT(near, fallback)`);
     const candidates = ((await candCursor.next()) as { id: string; type: string; score: number; rd: number }[]).filter(
@@ -242,6 +245,13 @@ export class LearningService {
         skipped.push({ mask: p, reason: "exercise is full" });
         continue;
       }
+      // Trials created before a rule tightened (a word-part at a word's edge) are never played, so
+      // they do not hold a slot.
+      const liveTrials = existing.filter((m) => m.state === "trial" && checkProposal(item.text, item.language, m).ok).length;
+      if (liveTrials + masks.length >= LEARNING_SETTINGS.maxTrialMasks) {
+        skipped.push({ mask: p, reason: "too many masks on trial: calibrate them first" });
+        continue;
+      }
       const check = checkProposal(item.text, item.language, p);
       if (!check.ok) {
         skipped.push({ mask: p, reason: check.reason });
@@ -263,7 +273,8 @@ export class LearningService {
     const key = exerciseKey(item);
     const { masks, skipped } = this.buildMasks(item, [], proposals);
     // An exercise with no mask would be out of the draw and block its item for good.
-    const existing = await this.db.collection("exercises").document(key, { graceful: true });
+    const existing = (await this.db.collection("exercises").document(key, { graceful: true })) as ExerciseDoc | null;
+    if (existing?.excluded) throw new LearnError(409, "this item was contested and is no longer played");
     if (!existing && !masks.length) {
       throw new LearnError(400, `no valid mask: ${skipped.map((x) => x.reason).join("; ") || "none proposed"}`);
     }
@@ -283,6 +294,7 @@ export class LearningService {
 
   async addMasks(key: string, proposals: unknown): Promise<ExerciseWriteResponse> {
     return this.withExercise(key, async (doc) => {
+      if (doc.excluded) throw new LearnError(409, "this item was contested and is no longer played");
       const item = await this.item(doc.item);
       const { masks, skipped } = this.buildMasks({ ...item, text: doc.text }, doc.masks, proposals);
       const all = [...doc.masks, ...masks];
@@ -332,6 +344,7 @@ export class LearningService {
       const idx = ex.masks.findIndex((m) => m.id === maskIdIn);
       const mask = ex.masks[idx];
       if (!mask) throw new LearnError(404, "mask not found");
+      if (ex.excluded) throw new LearnError(409, "this item was contested and is no longer played");
       if (mask.state === "failed") throw new LearnError(409, "mask has failed and is no longer played");
       const learner = (await this.db.collection("learners").document(l._key)) as LearnerDoc & { _rev: string };
       const st = this.languageState(learner, ex.language);
@@ -394,6 +407,74 @@ export class LearningService {
         await trx.abort().catch(() => undefined);
         const num = (err as { errorNum?: number }).errorNum;
         if (num !== 1200) throw err; // 1200: revision or write-write conflict, recompute the round
+        await new Promise((r) => setTimeout(r, 10 + Math.random() * 40 * (i + 1)));
+      }
+    }
+    throw new LearnError(409, "exercise is busy, try again");
+  }
+
+  /**
+   * Contest a round the learner lost (docs: "Contesting an exercise"). The round's rating change
+   * is taken back for the learner, and the contest is stored: on the mask (`scope: "mask"`, the
+   * mask fails at once and is never played or re-created) or on the item (`scope: "item"`, the
+   * item is excluded: an `itemExclusions` document, and the exercise leaves the draw). The right
+   * to contest is earned and counted in the front only (CHANGELOG, "Learning, first field
+   * report"; a decision the user took, 2026-12-21): a scripted client can bypass it and exclude
+   * items for everyone, a risk accepted because a contest can only remove exercises. Undoing an
+   * exclusion is a database edit for now.
+   */
+  async contest(l: LearnerDoc, attemptKey: string, body: ContestRequest): Promise<ContestResponse> {
+    const scope = body?.scope === "item" ? "item" : body?.scope === "mask" ? "mask" : null;
+    if (!scope) throw new LearnError(400, "scope must be mask or item");
+    if (!/^[0-9A-Za-z_-]{1,64}$/.test(attemptKey)) throw new LearnError(400, "invalid attempt key");
+    const attempts = this.db.collection("attempts");
+    for (let i = 0; i < 10; i++) {
+      const a = (await attempts.document(attemptKey, { graceful: true })) as (AttemptDoc & { _rev: string }) | null;
+      if (!a || a.learner !== l._key) throw new LearnError(404, "attempt not found");
+      if (a.verdict !== "wrong") throw new LearnError(409, "only a lost round can be contested");
+      if (a.contested) throw new LearnError(409, "this round was already contested");
+      const ex = (await this.getExercise(a.exercise)) as ExerciseDoc & { _rev: string };
+      const learner = (await this.db.collection("learners").document(l._key)) as LearnerDoc & { _rev: string };
+      const st = learner.languages[a.language];
+      const at = now();
+
+      // Take the round back: the learner's rating moves by minus what the round moved it, so
+      // rounds played since are kept. The RD keeps its current value.
+      let rating = st?.rating ?? a.learnerBefore;
+      if (st && a.score !== null) {
+        rating = { ...st.rating, r: Math.max(0, st.rating.r - (a.learnerAfter.r - a.learnerBefore.r)) };
+      }
+      const masks = ex.masks.map((m) =>
+        m.id === a.mask && scope === "mask" ? { ...m, state: "failed" as const, contested: (m.contested ?? 0) + 1 } : m,
+      );
+      // An excluded item stays excluded whatever is contested after: a mask contest on it still
+      // fails the mask, but never gives the exercise a rating back (that would return it to the draw).
+      const exPatch =
+        scope === "item"
+          ? { excluded: true, rating: null, rd: null, updatedAt: at }
+          : ex.excluded
+            ? { masks, rating: null, rd: null, updatedAt: at }
+            : { masks, ...summarize(masks), updatedAt: at };
+
+      const write = ["exercises", "learners", "attempts", ...(scope === "item" ? ["itemExclusions"] : [])];
+      const trx = await this.db.beginTransaction({ write });
+      try {
+        await trx.step(() => this.db.collection("exercises").update(ex._key, exPatch, { ifMatch: ex._rev, mergeObjects: false }));
+        if (st && a.score !== null) {
+          await trx.step(() =>
+            this.db.collection("learners").update(l._key, { languages: { [a.language]: { ...st, rating } } }, { ifMatch: learner._rev, mergeObjects: true }),
+          );
+        }
+        await trx.step(() => attempts.update(a._key, { contested: { scope, at } }, { ifMatch: a._rev }));
+        if (scope === "item") {
+          const doc: ItemExclusionDoc = { _key: ex._key, item: ex.item, language: ex.language, attempt: a._key, learner: l._key, createdAt: at };
+          await trx.step(() => this.db.collection("itemExclusions").save(doc, { overwriteMode: "ignore" }));
+        }
+        await trx.commit();
+        return { scope, learner: rating };
+      } catch (err) {
+        await trx.abort().catch(() => undefined);
+        if ((err as { errorNum?: number }).errorNum !== 1200) throw err;
         await new Promise((r) => setTimeout(r, 10 + Math.random() * 40 * (i + 1)));
       }
     }

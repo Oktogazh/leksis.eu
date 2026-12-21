@@ -5,6 +5,47 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
 
+## Learning, first field report
+
+Released as **v0.32.0** (2026-12-21). The first play on a phone after v0.31.0 found a Ukrainian gap marked wrong
+although the learner knew the word (FLORES-200 `uk` address 398, *Вона мала слабшу армію…*,
+gap "Во" in "Вона"). The corpus is not at fault: the line is pure Cyrillic (В U+0412, о U+043E),
+and the answer check already folds case and Latin/Cyrillic look-alikes. The gap was a
+`word-part` mask covering the word's **first two letters**, drawn as a box with no length, so
+nothing told the learner the box ended inside the word: typing the whole word, or another
+length, is scored wrong. The types said a `word-part` lies "strictly inside one word"; the
+validation never enforced it.
+
+- **A gap never hides where its word starts or ends.** `word-part` masks are now strictly
+  inside their word (first and last letters visible), enforced by the server
+  (`checkProposal`) and the browser's proposals; older masks touching an edge stay in their
+  exercise documents but are no longer played. The masked word is drawn as one framed,
+  unbreakable unit (its visible letters stay on the gap's line), and the gap shows one dash per
+  missing letter plus the count.
+- **Nothing on the play screen gives the answer away**: the mask-kind chip and the corpus ·
+  address chip are gone; the reference and the exercise document appear after answering.
+  The corpus viewer shows editions, completion, summary and citation, **never sentences or
+  addresses**, and the `GET /corpora/:key/segments` route is removed.
+- **Mask choice is a tunable rule** (`LEARNING_SETTINGS.maskMix`, proposal): 55 % measure the
+  learner on a proven mask, 30 % calibrate a trial mask, 15 % create new masks, an empty
+  bucket passing its share on; no new mask while an item holds `maxTrialMasks` (6) trials,
+  enforced by the server too. Documented under "Which mask you play".
+- **Contesting**: after a lost round, a learner who has earned a contest (one per gap found
+  without the translation, at most 3 banked, counted in the browser only) can mark the gap
+  not relevant (the mask fails at once) or the sentence unfit for learning (a new
+  `itemExclusions` collection; the exercise leaves the draw and refuses rounds and masks). The
+  round is taken back either way. `POST /learn/attempts/:key/contest`; documented under
+  "Contesting an exercise". Proposing a corrected sentence is left for later.
+  **Accepted risk:** the counter lives in the browser, so a scripted client can exclude items
+  for every learner; there is no way back but a database edit. Accepted because a contest only
+  removes exercises; revisit if exclusions pile up on sound sentences.
+- **Corpus `purpose`**: `learning` (default) or `reference` (listed and translatable, never
+  played). The first reference corpus is **`leksis-interface`**: the web app's 968 English
+  strings, one address per i18n key, built by `scripts/build-interface-corpus.mjs`, which keeps
+  every key's address across versions.
+- **`uk-learning` 1.1.0**: 10 easier everyday sentences (A1–A2, rating 1000–1150) with French
+  hints, at addresses 153–162; re-importing writes only the new segments.
+
 ## Learning first
 
 **ADR-0022**, accepted 2026-12-20, supersedes ADR-0021's shape. Learning becomes the front door:

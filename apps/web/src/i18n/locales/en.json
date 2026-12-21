@@ -991,12 +991,12 @@
       "word-part": "Part of a word",
       "letter": "One letter"
     },
-    "origin": "{{corpus}} · address {{address}}",
+    "origin": "Reference: {{corpus}} · address {{address}}",
     "entryOrigin": "Dictionary entry",
     "ratingTitle": "Your rating in {{language}}",
     "ratingNote": "± {{rd}} · Glicko-2, never below 0. One rating per studied language, whatever the hint language.",
     "exerciseTitle": "This item's exercise document",
-    "exerciseNote": "One per item. Proven masks are balanced against new trials; failed ones are never re-created.",
+    "exerciseNote": "One per item, shown once you have answered. Proven masks are balanced against new trials; failed ones are never re-created.",
     "maskState": {
       "proven": "proven",
       "trial": "trial",
@@ -1013,7 +1013,19 @@
     "keyboardShow": "Show the on-screen keyboard",
     "keyboardNone": "No on-screen layout for this language yet: use your device's keyboard or input method.",
     "space": "Space",
-    "delete": "Delete"
+    "delete": "Delete",
+    "slots_one": "{{count}} letter missing",
+    "slots_other": "{{count}} letters missing",
+    "contestTitle": "Was this exercise unfair?",
+    "contestNote": "Contesting takes this round back: your rating is restored. You earn one contest per right answer found without the translation, up to {{max}}.",
+    "contestLeft": "Contests available: {{count}}",
+    "contestMask": "This gap is not relevant",
+    "contestItem": "This sentence is unfit for learning",
+    "contestNone": "Answer right without the translation to earn a contest.",
+    "contestOffline": "Contesting needs a connection: this answer was kept offline.",
+    "contestedMask": "Contest saved: this gap will not be played again. Your rating is back to {{rating}}.",
+    "contestedItem": "Contest saved: this sentence leaves the exercises. Your rating is back to {{rating}}.",
+    "contestError": "Could not save the contest: {{message}}"
   },
   "store": {
     "title": "Corpus store",
@@ -1055,33 +1067,18 @@
   "corpusView": {
     "back": "← {{plugin}}",
     "title": "{{corpus}} · editions",
-    "lede": "One edition per corpus × language tracks every address: translated, to verify, to translate, and the language each translation came from. Translations are graph edges between segments.",
+    "lede": "One edition per corpus × language tracks how far each translation has come. The sentences themselves are not shown here: you meet them, at random, as exercises.",
     "progress": "Per-language progress",
     "translated": "Translated",
     "toVerify": "To verify",
     "toTranslate": "To translate",
     "filter": "Filter languages",
-    "showing": "Showing {{shown}} of {{total}} editions; select a language to see its addresses.",
+    "showing": "Showing {{shown}} of {{total}} editions.",
     "showAll": "Show all",
     "description": "Description",
-    "descriptionNote": "The corpus's description range: its first addresses, in your language when an edition has them.",
-    "addressesIn": "Addresses in {{language}}",
-    "address": "Address",
-    "source": "Source ({{language}})",
-    "segment": "Segment",
-    "state": "State",
-    "from": "From",
-    "previous": "← Previous",
-    "nextPage": "Next →",
-    "range": "Addresses {{from}}–{{to}} of {{total}}",
-    "private": "This corpus belongs to a private plugin: its segments are played at random but cannot be browsed.",
+    "private": "This corpus belongs to a private plugin: its segments are played at random.",
     "notFound": "This corpus does not exist.",
-    "citation": "Citation",
-    "states": {
-      "translated": "translated",
-      "to-verify": "to verify",
-      "to-translate": "to translate"
-    }
+    "citation": "Citation"
   },
   "docs": {
     "label": "Docs sections",

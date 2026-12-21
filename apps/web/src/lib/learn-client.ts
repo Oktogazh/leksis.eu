@@ -10,10 +10,12 @@
 import { comparer } from "@leksis/glicko";
 import {
   LEARNER_SESSION_HEADER,
+  LEARNING_SETTINGS,
   type AttemptRequest,
   type AttemptResponse,
   type AttemptVerdict,
-  type CorpusSegmentsResponse,
+  type ContestResponse,
+  type ContestScope,
   type CorpusViewResponse,
   type ExerciseDoc,
   type ExerciseWriteResponse,
@@ -26,7 +28,7 @@ import {
   type PluginsResponse,
   type Rating,
 } from "@leksis/types";
-import { chooseMask, freshProposals } from "./learn-masks";
+import { chooseMask, freshProposals, maskFitsRules } from "./learn-masks";
 
 const BASE = (import.meta.env.VITE_API_URL ?? "/api").replace(/\/$/, "");
 const STORAGE_KEY = "leksis.learn.v1";
@@ -60,9 +62,11 @@ interface LocalState {
   study: string | null;
   hint: string | null;
   keyboard: boolean;
+  /** Contests earned by correct answers and not spent yet (docs: "Contesting an exercise"). */
+  contests: number;
 }
 
-const empty = (): LocalState => ({ secret: null, learner: null, queue: [], reserve: {}, ratings: {}, study: null, hint: null, keyboard: true });
+const empty = (): LocalState => ({ secret: null, learner: null, queue: [], reserve: {}, ratings: {}, study: null, hint: null, keyboard: true, contests: 0 });
 
 let S: LocalState = load();
 function load(): LocalState {
@@ -177,7 +181,8 @@ if (typeof window !== "undefined") window.addEventListener("online", () => void 
 async function prepare(next: NextItemResponse, hintLanguage: string | null): Promise<Round> {
   const { item } = next;
   let exercise = next.exercise;
-  let mask = exercise ? chooseMask(exercise.masks, next.learner.rating.r) : null;
+  const fits = (m: Mask) => maskFitsRules(item.text, item.language, m);
+  let mask = exercise ? chooseMask(exercise.masks, next.learner.rating.r, Math.random, fits) : null;
   if (!mask) {
     const taken = new Set((exercise?.masks ?? []).map((m) => m.id));
     const proposals = freshProposals(item.text, item.language, taken);
@@ -191,7 +196,7 @@ async function prepare(next: NextItemResponse, hintLanguage: string | null): Pro
     }
     // Nothing new could be proposed (a short item): fall back on any playable mask.
     if (!mask && exercise) {
-      const live = exercise.masks.filter((m) => m.state !== "failed");
+      const live = exercise.masks.filter((m) => m.state !== "failed" && fits(m));
       mask = live[Math.floor(Math.random() * live.length)] ?? null;
     }
   }
@@ -273,6 +278,25 @@ function localVerdict(round: Round, answer: string, attempt: 1 | 2, hintShown: b
   return "wrong";
 }
 
+/**
+ * The right to contest is earned in the front, by answering right without the translation: one
+ * contest per such answer, at most `maxContests` banked. Counted here only, so it can be cheated;
+ * that is accepted, since a contest can only remove an exercise (docs: "Contesting an exercise").
+ */
+function earned(verdict: AttemptVerdict, hintShown: boolean): number {
+  const gain = verdict === "correct" && !hintShown ? 1 : 0;
+  return Math.min(LEARNING_SETTINGS.maxContests, S.contests + gain);
+}
+
+/** Contest a lost round (it needs the server's attempt key, so it is online only). Spends one contest. */
+export async function contest(attempt: string, scope: ContestScope, language: string): Promise<ContestResponse> {
+  if (S.contests < 1) throw new HttpError(403, "no contest left");
+  const res = await http<ContestResponse>("POST", `/learn/attempts/${encodeURIComponent(attempt)}/contest`, { scope });
+  S = { ...S, contests: S.contests - 1, ratings: { ...S.ratings, [language]: res.learner } };
+  save();
+  return res;
+}
+
 export async function answer(round: Round, text: string, attempt: 1 | 2, hintShown: boolean): Promise<AnswerResult> {
   const body: AttemptRequest = {
     exercise: round.exercise._key,
@@ -287,12 +311,14 @@ export async function answer(round: Round, text: string, attempt: 1 | 2, hintSho
     S = { ...S, queue: [...S.queue, { ...body, queuedAt: new Date().toISOString() }] };
     save();
     const verdict = localVerdict(round, text, attempt, hintShown);
+    S = { ...S, contests: earned(verdict, hintShown) };
+    save();
     return { verdict, solution: verdict === "almost" ? null : (round.mask.answers[0] ?? null), server: null };
   };
   if (round.offline || !online()) return queue();
   try {
     const res = await http<AttemptResponse>("POST", "/learn/attempts", body);
-    S = { ...S, ratings: { ...S.ratings, [round.item.language]: res.learner.after } };
+    S = { ...S, ratings: { ...S.ratings, [round.item.language]: res.learner.after }, contests: earned(res.verdict, hintShown) };
     save();
     return { verdict: res.verdict, solution: res.solution, server: res };
   } catch (err) {
@@ -307,13 +333,6 @@ export const fetchPlayableLanguages = () => raw<PlayableLanguagesResponse>("GET"
 export const fetchPlugins = () => raw<PluginsResponse>("GET", "/corpora/plugins", undefined, false);
 export const fetchPlugin = (key: string) => raw<PluginSummary>("GET", `/corpora/plugins/${encodeURIComponent(key)}`, undefined, false);
 export const fetchCorpus = (key: string) => raw<CorpusViewResponse>("GET", `/corpora/${encodeURIComponent(key)}`, undefined, false);
-export const fetchCorpusSegments = (key: string, language: string, from: number, limit = 50) =>
-  raw<CorpusSegmentsResponse>(
-    "GET",
-    `/corpora/${encodeURIComponent(key)}/segments?${new URLSearchParams({ language, from: String(from), limit: String(limit) })}`,
-    undefined,
-    false,
-  );
 
 /** A language tag's name in the reader's locale, falling back to the tag itself. */
 export function languageName(tag: string, locale: string): string {

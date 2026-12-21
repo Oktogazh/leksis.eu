@@ -97,9 +97,19 @@ test("the Ukrainian learning corpus is a valid directory", async () => {
   assert.ok(corpus);
   const report = validateCorpus(corpus);
   assert.deepEqual(report.errors, []);
-  assert.equal(corpus.lines.get("uk")!.length, 152);
-  assert.equal(corpus.lines.get("fr")!.length, 152);
+  assert.equal(corpus.lines.get("uk")!.length, 162);
+  assert.equal(corpus.lines.get("fr")!.length, 162);
   for (const l of corpus.lines.get("uk")!) assert.doesNotMatch(l.text, /[[\]]/);
+});
+
+test("the interface corpus is a valid reference corpus, one labelled line per address", async () => {
+  const { corpus, errors } = await loadCorpusDir(join(corpora, "leksis-interface"));
+  assert.deepEqual(errors, []);
+  assert.ok(corpus);
+  assert.deepEqual(validateCorpus(corpus).errors, []);
+  assert.equal(corpus.manifest.purpose, "reference");
+  const labels = corpus.lines.get("en")!.map((l) => l.label);
+  assert.equal(new Set(labels).size, labels.length, "one address per i18n key");
 });
 
 test("validator accepts a partial edition with a warning", () => {

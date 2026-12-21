@@ -145,6 +145,7 @@ export function planCorpus(c: LoadedCorpus, ctx: ImportContext): { plugin: Plugi
       sourceLanguage: m.sourceLanguage,
       languages: Object.keys(m.files).sort(),
       certified: ctx.certified,
+      purpose: m.purpose ?? "learning",
       importedBy: ctx.ownerDID,
       importedAt: ctx.now,
     },

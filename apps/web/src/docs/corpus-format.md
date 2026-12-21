@@ -46,6 +46,7 @@ The validator and the importer live in `apps/api/src/corpus/`; the shipped corpo
 | `url` | no | Where the corpus comes from. |
 | `version` | yes | Bumped by every patch of the corpus. |
 | `sourceLanguage` | yes | The language the others were translated from. It must have a file. |
+| `purpose` | no | `learning` (default): the sentences are played as exercises. `reference`: listed in the store and translated like any corpus, never played. The interface corpus, holding the app's own texts, is one. |
 | `addresses` | yes | The size of the corpus: every address is an integer from 1 to this number. |
 | `description` | no | The first and last address of the sentences that describe the corpus to a reader. |
 | `difficultyBands` | no | Named ranges of starting difficulty, on the [rating](/docs/rating) scale. |

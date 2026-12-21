@@ -57,6 +57,8 @@ export interface Mask extends MaskProposal {
    */
   relevance: number;
   state: MaskState;
+  /** Times a learner contested this mask as irrelevant; a contested mask fails at once. */
+  contested?: number;
   createdAt: string;
 }
 
@@ -73,8 +75,36 @@ export interface ExerciseDoc {
   /** Mean RD of the playable masks; null when none. */
   rd: number | null;
   plays: number;
+  /** The item was contested as unfit for teaching: no round is drawn or played on it. */
+  excluded?: boolean;
   createdAt: string;
   updatedAt: string;
+}
+
+/** `itemExclusions` document: an item contested as unfit for teaching, key = exercise key. */
+export interface ItemExclusionDoc {
+  _key: string;
+  item: ItemRef;
+  language: string;
+  /** The attempt the contest was made from. */
+  attempt: string;
+  learner: string;
+  createdAt: string;
+}
+
+/** What a contest is about: the mask chosen in the item, or the item (sentence) itself. */
+export type ContestScope = "mask" | "item";
+
+/** POST /learn/attempts/:key/contest body. */
+export interface ContestRequest {
+  scope: ContestScope;
+}
+
+/** POST /learn/attempts/:key/contest → 200. */
+export interface ContestResponse {
+  scope: ContestScope;
+  /** The learner's rating in the language once the round is taken back. */
+  learner: Rating;
 }
 
 /** The learner's result of one round, as the server scored it. */
@@ -105,6 +135,8 @@ export interface AttemptDoc {
   /** Client clock, as sent; informative only. */
   playedAt: string | null;
   receivedAt: string;
+  /** Set when the learner contested the round: its rating change was taken back. */
+  contested?: { scope: ContestScope; at: string };
 }
 
 /** One studied language of a learner. */
@@ -147,6 +179,16 @@ export const LEARNING_SETTINGS = {
   recentWindow: 80,
   /** Share of draws that offer a fresh item (no exercise document yet) when old ones exist. */
   freshShare: 0.3,
+  /**
+   * Which mask to play on an item that already has an exercise document (docs: "Mask choice").
+   * Shares of rounds that measure the learner on a proven mask, calibrate a mask still on trial,
+   * or create a new mask. When a bucket is empty its share falls to the next one in that order.
+   */
+  maskMix: { proven: 0.55, trial: 0.3, fresh: 0.15 },
+  /** No new mask is created on an exercise already holding this many trial masks: calibrate first. */
+  maxTrialMasks: 6,
+  /** A correct answer (not a draw) earns the right to contest one exercise; at most this many banked. */
+  maxContests: 3,
   /** Target success rate: the draw aims at rating − 400·log10(p / (1 − p)). */
   targetSuccess: 0.75,
 } as const;

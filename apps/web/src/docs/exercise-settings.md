@@ -23,7 +23,7 @@ Only word-like runs can be masked; your browser never proposes a word containing
 | Kind | What is hidden | What you type | Accepted answers |
 |---|---|---|---|
 | `word-minus-first` | a whole word except its first letter, which stays visible | the rest of the word | the hidden part, or the whole word |
-| `word-part` | two or more letters inside one word, leaving at least two letters of it visible | the hidden letters | the hidden letters |
+| `word-part` | two or more letters strictly inside one word: its first and last letters always stay visible | the hidden letters | the hidden letters |
 | `letter` | exactly one letter inside a word | that letter | that letter |
 
 A mask is named by its kind and its position, `kind:start-end` (for example
@@ -33,6 +33,26 @@ failed is recognised and never created again.
 When your browser proposes masks, it prefers words of four letters or more (a two-letter word
 is rarely the point of a sentence); a `word-part` mask needs a word of at least four letters,
 the other kinds at least two.
+
+## How a gap is shown
+
+The rule every mask follows is that **a gap never leaves you guessing where its word starts or
+ends**. So:
+
+- the masked word is drawn as **one framed unit** that never breaks across two lines: its
+  visible letters and the gap stay together, and the frame shows where the word begins and
+  ends; whatever follows the frame is another word;
+- the gap shows **one dash per missing letter** (and the count beside it), so you always know
+  how many letters to type;
+- a `word-part` gap is always **inside** its word, never at its first or last letter, so the
+  visible letters on each side belong to the same word.
+
+Masks created before this rule (a `word-part` touching its word's edge) are kept in their
+exercise documents for their history but no longer played.
+
+The corpus and address a sentence comes from are shown only **after** you answer, as a
+reference for corrections; the corpus pages show which languages a corpus has and how far each
+is translated, never its sentences, which would give the answers away.
 
 ## Starting difficulty
 
@@ -72,18 +92,47 @@ to draw the next item, is the mean rating (and mean RD) of its masks that have n
 
 ## Which mask you play
 
-When the item already has an exercise document, your browser draws a number between 0 and 1:
+On an item that already has an exercise document, rounds are shared between three jobs:
 
-- below 0.5, and if the item has proven masks: the proven mask whose difficulty is closest to
-  your rating;
-- below 0.85, and if it has trial masks: a trial mask at random;
-- otherwise: it proposes new masks, one of each kind in random order (up to four attempts per
-  kind to find one the document does not hold yet), sends them to the server, and you play one
-  of those the server accepted.
+| Job | Share | What is played |
+|---|---|---|
+| **measure** you | {{LEARNING_SETTINGS.maskMix.proven}} | the **proven** mask whose difficulty is closest to your rating |
+| **calibrate** a mask | {{LEARNING_SETTINGS.maskMix.trial}} | a **trial** mask at random, which moves its rating and brings it closer to proven or failed |
+| **create** a mask | {{LEARNING_SETTINGS.maskMix.fresh}} | new masks proposed by your browser: one of each kind in random order (up to four attempts per kind to find one the document does not hold yet); you play one the server accepted |
+
+When a job has nothing to offer (no proven mask yet, no trial left), its share passes to the
+next one, in the order of the table. Creation stops while the item already holds
+{{LEARNING_SETTINGS.maxTrialMasks}} trial masks: they must be calibrated (proven or failed)
+before more are made, so an item never collects many masks nobody has measured. The server
+enforces the same limit.
+
+This rule is a proposal (2026-12-21), meant to be tuned once real play shows how fast masks
+become proven: raising the calibration share makes new masks trustworthy sooner, raising the
+creation share explores more of each sentence.
 
 An item without an exercise document gets one the first time it is drawn, with the masks the
-browser proposed. If nothing new can be proposed (a very short item), any mask that has not
-failed is played.
+browser proposed. If nothing new can be proposed (a very short item), any playable mask is
+played.
+
+## Contesting an exercise
+
+After a round you lost, you may **contest** it, if you have earned the right to: every gap you
+find without the translation earns one contest, and at most {{LEARNING_SETTINGS.maxContests}}
+are kept. Two kinds of contest:
+
+- **This gap is not relevant**: the mask fails at once and is never played or re-created;
+- **This sentence is unfit for learning** (a misspelling, an odd or wrong sentence): the
+  sentence is excluded, and no exercise is drawn, created or played on it any more. Since a
+  sentence is identified by its exact text, a corrected version of it, imported later, is a new
+  sentence and is not excluded.
+
+Either way the round is taken back: your rating moves back by what the round cost you, and the
+contest is recorded. Proposing a corrected sentence is not possible yet; it needs a way to check
+corrections first.
+
+Contests are counted by your browser only, so they could be cheated. That is accepted on
+purpose: a contest can only take an exercise away, and taking away exercises that are not worth
+playing is exactly what contests are for.
 
 ## Which sentence comes next
 

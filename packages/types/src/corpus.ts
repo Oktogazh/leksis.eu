@@ -20,6 +20,9 @@ export interface DifficultyBand {
 }
 
 /** `manifest.json` at the root of a corpus directory. */
+/** What a corpus is for (see `CorpusManifest.purpose`). */
+export type CorpusPurpose = "learning" | "reference";
+
 export interface CorpusManifest {
   /** Format version, `CORPUS_FORMAT_VERSION`. */
   format: number;
@@ -51,6 +54,12 @@ export interface CorpusManifest {
     /** Display price in euros, null when free. No payment code exists (ADR-0022 §22). */
     price: number | null;
   };
+  /**
+   * What the corpus is for. `learning` (default): its segments are played as exercises.
+   * `reference`: listed in the store and translated like any corpus, never played — the
+   * interface corpus (the app's own strings) is one.
+   */
+  purpose?: CorpusPurpose;
   /** Language tag → JSON-lines file name, relative to the directory. */
   files: Record<string, string>;
   /**
@@ -114,6 +123,8 @@ export interface CorpusDoc {
   sourceLanguage: string;
   languages: string[];
   certified: boolean;
+  /** Absent on corpora imported before it existed: read as `learning`. */
+  purpose?: CorpusPurpose;
   importedBy: string;
   importedAt: string;
 }
@@ -225,24 +236,9 @@ export interface CorpusViewResponse {
   corpus: Omit<CorpusDoc, "_key"> & { key: string };
   plugin: { key: string; title: string; visibility: PluginVisibility; price: number | null };
   editions: EditionSummary[];
-  /** Private plugins are not browsable (ADR-0022 §9): their addresses are not served. */
+  /**
+   * Kept for the store's wording. No corpus's sentences are served any more, public or private:
+   * browsing them let a learner read the answers (field report 2026-12-21).
+   */
   browsable: boolean;
-}
-
-/** One address of an edition, with the source-language text beside it. */
-export interface CorpusAddressRow {
-  address: number;
-  source: string | null;
-  text: string | null;
-  state: EditionState;
-  from: string | null;
-}
-
-/** GET /corpora/:key/segments?language=&from=&limit= */
-export interface CorpusSegmentsResponse {
-  language: string;
-  sourceLanguage: string;
-  from: number;
-  rows: CorpusAddressRow[];
-  addresses: number;
 }
