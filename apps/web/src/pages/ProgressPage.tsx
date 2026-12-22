@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { LearnerView } from "@leksis/types";
+import { RatingHistory } from "../components/RatingHistory";
 import { useLanguageName } from "../lib/language-names";
-import { fetchMe } from "../lib/learn-client";
+import { fetchMe, playedLanguages, setHidden } from "../lib/learn-client";
 import { layoutRadar, LINE_HEIGHT, radarAngle } from "../lib/radar-layout";
-import { learnPath, navigateTo } from "../lib/routes";
+import { navigateTo, progressPath } from "../lib/routes";
+import { useWidth } from "../lib/use-width";
 
 interface Row {
   language: string;
@@ -26,33 +28,22 @@ function textMeasurer(): (text: string) => number {
   return (text) => Math.ceil(context.measureText(text).width) + 1;
 }
 
-/** An element's content width, followed as it changes. 0 until it is on the page. */
-function useWidth(): [(element: HTMLElement | null) => void, number] {
-  const [element, setElement] = useState<HTMLElement | null>(null);
-  const [width, setWidth] = useState(0);
-  const ref = useCallback((e: HTMLElement | null) => setElement(e), []);
-  useEffect(() => {
-    if (!element) return;
-    setWidth(element.clientWidth);
-    const observer = new ResizeObserver(() => setWidth(element.clientWidth));
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [element]);
-  return [ref, width];
-}
-
 /**
  * Progress (decided 2026-12-21): the learner's level in every language played, as a radar.
  * One ray per language, 0 at the centre and higher ratings outward, on one common scale, since
  * every language's rating is on the same Glicko-2 scale against masks of comparable design. The
  * polygon joins the ratings; a bar across each point spans ± RD. With fewer than three
  * languages there is no polygon, only the rays. The names decide the size of the radar, so that
- * none is ever cut off (lib/radar-layout.ts). A table under the chart carries the same numbers.
+ * none is ever cut off (lib/radar-layout.ts). A table beside the chart carries the same numbers.
+ * Clicking a language opens its rating over time (`/progress?language=`). A language can be
+ * hidden, here and from the language bar, and shown again: nothing of it is deleted.
  */
-export function ProgressPage() {
+export function ProgressPage({ language: open }: { language: string | null }) {
   const { t } = useTranslation();
   const [me, setMe] = useState<LearnerView | null>(null);
   const [error, setError] = useState("");
+  const [changing, setChanging] = useState(false);
+  const [hideError, setHideError] = useState("");
   const [hover, setHover] = useState<string | null>(null);
 
   useEffect(() => {
@@ -63,13 +54,29 @@ export function ProgressPage() {
 
   const rows: Row[] = useMemo(
     () =>
-      Object.entries(me?.languages ?? {})
-        .filter(([, v]) => v.plays > 0)
-        .map(([language, v]) => ({ language, r: v.rating.r, rd: v.rating.rd, plays: v.plays, lastPlayedAt: v.lastPlayedAt }))
+      (me ? playedLanguages(me) : [])
+        .map((v) => ({ language: v.language, r: v.rating.r, rd: v.rating.rd, plays: v.plays, lastPlayedAt: v.lastPlayedAt }))
         // A fixed order (by tag), so a language keeps its ray whatever is added later.
         .sort((a, b) => a.language.localeCompare(b.language)),
     [me],
   );
+  const hidden = me ? playedLanguages(me, "hidden") : [];
+  const show = (language: string) => navigateTo(progressPath(language));
+
+  async function hide(language: string, value: boolean) {
+    setChanging(true);
+    setHideError("");
+    try {
+      setMe(await setHidden(language, value));
+      setHover(null);
+      if (value && open === language) navigateTo(progressPath());
+    } catch (err) {
+      setHideError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setChanging(false);
+    }
+  }
+
   const name = useLanguageName();
   const [chart, width] = useWidth();
   const layout = useMemo(
@@ -93,7 +100,9 @@ export function ProgressPage() {
 
       {!me && !error && <p className="py-8 text-content-muted">{t("progress.loading")}</p>}
       {error && <p className="py-8 text-danger">{t("progress.error", { message: error })}</p>}
-      {me && !rows.length && <p className="py-8 text-content-muted">{t("progress.none")}</p>}
+      {me && !rows.length && <p className="py-8 text-content-muted">{t(hidden.length ? "progress.allHidden" : "progress.none")}</p>}
+      {hideError && <p className="mt-3 text-sm text-danger">{t("progress.hideError", { message: hideError })}</p>}
+      {open && <RatingHistory language={open} onClose={() => navigateTo(progressPath())} />}
 
       {rows.length > 0 && (
         <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
@@ -142,7 +151,7 @@ export function ProgressPage() {
                     {label.moved && (
                       <line x1={ex} y1={ey} x2={label.x} y2={label.y} className="text-content-subtle" stroke="currentColor" strokeOpacity={0.35} strokeWidth={1} />
                     )}
-                    <text textAnchor={label.anchor} dominantBaseline="central" fontSize={LABEL_SIZE} className="fill-content">
+                    <text textAnchor={label.anchor} dominantBaseline="central" fontSize={LABEL_SIZE} onClick={() => show(x.language)} className="cursor-pointer fill-content hover:underline">
                       {label.lines.map((line, k) => (
                         <tspan key={k} x={label.x} y={label.y + k * LINE_HEIGHT}>
                           {line}
@@ -162,7 +171,12 @@ export function ProgressPage() {
                       onMouseLeave={() => setHover(null)}
                       onFocus={() => setHover(x.language)}
                       onBlur={() => setHover(null)}
-                      onClick={() => navigateTo(learnPath(x.language))}
+                      onClick={() => show(x.language)}
+                      onKeyDown={(e) => {
+                        if (e.key !== "Enter" && e.key !== " ") return;
+                        e.preventDefault();
+                        show(x.language);
+                      }}
                       className="cursor-pointer focus:outline-none"
                     />
                   </g>
@@ -192,6 +206,7 @@ export function ProgressPage() {
                   <th className="py-1 text-right font-normal">{t("progress.rating")}</th>
                   <th className="py-1 text-right font-normal">{t("progress.rd")}</th>
                   <th className="py-1 text-right font-normal">{t("progress.plays")}</th>
+                  <th className="py-1"><span className="sr-only">{t("progress.hide")}</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -199,13 +214,13 @@ export function ProgressPage() {
                   <tr key={x.language} className={`border-t ${hover === x.language ? "bg-primary/5" : ""}`}>
                     <td className="py-1.5">
                       <a
-                        href={learnPath(x.language)}
+                        href={progressPath(x.language)}
                         onClick={(e) => {
                           e.preventDefault();
-                          navigateTo(learnPath(x.language));
+                          show(x.language);
                         }}
                         className="text-content hover:text-primary hover:underline"
-                        title={t("progress.play", { language: name(x.language) })}
+                        title={t("progress.open", { language: name(x.language) })}
                       >
                         {name(x.language)}
                       </a>
@@ -213,12 +228,34 @@ export function ProgressPage() {
                     <td className="py-1.5 text-right font-mono text-content">{Math.round(x.r)}</td>
                     <td className="py-1.5 text-right font-mono text-content-muted">{Math.round(x.rd)}</td>
                     <td className="py-1.5 text-right font-mono text-content-muted">{x.plays}</td>
+                    <td className="py-1.5 pl-2 text-right">
+                      <button type="button" disabled={changing} onClick={() => void hide(x.language, true)} aria-label={t("progress.hideLanguage", { language: name(x.language) })} className="text-xs text-content-muted underline-offset-2 hover:text-primary hover:underline disabled:opacity-50">
+                        {t("progress.hide")}
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </section>
         </div>
+      )}
+
+      {hidden.length > 0 && (
+        <section className="mt-6 rounded-2xl border bg-surface p-4">
+          <h2 className="text-sm font-semibold text-content">{t("progress.hiddenTitle")}</h2>
+          <p className="mt-1 text-xs text-content-muted">{t("progress.hiddenNote")}</p>
+          <ul className="mt-2 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+            {hidden.map((x) => (
+              <li key={x.language} className="flex items-baseline gap-2 text-content">
+                <bdi lang={x.language}>{name(x.language)}</bdi>
+                <button type="button" disabled={changing} onClick={() => void hide(x.language, false)} aria-label={t("progress.showLanguage", { language: name(x.language) })} className="text-xs text-primary underline-offset-2 hover:underline disabled:opacity-50">
+                  {t("progress.show")}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </main>
   );

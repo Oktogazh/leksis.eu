@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { LEARNING_SETTINGS, type ContestReason, type ContestResponse, type PlayableLanguage, type Rating } from "@leksis/types";
+import { LanguageBar } from "../components/LanguageBar";
 import { VirtualKeyboard } from "../components/VirtualKeyboard";
 import {
   answer,
@@ -221,8 +222,11 @@ export function LearnPage() {
   async function submit(text: string) {
     if (!round || busy || !text.trim()) return;
     setBusy(true);
+    const id = loadId.current;
     try {
       const res = await answer(round, text, phase === "almost" ? 2 : 1, hintShown);
+      // The language was switched meanwhile: the answer is saved, its round is off the screen.
+      if (id !== loadId.current) return;
       setResult(res);
       setGiven(text);
       // Show the played mask's new rating in the exercise document card.
@@ -244,6 +248,7 @@ export function LearnPage() {
         requestAnimationFrame(() => nextButton.current?.focus({ preventScroll: true }));
       }
     } catch (err) {
+      if (id !== loadId.current) return;
       setError(err instanceof Error ? err.message : String(err));
       setPhase("error");
     } finally {
@@ -257,7 +262,7 @@ export function LearnPage() {
     else void submit(value);
   }
 
-  const rating = restored ?? result?.server?.learner.after ?? round?.learner ?? (study ? localState().ratings[study] : undefined);
+  const rating = restored ?? result?.server?.learner.after ?? (round?.item.language === study ? round?.learner : undefined) ?? (study ? localState().ratings[study] : undefined);
   const name = useLanguageName();
   const parts = round ? splitAtMaskWord(round.item.text, round.item.language, round.mask) : null;
   slotsRef.current = parts?.slots ?? 0;
@@ -266,6 +271,7 @@ export function LearnPage() {
 
   return (
     <main id="main-content" className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6">
+      <LanguageBar current={study} onSelect={setStudy} />
       <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-2xl">
           <h1 className="text-3xl font-semibold tracking-tight text-content">{t("learn.title")}</h1>

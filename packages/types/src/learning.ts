@@ -176,6 +176,8 @@ export interface LearnerDoc {
   languages: Record<string, LearnerLanguage>;
   /** Languages the learner already knows, offered as hint languages. */
   known: string[];
+  /** Languages kept out of the progress page and the language bar. Nothing of theirs is deleted. */
+  hidden?: string[];
   createdAt: string;
 }
 
@@ -236,13 +238,35 @@ export interface LearnerView {
   learner: string;
   did: string | null;
   known: string[];
+  /** Absent from an API older than 2026-12-22. */
+  hidden?: string[];
   languages: Record<string, { rating: Rating; plays: number; lastPlayedAt: string | null }>;
 }
 
-/** PUT /learn/me body. */
+/** PUT /learn/me body: the lists sent replace the stored ones, the others are kept. */
 export interface LearnerUpdateRequest {
-  known: string[];
+  known?: string[];
+  hidden?: string[];
 }
+
+/** A learner's rating in one language once a round was played. */
+export interface RatingPoint {
+  at: string;
+  r: number;
+  rd: number;
+}
+
+/** GET /learn/me/history?language= */
+export interface RatingHistoryResponse {
+  language: string;
+  /** Rated rounds, those taken back by a contest left out. */
+  rounds: number;
+  /** Oldest first. A long history is thinned to the first round and the last one of equal spans of time (`HISTORY_POINTS`). */
+  points: RatingPoint[];
+}
+
+/** At most this many points in a rating history: about one per pixel of a phone's chart. */
+export const HISTORY_POINTS = 300;
 
 /** What a round is for: to measure the learner on known masks, or masks through a settled learner. */
 export type RoundAim = "measure" | "calibrate";

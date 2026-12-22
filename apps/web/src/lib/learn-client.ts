@@ -29,6 +29,7 @@ import {
   type PluginSummary,
   type PluginsResponse,
   type Rating,
+  type RatingHistoryResponse,
 } from "@leksis/types";
 import { maskFitsRules, provisionalMask } from "./learn-masks";
 
@@ -66,6 +67,8 @@ interface LocalState {
   reserve: Record<string, Round[]>;
   /** Last known rating per studied language, shown offline. */
   ratings: Record<string, Rating>;
+  /** The learner as the server last gave them, brought up to date by each answer. */
+  me: LearnerView | null;
   study: string | null;
   hint: string | null;
   keyboard: boolean;
@@ -73,7 +76,7 @@ interface LocalState {
   contests: number;
 }
 
-const empty = (): LocalState => ({ secret: null, learner: null, queue: [], reserve: {}, ratings: {}, study: null, hint: null, keyboard: true, contests: 0 });
+const empty = (): LocalState => ({ secret: null, learner: null, queue: [], reserve: {}, ratings: {}, me: null, study: null, hint: null, keyboard: true, contests: 0 });
 
 let S: LocalState = load();
 function load(): LocalState {
@@ -138,21 +141,31 @@ async function raw<T>(method: string, path: string, body?: unknown, withSession 
   return json as T;
 }
 
-async function ensureSession(): Promise<void> {
-  if (S.secret) return;
-  const s = await raw<LearnerSessionResponse>("POST", "/learn/sessions", undefined, false);
-  S = { ...S, secret: s.secret, learner: s.learner };
-  save();
+let opening: Promise<void> | null = null;
+/** Calls made at the same time share one session: each would otherwise create its own learner. */
+function ensureSession(): Promise<void> {
+  if (S.secret) return Promise.resolve();
+  opening ??= raw<LearnerSessionResponse>("POST", "/learn/sessions", undefined, false)
+    .then((s) => {
+      S = { ...S, secret: s.secret, learner: s.learner };
+      save();
+    })
+    .finally(() => {
+      opening = null;
+    });
+  return opening;
 }
 
 /** An authenticated call; a session the server no longer knows (database reset) is replaced once. */
 async function http<T>(method: string, path: string, body?: unknown): Promise<T> {
   await ensureSession();
+  const used = S.secret;
   try {
     return await raw<T>(method, path, body);
   } catch (err) {
     if (err instanceof HttpError && err.status === 401) {
-      S = { ...S, secret: null, learner: null };
+      // Unless another call replaced it meanwhile.
+      if (S.secret === used) S = { ...S, secret: null, learner: null, me: null };
       await ensureSession();
       return raw<T>(method, path, body);
     }
@@ -257,6 +270,15 @@ export async function nextRound(language: string, hint: string | null): Promise<
   return round ? { ...round, offline: true, learner: S.ratings[language] ?? round.learner } : null;
 }
 
+/** The kept view of the learner after a round or a contest moved a rating. */
+function rated(language: string, rating: Rating, played: boolean): LearnerView {
+  const me = S.me ?? { learner: S.learner ?? "", did: null, known: [], languages: {} };
+  const before = me.languages[language];
+  const plays = (before?.plays ?? 0) + (played ? 1 : 0);
+  const lastPlayedAt = played ? new Date().toISOString() : (before?.lastPlayedAt ?? null);
+  return { ...me, languages: { ...me.languages, [language]: { rating, plays, lastPlayedAt } } };
+}
+
 let filling = false;
 /** Keep a few rounds ahead for offline play. Called after a round is over. */
 export async function fillReserve(language: string, hint: string | null): Promise<void> {
@@ -310,7 +332,7 @@ function earned(verdict: AttemptVerdict, hintShown: boolean): number {
 export async function contest(attempt: string, reason: ContestReason, language: string): Promise<ContestResponse> {
   if (S.contests < 1) throw new HttpError(403, "no contest left");
   const res = await http<ContestResponse>("POST", `/learn/attempts/${encodeURIComponent(attempt)}/contest`, { reason });
-  S = { ...S, contests: S.contests - 1, ratings: { ...S.ratings, [language]: res.learner } };
+  S = { ...S, contests: S.contests - 1, ratings: { ...S.ratings, [language]: res.learner }, me: rated(language, res.learner, false) };
   save();
   return res;
 }
@@ -338,7 +360,13 @@ export async function answer(round: Round, text: string, attempt: 1 | 2, hintSho
   if (round.offline || !online()) return queue();
   try {
     const res = await http<AttemptResponse>("POST", "/learn/attempts", body);
-    S = { ...S, ratings: { ...S.ratings, [round.item.language]: res.learner.after }, contests: earned(res.verdict, hintShown) };
+    const language = round.item.language;
+    S = {
+      ...S,
+      ratings: { ...S.ratings, [language]: res.learner.after },
+      contests: earned(res.verdict, hintShown),
+      ...(res.score !== null ? { me: rated(language, res.learner.after, true) } : {}),
+    };
     save();
     return { verdict: res.verdict, solution: res.solution, server: res };
   } catch (err) {
@@ -355,7 +383,33 @@ export async function answer(round: Round, text: string, attempt: 1 | 2, hintSho
 }
 
 /** The learner's rating in every language played (GET /learn/me). */
-export const fetchMe = () => http<LearnerView>("GET", "/learn/me");
+export async function fetchMe(): Promise<LearnerView> {
+  const me = await http<LearnerView>("GET", "/learn/me");
+  S = { ...S, me };
+  save();
+  return me;
+}
+
+/** Hide a language from the progress page and the language bar, or show it again. */
+export async function setHidden(language: string, hidden: boolean): Promise<LearnerView> {
+  // The server's own list, since another tab may have changed it.
+  const others = ((await fetchMe()).hidden ?? []).filter((l) => l !== language);
+  const me = await http<LearnerView>("PUT", "/learn/me", { hidden: hidden ? [...others, language] : others });
+  S = { ...S, me };
+  save();
+  return me;
+}
+
+/** The languages with at least one rated round, without the hidden ones unless asked for. */
+export function playedLanguages(me: LearnerView, which: "shown" | "hidden" = "shown") {
+  return Object.entries(me.languages)
+    .filter(([language, v]) => v.plays > 0 && (me.hidden ?? []).includes(language) === (which === "hidden"))
+    .map(([language, v]) => ({ language, ...v }));
+}
+
+/** The learner's rating in a language after each rated round. */
+export const fetchHistory = (language: string) =>
+  http<RatingHistoryResponse>("GET", `/learn/me/history?language=${encodeURIComponent(language)}`);
 
 // ---- corpora -------------------------------------------------------------------------------
 

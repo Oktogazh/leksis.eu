@@ -966,6 +966,7 @@
   "learn": {
     "title": "Fill the gap",
     "lede": "Items come at random from every certified corpus in the language you study. Playing teaches you and rates the masks at once.",
+    "barLabel": "Languages you practise",
     "studying": "Studying",
     "hintIn": "Hint in",
     "noHintLanguage": "No hint",
@@ -1094,7 +1095,7 @@
   },
   "progress": {
     "title": "Your levels",
-    "lede": "One ray per language you play. The centre is 0; the further out a point sits, the higher your rating in that language. The thin bar across each point is its uncertainty (± RD): it shrinks as you play.",
+    "lede": "One ray per language you play. The centre is 0; the further out a point sits, the higher your rating in that language. The thin bar across each point is its uncertainty (± RD): it shrinks as you play. Click a language to see how your rating evolved.",
     "loading": "Loading your ratings…",
     "error": "Could not load your ratings: {{message}}",
     "none": "Play a few rounds first: each language you play gets its own ray.",
@@ -1107,6 +1108,22 @@
     "plays": "Rounds",
     "lastPlayed": "Last played",
     "tooltip": "{{language}}: {{rating}} ± {{rd}} · {{plays}} rounds",
-    "play": "Play {{language}}"
+    "open": "See your rating in {{language}} over time",
+    "practise": "Practise",
+    "close": "Close",
+    "rounds_one": "{{count}} rated round",
+    "rounds_other": "{{count}} rated rounds",
+    "date": "Date",
+    "historyNote": "The line is your rating after each round; the band around it is its uncertainty (± RD). Rounds taken back by a contest are left out.",
+    "historyLabel": "Your rating in {{language}} over time, with its uncertainty",
+    "historyNone": "No rated round in this language yet.",
+    "hide": "Hide",
+    "show": "Show",
+    "hideLanguage": "Hide {{language}}",
+    "showLanguage": "Show {{language}} again",
+    "hideError": "Could not save this change: {{message}}",
+    "hiddenTitle": "Hidden languages",
+    "hiddenNote": "Kept out of this page and of the language bar. Their ratings are kept.",
+    "allHidden": "Every language you play is hidden."
   }
 }

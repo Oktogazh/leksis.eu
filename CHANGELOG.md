@@ -38,6 +38,17 @@ The first slices of the [Christmas plan](docs/plan/2026-12-22-christmas.md).
 - **Names on the radar are never cut off.** The chart is drawn at its real size, so names stay
   readable on a phone; they wrap, the radar shrinks to leave them room, and names that would
   overlap move apart (`apps/web/src/lib/radar-layout.ts`).
+- **Switching language in one click.** At the top of Learn, the languages already practised, each
+  with its rating, the most recent first; one row that scrolls sideways on a phone. It is kept in
+  the browser, so it shows at once and offline. An answer still on its way when the language is
+  switched no longer lands on the new language's round.
+- **Hiding a language** from `/progress` and from that row, and showing it again: `hidden` on the
+  learner document, set by `PUT /learn/me` (which now takes `known`, `hidden` or both). Nothing is
+  deleted, and the language can still be chosen in the "Studying" list.
+- **A language's rating over time.** Clicking a language on `/progress` opens its curve with its
+  uncertainty (`/progress?language=br`), read from `attempts` by `GET /learn/me/history`. Contested
+  rounds are left out; a long history is thinned to about `HISTORY_POINTS` points.
+- **The page no longer scrolls sideways on a phone**: the navigation has its own row there.
 
 
 ## Learning, random gaps

@@ -48,7 +48,9 @@ everything about how gaps are made aims to remove guessing:
 
 Because every language is measured the same way, by gaps drawn under the same rules and rated by
 the same algorithm, a rating means comparable things from one language to another: the
-[Progress](/progress) page shows your levels in all your languages on one chart.
+[Progress](/progress) page shows your levels in all your languages on one chart;
+click a language to see how your rating evolved. A language can be hidden from that page and from
+the row of languages above the exercise, and shown again: nothing is deleted.
 
 This is the ground Leksis is building for teachers. A language method (a course, a set of
 lessons, a sequence of texts) will be a [plugin](/docs/plugins), written by a teacher or an

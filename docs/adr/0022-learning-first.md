@@ -268,3 +268,20 @@ Replaces point 5 of the amendment of 2026-12-21, except that the correction stil
 Defaults taken in the build: an `alternative` contest does not count towards excluding the
 sentence, since it says the sentence is good; contests are still earned, so with none left the
 button is shown but disabled, with the reason beside it.
+
+## Amendment — 2026-12-22: switching, hiding and history
+
+Decided by Alan Kersaudy on 2026-12-22 (`docs/plan/2026-12-22-christmas.md`, "Progress and
+languages"). Extends point 6 of the amendment of 2026-12-21.
+
+1. **The languages practised are one click away** at the top of Learn, each with its rating, the
+   most recent first.
+2. **A language can be hidden** from the progress page and from that row (`hidden` on the learner),
+   and shown again. Its ratings and attempts are untouched.
+3. **Clicking a language on `/progress` opens its rating over time**, with its uncertainty. The
+   curve is read from the append-only `attempts` log, so it goes back to the first round; nothing
+   new is stored for it.
+
+Defaults taken in the build: playing a hidden language does not show it again; a round taken back
+by a contest is not on the curve; the uncertainty drawn is the one after each round, so its growth
+during a long absence is not drawn.

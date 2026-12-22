@@ -52,7 +52,7 @@ function SectionPage({ section }: { section: Section }) {
     case "store":
       return <StorePage />;
     case "progress":
-      return <ProgressPage />;
+      return <ProgressPage language={section.language} />;
     case "plugin":
       return <PluginPage pluginKey={section.key} />;
     case "corpus":

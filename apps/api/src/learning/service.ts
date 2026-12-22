@@ -15,10 +15,12 @@ import {
   rdAfterAbsence2,
 } from "@leksis/glicko";
 import {
+  HISTORY_POINTS,
   isValidLanguageTag,
   learnerTarget,
   LEARNING_SETTINGS,
   maskStart,
+  normalizeLanguageTag,
   roundAim,
   type AttemptDoc,
   type AttemptRequest,
@@ -39,7 +41,10 @@ import {
   type Mask,
   type MaskProposal,
   type NextItemResponse,
+  type RatingHistoryResponse,
+  type RatingPoint,
 } from "@leksis/types";
+import { thinHistory } from "./history";
 import { checkProposal, fitsRules, maskId, nextState, scoreAnswer, summarize } from "./masks";
 
 export class LearnError extends Error {
@@ -75,6 +80,13 @@ function contestReason(body: unknown): ContestReason | null {
   return b.reason === "irrelevant" || b.scope === "item" || b.scope === "mask" ? "unfit" : null;
 }
 
+/** A list of language tags as sent by a client, normalized and without repeats. */
+function languageList(value: unknown, name: string, max: number): string[] {
+  if (!Array.isArray(value) || value.length > max || !value.every((t) => typeof t === "string" && isValidLanguageTag(normalizeLanguageTag(t))))
+    throw new LearnError(400, `${name} must be an array of at most ${max} language tags`);
+  return [...new Set((value as string[]).map(normalizeLanguageTag))];
+}
+
 export class LearningService {
   private certifiedCache: { at: number; corpora: string[] } | null = null;
 
@@ -102,15 +114,29 @@ export class LearningService {
   view(l: LearnerDoc): LearnerView {
     const languages: LearnerView["languages"] = {};
     for (const [tag, v] of Object.entries(l.languages)) languages[tag] = { rating: v.rating, plays: v.plays, lastPlayedAt: v.lastPlayedAt };
-    return { learner: l._key, did: l.did, known: l.known, languages };
+    return { learner: l._key, did: l.did, known: l.known, hidden: l.hidden ?? [], languages };
   }
 
-  async setKnown(l: LearnerDoc, known: unknown): Promise<LearnerView> {
-    if (!Array.isArray(known) || known.length > 20 || !known.every((t) => typeof t === "string" && isValidLanguageTag(t)))
-      throw new LearnError(400, "known must be an array of at most 20 language tags");
-    const unique = [...new Set(known as string[])];
-    await this.db.collection("learners").update(l._key, { known: unique });
-    return this.view({ ...l, known: unique });
+  /** Replace the lists of languages sent: `known` (hint languages), `hidden` (progress and language bar). */
+  async updateLearner(l: LearnerDoc, body: { known?: unknown; hidden?: unknown }): Promise<LearnerView> {
+    const patch: Pick<Partial<LearnerDoc>, "known" | "hidden"> = {};
+    if (body.known !== undefined) patch.known = languageList(body.known, "known", 20);
+    if (body.hidden !== undefined) patch.hidden = languageList(body.hidden, "hidden", 1000);
+    if (!Object.keys(patch).length) throw new LearnError(400, "send known or hidden");
+    await this.db.collection("learners").update(l._key, patch);
+    return this.view({ ...l, ...patch });
+  }
+
+  /** The learner's rating in a language after each rated round, read from the attempts log. */
+  async history(l: LearnerDoc, language: string): Promise<RatingHistoryResponse> {
+    // A contested round was taken back: its rating never stood.
+    const cursor = await this.db.query(aql`
+      FOR a IN attempts
+        FILTER a.learner == ${l._key} AND a.language == ${language} AND a.score != null AND a.contested == null
+        SORT a.receivedAt
+        RETURN { at: a.receivedAt, r: a.learnerAfter.r, rd: a.learnerAfter.rd }`);
+    const points = (await cursor.all()) as RatingPoint[];
+    return { language, rounds: points.length, points: thinHistory(points, HISTORY_POINTS) };
   }
 
   /** The learner's state in one language, its RD grown by the time since the last round. */

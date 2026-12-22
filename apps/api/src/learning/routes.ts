@@ -88,8 +88,12 @@ export function learnRoutes(db: Database, opts: { unlimited?: boolean } = {}): H
   app.get("/me", async (c) => c.json(S.view(await learner(c))));
   app.put("/me", async (c) => {
     const l = await learner(c);
-    const b = await body<{ known?: unknown }>(c);
-    return c.json(await S.setKnown(l, b.known));
+    const b = await body<{ known?: unknown; hidden?: unknown }>(c);
+    return c.json(await S.updateLearner(l, b));
+  });
+  app.get("/me/history", async (c) => {
+    const l = await learner(c);
+    return c.json(await S.history(l, languageParam(c.req.query("language"), "language")));
   });
 
   app.get("/next", async (c) => {
