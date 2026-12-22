@@ -122,3 +122,39 @@ certified for normal play. Resolution fails closed.
 
 **Where it writes.** Only to `127.0.0.1`, `localhost` or the compose stack's internal
 `arangodb` host, unless `--allow-remote` is passed.
+
+## Courses
+
+A plugin may also carry a **course**: lessons with a text, a recording and the sentences they
+introduce ([ADR-0023](../../../docs/adr/0023-courses.md)). A course is its own directory:
+
+```
+<course>/
+  course.json          the course and its lessons, in order
+  description.fr.md    optional
+  lessons/01.fr.md     one Markdown file per lesson and text language
+```
+
+`scripts/fixtures/courses/lxc-learning/` is a complete small example. The fields and their limits
+are in `packages/types/src/course.ts`. `plugin` is the same id as in the corpus manifest: import the
+corpus first.
+
+From the repository root (paths are relative to `apps/api`):
+
+```bash
+# Check everything, write nothing, no database needed. Lists what would be removed from the texts.
+npm run import-course -- ../../scripts/fixtures/courses/lxc-learning --dry-run \
+  --corpus ../../scripts/fixtures/corpora/lxc-learning
+
+# Check and publish.
+npm run import-course -- ../../scripts/fixtures/courses/lxc-learning --uploader testaccount.leksis.eu
+```
+
+- `--corpus <dir>` (repeatable) names the corpora whose addresses a dry run checks. A real import
+  checks them in the database.
+- `--skip-media` does not contact the hosts of the recordings. Use it in a deploy.
+- Importing the same course again writes nothing. A changed lesson becomes a new document and the
+  old one keeps `current: false`.
+- **A course edited in the app, or with a draft there, is left untouched**: the command says so and
+  ends normally.
+- Only the plugin's owner can import its course.

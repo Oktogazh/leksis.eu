@@ -21,6 +21,7 @@ import { rebuildCognateNetwork } from "../firehose/ingest-cognate";
 import { rebuildSemanticNetwork } from "../firehose/ingest-relation";
 import { syncLocalLanguages } from "../firehose/local-languages";
 import { ensureCorpusCollections } from "../corpus/schema";
+import { ensureCourseCollections } from "../courses/schema";
 import { ensureLearningCollections } from "../learning/schema";
 
 const url = process.env.ARANGO_URL ?? "http://127.0.0.1:8529";
@@ -554,6 +555,7 @@ async function main() {
   // The learning collections (ADR-0022): corpora are imported off-protocol by
   // `npm run import-corpus`, which ensures the same collections itself.
   await ensureCorpusCollections(db, (m) => console.log(m));
+  await ensureCourseCollections(db, (m) => console.log(m));
   await ensureLearningCollections(db, (m) => console.log(m));
 
   console.log("database init complete.");

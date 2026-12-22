@@ -49,3 +49,5 @@ export type Session =
 export * from "./learning.js";
 export * from "./segmentation.js";
 export * from "./selection.js";
+export * from "./course.js";
+export * from "./practice.js";

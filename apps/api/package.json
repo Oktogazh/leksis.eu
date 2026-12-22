@@ -11,17 +11,21 @@
     "lint": "eslint src",
     "db:init": "tsx src/scripts/init-db.ts",
     "test": "node --import tsx --test src/**/*.test.ts",
-    "corpus:import": "tsx --env-file-if-exists=.env src/scripts/import-corpus.ts"
+    "corpus:import": "tsx --env-file-if-exists=.env src/scripts/import-corpus.ts",
+    "course:import": "tsx --env-file-if-exists=.env src/scripts/import-course.ts"
   },
   "dependencies": {
-    "@leksis/types": "*",
-    "@leksis/glicko": "*",
     "@hono/node-server": "^1.13.1",
+    "@leksis/course": "*",
+    "@leksis/glicko": "*",
+    "@leksis/types": "*",
     "arangojs": "^9.1.0",
     "hono": "^4.6.3",
+    "jsdom": "^31.3.0",
     "tsx": "^4.19.1"
   },
   "devDependencies": {
+    "@types/jsdom": "^30.0.0",
     "@types/node": "^22.5.4"
   }
 }

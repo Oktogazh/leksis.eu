@@ -1,6 +1,7 @@
 # ADR-0022 — Learning first: one app, one database, corpora as plugins
 
-- **Status:** **Accepted** on 2026-12-20; built (v0.31.0); **amended 2026-12-21 and 2026-12-22** (below).
+- **Status:** **Accepted** on 2026-12-20; built (v0.31.0); **amended 2026-12-21 and 2026-12-22** (below),
+  and by [ADR-0023](0023-courses.md) (decisions 9 and 18: courses, practice on the PDS).
 - **Date:** 2026-12-20
 - **Deciders:** Alan Kersaudy
 - **Supersedes:** ADR-0021's shape — the separate `apps/elo-api` and `apps/elo-web`, the separate

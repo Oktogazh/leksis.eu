@@ -1,0 +1,35 @@
+{
+  "formatVersion": 1,
+  "plugin": "lxc-learning",
+  "version": "1.0.0",
+  "teaches": "qtp",
+  "textLanguages": ["en", "fr"],
+  "title": { "en": "Leksis test course (lxc-02)", "fr": "Cours de test Leksis (lxc-02)" },
+  "description": { "en": "description.en.md" },
+  "rhythm": { "every": "day", "reviewEvery": 3 },
+  "lessons": [
+    {
+      "id": "1",
+      "title": { "en": "Lesson 1 · The river", "fr": "Leçon 1 · La rivière" },
+      "text": { "en": "lessons/01.en.md", "fr": "lessons/01.fr.md" },
+      "media": {
+        "kind": "file",
+        "url": "https://interactive-examples.mdn.mozilla.net/media/cc0-audio/t-rex-roar.mp3",
+        "type": "audio/mpeg",
+        "duration": 2.4
+      },
+      "practice": { "corpus": "lxc-learning", "addresses": [1, 2, 3] }
+    },
+    {
+      "id": "2",
+      "title": { "en": "Lesson 2 · The bridge (no recording)" },
+      "text": { "en": "lessons/02.en.md" },
+      "practice": { "corpus": "lxc-learning", "addresses": [4, 5] }
+    },
+    {
+      "id": "3",
+      "title": { "en": "Lesson 3 · Review" },
+      "text": { "en": "lessons/03.en.md" }
+    }
+  ]
+}

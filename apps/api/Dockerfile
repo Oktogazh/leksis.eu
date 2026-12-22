@@ -21,12 +21,14 @@ COPY package.json package-lock.json* ./
 COPY apps/api/package.json ./apps/api/package.json
 COPY packages/types/package.json ./packages/types/package.json
 COPY packages/glicko/package.json ./packages/glicko/package.json
+COPY packages/course/package.json ./packages/course/package.json
 RUN npm install --omit=dev --workspaces --include-workspace-root
 
 # App source.
 COPY tsconfig.base.json ./
 COPY packages/types ./packages/types
 COPY packages/glicko ./packages/glicko
+COPY packages/course ./packages/course
 COPY apps/api ./apps/api
 
 ENV NODE_ENV=production

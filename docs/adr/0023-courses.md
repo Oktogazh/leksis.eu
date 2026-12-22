@@ -1,0 +1,100 @@
+# ADR-0023 — Courses: lessons in a plugin, practice on the learner's PDS
+
+- **Status:** **Accepted** on 2026-12-22. The contract is built; the lesson page, the course in the
+  app, the activity grid and the editor follow.
+- **Date:** 2026-12-22
+- **Deciders:** Alan Kersaudy
+- **Amends:** ADR-0022 decisions 9 (play is never chosen by plugin) and 18 (no progress records on
+  the PDS), and its "media and lessons arrive with paid plugins".
+- **Source:** `docs/plan/2026-12-22-plugin-interface.md`, accepted by Alan on 22 December, and his
+  request the same evening for a first version of the editor.
+
+## Context
+
+A plugin could only supply sentences. A teacher also explains, in a text and a recording, in an
+order and at a rhythm. The contract must let any teacher publish a method, without a command line in
+the end, and without running anything of theirs in the app.
+
+## Decision
+
+### The course
+
+1. **A plugin may carry one course**: metadata, a rhythm and an ordered list of lessons. A lesson is
+   a text per language, and optionally a recording and the sentences it introduces.
+2. **A course is data, never code.** An unknown field is an error, so a misspelt one is never
+   ignored in silence.
+3. **A rhythm is a recommendation.** Every lesson is always open. Leksis designs how a due lesson is
+   announced on the home page (a banner), the same way for every plugin.
+4. **A recording is a direct https link to a file**, played by the app. Its host must accept partial
+   requests and allow other sites to read it. No embedded player. Recordings are taken as correct.
+5. **"Practise" inside an added course draws from the lessons done.** Everywhere else play is still
+   never chosen by plugin.
+
+### One way to show a text
+
+6. **Texts are stored exactly as written and cleaned when shown**, always through
+   `packages/course`: `marked`, then DOMPurify, then the links are read. The importer, the lesson
+   page, the editor's preview and the server run the same code with the same settings
+   (`COURSE_SANITIZE_CONFIG`); only the DOM differs (the browser's, or jsdom).
+7. **Everything removed is listed**, with its lesson: scripts, event attributes, frames, embedded
+   media, forms, `<style>` blocks, and what the HTML parser itself would drop.
+8. **Timecodes are links in the text**: `#59`, `#215.5`. `lesson:13` links to a lesson, and
+   `lesson:13#59` to a moment of it. Every id in a text is prefixed, so a heading called "59" is
+   not second 59.
+9. **One validator**, in `packages/types` (`courseShapeIssues`, `courseContentIssues`), called
+   through `checkCourse`. An error stops publication; a warning does not.
+
+### Where a course lives
+
+| Collection | Holds |
+|---|---|
+| `courses` | the published course of a plugin, key = plugin id: metadata, ordered lesson keys, revision number, who published it and from where (`source`) |
+| `lessons` | one document per lesson text ever published, content-addressed; superseded ones keep `current: false` |
+| `courseRevisions` | every publication, never rewritten: what restoring an earlier version will read |
+| `courseDrafts` | unpublished work: one document for the course, one per lesson being edited |
+
+10. **The owner is the plugin's `ownerDID`.** Only the owner publishes; the check is in the same
+    transaction as the write. The editor must verify the account on the server for every write and
+    every draft read.
+11. **Drafts have their own collection**, which no public route reads, so a query on `courses` or
+    `lessons` cannot return one by mistake. A draft may be incomplete; it is validated at
+    publication.
+12. **The database is the master copy once a course is edited in the app.** An import leaves a
+    course alone when its current revision came from the app, or when it has a draft. It then ends
+    normally, so that a deploy does not fail. There is no option to override this.
+13. **Importer and editor publish through one function** (`publishCourse`): all or nothing, nothing
+    deleted, nothing written when nothing changed.
+
+### Practice on the PDS
+
+14. **One `eu.leksis.practice` record per day** on the learner's own PDS, key = the date in their
+    time zone: exercises answered, lessons opened, and whether each recording was listened to in
+    full. The browser writes and reads it; the server does not index it. Ratings and attempts stay
+    in ArangoDB.
+15. **A PDS is public**, so the app says so before the first record is written. Logged out, the grid
+    stays in the browser.
+
+## Defaults taken in the build
+
+- **`style` attributes keep only the look of text** (colour, alignment, font, spacing, size,
+  borders), and **`class` is removed**: with the app's own classes or `position: fixed`, a text could
+  cover the app. The plan named only `<style>` blocks.
+- Links are `https`, `http`, `mailto`, `tel`, `lesson:` or `#…`; images are `https` only. Relative
+  addresses are removed and listed.
+- `course.json` may give a `title` per language (else the plugin's title is used) and gives the
+  `description` as the path of a Markdown file, like the lesson texts.
+- `media.duration` is required: "listened in full" and the timecode check depend on it.
+- A lesson missing in one of the text languages is a warning.
+- A course whose plugin does not exist yet creates it, if the course has a title.
+
+## Consequences
+
+- Whoever displays `lessons[].text` without `packages/course` opens a hole. No route should serve it
+  as HTML.
+- The API image gains jsdom, needed to run DOMPurify on a server.
+- A deploy imports with `--skip-media`: a file host being down must not stop a release.
+- A corpus import still refreshes its plugin's title and summary. The editor's title belongs to the
+  course, so the two do not collide.
+- `/user/…` lists every `eu.leksis.*` record as a contribution, and "Delete all my records" would
+  include practice days. To settle with the activity grid.
+- A paid lesson would be withheld by the server; that belongs to the payment work.

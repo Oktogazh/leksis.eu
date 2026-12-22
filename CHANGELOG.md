@@ -5,6 +5,26 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
 
+## Courses (unreleased)
+
+After v0.34.0. The second part of the [Christmas plan](docs/plan/2026-12-22-christmas.md): a plugin
+that teaches.
+
+- **The course contract** ([ADR-0023](docs/adr/0023-courses.md)). A plugin may carry a course: lessons
+  with a Markdown text per language, a recording (a link to a file) and the sentences they
+  introduce, and a recommended rhythm. Nothing shows in the app yet. Types and the validator are in
+  `packages/types/src/course.ts`.
+- **`packages/course`**, the one way a lesson text becomes HTML, for the importer, the lesson page
+  and the coming editor: Markdown, then a sanitiser (DOMPurify) that lists everything it removes,
+  then timecodes (`#59`) and lesson links (`lesson:13`).
+- **`npm run import-course`** loads a course directory, with a dry run that needs no database. It
+  never overwrites a course edited in the app. Format and commands: `apps/api/corpora/README.md`.
+- **New collections** `courses`, `lessons`, `courseRevisions` and `courseDrafts`, created by
+  `db:init`. Superseded lessons are archived, never deleted.
+- **Lexicon `eu.leksis.practice`**: one record per day of practice, on the learner's own PDS. Not
+  written by the app yet, and not published as a schema yet.
+- Test fixture: the invented course `scripts/fixtures/courses/lxc-learning`.
+
 ## Before Christmas: levels, contests, languages (unreleased)
 
 Prepared as **v0.34.0**, not tagged yet. The first slices of the

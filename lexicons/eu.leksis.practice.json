@@ -1,0 +1,59 @@
+{
+  "lexicon": 1,
+  "id": "eu.leksis.practice",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "One day of practice on Leksis: what fills one square of the learner's activity grid and counts towards their streak. Client-side data: the browser writes it to the learner's own PDS and reads it back, and the AppView does not index it. Like any record it is public, so the app says so before writing the first one. One record per day; the record key is the day, the same value as `date`.",
+      "key": "any",
+      "record": {
+        "type": "object",
+        "required": ["date", "rounds", "lessons", "createdAt"],
+        "properties": {
+          "date": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 10,
+            "description": "The calendar day in the learner's own time zone, as YYYY-MM-DD."
+          },
+          "rounds": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Number of exercises answered that day."
+          },
+          "lessons": {
+            "type": "array",
+            "maxLength": 100,
+            "items": { "type": "ref", "ref": "#lesson" },
+            "description": "The lessons opened that day, each listed once. May be empty."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "datetime",
+            "description": "Client-declared creation time of this record version."
+          }
+        }
+      }
+    },
+    "lesson": {
+      "type": "object",
+      "required": ["plugin", "lesson", "listened"],
+      "properties": {
+        "plugin": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Id of the plugin the lesson belongs to."
+        },
+        "lesson": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Id of the lesson within its course."
+        },
+        "listened": {
+          "type": "boolean",
+          "description": "True when its recording was listened to in full that day."
+        }
+      }
+    }
+  }
+}

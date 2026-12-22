@@ -1,0 +1,434 @@
+// Courses (ADR-0023): the directory format a teacher writes, the documents of the `leksis`
+// database, and the one validator that the importer, the server and the editor share.
+//
+// A course is data, never code. Its texts are Markdown with ordinary HTML and are stored exactly
+// as written: whoever shows one renders it through `@leksis/course`, which removes whatever could
+// run code or restyle the app and says what it removed.
+
+import { isValidLanguageTag, normalizeLanguageTag } from "./bcp47.js";
+
+/** Version of the directory format; bumped on any breaking change to `course.json`. */
+export const COURSE_FORMAT_VERSION = 1;
+
+/** Text language tag → text. */
+export type Localized = Record<string, string>;
+
+/** How often a new lesson is recommended. Never a lock: every lesson is always open. */
+export type CourseRhythmUnit = "day" | "week" | "free";
+export const COURSE_RHYTHM_UNITS: readonly CourseRhythmUnit[] = ["day", "week", "free"];
+
+export interface CourseRhythm {
+  every: CourseRhythmUnit;
+  /** Every n-th lesson is a review. */
+  reviewEvery?: number;
+}
+
+/** A recording: a file the app plays in its own player. There is no embedded player. */
+export interface LessonMedia {
+  kind: "file";
+  /** Direct https link. The host must accept partial requests and allow other sites (CORS). */
+  url: string;
+  /** `audio/…` or `video/…`. */
+  type: string;
+  /** Seconds. Timecodes and "listened in full" depend on it. */
+  duration: number;
+}
+
+/** The sentences a lesson introduces: addresses of a corpus, in the language taught. */
+export interface LessonPractice {
+  corpus: string;
+  addresses: number[];
+}
+
+export interface LessonContent {
+  /** Never changes once published, even if the order does: links and progress depend on it. */
+  id: string;
+  title: Localized;
+  /** Markdown per text language. In `course.json`, the path of the Markdown file instead. */
+  text: Localized;
+  media?: LessonMedia;
+  practice?: LessonPractice;
+}
+
+/** A course in memory, its texts included: what the validator judges and the editor edits. */
+export interface CourseContent {
+  /** The id of the plugin it belongs to, the same as in the corpus manifest. */
+  plugin: string;
+  version: string;
+  /** The language taught, a lowercase BCP 47 tag. */
+  teaches: string;
+  /** The languages of the lesson texts, the main one first. */
+  textLanguages: string[];
+  /** Defaults to the plugin's title. */
+  title?: Localized;
+  /** Markdown per text language. In `course.json`, the path of the Markdown file instead. */
+  description?: Localized;
+  rhythm?: CourseRhythm;
+  /** In course order. */
+  lessons: LessonContent[];
+}
+
+/** `course.json`: a `CourseContent` whose `text` and `description` values are file paths. */
+export interface CourseManifest extends CourseContent {
+  formatVersion: number;
+}
+
+// ---- What rendering a text tells the validator ------------------------------------------
+
+/** Something the sanitiser took out of a text. Never silent: importer and editor list it. */
+export interface RemovedMarkup {
+  kind: "element" | "attribute" | "style" | "comment";
+  /** Tag, attribute or CSS property name. */
+  name: string;
+  /** The element an attribute or a style was on. */
+  on?: string;
+  /** What was there, shortened. */
+  excerpt: string;
+}
+
+export type LessonLink =
+  | { kind: "time"; second: number; text: string }
+  | { kind: "lesson"; lesson: string; second: number | null; text: string }
+  | { kind: "anchor"; id: string; found: boolean; text: string }
+  | { kind: "external"; url: string; text: string };
+
+/** One rendered text of a course, as far as validation needs it. */
+export interface CourseTextAnalysis {
+  /** Null for the course description. */
+  lesson: string | null;
+  language: string;
+  links: LessonLink[];
+  removed: RemovedMarkup[];
+}
+
+// ---- Validation -------------------------------------------------------------------------
+
+export type CourseIssueCode =
+  | "shape"
+  | "unknown-field"
+  | "duplicate"
+  | "missing-text"
+  | "missing-title"
+  | "unknown-lesson"
+  | "time-without-media"
+  | "time-beyond-end"
+  | "unknown-anchor"
+  | "unknown-corpus"
+  | "unknown-address"
+  | "practice-unchecked";
+
+export interface CourseIssue {
+  /** An `error` stops publication. */
+  severity: "error" | "warning";
+  code: CourseIssueCode;
+  /** Where: `lessons[2].media.url`, or `lesson 13 (fr)`. */
+  at: string;
+  message: string;
+}
+
+export const COURSE_LIMITS = {
+  lessons: 1000,
+  textLanguages: 50,
+  /** Addresses one lesson may introduce. */
+  addresses: 1000,
+  /** Characters of one title. */
+  title: 300,
+  /** Characters of one Markdown text. */
+  text: 200_000,
+} as const;
+
+/** Also a corpus and plugin id. Contains no dot: the database keys are joined with dots. */
+export const COURSE_ID_RE = /^[a-z0-9][a-z0-9-]{0,63}$/;
+export const LESSON_ID_RE = /^[a-z0-9][a-z0-9-]{0,31}$/;
+const VERSION_RE = /^\d+\.\d+\.\d+$/;
+const MEDIA_TYPE_RE = /^(audio|video)\/[a-z0-9][a-z0-9.+-]*$/;
+
+/** True for a direct https link without credentials in it. */
+export function isHttpsUrl(value: unknown): value is string {
+  if (typeof value !== "string" || value !== value.trim()) return false;
+  try {
+    const u = new URL(value);
+    return u.protocol === "https:" && u.username === "" && u.password === "";
+  } catch {
+    return false;
+  }
+}
+
+/** `#59`, `#215.5` → seconds; anything else → null. */
+export function parseTimecode(href: string): number | null {
+  const m = /^#(\d{1,7}(?:\.\d{1,3})?)$/.exec(href);
+  return m ? Number(m[1]) : null;
+}
+
+/** `lesson:13`, `lesson:13#215.5` → the lesson and second; anything else → null. */
+export function parseLessonHref(href: string): { lesson: string; second: number | null } | null {
+  const m = /^lesson:([a-z0-9-]+)(#.*)?$/.exec(href);
+  if (!m || !LESSON_ID_RE.test(m[1]!)) return null;
+  const second = m[2] ? parseTimecode(m[2]) : null;
+  return m[2] && second === null ? null : { lesson: m[1]!, second };
+}
+
+/** 59 → `0:59`, 3723.5 → `1:02:03`. */
+export function formatTimecode(second: number): string {
+  const s = Math.floor(second);
+  const mm = Math.floor(s / 60) % 60;
+  const h = Math.floor(s / 3600);
+  const ss = String(s % 60).padStart(2, "0");
+  return h > 0 ? `${h}:${String(mm).padStart(2, "0")}:${ss}` : `${mm}:${ss}`;
+}
+
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+const isTag = (v: unknown): v is string => typeof v === "string" && isValidLanguageTag(v) && normalizeLanguageTag(v) === v;
+const has = (o: object, k: string) => Object.prototype.hasOwnProperty.call(o, k);
+
+/**
+ * Shape-check a course, or a `course.json` (`manifest: true`, which also requires
+ * `formatVersion`). An empty list means the value can be read as one. A field the format does not
+ * know is an error, so that a misspelt one is never ignored in silence.
+ */
+export function courseShapeIssues(v: unknown, { manifest = false }: { manifest?: boolean } = {}): CourseIssue[] {
+  const issues: CourseIssue[] = [];
+  const bad = (at: string, message: string, code: CourseIssueCode = "shape") =>
+    issues.push({ severity: "error", code, at, message });
+  const fields = (o: Record<string, unknown>, at: string, known: string[]) => {
+    for (const k of Object.keys(o)) if (!known.includes(k)) bad(at ? `${at}.${k}` : k, "unknown field", "unknown-field");
+  };
+  if (!isObj(v)) {
+    bad("course", "must be an object");
+    return issues;
+  }
+  fields(v, "", [
+    ...(manifest ? ["formatVersion"] : []),
+    "plugin", "version", "teaches", "textLanguages", "title", "description", "rhythm", "lessons",
+  ]);
+  if (manifest && v.formatVersion !== COURSE_FORMAT_VERSION) bad("formatVersion", `must be ${COURSE_FORMAT_VERSION}`);
+  if (typeof v.plugin !== "string" || !COURSE_ID_RE.test(v.plugin)) bad("plugin", "must be lowercase letters, digits and hyphens");
+  if (typeof v.version !== "string" || !VERSION_RE.test(v.version)) bad("version", "must look like 1.0.0");
+  if (!isTag(v.teaches)) bad("teaches", "must be a lowercase BCP 47 tag");
+
+  const langs = v.textLanguages;
+  const known = new Set<string>();
+  if (!Array.isArray(langs) || langs.length === 0 || langs.length > COURSE_LIMITS.textLanguages || !langs.every(isTag)) {
+    bad("textLanguages", "must list at least one lowercase BCP 47 tag");
+  } else {
+    for (const l of langs as string[]) {
+      if (known.has(l)) bad("textLanguages", `${l} is listed twice`, "duplicate");
+      known.add(l);
+    }
+  }
+
+  const localized = (x: unknown, at: string, max: number, required: boolean): string[] => {
+    if (x === undefined && !required) return [];
+    if (!isObj(x) || (required && Object.keys(x).length === 0)) {
+      bad(at, "must give a text per language, as in { \"fr\": \"…\" }");
+      return [];
+    }
+    for (const [tag, text] of Object.entries(x)) {
+      if (!known.has(tag)) bad(`${at}.${tag}`, "is not one of textLanguages");
+      if (typeof text !== "string") bad(`${at}.${tag}`, "must be a text");
+      else if (text.trim() === "") bad(`${at}.${tag}`, "is empty", "missing-text");
+      else if (text.length > max) bad(`${at}.${tag}`, `is longer than ${max} characters`);
+    }
+    return Object.keys(x);
+  };
+  localized(v.title, "title", COURSE_LIMITS.title, false);
+  localized(v.description, "description", COURSE_LIMITS.text, false);
+
+  if (v.rhythm !== undefined) {
+    const r = v.rhythm;
+    if (!isObj(r)) bad("rhythm", "must be an object");
+    else {
+      fields(r, "rhythm", ["every", "reviewEvery"]);
+      if (!COURSE_RHYTHM_UNITS.includes(r.every as CourseRhythmUnit)) bad("rhythm.every", "must be day, week or free");
+      if (r.reviewEvery !== undefined && !(Number.isInteger(r.reviewEvery) && (r.reviewEvery as number) >= 2)) {
+        bad("rhythm.reviewEvery", "must be a whole number, 2 or more");
+      }
+    }
+  }
+
+  if (!Array.isArray(v.lessons) || v.lessons.length === 0 || v.lessons.length > COURSE_LIMITS.lessons) {
+    bad("lessons", `must list 1 to ${COURSE_LIMITS.lessons} lessons`);
+    return issues;
+  }
+  const ids = new Set<string>();
+  v.lessons.forEach((l: unknown, i) => {
+    const at = `lessons[${i}]`;
+    if (!isObj(l)) return bad(at, "must be an object");
+    fields(l, at, ["id", "title", "text", "media", "practice"]);
+    if (typeof l.id !== "string" || !LESSON_ID_RE.test(l.id)) bad(`${at}.id`, "must be lowercase letters, digits and hyphens");
+    else if (ids.has(l.id)) bad(`${at}.id`, `${l.id} is used by another lesson`, "duplicate");
+    else ids.add(l.id);
+    const titles = localized(l.title, `${at}.title`, COURSE_LIMITS.title, true);
+    for (const tag of localized(l.text, `${at}.text`, COURSE_LIMITS.text, true)) {
+      if (!titles.includes(tag)) bad(`${at}.title`, `no title in ${tag}, although the text exists`, "missing-title");
+    }
+    if (l.media !== undefined) {
+      const m = l.media;
+      if (!isObj(m)) bad(`${at}.media`, "must be an object");
+      else {
+        fields(m, `${at}.media`, ["kind", "url", "type", "duration"]);
+        if (m.kind !== "file") bad(`${at}.media.kind`, "must be file: a recording is a link to a file");
+        if (!isHttpsUrl(m.url)) bad(`${at}.media.url`, "must be a direct https link");
+        if (typeof m.type !== "string" || !MEDIA_TYPE_RE.test(m.type)) bad(`${at}.media.type`, "must be audio/… or video/…");
+        if (!(typeof m.duration === "number" && Number.isFinite(m.duration) && m.duration > 0)) {
+          bad(`${at}.media.duration`, "must be the length in seconds");
+        }
+      }
+    }
+    if (l.practice !== undefined) {
+      const p = l.practice;
+      if (!isObj(p)) bad(`${at}.practice`, "must be an object");
+      else {
+        fields(p, `${at}.practice`, ["corpus", "addresses"]);
+        if (typeof p.corpus !== "string" || !COURSE_ID_RE.test(p.corpus)) bad(`${at}.practice.corpus`, "must be a corpus id");
+        const a = p.addresses;
+        if (
+          !Array.isArray(a) || a.length === 0 || a.length > COURSE_LIMITS.addresses ||
+          !a.every((n) => Number.isInteger(n) && n >= 1)
+        ) {
+          bad(`${at}.practice.addresses`, `must list 1 to ${COURSE_LIMITS.addresses} addresses, whole numbers from 1`);
+        } else if (new Set(a).size !== a.length) bad(`${at}.practice.addresses`, "lists an address twice", "duplicate");
+      }
+    }
+  });
+  return issues;
+}
+
+/**
+ * Judge a well-shaped course against its rendered texts and the corpora it practises.
+ * `corpora` maps a corpus id to the addresses it has in the language taught, or to null when the
+ * corpus does not exist; an id absent from the map was not looked up, which is a warning.
+ */
+export function courseContentIssues(
+  course: CourseContent,
+  texts: readonly CourseTextAnalysis[],
+  corpora: ReadonlyMap<string, ReadonlySet<number> | null>,
+): CourseIssue[] {
+  const issues: CourseIssue[] = [];
+  const add = (severity: CourseIssue["severity"], code: CourseIssueCode, at: string, message: string) =>
+    issues.push({ severity, code, at, message });
+  const lessons = new Map(course.lessons.map((l) => [l.id, l]));
+
+  const checkTime = (at: string, target: LessonContent, second: number) => {
+    if (!target.media) add("error", "time-without-media", at, `second ${second}: lesson ${target.id} has no recording`);
+    else if (second > target.media.duration) {
+      add("error", "time-beyond-end", at, `second ${second} is after the end of lesson ${target.id} (${target.media.duration} s)`);
+    }
+  };
+
+  for (const t of texts) {
+    const own = t.lesson === null ? null : lessons.get(t.lesson);
+    const at = t.lesson === null ? `description (${t.language})` : `lesson ${t.lesson} (${t.language})`;
+    for (const link of t.links) {
+      if (link.kind === "time") {
+        if (own) checkTime(at, own, link.second);
+        else add("error", "time-without-media", at, `second ${link.second}: a description has no recording`);
+      } else if (link.kind === "lesson") {
+        const target = lessons.get(link.lesson);
+        if (!target) add("error", "unknown-lesson", at, `"${link.text}" links to lesson ${link.lesson}, which does not exist`);
+        else if (link.second !== null) checkTime(at, target, link.second);
+      } else if (link.kind === "anchor" && !link.found) {
+        add("warning", "unknown-anchor", at, `"${link.text}" links to #${link.id}, which is not in the text`);
+      }
+    }
+  }
+
+  const unchecked = new Set<string>();
+  for (const l of course.lessons) {
+    const at = `lesson ${l.id}`;
+    for (const tag of course.textLanguages) {
+      if (!has(l.text, tag)) add("warning", "missing-text", at, `no text in ${tag}`);
+    }
+    if (!l.practice) continue;
+    const addresses = corpora.get(l.practice.corpus);
+    if (addresses === undefined) unchecked.add(l.practice.corpus);
+    else if (addresses === null) add("error", "unknown-corpus", at, `corpus ${l.practice.corpus} does not exist`);
+    else {
+      const missing = l.practice.addresses.filter((n) => !addresses.has(n));
+      if (missing.length) {
+        add("error", "unknown-address", at, `corpus ${l.practice.corpus} has no ${course.teaches} sentence at ${missing.join(", ")}`);
+      }
+    }
+  }
+  for (const id of unchecked) add("warning", "practice-unchecked", "practice", `the addresses in corpus ${id} were not checked`);
+  return issues;
+}
+
+// ---- Documents --------------------------------------------------------------------------
+
+/** What published a revision: a directory import, or the editor in the app. */
+export type CourseSource = "import" | "app";
+
+/** One published state of a course. Its lessons are named by key, so a revision is small. */
+export interface CourseRevision {
+  plugin: string;
+  /** 1, 2, 3…: counts publications, whatever `version` the author writes. */
+  revision: number;
+  version: string;
+  teaches: string;
+  textLanguages: string[];
+  title: Localized | null;
+  description: Localized | null;
+  rhythm: CourseRhythm | null;
+  /** In course order: the lesson's id and its `lessons` key. */
+  lessons: { id: string; key: string }[];
+  /** Once `app`, the database is the master copy and an import leaves the course alone. */
+  source: CourseSource;
+  publishedBy: string;
+  publishedAt: string;
+}
+
+/** `courses` document: the published course of a plugin. */
+export interface CourseDoc extends CourseRevision {
+  /** The plugin id. */
+  _key: string;
+}
+
+/** `courseRevisions` document: every publication, the current one included. Never rewritten. */
+export interface CourseRevisionDoc extends CourseRevision {
+  /** `{plugin}.{revision}` */
+  _key: string;
+}
+
+/** `lessons` document. Versioned: a superseded text keeps `current: false`. */
+export interface LessonDoc {
+  /** `{plugin}.{lesson}.{sha256(content) first 16 hex}`: content-addressed. */
+  _key: string;
+  plugin: string;
+  lesson: string;
+  title: Localized;
+  /** Markdown as written. Render it through `@leksis/course`, never directly. */
+  text: Localized;
+  media: LessonMedia | null;
+  practice: LessonPractice | null;
+  current: boolean;
+  createdAt: string;
+}
+
+/**
+ * `courseDrafts` document: unpublished work, in a collection of its own that no public route
+ * reads. A draft may be incomplete; it is validated when published. One document for the course
+ * (its fields and lesson order) and one per lesson being edited, so that saving stays small.
+ */
+export type CourseDraftDoc = {
+  plugin: string;
+  /** The published revision the draft started from, 0 for a new course. */
+  baseRevision: number;
+  updatedBy: string;
+  updatedAt: string;
+} & (
+  | {
+      /** `{plugin}` */
+      _key: string;
+      kind: "course";
+      course: Partial<Omit<CourseContent, "plugin" | "lessons">>;
+      /** Lesson ids in order. */
+      lessons: string[];
+    }
+  | {
+      /** `{plugin}.{lesson}` */
+      _key: string;
+      kind: "lesson";
+      lesson: Partial<LessonContent> & { id: string };
+    }
+);
