@@ -494,7 +494,7 @@
 {"address":494,"text":"Entries: your version leaves the dictionary. If someone published an earlier version, theirs becomes current again; if yours was the only one, the entry disappears.","label":"deleteRecords.consequenceEntry"}
 {"address":495,"text":"Translations: the assertion leaves the graph, so the words it linked stop being translations of each other.","label":"deleteRecords.consequenceRelation"}
 {"address":496,"text":"Language records: this withdraws the language's names and its entire grammar declaration — the labels, features and tables every reader of that language sees, not just your own view of it. If someone else has described the language too, their version takes over; if yours was the only one, the language itself leaves Leksis, and its words are left in a language nothing names.","label":"deleteRecords.consequenceLanguage"}
-{"address":497,"text":"Your preferences record is kept, so your interface language and languages of interest survive. Nothing else does.","label":"deleteRecords.profileKept"}
+{"address":497,"text":"Your preferences are kept: interface language and languages of interest. So are your practice days, which you can remove on the progress page. Nothing else is.","label":"deleteRecords.profileKept"}
 {"address":498,"text":"Type {{handle}} to confirm.","label":"deleteRecords.confirmLabel"}
 {"address":499,"text":"Deleting… {{done}} of {{total}}.","label":"deleteRecords.progress"}
 {"address":500,"text":"Cancel","label":"deleteRecords.cancel"}
@@ -912,8 +912,8 @@
 {"address":914,"text":"Contest saved: this gap will not be played again. Your rating is back to {{rating}}.","label":"learn.contestedMask"}
 {"address":915,"text":"Contest saved: a second gap of this sentence was found unfit, so the sentence leaves the exercises. Your rating is back to {{rating}}.","label":"learn.contestedItem"}
 {"address":916,"text":"Could not save the contest: {{message}}","label":"learn.contestError"}
-{"address":917,"text":"Corpus store","label":"store.title"}
-{"address":918,"text":"Plugins hold one or more corpora, and later media and lessons. Public by default; a teacher's plugin may be private and paid. What evaluates stays accessible: a private plugin's segments still turn up at random in normal play, but cannot be browsed.","label":"store.lede"}
+{"address":917,"text":"Courses and corpora","label":"store.title"}
+{"address":918,"text":"A course teaches with lessons, recordings and sentences to practise. A corpus supplies sentences to everyone's exercises. A teacher's plugin may be private and paid: its sentences still turn up at random in normal play.","label":"store.lede"}
 {"address":919,"text":"Language","label":"store.language"}
 {"address":920,"text":"All languages","label":"store.allLanguages"}
 {"address":921,"text":"Visibility","label":"store.visibility"}
@@ -972,7 +972,7 @@
 {"address":974,"text":"My answer fits this sentence too","label":"learn.contestAlternative"}
 {"address":975,"text":"Contest saved: your answer is recorded as fitting too, and this gap will not be played again. Your rating is back to {{rating}}.","label":"learn.contestedAlternative"}
 {"address":976,"text":"The answer was","label":"learn.theAnswerWas"}
-{"address":977,"text":"Your levels","label":"progress.title"}
+{"address":977,"text":"Your progress","label":"progress.title"}
 {"address":978,"text":"One ray per language you play. The centre is 0; the further out a point sits, the higher your rating in that language. The thin bar across each point is its uncertainty (± RD): it shrinks as you play. Click a language to see how your rating evolved.","label":"progress.lede"}
 {"address":979,"text":"Loading your ratings…","label":"progress.loading"}
 {"address":980,"text":"Could not load your ratings: {{message}}","label":"progress.error"}
@@ -1003,5 +1003,245 @@
 {"address":1006,"text":"Show {{language}} again","label":"progress.showLanguage"}
 {"address":1007,"text":"Could not save this change: {{message}}","label":"progress.hideError"}
 {"address":1008,"text":"Hidden languages","label":"progress.hiddenTitle"}
-{"address":1009,"text":"Kept out of this page and of the language bar. Their ratings are kept.","label":"progress.hiddenNote"}
+{"address":1009,"text":"Kept out of this page and of the language bar until you play them again. Their ratings are kept.","label":"progress.hiddenNote"}
 {"address":1010,"text":"Every language you play is hidden.","label":"progress.allHidden"}
+{"address":1011,"text":"Searching the dictionary…","label":"search.searching"}
+{"address":1012,"text":"Rather follow lessons? See the courses","label":"learn.courses"}
+{"address":1013,"text":"Course · {{count}} lesson","label":"store.course_one"}
+{"address":1014,"text":"Course · {{count}} lessons","label":"store.course_other"}
+{"address":1015,"text":"Your levels","label":"progress.levelsTitle"}
+{"address":1016,"text":"{{count}} round played on another device is not drawn: the line ends at the level it led to.","label":"progress.historyElsewhere_one"}
+{"address":1017,"text":"{{count}} rounds played on your other devices are not drawn: the line ends at the level they led to.","label":"progress.historyElsewhere_other"}
+{"address":1018,"text":"Practice days","label":"practice.title"}
+{"address":1019,"text":"{{count}} day in a row","label":"practice.streak_one"}
+{"address":1020,"text":"{{count}} days in a row","label":"practice.streak_other"}
+{"address":1021,"text":"Practise today to keep it.","label":"practice.streakToday"}
+{"address":1022,"text":"{{count}} day of practice in the last year.","label":"practice.total_one"}
+{"address":1023,"text":"{{count}} days of practice in the last year.","label":"practice.total_other"}
+{"address":1024,"text":"Days of practice in the last year, one column per week","label":"practice.gridLabel"}
+{"address":1025,"text":"Point at a day, or use the arrow keys, to see what you did.","label":"practice.gridHelp"}
+{"address":1026,"text":"Today","label":"practice.today"}
+{"address":1027,"text":"No practice","label":"practice.nothing"}
+{"address":1028,"text":"{{count}} exercise","label":"practice.rounds_one"}
+{"address":1029,"text":"{{count}} exercises","label":"practice.rounds_other"}
+{"address":1030,"text":"{{count}} lesson opened","label":"practice.opened_one"}
+{"address":1031,"text":"{{count}} lessons opened","label":"practice.opened_other"}
+{"address":1032,"text":"{{count}} recording listened to in full","label":"practice.listened_one"}
+{"address":1033,"text":"{{count}} recordings listened to in full","label":"practice.listened_other"}
+{"address":1034,"text":"Nothing","label":"practice.legendNone"}
+{"address":1035,"text":"An exercise or a lesson opened","label":"practice.legendSome"}
+{"address":1036,"text":"A recording listened to in full","label":"practice.legendFull"}
+{"address":1037,"text":"Save your progress on your account?","label":"practice.ask.title"}
+{"address":1038,"text":"Your levels, your courses and your practice days are in this browser only. Saved on your account, they follow you to your other devices.","label":"practice.ask.text"}
+{"address":1039,"text":"What is saved there is public: anyone could see your level in each language you play, hidden ones included, your courses, the lessons you opened, listened to or finished, which days you practised and how many exercises you answered.","label":"practice.ask.public"}
+{"address":1040,"text":"Anyone could also see how many devices you play on, and how many exercises you did on each.","label":"practice.ask.devices"}
+{"address":1041,"text":"Save on my account","label":"practice.ask.agree"}
+{"address":1042,"text":"Keep in this browser","label":"practice.ask.refuse"}
+{"address":1043,"text":"Save your levels and courses on your account too?","label":"practice.askMore.title"}
+{"address":1044,"text":"Your account keeps your practice days only. With your levels, your courses and your finished lessons, you go on from where you were on your other devices.","label":"practice.askMore.text"}
+{"address":1045,"text":"What is saved there is public: anyone could see your level in each language you play, hidden ones included, your courses and the lessons you finished.","label":"practice.askMore.public"}
+{"address":1046,"text":"Kept in this browser only.","label":"practice.place.browser"}
+{"address":1047,"text":"Log in to keep it on your account","label":"practice.place.login"}
+{"address":1048,"text":"Log in to keep your progress on your own account. You will be asked before anything is saved there.","label":"practice.place.loginReason"}
+{"address":1049,"text":"Your practice days, levels, courses and finished lessons are saved on your account, where anyone can see them.","label":"practice.place.agreed"}
+{"address":1050,"text":"Your practice days are saved on your account, where anyone can see them. Your levels, courses and finished lessons are kept in this browser only.","label":"practice.place.daysOnly"}
+{"address":1051,"text":"Save them on my account too","label":"practice.place.saveMore"}
+{"address":1052,"text":"Your account cannot be reached: the latest days are kept in this browser and saved later.","label":"practice.place.failed"}
+{"address":1053,"text":"Your progress is kept in this browser only.","label":"practice.place.refused"}
+{"address":1054,"text":"{{count}} day is still on your account.","label":"practice.place.stillSaved_one"}
+{"address":1055,"text":"{{count}} days are still on your account.","label":"practice.place.stillSaved_other"}
+{"address":1056,"text":"Save on my account","label":"practice.place.save"}
+{"address":1057,"text":"Remove from my account","label":"practice.place.withdraw"}
+{"address":1058,"text":"Remove your practice days, levels, courses and finished lessons from your account and keep them in this browser only? Your other devices keep the levels they already have, and no longer follow.","label":"practice.place.withdrawConfirm"}
+{"address":1059,"text":"Remove","label":"practice.place.confirm"}
+{"address":1060,"text":"Cancel","label":"practice.place.cancel"}
+{"address":1061,"text":"Removing…","label":"practice.place.removing"}
+{"address":1062,"text":"Not everything could be removed. Try again.","label":"practice.place.withdrawError"}
+{"address":1063,"text":"Lesson {{n}} of {{total}}","label":"lesson.position"}
+{"address":1064,"text":"← {{course}}","label":"lesson.back"}
+{"address":1065,"text":"This lesson does not exist.","label":"lesson.notFound"}
+{"address":1066,"text":"The lessons of this plugin are private.","label":"lesson.private"}
+{"address":1067,"text":"Could not load the lesson: {{message}}","label":"lesson.loadError"}
+{"address":1068,"text":"Try again","label":"lesson.retry"}
+{"address":1069,"text":"Recording of the lesson","label":"lesson.player"}
+{"address":1070,"text":"Play","label":"lesson.play"}
+{"address":1071,"text":"Pause","label":"lesson.pause"}
+{"address":1072,"text":"Back 10 seconds","label":"lesson.back10"}
+{"address":1073,"text":"Position in the recording","label":"lesson.seek"}
+{"address":1074,"text":"{{time}} of {{duration}}","label":"lesson.seekValue"}
+{"address":1075,"text":"Loading the recording…","label":"lesson.loadingAudio"}
+{"address":1076,"text":"The recording cannot be reached. The lesson can still be read.","label":"lesson.unreachable"}
+{"address":1077,"text":"{{percent}}% heard","label":"lesson.heard"}
+{"address":1078,"text":"Listened in full","label":"lesson.heardAll"}
+{"address":1079,"text":"I have finished","label":"lesson.finish"}
+{"address":1080,"text":"Lesson finished","label":"lesson.done"}
+{"address":1081,"text":"The next lesson is ready.","label":"lesson.nextReady"}
+{"address":1082,"text":"The next lesson is recommended tomorrow. You can also open it now.","label":"lesson.nextTomorrow"}
+{"address":1083,"text":"The next lesson is recommended in {{days}} days. You can also open it now.","label":"lesson.nextInDays"}
+{"address":1084,"text":"This was the last lesson of the course so far.","label":"lesson.last"}
+{"address":1085,"text":"Previous and next lessons","label":"lesson.nav"}
+{"address":1086,"text":"Previous lesson","label":"lesson.previous"}
+{"address":1087,"text":"Next lesson","label":"lesson.next"}
+{"address":1088,"text":"Hearing the whole recording, in one go or several, finishes the lesson too.","label":"lesson.finishNote"}
+{"address":1089,"text":"Lesson due","label":"course.bannerLabel"}
+{"address":1090,"text":"Your next lesson","label":"course.bannerLead"}
+{"address":1091,"text":"Open the lesson","label":"course.openLesson"}
+{"address":1092,"text":"Not today","label":"course.notToday"}
+{"address":1093,"text":"{{count}} min","label":"course.minutes_one"}
+{"address":1094,"text":"{{count}} min","label":"course.minutes_other"}
+{"address":1095,"text":"{{count}} sentence","label":"course.sentences_one"}
+{"address":1096,"text":"{{count}} sentences","label":"course.sentences_other"}
+{"address":1097,"text":"Add this course","label":"course.add"}
+{"address":1098,"text":"Your next lesson will then be announced on the home page, and you can practise the sentences of the lessons you finish.","label":"course.addNote"}
+{"address":1099,"text":"The lesson you finished is still counted.","label":"course.kept_one"}
+{"address":1100,"text":"The {{count}} lessons you finished are still counted.","label":"course.kept_other"}
+{"address":1101,"text":"Remove course","label":"course.remove"}
+{"address":1102,"text":"Start with lesson {{n}}","label":"course.start"}
+{"address":1103,"text":"Continue with lesson {{n}}","label":"course.continue"}
+{"address":1104,"text":"Practise finished lessons","label":"course.practise"}
+{"address":1105,"text":"{{done}} of {{total}} lessons finished.","label":"course.progress"}
+{"address":1106,"text":"Practice draws on their sentences.","label":"course.practiseNote"}
+{"address":1107,"text":"Practice opens with the first one.","label":"course.practiseLater"}
+{"address":1108,"text":"Lessons","label":"course.lessons"}
+{"address":1109,"text":"Every lesson is open: take them in any order, and missing a day costs nothing.","label":"course.allOpen"}
+{"address":1110,"text":"One lesson a day is recommended.","label":"course.rhythm.day"}
+{"address":1111,"text":"One lesson a week is recommended.","label":"course.rhythm.week"}
+{"address":1112,"text":"At your own pace.","label":"course.rhythm.free"}
+{"address":1113,"text":"Review","label":"course.review"}
+{"address":1114,"text":"Last opened","label":"course.lastOpened"}
+{"address":1115,"text":"Practising the lessons you finished in","label":"course.practising"}
+{"address":1116,"text":"Practise everything instead","label":"course.leave"}
+{"address":1117,"text":"Add this course to practise the sentences of its lessons.","label":"course.closed.notAdded"}
+{"address":1118,"text":"Practice opens once you have finished a first lesson.","label":"course.closed.noLessonDone"}
+{"address":1119,"text":"The lessons you finished have no sentence to practise yet.","label":"course.closed.noSentence"}
+{"address":1120,"text":"See the course","label":"course.see"}
+{"address":1121,"text":"Could not load the course: {{message}}","label":"course.loadError"}
+{"address":1122,"text":"Could not save this change: {{message}}","label":"course.saveError"}
+{"address":1123,"text":"This plugin is private: its lessons open for you only.","label":"course.privateOwner"}
+{"address":1124,"text":"Edit the course","label":"editor.open"}
+{"address":1125,"text":"Edit the course","label":"editor.title"}
+{"address":1126,"text":"Edit · {{course}}","label":"editor.docTitle"}
+{"address":1127,"text":"← {{course}}","label":"editor.back"}
+{"address":1128,"text":"Log in with the account that owns this plugin to edit its course.","label":"editor.logIn"}
+{"address":1129,"text":"Only the owner of this plugin can edit its course.","label":"editor.notOwner"}
+{"address":1130,"text":"This course or this lesson does not exist.","label":"editor.notFound"}
+{"address":1131,"text":"Could not open the editor: {{message}}","label":"editor.loadError"}
+{"address":1132,"text":"Try again","label":"editor.retry"}
+{"address":1133,"text":"Version {{version}}, published on {{date}}.","label":"editor.published"}
+{"address":1134,"text":"What you change here is saved as a draft that only you can see, until you publish.","label":"editor.draftNote"}
+{"address":1135,"text":"Unpublished changes","label":"editor.hasChanges"}
+{"address":1136,"text":"No unpublished change","label":"editor.noChanges"}
+{"address":1137,"text":"Saved","label":"editor.save.saved"}
+{"address":1138,"text":"Saving…","label":"editor.save.waiting"}
+{"address":1139,"text":"Saving…","label":"editor.save.saving"}
+{"address":1140,"text":"Leksis cannot be reached. Your text is kept in this browser and will be saved when it can be.","label":"editor.save.offline"}
+{"address":1141,"text":"Not saved: {{message}}. Your text is kept in this browser.","label":"editor.save.refused"}
+{"address":1142,"text":"Not saved: your account could not be verified. Your text is kept in this browser. Reload the page, or log in again.","label":"editor.save.logIn"}
+{"address":1143,"text":"Save now","label":"editor.save.now"}
+{"address":1144,"text":"Changed elsewhere","label":"editor.conflict.title"}
+{"address":1145,"text":"Since you opened this page, another version was saved from another tab or device. Nothing was overwritten. Which one do you keep?","label":"editor.conflict.body"}
+{"address":1146,"text":"Keep what is on this page","label":"editor.conflict.mine"}
+{"address":1147,"text":"Take the other version","label":"editor.conflict.other"}
+{"address":1148,"text":"Show the other version","label":"editor.conflict.show"}
+{"address":1149,"text":"The course","label":"editor.course"}
+{"address":1150,"text":"Language of the texts","label":"editor.language"}
+{"address":1151,"text":"Add a language for the texts","label":"editor.addLanguage"}
+{"address":1152,"text":"Add","label":"editor.addLanguageButton"}
+{"address":1153,"text":"Remove {{language}}","label":"editor.removeLanguage"}
+{"address":1154,"text":"Give a language tag in lowercase, such as br or zh-hans.","label":"editor.tagInvalid"}
+{"address":1155,"text":"Title","label":"editor.titleField"}
+{"address":1156,"text":"Also the name of the plugin in the store, in the first language of the texts.","label":"editor.titleNote"}
+{"address":1157,"text":"Description","label":"editor.description"}
+{"address":1158,"text":"Language taught","label":"editor.teaches"}
+{"address":1159,"text":"Its tag: br for Breton, uk for Ukrainian.","label":"editor.teachesNote"}
+{"address":1160,"text":"Recommended rhythm","label":"editor.rhythm"}
+{"address":1161,"text":"A lesson a day","label":"editor.every.day"}
+{"address":1162,"text":"A lesson a week","label":"editor.every.week"}
+{"address":1163,"text":"At the learner's own pace","label":"editor.every.free"}
+{"address":1164,"text":"Every n-th lesson is a review","label":"editor.review"}
+{"address":1165,"text":"One lesson in","label":"editor.reviewEvery"}
+{"address":1166,"text":"Write","label":"editor.write"}
+{"address":1167,"text":"Preview","label":"editor.preview"}
+{"address":1168,"text":"Nothing written yet.","label":"editor.previewEmpty"}
+{"address":1169,"text":"{{count}} element is not shown to learners","label":"editor.removed_one"}
+{"address":1170,"text":"{{count}} elements are not shown to learners","label":"editor.removed_other"}
+{"address":1171,"text":"Your text keeps them, but the page leaves them out: they could run a program, or restyle or cover the app.","label":"editor.removedNote"}
+{"address":1172,"text":"{{name}} on <{{on}}>","label":"editor.removedOn"}
+{"address":1173,"text":"Everything in this text is shown to learners.","label":"editor.nothingRemoved"}
+{"address":1174,"text":"To check in this lesson","label":"editor.issues"}
+{"address":1175,"text":"Lessons","label":"editor.lessons"}
+{"address":1176,"text":"Their order here is the order of the course.","label":"editor.lessonsNote"}
+{"address":1177,"text":"Lesson {{id}} (no title)","label":"editor.noTitle"}
+{"address":1178,"text":"Changed","label":"editor.changed"}
+{"address":1179,"text":"Move {{lesson}} up","label":"editor.up"}
+{"address":1180,"text":"Move {{lesson}} down","label":"editor.down"}
+{"address":1181,"text":"Drag to move","label":"editor.drag"}
+{"address":1182,"text":"{{lesson}} is now number {{n}}.","label":"editor.moved"}
+{"address":1183,"text":"Remove","label":"editor.remove"}
+{"address":1184,"text":"Remove {{lesson}}","label":"editor.removeLabel"}
+{"address":1185,"text":"Remove this lesson from the course? Links to it will stop working once you publish. What was never published is lost.","label":"editor.removeConfirm"}
+{"address":1186,"text":"Cancel","label":"editor.cancel"}
+{"address":1187,"text":"Add a lesson","label":"editor.addLesson"}
+{"address":1188,"text":"Short name of the new lesson","label":"editor.lessonId"}
+{"address":1189,"text":"In its address, for good: lowercase letters, digits and hyphens.","label":"editor.lessonIdNote"}
+{"address":1190,"text":"Another lesson has this name.","label":"editor.lessonIdTaken"}
+{"address":1191,"text":"Only lowercase letters without accents, digits and hyphens, 32 at most.","label":"editor.lessonIdInvalid"}
+{"address":1192,"text":"Check and publish…","label":"editor.checkButton"}
+{"address":1193,"text":"Checking…","label":"editor.checking"}
+{"address":1194,"text":"Before publishing","label":"editor.check.title"}
+{"address":1195,"text":"The check failed: {{message}}","label":"editor.check.error"}
+{"address":1196,"text":"Some text on this browser is not saved, so it would not be published:","label":"editor.check.unsaved"}
+{"address":1197,"text":"To correct before publishing","label":"editor.check.errors"}
+{"address":1198,"text":"To know","label":"editor.check.warnings"}
+{"address":1199,"text":"Not shown to learners","label":"editor.check.removed"}
+{"address":1200,"text":"Taken out of the course: lesson {{lessons}}. Links to it will stop working, and learners will no longer see it.","label":"editor.check.withdrawn"}
+{"address":1201,"text":"No error was found.","label":"editor.check.ready"}
+{"address":1202,"text":"There is nothing to publish: no change since the last version.","label":"editor.check.nothing"}
+{"address":1203,"text":"Publish now","label":"editor.check.publish"}
+{"address":1204,"text":"Publishing…","label":"editor.check.publishing"}
+{"address":1205,"text":"Learners see it at once. Earlier versions are kept.","label":"editor.check.publishNote"}
+{"address":1206,"text":"Check again","label":"editor.check.again"}
+{"address":1207,"text":"Close","label":"editor.check.close"}
+{"address":1208,"text":"Published: version {{version}}. See the course","label":"editor.publishedNow"}
+{"address":1209,"text":"Export as files","label":"editor.export"}
+{"address":1210,"text":"A folder in the format of the documentation, drafts included.","label":"editor.exportNote"}
+{"address":1211,"text":"Could not export: {{message}}","label":"editor.exportError"}
+{"address":1212,"text":"Discard my changes","label":"editor.discard"}
+{"address":1213,"text":"Give up every unpublished change and go back to version {{version}}? This cannot be undone.","label":"editor.discardConfirm"}
+{"address":1214,"text":"Could not discard: {{message}}","label":"editor.discardError"}
+{"address":1215,"text":"Lesson {{n}} of {{total}}","label":"editor.lessonTitle"}
+{"address":1216,"text":"Recording","label":"editor.recording"}
+{"address":1217,"text":"The direct link to a sound or video file, starting with https://. Leksis plays it and reads its length.","label":"editor.recordingNote"}
+{"address":1218,"text":"Link to the file","label":"editor.recordingLink"}
+{"address":1219,"text":"Test and use","label":"editor.test"}
+{"address":1220,"text":"Testing…","label":"editor.testing"}
+{"address":1221,"text":"Remove the recording","label":"editor.removeRecording"}
+{"address":1222,"text":"It plays. Length: {{duration}}. Moments of the recording will work.","label":"editor.recordingOk"}
+{"address":1223,"text":"This is not a direct https link.","label":"editor.recordingFailure.address"}
+{"address":1224,"text":"This link cannot be played: the address is wrong, the file is not public, or it is a page and not a file.","label":"editor.recordingFailure.unplayable"}
+{"address":1225,"text":"The length of this recording cannot be read, so it cannot be followed.","label":"editor.recordingFailure.noLength"}
+{"address":1226,"text":"It plays, but its host does not send parts of the file: jumping to a moment may not work. Another host is safer.","label":"editor.recordingWarning.noPartial"}
+{"address":1227,"text":"It plays, but its host does not let other sites read the file, which the format of a course requires. Another host is safer.","label":"editor.recordingWarning.noCors"}
+{"address":1228,"text":"Text of the lesson","label":"editor.text"}
+{"address":1229,"text":"In Markdown. How to write it:","label":"editor.textNote"}
+{"address":1230,"text":"Building a course","label":"editor.textDocs"}
+{"address":1231,"text":"Set the moment","label":"editor.setTime"}
+{"address":1232,"text":"Play the recording, select a phrase in the text, then press the button or {{key}} when you hear it. {{playKey}} plays and pauses.","label":"editor.setTimeNote"}
+{"address":1233,"text":"Heard at {{time}}.","label":"editor.timeSet"}
+{"address":1234,"text":"Select a phrase in the text first.","label":"editor.timeProblem.noSelection"}
+{"address":1235,"text":"Select words of a single line.","label":"editor.timeProblem.severalLines"}
+{"address":1236,"text":"The selection already holds another link, or a bracket.","label":"editor.timeProblem.otherLink"}
+{"address":1237,"text":"Sentences to practise","label":"editor.practice"}
+{"address":1238,"text":"Tick those this lesson introduces. Learners practise them once they have finished it.","label":"editor.practiceNote"}
+{"address":1239,"text":"This plugin has no sentence in {{language}}.","label":"editor.practiceNone"}
+{"address":1240,"text":"Could not load the sentences: {{message}}","label":"editor.practiceError"}
+{"address":1241,"text":"Corpus","label":"editor.practiceCorpus"}
+{"address":1242,"text":"This lesson uses the corpus {{corpus}}, which is not one of this plugin's.","label":"editor.practiceForeign"}
+{"address":1243,"text":"Find a sentence","label":"editor.practiceFilter"}
+{"address":1244,"text":"{{count}} sentence chosen","label":"editor.practiceChosen_one"}
+{"address":1245,"text":"{{count}} sentences chosen","label":"editor.practiceChosen_other"}
+{"address":1246,"text":"Only those chosen","label":"editor.practiceOnlyChosen"}
+{"address":1247,"text":"lesson {{lessons}}","label":"editor.practiceUsed"}
+{"address":1248,"text":"← Previous lesson","label":"editor.previous"}
+{"address":1249,"text":"Next lesson →","label":"editor.next"}
+{"address":1250,"text":"See the published page","label":"editor.seePublished"}

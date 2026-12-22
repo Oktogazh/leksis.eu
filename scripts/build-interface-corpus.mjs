@@ -8,8 +8,11 @@
 //   - a removed key's address is left empty (the corpus's `addresses` never shrinks).
 // The corpus is `purpose: "reference"`: listed in the store and translatable, never played.
 //
-// Usage: node scripts/build-interface-corpus.mjs   (then bump the manifest version if the
-// output changed, and import it with npm run import-corpus -- corpora/leksis-interface …)
+// Usage: node scripts/build-interface-corpus.mjs           writes the corpus and, if anything
+//                                                          changed, raises its version
+//        node scripts/build-interface-corpus.mjs --check   writes nothing, fails when the corpus is
+//                                                          not up to date (run by the api's tests)
+// Then import it with npm run import-corpus -- corpora/leksis-interface …
 
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -56,8 +59,26 @@ const lines = strings.map(([label, text]) => {
 });
 lines.sort((a, b) => a.address - b.address);
 
-writeFileSync(out, lines.map((l) => JSON.stringify(l)).join("\n") + "\n");
+const text = lines.map((l) => JSON.stringify(l)).join("\n") + "\n";
 manifest.addresses = maxAddress;
-writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
-const added = lines.filter((l) => !previous.has(l.label)).length;
-console.log(`${lines.length} strings, ${added} new, ${maxAddress} addresses → ${out}`);
+const upToDate =
+  existsSync(out) && readFileSync(out, "utf8") === text && JSON.parse(readFileSync(manifestPath, "utf8")).addresses === maxAddress;
+
+if (process.argv.includes("--check")) {
+  if (!upToDate) {
+    console.error(
+      "The interface corpus does not match apps/web/src/i18n/locales/en.json. Run, from the repository root:\n" +
+        "  node scripts/build-interface-corpus.mjs",
+    );
+    process.exit(1);
+  }
+} else if (upToDate) {
+  console.log("The interface corpus is up to date.");
+} else {
+  const [major, minor] = manifest.version.split(".").map(Number);
+  manifest.version = `${major}.${minor + 1}.0`;
+  writeFileSync(out, text);
+  writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
+  const added = lines.filter((l) => !previous.has(l.label)).length;
+  console.log(`${lines.length} strings, ${added} new, ${maxAddress} addresses, version ${manifest.version} → ${out}`);
+}

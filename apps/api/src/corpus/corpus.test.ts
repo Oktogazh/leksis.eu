@@ -4,6 +4,7 @@
 //   npm test -w @leksis/api
 
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -119,6 +120,12 @@ test("the interface corpus is a valid reference corpus, one labelled line per ad
   assert.equal(corpus.manifest.purpose, "reference");
   const labels = corpus.lines.get("en")!.map((l) => l.label);
   assert.equal(new Set(labels).size, labels.length, "one address per i18n key");
+});
+
+test("the interface corpus holds the app's present English texts", () => {
+  const script = fileURLToPath(new URL("../../../../scripts/build-interface-corpus.mjs", import.meta.url));
+  const run = spawnSync(process.execPath, [script, "--check"], { encoding: "utf-8" });
+  assert.equal(run.status, 0, run.stderr);
 });
 
 test("validator accepts a partial edition with a warning", () => {
