@@ -1,0 +1,261 @@
+{
+  "formatVersion": 1,
+  "plugin": "fluens",
+  "version": "1.0.0",
+  "teaches": "br",
+  "textLanguages": [
+    "fr"
+  ],
+  "title": {
+    "fr": "Le breton, leçon par leçon"
+  },
+  "description": {
+    "fr": "description.fr.md"
+  },
+  "rhythm": {
+    "every": "day",
+    "reviewEvery": 7
+  },
+  "lessons": [
+    {
+      "id": "1",
+      "title": {
+        "fr": "Kentel 1 · Kentañ kentel"
+      },
+      "text": {
+        "fr": "lessons/01.fr.md"
+      },
+      "media": {
+        "kind": "file",
+        "url": "https://huggingface.co/datasets/Oktogazh/leksis-fluens/resolve/main/01.m4a",
+        "type": "audio/mp4",
+        "duration": 573.761
+      },
+      "practice": {
+        "corpus": "br-fluens",
+        "addresses": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      }
+    },
+    {
+      "id": "2",
+      "title": {
+        "fr": "Kentel 2 · Eil kentel"
+      },
+      "text": {
+        "fr": "lessons/02.fr.md"
+      },
+      "media": {
+        "kind": "file",
+        "url": "https://huggingface.co/datasets/Oktogazh/leksis-fluens/resolve/main/02.m4a",
+        "type": "audio/mp4",
+        "duration": 551.845
+      },
+      "practice": {
+        "corpus": "br-fluens",
+        "addresses": [
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
+      }
+    },
+    {
+      "id": "3",
+      "title": {
+        "fr": "Kentel 3 · Trede kentel"
+      },
+      "text": {
+        "fr": "lessons/03.fr.md"
+      },
+      "media": {
+        "kind": "file",
+        "url": "https://huggingface.co/datasets/Oktogazh/leksis-fluens/resolve/main/03.m4a",
+        "type": "audio/mp4",
+        "duration": 572.909
+      },
+      "practice": {
+        "corpus": "br-fluens",
+        "addresses": [
+          14,
+          15,
+          16,
+          17
+        ]
+      }
+    },
+    {
+      "id": "4",
+      "title": {
+        "fr": "Kentel 4 · Pevare kentel"
+      },
+      "text": {
+        "fr": "lessons/04.fr.md"
+      },
+      "media": {
+        "kind": "file",
+        "url": "https://huggingface.co/datasets/Oktogazh/leksis-fluens/resolve/main/04.m4a",
+        "type": "audio/mp4",
+        "duration": 651.383
+      },
+      "practice": {
+        "corpus": "br-fluens",
+        "addresses": [
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ]
+      }
+    },
+    {
+      "id": "5",
+      "title": {
+        "fr": "Kentel 5 · Pempvet kentel"
+      },
+      "text": {
+        "fr": "lessons/05.fr.md"
+      },
+      "media": {
+        "kind": "file",
+        "url": "https://huggingface.co/datasets/Oktogazh/leksis-fluens/resolve/main/05.m4a",
+        "type": "audio/mp4",
+        "duration": 655.223
+      },
+      "practice": {
+        "corpus": "br-fluens",
+        "addresses": [
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30
+        ]
+      }
+    },
+    {
+      "id": "6",
+      "title": {
+        "fr": "Kentel 6 · C'hwec'hvet kentel"
+      },
+      "text": {
+        "fr": "lessons/06.fr.md"
+      },
+      "media": {
+        "kind": "file",
+        "url": "https://huggingface.co/datasets/Oktogazh/leksis-fluens/resolve/main/06.m4a",
+        "type": "audio/mp4",
+        "duration": 631.415
+      },
+      "practice": {
+        "corpus": "br-fluens",
+        "addresses": [
+          31,
+          32,
+          33,
+          34,
+          35
+        ]
+      }
+    },
+    {
+      "id": "7",
+      "title": {
+        "fr": "Kentel 7 · Seizhvet kentel"
+      },
+      "text": {
+        "fr": "lessons/07.fr.md"
+      },
+      "media": {
+        "kind": "file",
+        "url": "https://huggingface.co/datasets/Oktogazh/leksis-fluens/resolve/main/07.m4a",
+        "type": "audio/mp4",
+        "duration": 856.378
+      },
+      "practice": {
+        "corpus": "br-fluens",
+        "addresses": [
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50
+        ]
+      }
+    },
+    {
+      "id": "8",
+      "title": {
+        "fr": "Kentel 8 · Eizhvet kentel"
+      },
+      "text": {
+        "fr": "lessons/08.fr.md"
+      },
+      "media": {
+        "kind": "file",
+        "url": "https://huggingface.co/datasets/Oktogazh/leksis-fluens/resolve/main/08.m4a",
+        "type": "audio/mp4",
+        "duration": 664.03
+      },
+      "practice": {
+        "corpus": "br-fluens",
+        "addresses": [
+          51,
+          52,
+          53,
+          54,
+          55
+        ]
+      }
+    },
+    {
+      "id": "9",
+      "title": {
+        "fr": "Kentel 9 · Navet kentel"
+      },
+      "text": {
+        "fr": "lessons/09.fr.md"
+      },
+      "media": {
+        "kind": "file",
+        "url": "https://huggingface.co/datasets/Oktogazh/leksis-fluens/resolve/main/09.m4a",
+        "type": "audio/mp4",
+        "duration": 600.013
+      },
+      "practice": {
+        "corpus": "br-fluens",
+        "addresses": [
+          56,
+          57,
+          58,
+          59,
+          60
+        ]
+      }
+    }
+  ]
+}

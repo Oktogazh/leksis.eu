@@ -1,0 +1,60 @@
+{"address": 1, "text": "Apprendre à parler breton.", "from": "br", "state": "to-verify"}
+{"address": 2, "text": "J'ai envie.", "from": "br", "state": "to-verify"}
+{"address": 3, "text": "J'ai envie d'apprendre à parler breton.", "from": "br", "state": "to-verify"}
+{"address": 4, "text": "J'ai envie maintenant.", "from": "br", "state": "to-verify"}
+{"address": 5, "text": "Maintenant, j'ai envie.", "from": "br", "state": "to-verify"}
+{"address": 6, "text": "Maintenant, j'ai envie d'apprendre.", "from": "br", "state": "to-verify"}
+{"address": 7, "text": "J'ai envie d'apprendre maintenant.", "from": "br", "state": "to-verify"}
+{"address": 8, "text": "J'ai envie d'apprendre à parler breton maintenant.", "from": "br", "state": "to-verify"}
+{"address": 9, "text": "Je parle.", "from": "br", "state": "to-verify"}
+{"address": 10, "text": "Tu parles.", "from": "br", "state": "to-verify"}
+{"address": 11, "text": "J'apprends.", "from": "br", "state": "to-verify"}
+{"address": 12, "text": "Tu parles bien.", "from": "br", "state": "to-verify"}
+{"address": 13, "text": "Tu apprends bien.", "from": "br", "state": "to-verify"}
+{"address": 14, "text": "Ça va ?", "from": "br", "state": "to-verify"}
+{"address": 15, "text": "Tu as envie.", "from": "br", "state": "to-verify"}
+{"address": 16, "text": "Pourquoi as-tu envie d'apprendre à parler breton ?", "from": "br", "state": "to-verify"}
+{"address": 17, "text": "Tu apprends vite.", "from": "br", "state": "to-verify"}
+{"address": 18, "text": "C'est facile d'apprendre à parler breton.", "from": "br", "state": "to-verify"}
+{"address": 19, "text": "Maintenant, je parle.", "from": "br", "state": "to-verify"}
+{"address": 20, "text": "C'est facile pour moi.", "from": "br", "state": "to-verify"}
+{"address": 21, "text": "C'est facile pour toi.", "from": "br", "state": "to-verify"}
+{"address": 22, "text": "Maintenant, tu apprends vite.", "from": "br", "state": "to-verify"}
+{"address": 23, "text": "Maintenant, tu parles bien et tu apprends vite.", "from": "br", "state": "to-verify"}
+{"address": 24, "text": "Pourquoi comprends-tu bien ?", "from": "br", "state": "to-verify"}
+{"address": 25, "text": "Ce n'est pas difficile pour moi.", "from": "br", "state": "to-verify"}
+{"address": 26, "text": "Ça me va.", "from": "br", "state": "to-verify"}
+{"address": 27, "text": "J'ai envie d'apprendre parce que c'est facile.", "from": "br", "state": "to-verify"}
+{"address": 28, "text": "Je ne t'ai pas compris.", "from": "br", "state": "to-verify"}
+{"address": 29, "text": "Je ne te comprends pas bien.", "from": "br", "state": "to-verify"}
+{"address": 30, "text": "Je t'ai bien compris.", "from": "br", "state": "to-verify"}
+{"address": 31, "text": "Un tout petit peu.", "from": "br", "state": "to-verify"}
+{"address": 32, "text": "Tu parles un tout petit peu.", "from": "br", "state": "to-verify"}
+{"address": 33, "text": "Tu parles un peu vite.", "from": "br", "state": "to-verify"}
+{"address": 34, "text": "Tu me parles trop vite.", "from": "br", "state": "to-verify"}
+{"address": 35, "text": "Je ne comprends pas bien, mais je parle un tout petit peu.", "from": "br", "state": "to-verify"}
+{"address": 36, "text": "Maintenant, j'ai compris.", "from": "br", "state": "to-verify"}
+{"address": 37, "text": "Je me suis compris.", "from": "br", "state": "to-verify"}
+{"address": 38, "text": "Ce que je fais.", "from": "br", "state": "to-verify"}
+{"address": 39, "text": "Qu'as-tu dit ?", "from": "br", "state": "to-verify"}
+{"address": 40, "text": "Ce que tu dis.", "from": "br", "state": "to-verify"}
+{"address": 41, "text": "Je n'ai pas compris ce que tu as dit.", "from": "br", "state": "to-verify"}
+{"address": 42, "text": "Maintenant, tu comprends ce que je dis.", "from": "br", "state": "to-verify"}
+{"address": 43, "text": "Bonjour ! Ça va ?", "from": "br", "state": "to-verify"}
+{"address": 44, "text": "Oh ! Tu parles breton ?!", "from": "br", "state": "to-verify"}
+{"address": 45, "text": "Oui ! J'apprends le breton, et je parle un tout petit peu. J'ai envie d'apprendre à bien parler maintenant !", "from": "br", "state": "to-verify"}
+{"address": 46, "text": "As-tu envie de parler breton avec moi ?", "from": "br", "state": "to-verify"}
+{"address": 47, "text": "Excuse-moi, je parle trop vite. Ce n'est pas facile de me comprendre quand je parle. J'ai dit : « As-tu envie de parler breton avec moi ? »", "from": "br", "state": "to-verify"}
+{"address": 48, "text": "C'est ce que je fais !", "from": "br", "state": "to-verify"}
+{"address": 49, "text": "Oui, puisque je parle breton avec toi maintenant !", "from": "br", "state": "to-verify"}
+{"address": 50, "text": "Ah oui ! Tu parles breton avec moi, et tu parles bien !", "from": "br", "state": "to-verify"}
+{"address": 51, "text": "Parce que je suis curieux.", "from": "br", "state": "to-verify"}
+{"address": 52, "text": "J'ai soif.", "from": "br", "state": "to-verify"}
+{"address": 53, "text": "J'ai envie d'apprendre à parler breton parce que je suis curieux.", "from": "br", "state": "to-verify"}
+{"address": 54, "text": "Pourquoi as-tu envie de boire de l'eau ?", "from": "br", "state": "to-verify"}
+{"address": 55, "text": "J'ai envie de boire de l'eau parce que j'ai soif.", "from": "br", "state": "to-verify"}
+{"address": 56, "text": "Qu'as-tu envie de boire ?", "from": "br", "state": "to-verify"}
+{"address": 57, "text": "Je ne suis pas une fine bouche.", "from": "br", "state": "to-verify"}
+{"address": 58, "text": "As-tu soif ?", "from": "br", "state": "to-verify"}
+{"address": 59, "text": "As-tu envie d'un verre d'eau ?", "from": "br", "state": "to-verify"}
+{"address": 60, "text": "Je n'ai pas bien compris ce que tu as dit.", "from": "br", "state": "to-verify"}

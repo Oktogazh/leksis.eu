@@ -24,6 +24,9 @@ that teaches.
 - **Lexicon `eu.leksis.practice`**: one record per day of practice, on the learner's own PDS. Not
   written by the app yet, and not published as a schema yet.
 - Test fixture: the invented course `scripts/fixtures/courses/lxc-learning`.
+- **The Breton course**, `apps/api/courses/fluens`: the first 9 lessons, those Alan has reviewed, with
+  their recordings, and their 60 sentences in the corpus `br-fluens` (starting difficulty from 0, rising
+  with the lesson). The French hints are drafts, marked `to-verify`. Not in the deploy import yet.
 
 ## Before Christmas: levels, contests, languages (unreleased)
 

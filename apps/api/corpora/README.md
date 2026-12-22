@@ -8,6 +8,7 @@ directory holds the corpora Leksis ships, one sub-directory each, in the format 
 |---|---|---|
 | `flores200/` | FLORES-200, dev + devtest merged: 2,009 addresses in 204 language varieties (CC BY-SA 4.0) | No. The importer reads the upstream archive; only the manifest is here, and the code table is `src/corpus/flores-codes.ts` |
 | `uk-learning/` | Ukrainian learning corpus: 152 synthetic sentences (unreviewed, so `to-verify`) with French hints | Yes, a few dozen KB |
+| `br-fluens/` | Breton sentences of the reviewed lessons of the course `../courses/fluens/`, with French hints (drafts are `to-verify`). An address never changes; new lessons add theirs at the end | Yes |
 
 The **testset fixture** `lxc-learning` (10 addresses in the quarantined tags `qtp`/`qtq`) is in
 the same format but lives at `scripts/fixtures/corpora/lxc-learning/`, outside this directory,
@@ -126,7 +127,8 @@ certified for normal play. Resolution fails closed.
 ## Courses
 
 A plugin may also carry a **course**: lessons with a text, a recording and the sentences they
-introduce ([ADR-0023](../../../docs/adr/0023-courses.md)). A course is its own directory:
+introduce ([ADR-0023](../../../docs/adr/0023-courses.md)). The courses Leksis ships are in
+`apps/api/courses/`. A course is its own directory:
 
 ```
 <course>/
@@ -148,6 +150,14 @@ npm run import-course -- ../../scripts/fixtures/courses/lxc-learning --dry-run \
 
 # Check and publish.
 npm run import-course -- ../../scripts/fixtures/courses/lxc-learning --uploader testaccount.leksis.eu
+```
+
+The Breton course, corpus first (add `--dry-run`, and `--corpus corpora/br-fluens` on the course, to
+write nothing):
+
+```bash
+npm run import-corpus -- corpora/br-fluens --uploader alankersaudy.bsky.social
+npm run import-course -- courses/fluens --uploader alankersaudy.bsky.social
 ```
 
 - `--corpus <dir>` (repeatable) names the corpora whose addresses a dry run checks. A real import

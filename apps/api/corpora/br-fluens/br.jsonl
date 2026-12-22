@@ -1,0 +1,60 @@
+{"address": 1, "text": "Deskiñ komz Brezhoneg.", "difficulty": 0, "label": "kentel 1 #146", "tags": ["lesson-1", "infinitif"]}
+{"address": 2, "text": "C'hoant am eus.", "difficulty": 0, "label": "kentel 1 #173", "tags": ["lesson-1", "c'hoant am eus / avoir (am eus, hon eus…)"]}
+{"address": 3, "text": "C'hoant am eus deskiñ komz Brezhoneg.", "difficulty": 0, "label": "kentel 1 #245", "tags": ["lesson-1", "c'hoant am eus / avoir (am eus, hon eus…)"]}
+{"address": 4, "text": "C'hoant am eus bremañ.", "difficulty": 0, "label": "kentel 1 #321", "tags": ["lesson-1", "c'hoant am eus / avoir (am eus, hon eus…)"]}
+{"address": 5, "text": "Bremañ em eus c'hoant.", "difficulty": 0, "label": "kentel 1 #336", "tags": ["lesson-1", "c'hoant am eus / avoir (am eus, hon eus…)"]}
+{"address": 6, "text": "Bremañ em eus c'hoant deskiñ.", "difficulty": 0, "label": "kentel 1 #353", "tags": ["lesson-1", "c'hoant am eus / avoir (am eus, hon eus…)"]}
+{"address": 7, "text": "C'hoant am eus deskiñ bremañ.", "difficulty": 0, "label": "kentel 1 #371", "tags": ["lesson-1", "c'hoant am eus / avoir (am eus, hon eus…)"]}
+{"address": 8, "text": "C'hoant am eus deskiñ komz Brezhoneg bremañ.", "difficulty": 10, "label": "kentel 1 #505", "tags": ["lesson-1", "c'hoant am eus / avoir (am eus, hon eus…)"]}
+{"address": 9, "text": "Komz a ran.", "difficulty": 0, "label": "kentel 2 #2", "tags": ["lesson-2", "conjugaison a ran (présent, ordre verbe-auxiliaire)"]}
+{"address": 10, "text": "Komz a rez.", "difficulty": 0, "label": "kentel 2 #225", "tags": ["lesson-2", "conjugaison a ran (présent, ordre verbe-auxiliaire)"]}
+{"address": 11, "text": "Deskiñ a ran.", "difficulty": 0, "label": "kentel 2 #261", "tags": ["lesson-2", "conjugaison a ran (présent, ordre verbe-auxiliaire)"]}
+{"address": 12, "text": "Komz a rez mat.", "difficulty": 0, "label": "kentel 2 #344", "tags": ["lesson-2", "conjugaison a ran (présent, ordre verbe-auxiliaire)"]}
+{"address": 13, "text": "Deskiñ a rez mat.", "difficulty": 0, "label": "kentel 2 #511", "tags": ["lesson-2", "conjugaison a ran (présent, ordre verbe-auxiliaire)"]}
+{"address": 14, "text": "Mont a ra ganit?", "difficulty": 0, "label": "kentel 3 #39", "tags": ["lesson-3", "dialogue/politesse"]}
+{"address": 15, "text": "C'hoant 't eus.", "difficulty": 0, "label": "kentel 3 #235", "tags": ["lesson-3", "c'hoant am eus / avoir (am eus, hon eus…)"]}
+{"address": 16, "text": "Perak 't eus c'hoant deskiñ komz brezhoneg?", "difficulty": 26, "label": "kentel 3 #313", "tags": ["lesson-3", "question (ha, petra, piv, pegement…)"]}
+{"address": 17, "text": "Deskiñ a rez buan.", "difficulty": 0, "label": "kentel 3 #360", "tags": ["lesson-3", "conjugaison a ran (présent, ordre verbe-auxiliaire)"]}
+{"address": 18, "text": "Aes eo deskiñ komz brezhoneg.", "difficulty": 13, "label": "kentel 4 #82", "tags": ["lesson-4", "bezañ présent"]}
+{"address": 19, "text": "Bremañ e komzan.", "difficulty": 0, "label": "kentel 4 #178", "tags": ["lesson-4", "construction avec verbe devant (e + verbe)"]}
+{"address": 20, "text": "Aes eo din.", "difficulty": 0, "label": "kentel 4 #358", "tags": ["lesson-4", "prépositions conjuguées"]}
+{"address": 21, "text": "Aes eo dit.", "difficulty": 0, "label": "kentel 4 #402", "tags": ["lesson-4", "prépositions conjuguées"]}
+{"address": 22, "text": "Bremañ e teskez buan.", "difficulty": 3, "label": "kentel 4 #512", "tags": ["lesson-4", "construction avec verbe devant (e + verbe)"]}
+{"address": 23, "text": "Bremañ e komzez mat hag e teskez buan.", "difficulty": 43, "label": "kentel 4 #611", "tags": ["lesson-4", "construction avec verbe devant (e + verbe)"]}
+{"address": 24, "text": "Perak e komprenez mat?", "difficulty": 11, "label": "kentel 5 #46", "tags": ["lesson-5", "question (ha, petra, piv, pegement…)"]}
+{"address": 25, "text": "N'eo ket diaes din.", "difficulty": 11, "label": "kentel 5 #173", "tags": ["lesson-5", "négation (ne … ket)"]}
+{"address": 26, "text": "Mat eo din.", "difficulty": 1, "label": "kentel 5 #195", "tags": ["lesson-5", "bezañ présent"]}
+{"address": 27, "text": "C'hoant 'm eus deskiñ peogwir eo aes.", "difficulty": 41, "label": "kentel 5 #252", "tags": ["lesson-5", "c'hoant am eus / avoir (am eus, hon eus…)"]}
+{"address": 28, "text": "N'em eus ket komprenet ac'hanout.", "difficulty": 21, "label": "kentel 5 #556", "tags": ["lesson-5", "négation (ne … ket)"]}
+{"address": 29, "text": "Ne gomprenan ket mat ac'hanout.", "difficulty": 21, "label": "kentel 5 #589", "tags": ["lesson-5", "négation (ne … ket)"]}
+{"address": 30, "text": "Komprenet 'm eus mat ac'hanout.", "difficulty": 21, "label": "kentel 5 #606", "tags": ["lesson-5", "participe/passé composé"]}
+{"address": 31, "text": "Un tammig bihan.", "difficulty": 9, "label": "kentel 6 #2", "tags": ["lesson-6", "adjectif (place et accord)"]}
+{"address": 32, "text": "Komz a rez un tammig bihan.", "difficulty": 39, "label": "kentel 6 #59", "tags": ["lesson-6", "conjugaison a ran (présent, ordre verbe-auxiliaire)"]}
+{"address": 33, "text": "Komz a rez un tammig buan.", "difficulty": 39, "label": "kentel 6 #103", "tags": ["lesson-6", "conjugaison a ran (présent, ordre verbe-auxiliaire)"]}
+{"address": 34, "text": "Komz a rez re vuan ganin.", "difficulty": 39, "label": "kentel 6 #531", "tags": ["lesson-6", "conjugaison a ran (présent, ordre verbe-auxiliaire)"]}
+{"address": 35, "text": "Ne gomprenan ket mat met komz a ran un tammig bihan.", "difficulty": 89, "label": "kentel 6 #576", "tags": ["lesson-6", "négation (ne … ket)"]}
+{"address": 36, "text": "Bremañ em eus komprenet.", "difficulty": 27, "label": "kentel 7 #159", "tags": ["lesson-7", "participe/passé composé"]}
+{"address": 37, "text": "Komprenet em eus ac'hanon.", "difficulty": 27, "label": "kentel 7 #290", "tags": ["lesson-7", "participe/passé composé"]}
+{"address": 38, "text": "Ar pezh a ran.", "difficulty": 27, "label": "kentel 7 #328", "tags": ["lesson-7", "relative"]}
+{"address": 39, "text": "Petra 't eus lavaret?", "difficulty": 27, "label": "kentel 7 #355", "tags": ["lesson-7", "question (ha, petra, piv, pegement…)"]}
+{"address": 40, "text": "Ar pezh a lavarez.", "difficulty": 27, "label": "kentel 7 #406", "tags": ["lesson-7", "relative"]}
+{"address": 41, "text": "N'em eus ket komprenet ar pezh at eus lavaret.", "difficulty": 77, "label": "kentel 7 #418", "tags": ["lesson-7", "négation (ne … ket)"]}
+{"address": 42, "text": "Bremañ e komprenez ar pezh a lavaran.", "difficulty": 57, "label": "kentel 7 #555", "tags": ["lesson-7", "relative"]}
+{"address": 43, "text": "Demat! Mont a ra ganit?", "difficulty": 37, "label": "kentel 7 dialogue", "tags": ["lesson-7", "dialogue/politesse"]}
+{"address": 44, "text": "Oh! Komz a rez brezhoneg?!", "difficulty": 37, "label": "kentel 7 dialogue", "tags": ["lesson-7", "conjugaison a ran (présent, ordre verbe-auxiliaire)"]}
+{"address": 45, "text": "Ya! Deskiñ a ran brezhoneg, ha komz a ran un tammig bihan. C'hoant 'm eus deskiñ komz mat bremañ!", "difficulty": 107, "label": "kentel 7 dialogue", "tags": ["lesson-7", "conjugaison a ran (présent, ordre verbe-auxiliaire)"]}
+{"address": 46, "text": "C'hoant 't eus komz brezhoneg ganin?", "difficulty": 47, "label": "kentel 7 dialogue", "tags": ["lesson-7", "c'hoant am eus / avoir (am eus, hon eus…)"]}
+{"address": 47, "text": "Digarez ac'hanon, komz a ran re vuan. N'eo ket aes kompren ac'hanon komz. Lavaret em eus: \"C'hoant 't eus komz brezhoneg ganin?\"", "difficulty": 107, "label": "kentel 7 dialogue", "tags": ["lesson-7", "mutation douce"]}
+{"address": 48, "text": "Ar pezh a ran eo!", "difficulty": 37, "label": "kentel 7 dialogue", "tags": ["lesson-7", "phrase clivée ar pezh a ran"]}
+{"address": 49, "text": "Ya, peogwir e komzan brezhoneg ganit bremañ!", "difficulty": 57, "label": "kentel 7 dialogue", "tags": ["lesson-7", "subordonnée (ma, pa, e vez, ez eus)"]}
+{"address": 50, "text": "Ah ya! Komz a rez brezhoneg ganin, hag e komzez mat!", "difficulty": 97, "label": "kentel 7 dialogue", "tags": ["lesson-7", "conjugaison a ran (présent, ordre verbe-auxiliaire)"]}
+{"address": 51, "text": "Peogwir on kurius.", "difficulty": 24, "label": "kentel 8 #124", "tags": ["lesson-8", "subordonnée (ma, pa, e vez, ez eus)"]}
+{"address": 52, "text": "Sec'hed em eus.", "difficulty": 24, "label": "kentel 8 #139", "tags": ["lesson-8", "c'hoant am eus / avoir (am eus, hon eus…)"]}
+{"address": 53, "text": "C'hoant em eus deskiñ komz brezhoneg peogwir on kurius.", "difficulty": 84, "label": "kentel 8 #422", "tags": ["lesson-8", "c'hoant am eus / avoir (am eus, hon eus…)"]}
+{"address": 54, "text": "Perak 't eus c'hoant evañ dour?", "difficulty": 54, "label": "kentel 8 #458", "tags": ["lesson-8", "question (ha, petra, piv, pegement…)"]}
+{"address": 55, "text": "C'hoant em eus evañ dour peogwir em eus sec'hed.", "difficulty": 84, "label": "kentel 8 #476", "tags": ["lesson-8", "c'hoant am eus / avoir (am eus, hon eus…)"]}
+{"address": 56, "text": "Petra 't eus c'hoant evañ?", "difficulty": 52, "label": "kentel 9 #43", "tags": ["lesson-9", "question (ha, petra, piv, pegement…)"]}
+{"address": 57, "text": "N'on ket beg fin.", "difficulty": 42, "label": "kentel 9 #150", "tags": ["lesson-9", "négation (ne … ket)"]}
+{"address": 58, "text": "Sec'hed 't eus?", "difficulty": 32, "label": "kentel 9 #202", "tags": ["lesson-9", "question (ha, petra, piv, pegement…)"]}
+{"address": 59, "text": "C'hoant 't eus ur banne dour?", "difficulty": 62, "label": "kentel 9 #231", "tags": ["lesson-9", "c'hoant am eus / avoir (am eus, hon eus…)"]}
+{"address": 60, "text": "N'em eus ket komprenet mat ar pezh at eus lavaret.", "difficulty": 102, "label": "kentel 9 #497", "tags": ["lesson-9", "négation (ne … ket)"]}
