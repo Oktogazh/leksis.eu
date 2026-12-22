@@ -8,7 +8,7 @@ import type {
   LanguageView,
 } from "@leksis/types";
 import { fetchCognateRecord } from "../lib/atproto-record";
-import { endonym } from "./LanguageSelector";
+import { endonymIn } from "../lib/language-names";
 
 // The entry page's half of the cognate network.
 //
@@ -251,8 +251,7 @@ export function EntryCognates({
       else list.push(node);
     }
     const name = (tag: string) => {
-      const known = languages.find((l) => l.tag === tag);
-      return known !== undefined ? endonym(known) : tag;
+      return endonymIn(languages, tag);
     };
     return [...byLanguage.entries()]
       .map(([tag, nodes]) => ({
@@ -375,7 +374,6 @@ export function ParkedCognates({
       <ul className="mt-2 space-y-2">
         {parked.map((cognate) => {
           const other = cognate.sides[1];
-          const known = languages.find((l) => l.tag === other.languageID);
           return (
             <li key={cognate.cognateKey} className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
               <span className="rounded-full border px-2 py-0.5 text-xs text-content-muted">
@@ -407,7 +405,7 @@ export function ParkedCognates({
                 {other.languageID}
               </span>
               <span className="text-xs text-content-subtle">
-                {known !== undefined ? endonym(known) : other.languageID}
+                {endonymIn(languages, other.languageID)}
               </span>
               {onEdit !== undefined && (
                 <button

@@ -30,6 +30,14 @@ The first slices of the [Christmas plan](docs/plan/2026-12-22-christmas.md).
   sentence when a second gap of it is contested as unfit, by anyone.
   `POST /learn/attempts/:key/contest` takes `{reason: "alternative" | "unfit"}` and answers with
   what was removed (`scope`); the old request and stored values are read as `unfit`.
+- **A language is named in itself**, everywhere: Brezhoneg, Українська. The name is the endonym on
+  the language's record (`GET /languages`), else the browser's name for the language in that
+  language, else its name in the interface language, else the tag. The endonyms are kept in the
+  browser, so names are right at once and offline (`apps/web/src/lib/language-names.ts`). The
+  corpus filter still accepts a name in the interface language.
+- **Names on the radar are never cut off.** The chart is drawn at its real size, so names stay
+  readable on a phone; they wrap, the radar shrinks to leave them room, and names that would
+  overlap move apart (`apps/web/src/lib/radar-layout.ts`).
 
 
 ## Learning, random gaps

@@ -6,7 +6,7 @@ import { useLoginPrompt } from "../auth/LoginPrompt";
 import { AddLanguageModal } from "./AddLanguageModal";
 import { EntryEditorDialog } from "./CreateEntryPanel";
 import { SourceEditorDialog } from "./SourceEditorDialog";
-import { endonym } from "./LanguageSelector";
+import { endonym } from "../lib/language-names";
 import type { SearchKind } from "../lib/search-kind";
 
 /**

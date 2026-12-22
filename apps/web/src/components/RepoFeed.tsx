@@ -1,3 +1,4 @@
+import { endonymIn } from "../lib/language-names";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -132,7 +133,7 @@ export function RepoFeed({
   }
 
   function languageName(tag: string): string {
-    return languages.find((l) => l.tag === tag)?.endonym || tag;
+    return endonymIn(languages, tag);
   }
 
   function row(record: RepoRecord): Row {

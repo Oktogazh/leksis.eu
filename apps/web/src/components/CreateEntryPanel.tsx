@@ -52,7 +52,7 @@ import {
   collectLeaves,
   type EditNode,
 } from "../lib/definition-tree";
-import { endonym } from "./LanguageSelector";
+import { endonym } from "../lib/language-names";
 
 let nextAnnotationId = 0;
 

@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { PluginSummary } from "@leksis/types";
-import { fetchPlugins, languageName } from "../lib/learn-client";
+import { fetchPlugins } from "../lib/learn-client";
+import { useLanguageName } from "../lib/language-names";
 import { navigateTo, pluginPath } from "../lib/routes";
 
 export function pluginLanguages(p: PluginSummary): string[] {
@@ -25,6 +26,7 @@ export function PluginBadges({ plugin }: { plugin: PluginSummary }) {
 /** The corpus store (ADR-0022 §9): plugin cards with filters, like a plugin library. */
 export function StorePage() {
   const { t, i18n } = useTranslation();
+  const name = useLanguageName();
   const [plugins, setPlugins] = useState<PluginSummary[] | null>(null);
   const [error, setError] = useState("");
   const [language, setLanguage] = useState("");
@@ -40,8 +42,8 @@ export function StorePage() {
   }, []);
 
   const allLanguages = useMemo(
-    () => [...new Set((plugins ?? []).flatMap(pluginLanguages))].sort((a, b) => languageName(a, i18n.language).localeCompare(languageName(b, i18n.language))),
-    [plugins, i18n.language],
+    () => [...new Set((plugins ?? []).flatMap(pluginLanguages))].sort((a, b) => name(a).localeCompare(name(b))),
+    [plugins, name],
   );
 
   const shown = (plugins ?? []).filter((p) => {
@@ -70,7 +72,7 @@ export function StorePage() {
             <option value="">{t("store.allLanguages")}</option>
             {allLanguages.map((l) => (
               <option key={l} value={l}>
-                {languageName(l, i18n.language)} · {l}
+                {name(l)} · {l}
               </option>
             ))}
           </select>

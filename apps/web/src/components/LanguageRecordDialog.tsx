@@ -11,7 +11,7 @@ import {
 import { useSession } from "../auth/SessionProvider";
 import { fetchCurrentLanguageRecord } from "../lib/api";
 import { fetchLanguageRecord } from "../lib/atproto-record";
-import { endonym } from "./LanguageSelector";
+import { endonymIn } from "../lib/language-names";
 import { LanguageSearchBar } from "./LanguageSearchBar";
 
 /**
@@ -44,12 +44,6 @@ interface LanguageRecordDialogProps {
 interface EditRow {
   languageID: string;
   translation: string;
-}
-
-/** A language's display name from the known list, falling back to the tag. */
-function displayName(languages: LanguageView[], tag: string): string {
-  const found = languages.find((l) => l.tag === tag);
-  return found ? endonym(found) : tag;
 }
 
 /**
@@ -138,11 +132,11 @@ export function LanguageRecordDialog({
   const title =
     mode.kind === "self"
       ? t("languageRecord.editTitle")
-      : t("languageRecord.codesTitle", { language: displayName(languages, mode.dashboardTag) });
+      : t("languageRecord.codesTitle", { language: endonymIn(languages, mode.dashboardTag) });
   const intro =
     mode.kind === "self"
       ? t("languageRecord.editIntro")
-      : t("languageRecord.codesIntro", { language: displayName(languages, mode.dashboardTag) });
+      : t("languageRecord.codesIntro", { language: endonymIn(languages, mode.dashboardTag) });
 
   const canSubmit = !submitting && !loading && record !== null && !!agent && !!did;
 
@@ -235,7 +229,7 @@ export function LanguageRecordDialog({
                 const isEndonym = row.languageID === recordTag;
                 const label = isEndonym
                   ? t("languageRecord.endonymRow")
-                  : displayName(languages, row.languageID);
+                  : endonymIn(languages, row.languageID);
                 return (
                   <div key={row.languageID} className="flex items-center gap-2">
                     <span className="flex w-28 shrink-0 items-baseline gap-1 sm:w-40">

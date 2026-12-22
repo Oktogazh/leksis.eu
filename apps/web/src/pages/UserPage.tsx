@@ -4,7 +4,7 @@ import type { LanguageView, LeksisProfileRecord } from "@leksis/types";
 import { useSession } from "../auth/SessionProvider";
 import { ActivityGrid } from "../components/ActivityGrid";
 import { Avatar } from "../components/Avatar";
-import { endonym } from "../components/LanguageSelector";
+import { endonymIn } from "../lib/language-names";
 import { ProfileDialog } from "../components/ProfileDialog";
 import { RepoFeed } from "../components/RepoFeed";
 import { fetchActorProfile, type ActorProfile } from "../lib/actor-profile";
@@ -155,7 +155,7 @@ export function UserPage({
   // rather than vanishing from the user's own declaration.
   const interests = (shown?.languages ?? []).map((tag) => ({
     tag,
-    name: endonym(languages.find((l) => l.tag === tag) ?? { tag, endonym: tag }),
+    name: endonymIn(languages, tag),
   }));
   const activity = useMemo(
     () => (repo === null ? [] : activityFromRecords(repo.records)),

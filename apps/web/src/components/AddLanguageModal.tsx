@@ -9,7 +9,7 @@ import {
   type LeksisLanguageRecord,
 } from "@leksis/types";
 import { useSession } from "../auth/SessionProvider";
-import { endonym as displayName } from "./LanguageSelector";
+import { endonym as displayName } from "../lib/language-names";
 
 interface AddLanguageModalProps {
   /** Languages already known to the AppView — duplicate guard + translation options. */

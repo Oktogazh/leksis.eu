@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { LanguageView } from "@leksis/types";
 import { CreatePanel, type CreateActions } from "./CreatePanel";
 import { matchLanguages } from "./LanguageSearchBar";
-import { endonym } from "./LanguageSelector";
+import { endonym } from "../lib/language-names";
 import type { SearchKind } from "../lib/search-kind";
 
 interface LanguageResultsProps {

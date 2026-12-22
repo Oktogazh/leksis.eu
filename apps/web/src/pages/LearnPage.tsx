@@ -7,7 +7,6 @@ import {
   contest,
   fetchPlayableLanguages,
   fillReserve,
-  languageName,
   localState,
   nextRound,
   onLocalChange,
@@ -15,6 +14,7 @@ import {
   type AnswerResult,
   type Round,
 } from "../lib/learn-client";
+import { useLanguageName } from "../lib/language-names";
 import { graphemes, splitAtMaskWord } from "../lib/learn-masks";
 import { useVirtualKeyboard } from "../lib/virtual-keyboard";
 
@@ -132,8 +132,7 @@ function ContestPanel({
 }
 
 export function LearnPage() {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.language;
+  const { t } = useTranslation();
   const [languages, setLanguages] = useState<PlayableLanguage[]>([]);
   const [study, setStudy] = useState<string | null>(initialStudy);
   const [hint, setHint] = useState<string | null>(initialHint);
@@ -259,7 +258,7 @@ export function LearnPage() {
   }
 
   const rating = restored ?? result?.server?.learner.after ?? round?.learner ?? (study ? localState().ratings[study] : undefined);
-  const name = (tag: string) => languageName(tag, locale);
+  const name = useLanguageName();
   const parts = round ? splitAtMaskWord(round.item.text, round.item.language, round.mask) : null;
   slotsRef.current = parts?.slots ?? 0;
   const missed = phase === "done" && result?.verdict === "wrong" && given.trim() && given.trim() !== "?";

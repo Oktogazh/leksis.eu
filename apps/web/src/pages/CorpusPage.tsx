@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { CorpusViewResponse, EditionSummary } from "@leksis/types";
-import { fetchCorpus, HttpError, languageName } from "../lib/learn-client";
+import { fetchCorpus, HttpError } from "../lib/learn-client";
+import { languageMatches, useLanguageName } from "../lib/language-names";
 import { navigateTo, pluginPath } from "../lib/routes";
 
 const COLLAPSED = 12;
@@ -25,7 +26,7 @@ function Progress({ edition }: { edition: EditionSummary }) {
 export function CorpusPage({ corpusKey }: { corpusKey: string; language: string | null }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
-  const name = (tag: string) => languageName(tag, locale);
+  const name = useLanguageName();
   const [view, setView] = useState<CorpusViewResponse | null>(null);
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("");
@@ -39,8 +40,8 @@ export function CorpusPage({ corpusKey }: { corpusKey: string; language: string 
   }, [corpusKey, t]);
 
   const n = (x: number) => x.toLocaleString(locale);
-  const q = filter.trim().toLowerCase();
-  const editions = (view?.editions ?? []).filter((e) => !q || e.language.includes(q) || name(e.language).toLowerCase().includes(q));
+  const q = filter.trim();
+  const editions = (view?.editions ?? []).filter((e) => !q || languageMatches(e.language, q));
   const listed = all || q ? editions : editions.slice(0, COLLAPSED);
 
   return (
@@ -86,7 +87,7 @@ export function CorpusPage({ corpusKey }: { corpusKey: string; language: string 
               <ul className="mt-3 space-y-1">
                 {listed.map((e) => (
                   <li key={e.language} className="grid grid-cols-[9rem_minmax(0,1fr)_3.5rem] items-center gap-3 px-2 py-1 text-sm">
-                    <span className="truncate text-content">{name(e.language)} <span className="text-xs text-content-subtle">{e.language}</span></span>
+                    <span className="min-w-0 break-words text-content">{name(e.language)} <span className="text-xs text-content-subtle">{e.language}</span></span>
                     <Progress edition={e} />
                     <span className="text-right font-mono text-xs text-content-muted">{e.completion}%</span>
                   </li>

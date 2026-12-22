@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { LanguageView } from "@leksis/types";
 import { AddLanguageModal } from "./AddLanguageModal";
-import { endonym } from "./LanguageSelector";
+import { endonym } from "../lib/language-names";
 
 interface LanguageInterestPickerProps {
   /** All languages known to the AppView. */

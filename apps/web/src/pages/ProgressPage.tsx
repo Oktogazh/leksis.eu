@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { LearnerView } from "@leksis/types";
-import { fetchMe, languageName } from "../lib/learn-client";
+import { useLanguageName } from "../lib/language-names";
+import { fetchMe } from "../lib/learn-client";
+import { layoutRadar, LINE_HEIGHT, radarAngle } from "../lib/radar-layout";
 import { learnPath, navigateTo } from "../lib/routes";
 
 interface Row {
@@ -12,20 +14,43 @@ interface Row {
   lastPlayedAt: string | null;
 }
 
-const SIZE = 420;
-const C = SIZE / 2;
-const RADIUS = 150;
 const RING = 500;
+const LABEL_SIZE = 12;
+
+/** The width of a name as the chart draws it. */
+function textMeasurer(): (text: string) => number {
+  const context = document.createElement("canvas").getContext("2d");
+  if (!context) return (text) => text.length * LABEL_SIZE * 0.7;
+  context.font = `${LABEL_SIZE}px ${getComputedStyle(document.body).fontFamily}`;
+  // One pixel of margin: SVG and canvas round differently.
+  return (text) => Math.ceil(context.measureText(text).width) + 1;
+}
+
+/** An element's content width, followed as it changes. 0 until it is on the page. */
+function useWidth(): [(element: HTMLElement | null) => void, number] {
+  const [element, setElement] = useState<HTMLElement | null>(null);
+  const [width, setWidth] = useState(0);
+  const ref = useCallback((e: HTMLElement | null) => setElement(e), []);
+  useEffect(() => {
+    if (!element) return;
+    setWidth(element.clientWidth);
+    const observer = new ResizeObserver(() => setWidth(element.clientWidth));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [element]);
+  return [ref, width];
+}
 
 /**
  * Progress (decided 2026-12-21): the learner's level in every language played, as a radar.
  * One ray per language, 0 at the centre and higher ratings outward, on one common scale, since
  * every language's rating is on the same Glicko-2 scale against masks of comparable design. The
  * polygon joins the ratings; a bar across each point spans ± RD. With fewer than three
- * languages there is no polygon, only the rays. A table under the chart carries the same numbers.
+ * languages there is no polygon, only the rays. The names decide the size of the radar, so that
+ * none is ever cut off (lib/radar-layout.ts). A table under the chart carries the same numbers.
  */
 export function ProgressPage() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [me, setMe] = useState<LearnerView | null>(null);
   const [error, setError] = useState("");
   const [hover, setHover] = useState<string | null>(null);
@@ -45,11 +70,18 @@ export function ProgressPage() {
         .sort((a, b) => a.language.localeCompare(b.language)),
     [me],
   );
-  const name = (tag: string) => languageName(tag, i18n.language);
+  const name = useLanguageName();
+  const [chart, width] = useWidth();
+  const layout = useMemo(
+    () => (width > 0 && rows.length > 0 ? layoutRadar(rows.map((x) => name(x.language)), width, textMeasurer()) : null),
+    [rows, width, name],
+  );
+  const C = width / 2;
+  const radius = layout?.radius ?? 0;
   const max = Math.max(2000, Math.ceil(Math.max(0, ...rows.map((x) => x.r + x.rd)) / RING) * RING);
-  const scale = (v: number) => (Math.max(0, Math.min(v, max)) / max) * RADIUS;
-  const angle = (i: number) => -Math.PI / 2 + (2 * Math.PI * i) / rows.length;
-  const at = (i: number, v: number): [number, number] => [C + scale(v) * Math.cos(angle(i)), C + scale(v) * Math.sin(angle(i))];
+  const scale = (v: number) => (Math.max(0, Math.min(v, max)) / max) * radius;
+  const angle = (i: number) => radarAngle(i, rows.length);
+  const at = (i: number, v: number): [number, number] => [C + scale(v) * Math.cos(angle(i)), scale(v) * Math.sin(angle(i))];
   const rings = Array.from({ length: max / RING }, (_, k) => (k + 1) * RING);
   const polygon = rows.length >= 3 ? rows.map((x, i) => at(i, x.r).join(",")).join(" ") : null;
   const hovered = rows.find((x) => x.language === hover) ?? null;
@@ -65,25 +97,27 @@ export function ProgressPage() {
 
       {rows.length > 0 && (
         <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <figure className="relative rounded-2xl border bg-surface p-4">
-            <svg viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-label={t("progress.chartLabel", { max })} className="mx-auto w-full max-w-md">
+          <figure className="relative rounded-2xl border bg-surface p-2 sm:p-4">
+            <div ref={chart} className="mx-auto w-full max-w-lg">
+            {layout && (
+            <svg viewBox={`0 ${layout.top} ${width} ${layout.height}`} width={width} height={layout.height} role="img" aria-label={t("progress.chartLabel", { max })} className="block">
               {/* Recessive grid: one ring per 500 points, labelled once along the first ray. */}
               <g className="text-content-subtle" fill="none" stroke="currentColor" strokeOpacity={0.35} strokeWidth={1}>
                 {rings.map((v) =>
                   rows.length >= 3 ? (
                     <polygon key={v} points={rows.map((_, i) => at(i, v).join(",")).join(" ")} />
                   ) : (
-                    <circle key={v} cx={C} cy={C} r={scale(v)} />
+                    <circle key={v} cx={C} cy={0} r={scale(v)} />
                   ),
                 )}
                 {rows.map((x, i) => {
                   const [ex, ey] = at(i, max);
-                  return <line key={x.language} x1={C} y1={C} x2={ex} y2={ey} />;
+                  return <line key={x.language} x1={C} y1={0} x2={ex} y2={ey} />;
                 })}
               </g>
               <g className="fill-content-subtle text-[10px]">
                 {rings.map((v) => (
-                  <text key={v} x={C + 4} y={C - scale(v) + 11}>
+                  <text key={v} x={C + 4} y={-scale(v) + 11}>
                     {v}
                   </text>
                 ))}
@@ -97,17 +131,23 @@ export function ProgressPage() {
                 const [px, py] = at(i, x.r);
                 const [ax, ay] = at(i, x.r - x.rd);
                 const [bx, by] = at(i, x.r + x.rd);
-                const lx = C + (RADIUS + 24) * Math.cos(angle(i));
-                const ly = C + (RADIUS + 24) * Math.sin(angle(i));
-                const anchor = Math.abs(lx - C) < 8 ? "middle" : lx > C ? "start" : "end";
+                const [ex, ey] = at(i, max);
+                const label = layout.labels[i]!;
                 const active = hover === x.language;
                 return (
                   <g key={x.language}>
                     <line x1={ax} y1={ay} x2={bx} y2={by} className="text-primary" stroke="currentColor" strokeOpacity={0.45} strokeWidth={4} strokeLinecap="round" />
                     {/* The 2px surface ring keeps the point readable on the polygon's edge. */}
                     <circle cx={px} cy={py} r={active ? 7 : 5} className="fill-primary stroke-surface" strokeWidth={2} />
-                    <text x={lx} y={ly} textAnchor={anchor} dominantBaseline="middle" className="fill-content text-[12px]">
-                      {name(x.language)}
+                    {label.moved && (
+                      <line x1={ex} y1={ey} x2={label.x} y2={label.y} className="text-content-subtle" stroke="currentColor" strokeOpacity={0.35} strokeWidth={1} />
+                    )}
+                    <text textAnchor={label.anchor} dominantBaseline="central" fontSize={LABEL_SIZE} className="fill-content">
+                      {label.lines.map((line, k) => (
+                        <tspan key={k} x={label.x} y={label.y + k * LINE_HEIGHT}>
+                          {line}
+                        </tspan>
+                      ))}
                     </text>
                     {/* Hit target larger than the mark. */}
                     <circle
@@ -129,6 +169,8 @@ export function ProgressPage() {
                 );
               })}
             </svg>
+            )}
+            </div>
             {hovered && (
               <figcaption className="pointer-events-none absolute left-4 top-4 rounded-lg border bg-surface px-3 py-2 text-xs shadow-sm">
                 <p className="font-medium text-content">{name(hovered.language)}</p>

@@ -12,7 +12,7 @@ import type {
 import { fetchTranslations, RateLimitedError } from "../lib/api";
 import { fetchEntryRecord } from "../lib/atproto-record";
 import { definitionsDepth, placeLabel } from "../lib/definition-tree";
-import { endonym } from "./LanguageSelector";
+import { endonym, endonymIn } from "../lib/language-names";
 
 /**
  * The translation surface: what the dictionary can say about a word in another
@@ -364,8 +364,7 @@ export function TranslationResults({
   }, [query, from.tag, to.tag]);
 
   const languageName = (tag: string) => {
-    const known = languages.find((l) => l.tag === tag);
-    return known ? endonym(known) : tag;
+    return endonymIn(languages, tag);
   };
 
   // A same-language search is the synonym case — the same edges, asked a

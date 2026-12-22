@@ -1,14 +1,10 @@
 import { type ChangeEvent } from "react";
 import { useTranslation } from "react-i18next";
 import type { LanguageView } from "@leksis/types";
+import { endonym } from "../lib/language-names";
 
 // Sentinel value for the "Add a language…" option — never a valid BCP 47 tag.
 export const ADD_LANGUAGE_VALUE = "__add__";
-
-/** A language's display name: its endonym, falling back to the raw tag. */
-export function endonym(language: LanguageView): string {
-  return language.endonym || language.tag;
-}
 
 interface LanguageSelectorProps {
   languages: LanguageView[];

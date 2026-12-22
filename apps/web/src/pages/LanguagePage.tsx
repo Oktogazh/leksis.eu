@@ -12,7 +12,7 @@ import {
 import { useSession } from "../auth/SessionProvider";
 import { useLoginPrompt } from "../auth/LoginPrompt";
 import { ActivityGrid } from "../components/ActivityGrid";
-import { endonym } from "../components/LanguageSelector";
+import { endonym, endonymIn } from "../lib/language-names";
 import { GrammarBindingDialog } from "../components/GrammarBindingDialog";
 import { LabelShelf } from "../components/LabelShelf";
 import { LanguageRecordDialog, type LanguageRecordMode } from "../components/LanguageRecordDialog";
@@ -258,7 +258,7 @@ export function LanguagePage({ tag, languages, onOpenEntry }: LanguagePageProps)
     );
   }
 
-  const languageName = language !== null ? endonym(language) : tag;
+  const languageName = language !== null ? endonym(language) : endonymIn([], tag);
   /**
    * Everything withheld from results and awaiting repair. The counts are the
    * true total; `parkedRelations` is the capped queue, so the two differ

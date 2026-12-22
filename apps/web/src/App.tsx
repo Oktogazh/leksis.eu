@@ -12,6 +12,7 @@ import { ProgressPage } from "./pages/ProgressPage";
 import { PluginPage } from "./pages/PluginPage";
 import { CorpusPage } from "./pages/CorpusPage";
 import { DocsPage } from "./pages/DocsPage";
+import { fetchLanguages } from "./lib/api";
 import { sectionFromLocation, type Section } from "./lib/routes";
 
 /**
@@ -64,9 +65,15 @@ function SectionPage({ section }: { section: Section }) {
 }
 
 export default function App() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { status } = useSession();
   const section = useSection();
+
+  // Refreshes the kept language names (lib/language-names.ts). The kept ones serve until then,
+  // and stay if this fails.
+  useEffect(() => {
+    fetchLanguages(i18n.language).catch(() => undefined);
+  }, [i18n]);
 
   // Hold the chrome back until we know whether a session was restored, so a
   // connected user never sees the logged-out header flash past.

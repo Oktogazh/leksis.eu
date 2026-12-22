@@ -6,7 +6,7 @@ import {
   type RelationView,
 } from "@leksis/types";
 import { fetchRelationRecord } from "../lib/atproto-record";
-import { endonym } from "./LanguageSelector";
+import { endonymIn } from "../lib/language-names";
 
 // The entry page's half of the semantic network: what this word has been
 // asserted equivalent (or opposite) to, and what needs repairing.
@@ -72,8 +72,7 @@ function RelationLine({
     };
   }, [open, notes, relation.recordURI]);
 
-  const known = languages.find((l) => l.tag === other.languageID);
-  const languageName = known ? endonym(known) : other.languageID;
+  const languageName = endonymIn(languages, other.languageID);
   const kind = normalizeRelationKind(relation.kind);
   // An unknown kind is shown verbatim rather than hidden — the same treatment
   // an unbound tag gets, and for the same reason: this AppView is not the

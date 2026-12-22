@@ -13,7 +13,7 @@ import { useSession } from "../auth/SessionProvider";
 import { fetchCurrentSourceRecord } from "../lib/api";
 import { fetchSourceRecord } from "../lib/atproto-record";
 import { forgetSource } from "../lib/source-record";
-import { endonym as displayName } from "./LanguageSelector";
+import { endonym as displayName, endonymIn } from "../lib/language-names";
 
 /** How long typing settles before the number is looked up. */
 const LOOKUP_DEBOUNCE_MS = 600;
@@ -248,8 +248,7 @@ export function SourceEditorDialog({
   const hint = "mt-1 text-xs text-content-subtle";
 
   const languageName = (tag: string) => {
-    const known = languages.find((l) => l.tag === tag);
-    return known ? displayName(known) : tag;
+    return endonymIn(languages, tag);
   };
 
   return (

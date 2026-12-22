@@ -31,7 +31,7 @@ import {
 import { useSession } from "../auth/SessionProvider";
 import { useLoginPrompt } from "../auth/LoginPrompt";
 import { EntryParadigm } from "../components/ParadigmView";
-import { endonym } from "../components/LanguageSelector";
+import { endonym, languageName } from "../lib/language-names";
 import { SourceEditorDialog } from "../components/SourceEditorDialog";
 import {
   fetchCurrentSourceRecord,
@@ -588,7 +588,7 @@ export function EntryPage({
                 title={t("entry.openLanguage")}
                 className="mt-1 shrink-0 rounded-full border bg-surface px-3 py-1 text-sm text-content-muted hover:border-primary hover:text-primary"
               >
-                {language !== null ? endonym(language) : view.languageID}{" "}
+                {language !== null ? endonym(language) : languageName(view.languageID)}{" "}
                 <span className="font-mono text-xs">{view.languageID}</span>
               </button>
             </div>

@@ -12,7 +12,7 @@ import { useSession } from "../auth/SessionProvider";
 import { fetchEntry, searchEntries } from "../lib/api";
 import { fetchCognateRecord, parseAtUri } from "../lib/atproto-record";
 import { LanguageSearchBar } from "./LanguageSearchBar";
-import { endonym } from "./LanguageSelector";
+import { endonymIn } from "../lib/language-names";
 
 // The writer's half of the cognate network: publishing an eu.leksis.cognate
 // record from the editor's own PDS.
@@ -157,8 +157,7 @@ export function CognateEditorDialog({
   }, [target, language, query, source.key]);
 
   const targetLanguageName = useMemo(() => {
-    const known = languages.find((l) => l.tag === language);
-    return known !== undefined ? endonym(known) : language;
+    return endonymIn(languages, language);
   }, [languages, language]);
 
   /** Only the author of a cognate may withdraw it from their own PDS. */

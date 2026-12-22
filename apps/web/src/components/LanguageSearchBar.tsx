@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { LanguageView } from "@leksis/types";
-import { endonym } from "./LanguageSelector";
+import { endonym } from "../lib/language-names";
 
 interface LanguageSearchBarProps {
   /** The languages to search over (as served by GET /languages for the UI locale). */

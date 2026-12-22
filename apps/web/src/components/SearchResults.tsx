@@ -10,7 +10,7 @@ import {
 import { fetchLabels, RateLimitedError, searchEntries } from "../lib/api";
 import { CreatePanel, type CreateActions } from "./CreatePanel";
 import { TagLabel } from "./EntryPreview";
-import { endonym } from "./LanguageSelector";
+import { endonym, endonymIn } from "../lib/language-names";
 import type { SearchKind } from "../lib/search-kind";
 
 // Paced just outside the AppView's search window (ADR-0017) rather than at the
@@ -170,8 +170,7 @@ export function SearchResults({
   );
 
   const languageName = (tag: string) => {
-    const known = languages.find((l) => l.tag === tag);
-    return known ? endonym(known) : tag;
+    return endonymIn(languages, tag);
   };
 
   const headwordHits = entries?.filter((e) => e.match?.headword !== false).length ?? 0;

@@ -363,12 +363,3 @@ export const fetchPlayableLanguages = () => raw<PlayableLanguagesResponse>("GET"
 export const fetchPlugins = () => raw<PluginsResponse>("GET", "/corpora/plugins", undefined, false);
 export const fetchPlugin = (key: string) => raw<PluginSummary>("GET", `/corpora/plugins/${encodeURIComponent(key)}`, undefined, false);
 export const fetchCorpus = (key: string) => raw<CorpusViewResponse>("GET", `/corpora/${encodeURIComponent(key)}`, undefined, false);
-
-/** A language tag's name in the reader's locale, falling back to the tag itself. */
-export function languageName(tag: string, locale: string): string {
-  try {
-    return new Intl.DisplayNames([locale], { type: "language", fallback: "code" }).of(tag) ?? tag;
-  } catch {
-    return tag;
-  }
-}

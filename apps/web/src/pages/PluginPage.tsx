@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { PluginSummary } from "@leksis/types";
-import { fetchPlugin, HttpError, languageName } from "../lib/learn-client";
+import { fetchPlugin, HttpError } from "../lib/learn-client";
+import { useLanguageName } from "../lib/language-names";
 import { corpusPath, learnPath, navigateTo, storePath } from "../lib/routes";
 import { PluginBadges, pluginLanguages } from "./StorePage";
 
@@ -23,6 +24,7 @@ function Link({ href, className, children }: { href: string; className?: string;
 /** A plugin of the store: its corpora, certification and licence. */
 export function PluginPage({ pluginKey }: { pluginKey: string }) {
   const { t, i18n } = useTranslation();
+  const name = useLanguageName();
   const [plugin, setPlugin] = useState<PluginSummary | null>(null);
   const [error, setError] = useState("");
 
@@ -93,7 +95,7 @@ export function PluginPage({ pluginKey }: { pluginKey: string }) {
                       </td>
                       <td className="px-4 py-2 font-mono">{n(c.addresses)}</td>
                       <td className="px-4 py-2 font-mono">{n(c.languages.length)}</td>
-                      <td className="px-4 py-2">{languageName(c.sourceLanguage, i18n.language)} · {c.sourceLanguage}</td>
+                      <td className="px-4 py-2">{name(c.sourceLanguage)} · {c.sourceLanguage}</td>
                       <td className="px-4 py-2 font-mono">{c.version}</td>
                     </tr>
                   ))}
@@ -113,7 +115,12 @@ export function PluginPage({ pluginKey }: { pluginKey: string }) {
             <div className="rounded-2xl border bg-surface p-4">
               <h2 className="text-sm font-semibold text-content">{t("store.languages")}</h2>
               <p className="mt-1 text-xs text-content-muted">
-                {langs.slice(0, 30).map((l) => languageName(l, i18n.language)).join(", ")}
+                {langs.slice(0, 30).map((l, i) => (
+                  <span key={l}>
+                    {i > 0 && ", "}
+                    <bdi>{name(l)}</bdi>
+                  </span>
+                ))}
                 {langs.length > 30 ? ` … (${n(langs.length)})` : ""}
               </p>
             </div>

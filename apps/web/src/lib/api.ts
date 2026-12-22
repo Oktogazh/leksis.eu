@@ -23,6 +23,7 @@ import {
   type SourceView,
   type TranslateResponse,
 } from "@leksis/types";
+import { rememberEndonyms } from "./language-names";
 
 /*
  * Base URL for the API: same-origin "/api" everywhere.
@@ -100,6 +101,7 @@ export async function fetchLanguages(locale: string): Promise<LanguageView[]> {
   const res = await fetch(`${API_BASE}/languages?locale=${encodeURIComponent(locale)}`);
   if (!res.ok) throw new Error(`GET /languages failed: ${res.status}`);
   const body = (await res.json()) as LanguagesResponse;
+  rememberEndonyms(body.languages);
   return body.languages;
 }
 

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { LanguageView } from "@leksis/types";
-import { endonym } from "../components/LanguageSelector";
+import { endonymIn } from "../lib/language-names";
 import { SourceEditorDialog } from "../components/SourceEditorDialog";
 import { fetchCurrentSourceRecord } from "../lib/api";
 import { fetchSource, forgetSource, type ResolvedSource } from "../lib/source-record";
@@ -90,8 +90,7 @@ export function SourcePage({ oclc, languages, onOpenLanguage }: SourcePageProps)
 
   const record = resolved?.record ?? null;
   const languageName = (tag: string) => {
-    const known = languages.find((l) => l.tag === tag);
-    return known ? endonym(known) : tag;
+    return endonymIn(languages, tag);
   };
 
   const oclcChip = (

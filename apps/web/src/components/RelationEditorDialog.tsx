@@ -22,7 +22,7 @@ import { fetchEntry, searchEntries } from "../lib/api";
 import { fetchEntryRecord, fetchRelationRecord, parseAtUri } from "../lib/atproto-record";
 import { definitionsDepth, placeLabel } from "../lib/definition-tree";
 import { LanguageSearchBar } from "./LanguageSearchBar";
-import { endonym } from "./LanguageSelector";
+import { endonymIn } from "../lib/language-names";
 
 // The writer's half of the semantic network: publishing an eu.leksis.relation
 // record from the editor's own PDS.
@@ -336,8 +336,7 @@ export function RelationEditorDialog({
   }, [target, language, query]);
 
   const targetLanguageName = useMemo(() => {
-    const known = languages.find((l) => l.tag === language);
-    return known !== undefined ? endonym(known) : language;
+    return endonymIn(languages, language);
   }, [languages, language]);
 
   /**
