@@ -3,6 +3,7 @@
 **Status:** Accepted
 **Date:** 2026-06-25
 **Deciders:** Alan (solo dev)
+**Amended by:** [ADR-0025](0025-verified-accounts-and-the-course-editor.md): login stays in the browser, but the API can now verify which account signs a request.
 
 ## Context
 

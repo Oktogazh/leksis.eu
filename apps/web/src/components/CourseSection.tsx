@@ -44,7 +44,7 @@ function useAdding(plugin: string, teaches: string) {
 }
 
 /** The course of a plugin on its page: what it is, its lessons (all open), and the learner's place in it. */
-export function CourseSection({ plugin, isPrivate }: { plugin: string; isPrivate: boolean }) {
+export function CourseSection({ plugin, isPrivate, isOwner }: { plugin: string; isPrivate: boolean; isOwner: boolean }) {
   const { t } = useTranslation();
   const [course, setCourse] = useState<CourseView | null>(null);
   const [error, setError] = useState("");
@@ -65,10 +65,10 @@ export function CourseSection({ plugin, isPrivate }: { plugin: string; isPrivate
 
   if (error) return <p role="alert" className="text-danger">{t("course.loadError", { message: error })}</p>;
   if (!course) return <p className="text-content-muted">{t("common.loading")}</p>;
-  return <Course course={course} isPrivate={isPrivate} />;
+  return <Course course={course} isPrivate={isPrivate} isOwner={isOwner} />;
 }
 
-function Course({ course, isPrivate }: { course: CourseView; isPrivate: boolean }) {
+function Course({ course, isPrivate, isOwner }: { course: CourseView; isPrivate: boolean; isOwner: boolean }) {
   const { t, i18n } = useTranslation();
   const { plugin, lessons, rhythm, textLanguages } = course;
   const { me } = useSyncExternalStore(onLocalChange, localState);
@@ -93,7 +93,7 @@ function Course({ course, isPrivate }: { course: CourseView; isPrivate: boolean 
         </h2>
       )}
       {isPrivate ? (
-        <p className="text-sm text-content-muted">{t("lesson.private")}</p>
+        <p className="text-sm text-content-muted">{t(isOwner ? "course.privateOwner" : "lesson.private")}</p>
       ) : (
         <div className="rounded-2xl border bg-surface p-4">
           {state.added ? (
@@ -141,7 +141,7 @@ function Course({ course, isPrivate }: { course: CourseView; isPrivate: boolean 
               key={l.id}
               lesson={l}
               languages={textLanguages}
-              href={isPrivate ? null : lessonPath(plugin, l.id)}
+              href={isPrivate && !isOwner ? null : lessonPath(plugin, l.id)}
               done={ownEntry(state.done, l.id) !== undefined}
               last={state.lastLesson === l.id}
               review={!!rhythm?.reviewEvery && (i + 1) % rhythm.reviewEvery === 0}

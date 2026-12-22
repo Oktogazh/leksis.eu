@@ -1251,6 +1251,7 @@
     },
     "see": "See the course",
     "loadError": "Could not load the course: {{message}}",
-    "saveError": "Could not save this change: {{message}}"
+    "saveError": "Could not save this change: {{message}}",
+    "privateOwner": "This plugin is private: its lessons open for you only."
   }
 }

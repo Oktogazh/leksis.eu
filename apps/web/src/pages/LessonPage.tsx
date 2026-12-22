@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { daysToNextLesson, listenedInFull, mergePlayed, parseTimecode, type LessonSummary, type LessonView, type PlayedRange } from "@leksis/types";
+import { useSession } from "../auth/SessionProvider";
 import { AddCourseButton } from "../components/CourseSection";
 import { LessonPlayer, type LessonPlayerHandle } from "../components/LessonPlayer";
 import { LessonText, timecodesOf, useCourseText } from "../components/LessonText";
@@ -25,26 +26,27 @@ const anchor = (hash: string) => {
 /** One lesson of a plugin's course: its recording, its text, and the way to the next one. */
 export function LessonPage({ plugin, lessonId }: { plugin: string; lessonId: string }) {
   const { t } = useTranslation();
-  const [lesson, setLesson] = useState<LessonView | null>(null);
+  const { agent } = useSession();
+  const [found, setFound] = useState<{ lesson: LessonView; asOwner: boolean } | null>(null);
   const [error, setError] = useState<Error | null>(null);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let stale = false;
     setError(null);
-    fetchLesson(plugin, lessonId)
-      .then((l) => !stale && setLesson(l))
+    fetchLesson(plugin, lessonId, agent)
+      .then((l) => !stale && setFound(l))
       .catch((err: Error) => !stale && setError(err));
     return () => {
       stale = true;
     };
-  }, [plugin, lessonId, attempt]);
+  }, [plugin, lessonId, attempt, agent]);
 
   const status = error instanceof HttpError ? error.status : 0;
   return (
     <main id="main-content" className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 sm:px-6">
-      {lesson ? (
-        <Lesson lesson={lesson} />
+      {found ? (
+        <Lesson lesson={found.lesson} asOwner={found.asOwner} />
       ) : (
         <>
           <Link href={pluginPath(plugin)} className="text-sm text-primary hover:underline">
@@ -73,7 +75,8 @@ export function LessonPage({ plugin, lessonId }: { plugin: string; lessonId: str
   );
 }
 
-function Lesson({ lesson }: { lesson: LessonView }) {
+/** `asOwner`: a private plugin, read by its owner; its course cannot be added. */
+function Lesson({ lesson, asOwner }: { lesson: LessonView; asOwner: boolean }) {
   const { t, i18n } = useTranslation();
   const { course, media } = lesson;
   const plugin = course.plugin;
@@ -237,7 +240,7 @@ function Lesson({ lesson }: { lesson: LessonView }) {
                   {t("course.practise")}
                 </Link>
               ) : (
-                <>
+                !asOwner && <>
                   <AddCourseButton plugin={plugin} teaches={course.teaches} />
                   <p className="min-w-0 flex-1 basis-60 text-sm text-content-muted">{t("course.addNote")}</p>
                 </>

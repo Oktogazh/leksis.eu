@@ -3,7 +3,9 @@
 // Progress is written to this browser first, then sent. What was played is a set of stretches that
 // the server adds to its own, so sending twice changes nothing and an evening offline is sent later.
 
+import type { Agent } from "@atproto/api";
 import {
+  ACCOUNT_METHODS,
   listenedInFull,
   mergePlayed,
   ownEntry,
@@ -17,6 +19,7 @@ import {
   type Localized,
   type PlayedRange,
 } from "@leksis/types";
+import { asAccount } from "./account";
 import { learnerKey } from "./learner-owner";
 import { http, HttpError, raw, updateCourse } from "./learn-client";
 
@@ -28,8 +31,16 @@ export async function fetchCourse(plugin: string): Promise<CourseView> {
   known.set(plugin, course);
   return course;
 }
-export const fetchLesson = (plugin: string, lesson: string) =>
-  raw<LessonView>("GET", `/courses/${encodeURIComponent(plugin)}/lessons/${encodeURIComponent(lesson)}`, undefined, false);
+/** `agent`: the connected account, which may read the lessons of its own private plugin. */
+export async function fetchLesson(plugin: string, lesson: string, agent: Agent | null): Promise<{ lesson: LessonView; asOwner: boolean }> {
+  const path = `/courses/${encodeURIComponent(plugin)}/lessons/${encodeURIComponent(lesson)}`;
+  try {
+    return { lesson: await raw<LessonView>("GET", path, undefined, false), asOwner: false };
+  } catch (err) {
+    if (!agent || !(err instanceof HttpError) || err.status !== 403) throw err;
+    return { lesson: await asAccount<LessonView>(agent, ACCOUNT_METHODS.getLesson, "GET", path), asOwner: true };
+  }
+}
 
 /** The text language to show: the interface's, then the browser's, then the course's own order. */
 export function pickLanguage(text: Localized, interfaceLanguage: string, courseLanguages: readonly string[]): string {

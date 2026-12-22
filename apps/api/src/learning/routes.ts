@@ -2,8 +2,7 @@
 // AppView's root, so production serves them at leksis.eu/api/learn/*.
 //
 // Identity: an anonymous learner session, `X-Learner-Session: <secret>` (returned once by
-// POST /learn/sessions). The API is never in the AT Proto auth path (ADR-0002), so attaching a
-// DID to a learner waits for a server-verifiable proof; `did` stays null for now. Progress still
+// POST /learn/sessions). It is attached to no account: `did` stays null (ADR-0024). Progress still
 // follows an account: the browser carries it to and from the account's record (`/me/progress`).
 
 import { Hono, type Context } from "hono";
@@ -24,7 +23,7 @@ import { saveLearnerCourse, saveLessonProgress } from "../courses/progress";
 import { LearnError, LearningService } from "./service";
 
 /** In-memory per-key limiter: at most `perHour` hits an hour and one per `minIntervalMs`. */
-class Limiter {
+export class Limiter {
   private hits = new Map<string, number[]>();
   constructor(
     private perHour: number,
@@ -47,7 +46,7 @@ class Limiter {
   }
 }
 
-function clientIp(c: Context): string {
+export function clientIp(c: Context): string {
   const xff = c.req.header("x-forwarded-for");
   return xff ? (xff.split(",").pop() ?? "").trim() : "local";
 }

@@ -95,6 +95,12 @@ that teaches.
   account. The rating page explains how a level taken up on another device is confirmed. The plugins
   page is brought up to date: the import commands run from the repository root, and the sentences of a
   corpus cannot be browsed.
+- **The API can verify an account** ([ADR-0025](docs/adr/0025-verified-accounts-and-the-course-editor.md)):
+  the browser asks the account's own server for a token signed for one request, and the API checks it
+  (`apps/api/src/account/verify.ts`). No new login and no server setting.
+- **The lessons of a private plugin open for its owner**, and for nobody else.
+- `scripts/stand-in-pds.mjs`: a local stand-in for an account's server, to try the signed-in parts of
+  the app when no real account can log in from this machine.
 
 ## Before Christmas: levels, contests, languages (unreleased)
 

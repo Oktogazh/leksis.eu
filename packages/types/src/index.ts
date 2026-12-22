@@ -39,9 +39,10 @@ export interface HealthResponse {
  *
  * Authentication is **browser-only** AT Proto OAuth (see
  * docs/adr/0002-atproto-oauth-client-model.md): the SPA is the OAuth client,
- * DPoP-bound tokens live client-side, and the API is never in the auth path —
+ * DPoP-bound tokens live client-side, and the API sees none of them —
  * so there is no server session or cookie here, just the identity the frontend
- * resolved after login.
+ * resolved after login. A route that must know who calls checks a token signed
+ * for that one request instead (account.ts, ADR-0025).
  */
 export type Session =
   | { state: "disconnected" }
@@ -53,3 +54,4 @@ export * from "./course.js";
 export * from "./practice.js";
 export * from "./lesson-progress.js";
 export * from "./progress.js";
+export * from "./account.js";

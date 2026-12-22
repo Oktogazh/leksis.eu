@@ -1,0 +1,123 @@
+// A stand-in for an account's server (PDS) and for the public directory of accounts, to try the
+// signed-in parts of the app on this machine when no real account can log in here.
+//
+//   node scripts/stand-in-pds.mjs [--owner <did>]
+//
+// It holds two accounts, `owner` and `other`, with keys made at each start, and signs real tokens
+// with them. Nothing it does leaves this machine: it listens on 127.0.0.1 only, its records live in
+// memory, and only an API started with DEV_PLC_URL believes it (which an API in production ignores).
+//
+//   DEV_PLC_URL=http://127.0.0.1:2583 npm run dev -w @leksis/api
+//   VITE_DEV_PDS=http://127.0.0.1:2583 VITE_DEV_HANDLE=owner VITE_DEV_PASSWORD=none \
+//     LEKSIS_API=http://127.0.0.1:8080 npm run dev -w @leksis/web
+//
+// --owner gives the first account the DID of a plugin's owner in the local database.
+
+import { randomBytes } from "node:crypto";
+import { createServer } from "node:http";
+import { parseArgs } from "node:util";
+import { Secp256k1Keypair } from "@atproto/crypto";
+import { createServiceJwt } from "@atproto/xrpc-server";
+
+const PORT = 2583;
+const ORIGIN = `http://127.0.0.1:${PORT}`;
+const { values } = parseArgs({ options: { owner: { type: "string", default: "did:plc:standinowner222222222222" } } });
+
+const accounts = await Promise.all(
+  [["owner", values.owner], ["other", "did:plc:standinother222222222222"]].map(async ([name, did]) => ({
+    name, did, handle: `${name}.standin.test`, keypair: await Secp256k1Keypair.create(), session: randomBytes(16).toString("hex"),
+    /** `collection/rkey` → { cid, value } */
+    records: new Map(),
+  })),
+);
+const didDoc = (a) => ({
+  id: a.did,
+  alsoKnownAs: [`at://${a.handle}`],
+  verificationMethod: [{ id: `${a.did}#atproto`, type: "Multikey", controller: a.did, publicKeyMultibase: a.keypair.did().slice("did:key:".length) }],
+  service: [{ id: "#atproto_pds", type: "AtprotoPersonalDataServer", serviceEndpoint: ORIGIN }],
+});
+const session = (a) => ({ did: a.did, handle: a.handle, active: true, didDoc: didDoc(a), accessJwt: a.session, refreshJwt: a.session });
+
+class Refusal extends Error {
+  constructor(status, error, message = error) {
+    super(message);
+    Object.assign(this, { status, error });
+  }
+}
+let revision = 0;
+
+async function answer(method, q, body, me) {
+  const mine = () => me ?? (() => { throw new Refusal(401, "AuthMissing"); })();
+  const repo = (id) => accounts.find((a) => a.did === id || a.handle === id) ?? (() => { throw new Refusal(400, "RepoNotFound"); })();
+  const uri = (a, key) => `at://${a.did}/${key}`;
+  const put = (a, key, value) => {
+    const cid = `standin${++revision}`;
+    a.records.set(key, { cid, value });
+    return { uri: uri(a, key), cid };
+  };
+  switch (method) {
+    case "com.atproto.server.createSession": {
+      const a = accounts.find((x) => x.name === body.identifier || x.handle === body.identifier || x.did === body.identifier);
+      if (!a) throw new Refusal(401, "AuthenticationRequired");
+      return session(a);
+    }
+    case "com.atproto.server.getSession":
+    case "com.atproto.server.refreshSession":
+      return session(mine());
+    case "com.atproto.server.getServiceAuth": {
+      const exp = q.get("exp") ? Number(q.get("exp")) : undefined;
+      return { token: await createServiceJwt({ iss: mine().did, aud: q.get("aud"), lxm: q.get("lxm"), exp, keypair: me.keypair }) };
+    }
+    case "com.atproto.repo.describeRepo": {
+      const a = repo(q.get("repo"));
+      return { did: a.did, handle: a.handle, didDoc: didDoc(a), collections: [...new Set([...a.records.keys()].map((k) => k.split("/")[0]))], handleIsCorrect: true };
+    }
+    case "com.atproto.repo.getRecord": {
+      const a = repo(q.get("repo"));
+      const key = `${q.get("collection")}/${q.get("rkey")}`;
+      const r = a.records.get(key);
+      if (!r) throw new Refusal(400, "RecordNotFound");
+      return { uri: uri(a, key), ...r };
+    }
+    case "com.atproto.repo.listRecords": {
+      const a = repo(q.get("repo"));
+      const records = [...a.records].filter(([k]) => k.startsWith(`${q.get("collection")}/`)).map(([k, r]) => ({ uri: uri(a, k), ...r }));
+      return { records };
+    }
+    case "com.atproto.repo.createRecord":
+      return put(mine(), `${body.collection}/${body.rkey ?? `r${Date.now()}`}`, body.record);
+    case "com.atproto.repo.putRecord": {
+      const key = `${body.collection}/${body.rkey}`;
+      if (body.swapRecord !== undefined && (mine().records.get(key)?.cid ?? null) !== body.swapRecord) throw new Refusal(400, "InvalidSwap");
+      return put(mine(), key, body.record);
+    }
+    case "com.atproto.repo.deleteRecord":
+      mine().records.delete(`${body.collection}/${body.rkey}`);
+      return {};
+    default:
+      throw new Refusal(501, "MethodNotImplemented");
+  }
+}
+
+createServer(async (req, res) => {
+  const url = new URL(req.url, ORIGIN);
+  const send = (status, json) => {
+    res.writeHead(status, { "content-type": "application/json", "access-control-allow-origin": "*", "access-control-allow-headers": "*, authorization", "access-control-allow-methods": "*" });
+    res.end(json === undefined ? undefined : JSON.stringify(json));
+  };
+  if (req.method === "OPTIONS") return send(204);
+  try {
+    const path = decodeURIComponent(url.pathname);
+    if (path.startsWith("/did:")) {
+      const a = accounts.find((x) => x.did === path.slice(1));
+      return a ? send(200, didDoc(a)) : send(404, {});
+    }
+    if (!path.startsWith("/xrpc/")) return send(404, {});
+    let text = "";
+    for await (const chunk of req) text += chunk;
+    const me = accounts.find((a) => req.headers.authorization === `Bearer ${a.session}`);
+    send(200, await answer(path.slice("/xrpc/".length), url.searchParams, text ? JSON.parse(text) : {}, me));
+  } catch (err) {
+    send(err.status ?? 500, { error: err.error ?? "InternalServerError", message: err.message });
+  }
+}).listen(PORT, "127.0.0.1", () => console.log(`stand-in PDS on ${ORIGIN}: ${accounts.map((a) => `${a.name} = ${a.did}`).join(", ")}`));

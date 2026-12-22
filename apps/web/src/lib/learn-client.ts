@@ -141,8 +141,8 @@ export class HttpError extends Error {
 
 const online = () => navigator.onLine !== false;
 
-export async function raw<T>(method: string, path: string, body?: unknown, withSession = true): Promise<T> {
-  const headers: Record<string, string> = { "content-type": "application/json" };
+export async function raw<T>(method: string, path: string, body?: unknown, withSession = true, extra: Record<string, string> = {}): Promise<T> {
+  const headers: Record<string, string> = { "content-type": "application/json", ...extra };
   if (withSession && S.secret) headers[LEARNER_SESSION_HEADER] = S.secret;
   let res: Response;
   try {

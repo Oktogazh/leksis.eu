@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { PluginSummary } from "@leksis/types";
+import { useSession } from "../auth/SessionProvider";
 import { CourseSection } from "../components/CourseSection";
 import { Link } from "../components/Link";
 import { fetchPlugin, HttpError } from "../lib/learn-client";
@@ -12,6 +13,7 @@ import { PluginBadges, pluginLanguages } from "./StorePage";
 export function PluginPage({ pluginKey }: { pluginKey: string }) {
   const { t, i18n } = useTranslation();
   const name = useLanguageName();
+  const { did } = useSession();
   const [plugin, setPlugin] = useState<PluginSummary | null>(null);
   const [error, setError] = useState("");
 
@@ -68,7 +70,7 @@ export function PluginPage({ pluginKey }: { pluginKey: string }) {
 
             {plugin.course && (
               <div className="pt-4">
-                <CourseSection plugin={plugin.key} isPrivate={plugin.visibility === "private"} />
+                <CourseSection plugin={plugin.key} isPrivate={plugin.visibility === "private"} isOwner={did !== null && did === plugin.ownerDID} />
               </div>
             )}
 
