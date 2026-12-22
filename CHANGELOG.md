@@ -22,7 +22,7 @@ that teaches.
 - **New collections** `courses`, `lessons`, `courseRevisions` and `courseDrafts`, created by
   `db:init`. Superseded lessons are archived, never deleted.
 - **Lexicon `eu.leksis.practice`**: one record per day of practice, on the learner's own PDS. Not
-  written by the app yet, and not published as a schema yet.
+  published as a schema yet.
 - Test fixture: the invented course `scripts/fixtures/courses/lxc-learning`.
 - **The lesson page**, `/store/<plugin>/lesson/<id>`: the recording in the app's own player, the text
   with its timecodes (a click plays from that second, the phrase being heard is highlighted), links
@@ -48,6 +48,17 @@ that teaches.
 - **`PUT /learn/me/courses/:plugin`** (`added`, `dismissedOn`) and `courses` in `GET /learn/me`: the
   server gives back what was added, opened, finished and put away, so another browser holding the same
   learner session agrees. A learner is still one browser session, not an account.
+- **Practice days**, on `/progress`: one square per day over the last year, light for an exercise or a
+  lesson opened, full for a recording listened to in full, and the number of days in a row, also on
+  the home page. Days are the learner's own, in their time zone.
+- **Kept on the learner's own account, if they agree.** A notice says that it is public before the
+  first record is written; until then, after a refusal or logged out, the grid stays in the browser.
+  The browser's days are added to the account's, and two devices on one day add up. "Remove from my
+  account" deletes the records and brings the days back into the browser. No new login is needed: the
+  permission already granted covers the collection. Practice days are not contributions: `/user/…`
+  does not list them and "Delete all my records" keeps them. Rules in `packages/types/src/practice.ts`,
+  synchronisation in `apps/web/src/lib/practice.ts`, tested in `apps/web/test` (the web app's first
+  tests, run by `npm test`).
 - The store shows courses first, and the home page links to it. A plugin page no longer scrolls
   sideways on a phone.
 - **The Breton course**, `apps/api/courses/fluens`: the first 9 lessons, those Alan has reviewed, with

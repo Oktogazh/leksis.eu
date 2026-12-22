@@ -95,6 +95,15 @@ the end, and without running anything of theirs in the app.
   from the learner's level.
 - **Practising by course is refused** (403) when the learner has not added it, and a private plugin's
   course cannot be added: its sentences stay reachable at random only.
+- **The notice is per account.** An account that already has practice records agreed on another
+  device, and is not asked again. Refusing keeps new days in the browser, and can be changed on the
+  progress page.
+- **Rounds are added, never replaced.** The browser holds only the part of a day not saved yet, and
+  writes on condition that the record has not changed since it was read (`swapRecord`). Days done
+  logged out join the first account that agrees in that browser.
+- **An exercise counts when its verdict is final**, "I don't know" included. A lesson already finished
+  fills its square again when its recording is heard in full in one sitting.
+- **A streak is not broken by a day that is not over.** At zero, the home page shows nothing.
 - **What is added belongs to the learner session**, as ratings do. It follows someone to a second
   device only once a learner can be tied to an account (open since ADR-0022).
 
@@ -106,6 +115,7 @@ the end, and without running anything of theirs in the app.
 - A deploy imports with `--skip-media`: a file host being down must not stop a release.
 - A corpus import still refreshes its plugin's title and summary. The editor's title belongs to the
   course, so the two do not collide.
-- `/user/…` lists every `eu.leksis.*` record as a contribution, and "Delete all my records" would
-  include practice days. To settle with the activity grid.
+- **Practice days are not contributions**: `/user/…` neither lists nor counts them, and "Delete all my
+  records" leaves them. They are removed from the progress page, which brings them back into the
+  browser.
 - A paid lesson would be withheld by the server; that belongs to the payment work.

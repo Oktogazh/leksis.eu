@@ -4,6 +4,7 @@ import { LEARNING_SETTINGS, type ContestReason, type ContestResponse, type Playa
 import { CourseBanner } from "../components/CourseBanner";
 import { LanguageBar } from "../components/LanguageBar";
 import { Link } from "../components/Link";
+import { PracticeNotice, PracticeStreak } from "../components/Practice";
 import { VirtualKeyboard } from "../components/VirtualKeyboard";
 import {
   answer,
@@ -20,6 +21,7 @@ import {
 } from "../lib/learn-client";
 import { courseTitle, fetchCourse, knownCourse, syncLessons } from "../lib/course-client";
 import { useLanguageName } from "../lib/language-names";
+import { noteRound } from "../lib/practice";
 import { graphemes, splitAtMaskWord } from "../lib/learn-masks";
 import { learnPath, navigateTo, pluginPath, storePath } from "../lib/routes";
 import { useVirtualKeyboard } from "../lib/virtual-keyboard";
@@ -257,6 +259,7 @@ export function LearnPage({ course }: { course: string | null }) {
     const id = loadId.current;
     try {
       const res = await answer(round, text, phase === "almost" ? 2 : 1, hintShown);
+      if (res.verdict !== "almost") noteRound();
       // The language was switched meanwhile: the answer is saved, its round is off the screen.
       if (id !== loadId.current) return;
       setResult(res);
@@ -304,6 +307,8 @@ export function LearnPage({ course }: { course: string | null }) {
   return (
     <main id="main-content" className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6">
       <CourseBanner study={study} />
+      <PracticeNotice />
+      <PracticeStreak />
       <LanguageBar current={study} onSelect={choose} />
       <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-2xl">

@@ -1,5 +1,5 @@
 import type { Agent } from "@atproto/api";
-import { LEKSIS_PROFILE_COLLECTION, type DashboardActivityDay } from "@leksis/types";
+import { LEKSIS_PRACTICE_COLLECTION, LEKSIS_PROFILE_COLLECTION, type DashboardActivityDay } from "@leksis/types";
 import { resolvePds } from "./atproto-record";
 
 // Everything a contributor has published to Leksis, read from their own repo.
@@ -44,7 +44,7 @@ export interface RepoRecord {
 export interface RepoRecords {
   /** Newest first, across all collections. */
   records: RepoRecord[];
-  /** The eu.leksis.* collections the repo actually has. */
+  /** The eu.leksis.* collections the repo actually has, practice days aside. */
   collections: string[];
   /** True when MAX_PAGES stopped a listing: what is here is not all there is. */
   truncated: boolean;
@@ -112,7 +112,7 @@ async function listCollection(
 }
 
 /**
- * Every eu.leksis.* record in one repo, newest first. Throws when the repo
+ * Every eu.leksis.* record in one repo except practice days, newest first. Throws when the repo
  * cannot be reached at all; a single collection failing takes the whole listing
  * with it, because a page that silently omitted someone's entries would read as
  * "they wrote none".
@@ -129,7 +129,9 @@ export async function listLeksisRecords(did: string): Promise<RepoRecords> {
   );
   if (!describe.ok) throw new Error(`describeRepo failed: ${describe.status}`);
   const collections = ((await describe.json()) as DescribeRepoResponse).collections ?? [];
-  const leksis = collections.filter((nsid) => nsid.startsWith(LEKSIS_NSID_PREFIX));
+  // A day of practice is not a contribution: it is neither listed here nor deleted with them. The
+  // progress page shows those records, and is where they can be removed (lib/practice.ts).
+  const leksis = collections.filter((nsid) => nsid.startsWith(LEKSIS_NSID_PREFIX) && nsid !== LEKSIS_PRACTICE_COLLECTION);
 
   const pages = await Promise.all(leksis.map((nsid) => listCollection(pds, did, nsid)));
 

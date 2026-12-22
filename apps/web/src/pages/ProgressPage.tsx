@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { LearnerView } from "@leksis/types";
+import { PracticeSection } from "../components/Practice";
 import { RatingHistory } from "../components/RatingHistory";
 import { useLanguageName } from "../lib/language-names";
 import { fetchMe, playedLanguages, setHidden } from "../lib/learn-client";
@@ -37,6 +38,7 @@ function textMeasurer(): (text: string) => number {
  * none is ever cut off (lib/radar-layout.ts). A table beside the chart carries the same numbers.
  * Clicking a language opens its rating over time (`/progress?language=`). A language can be
  * hidden, here and from the language bar, and shown again: nothing of it is deleted.
+ * Above it, the days of practice of the last year (components/Practice.tsx).
  */
 export function ProgressPage({ language: open }: { language: string | null }) {
   const { t } = useTranslation();
@@ -96,6 +98,9 @@ export function ProgressPage({ language: open }: { language: string | null }) {
   return (
     <main id="main-content" className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6">
       <h1 className="text-3xl font-semibold tracking-tight text-content">{t("progress.title")}</h1>
+      <PracticeSection />
+
+      <h2 className="mt-8 text-xl font-semibold tracking-tight text-content">{t("progress.levelsTitle")}</h2>
       <p className="mt-1 max-w-2xl text-sm text-content-muted">{t("progress.lede")}</p>
 
       {!me && !error && <p className="py-8 text-content-muted">{t("progress.loading")}</p>}

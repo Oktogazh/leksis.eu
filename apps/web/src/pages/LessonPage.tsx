@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
-import { daysToNextLesson, parseTimecode, type LessonSummary, type LessonView, type PlayedRange } from "@leksis/types";
+import { daysToNextLesson, listenedInFull, mergePlayed, parseTimecode, type LessonSummary, type LessonView, type PlayedRange } from "@leksis/types";
 import { AddCourseButton } from "../components/CourseSection";
 import { LessonPlayer, type LessonPlayerHandle } from "../components/LessonPlayer";
 import { LessonText, timecodesOf, useCourseText } from "../components/LessonText";
 import { courseState, courseTitle, fetchLesson, lessonProgress, pickLanguage, pickText, recordLesson, syncLessons } from "../lib/course-client";
 import { Link } from "../components/Link";
 import { HttpError, localState, onLocalChange } from "../lib/learn-client";
+import { noteLesson } from "../lib/practice";
 import { learnPath, lessonPath, pluginPath } from "../lib/routes";
 
 /** While playing: how often what was heard is kept in the browser, and sent. */
@@ -96,9 +97,19 @@ function Lesson({ lesson }: { lesson: LessonView }) {
   const unkept = useRef<{ position: number; played: PlayedRange[] } | null>(null);
   const kept = useRef({ at: 0, sentAt: Date.now() });
 
+  /** This sitting has already counted as listening in full, on the activity grid. */
+  const counted = useRef(false);
+
   const keep = useCallback(() => {
     if (!unkept.current) return;
+    const { played } = unkept.current;
+    const before = lessonProgress(plugin, lesson.id).listened;
     const p = recordLesson(plugin, lesson.id, unkept.current, duration);
+    // A lesson heard again in full, in one sitting, fills its day too.
+    if (!counted.current && duration !== null && ((p.listened && !before) || listenedInFull(mergePlayed(played, duration), duration))) {
+      counted.current = true;
+      noteLesson(plugin, lesson.id, true);
+    }
     unkept.current = null;
     kept.current.at = Date.now();
     setProgress(p);
@@ -130,6 +141,7 @@ function Lesson({ lesson }: { lesson: LessonView }) {
 
   useEffect(() => {
     recordLesson(plugin, lesson.id, { opened: true }, duration);
+    noteLesson(plugin, lesson.id, false);
     send();
     const onHide = () => document.visibilityState === "hidden" && send();
     document.addEventListener("visibilitychange", onHide);
