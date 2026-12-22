@@ -19,35 +19,34 @@ export function Header({ section }: { section: Section }) {
 
   return (
     <header className="border-b bg-surface">
-      <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <div className="flex items-center gap-4">
-          <Brand className="text-base sm:text-lg" />
-          {/* Main navigation (ADR-0022): Learn, progress, the store and the docs. The dictionary is reached from the footer. */}
-          <nav aria-label={t("nav.label")} className="flex items-center gap-1 text-sm">
-            {(
-              [
-                ["learn", learnPath(), section.kind === "learn"],
-                ["progress", progressPath(), section.kind === "progress"],
-                ["store", storePath(), section.kind === "store" || section.kind === "plugin" || section.kind === "corpus"],
-                ["docs", docsPath(), section.kind === "docs"],
-              ] as const
-            ).map(([key, href, active]) => (
-              <a
-                key={key}
-                href={href}
-                aria-current={active ? "page" : undefined}
-                onClick={(e) => {
-                  e.preventDefault();
-                  navigateTo(href);
-                }}
-                className={`rounded-lg px-2.5 py-1 ${active ? "bg-primary/10 font-medium text-primary" : "text-content-muted hover:text-content"}`}
-              >
-                {t(`nav.${key}`)}
-              </a>
-            ))}
-          </nav>
-        </div>
-        <div className="flex items-center gap-2">
+      {/* On a phone the navigation takes its own row: one row for everything is wider than the screen. */}
+      <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:flex-nowrap sm:px-6">
+        <Brand className="text-base sm:text-lg" />
+        {/* Main navigation (ADR-0022): Learn, progress, the store and the docs. The dictionary is reached from the footer. */}
+        <nav aria-label={t("nav.label")} className="order-last -mx-2.5 flex w-[calc(100%+1.25rem)] flex-wrap items-center gap-1 text-sm sm:order-none sm:mx-0 sm:w-auto">
+          {(
+            [
+              ["learn", learnPath(), section.kind === "learn"],
+              ["progress", progressPath(), section.kind === "progress"],
+              ["store", storePath(), section.kind === "store" || section.kind === "plugin" || section.kind === "corpus"],
+              ["docs", docsPath(), section.kind === "docs"],
+            ] as const
+          ).map(([key, href, active]) => (
+            <a
+              key={key}
+              href={href}
+              aria-current={active ? "page" : undefined}
+              onClick={(e) => {
+                e.preventDefault();
+                navigateTo(href);
+              }}
+              className={`rounded-lg px-2.5 py-1 ${active ? "bg-primary/10 font-medium text-primary" : "text-content-muted hover:text-content"}`}
+            >
+              {t(`nav.${key}`)}
+            </a>
+          ))}
+        </nav>
+        <div className="ml-auto flex items-center gap-2">
           <ThemeToggle />
           {status === "connected" ? (
             <AccountMenu />
