@@ -5,6 +5,10 @@ import { formatTimecode, playedSeconds, type LessonMedia, type PlayedRange } fro
 export interface LessonPlayerHandle {
   /** Go to a second; with `play`, start playing from it. */
   goTo(second: number, play: boolean): void;
+  /** The second being played, exactly. */
+  now(): number;
+  /** Play or pause. */
+  toggle(): void;
 }
 
 const ARROW_STEP = 5;
@@ -19,8 +23,8 @@ export const LessonPlayer = forwardRef<
     media: LessonMedia;
     /** Where to start, in seconds. */
     start: number;
-    /** What was heard so far, this sitting included. */
-    heard: readonly PlayedRange[];
+    /** What was heard so far, this sitting included; null when nobody counts (the editor). */
+    heard: readonly PlayedRange[] | null;
     listened: boolean;
     /** Seconds the text points at, drawn as ticks. */
     marks: readonly number[];
@@ -59,7 +63,9 @@ export const LessonPlayer = forwardRef<
     else pending.current = s;
     if (andPlay) play();
   };
-  useImperativeHandle(ref, () => ({ goTo }));
+  const now = () => (pending.current === null && el.current?.readyState ? el.current.currentTime : second);
+  const toggle = () => (playing ? el.current?.pause() : play());
+  useImperativeHandle(ref, () => ({ goTo, now, toggle }));
 
   const reload = (andPlay: boolean) => {
     pending.current = second;
@@ -120,7 +126,7 @@ export const LessonPlayer = forwardRef<
   const shown = dragged ?? second;
   const pct = (s: number) => `${(Math.min(s, duration) / duration) * 100}%`;
   // Rounded down, and never 100 before it is: the last percent matters to whoever is after it.
-  const percent = Math.min(99, Math.floor((playedSeconds(heard) / media.duration) * 100));
+  const percent = Math.min(99, Math.floor((playedSeconds(heard ?? []) / media.duration) * 100));
 
   return (
     <section aria-label={t("lesson.player")} className={`${failed ? "" : "sticky top-0 z-10"} -mx-4 bg-canvas sm:-mx-2 sm:px-2 sm:pt-2`}>
@@ -163,7 +169,7 @@ export const LessonPlayer = forwardRef<
         <div className="flex items-center gap-3">
           <button
             type="button"
-            onClick={() => (playing ? el.current?.pause() : play())}
+            onClick={toggle}
             aria-label={playing ? t("lesson.pause") : t("lesson.play")}
             className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-primary-fg hover:bg-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
@@ -174,7 +180,7 @@ export const LessonPlayer = forwardRef<
           <div className="min-w-0 flex-1">
             <div className="relative h-6">
               <div className="absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 overflow-hidden rounded-full bg-content/15" aria-hidden>
-                {(listened ? ([[0, duration]] as const) : heard).map(([from, to]) => (
+                {(listened ? ([[0, duration]] as const) : (heard ?? [])).map(([from, to]) => (
                   <span key={from} className="absolute inset-y-0 bg-primary" style={{ left: pct(from), width: pct(to - from) }} />
                 ))}
               </div>
@@ -199,7 +205,7 @@ export const LessonPlayer = forwardRef<
               <span className="font-mono tabular-nums">
                 {formatTimecode(shown)} / {formatTimecode(duration)}
               </span>
-              <span aria-live="off">{waiting ? t("lesson.loadingAudio") : listened ? t("lesson.heardAll") : t("lesson.heard", { percent })}</span>
+              <span aria-live="off">{waiting ? t("lesson.loadingAudio") : heard === null ? "" : listened ? t("lesson.heardAll") : t("lesson.heard", { percent })}</span>
             </div>
           </div>
           <button

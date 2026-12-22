@@ -219,7 +219,11 @@ export function courseShapeIssues(v: unknown, { manifest = false }: { manifest?:
 
   const localized = (x: unknown, at: string, max: number, required: boolean): string[] => {
     if (x === undefined && !required) return [];
-    if (!isObj(x) || (required && Object.keys(x).length === 0)) {
+    if (isObj(x) && required && Object.keys(x).length === 0) {
+      bad(at, "is not written in any language yet");
+      return [];
+    }
+    if (!isObj(x)) {
       bad(at, "must give a text per language, as in { \"fr\": \"…\" }");
       return [];
     }

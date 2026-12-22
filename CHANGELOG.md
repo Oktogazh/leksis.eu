@@ -101,6 +101,18 @@ that teaches.
 - **The lessons of a private plugin open for its owner**, and for nobody else.
 - `scripts/stand-in-pds.mjs`: a local stand-in for an account's server, to try the signed-in parts of
   the app when no real account can log in from this machine.
+- **Editing a course in the app**, for the plugin's owner, from the plugin's page (`/store/:plugin/edit`).
+  - The course: title, description, languages, rhythm, and lessons added, removed and moved by dragging
+    or with buttons. Its title becomes the plugin's, and a later import keeps it.
+  - A lesson: its text beside what learners will see, with the removed elements and the dead links listed;
+    a moment of the recording set on the selected phrase with a button or Ctrl/Cmd+Enter; the link to the
+    recording tested and measured in the browser; its practice sentences ticked in the plugin's corpora.
+  - Drafts are saved by themselves and seen by the owner only. Text not saved yet survives a reload or a
+    lost connection. When two tabs change the same text, nothing is overwritten: the writer chooses.
+  - "Check and publish" runs the importer's own validator, then publishes exactly what was checked.
+    "Discard my changes" and "Export as files" (a zip the importer accepts) go with it.
+  - Not in this version: the learners' view, sentences made from moments of a recording, restoring an earlier
+    version, starting a course in the app.
 
 ## Before Christmas: levels, contests, languages (unreleased)
 

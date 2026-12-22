@@ -1,0 +1,78 @@
+// Client of `/editor/*` (ADR-0025): every call is signed for the connected account.
+
+import type { Agent } from "@atproto/api";
+import {
+  ACCOUNT_METHODS as M,
+  courseDirectory,
+  type CourseCheckResponse,
+  type CourseContent,
+  type CourseEditorView,
+  type CourseFields,
+  type CoursePublishResponse,
+  type EditorLesson,
+  type EditorSentencesResponse,
+  type FieldsConflict,
+  type LessonConflict,
+  type LessonContent,
+  type SaveResponse,
+} from "@leksis/types";
+import { asAccount } from "./account";
+import { settled, type DraftSource, type Stored } from "./draft-sync";
+
+const base = (plugin: string) => `/editor/${encodeURIComponent(plugin)}`;
+const lessonBase = (plugin: string, lesson: string) => `${base(plugin)}/lessons/${encodeURIComponent(lesson)}`;
+
+export const fieldsKey = (did: string, plugin: string) => `${did}|${plugin}`;
+export const lessonKey = (did: string, plugin: string, lesson: string) => `${did}|${plugin}/${lesson}`;
+
+/** Whatever a page just left was saving is waited for: the answer includes it. */
+export async function fetchEditorView(agent: Agent, plugin: string): Promise<CourseEditorView> {
+  await settled();
+  return asAccount<CourseEditorView>(agent, M.editorCourse, "GET", base(plugin));
+}
+export const fetchSentences = (agent: Agent, plugin: string) => asAccount<EditorSentencesResponse>(agent, M.editorSentences, "GET", `${base(plugin)}/sentences`);
+export const checkWorkingCopy = (agent: Agent, plugin: string) => asAccount<CourseCheckResponse>(agent, M.editorCheck, "GET", `${base(plugin)}/check`);
+export const publishWorkingCopy = (agent: Agent, plugin: string, tag: string) =>
+  asAccount<CoursePublishResponse>(agent, M.editorPublish, "POST", `${base(plugin)}/publish`, { tag });
+export const discardChanges = (agent: Agent, plugin: string, tag: string) => asAccount<object>(agent, M.editorDiscard, "POST", `${base(plugin)}/discard`, { tag });
+
+/** `onView`: the rest of what the server says of the course, each time the fields are read. */
+export const fieldsSource = (agent: Agent, did: string, plugin: string, onView: (v: CourseEditorView) => void): DraftSource<CourseFields> => ({
+  key: fieldsKey(did, plugin),
+  load: async () => {
+    const v = await fetchEditorView(agent, plugin);
+    onView(v);
+    return { content: v.fields, tag: v.tag };
+  },
+  save: async (fields, from) => (await asAccount<SaveResponse>(agent, M.editorSaveCourse, "PUT", base(plugin), { fields, from })).tag,
+  current: (body): Stored<CourseFields> => {
+    const { fields, tag } = (body as FieldsConflict).current;
+    return { content: fields, tag };
+  },
+});
+
+export const lessonSource = (agent: Agent, did: string, plugin: string, lesson: string): DraftSource<LessonContent> => ({
+  key: lessonKey(did, plugin, lesson),
+  load: async () => {
+    const l = await asAccount<EditorLesson>(agent, M.editorLesson, "GET", lessonBase(plugin, lesson));
+    return { content: l.lesson, tag: l.tag };
+  },
+  save: async (content, from) => (await asAccount<SaveResponse>(agent, M.editorSaveLesson, "PUT", lessonBase(plugin, lesson), { lesson: content, from })).tag,
+  current: (body): Stored<LessonContent> => {
+    const { lesson: content, tag } = (body as LessonConflict).current;
+    return { content, tag };
+  },
+});
+
+/** The working copy as the importer's directory, in one zip file. */
+export async function exportCourse(agent: Agent, plugin: string): Promise<void> {
+  const course = await asAccount<CourseContent>(agent, M.editorExport, "GET", `${base(plugin)}/export`);
+  const { strToU8, zipSync } = await import("fflate");
+  const files = Object.fromEntries(Object.entries(courseDirectory(course)).map(([path, text]) => [`${plugin}/${path}`, strToU8(text)]));
+  const url = URL.createObjectURL(new Blob([zipSync(files) as Uint8Array<ArrayBuffer>], { type: "application/zip" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${plugin}-${course.version}.zip`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}

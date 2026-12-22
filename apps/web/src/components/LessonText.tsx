@@ -27,12 +27,15 @@ export function LessonText({
   language,
   current,
   onSecond,
+  onLesson,
 }: {
   html: string;
   language: string;
   /** The timecode of the phrase being heard. */
   current: number | null;
   onSecond: ((second: number) => void) | null;
+  /** Follows a link to another lesson; by default, its page. */
+  onLesson?: (lesson: string) => void;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const playable = onSecond !== null;
@@ -59,7 +62,8 @@ export function LessonText({
     if (!a) return;
     if (a.hasAttribute("data-lesson")) {
       e.preventDefault();
-      navigateTo(a.getAttribute("href")!);
+      if (onLesson) onLesson(a.getAttribute("data-lesson")!);
+      else navigateTo(a.getAttribute("href")!);
     } else if (a.hasAttribute("data-second")) {
       e.preventDefault();
       onSecond?.(Number(a.getAttribute("data-second")));

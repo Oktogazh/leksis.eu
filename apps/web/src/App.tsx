@@ -11,6 +11,8 @@ import { StorePage } from "./pages/StorePage";
 import { ProgressPage } from "./pages/ProgressPage";
 import { PluginPage } from "./pages/PluginPage";
 import { LessonPage } from "./pages/LessonPage";
+import { EditCoursePage } from "./pages/EditCoursePage";
+import { EditLessonPage } from "./pages/EditLessonPage";
 import { CorpusPage } from "./pages/CorpusPage";
 import { DocsPage } from "./pages/DocsPage";
 import { fetchLanguages } from "./lib/api";
@@ -61,6 +63,12 @@ function SectionPage({ section }: { section: Section }) {
       return <PluginPage pluginKey={section.key} />;
     case "lesson":
       return <LessonPage key={`${section.plugin}/${section.lesson}`} plugin={section.plugin} lessonId={section.lesson} />;
+    case "edit":
+      return section.lesson === null ? (
+        <EditCoursePage key={section.plugin} plugin={section.plugin} />
+      ) : (
+        <EditLessonPage key={`${section.plugin}/${section.lesson}`} plugin={section.plugin} lessonId={section.lesson} />
+      );
     case "corpus":
       return <CorpusPage corpusKey={section.key} language={section.language} />;
     case "docs":

@@ -34,6 +34,8 @@ export type Section =
   | { kind: "plugin"; key: string }
   /** A lesson of a plugin's course. The hash may hold a second of its recording: `#215.5`. */
   | { kind: "lesson"; plugin: string; lesson: string }
+  /** The editor of a plugin's course, or of one of its lessons. */
+  | { kind: "edit"; plugin: string; lesson: string | null }
   | { kind: "corpus"; key: string; language: string | null }
   /** `page` is a docs page slug; null opens the first page. */
   | { kind: "docs"; page: string | null }
@@ -52,6 +54,9 @@ export function sectionFromLocation(): Section {
   if (head === "store" && segments.length === 4 && segments[2] === "lesson") {
     return { kind: "lesson", plugin: decodeURIComponent(second!), lesson: decodeURIComponent(segments[3]!) };
   }
+  if (head === "store" && segments[2] === "edit" && segments.length <= 4) {
+    return { kind: "edit", plugin: decodeURIComponent(second!), lesson: segments[3] ? decodeURIComponent(segments[3]) : null };
+  }
   if (head === "corpus" && segments.length === 2) {
     return { kind: "corpus", key: decodeURIComponent(second!), language: new URLSearchParams(window.location.search).get("l") };
   }
@@ -64,6 +69,8 @@ export const progressPath = (language?: string | null): string =>
 export const pluginPath = (key: string): string => `/store/${encodeURIComponent(key)}`;
 export const lessonPath = (plugin: string, lesson: string, second?: number | null): string =>
   `${pluginPath(plugin)}/lesson/${encodeURIComponent(lesson)}${typeof second === "number" ? `#${second}` : ""}`;
+export const editPath = (plugin: string, lesson?: string | null): string =>
+  `${pluginPath(plugin)}/edit${lesson ? `/${encodeURIComponent(lesson)}` : ""}`;
 export const corpusPath = (key: string, language?: string | null): string =>
   `/corpus/${encodeURIComponent(key)}${language ? `?l=${encodeURIComponent(language)}` : ""}`;
 export const docsPath = (page?: string | null): string => (page ? `/docs/${encodeURIComponent(page)}` : "/docs");

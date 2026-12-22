@@ -37,8 +37,11 @@ import {
   type Rating,
   type RatingHistoryResponse,
 } from "@leksis/types";
+import { HttpError, OfflineError } from "./http-error";
 import { learnerKey, learnerOwner, setLearnerOwner } from "./learner-owner";
 import { maskFitsRules, provisionalMask } from "./learn-masks";
+
+export { HttpError, OfflineError };
 
 const BASE = (import.meta.env.VITE_API_URL ?? "/api").replace(/\/$/, "");
 const STORAGE_KEY = "leksis.learn.v1";
@@ -126,18 +129,8 @@ export function connectLearner(did: string): void {
   save();
 }
 
-export class OfflineError extends Error {}
 /** The network is down, or the API is (5xx): either way, play from the reserve and queue answers. */
 const unreachable = (err: unknown) => err instanceof OfflineError || (err instanceof HttpError && err.status >= 500);
-
-export class HttpError extends Error {
-  constructor(
-    public status: number,
-    message: string,
-  ) {
-    super(message);
-  }
-}
 
 const online = () => navigator.onLine !== false;
 
@@ -151,7 +144,7 @@ export async function raw<T>(method: string, path: string, body?: unknown, withS
     throw new OfflineError("network unreachable");
   }
   const json = (await res.json().catch(() => null)) as (T & { error?: string }) | null;
-  if (!res.ok) throw new HttpError(res.status, json?.error ?? res.statusText);
+  if (!res.ok) throw new HttpError(res.status, json?.error ?? res.statusText, json);
   return json as T;
 }
 

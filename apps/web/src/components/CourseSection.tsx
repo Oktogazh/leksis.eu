@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { nextLesson, ownEntry, type CourseView, type LessonSummary } from "@leksis/types";
 import { courseMinutes, courseState, courseTitle, fetchCourse, pickLanguage, pickText, setCourseAdded } from "../lib/course-client";
 import { fetchMe, localState, onLocalChange, setPreference } from "../lib/learn-client";
-import { learnPath, lessonPath } from "../lib/routes";
+import { editPath, learnPath, lessonPath } from "../lib/routes";
 import { LessonText, useCourseText } from "./LessonText";
 import { Link } from "./Link";
 
@@ -87,6 +87,11 @@ function Course({ course, isPrivate, isOwner }: { course: CourseView; isPrivate:
 
   return (
     <section className="space-y-4">
+      {isOwner && (
+        <Link href={editPath(plugin)} className={`${SECONDARY} inline-block`}>
+          {t("editor.open")}
+        </Link>
+      )}
       {title !== course.pluginTitle && (
         <h2 className="text-xl font-semibold text-content" lang={titleLanguage}>
           {title}

@@ -206,3 +206,10 @@ export function dismissBanner(plugin: string): void {
   // Put away at once; if it cannot be sent, it stays so in this browser until the server answers.
   updateCourse(plugin, { dismissedOn: practiceDate(new Date()) }, true).catch(() => undefined);
 }
+
+/** `texts` with this one in `tag`; an erased text is a language without one, not an empty text. */
+export function withText(texts: Record<string, string> | undefined, tag: string, text: string): Record<string, string> {
+  const { [tag]: _before, ...rest } = texts ?? {};
+  void _before;
+  return text ? { ...rest, [tag]: text } : rest;
+}

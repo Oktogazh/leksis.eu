@@ -1,0 +1,293 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { canonical, COURSE_LIMITS, COURSE_RHYTHM_UNITS, type CourseEditorView, type CourseFields, type CourseRhythmUnit } from "@leksis/types";
+import { useSession } from "../auth/SessionProvider";
+import { LessonList } from "../components/editor/LessonList";
+import { CARD, Confirm, Field, FIELD, LanguageTabs, NotOpened, PRIMARY, QUIET, RemovedList, SaveBar, SECONDARY, TagInput } from "../components/editor/parts";
+import { PublishPanel } from "../components/editor/PublishPanel";
+import { useDraft } from "../components/editor/use-draft";
+import { LessonText, useCourseText } from "../components/LessonText";
+import { Link } from "../components/Link";
+import { pickLanguage, pickText, withText } from "../lib/course-client";
+import type { DraftState, DraftSync } from "../lib/draft-sync";
+import { checkWorkingCopy, discardChanges, exportCourse, fetchEditorView, fieldsSource } from "../lib/editor-client";
+import { useLanguageName } from "../lib/language-names";
+import { editPath, navigateTo, pluginPath } from "../lib/routes";
+
+/** The editor of a plugin's course, for its owner: its fields, its lessons, publication. */
+export function EditCoursePage({ plugin }: { plugin: string }) {
+  const { t } = useTranslation();
+  const { agent, did } = useSession();
+  const [view, setView] = useState<CourseEditorView | null>(null);
+  const make = useMemo(() => (agent && did ? () => fieldsSource(agent, did, plugin, setView) : null), [agent, did, plugin]);
+  const { sync, state } = useDraft<CourseFields>(make);
+
+  return (
+    <main id="main-content" className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 sm:px-6">
+      <Link href={pluginPath(plugin)} className="text-sm text-primary hover:underline">
+        {t("editor.back", { course: view?.pluginTitle ?? plugin })}
+      </Link>
+      {sync && view && state.content ? (
+        <Editor plugin={plugin} view={view} sync={sync} state={state} fields={state.content} onView={setView} />
+      ) : (
+        <NotOpened state={state} onRetry={() => void sync?.load()} />
+      )}
+    </main>
+  );
+}
+
+function Editor({
+  plugin,
+  view,
+  sync,
+  state,
+  fields,
+  onView,
+}: {
+  plugin: string;
+  view: CourseEditorView;
+  sync: DraftSync<CourseFields>;
+  state: DraftState<CourseFields>;
+  fields: CourseFields;
+  onView: (v: CourseEditorView) => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const name = useLanguageName();
+  const { agent, did } = useSession();
+  const languages = fields.textLanguages;
+  const [chosen, setChosen] = useState(() => (languages.length ? pickLanguage(Object.fromEntries(languages.map((l) => [l, ""])), i18n.language, languages) : ""));
+  const language = languages.includes(chosen) ? chosen : languages[0]!;
+  const [added, setAdded] = useState("");
+  const [publishing, setPublishing] = useState(false);
+  const [published, setPublished] = useState("");
+  const [error, setError] = useState("");
+  const [preview, setPreview] = useState(false);
+
+  const change = (part: Partial<CourseFields>) => {
+    setPublished("");
+    sync.change({ ...fields, ...part });
+  };
+
+  // The lessons' badges, and whether anything is unpublished, are the server's to say.
+  useEffect(() => {
+    if (state.status !== "saved" || !agent || canonical(view.fields) === canonical(fields)) return;
+    let stale = false;
+    fetchEditorView(agent, plugin)
+      .then((v) => !stale && onView(v))
+      .catch(() => undefined);
+    return () => {
+      stale = true;
+    };
+  }, [state.status, agent, plugin, onView, view.fields, fields]);
+
+  const known = useMemo(() => new Map(view.lessons.map((l) => [l.id, l])), [view]);
+  const titleOf = useCallback(
+    (id: string) => pickText(known.get(id)?.title ?? {}, i18n.language, languages) || t("editor.noTitle", { id }),
+    [known, i18n.language, languages, t],
+  );
+  const title = pickText(fields.title ?? {}, i18n.language, languages) || view.pluginTitle;
+  useEffect(() => {
+    document.title = t("editor.docTitle", { course: title });
+    return () => {
+      document.title = "Leksis";
+    };
+  }, [title, t]);
+
+  const description = fields.description?.[language] ?? "";
+  const text = useCourseText(description, plugin);
+  const used = (tag: string) =>
+    !!fields.title?.[tag]?.trim() || !!fields.description?.[tag]?.trim() || view.lessons.some((l) => l.languages.includes(tag) || !!l.title[tag]?.trim());
+
+  const removeLanguage = () => {
+    const without = (texts: CourseFields["title"]) => Object.fromEntries(Object.entries(texts ?? {}).filter(([l]) => l !== language));
+    change({ textLanguages: languages.filter((l) => l !== language), title: without(fields.title), description: without(fields.description) });
+  };
+
+  const { rhythm } = fields;
+  const setRhythm = (every: CourseRhythmUnit, reviewEvery: number | undefined) => change({ rhythm: { every, ...(reviewEvery ? { reviewEvery } : {}) } });
+
+  const discard = async () => {
+    setError("");
+    try {
+      await sync.flush();
+      await discardChanges(agent!, plugin, (await checkWorkingCopy(agent!, plugin)).tag);
+      setPublishing(false);
+      await sync.reload();
+    } catch (err) {
+      setError(t("editor.discardError", { message: err instanceof Error ? err.message : String(err) }));
+    }
+  };
+  const download = async () => {
+    setError("");
+    try {
+      await sync.flush();
+      await exportCourse(agent!, plugin);
+    } catch (err) {
+      setError(t("editor.exportError", { message: err instanceof Error ? err.message : String(err) }));
+    }
+  };
+
+  const changed = view.changed || state.status !== "saved";
+  return (
+    <div className="mt-4 space-y-6">
+      <header className="space-y-3">
+        <h1 className="text-3xl font-semibold tracking-tight text-content">{t("editor.title")}</h1>
+        <p className="text-sm text-content-muted">
+          {t("editor.published", { version: view.published.version, date: new Date(view.published.publishedAt).toLocaleDateString(i18n.language, { dateStyle: "long" }) })}{" "}
+          {t("editor.draftNote")}
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          {!publishing && (
+            <button type="button" onClick={() => setPublishing(true)} className={PRIMARY}>
+              {t("editor.checkButton")}
+            </button>
+          )}
+          <span className="px-1 text-sm text-content-muted">{t(changed ? "editor.hasChanges" : "editor.noChanges")}</span>
+        </div>
+        {published && (
+          <p role="status" className="text-content">
+            ✓{" "}
+            <Link href={pluginPath(plugin)} className="text-primary hover:underline">
+              {t("editor.publishedNow", { version: published })}
+            </Link>
+          </p>
+        )}
+        {error && (
+          <p role="alert" className="text-sm text-danger">
+            {error}
+          </p>
+        )}
+      </header>
+
+      {publishing && agent && did && (
+        <PublishPanel
+          agent={agent}
+          did={did}
+          plugin={plugin}
+          lessons={fields.lessons}
+          titleOf={titleOf}
+          save={() => sync.flush()}
+          onClose={() => setPublishing(false)}
+          onPublished={(version) => {
+            setPublishing(false);
+            setPublished(version);
+            void sync.reload();
+          }}
+        />
+      )}
+
+      <section className={`${CARD} space-y-4`}>
+        <h2 className="text-xl font-semibold text-content">{t("editor.course")}</h2>
+        <LanguageTabs languages={languages} value={language} onChange={setChosen} />
+        <Field label={t("editor.titleField")} note={t("editor.titleNote")}>
+          {(id, noteId) => (
+            <input
+              id={id}
+              aria-describedby={noteId}
+              lang={language}
+              value={fields.title?.[language] ?? ""}
+              maxLength={COURSE_LIMITS.title}
+              onChange={(e) => change({ title: withText(fields.title, language, e.target.value) })}
+              className={FIELD}
+            />
+          )}
+        </Field>
+        <Field label={t("editor.description")}>
+          {(id) => (
+            <textarea
+              id={id}
+              lang={language}
+              rows={5}
+              value={description}
+              maxLength={COURSE_LIMITS.text}
+              onChange={(e) => change({ description: withText(fields.description, language, e.target.value) })}
+              className={`${FIELD} font-mono text-sm`}
+            />
+          )}
+        </Field>
+        {(preview || text.removed.length > 0) && (
+          <div className="space-y-3">
+            {preview && <LessonText html={text.html} language={language} current={null} onSecond={null} onLesson={(l) => navigateTo(editPath(plugin, l))} />}
+            <RemovedList removed={text.removed} />
+          </div>
+        )}
+        <button type="button" aria-pressed={preview} onClick={() => setPreview(!preview)} className={SECONDARY}>
+          {t("editor.preview")}
+        </button>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label={t("editor.teaches")} note={t("editor.teachesNote")}>
+            {(id, noteId) => <TagInput id={id} noteId={noteId} value={fields.teaches} onChange={(teaches) => change({ teaches })} />}
+          </Field>
+          <div className="space-y-3">
+            <Field label={t("editor.rhythm")}>
+              {(id) => (
+                <select id={id} value={rhythm?.every ?? "free"} onChange={(e) => setRhythm(e.target.value as CourseRhythmUnit, rhythm?.reviewEvery)} className={FIELD}>
+                  {COURSE_RHYTHM_UNITS.map((u) => (
+                    <option key={u} value={u}>
+                      {t(`editor.every.${u}`)}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </Field>
+            <label className="flex items-center gap-2 text-sm text-content">
+              <input type="checkbox" checked={!!rhythm?.reviewEvery} onChange={(e) => setRhythm(rhythm?.every ?? "free", e.target.checked ? 7 : undefined)} />
+              {t("editor.review")}
+            </label>
+            {!!rhythm?.reviewEvery && (
+              <label className="flex items-center gap-2 text-sm text-content">
+                {t("editor.reviewEvery")}
+                <input
+                  type="number"
+                  min={2}
+                  max={COURSE_LIMITS.lessons}
+                  value={rhythm.reviewEvery}
+                  onChange={(e) => {
+                    const n = Math.floor(e.target.valueAsNumber);
+                    if (n >= 2) setRhythm(rhythm.every, n);
+                  }}
+                  className={`${FIELD} w-20`}
+                />
+              </label>
+            )}
+          </div>
+        </div>
+
+        <form
+          className="flex flex-wrap items-start gap-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!added || languages.includes(added)) return;
+            change({ textLanguages: [...languages, added] });
+            setChosen(added);
+            setAdded("");
+          }}
+        >
+          <Field label={t("editor.addLanguage")}>{(id) => <TagInput id={id} value={added} onChange={setAdded} />}</Field>
+          <button type="submit" disabled={!added || languages.includes(added)} className={`${SECONDARY} sm:mt-6`}>
+            {t("editor.addLanguageButton")}
+          </button>
+          {languages.length > 1 && !used(language) && (
+            <button type="button" onClick={removeLanguage} className={`${QUIET} sm:mt-6`}>
+              {t("editor.removeLanguage", { language: name(language) })}
+            </button>
+          )}
+        </form>
+      </section>
+
+      <LessonList plugin={plugin} order={fields.lessons} known={known} titleOf={titleOf} onChange={(lessons) => change({ lessons })} />
+
+      <section className="flex flex-wrap items-center gap-3 border-t pt-4">
+        <button type="button" onClick={() => void download()} className={SECONDARY}>
+          {t("editor.export")}
+        </button>
+        <p className="min-w-0 flex-1 basis-60 text-sm text-content-muted">{t("editor.exportNote")}</p>
+        {view.changed && (
+          <Confirm label={t("editor.discard")} question={t("editor.discardConfirm", { version: view.published.version })} onConfirm={() => void discard()} />
+        )}
+      </section>
+      <SaveBar sync={sync} state={state} describe={(f) => [Object.values(f.title ?? {}).join(" / "), ...Object.values(f.description ?? {}), f.lessons.join(", ")].filter(Boolean).join("\n\n")} />
+    </div>
+  );
+}

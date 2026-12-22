@@ -4,6 +4,16 @@
 
 import type { CourseContent, CourseIssue, CourseSource, LessonContent, LessonPractice, Localized, RemovedMarkup } from "./course.js";
 
+/** JSON with sorted keys, so that the order of its fields does not change what a content is. */
+export function canonical(v: unknown): string {
+  if (Array.isArray(v)) return `[${v.map(canonical).join(",")}]`;
+  if (typeof v === "object" && v !== null) {
+    const o = v as Record<string, unknown>;
+    return `{${Object.keys(o).sort().map((k) => `${JSON.stringify(k)}:${canonical(o[k])}`).join(",")}}`;
+  }
+  return JSON.stringify(v);
+}
+
 /** What the editor changes of a course itself. The version is raised by publishing. */
 export type CourseFields = Omit<CourseContent, "plugin" | "version" | "lessons"> & {
   /** Lesson ids in course order. One that has no content yet is a new, empty lesson. */

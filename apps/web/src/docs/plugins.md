@@ -71,7 +71,9 @@ npm run import-course -- courses/breton-first-steps --uploader your.handle
 - **Large upstream corpora** such as FLORES-200 are not copied into the repository: their
   manifest names an `upstream` archive and an adapter that reads it, checked by its sha256.
 
-There is no page in the app for loading or editing a plugin.
+The owner of a plugin edits its course in the app: see
+[Building a course](/docs/building-a-course#editing-in-the-app). Sentences are still loaded by the
+project.
 
 ## Public and private plugins
 
@@ -88,7 +90,7 @@ answers. The page of a corpus shows its languages and how complete each one is.
 A plugin is **public** or **private**. The lessons of a public plugin can be read by anyone.
 
 A **private** plugin still appears in the store with its title, summary, price and the titles of its
-lessons, but the lessons cannot be opened, for now not even by their author, and the course cannot
+lessons, but the lessons can be opened by its owner only, and the course cannot
 be added. Its sentences are still served to everyone, **at random, inside normal play**, like any
 other certified sentence. The rule is:
 *what evaluates stays accessible, what teaches may be private*. Sentences measure levels and

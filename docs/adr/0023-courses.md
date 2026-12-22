@@ -3,7 +3,9 @@
 - **Status:** **Accepted** on 2026-12-22. The contract is built; the lesson page, the course in the
   app, the activity grid and the editor follow.
 - **Amended by:** [ADR-0024](0024-progress-follows-the-account.md) (decision 14 and the default on what
-  is added: levels, courses and finished lessons follow the account).
+  is added: levels, courses and finished lessons follow the account);
+  [ADR-0025](0025-verified-accounts-and-the-course-editor.md) (a corpus import keeps a plugin title set
+  in the app).
 - **Date:** 2026-12-22
 - **Deciders:** Alan Kersaudy
 - **Amends:** ADR-0022 decisions 9 (play is never chosen by plugin) and 18 (no progress records on

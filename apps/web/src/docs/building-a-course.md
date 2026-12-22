@@ -2,17 +2,20 @@
 
 A **course** is an ordered list of lessons that teaches one language. A lesson is a text. It may
 also have a recording, and a list of sentences to practise. This page explains how to write one.
-You need a text editor, and no programming: a course is a folder of files.
+No programming is needed. A course starts as a folder of files, written in any text editor; once
+Leksis has it, you correct and extend it [in the app](#editing-in-the-app).
 
 You may write any method you like. Leksis provides the same things to every course: the lesson
 page, the player, the link between a phrase and the moment it is heard, practice on the lessons
 already finished, and a reminder on the home page. What the learner sees is described in
 [Learning with a course](/docs/courses).
 
-**How a course is published today.** There is no page in the app where you can write or send a
-course. The project loads it for you, with a command called the *importer*, once the folder passes
-the check described [below](#checking-your-course). To offer one, write to the project on
-[its public repository](https://github.com/Oktogazh/leksis.eu/issues).
+**How a course is published today.** The first time, the project loads it for you, with a command
+called the *importer*, once the folder passes the check described [below](#checking-your-course). To
+offer one, write to the project on
+[its public repository](https://github.com/Oktogazh/leksis.eu/issues). The first version may be
+short: one lesson is enough, and the rest can be written in the app. Your sentences are still sent
+as files.
 
 ## What you prepare
 
@@ -426,9 +429,38 @@ The most common messages:
 Your course has its page in the [store](/store), and anyone can read its lessons, with or without an
 account.
 
-To correct or extend it, change the files, raise `version`, and send the folder again. Learners see
-the new version and keep their progress. Earlier versions are kept, but no longer shown. If you
-take a lesson out, links to it stop working.
+Correct and extend it in the app, as described below. Learners see the new version and keep their
+progress. Earlier versions are kept, but no longer shown. If you take a lesson out, links to it stop
+working.
 
 Leave `visibility` on `public` in the manifest of your sentences. The lessons of a private plugin
-cannot be opened by anyone yet, their author included.
+can be opened by you only.
+
+## Editing in the app
+
+Log in with the account that owns the plugin, open its page in the [store](/store), and choose **Edit
+the course**. Nobody else has this button, and Leksis checks your account at every request.
+
+- **The course**: its title, its description, its languages, its rhythm, and the order of the lessons.
+  The title is also the name of the plugin in the store. You can add a lesson or take one out.
+- **The text of a lesson** is written on one side and shown on the other as learners will see it.
+  What is [removed](#what-is-removed-from-a-text) is listed under it.
+- **The recording**: paste its link and choose **Test and use**. Leksis plays the file and reads its
+  length.
+- **Moments**: play the recording, select a phrase, and press **Set the moment** when you hear it. On a
+  keyboard, Ctrl Enter (⌘ Enter on a Mac) does the same.
+- **Practice**: tick the sentences the lesson introduces, among those of your plugin.
+
+What you write is saved by itself, as a **draft that only you can see**. If the connection drops, the
+text stays in your browser and is saved later. If you changed the same text in another tab or on
+another device, nothing is overwritten: you choose which one to keep.
+
+**Check and publish** reads the whole course and lists what to correct. Nothing changes for learners
+until you confirm. **Discard my changes** goes back to the published version. **Export as files** gives
+you the folder described on this page.
+
+Once you have edited a course in the app, the copy in Leksis is the reference: sending the folder
+again no longer changes it.
+
+Three things are not possible yet: starting a course in the app, adding sentences there, and going back
+to an earlier version.

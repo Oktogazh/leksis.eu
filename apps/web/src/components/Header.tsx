@@ -28,7 +28,7 @@ export function Header({ section }: { section: Section }) {
             [
               ["learn", learnPath(), section.kind === "learn"],
               ["progress", progressPath(), section.kind === "progress"],
-              ["store", storePath(), ["store", "plugin", "lesson", "corpus"].includes(section.kind)],
+              ["store", storePath(), ["store", "plugin", "lesson", "edit", "corpus"].includes(section.kind)],
               ["docs", docsPath(), section.kind === "docs"],
             ] as const
           ).map(([key, href, active]) => (

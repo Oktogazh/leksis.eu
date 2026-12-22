@@ -1,12 +1,12 @@
 # ADR-0025 — Verified accounts, and the course editor
 
-- **Status:** **Accepted** on 2026-12-23. The account check is built; the editor follows in the same
-  queue item.
+- **Status:** **Accepted** on 2026-12-23. Built: the account check and a first version of the editor.
 - **Date:** 2026-12-23
 - **Deciders:** Alan Kersaudy (a first version of the editor, 22 December). The choices below were made
   in the build.
 - **Amends:** ADR-0002 ("the API is never in the auth path"), ADR-0022 §9 (a private plugin's lessons
-  are closed to everyone).
+  are closed to everyone), ADR-0023 (its last consequence: a corpus import no longer writes over a
+  plugin title set in the app).
 
 ## Context
 
@@ -39,8 +39,31 @@ browser proves nothing: anyone can send any.
    else stays as it was: public reads need no account, and a learner session is attached to none
    (ADR-0024).
 
+### The editor
+
+7. **A working copy is the published course with the drafts over it.** A draft is one document per
+   lesson, and one for the fields of the course. A draft equal to what is published is removed; a new
+   lesson is a new id in the list of lessons.
+8. **A save says which content it started from**, by a tag computed from that content. If the stored
+   one is different, nothing is written and the answer carries it: the writer chooses. Saving the same
+   content twice is not a conflict, so a save whose answer was lost can be repeated.
+9. **The browser keeps every change until the server has it**, per account and per tab. A reload, a lost
+   connection or an expired login loses no text.
+10. **Publishing publishes what was checked.** The check returns the tag of the whole working copy;
+    publishing with another one is refused. It uses the importer's validator, sanitiser and publishing
+    function, raises the last number of the version, and removes the drafts in the same transaction.
+11. **The course's title is the plugin's title** once published from the app, and a corpus import then
+    leaves it alone (`titleFromApp`).
+12. **The link to a recording is tested in the browser, never fetched by the API**, which would otherwise
+    request any address somebody types.
+
+Left for later: the learners' view, creating sentences from moments of a recording, restoring an earlier
+version, starting a course in the app, and several teachers for one plugin.
+
 ## Consequences
 
+- Discarding removes the drafts for good: they were never published, so there is no version to keep.
+- A text the browser could not save is in that browser only, until it opens the editor again.
 - Each of these requests costs one more, to the account's PDS.
 - If the directory of accounts (`plc.directory`) cannot be reached and a key is not remembered (ten
   minutes to an hour), the answer is "try again", not a refusal.

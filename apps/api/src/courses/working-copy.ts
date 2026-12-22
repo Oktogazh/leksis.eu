@@ -3,6 +3,7 @@
 
 import { createHash } from "node:crypto";
 import {
+  canonical,
   courseShapeIssues,
   type ContentTag,
   type CourseContent,
@@ -14,7 +15,6 @@ import {
   type LessonDoc,
   type Localized,
 } from "@leksis/types";
-import { canonical } from "./publish";
 
 export interface CourseState {
   course: CourseDoc;

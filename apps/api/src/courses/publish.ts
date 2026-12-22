@@ -6,7 +6,7 @@
 
 import { createHash } from "node:crypto";
 import { aql, type Database } from "arangojs";
-import type { CourseContent, CourseDoc, CourseRevision, CourseSource, LessonContent, LessonDoc, PluginDoc } from "@leksis/types";
+import { canonical, type CourseContent, type CourseDoc, type CourseRevision, type CourseSource, type LessonContent, type LessonDoc, type PluginDoc } from "@leksis/types";
 import { COURSE_COLLECTIONS } from "./schema";
 
 export interface PublishContext {
@@ -19,16 +19,6 @@ export interface PublishContext {
    * changed since, and it takes the drafts with it.
    */
   editing?: { revision: number; drafts: { _key: string; _rev: string }[] };
-}
-
-/** JSON with sorted keys, so that the order an author writes fields in changes no hash. */
-export function canonical(v: unknown): string {
-  if (Array.isArray(v)) return `[${v.map(canonical).join(",")}]`;
-  if (typeof v === "object" && v !== null) {
-    const o = v as Record<string, unknown>;
-    return `{${Object.keys(o).sort().map((k) => `${JSON.stringify(k)}:${canonical(o[k])}`).join(",")}}`;
-  }
-  return JSON.stringify(v);
 }
 
 export function lessonKey(plugin: string, l: LessonContent): string {

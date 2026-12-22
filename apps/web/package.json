@@ -19,6 +19,7 @@
     "@leksis/oclc": "*",
     "@leksis/types": "*",
     "@leksis/ud": "*",
+    "fflate": "^0.8.4",
     "i18next": "^26.3.2",
     "marked": "^15.0.12",
     "react": "^18.3.1",
