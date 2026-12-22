@@ -62,5 +62,6 @@ night run follows [the queue](night/QUEUE-2026-12-22.md).
 
 ## 3. Left for after Christmas
 
-The plugin editor, the owner's view of learners, other teachers, payment, the interface as a
+The rest of the plugin editor (its first version is now in the night queue, item B9, at Alan's
+request during the run), the owner's view of learners, other teachers, payment, the interface as a
 corpus, and the lesson texts in other languages.
