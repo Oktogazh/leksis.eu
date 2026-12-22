@@ -173,6 +173,7 @@
     "resultsTitle": "Results for “{{query}}”",
     "scopeAll": "across all languages",
     "scopeLanguage": "in {{language}}",
+    "searching": "Searching the dictionary…",
     "empty": "No entry matches this word yet.",
     "emptyHintAll": "Leksis is young — every word starts with someone adding it. Choose a language above to add this one.",
     "emptyHintLanguage": "Leksis is young — every word starts with someone adding it. You can be the one.",

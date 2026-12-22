@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SEARCH_RATE_LIMIT_MS, type LanguageView, type SourceView } from "@leksis/types";
-import { RateLimitedError, searchSources } from "../lib/api";
+import { searchSources } from "../lib/api";
+import { startSearch } from "../lib/search-request";
 import { CreatePanel, type CreateActions } from "./CreatePanel";
 import type { SearchKind } from "../lib/search-kind";
 
@@ -15,8 +16,12 @@ interface SourceResultsProps {
   query: string;
   /** All known languages, for the create chooser's pickers. */
   languages: LanguageView[];
-  /** Scope of the search; null means every language. */
+  /** Language tag the search is scoped to; "" means all languages. */
+  languageTag: string;
+  /** That language, when the dictionary knows it: what the create chooser opens on. */
   language: LanguageView | null;
+  /** Whether the language list has settled, so `language` can be trusted. */
+  languagesSettled: boolean;
   kind: SearchKind;
   create: CreateActions;
   /** Navigate to a source's page. */
@@ -33,7 +38,9 @@ interface SourceResultsProps {
 export function SourceResults({
   query,
   languages,
+  languageTag,
   language,
+  languagesSettled,
   kind,
   create,
   onOpenSource,
@@ -45,25 +52,14 @@ export function SourceResults({
   /** A number published to the PDS but not yet seen back from the AppView. */
   const [syncingOclc, setSyncingOclc] = useState<string | null>(null);
 
-  const languageTag = language?.tag ?? "";
-
   useEffect(() => {
-    let cancelled = false;
     setSources(null);
     setFailure(null);
-    searchSources(query, languageTag)
-      .then((found) => {
-        if (!cancelled) setSources(found);
-      })
-      .catch((err: unknown) => {
-        console.error("source search failed:", err);
-        if (!cancelled) {
-          setFailure(err instanceof RateLimitedError ? "rateLimited" : "unreachable");
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
+    return startSearch(
+      (signal) => searchSources(query, languageTag, signal),
+      setSources,
+      setFailure,
+    );
   }, [query, languageTag]);
 
   useEffect(() => {
@@ -88,25 +84,29 @@ export function SourceResults({
     return () => clearInterval(timer);
   }, [syncingOclc, query, languageTag]);
 
+  const answered = sources !== null && failure === null;
+
   return (
     <section className="mt-8" aria-live="polite">
       <h2 className="text-lg font-semibold text-content">
         {t("search.sourcesResultsTitle", { query })}
       </h2>
 
-      <CreatePanel
-        key={`sources:${languageTag}:${query}`}
-        query={query}
-        languages={languages}
-        language={language}
-        kind={kind}
-        onEntryCreated={create.onEntryCreated}
-        onLanguageCreated={create.onLanguageCreated}
-        onSourcePublished={(oclc) => {
-          setSyncingOclc(oclc);
-          create.onSourcePublished(oclc);
-        }}
-      />
+      {answered && languagesSettled && (
+        <CreatePanel
+          key={`sources:${languageTag}:${query}`}
+          query={query}
+          languages={languages}
+          language={language}
+          kind={kind}
+          onEntryCreated={create.onEntryCreated}
+          onLanguageCreated={create.onLanguageCreated}
+          onSourcePublished={(oclc) => {
+            setSyncingOclc(oclc);
+            create.onSourcePublished(oclc);
+          }}
+        />
+      )}
 
       {failure !== null ? (
         <p className="mt-4 text-sm text-danger">
@@ -151,7 +151,9 @@ export function SourceResults({
           <p className="text-sm font-medium text-content">{t("search.sourcesEmpty")}</p>
           <p className="mt-1 text-sm text-content-muted">{t("search.sourcesEmptyHint")}</p>
         </div>
-      ) : null}
+      ) : (
+        <p className="mt-4 text-sm text-content-muted">{t("search.searching")}</p>
+      )}
 
       {syncingOclc !== null && (
         <p className="mt-3 text-sm text-content-subtle">{t("search.syncingSource")}</p>

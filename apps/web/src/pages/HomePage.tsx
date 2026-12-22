@@ -1,6 +1,12 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { placePrefixMatches, type LanguageView, type RelationView } from "@leksis/types";
+import {
+  isValidLanguageTag,
+  normalizeLanguageTag,
+  placePrefixMatches,
+  type LanguageView,
+  type RelationView,
+} from "@leksis/types";
 import { AddLanguageModal } from "../components/AddLanguageModal";
 import { LanguageSelector } from "../components/LanguageSelector";
 import { endonym } from "../lib/language-names";
@@ -72,10 +78,13 @@ function searchFromLocation(): SubmittedSearch | null {
   const params = new URLSearchParams(window.location.search);
   const query = params.get("q")?.trim() ?? "";
   if (query === "") return null;
+  // A scope that is not a language tag is no scope: that is how the server reads
+  // it, and the page must not name a language that was not searched.
+  const scope = normalizeLanguageTag(params.get("l") ?? "");
   return withKind(
     {
       query,
-      languageTag: params.get("l") ?? "",
+      languageTag: isValidLanguageTag(scope) ? scope : "",
       targetTag: params.get("t") ?? "",
     },
     parseSearchKind(params.get("kind")),
@@ -109,6 +118,8 @@ export function HomePage() {
   // when no names exist for it.
   const locale = i18n.language;
   const [languages, setLanguages] = useState<LanguageView[]>([]);
+  /** Where the list above stands: an empty one means nothing until it is "ready". */
+  const [languagesState, setLanguagesState] = useState<"loading" | "ready" | "failed">("loading");
   // The search-bar shortlist is this reader's languages of interest, most
   // relevant first. `profile` is whichever store holds them — the PDS record
   // for a contributor, this browser for a visitor with no account (ADR-0017) —
@@ -139,8 +150,15 @@ export function HomePage() {
 
   useEffect(() => {
     fetchLanguages(locale)
-      .then(setLanguages)
-      .catch((err) => console.error("could not load languages:", err));
+      .then((loaded) => {
+        setLanguages(loaded);
+        setLanguagesState("ready");
+      })
+      .catch((err) => {
+        console.error("could not load languages:", err);
+        // A list already loaded, in another locale, is still a good one.
+        setLanguagesState((prev) => (prev === "ready" ? prev : "failed"));
+      });
   }, [locale]);
 
   // Back/forward restores the route and, on the search surface, the term,
@@ -349,6 +367,12 @@ export function HomePage() {
   // request that can only 400.
   const translating = submitted !== null && submitted.targetTag !== "";
   const missingSource = translating && scopeLanguage === null;
+  // These two read the language list itself, so they cannot answer without it.
+  // The other searches take the tag as it stands in the address and do not wait.
+  const needsLanguages =
+    submitted !== null &&
+    languagesState !== "ready" &&
+    (submitted.kind === "languages" || (translating && submitted.languageTag !== ""));
 
   /**
    * Whether the page under the bar is something to *read* rather than a set of
@@ -536,7 +560,16 @@ export function HomePage() {
         <SourcePage oclc={route.oclc} languages={languages} onOpenLanguage={openLanguage} />
       ) : (
         submitted !== null &&
-        (submitted.kind === "languages" ? (
+        (needsLanguages ? (
+          <p
+            role="status"
+            className={`mt-8 text-sm ${
+              languagesState === "failed" ? "text-danger" : "text-content-muted"
+            }`}
+          >
+            {t(languagesState === "failed" ? "search.loadFailed" : "search.searching")}
+          </p>
+        ) : submitted.kind === "languages" ? (
           <LanguageResults
             query={submitted.query}
             languages={languages}
@@ -549,7 +582,9 @@ export function HomePage() {
           <SourceResults
             query={submitted.query}
             languages={languages}
+            languageTag={submitted.languageTag}
             language={scopeLanguage}
+            languagesSettled={languagesState !== "loading"}
             kind={submitted.kind}
             create={createActions}
             onOpenSource={openSource}
@@ -577,7 +612,9 @@ export function HomePage() {
           <SearchResults
             query={submitted.query}
             languages={languages}
+            languageTag={submitted.languageTag}
             language={scopeLanguage}
+            languagesSettled={languagesState !== "loading"}
             kind={submitted.kind}
             create={createActions}
             onOpenEntry={openEntry}

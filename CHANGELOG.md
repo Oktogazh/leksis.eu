@@ -83,6 +83,13 @@ that teaches.
   - Each account has its own learner session in a browser, so two people sharing one no longer mix
     their levels. What was done logged out goes to the first account that connects.
   - The rating curve says when rounds were played on another device, and ends at the common level.
+- **Opening a dictionary search by its address no longer takes 5 s.** The page searched without the
+  language, then with it, and the second search met the rate limit. It now searches once, in the
+  language of the address, for words and sources alike.
+  - It says "Searching the dictionary…" until the answer comes. "Add …" shows only after an answer,
+    empty or not; a refused or failed search says so.
+  - A search replaced by another is dropped: its retry no longer takes the turn of the new one.
+  - A language the dictionary does not know is searched as asked, not silently widened to all.
 
 ## Before Christmas: levels, contests, languages (unreleased)
 

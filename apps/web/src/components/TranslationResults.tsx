@@ -9,7 +9,8 @@ import type {
   TranslationSense,
   TranslationTarget,
 } from "@leksis/types";
-import { fetchTranslations, RateLimitedError } from "../lib/api";
+import { fetchTranslations } from "../lib/api";
+import { startSearch } from "../lib/search-request";
 import { fetchEntryRecord } from "../lib/atproto-record";
 import { definitionsDepth, placeLabel } from "../lib/definition-tree";
 import { endonym, endonymIn } from "../lib/language-names";
@@ -337,9 +338,9 @@ export function TranslationResults({
     setResponse(null);
     setRecords(new Map());
     setFailure(null);
-    fetchTranslations(query, from.tag, to.tag)
-      .then((body) => {
-        if (cancelled) return;
+    const stop = startSearch(
+      (signal) => fetchTranslations(query, from.tag, to.tag, signal),
+      (body) => {
         setResponse(body);
         // Side data, resolved per source entry: the definitions the AppView
         // deliberately does not serve. One failure loses one heading's text.
@@ -351,15 +352,12 @@ export function TranslationResults({
             })
             .catch(() => {});
         }
-      })
-      .catch((err) => {
-        console.error("translation search failed:", err);
-        if (!cancelled) {
-          setFailure(err instanceof RateLimitedError ? "rateLimited" : "unreachable");
-        }
-      });
+      },
+      setFailure,
+    );
     return () => {
       cancelled = true;
+      stop();
     };
   }, [query, from.tag, to.tag]);
 

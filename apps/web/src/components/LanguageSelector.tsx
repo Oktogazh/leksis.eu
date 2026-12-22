@@ -1,7 +1,7 @@
 import { type ChangeEvent } from "react";
 import { useTranslation } from "react-i18next";
 import type { LanguageView } from "@leksis/types";
-import { endonym } from "../lib/language-names";
+import { endonym, languageName } from "../lib/language-names";
 
 // Sentinel value for the "Add a language…" option — never a valid BCP 47 tag.
 export const ADD_LANGUAGE_VALUE = "__add__";
@@ -54,6 +54,9 @@ export function LanguageSelector({
       className="rounded-lg border bg-surface px-3 py-2.5 text-sm text-content outline-none focus:ring-2 sm:w-44"
     >
       <option value="">{t("search.languageAny")}</option>
+      {/* A scope taken from the address, before the list has loaded or absent from
+          it: without an option of its own the bar would read "Any language". */}
+      {value !== "" && !byTag.has(value) && <option value={value}>{languageName(value)}</option>}
       {shortlisted.length > 0 && (
         <optgroup label={t("languageSelector.shortlist")}>
           {shortlisted.map((l) => (

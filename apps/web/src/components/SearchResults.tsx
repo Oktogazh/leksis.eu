@@ -7,10 +7,11 @@ import {
   type LabelView,
   type LanguageView,
 } from "@leksis/types";
-import { fetchLabels, RateLimitedError, searchEntries } from "../lib/api";
+import { fetchLabels, searchEntries } from "../lib/api";
+import { startSearch } from "../lib/search-request";
 import { CreatePanel, type CreateActions } from "./CreatePanel";
 import { TagLabel } from "./EntryPreview";
-import { endonym, endonymIn } from "../lib/language-names";
+import { endonymIn } from "../lib/language-names";
 import type { SearchKind } from "../lib/search-kind";
 
 // Paced just outside the AppView's search window (ADR-0017) rather than at the
@@ -51,8 +52,12 @@ interface SearchResultsProps {
   query: string;
   /** All known languages, offered as the create-entry panel's picker when unscoped. */
   languages: LanguageView[];
-  /** Scope of the search; null means all languages. */
+  /** Language tag the search is scoped to; "" means all languages. */
+  languageTag: string;
+  /** That language, when the dictionary knows it: what the create chooser opens on. */
   language: LanguageView | null;
+  /** Whether the language list has settled, so `language` can be trusted. */
+  languagesSettled: boolean;
   /** The active search kind, so the create chooser opens on the right option. */
   kind: SearchKind;
   /** What the create chooser reports back; the entry half is wrapped below. */
@@ -70,7 +75,9 @@ interface SearchResultsProps {
 export function SearchResults({
   query,
   languages,
+  languageTag,
   language,
+  languagesSettled,
   kind,
   create,
   onOpenEntry,
@@ -91,28 +98,17 @@ export function SearchResults({
   /** Labels of the languages whose forms this result set names, by tag. */
   const [labels, setLabels] = useState<ReadonlyMap<string, LabelView[]>>(new Map());
 
-  const languageTag = language?.tag ?? "";
-
   useEffect(() => {
-    let cancelled = false;
     setEntries(null);
     setFailure(null);
     // A filter narrowed to one half of the previous results would silently hide
     // the new ones: the counts it was chosen against are gone.
     setFilter("all");
-    searchEntries(query, languageTag)
-      .then((found) => {
-        if (!cancelled) setEntries(found);
-      })
-      .catch((err) => {
-        console.error("entry search failed:", err);
-        if (!cancelled) {
-          setFailure(err instanceof RateLimitedError ? "rateLimited" : "unreachable");
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
+    return startSearch(
+      (signal) => searchEntries(query, languageTag, signal),
+      setEntries,
+      setFailure,
+    );
   }, [query, languageTag]);
 
   useEffect(() => {
@@ -173,6 +169,7 @@ export function SearchResults({
     return endonymIn(languages, tag);
   };
 
+  const answered = entries !== null && failure === null;
   const headwordHits = entries?.filter((e) => e.match?.headword !== false).length ?? 0;
   const formHits = entries?.filter(hasFormHit).length ?? 0;
   // Offered only when the two halves both answered: with one kind of hit, a
@@ -192,13 +189,13 @@ export function SearchResults({
         {t("search.resultsTitle", { query })}
       </h2>
       <p className="mt-0.5 text-sm text-content-muted">
-        {language === null ? (
+        {languageTag === "" ? (
           t("search.scopeAll")
         ) : (
           <>
-            {t("search.scopeLanguage", { language: endonym(language) })}{" "}
+            {t("search.scopeLanguage", { language: languageName(languageTag) })}{" "}
             <span className="rounded border bg-surface px-1.5 py-0.5 font-mono text-xs text-content-muted">
-              {language.tag}
+              {languageTag}
             </span>
           </>
         )}
@@ -206,20 +203,23 @@ export function SearchResults({
 
       {/* Above the results, not below them: somebody who did not find what
           they searched for should not have to scroll past what they did find
-          in order to add it. */}
-      <CreatePanel
-        key={`${language?.tag ?? ""}:${query}`}
-        query={query}
-        languages={languages}
-        language={language}
-        kind={kind}
-        onEntryCreated={(uri) => {
-          setSyncingURI(uri);
-          create.onEntryCreated(uri);
-        }}
-        onLanguageCreated={create.onLanguageCreated}
-        onSourcePublished={create.onSourcePublished}
-      />
+          in order to add it. Only once the search has answered: until then,
+          nobody knows whether the word is missing. */}
+      {answered && languagesSettled && (
+        <CreatePanel
+          key={`${languageTag}:${query}`}
+          query={query}
+          languages={languages}
+          language={language}
+          kind={kind}
+          onEntryCreated={(uri) => {
+            setSyncingURI(uri);
+            create.onEntryCreated(uri);
+          }}
+          onLanguageCreated={create.onLanguageCreated}
+          onSourcePublished={create.onSourcePublished}
+        />
+      )}
 
       {failure !== null ? (
         <p className="mt-4 text-sm text-danger">
@@ -318,7 +318,9 @@ export function SearchResults({
             {language === null ? t("search.emptyHintAll") : t("search.emptyHintLanguage")}
           </p>
         </div>
-      ) : null}
+      ) : (
+        <p className="mt-4 text-sm text-content-muted">{t("search.searching")}</p>
+      )}
 
       {syncingURI !== null && (
         <p className="mt-3 text-sm text-content-subtle">{t("search.syncingEntry")}</p>
