@@ -19,6 +19,11 @@ Board with the maps: https://claude.ai/artifact/DNc3ajkyQEkiUqMHBJ4JFC (private 
 3. **Corpora are not PDS records.** FLORES or a Bible are far too heavy for a PDS. A corpus
    is a Hugging-Face-like repository of sentences, in whatever file format, brought in by an
    **importer** (a script now, an interface later where anyone adds their own segments).
+   *No conflict with "every linguistic resource is a user-authored record" (Alan, 21 Dec):*
+   that rule covers **new** linguistic data, data that did not exist before (translations,
+   grammatical descriptions, definitions, media, votes), which must live on the author's PDS
+   so it stays public and in the wild. Text already published and available elsewhere (FLORES,
+   a Bible) is not new data and has no reason to be copied into a PDS.
 4. **The first corpus is FLORES-200, not Belebele.** It is well segmented: dev (997) and
    devtest (1,012) are merged into one corpus of 2,009 segments in 204 language codes.
    Licence CC BY-SA 4.0. Languages are stored as **BCP 47 tags** (IETF); the FLORES codes
@@ -51,7 +56,7 @@ Board with the maps: https://claude.ai/artifact/DNc3ajkyQEkiUqMHBJ4JFC (private 
    tracks every address of the corpus in that language: translated, to translate, to
    verify, the language it was translated from. That is what makes a corpus observable
    per language. Competing translations are several edges from the same source.
-9. **No progress records on the PDS for now.** The PDS is the login. Only translations,
+9. *(Amended 22 Dec: daily practice records do go on the PDS, see the plugin plan §4.)* **No progress records on the PDS for now.** The PDS is the login. Only translations,
    media, definitions and votes will ever be published as records. Ratings and attempts
    live in ArangoDB.
 10. **Ratings.** Glicko-2, with two changes: an update is weighted by the mask's certainty
