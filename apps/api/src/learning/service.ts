@@ -23,8 +23,10 @@ import {
   type AttemptDoc,
   type AttemptRequest,
   type AttemptResponse,
+  type ContestReason,
   type ContestRequest,
   type ContestResponse,
+  type ContestScope,
   type ExerciseDoc,
   type ItemExclusionDoc,
   type ExerciseWriteResponse,
@@ -61,6 +63,16 @@ const ITEM_KEY = /^[A-Za-z0-9_\-:.@()+,=;$!*'%]{1,254}$/;
 interface Drawn {
   item: LearnItem;
   exercise: ExerciseDoc | null;
+}
+
+/**
+ * The reason of a contest request, or null when it has none this API knows. A page loaded before
+ * 2026-12-22 still sends `scope: "item"`, or `scope: "mask"` with `irrelevant`: both are `unfit`.
+ */
+function contestReason(body: unknown): ContestReason | null {
+  const b = (body ?? {}) as { scope?: unknown; reason?: unknown };
+  if (b.reason === "alternative" || b.reason === "unfit") return b.reason;
+  return b.reason === "irrelevant" || b.scope === "item" || b.scope === "mask" ? "unfit" : null;
 }
 
 export class LearningService {
@@ -509,18 +521,17 @@ export class LearningService {
 
   /**
    * Contest a round the learner lost (docs: "Contesting an exercise"). The round's rating change
-   * is taken back for the learner, and the contest is stored: on the mask (`scope: "mask"`, the
-   * mask fails at once and is never played or re-created) or on the item (`scope: "item"`, the
-   * item is excluded: an `itemExclusions` document, and the exercise leaves the draw). The right
-   * to contest is earned and counted in the front only (CHANGELOG, "Learning, first field
+   * is taken back for the learner, and the mask fails at once: it is never played or re-created.
+   * When the reason is `unfit` and another mask of the item was contested as unfit before, the
+   * item itself is excluded: an `itemExclusions` document, and the exercise leaves the draw. The
+   * right to contest is earned and counted in the front only (CHANGELOG, "Learning, first field
    * report"; a decision the user took, 2026-12-21): a scripted client can bypass it and exclude
    * items for everyone, a risk accepted because a contest can only remove exercises. Undoing an
    * exclusion is a database edit for now.
    */
   async contest(l: LearnerDoc, attemptKey: string, body: ContestRequest): Promise<ContestResponse> {
-    const scope = body?.scope === "item" ? "item" : body?.scope === "mask" ? "mask" : null;
-    if (!scope) throw new LearnError(400, "scope must be mask or item");
-    const reason = scope === "mask" ? (body?.reason === "alternative" ? "alternative" : "irrelevant") : undefined;
+    const reason = contestReason(body);
+    if (!reason) throw new LearnError(400, "reason must be alternative or unfit");
     if (!/^[0-9A-Za-z_-]{1,64}$/.test(attemptKey)) throw new LearnError(400, "invalid attempt key");
     const attempts = this.db.collection("attempts");
     for (let i = 0; i < 10; i++) {
@@ -544,16 +555,17 @@ export class LearningService {
         if (at >= 0) outcomes.splice(at, 1);
       }
       const masks = ex.masks.map((m) =>
-        m.id === a.mask && scope === "mask" ? { ...m, state: "failed" as const, contested: (m.contested ?? 0) + 1 } : m,
+        m.id === a.mask ? { ...m, state: "failed" as const, contested: (m.contested ?? 0) + 1 } : m,
       );
-      // An excluded item stays excluded whatever is contested after: a mask contest on it still
-      // fails the mask, but never gives the exercise a rating back (that would return it to the draw).
+      // Read after `ex`: a contest of another mask committed since then changes the exercise's
+      // revision, so the write below fails and this is read again.
+      const scope: ContestScope = reason === "unfit" && (ex.excluded || (await this.otherMaskUnfit(a))) ? "item" : "mask";
+      // An excluded item stays excluded whatever is contested after: its exercise never gets a
+      // rating back (that would return it to the draw).
       const exPatch =
-        scope === "item"
-          ? { excluded: true, rating: null, rd: null, updatedAt: at }
-          : ex.excluded
-            ? { masks, rating: null, rd: null, updatedAt: at }
-            : { masks, ...summarize(masks), updatedAt: at };
+        scope === "item" || ex.excluded
+          ? { masks, excluded: true, rating: null, rd: null, updatedAt: at }
+          : { masks, ...summarize(masks), updatedAt: at };
 
       const write = ["exercises", "learners", "attempts", ...(scope === "item" ? ["itemExclusions"] : [])];
       const trx = await this.db.beginTransaction({ write });
@@ -564,7 +576,7 @@ export class LearningService {
             this.db.collection("learners").update(l._key, { languages: { [a.language]: { ...st, rating, ...(st.outcomes ? { outcomes } : {}) } } }, { ifMatch: learner._rev, mergeObjects: true }),
           );
         }
-        await trx.step(() => attempts.update(a._key, { contested: { scope, ...(reason ? { reason } : {}), at } }, { ifMatch: a._rev }));
+        await trx.step(() => attempts.update(a._key, { contested: { scope, reason, at } }, { ifMatch: a._rev }));
         if (scope === "item") {
           const doc: ItemExclusionDoc = { _key: ex._key, item: ex.item, language: ex.language, attempt: a._key, learner: l._key, createdAt: at };
           await trx.step(() => this.db.collection("itemExclusions").save(doc, { overwriteMode: "ignore" }));
@@ -578,6 +590,17 @@ export class LearningService {
       }
     }
     throw new LearnError(409, "exercise is busy, try again");
+  }
+
+  /** Whether another mask of the attempt's exercise was contested as unfit, old values included. */
+  private async otherMaskUnfit(a: AttemptDoc): Promise<boolean> {
+    const cur = await this.db.query(aql`
+      FOR t IN attempts
+        FILTER t.exercise == ${a.exercise} AND t.mask != ${a.mask}
+        FILTER t.contested != null AND t.contested.reason != "alternative"
+        LIMIT 1
+        RETURN 1`);
+    return (await cur.all()).length > 0;
   }
 
   /** The settings the front and the docs show. */

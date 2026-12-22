@@ -162,19 +162,20 @@ When no new gap can be drawn (a very short sentence, or a document already holdi
 After a round you lost, the correction is shown first: what you wrote, struck through, beside the
 expected answer. You may then **contest** the round, if you have earned the right to: every gap
 you find without the translation earns one contest, and at most
-{{LEARNING_SETTINGS.maxContests}} are kept. Three kinds of contest:
+{{LEARNING_SETTINGS.maxContests}} are kept. Two kinds of contest:
 
 - **My answer fits this sentence too**: another word, or another form, fills the gap as well.
-  The mask fails at once, and your answer is kept with the contest;
-- **This gap tests guessing, not the language**: the mask fails at once;
-- **This sentence is unfit for learning** (a misspelling, an odd or wrong sentence): the
-  sentence is excluded, and no exercise is drawn, created or played on it any more. Since a
-  sentence is identified by its exact text, a corrected version of it, imported later, is a new
-  sentence and is not excluded.
+  Offered only if you typed letters. The mask fails at once, and your answer is kept with the
+  contest. The sentence itself is not in doubt, so this never counts against it;
+- **Unfit for learning**: the gap tests guessing rather than the language, or the sentence is
+  misspelt, odd or wrong. You need not say which. The mask fails at once. When a **second** gap of
+  the same sentence is contested this way, by you or by anyone else, the sentence is excluded: no
+  exercise is drawn, created or played on it any more. Since a sentence is identified by its exact
+  text, a corrected version of it, imported later, is a new sentence and is not excluded.
 
 Each takes the round back: your rating moves back by what the round cost you, and the contest is
 recorded with its reason. These records are the signal that a gap is contentious: that it
-measured the ability to guess rather than knowledge of the language. Proposing a corrected
+measured something other than knowledge of the language. Proposing a corrected
 sentence is not possible yet; it needs a way to check corrections first.
 
 Contests are counted by your browser only, so they could be cheated. That is accepted on

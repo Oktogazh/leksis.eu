@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { LEARNING_SETTINGS, type ContestReason, type ContestScope, type PlayableLanguage, type Rating } from "@leksis/types";
+import { LEARNING_SETTINGS, type ContestReason, type ContestResponse, type PlayableLanguage, type Rating } from "@leksis/types";
 import { VirtualKeyboard } from "../components/VirtualKeyboard";
 import {
   answer,
@@ -63,34 +63,37 @@ function slotStyle(slots: number, wide: boolean): CSSProperties {
 
 /**
  * After a lost round, once the correction is shown: contest it, if the learner has earned the
- * right (docs: "Contesting an exercise"). The learner's answer fits too, or the gap tests
- * guessing (either way the mask fails, the reason is kept), or the sentence is unfit for
- * learning (the item is excluded). Each takes the round back.
+ * right (docs: "Contesting an exercise"). Either their answer fits too, offered only when they
+ * typed letters, or the exercise is unfit for learning, always shown. Both remove the gap and
+ * take the round back; a second unfit gap removes the sentence, which the server decides.
  */
 function ContestPanel({
   round,
   result,
+  typed,
   contests,
   onContested,
 }: {
   round: Round;
   result: AnswerResult;
+  /** The learner's last answer holds letters: it may fit the sentence too. */
+  typed: boolean;
   contests: number;
   onContested: (rating: Rating) => void;
 }) {
   const { t } = useTranslation();
-  const [done, setDone] = useState<{ scope: ContestScope; reason?: ContestReason; rating: Rating } | null>(null);
+  const [done, setDone] = useState<(ContestResponse & { reason: ContestReason }) | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const attempt = result.server?.attempt ?? null;
 
-  async function send(scope: ContestScope, reason?: ContestReason) {
+  async function send(reason: ContestReason) {
     if (!attempt) return;
     setBusy(true);
     setError("");
     try {
-      const res = await contest(attempt, scope, round.item.language, reason);
-      setDone({ scope, reason, rating: res.learner });
+      const res = await contest(attempt, reason, round.item.language);
+      setDone({ ...res, reason });
       onContested(res.learner);
     } catch (err) {
       setError(t("learn.contestError", { message: err instanceof Error ? err.message : String(err) }));
@@ -102,7 +105,7 @@ function ContestPanel({
   if (done) {
     return (
       <p className="rounded-lg bg-surface-muted px-3 py-2 text-sm text-content">
-        {t(done.scope === "item" ? "learn.contestedItem" : done.reason === "alternative" ? "learn.contestedAlternative" : "learn.contestedMask", { rating: Math.round(done.rating.r) })}
+        {t(done.scope === "item" ? "learn.contestedItem" : done.reason === "alternative" ? "learn.contestedAlternative" : "learn.contestedMask", { rating: Math.round(done.learner.r) })}
       </p>
     );
   }
@@ -110,24 +113,19 @@ function ContestPanel({
     <div className="space-y-2 rounded-lg border border-dashed px-3 py-2">
       <p className="text-sm font-medium text-content">{t("learn.contestTitle")}</p>
       <p className="text-xs text-content-muted">{t("learn.contestNote", { max: LEARNING_SETTINGS.maxContests })}</p>
-      {!attempt ? (
-        <p className="text-xs text-content-subtle">{t("learn.contestOffline")}</p>
-      ) : contests < 1 ? (
-        <p className="text-xs text-content-subtle">{t("learn.contestNone")}</p>
-      ) : (
-        <div className="flex flex-wrap gap-2">
-          <button type="button" disabled={busy} onClick={() => void send("mask", "alternative")} className="rounded-lg border px-3 py-1.5 text-sm text-content hover:border-primary disabled:opacity-50">
+      <div className="flex flex-wrap gap-2">
+        {typed && (
+          <button type="button" disabled={busy || !attempt || contests < 1} onClick={() => void send("alternative")} className="rounded-lg border px-3 py-1.5 text-sm text-content hover:border-primary disabled:opacity-50">
             {t("learn.contestAlternative")}
           </button>
-          <button type="button" disabled={busy} onClick={() => void send("mask", "irrelevant")} className="rounded-lg border px-3 py-1.5 text-sm text-content hover:border-primary disabled:opacity-50">
-            {t("learn.contestMask")}
-          </button>
-          <button type="button" disabled={busy} onClick={() => void send("item")} className="rounded-lg border px-3 py-1.5 text-sm text-content hover:border-primary disabled:opacity-50">
-            {t("learn.contestItem")}
-          </button>
-          <span className="self-center text-xs text-content-subtle">{t("learn.contestLeft", { count: contests })}</span>
-        </div>
-      )}
+        )}
+        <button type="button" disabled={busy || !attempt || contests < 1} onClick={() => void send("unfit")} className="rounded-lg border px-3 py-1.5 text-sm text-content hover:border-primary disabled:opacity-50">
+          {t("learn.contestUnfit")}
+        </button>
+        <span className="self-center text-xs text-content-subtle">
+          {!attempt ? t("learn.contestOffline") : contests < 1 ? t("learn.contestNone") : t("learn.contestLeft", { count: contests })}
+        </span>
+      </div>
       {error && <p className="text-xs text-danger">{error}</p>}
     </div>
   );
@@ -395,7 +393,7 @@ export function LearnPage() {
                 <p className="text-xs text-content-subtle">{t("learn.origin", { corpus: round.item.origin.corpus, address: round.item.origin.address })}</p>
               )}
               {phase === "done" && result?.verdict === "wrong" && (
-                <ContestPanel round={round} result={result} contests={contests} onContested={setRestored} />
+                <ContestPanel round={round} result={result} typed={/\p{L}/u.test(given)} contests={contests} onContested={setRestored} />
               )}
               {round.offline && <p className="text-xs text-content-subtle">{t("learn.offlineRound")}</p>}
 

@@ -58,7 +58,7 @@ export interface Mask extends MaskProposal {
    */
   relevance: number;
   state: MaskState;
-  /** Times a learner contested this mask as irrelevant; a contested mask fails at once. */
+  /** Times a learner contested this mask, whatever the reason; a contested mask fails at once. */
   contested?: number;
   createdAt: string;
 }
@@ -76,42 +76,47 @@ export interface ExerciseDoc {
   /** Mean RD of the playable masks; null when none. */
   rd: number | null;
   plays: number;
-  /** The item was contested as unfit for teaching: no round is drawn or played on it. */
+  /** Two masks of the item were contested as unfit for learning: no round is drawn or played on it. */
   excluded?: boolean;
   createdAt: string;
   updatedAt: string;
 }
 
-/** `itemExclusions` document: an item contested as unfit for teaching, key = exercise key. */
+/** `itemExclusions` document: an item contested as unfit for learning, key = exercise key. */
 export interface ItemExclusionDoc {
   _key: string;
   item: ItemRef;
   language: string;
-  /** The attempt the contest was made from. */
+  /** The attempt the excluding contest was made from. */
   attempt: string;
   learner: string;
   createdAt: string;
 }
 
-/** What a contest is about: the mask chosen in the item, or the item (sentence) itself. */
+/** What a contest removed: the mask, or the whole item (sentence) with it. */
 export type ContestScope = "mask" | "item";
 
 /**
- * Why a gap is contested: the learner's own answer fits the sentence too (`alternative`), or
- * the gap tests guessing rather than knowing the language (`irrelevant`). Either way the mask
- * fails; the reason is kept with the attempt, so contentious gaps can be studied.
+ * Why a gap is contested: the learner's own answer fits the sentence too (`alternative`), or the
+ * exercise is unfit for learning (`unfit`). Either way the mask fails; the reason is kept with
+ * the attempt, so contentious gaps can be studied.
  */
-export type ContestReason = "alternative" | "irrelevant";
+export type ContestReason = "alternative" | "unfit";
+
+/**
+ * A reason as stored on an attempt. Until 2026-12-22 a gap could be contested as `irrelevant`,
+ * and a sentence as unfit at once (`scope: "item"`, no reason); both read as `unfit` today.
+ */
+export type StoredContestReason = ContestReason | "irrelevant";
 
 /** POST /learn/attempts/:key/contest body. */
 export interface ContestRequest {
-  scope: ContestScope;
-  /** For `scope: "mask"`. */
-  reason?: ContestReason;
+  reason: ContestReason;
 }
 
 /** POST /learn/attempts/:key/contest → 200. */
 export interface ContestResponse {
+  /** `item` when this was the second mask of the item contested as unfit: the item is excluded. */
   scope: ContestScope;
   /** The learner's rating in the language once the round is taken back. */
   learner: Rating;
@@ -146,7 +151,7 @@ export interface AttemptDoc {
   playedAt: string | null;
   receivedAt: string;
   /** Set when the learner contested the round: its rating change was taken back. */
-  contested?: { scope: ContestScope; reason?: ContestReason; at: string };
+  contested?: { scope: ContestScope; reason?: StoredContestReason; at: string };
   /** The mask was proposed with this attempt and created by it (docs "Which gap you play"). */
   created?: boolean;
 }

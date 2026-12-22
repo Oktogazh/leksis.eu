@@ -24,6 +24,12 @@ The first slices of the [Christmas plan](docs/plan/2026-12-22-christmas.md).
 - **Simulation in the tests** (`apps/api/src/learning/levels.test.ts`): from 200, success settles
   between 70 and 80 % at once for a true level of 200 or 500, after about 40 rounds at 900 and 100
   at 1300, in a language with proven masks at every level.
+- **Contesting a failed attempt** (ADR-0022, second amendment of 2026-12-22). "My answer fits this
+  sentence too" shows only if letters were typed. "This gap tests guessing" and "This sentence is
+  unfit" become one button, **"Unfit for learning"**, always shown: the gap goes at once, the
+  sentence when a second gap of it is contested as unfit, by anyone.
+  `POST /learn/attempts/:key/contest` takes `{reason: "alternative" | "unfit"}` and answers with
+  what was removed (`scope`); the old request and stored values are read as `unfit`.
 
 
 ## Learning, random gaps

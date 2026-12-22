@@ -250,3 +250,21 @@ Known limits:
 - **`uk-learning` still grades its sentences 1000 to 1500**, on the old scale, and a re-import does
   not change stored segments. Beginners in Ukrainian therefore get FLORES sentences first. To
   decide.
+
+## Amendment — 2026-12-22: contesting a failed attempt
+
+Decided by Alan Kersaudy on 2026-12-22 (`docs/plan/2026-12-22-christmas.md`, "Failed attempt").
+Replaces point 5 of the amendment of 2026-12-21, except that the correction still comes first.
+
+1. **"My answer fits this sentence too"** (`reason: "alternative"`) is offered only if letters were
+   typed. It fails the mask.
+2. **"Unfit for learning"** (`reason: "unfit"`) replaces "this gap tests guessing" and "this
+   sentence is unfit". It is always shown, and fails the mask. When another mask of the same item
+   was already contested as unfit, by any learner, the item is excluded.
+3. **Old values stay as stored.** An attempt contested as `irrelevant`, or with `scope: "item"`,
+   counts as unfit. A page loaded before this change still sends them, and gets the new rule.
+   Items already excluded stay excluded.
+
+Defaults taken in the build: an `alternative` contest does not count towards excluding the
+sentence, since it says the sentence is good; contests are still earned, so with none left the
+button is shown but disabled, with the reason beside it.

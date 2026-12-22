@@ -19,7 +19,6 @@ import {
   type AttemptVerdict,
   type ContestReason,
   type ContestResponse,
-  type ContestScope,
   type CorpusViewResponse,
   type LearnerSessionResponse,
   type LearnerView,
@@ -308,9 +307,9 @@ function earned(verdict: AttemptVerdict, hintShown: boolean): number {
 }
 
 /** Contest a lost round (it needs the server's attempt key, so it is online only). Spends one contest. */
-export async function contest(attempt: string, scope: ContestScope, language: string, reason?: ContestReason): Promise<ContestResponse> {
+export async function contest(attempt: string, reason: ContestReason, language: string): Promise<ContestResponse> {
   if (S.contests < 1) throw new HttpError(403, "no contest left");
-  const res = await http<ContestResponse>("POST", `/learn/attempts/${encodeURIComponent(attempt)}/contest`, { scope, ...(reason ? { reason } : {}) });
+  const res = await http<ContestResponse>("POST", `/learn/attempts/${encodeURIComponent(attempt)}/contest`, { reason });
   S = { ...S, contests: S.contests - 1, ratings: { ...S.ratings, [language]: res.learner } };
   save();
   return res;
