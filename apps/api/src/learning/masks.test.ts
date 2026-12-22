@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { randomGap, wordRuns, type Mask } from "@leksis/types";
-import { checkProposal, maskId, maskStart, nextState, scoreAnswer, summarize } from "./masks";
+import { maskStart, randomGap, wordRuns, type Mask } from "@leksis/types";
+import { checkProposal, maskId, nextState, scoreAnswer, summarize } from "./masks";
 
 const text = "Мама мила раму.";
 
@@ -61,7 +61,9 @@ test("mask id is deterministic", () => {
 });
 
 test("mask start: by kind, or offset from the item's difficulty", () => {
-  assert.equal(maskStart("letter", undefined), 800);
+  assert.equal(maskStart("letter", undefined), 0);
+  assert.equal(maskStart("word-part", null), 200);
+  assert.equal(maskStart("word-minus-first", undefined), 300);
   assert.equal(maskStart("word-minus-first", 1000), 1100);
 });
 

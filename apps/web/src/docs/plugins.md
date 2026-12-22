@@ -26,7 +26,7 @@ To build one:
 2. Write one `.jsonl` file per language, one line per address, as described in
    [the corpus format](/docs/corpus-format). Mark sentences nobody has checked yet with
    `"state": "to-verify"`. If you know how hard a sentence is, give it a `difficulty` on the
-   [rating](/docs/rating) scale (1000 is a new learner's level).
+   [rating](/docs/rating) scale (200 is a new learner's level).
 3. Write `manifest.json` with the corpus's licence, citation and version, and the `plugin`
    block above. Several corpora can belong to the same plugin: give them the same `plugin.id`.
 

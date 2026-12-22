@@ -1,6 +1,6 @@
 # ADR-0022 — Learning first: one app, one database, corpora as plugins
 
-- **Status:** **Accepted** on 2026-12-20; built (v0.31.0); **amended 2026-12-21** (below).
+- **Status:** **Accepted** on 2026-12-20; built (v0.31.0); **amended 2026-12-21 and 2026-12-22** (below).
 - **Date:** 2026-12-20
 - **Deciders:** Alan Kersaudy
 - **Supersedes:** ADR-0021's shape — the separate `apps/elo-api` and `apps/elo-web`, the separate
@@ -218,3 +218,35 @@ exercises. Written up for readers in `apps/web/src/docs/philosophy.md`.
   form is a dictionary word (谢 → 谢谢) counts as a one-letter spaced word and is never masked;
   browser engines ship different segmentation data (Firefox uses ICU4X models), so a browser
   may draw a gap the server refuses: the round is then shown with a local verdict and not rated.
+
+## Amendment — 2026-12-22: levels, and who measures whom
+
+Decided by Alan Kersaudy on 2026-12-22 (`docs/plan/2026-12-22-christmas.md`, "Levels"). Amends
+decisions 16 and 19, and point 3 of the amendment of 2026-12-21.
+
+1. **A new learner starts at 200** (was 1000) and a new mask at 0, 200 or 300 by kind (was 800,
+   1000, 1100). The target success rate stays 75 %, in a 70 to 80 % band. **No stored rating is
+   rewritten**: learners and masks already rated keep their values. The algorithm version is
+   `glicko2-weighted-1.1.0`.
+2. **Who calibrates whom.** While a learner's rating is uncertain, they play masks whose difficulty
+   is known: proven, then trial, then a new gap. Once settled (RD at most `settledRd`, mean score of
+   the last `successWindow` rated rounds within `successBand` of the target), `calibrateShare` of
+   their rounds go to trial masks and new gaps. The scores are kept on the learner (`outcomes`); a
+   learner from before has none, and is measured until the window is full.
+3. **The server decides what a round is for** (`aim`) and draws the sentence by its masks near the
+   target, not by the exercise's mean rating. The browser picks the gap with the same shared rules
+   (`packages/types/src/selection.ts`).
+4. **A new gap is still random, but not harder than the learner can take**: it starts at most
+   `newGapAbove` over the target when the sentence allows it.
+
+Defaults taken in the build, all in `LEARNING_SETTINGS`: `settledRd` 100, `successWindow` 20,
+`successBand` 0.1, `calibrateShare` 0.5, `newGapAbove` 75.
+
+Known limits:
+
+- **An unplayed language whose corpus gives no difficulties has no hard masks**, so a strong
+  learner succeeds almost every time there (97 % and more in simulation from a true level of 900).
+  Corpus difficulties, or rounds by other strong learners, are what fix it.
+- **`uk-learning` still grades its sentences 1000 to 1500**, on the old scale, and a re-import does
+  not change stored segments. Beginners in Ukrainian therefore get FLORES sentences first. To
+  decide.

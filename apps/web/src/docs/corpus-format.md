@@ -31,7 +31,7 @@ The validator and the importer live in `apps/api/src/corpus/`; the shipped corpo
   "sourceLanguage": "uk",
   "addresses": 152,
   "description": [1, 3],
-  "difficultyBands": [{ "label": "B1–B2", "from": 1400, "to": 1600 }],
+  "difficultyBands": [{ "label": "B1–B2", "from": 600, "to": 800 }],
   "plugin": { "id": "uk-learning", "title": "…", "summary": "…", "visibility": "public", "price": null },
   "files": { "uk": "uk.jsonl", "fr": "fr.jsonl" }
 }
@@ -62,7 +62,7 @@ the keys of `files` and in every `from`.
 One JSON object per line:
 
 ```json
-{"address": 1, "text": "Мене звати Олена.", "state": "to-verify", "difficulty": 950, "tags": ["present"]}
+{"address": 1, "text": "Мене звати Олена.", "state": "to-verify", "difficulty": 150, "tags": ["present"]}
 {"address": 1, "text": "Je m'appelle Olena.", "from": "uk", "label": "A1 1"}
 ```
 

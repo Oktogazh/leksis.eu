@@ -85,6 +85,9 @@ A corpus line may give a starting `difficulty` (see [the corpus format](/docs/co
 the mask then starts at that difficulty plus its kind's offset. After that, play decides: see
 [the rating algorithm](/docs/rating).
 
+These starts moved down with the new learner's rating on 2026-12-22 (they were 800, 1000 and
+1100). Ratings that already existed, of learners and of masks, were not changed.
+
 ## The life of a mask
 
 Every mask is in one of three states.
@@ -105,18 +108,45 @@ the language). A mask that keeps being guessed from the translation teaches noth
 fails.
 
 An exercise document holds at most {{LEARNING_SETTINGS.maxMasks}} masks. Its own rating, used
-to draw the next item, is the mean rating (and mean RD) of its masks that have not failed. It
+as a rough guide only, is the mean rating (and mean RD) of its masks that have not failed. It
 is created by the first rated round played on its sentence.
 
 ## Which gap you play
 
-Decided 2026-12-21. The server draws a sentence near your level (see *Which sentence comes next*
-below). Then:
+Decided 2026-12-22. Every round aims at your **target**, the difficulty where you would succeed
+with probability p = {{LEARNING_SETTINGS.targetSuccess}}:
 
-1. if the sentence's exercise document holds a mask whose rating is within
-   **±{{LEARNING_SETTINGS.nearMask}}** of your target, you play the closest one;
-2. otherwise your browser **draws a new gap** at random (see *How a gap is made*), one the
-   document does not hold yet.
+```
+target = r − 400 · log₁₀(p / (1 − p))        with p = {{LEARNING_SETTINGS.targetSuccess}}
+```
+
+that is, about 191 points below your rating. A stored mask is played only when its rating is
+within **±{{LEARNING_SETTINGS.nearMask}}** of that target.
+
+**Who measures whom.** A round between a learner and a mask can only tell something new about one
+of them if the other is already known. So the choice depends on how well *you* are known:
+
+- **Your rating is still uncertain: you are being measured.** You play the *proven* mask closest
+  to your target, whose difficulty is known. If there is none, a *trial* mask; if there is none
+  either, a new gap.
+- **Your rating is settled: you can measure masks.** In half of your rounds
+  (share {{LEARNING_SETTINGS.calibrateShare}}), you are given a trial mask near your target or a
+  new gap. The other rounds are played on proven masks, which keeps your own rating exact.
+
+Your rating is **settled** when both are true:
+
+- your RD is {{LEARNING_SETTINGS.settledRd}} or less;
+- your mean score over your last {{LEARNING_SETTINGS.successWindow}} rated rounds is within
+  ±{{LEARNING_SETTINGS.successBand}} of {{LEARNING_SETTINGS.targetSuccess}}.
+
+If you suddenly succeed or fail much more than that, you are measured again.
+
+**When a new gap is drawn**, your browser draws random gaps (see *How a gap is made*) the
+document does not hold yet, up to {{LEARNING_SETTINGS.gapTries}} of them, and keeps the first one
+that would start at most {{LEARNING_SETTINGS.newGapAbove}} points above your target and at most
+{{LEARNING_SETTINGS.nearMask}} below it. If none does, it keeps one that starts easier, or the
+easiest one drawn when all are too hard. So a beginner is given single letters, and parts of
+words come as the rating rises.
 
 A new gap is not stored before you answer. It is sent with your answer, checked by the server,
 and stored only if the round is **rated**: its first rating is the outcome of that round. A gap
@@ -153,34 +183,48 @@ playing is exactly what contests are for.
 
 ## Which sentence comes next
 
-The draw aims at the difficulty where you would succeed with probability
-p = {{LEARNING_SETTINGS.targetSuccess}}:
+The server looks for a sentence in this order, and stops at the first it finds:
+
+1. **You are being measured:** a sentence holding a proven mask near your target; then one holding
+   a trial mask near it; then a fresh sentence.
+2. **You are measuring:** a sentence holding a trial mask near your target; then a fresh sentence.
+   With probability {{LEARNING_SETTINGS.freshShare}}, the fresh sentence comes first, so that new
+   masks keep being made.
+3. **Nothing near and nothing fresh:** any other sentence, played with a new gap.
+
+The last {{LEARNING_SETTINGS.recentWindow}} sentences you were given in a language are left out,
+unless nothing else remains: then the one you saw longest ago comes back.
+
+A **fresh** sentence is a current sentence of a certified corpus that has no exercise document
+yet. Sentences whose new gaps would start near your target come first, with some randomness.
+
+Among up to 300 sentences found by their masks, one is drawn at random, each weighted by a bell
+curve of width {{DRAW.largeurCloche}} points around the target (first moved, if needed, inside the
+range of the ratings found):
 
 ```
-target = r − 400 · log₁₀(p / (1 − p))        with p = {{LEARNING_SETTINGS.targetSuccess}}
+weight = exp(−d² / 2)        d = (mask rating − target) / {{DRAW.largeurCloche}}
 ```
 
-that is, about 191 points below your rating. The server then:
+When both you and the mask are uncertain (both RD above {{DRAW.rdIncertainExercice}}), the weight
+is further multiplied by `clamp((200 − your RD) / 100, 0.05, 1)`.
 
-1. takes up to 300 exercises of the language, at random, whose rating lies within ±350 of the
-   target, and, if fewer than 30 are found, adds the 200 closest to it;
-2. leaves out the last {{LEARNING_SETTINGS.recentWindow}} items you were given in this
-   language;
-3. with probability {{LEARNING_SETTINGS.freshShare}}, or when no exercise is left, offers a
-   **fresh** item instead: a current sentence of a certified corpus that has no exercise
-   document yet, close to the target if the corpus gave it a difficulty, with some randomness;
-4. otherwise picks among the candidates at random, each weighted by a bell curve of width
-   {{DRAW.largeurCloche}} points around the target (first moved, if needed, inside the range of
-   the candidates' ratings):
+## How long it takes to find your level
 
-```
-weight = exp(−d² / 2)        d = (exercise rating − target) / {{DRAW.largeurCloche}}
-```
+Everyone starts at {{GLICKO2.learnerRating}}: it is better to begin by succeeding. A simulation in
+the tests (`apps/api/src/learning/levels.test.ts`) plays learners of several true levels from
+there, 40 learners each, in a language that has proven masks at every level:
 
-   When both you and the exercise are still uncertain (both RD above
-   {{DRAW.rdIncertainExercice}}), the weight is further multiplied by
-   `clamp((200 − your RD) / 100, 0.05, 1)`: an uncertain learner is kept away from uncertain
-   exercises, so that the two do not measure each other with noise.
+| True level | Success over the first 10 rounds | Stays between 70 % and 80 % from about | Success after round 100 |
+|---|---|---|---|
+| 200 | 71 % | the first rounds | 73 % |
+| 500 | 85 % | the first 10 rounds | 75 % |
+| 900 | 98 % | round 40 | 74 % |
+| 1300 | 100 % | round 100 | 79 % |
+
+This needs masks at the learner's level. In a language nobody has played yet, whose corpus gives
+no difficulties, all new gaps start low: a strong learner keeps succeeding almost every time until
+harder gaps are known.
 
 Normal play draws from every **certified** corpus that has your studied language, including
 the sentences of private plugins (see [plugins](/docs/plugins)).

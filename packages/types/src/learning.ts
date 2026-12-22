@@ -158,6 +158,8 @@ export interface LearnerLanguage {
   lastPlayedAt: string | null;
   /** Most recent exercise keys, oldest first (bounded), so the draw avoids repeats. */
   recent: string[];
+  /** Scores of the last `successWindow` rated rounds, oldest first. Absent before v0.34.0. */
+  outcomes?: number[];
 }
 
 /** `learners` document. Anonymous first (a session secret), a DID later (§9). */
@@ -175,7 +177,7 @@ export interface LearnerDoc {
 /** Tunable thresholds of the mask life cycle and the draw, shown by the docs. */
 export const LEARNING_SETTINGS = {
   /** Starting rating of a new mask by kind, when the item gives no difficulty. */
-  maskStart: { letter: 800, "word-part": 1000, "word-minus-first": 1100 } as Record<MaskKind, number>,
+  maskStart: { letter: 0, "word-part": 200, "word-minus-first": 300 } as Record<MaskKind, number>,
   /** Offset of each kind from an item's own difficulty, when it has one. */
   maskOffset: { letter: -200, "word-part": 0, "word-minus-first": 100 } as Record<MaskKind, number>,
   /** A trial mask becomes proven after this many rated rounds… */
@@ -189,14 +191,24 @@ export const LEARNING_SETTINGS = {
   maxMasks: 40,
   /** Remembered recent exercises per language (excluded from the draw). */
   recentWindow: 80,
-  /** Share of draws that offer a fresh item (no exercise document yet) when old ones exist. */
-  freshShare: 0.3,
   /**
-   * Which gap to play on the drawn sentence (docs: "Which gap you play"): the stored mask
-   * closest to the learner's target, if it is at most this far from it; otherwise a new gap,
-   * drawn at random and stored only once a rated round has given it a rating.
+   * Who measures whom (docs: "Which gap you play"). A learner is settled once their RD is at
+   * most `settledRd` and their mean score over the last `successWindow` rated rounds is within
+   * `successBand` of `targetSuccess`.
    */
+  settledRd: 100,
+  successWindow: 20,
+  successBand: 0.1,
+  /** Share of a settled learner's rounds spent on masks still being measured… */
+  calibrateShare: 0.5,
+  /** …and, of those, the share that opens a fresh item even when a trial mask is near. */
+  freshShare: 0.3,
+  /** A stored mask is played only when its rating is at most this far from the learner's target. */
   nearMask: 150,
+  /** Random gaps drawn at most in search of one that starts near the learner's target. */
+  gapTries: 40,
+  /** …which may start at most this far above that target: a new gap should not begin with a failure. */
+  newGapAbove: 75,
   /** A correct answer (not a draw) earns the right to contest one exercise; at most this many banked. */
   maxContests: 3,
   /** Target success rate: the draw aims at rating − 400·log10(p / (1 − p)). */
@@ -227,6 +239,9 @@ export interface LearnerUpdateRequest {
   known: string[];
 }
 
+/** What a round is for: to measure the learner on known masks, or masks through a settled learner. */
+export type RoundAim = "measure" | "calibrate";
+
 /** The item the front builds a round on. */
 export interface LearnItem {
   kind: ItemKind;
@@ -235,6 +250,8 @@ export interface LearnItem {
   text: string;
   /** Corpus and address, for a segment. */
   origin: { corpus: string; address: number } | null;
+  /** The corpus's own starting difficulty, when it gives one: where a new gap here would start. */
+  difficulty?: number | null;
 }
 
 /** GET /learn/next?language=&hint= */
@@ -245,6 +262,8 @@ export interface NextItemResponse {
   /** A translation of the item into the hint language, when one exists. */
   hint: { language: string; text: string } | null;
   learner: { rating: Rating; plays: number };
+  /** What the round is for: it decides which of the item's masks is played (`chooseMask`). */
+  aim: RoundAim;
 }
 
 /** POST /learn/exercises body: create (or extend) the item's exercise document. */

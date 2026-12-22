@@ -5,6 +5,27 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
 
+## Before Christmas (unreleased)
+
+The first slices of the [Christmas plan](docs/plan/2026-12-22-christmas.md).
+
+- **Levels** (ADR-0022, amendment of 2026-12-22). A new learner starts at **200** (was 1000), a new
+  gap at 0, 200 or 300 by kind (was 800, 1000, 1100): it is better to begin by succeeding.
+  Existing ratings of learners and masks are untouched. Algorithm `glicko2-weighted-1.1.0`.
+- **Who measures whom.** An uncertain learner plays masks whose difficulty is known (proven, then
+  trial, then a new gap); a settled one (RD ≤ `settledRd`, recent success within `successBand` of
+  75 %) spends half of their rounds on trial masks and new gaps. The learner document keeps the
+  scores of the last `successWindow` rated rounds (`outcomes`); `GET /learn/next` says what the
+  round is for (`aim`). The rules are pure and shared, in `packages/types/src/selection.ts`.
+- **The draw looks at masks, not at an exercise's mean**, so an easy gap in a hard exercise is
+  found; a new gap starts at most `newGapAbove` over the learner's target, so a beginner gets
+  single letters. A corpus smaller than the recent window no longer runs out: the sentence seen
+  longest ago comes back.
+- **Simulation in the tests** (`apps/api/src/learning/levels.test.ts`): from 200, success settles
+  between 70 and 80 % at once for a true level of 200 or 500, after about 40 rounds at 900 and 100
+  at 1300, in a language with proven masks at every level.
+
+
 ## Learning, random gaps
 
 Released as **v0.33.0** (2026-12-21). Alan's second review of the play screen, and the decisions

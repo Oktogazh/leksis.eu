@@ -17,7 +17,7 @@
  */
 
 /** Written into every attempt; any change to the formulas or settings bumps it. */
-export const GLICKO2_VERSION = "glicko2-weighted-1.0.0";
+export const GLICKO2_VERSION = "glicko2-weighted-1.1.0";
 
 export const GLICKO2 = {
   /** Glicko-2 scale factor between the rating scale and the internal μ/φ scale. */
@@ -28,8 +28,8 @@ export const GLICKO2 = {
   tau: 0.5,
   /** Convergence tolerance of the volatility iteration. */
   epsilon: 1e-6,
-  /** A new learner or mask. */
-  learnerRating: 1000,
+  /** A new learner or mask. A learner starts low (200 since 1.1.0, was 1000): better to begin by succeeding. */
+  learnerRating: 200,
   rdNew: 350,
   volNew: 0.06,
   rdMax: 350,

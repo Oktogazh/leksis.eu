@@ -9,8 +9,11 @@
 
 import { comparer } from "@leksis/glicko";
 import {
+  chooseMask,
   LEARNER_SESSION_HEADER,
+  learnerTarget,
   LEARNING_SETTINGS,
+  newGap,
   type AttemptRequest,
   type AttemptResponse,
   type AttemptVerdict,
@@ -28,7 +31,7 @@ import {
   type PluginsResponse,
   type Rating,
 } from "@leksis/types";
-import { chooseMask, maskFitsRules, newGap, provisionalMask } from "./learn-masks";
+import { maskFitsRules, provisionalMask } from "./learn-masks";
 
 const BASE = (import.meta.env.VITE_API_URL ?? "/api").replace(/\/$/, "");
 const STORAGE_KEY = "leksis.learn.v1";
@@ -190,8 +193,8 @@ if (typeof window !== "undefined") window.addEventListener("online", () => void 
 // ---- rounds ------------------------------------------------------------------------------
 
 /**
- * Turn a /learn/next answer into a playable round (docs "Which gap you play"): the stored mask
- * closest to the learner's target when one is near enough, otherwise a new random gap. Nothing
+ * Turn a /learn/next answer into a playable round (docs "Which gap you play"): a stored mask
+ * near the learner's target, chosen by the round's aim, otherwise a new random gap. Nothing
  * is written to the server here: a new gap is sent with the answer.
  */
 function prepare(next: NextItemResponse, hintLanguage: string | null): Round {
@@ -202,12 +205,12 @@ function prepare(next: NextItemResponse, hintLanguage: string | null): Round {
   const fits = (m: Mask) => maskFitsRules(text, item.language, m);
   // Masks made under an older rule are never played, so they do not hold a place either.
   const live = masks.filter(fits).length;
-  const p = LEARNING_SETTINGS.targetSuccess;
-  const target = next.learner.rating.r - 400 * Math.log10(p / (1 - p));
-  let mask = chooseMask(masks, target, fits);
+  const target = learnerTarget(next.learner.rating.r);
+  // An API older than this page (a deploy in progress) sends no aim: play known masks.
+  let mask = chooseMask(masks, target, next.aim ?? "measure", fits);
   let isNew = false;
   if (!mask) {
-    const gap = live < LEARNING_SETTINGS.maxMasks ? newGap(text, item.language, new Set(masks.map((m) => m.id))) : null;
+    const gap = live < LEARNING_SETTINGS.maxMasks ? newGap(text, item.language, new Set(masks.map((m) => m.id)), target, item.difficulty) : null;
     mask = gap && provisionalMask(text, item.language, gap);
     isNew = !!mask;
   }

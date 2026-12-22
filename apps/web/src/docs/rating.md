@@ -27,6 +27,7 @@ before the round, so the order of the updates does not matter.
 | A new mask | its starting difficulty | {{GLICKO2.rdNew}} | {{GLICKO2.volNew}} |
 
 A learner has one rating per **studied** language, whatever language the hint is shown in.
+Until 2026-12-22 a new learner started at 1000; whoever already had a rating kept it.
 
 ## How a round is scored
 
@@ -140,15 +141,15 @@ break moves your rating faster again until it settles.
 
 ## Two worked rounds
 
-A new learner (r 1000, RD 350, σ 0.06) plays a mask whose difficulty is also 1000. The expected
+A new learner (r 200, RD 350, σ 0.06) plays a mask whose difficulty is also 200. The expected
 score is 0.5 either way.
 
 | Mask | Result | *w* | Learner after | Mask after |
 |---|---|---|---|---|
-| new (RD 350) | won | 0.1 | r 1016.2, RD 344.0 | r 837.7, RD 290.3 |
-| new (RD 350) | lost | 0.1 | r 983.8, RD 344.0 | r 1162.3, RD 290.3 |
-| proven (RD 80) | won | 1 | r 1175.0, RD 250.5 | r 987.8, RD 79.7 |
-| proven (RD 80) | lost | 1 | r 825.0, RD 250.5 | r 1012.2, RD 79.7 |
+| new (RD 350) | won | 0.1 | r 216.2, RD 344.0 | r 37.7, RD 290.3 |
+| new (RD 350) | lost | 0.1 | r 183.8, RD 344.0 | r 362.3, RD 290.3 |
+| proven (RD 80) | won | 1 | r 375.0, RD 250.5 | r 187.8, RD 79.7 |
+| proven (RD 80) | lost | 1 | r 25.0, RD 250.5 | r 212.2, RD 79.7 |
 
 Against the unproven mask the learner moves by about 16 points; against the proven one, by
 175. Meanwhile the new mask moves a long way: it is the one still being measured.

@@ -3,39 +3,15 @@
 // proposal refused there is simply skipped. Positions are Unicode grapheme-cluster indices.
 
 // Gaps drawn on the fly (ADR-0022 §14, docs "How a gap is made"): the front draws a random gap
-// in the item's text with the rule shared with the server (`randomGap` / `checkGap` in
+// in the item's text with the rules shared with the server (`newGap` / `checkGap` in
 // packages/types), and the server checks it again before storing it. Positions are Unicode
 // grapheme-cluster indices.
 
-import { checkGap, graphemes, LEARNING_SETTINGS, randomGap, wordRuns, type Mask, type MaskProposal } from "@leksis/types";
+import { checkGap, graphemes, wordRuns, type Mask, type MaskProposal } from "@leksis/types";
 
 export { graphemes };
 
 export const maskId = (p: MaskProposal): string => `${p.kind}:${p.start}-${p.end}`;
-
-/**
- * Which stored mask to play (docs "Which gap you play"): the playable mask closest to the
- * learner's target, when it is at most `nearMask` from it. Null when none is that close: the
- * round then plays a new gap.
- */
-export function chooseMask(masks: Mask[], target: number, playable: (m: Mask) => boolean = () => true): Mask | null {
-  let best: Mask | null = null;
-  for (const m of masks) {
-    if (m.state === "failed" || !playable(m)) continue;
-    if (!best || Math.abs(m.rating.r - target) < Math.abs(best.rating.r - target)) best = m;
-  }
-  return best && Math.abs(best.rating.r - target) <= LEARNING_SETTINGS.nearMask ? best : null;
-}
-
-/** A new random gap that the exercise does not hold yet (a failed one is never re-drawn). Null if none found. */
-export function newGap(text: string, language: string, taken: Set<string>, rng: () => number = Math.random): MaskProposal | null {
-  for (let tries = 0; tries < 12; tries++) {
-    const g = randomGap(text, language, rng);
-    if (!g) return null;
-    if (!taken.has(maskId(g))) return g;
-  }
-  return null;
-}
 
 /** The mask a new gap will be once stored, so it can be played before the server has seen it. */
 export function provisionalMask(text: string, language: string, p: MaskProposal): Mask | null {

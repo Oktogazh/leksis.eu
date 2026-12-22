@@ -12,7 +12,7 @@ export type PluginVisibility = "public" | "private";
 /** The state of one address in one language (an edition row). */
 export type EditionState = "translated" | "to-verify" | "to-translate";
 
-/** A named band of starting difficulty, on the rating scale (e.g. A1 = 800–1100). */
+/** A named band of starting difficulty, on the rating scale (e.g. A1 = 0–300). */
 export interface DifficultyBand {
   label: string;
   from: number;

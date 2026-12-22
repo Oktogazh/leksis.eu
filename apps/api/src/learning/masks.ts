@@ -36,13 +36,6 @@ export function checkProposal(
 export const fitsRules = (text: string, language: string, m: Pick<Mask, "start" | "end">): boolean =>
   checkGap(text, language, m.start, m.end).ok;
 
-/** Starting difficulty of a new mask: the item's difficulty plus the kind's offset, or the kind's default. */
-export function maskStart(kind: MaskKind, itemDifficulty: number | undefined): number {
-  return typeof itemDifficulty === "number" && Number.isFinite(itemDifficulty)
-    ? itemDifficulty + LEARNING_SETTINGS.maskOffset[kind]
-    : LEARNING_SETTINGS.maskStart[kind];
-}
-
 /**
  * Score an answer (ADR-0021 "understand, not guess" scoring, kept):
  *  - right, first try, no translation shown → 1; right on the second try after "almost" → 0.5;
