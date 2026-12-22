@@ -54,8 +54,8 @@ night run follows [the queue](night/QUEUE-2026-12-22.md).
    `leksis-fluens`.
 3. **Create a write token** (huggingface.co/settings/tokens) and give it to the Mac yourself, in a
    terminal, with `hf auth login`. Never paste it in a chat or a file.
-4. **Choose the licence of the recordings**, shown on the public page. Default: CC BY-NC-SA 4.0.
-   Nothing is uploaded before this answer.
+4. ~~Choose the licence of the recordings~~ **Answered (Alan, 22 December): CC BY-NC-SA 4.0**, shown on
+   the public page. The upload now waits only for the account and the token.
 5. **Review lessons** in the dashboard, starting with the dots: each reviewed lesson can go live.
 6. **Correct the French translations** of the reviewed lessons' sentences.
 7. **Test in production** after each release: Breton from a new account, on a phone.
