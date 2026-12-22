@@ -67,7 +67,7 @@ export function PracticeNotice({ always = false, onChosen }: { always?: boolean;
         {t(more ? "practice.askMore.title" : "practice.ask.title")}
       </h2>
       <p className="mt-1 max-w-2xl text-sm text-content-muted">{t(more ? "practice.askMore.text" : "practice.ask.text")}</p>
-      <p className="mt-1 max-w-2xl text-sm text-content">{t(more ? "practice.askMore.public" : "practice.ask.public")}</p>
+      <p className="mt-1 max-w-2xl text-sm text-content">{t(more ? "practice.askMore.public" : "practice.ask.public")} {t("practice.ask.devices")}</p>
       <div className="mt-3 flex flex-wrap gap-2">
         <button type="button" onClick={() => choose("agreed")} className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-fg hover:bg-primary-hover">
           {t("practice.ask.agree")}

@@ -120,6 +120,7 @@ export function HomePage() {
   const [languages, setLanguages] = useState<LanguageView[]>([]);
   /** Where the list above stands: an empty one means nothing until it is "ready". */
   const [languagesState, setLanguagesState] = useState<"loading" | "ready" | "failed">("loading");
+  const [languagesRetry, setLanguagesRetry] = useState(0);
   // The search-bar shortlist is this reader's languages of interest, most
   // relevant first. `profile` is whichever store holds them — the PDS record
   // for a contributor, this browser for a visitor with no account (ADR-0017) —
@@ -159,7 +160,7 @@ export function HomePage() {
         // A list already loaded, in another locale, is still a good one.
         setLanguagesState((prev) => (prev === "ready" ? prev : "failed"));
       });
-  }, [locale]);
+  }, [locale, languagesRetry]);
 
   // Back/forward restores the route and, on the search surface, the term,
   // scope and results.
@@ -225,6 +226,11 @@ export function HomePage() {
     if (query === "") return;
     const search = withKind({ query, languageTag: language, targetTag: target }, kind);
     setSubmitted(search);
+    // Some searches cannot answer without the list: searching again asks for it again.
+    if (languagesState === "failed") {
+      setLanguagesState("loading");
+      setLanguagesRetry((n) => n + 1);
+    }
     setCorrectionNotice(null);
     window.history.pushState(null, "", searchPath(search));
     setRoute({ kind: "search" });
@@ -580,6 +586,7 @@ export function HomePage() {
           />
         ) : submitted.kind === "sources" ? (
           <SourceResults
+            submission={submitted}
             query={submitted.query}
             languages={languages}
             languageTag={submitted.languageTag}
@@ -595,6 +602,7 @@ export function HomePage() {
           </p>
         ) : translating && targetLanguage !== null && scopeLanguage !== null ? (
           <TranslationResults
+            submission={submitted}
             query={submitted.query}
             from={scopeLanguage}
             to={targetLanguage}
@@ -610,6 +618,7 @@ export function HomePage() {
           />
         ) : (
           <SearchResults
+            submission={submitted}
             query={submitted.query}
             languages={languages}
             languageTag={submitted.languageTag}

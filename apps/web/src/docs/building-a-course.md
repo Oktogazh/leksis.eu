@@ -10,12 +10,11 @@ page, the player, the link between a phrase and the moment it is heard, practice
 already finished, and a reminder on the home page. What the learner sees is described in
 [Learning with a course](/docs/courses).
 
-**How a course is published today.** The first time, the project loads it for you, with a command
-called the *importer*, once the folder passes the check described [below](#checking-your-course). To
-offer one, write to the project on
-[its public repository](https://github.com/Oktogazh/leksis.eu/issues). The first version may be
-short: one lesson is enough, and the rest can be written in the app. Your sentences are still sent
-as files.
+**How a course is published today.** The project loads it the first time, with a command called the
+*importer*. **Leksis does not take courses from other teachers yet**, so there is nowhere to send
+yours for now. You can already write it, and check it yourself as described
+[below](#checking-your-course). The first version may be short: one lesson is enough, and the rest can
+be written in the app once the course is loaded. New sentences are still loaded as files.
 
 ## What you prepare
 
@@ -147,7 +146,7 @@ misspelt one is never ignored.
 |---|---|---|
 | `formatVersion` | yes | Always `{{COURSE.formatVersion}}`. |
 | `plugin` | yes | The `plugin.id` of your sentences, or a new one if you have no sentences. Lowercase letters without accents, digits and hyphens; at most 64 characters; it does not start with a hyphen. It is in the address of your course and does not change. |
-| `version` | yes | Three numbers, such as `1.0.0`. Raise it each time you send a new version. |
+| `version` | yes | Three numbers, such as `1.0.0`. Raise it for each new version. |
 | `teaches` | yes | The language taught, as a language tag in lowercase: `br`, `uk`, `zh-hans`. |
 | `textLanguages` | yes | The languages your lessons are written in, the main one first. At least one, at most {{COURSE.textLanguages}}, each listed once. |
 | `title` | no | The title in each text language. Without it, the title of the plugin is shown. Required if you have no sentences, because the plugin then takes its title from the course. |
@@ -400,7 +399,7 @@ dry run: nothing written
 
 "valid" is the word to look for. Read the list after "removed when shown" as well: it is not an
 error, but your learners will not see those elements. Run the check a last time **without**
-`--skip-media` before you send the course: it then asks the host of each recording whether the app
+`--skip-media` once the recordings are online: it then asks the host of each recording whether the app
 can use it.
 
 A **warning** does not stop a course. An **error** does. Each message begins with the place it is

@@ -11,6 +11,7 @@ import type {
 } from "@leksis/types";
 import { fetchTranslations } from "../lib/api";
 import { startSearch } from "../lib/search-request";
+import { useSearchRetry } from "../lib/use-search-retry";
 import { fetchEntryRecord } from "../lib/atproto-record";
 import { definitionsDepth, placeLabel } from "../lib/definition-tree";
 import { endonym, endonymIn } from "../lib/language-names";
@@ -50,6 +51,8 @@ export interface TranslationCorrection {
 }
 
 interface TranslationResultsProps {
+  /** The search as submitted, a new object each time — see `useSearchRetry`. */
+  submission: object;
   query: string;
   /** The source language; the endpoint requires it (no "any language" search). */
   from: LanguageView;
@@ -320,6 +323,7 @@ function SourceEntry({
 }
 
 export function TranslationResults({
+  submission,
   query,
   from,
   to,
@@ -332,6 +336,7 @@ export function TranslationResults({
   const [records, setRecords] = useState<SourceRecords>(new Map());
   /** Why there are no results — see the note in SearchResults. */
   const [failure, setFailure] = useState<"unreachable" | "rateLimited" | null>(null);
+  const retry = useSearchRetry(submission, failure !== null);
 
   useEffect(() => {
     let cancelled = false;
@@ -359,7 +364,7 @@ export function TranslationResults({
       cancelled = true;
       stop();
     };
-  }, [query, from.tag, to.tag]);
+  }, [query, from.tag, to.tag, retry]);
 
   const languageName = (tag: string) => {
     return endonymIn(languages, tag);

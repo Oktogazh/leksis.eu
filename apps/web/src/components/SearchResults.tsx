@@ -9,6 +9,7 @@ import {
 } from "@leksis/types";
 import { fetchLabels, searchEntries } from "../lib/api";
 import { startSearch } from "../lib/search-request";
+import { useSearchRetry } from "../lib/use-search-retry";
 import { CreatePanel, type CreateActions } from "./CreatePanel";
 import { TagLabel } from "./EntryPreview";
 import { endonymIn } from "../lib/language-names";
@@ -48,6 +49,8 @@ const labelCache = new Map<string, LabelView[]>();
 const EMPTY_LOOKUP: ReadonlyMap<string, { long: string; short?: string }> = new Map();
 
 interface SearchResultsProps {
+  /** The search as submitted, a new object each time — see `useSearchRetry`. */
+  submission: object;
   /** The submitted search term. */
   query: string;
   /** All known languages, offered as the create-entry panel's picker when unscoped. */
@@ -73,6 +76,7 @@ interface SearchResultsProps {
  * until the new record has round-tripped PDS → Jetstream → ArangoDB.
  */
 export function SearchResults({
+  submission,
   query,
   languages,
   languageTag,
@@ -92,6 +96,7 @@ export function SearchResults({
    * shown as a failure reads as a broken dictionary.
    */
   const [failure, setFailure] = useState<"unreachable" | "rateLimited" | null>(null);
+  const retry = useSearchRetry(submission, failure !== null);
   /** Record URI written to the PDS but not yet seen back from the AppView. */
   const [syncingURI, setSyncingURI] = useState<string | null>(null);
   const [filter, setFilter] = useState<MatchFilter>("all");
@@ -109,7 +114,7 @@ export function SearchResults({
       setEntries,
       setFailure,
     );
-  }, [query, languageTag]);
+  }, [query, languageTag, retry]);
 
   useEffect(() => {
     if (syncingURI === null) return;

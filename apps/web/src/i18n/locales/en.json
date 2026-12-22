@@ -1157,6 +1157,7 @@
       "title": "Save your progress on your account?",
       "text": "Your levels, your courses and your practice days are in this browser only. Saved on your account, they follow you to your other devices.",
       "public": "What is saved there is public: anyone could see your level in each language you play, hidden ones included, your courses, the lessons you opened, listened to or finished, which days you practised and how many exercises you answered.",
+      "devices": "Anyone could also see how many devices you play on, and how many exercises you did on each.",
       "agree": "Save on my account",
       "refuse": "Keep in this browser"
     },

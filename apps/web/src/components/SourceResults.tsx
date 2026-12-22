@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { SEARCH_RATE_LIMIT_MS, type LanguageView, type SourceView } from "@leksis/types";
 import { searchSources } from "../lib/api";
 import { startSearch } from "../lib/search-request";
+import { useSearchRetry } from "../lib/use-search-retry";
 import { CreatePanel, type CreateActions } from "./CreatePanel";
 import type { SearchKind } from "../lib/search-kind";
 
@@ -12,6 +13,8 @@ const SYNC_POLL_MS = SEARCH_RATE_LIMIT_MS + 1_000;
 const SYNC_POLL_MAX_TRIES = 10;
 
 interface SourceResultsProps {
+  /** The search as submitted, a new object each time — see `useSearchRetry`. */
+  submission: object;
   /** The submitted search term. */
   query: string;
   /** All known languages, for the create chooser's pickers. */
@@ -36,6 +39,7 @@ interface SourceResultsProps {
  * served, so a fifty-hit list costs no PDS round trips at all.
  */
 export function SourceResults({
+  submission,
   query,
   languages,
   languageTag,
@@ -49,6 +53,7 @@ export function SourceResults({
   const [sources, setSources] = useState<SourceView[] | null>(null);
   /** Why there are no results — see the note in SearchResults. */
   const [failure, setFailure] = useState<"unreachable" | "rateLimited" | null>(null);
+  const retry = useSearchRetry(submission, failure !== null);
   /** A number published to the PDS but not yet seen back from the AppView. */
   const [syncingOclc, setSyncingOclc] = useState<string | null>(null);
 
@@ -60,7 +65,7 @@ export function SourceResults({
       setSources,
       setFailure,
     );
-  }, [query, languageTag]);
+  }, [query, languageTag, retry]);
 
   useEffect(() => {
     if (syncingOclc === null) return;

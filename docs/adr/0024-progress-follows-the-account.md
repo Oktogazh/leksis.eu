@@ -51,7 +51,8 @@ browser, though, can read and write its own account's PDS.
    - **Courses.** The last change wins, so a course removed on one device goes on the others. Finished
      lessons are never lost; the earliest date is kept.
 7. **A device's name in the record is random** and made for that alone. The session's key and secret
-   are never in it. The number of devices used can be read from it.
+   are never in it. The number of devices used, and the exercises done on each, can be read from it;
+   the notice says so (decision 10).
 
 ### A record can be edited by its owner
 
@@ -68,7 +69,9 @@ browser, though, can read and write its own account's PDS.
 
 10. **The notice of ADR-0023 now covers all of it**, and says that levels (hidden languages included),
     courses and finished lessons are public. Someone who agreed to practice days alone is asked again;
-    until they agree, only days are written.
+    until they agree, only days are written. It also says, in one sentence, that the number of
+    devices and the exercises done on each are public (Alan, 23 December). That sentence was added
+    before any release carried the notice, so nobody who had agreed needs to be asked again.
 11. **A record already there means that its owner agreed** on another device: a new device does not
     ask.
 12. **"Remove from my account" deletes the progress record with the days.** Each device keeps what it

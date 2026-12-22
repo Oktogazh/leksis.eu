@@ -113,6 +113,13 @@ that teaches.
     "Discard my changes" and "Export as files" (a zip the importer accepts) go with it.
   - Not in this version: the learners' view, sentences made from moments of a recording, restoring an earlier
     version, starting a course in the app.
+- **A failed dictionary search can be run again with the same word**: Search does it, for words,
+  translations and sources, and asks again for the list of languages if that is what failed. An answer
+  already on screen is not asked for twice, and the rate limit is unchanged.
+- **The notice before saving on the account** also says that the number of devices, and the exercises done
+  on each, are public. Nobody is asked again: no release has carried the notice yet.
+- "Building a course" no longer invites teachers to write to the project: Leksis does not take courses
+  from other teachers yet, and the page says so.
 
 ## Before Christmas: levels, contests, languages (unreleased)
 
