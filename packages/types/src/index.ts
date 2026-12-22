@@ -52,3 +52,4 @@ export * from "./selection.js";
 export * from "./course.js";
 export * from "./practice.js";
 export * from "./lesson-progress.js";
+export * from "./progress.js";

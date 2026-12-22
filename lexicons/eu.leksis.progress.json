@@ -1,0 +1,99 @@
+{
+  "lexicon": 1,
+  "id": "eu.leksis.progress",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "Where a learner stands on Leksis: their level in each language, the languages they hide, their courses and finished lessons. It lets progress follow the account from one device to another. Client-side data: the browser writes it to the learner's own PDS and reads it back, and the AppView does not index it. Like any record it is public, so the app says so before writing the first one. A singleton (rkey \"self\").",
+      "key": "literal:self",
+      "record": {
+        "type": "object",
+        "required": ["languages", "hidden", "courses", "createdAt"],
+        "properties": {
+          "languages": {
+            "type": "array",
+            "maxLength": 1000,
+            "items": { "type": "ref", "ref": "#language" },
+            "description": "The languages practised, each listed once."
+          },
+          "hidden": {
+            "type": "array",
+            "maxLength": 1000,
+            "items": { "type": "ref", "ref": "#hidden" },
+            "description": "Languages hidden from the progress page, or shown again: the last change of each."
+          },
+          "courses": {
+            "type": "array",
+            "maxLength": 100,
+            "items": { "type": "ref", "ref": "#course" },
+            "description": "Courses added, removed or begun, each listed once."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "datetime",
+            "description": "Client-declared creation time of this record version."
+          }
+        }
+      }
+    },
+    "language": {
+      "type": "object",
+      "required": ["language", "rating", "deviation", "volatility", "lastPlayedAt", "parts"],
+      "properties": {
+        "language": { "type": "string", "format": "language", "description": "BCP 47 tag, lower case." },
+        "rating": { "type": "integer", "minimum": 0, "maximum": 4000, "description": "Glicko-2 rating." },
+        "deviation": { "type": "integer", "minimum": 1, "maximum": 350, "description": "Rating deviation: the rating's uncertainty." },
+        "volatility": { "type": "integer", "minimum": 1, "maximum": 1000000, "description": "Glicko-2 volatility, in millionths." },
+        "lastPlayedAt": { "type": "string", "format": "datetime" },
+        "parts": {
+          "type": "array",
+          "maxLength": 100,
+          "items": { "type": "ref", "ref": "#part" },
+          "description": "Rounds counted per device, so that two copies merge without losing or repeating any."
+        }
+      }
+    },
+    "part": {
+      "type": "object",
+      "required": ["id", "rounds", "undone"],
+      "properties": {
+        "id": { "type": "string", "maxLength": 32, "description": "A random name for one device, used nowhere else. It gives access to nothing." },
+        "rounds": { "type": "integer", "minimum": 0, "description": "Rated rounds played on that device." },
+        "undone": { "type": "integer", "minimum": 0, "description": "Rounds taken back there by contesting the exercise." }
+      }
+    },
+    "hidden": {
+      "type": "object",
+      "required": ["language", "hidden", "changedAt"],
+      "properties": {
+        "language": { "type": "string", "format": "language" },
+        "hidden": { "type": "boolean" },
+        "changedAt": { "type": "string", "format": "datetime" }
+      }
+    },
+    "course": {
+      "type": "object",
+      "required": ["plugin", "added", "lessons"],
+      "properties": {
+        "plugin": { "type": "string", "maxLength": 64, "description": "Id of the plugin that carries the course." },
+        "added": { "type": "boolean", "description": "False once the learner removed the course." },
+        "changedAt": { "type": "string", "format": "datetime", "description": "When it was added or removed." },
+        "lessons": {
+          "type": "array",
+          "maxLength": 500,
+          "items": { "type": "ref", "ref": "#lesson" },
+          "description": "The lessons finished, each listed once."
+        }
+      }
+    },
+    "lesson": {
+      "type": "object",
+      "required": ["lesson", "listened", "doneAt"],
+      "properties": {
+        "lesson": { "type": "string", "maxLength": 32, "description": "Id of the lesson within its course." },
+        "listened": { "type": "boolean", "description": "True when its recording was listened to in full." },
+        "doneAt": { "type": "string", "format": "datetime" }
+      }
+    }
+  }
+}

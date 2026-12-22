@@ -5,7 +5,8 @@
 //     kept in this browser's localStorage, every round is kept server-side;
 //  2. offline: a small reserve of ready rounds (item + exercise document + chosen mask) per
 //     studied language, and a queue of answers that is sent when the network returns;
-//  3. an AT Proto account later (the PDS is the login; attaching a DID waits for the API).
+//  3. an AT Proto account: the session is kept under its name (learner-owner.ts), and if the learner
+//     agrees, where they stand follows them through their PDS (`exchangeProgress`, practice.ts).
 
 import { comparer } from "@leksis/glicko";
 import {
@@ -23,6 +24,7 @@ import {
   type CorpusViewResponse,
   type LearnerSessionResponse,
   type LearnerCourseRequest,
+  type LearnerProgress,
   type LearnerView,
   type LearnItem,
   type Mask,
@@ -30,9 +32,12 @@ import {
   type PlayableLanguagesResponse,
   type PluginSummary,
   type PluginsResponse,
+  type ProgressRequest,
+  type ProgressResponse,
   type Rating,
   type RatingHistoryResponse,
 } from "@leksis/types";
+import { learnerKey, learnerOwner, setLearnerOwner } from "./learner-owner";
 import { maskFitsRules, provisionalMask } from "./learn-masks";
 
 const BASE = (import.meta.env.VITE_API_URL ?? "/api").replace(/\/$/, "");
@@ -83,7 +88,7 @@ const empty = (): LocalState => ({ secret: null, learner: null, queue: [], reser
 let S: LocalState = load();
 function load(): LocalState {
   try {
-    const s = { ...empty(), ...(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") as Partial<LocalState>) };
+    const s = { ...empty(), ...(JSON.parse(localStorage.getItem(learnerKey(STORAGE_KEY)) ?? "{}") as Partial<LocalState>) };
     // Rounds kept ahead by an older version (before v0.33.0) lack `key`, `masks` and `isNew`:
     // drop them rather than play a round the page and the server can no longer read.
     const reserve: LocalState["reserve"] = {};
@@ -97,7 +102,7 @@ function load(): LocalState {
 }
 function save(): void {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(S));
+    localStorage.setItem(learnerKey(STORAGE_KEY), JSON.stringify(S));
   } catch {
     // Storage full or unavailable: play goes on, only offline play is lost.
   }
@@ -111,6 +116,13 @@ export function onLocalChange(f: () => void): () => void {
 export const localState = (): Readonly<LocalState> => S;
 export function setPreference(p: Partial<Pick<LocalState, "study" | "hint" | "keyboard">>): void {
   S = { ...S, ...p };
+  save();
+}
+
+/** An account connected: the learner session is theirs from now on. Call it before any page is shown. */
+export function connectLearner(did: string): void {
+  if (!setLearnerOwner(did)) return;
+  S = load();
   save();
 }
 
@@ -409,6 +421,21 @@ export async function fetchMe(): Promise<LearnerView> {
   S = { ...S, me };
   save();
   return me;
+}
+
+/**
+ * Give the server what the account's record holds, and get back what this session then knows.
+ * Answers waiting to be sent go first, so that they are in it.
+ */
+export async function exchangeProgress(did: string, progress: LearnerProgress | null): Promise<LearnerProgress> {
+  await synchronize();
+  if (learnerOwner() !== did) throw new Error("this browser holds another learner's session");
+  const before = courseWrites;
+  const res = await http<ProgressResponse>("PUT", "/learn/me/progress", { progress } satisfies ProgressRequest);
+  const ratings = Object.fromEntries(Object.entries(res.me.languages).map(([language, v]) => [language, v.rating]));
+  S = { ...S, me: courseWrites === before ? res.me : { ...res.me, courses: S.me?.courses ?? res.me.courses }, ratings: { ...S.ratings, ...ratings } };
+  save();
+  return res.progress;
 }
 
 let courseWrites = 0;

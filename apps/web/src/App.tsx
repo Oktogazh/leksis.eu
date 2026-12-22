@@ -14,7 +14,9 @@ import { LessonPage } from "./pages/LessonPage";
 import { CorpusPage } from "./pages/CorpusPage";
 import { DocsPage } from "./pages/DocsPage";
 import { fetchLanguages } from "./lib/api";
-import { connectPractice } from "./lib/practice";
+import { syncLessons } from "./lib/course-client";
+import { connectLearner, exchangeProgress, localState, onLocalChange } from "./lib/learn-client";
+import { connectPractice, progressChanged } from "./lib/practice";
 import { sectionFromLocation, type Section } from "./lib/routes";
 
 /**
@@ -72,6 +74,8 @@ export default function App() {
   const { t, i18n } = useTranslation();
   const { status, agent, did } = useSession();
   const section = useSection();
+  /** The learner session is the connected account's: pages read it as soon as they show. */
+  const [ready, setReady] = useState(false);
 
   // Refreshes the kept language names (lib/language-names.ts). The kept ones serve until then,
   // and stay if this fails.
@@ -80,12 +84,31 @@ export default function App() {
   }, [i18n]);
 
   useEffect(() => {
-    if (status !== "loading") connectPractice(agent, did);
+    if (status === "loading") return;
+    if (did) connectLearner(did);
+    connectPractice(agent, did, async (account, record) => {
+      // Lessons finished offline first, so that they are in what the server gives back.
+      await syncLessons();
+      return exchangeProgress(account, record);
+    });
+    setReady(true);
   }, [status, agent, did]);
+
+  // A level, a course or a hidden language changed: the account's record follows.
+  useEffect(() => {
+    let last = localState().me;
+    return onLocalChange(() => {
+      const { me } = localState();
+      if (me === last) return;
+      const moved = JSON.stringify(me) !== JSON.stringify(last);
+      last = me;
+      if (moved) progressChanged();
+    });
+  }, []);
 
   // Hold the chrome back until we know whether a session was restored, so a
   // connected user never sees the logged-out header flash past.
-  if (status === "loading") return <LoadingScreen />;
+  if (status === "loading" || !ready) return <LoadingScreen />;
 
   return (
     <LoginPromptProvider>

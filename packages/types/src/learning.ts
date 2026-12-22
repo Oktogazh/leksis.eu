@@ -1,8 +1,10 @@
 // Learning (ADR-0022 §14–19): the exercise documents, the attempts log and the learners of
-// the `leksis` database, and the `/learn/*` API contract. None of this is a PDS record: the
-// PDS is only the login (§18); ratings and attempts live in ArangoDB.
+// the `leksis` database, and the `/learn/*` API contract. None of this is a PDS record: ratings and
+// attempts live in ArangoDB. A learner who agrees keeps a copy of where they stand on their PDS
+// (progress.ts).
 
 import type { CourseProgress, LearnerCourse } from "./lesson-progress.js";
+import type { LearnerProgress } from "./progress.js";
 
 /** What an exercise is built on: a corpus segment, or a dictionary entry's headword (§15). */
 export type ItemKind = "segment" | "entry";
@@ -167,6 +169,15 @@ export interface LearnerLanguage {
   recent: string[];
   /** Scores of the last `successWindow` rated rounds, oldest first. Absent before v0.34.0. */
   outcomes?: number[];
+  /**
+   * Rounds of the learner's other devices, taken up from their account's record. `plays` counts them
+   * too, so those played here are the difference.
+   */
+  others?: Record<string, { rounds: number; undone: number }>;
+  /** Rounds taken back here by a contest. */
+  undone?: number;
+  /** Rounds still to play before this level, taken up from an account, moves the ratings of gaps. */
+  unconfirmed?: number;
 }
 
 /** `learners` document. Anonymous first (a session secret), a DID later (§9). */
@@ -180,6 +191,10 @@ export interface LearnerDoc {
   known: string[];
   /** Languages kept out of the progress page and the language bar. Nothing of theirs is deleted. */
   hidden?: string[];
+  /** When each language was last hidden or shown again. Absent for changes made before 2026-12-23. */
+  hiddenAt?: Record<string, string>;
+  /** This session's name in the account's public record (`ProgressPart`): random, never `_key` or the secret. */
+  part?: string;
   /** Per plugin: the last lesson opened, and what was done of each lesson (ADR-0023). */
   courses?: Record<string, CourseProgress>;
   createdAt: string;
@@ -214,6 +229,18 @@ export const LEARNING_SETTINGS = {
   calibrateShare: 0.5,
   /** …and, of those, the share that opens a fresh item even when a trial mask is near. */
   freshShare: 0.3,
+  /**
+   * A level taken up from the learner's account is a claim, since they can edit their record: its RD
+   * is raised to how far it moves this session's level, at most this, so that a wrong one is soon
+   * corrected.
+   */
+  takenUpRd: 200,
+  /**
+   * Until it is confirmed by playing, such a level does not move the gaps' ratings, which everyone
+   * shares: one round for this many points of difference, at most `confirmRounds`.
+   */
+  confirmPoints: 20,
+  confirmRounds: 20,
   /** A stored mask is played only when its rating is at most this far from the learner's target. */
   nearMask: 150,
   /** Random gaps drawn at most in search of one that starts near the learner's target. */
@@ -255,6 +282,12 @@ export interface LearnerUpdateRequest {
   hidden?: string[];
 }
 
+/** PUT /learn/me/progress → the learner once the account's progress is taken up, and the same for its record. */
+export interface ProgressResponse {
+  me: LearnerView;
+  progress: LearnerProgress;
+}
+
 /** A learner's rating in one language once a round was played. */
 export interface RatingPoint {
   at: string;
@@ -265,8 +298,10 @@ export interface RatingPoint {
 /** GET /learn/me/history?language= */
 export interface RatingHistoryResponse {
   language: string;
-  /** Rated rounds, those taken back by a contest left out. */
+  /** Rated rounds played here, those taken back by a contest left out. */
   rounds: number;
+  /** Rounds played on the learner's other devices: they are not on the curve, which ends at the common level. */
+  elsewhere?: number;
   /** Oldest first. A long history is thinned to the first round and the last one of equal spans of time (`HISTORY_POINTS`). */
   points: RatingPoint[];
 }

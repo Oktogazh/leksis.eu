@@ -46,8 +46,7 @@ that teaches.
   rating as elsewhere: `GET /learn/next?course=`. With few sentences, all come round before any comes
   back. Before the first lesson is finished, it says so and leads to the course.
 - **`PUT /learn/me/courses/:plugin`** (`added`, `dismissedOn`) and `courses` in `GET /learn/me`: the
-  server gives back what was added, opened, finished and put away, so another browser holding the same
-  learner session agrees. A learner is still one browser session, not an account.
+  server gives back what was added, opened, finished and put away.
 - **Practice days**, on `/progress`: one square per day over the last year, light for an exercise or a
   lesson opened, full for a recording listened to in full, and the number of days in a row, also on
   the home page. Days are the learner's own, in their time zone.
@@ -72,6 +71,18 @@ that teaches.
   and to its gaps nobody has played, so the next deploy applies it. Ratings moved by answers stay, and
   importing again changes nothing.
 - **Answering an exercise in a hidden language shows it again**, on `/progress` and in the language bar.
+- **Progress follows the account** ([ADR-0024](docs/adr/0024-progress-follows-the-account.md)). A learner
+  who agrees finds their levels, hidden languages, courses and finished lessons on their other
+  devices. They are kept in one public record on their own PDS (new lexicon `eu.leksis.progress`). Two
+  devices played apart are put together, with every round counted once.
+  - The notice now covers all of it; someone who agreed to practice days alone is asked again. "Remove
+    from my account" deletes the record too, and no other device writes it back without asking.
+  - `PUT /learn/me/progress` takes up what the record holds and gives back what the session knows. No
+    account is verified or stored: a request changes only its own session. A level taken up is
+    held as less certain, and moves no gap's rating until a few rounds confirm it.
+  - Each account has its own learner session in a browser, so two people sharing one no longer mix
+    their levels. What was done logged out goes to the first account that connects.
+  - The rating curve says when rounds were played on another device, and ends at the common level.
 
 ## Before Christmas: levels, contests, languages (unreleased)
 

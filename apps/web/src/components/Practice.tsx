@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalS
 import { useTranslation } from "react-i18next";
 import { practiceDate, practiceLevel, practiceStreak, practiceWeeks, shiftPracticeDate, type PracticeDay, type PracticeDays } from "@leksis/types";
 import { useLoginPrompt } from "../auth/LoginPrompt";
-import { choosePractice, onPracticeChange, practiceView, withdrawPractice } from "../lib/practice";
+import { choosePractice, chooseProgress, onPracticeChange, practiceView, withdrawPractice } from "../lib/practice";
 import { progressPath } from "../lib/routes";
 import { Link } from "./Link";
 
@@ -47,24 +47,27 @@ export function PracticeStreak() {
 }
 
 /**
- * Asked before the first day is saved on the learner's account, since a PDS is public. On the home
+ * Asked before anything is saved on the learner's account, since a PDS is public. On the home
  * page it waits until there is something to save; `always` shows it before that.
  */
 export function PracticeNotice({ always = false, onChosen }: { always?: boolean; onChosen?: () => void }) {
   const { t } = useTranslation();
-  const { place, unsaved } = usePractice();
-  if (place !== "ask" || (!unsaved && !always)) return null;
+  const { place, unsaved, progress } = usePractice();
+  // Someone who agreed to the days alone is asked again before their levels are written.
+  const more = progress === "ask";
+  if (!more && (place !== "ask" || (!unsaved && !always))) return null;
   const choose = (choice: "agreed" | "refused") => {
-    choosePractice(choice);
+    if (more) chooseProgress(choice);
+    else choosePractice(choice);
     onChosen?.();
   };
   return (
     <section aria-labelledby="practice-ask" className="mb-5 rounded-2xl border bg-surface px-5 py-4">
       <h2 id="practice-ask" className="font-semibold text-content">
-        {t("practice.ask.title")}
+        {t(more ? "practice.askMore.title" : "practice.ask.title")}
       </h2>
-      <p className="mt-1 max-w-2xl text-sm text-content-muted">{t("practice.ask.text")}</p>
-      <p className="mt-1 max-w-2xl text-sm text-content">{t("practice.ask.public")}</p>
+      <p className="mt-1 max-w-2xl text-sm text-content-muted">{t(more ? "practice.askMore.text" : "practice.ask.text")}</p>
+      <p className="mt-1 max-w-2xl text-sm text-content">{t(more ? "practice.askMore.public" : "practice.ask.public")}</p>
       <div className="mt-3 flex flex-wrap gap-2">
         <button type="button" onClick={() => choose("agreed")} className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-fg hover:bg-primary-hover">
           {t("practice.ask.agree")}
@@ -233,7 +236,7 @@ function Grid({ days, weeks, today }: { days: PracticeDays; weeks: string[][]; t
 /** Where the days are kept, and how to change it. */
 function Place({ onDone }: { onDone: () => void }) {
   const { t } = useTranslation();
-  const { place, failed, saved } = usePractice();
+  const { place, failed, saved, progress, progressSaved } = usePractice();
   const { requestLogin } = useLoginPrompt();
   const [step, setStep] = useState<"idle" | "confirm" | "removing" | "error">("idle");
   if (place === "ask" || place === "loading") return null;
@@ -278,7 +281,7 @@ function Place({ onDone }: { onDone: () => void }) {
   return (
     <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm text-content-muted">
       <p>
-        {t(place === "agreed" ? (failed ? "practice.place.failed" : "practice.place.agreed") : place === "refused" ? "practice.place.refused" : "practice.place.browser")}
+        {t(place === "agreed" ? (failed ? "practice.place.failed" : progress === "agreed" ? "practice.place.agreed" : "practice.place.daysOnly") : place === "refused" ? "practice.place.refused" : "practice.place.browser")}
         {place === "refused" && saved > 0 && ` ${t("practice.place.stillSaved", { count: saved })}`}
       </p>
       {place === "browser" && (
@@ -291,7 +294,12 @@ function Place({ onDone }: { onDone: () => void }) {
           {t("practice.place.save")}
         </button>
       )}
-      {saved > 0 && place !== "browser" && (
+      {place === "agreed" && progress === "refused" && (
+        <button type="button" onClick={() => chooseProgress("agreed")} className={link}>
+          {t("practice.place.saveMore")}
+        </button>
+      )}
+      {(saved > 0 || progressSaved) && place !== "browser" && (
         <button type="button" onClick={() => setStep("confirm")} className={link}>
           {t("practice.place.withdraw")}
         </button>

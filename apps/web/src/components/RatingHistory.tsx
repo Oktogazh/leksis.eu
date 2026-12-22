@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent } from "react";
 import { useTranslation } from "react-i18next";
 import type { RatingHistoryResponse, RatingPoint } from "@leksis/types";
 import { useLanguageName } from "../lib/language-names";
-import { fetchHistory } from "../lib/learn-client";
+import { fetchHistory, localState, onLocalChange } from "../lib/learn-client";
 import { ratingScale, timeTicks } from "../lib/history-axes";
 import { learnPath, navigateTo } from "../lib/routes";
 import { useWidth } from "../lib/use-width";
@@ -20,6 +20,8 @@ export function RatingHistory({ language, onClose }: { language: string; onClose
   const [history, setHistory] = useState<RatingHistoryResponse | null>(null);
   const [error, setError] = useState("");
   const section = useRef<HTMLElement>(null);
+  // Changes when rounds of another device are taken up while the panel is open.
+  const plays = useSyncExternalStore(onLocalChange, () => localState().me?.languages[language]?.plays);
 
   useEffect(() => {
     let stale = false;
@@ -27,12 +29,15 @@ export function RatingHistory({ language, onClose }: { language: string; onClose
     fetchHistory(language)
       .then((h) => !stale && setHistory(h))
       .catch((err) => !stale && setError(err instanceof Error ? err.message : String(err)));
-    // The language was clicked further down the page: bring what it opened into view.
-    section.current?.focus({ preventScroll: true });
-    section.current?.scrollIntoView({ block: "nearest" });
     return () => {
       stale = true;
     };
+  }, [language, plays]);
+
+  useEffect(() => {
+    // The language was clicked further down the page: bring what it opened into view.
+    section.current?.focus({ preventScroll: true });
+    section.current?.scrollIntoView({ block: "nearest" });
   }, [language]);
 
   const shown = history?.language === language ? history : null;
@@ -63,6 +68,7 @@ export function RatingHistory({ language, onClose }: { language: string; onClose
       {error && <p className="py-6 text-danger">{t("progress.error", { message: error })}</p>}
       {!shown && !error && <p className="py-6 text-content-muted">{t("progress.loading")}</p>}
       {shown && !shown.points.length && <p className="py-6 text-content-muted">{t("progress.historyNone")}</p>}
+      {shown && !!shown.elsewhere && <p className="mt-3 text-xs text-content-muted">{t("progress.historyElsewhere", { count: shown.elsewhere })}</p>}
       {shown && shown.points.length > 0 && <Chart points={shown.points} label={t("progress.historyLabel", { language: name(language) })} />}
     </section>
   );

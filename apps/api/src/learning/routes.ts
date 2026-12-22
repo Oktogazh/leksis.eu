@@ -3,7 +3,8 @@
 //
 // Identity: an anonymous learner session, `X-Learner-Session: <secret>` (returned once by
 // POST /learn/sessions). The API is never in the AT Proto auth path (ADR-0002), so attaching a
-// DID to a learner waits for a server-verifiable proof; `did` stays null for now.
+// DID to a learner waits for a server-verifiable proof; `did` stays null for now. Progress still
+// follows an account: the browser carries it to and from the account's record (`/me/progress`).
 
 import { Hono, type Context } from "hono";
 import type { Database } from "arangojs";
@@ -17,6 +18,7 @@ import {
   type LearnerCourseRequest,
   type LessonProgressRequest,
   type MasksAddRequest,
+  type ProgressRequest,
 } from "@leksis/types";
 import { saveLearnerCourse, saveLessonProgress } from "../courses/progress";
 import { LearnError, LearningService } from "./service";
@@ -71,6 +73,7 @@ export function learnRoutes(db: Database, opts: { unlimited?: boolean } = {}): H
   const attempts = new Limiter(1_500, 250);
   const writes = new Limiter(600);
   const lessons = new Limiter(1_200);
+  const exchanges = new Limiter(400);
   const limit = (l: Limiter, key: string) => {
     if (!opts.unlimited) l.check(key);
   };
@@ -94,6 +97,11 @@ export function learnRoutes(db: Database, opts: { unlimited?: boolean } = {}): H
     const l = await learner(c);
     const b = await body<{ known?: unknown; hidden?: unknown }>(c);
     return c.json(await S.updateLearner(l, b));
+  });
+  app.put("/me/progress", async (c) => {
+    const l = await learner(c);
+    limit(exchanges, l._key);
+    return c.json(await S.exchangeProgress(l, await body<ProgressRequest>(c)));
   });
   app.get("/me/history", async (c) => {
     const l = await learner(c);

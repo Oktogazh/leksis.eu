@@ -7,7 +7,7 @@ import { LessonText, timecodesOf, useCourseText } from "../components/LessonText
 import { courseState, courseTitle, fetchLesson, lessonProgress, pickLanguage, pickText, recordLesson, syncLessons } from "../lib/course-client";
 import { Link } from "../components/Link";
 import { HttpError, localState, onLocalChange } from "../lib/learn-client";
-import { noteLesson } from "../lib/practice";
+import { noteLesson, progressChanged } from "../lib/practice";
 import { learnPath, lessonPath, pluginPath } from "../lib/routes";
 
 /** While playing: how often what was heard is kept in the browser, and sent. */
@@ -180,6 +180,7 @@ function Lesson({ lesson }: { lesson: LessonView }) {
   const finish = () => {
     setProgress(recordLesson(plugin, lesson.id, { finished: true }, duration));
     send();
+    progressChanged();
   };
 
   const days = progress.doneAt ? daysToNextLesson(progress.doneAt, course.rhythm?.every ?? "free") : 0;

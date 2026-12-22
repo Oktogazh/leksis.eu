@@ -4,7 +4,7 @@ import type { LearnerView } from "@leksis/types";
 import { PracticeSection } from "../components/Practice";
 import { RatingHistory } from "../components/RatingHistory";
 import { useLanguageName } from "../lib/language-names";
-import { fetchMe, playedLanguages, setHidden } from "../lib/learn-client";
+import { fetchMe, localState, onLocalChange, playedLanguages, setHidden } from "../lib/learn-client";
 import { layoutRadar, LINE_HEIGHT, radarAngle } from "../lib/radar-layout";
 import { navigateTo, progressPath } from "../lib/routes";
 import { useWidth } from "../lib/use-width";
@@ -53,6 +53,9 @@ export function ProgressPage({ language: open }: { language: string | null }) {
       .then(setMe)
       .catch((err) => setError(err instanceof Error ? err.message : String(err)));
   }, []);
+
+  // Levels taken up from the account while the page is open.
+  useEffect(() => onLocalChange(() => setMe((shown) => shown && (localState().me ?? shown))), []);
 
   const rows: Row[] = useMemo(
     () =>

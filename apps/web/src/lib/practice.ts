@@ -8,16 +8,30 @@
 //
 // Nothing is written before the learner has agreed, since a PDS is public. Logged out, or refused,
 // the grid stays here.
+//
+// Where the learner stands (levels, hidden languages, courses, finished lessons) goes with it, in one
+// `eu.leksis.progress` record. It needs no part kept aside: two copies of it merge by themselves
+// (packages/types/src/progress.ts). It is agreed to apart, as `progress`, since someone may have
+// agreed to the days alone.
 
 import type { Agent } from "@atproto/api";
 import {
   addPractice,
+  isEmptyProgress,
   LEKSIS_PRACTICE_COLLECTION,
+  LEKSIS_PROGRESS_COLLECTION,
+  LEKSIS_PROGRESS_RKEY,
   mergePracticeDays,
+  mergeProgress,
+  NO_PROGRESS,
   parsePracticeRecord,
+  parseProgress,
   practiceDate,
+  sameProgress,
   subtractPractice,
+  type LearnerProgress,
   type LeksisPracticeRecord,
+  type LeksisProgressRecord,
   type PracticeDay,
   type PracticeDays,
 } from "@leksis/types";
@@ -43,6 +57,10 @@ interface Sending {
 
 interface Account {
   choice?: "agreed" | "refused";
+  /** The same for the progress record. Absent: not asked yet. */
+  progress?: "agreed" | "refused";
+  /** The progress record was on the PDS when last looked at. */
+  progressSaved?: boolean;
   /** The days on its PDS, as last read or written. */
   saved: Record<string, PracticeDay>;
   sending?: Sending;
@@ -91,7 +109,13 @@ function update(change: (s: Store) => void): void {
 
 const accountOf = (s: Store, did: string): Account => (s.accounts[did] ??= { saved: {} });
 
-let session: { agent: Agent; did: string } | null = null;
+/**
+ * The learner session of this browser: takes up what the account's record holds (null: no record)
+ * and gives back what it then knows.
+ */
+export type ExchangeProgress = (did: string, record: LearnerProgress | null) => Promise<LearnerProgress>;
+
+let session: { agent: Agent; did: string; exchange: ExchangeProgress | null } | null = null;
 /** The PDS was read since this account connected: only then is it known whether to ask. */
 let known = false;
 let failed = false;
@@ -108,6 +132,10 @@ export interface PracticeView {
   unsaved: boolean;
   /** Days known to be on the account's PDS. */
   saved: number;
+  /** Levels, courses and finished lessons. `ask`: the days are saved, and the learner has not been asked about these. */
+  progress: "browser" | "ask" | "agreed" | "refused";
+  /** They are known to be on the account's PDS. */
+  progressSaved: boolean;
 }
 
 let snapshot: PracticeView | null = null;
@@ -120,7 +148,11 @@ export function practiceView(): PracticeView {
   const days = mergePracticeDays(account?.saved, own, s.unsaved[""]);
   const unsaved = Object.keys({ ...own, ...s.unsaved[""] }).length > 0;
   const place = !session ? "browser" : (account?.choice ?? (known ? "ask" : "loading"));
-  snapshot = { days, place, failed: failed && unsaved, unsaved, saved: Object.keys(account?.saved ?? {}).length };
+  const progress = place === "agreed" ? (account?.progress ?? (known ? "ask" : "browser")) : place === "refused" ? "refused" : "browser";
+  snapshot = {
+    days, place, failed: failed && unsaved, unsaved, saved: Object.keys(account?.saved ?? {}).length,
+    progress, progressSaved: account?.progressSaved === true,
+  };
   return snapshot;
 }
 
@@ -147,9 +179,9 @@ export const noteLesson = (plugin: string, lesson: string, listened: boolean): v
 
 // ---- the account -------------------------------------------------------------------------------
 
-/** Called when the connected account changes. */
-export function connectPractice(agent: Agent | null, did: string | null): void {
-  session = agent && did ? { agent, did } : null;
+/** Called when the connected account changes. Without `exchange`, only the days are saved. */
+export function connectPractice(agent: Agent | null, did: string | null, exchange: ExchangeProgress | null = null): void {
+  session = agent && did ? { agent, did, exchange } : null;
   known = false;
   failed = false;
   if (session) update((s) => void (s.last = did));
@@ -157,13 +189,24 @@ export function connectPractice(agent: Agent | null, did: string | null): void {
   void syncPractice();
 }
 
-/** The learner's answer to the notice. */
+/** The learner's answer to the notice, for the days and for where they stand. */
 export function choosePractice(choice: "agreed" | "refused"): void {
   if (!session) return;
   const { did } = session;
-  update((s) => void (accountOf(s, did).choice = choice));
+  update((s) => void Object.assign(accountOf(s, did), { choice, progress: choice }));
   if (choice === "agreed") void syncPractice();
 }
+
+/** The answer of someone who had agreed to the days alone. */
+export function chooseProgress(choice: "agreed" | "refused"): void {
+  if (!session) return;
+  const { did } = session;
+  update((s) => void (accountOf(s, did).progress = choice));
+  if (choice === "agreed") void syncPractice();
+}
+
+/** A level, a course, a finished lesson or a hidden language changed: saved with the next days. */
+export const progressChanged = (): void => saveSoon();
 
 let timer: ReturnType<typeof setTimeout> | undefined;
 function saveSoon(): void {
@@ -188,11 +231,19 @@ export function syncPractice(reread = true): Promise<void> {
     if (!current) return;
     try {
       await alone(async () => {
-        if (reread || !known) await readDays(current.agent, current.did);
-        if (session !== current) return;
+        const connected = () => session === current;
+        const { agent, did, exchange } = current;
+        // Before anything is written: the records may have been removed from another device, the days
+        // with them.
+        const found = exchange && (await readProgress(agent, did));
+        const gone = !!exchange && !found && read().accounts[did]?.progressSaved === true;
+        if (reread || !known || gone) await readDays(agent, did);
+        if (!connected()) return;
+        if (exchange) noteProgress(did, found);
         known = true;
         changed();
-        await saveDays(current.agent, current.did, () => session === current);
+        await saveDays(agent, did, connected);
+        if (exchange) await saveProgress(agent, did, exchange, found, connected);
       });
       failed = false;
     } catch (err) {
@@ -329,9 +380,73 @@ function settle(did: string, sent: Sending, now: LeksisPracticeRecord): void {
   });
 }
 
+// ---- where the learner stands ------------------------------------------------------------------
+
+interface FoundProgress {
+  cid: string | null;
+  /** Null when what is stored cannot be understood: written by something newer, or by hand. */
+  progress: LearnerProgress | null;
+}
+
+/** The account's progress record; null when it has none. */
+async function readProgress(agent: Agent, did: string): Promise<FoundProgress | null> {
+  let data: { cid?: string; value: unknown };
+  try {
+    ({ data } = await agent.com.atproto.repo.getRecord({ repo: did, collection: LEKSIS_PROGRESS_COLLECTION, rkey: LEKSIS_PROGRESS_RKEY }));
+  } catch (err) {
+    if (errorName(err) === "RecordNotFound") return null;
+    throw err;
+  }
+  return { cid: data.cid ?? null, progress: parseProgress(data.value) };
+}
+
+function noteProgress(did: string, found: FoundProgress | null): void {
+  update((s) => {
+    const account = accountOf(s, did);
+    if (found) {
+      // The record is there: this learner has already agreed, to it and to the days, on another device.
+      account.choice ??= "agreed";
+      if (account.choice === "agreed") account.progress ??= "agreed";
+    } else if (account.progressSaved && account.progress === "agreed") {
+      // Removed from another device: nothing goes back without asking again.
+      delete account.progress;
+      if (!Object.keys(account.saved).length) delete account.choice;
+    }
+    account.progressSaved = found !== null;
+  });
+}
+
+async function saveProgress(agent: Agent, did: string, exchange: ExchangeProgress, first: FoundProgress | null, connected: () => boolean): Promise<void> {
+  const agreed = () => connected() && read().accounts[did]?.progress === "agreed";
+  let found = first;
+  for (let turn = 0; turn < 6; turn++) {
+    if (!agreed()) return;
+    const theirs = found ? found.progress : NO_PROGRESS;
+    // Never overwritten with the little that was understood of it. "Remove from my account" clears it.
+    if (!theirs) throw new Error("the progress record cannot be read");
+    const merged = mergeProgress(theirs, await exchange(did, found && theirs));
+    if (!agreed() || isEmptyProgress(merged) || (found && sameProgress(merged, theirs))) return;
+    const record: LeksisProgressRecord = { $type: LEKSIS_PROGRESS_COLLECTION, ...merged, createdAt: new Date().toISOString() };
+    try {
+      await agent.com.atproto.repo.putRecord({
+        repo: did, collection: LEKSIS_PROGRESS_COLLECTION, rkey: LEKSIS_PROGRESS_RKEY, record: { ...record }, swapRecord: found?.cid ?? null,
+      });
+      update((s) => void (accountOf(s, did).progressSaved = true));
+      return;
+    } catch (err) {
+      if (errorName(err) !== "InvalidSwap") throw err;
+      // Another device wrote in between: put together with what it wrote.
+      found = await readProgress(agent, did);
+      noteProgress(did, found);
+    }
+  }
+  throw new Error("the progress record keeps changing");
+}
+
 /**
- * Keep the grid in this browser only: the days saved on the PDS come back here and their records are
- * deleted. Throws when it could not finish; what is left can be deleted by calling it again.
+ * Keep everything in this browser only: the progress record is deleted (the learner session holds the
+ * same), the days saved on the PDS come back here and their records are deleted. Throws when it could
+ * not finish; what is left can be deleted by calling it again.
  */
 export function withdrawPractice(): Promise<void> {
   const current = session;
@@ -340,6 +455,9 @@ export function withdrawPractice(): Promise<void> {
   choosePractice("refused");
   const run = queue.then(() =>
     alone(async () => {
+      // Nothing to do when there is none: deleting twice is accepted.
+      await agent.com.atproto.repo.deleteRecord({ repo: did, collection: LEKSIS_PROGRESS_COLLECTION, rkey: LEKSIS_PROGRESS_RKEY });
+      update((s) => void (accountOf(s, did).progressSaved = false));
       // An attempt cut short may have arrived: settle it before reading the days.
       const sending = read().accounts[did]?.sending;
       await readDays(agent, did);

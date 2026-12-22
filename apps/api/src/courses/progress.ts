@@ -86,13 +86,14 @@ export async function saveLearnerCourse(db: Database, learner: string, plugin: s
     if (!found) throw new LearnError(404, "course not found");
     if (found === "private") throw new LearnError(403, "the lessons of this plugin are private");
   }
+  const at = new Date().toISOString();
   return updateCourse(db, learner, plugin, (course) => {
     if (!course && added !== true) throw new LearnError(404, "course not added");
     return {
       lastLesson: course?.lastLesson ?? null,
       lastOpenedAt: course?.lastOpenedAt ?? null,
       lessons: {},
-      ...(added === undefined ? {} : { addedAt: added ? (course?.addedAt ?? new Date().toISOString()) : null }),
+      ...(added === undefined || added === !!course?.addedAt ? {} : { addedAt: added ? at : null, changedAt: at }),
       ...(dismissedOn === undefined ? {} : { dismissedOn }),
     };
   });

@@ -2,6 +2,8 @@
 
 - **Status:** **Accepted** on 2026-12-22. The contract is built; the lesson page, the course in the
   app, the activity grid and the editor follow.
+- **Amended by:** [ADR-0024](0024-progress-follows-the-account.md) (decision 14 and the default on what
+  is added: levels, courses and finished lessons follow the account).
 - **Date:** 2026-12-22
 - **Deciders:** Alan Kersaudy
 - **Amends:** ADR-0022 decisions 9 (play is never chosen by plugin) and 18 (no progress records on
@@ -104,8 +106,8 @@ the end, and without running anything of theirs in the app.
 - **An exercise counts when its verdict is final**, "I don't know" included. A lesson already finished
   fills its square again when its recording is heard in full in one sitting.
 - **A streak is not broken by a day that is not over.** At zero, the home page shows nothing.
-- **What is added belongs to the learner session**, as ratings do. It follows someone to a second
-  device only once a learner can be tied to an account (open since ADR-0022).
+- ~~**What is added belongs to the learner session**, as ratings do. It follows someone to a second
+  device only once a learner can be tied to an account (open since ADR-0022).~~ See ADR-0024.
 
 ## Consequences
 

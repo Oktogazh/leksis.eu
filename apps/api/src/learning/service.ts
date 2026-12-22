@@ -22,6 +22,7 @@ import {
   maskStart,
   normalizeLanguageTag,
   ownEntry,
+  parseProgress,
   roundAim,
   type AttemptDoc,
   type AttemptRequest,
@@ -41,12 +42,14 @@ import {
   type Mask,
   type MaskProposal,
   type NextItemResponse,
+  type ProgressResponse,
   type RatingHistoryResponse,
   type RatingPoint,
 } from "@leksis/types";
-import { practicePool } from "../courses/read";
+import { courseAccess, practicePool } from "../courses/read";
 import { contestOutcome, contestReason } from "./contest";
 import { thinHistory } from "./history";
+import { newPart, progressOf, takeUp } from "./progress";
 import { checkProposal, fitsRules, maskId, nextState, scoreAnswer, summarize } from "./masks";
 
 export class LearnError extends Error {
@@ -126,12 +129,49 @@ export class LearningService {
 
   /** Replace the lists of languages sent: `known` (hint languages), `hidden` (progress and language bar). */
   async updateLearner(l: LearnerDoc, body: { known?: unknown; hidden?: unknown }): Promise<LearnerView> {
-    const patch: Pick<Partial<LearnerDoc>, "known" | "hidden"> = {};
+    const patch: Pick<Partial<LearnerDoc>, "known" | "hidden" | "hiddenAt"> = {};
     if (body.known !== undefined) patch.known = languageList(body.known, "known", 20);
-    if (body.hidden !== undefined) patch.hidden = languageList(body.hidden, "hidden", 1000);
+    if (body.hidden !== undefined) {
+      const [before, after] = [l.hidden ?? [], languageList(body.hidden, "hidden", 1000)];
+      const at = now();
+      const changed = [...before.filter((x) => !after.includes(x)), ...after.filter((x) => !before.includes(x))];
+      patch.hidden = after;
+      patch.hiddenAt = Object.fromEntries(changed.map((x) => [x, at]));
+    }
     if (!Object.keys(patch).length) throw new LearnError(400, "send known or hidden");
     await this.db.collection("learners").update(l._key, patch);
     return this.view({ ...l, ...patch });
+  }
+
+  /**
+   * Take up the progress an account's record holds, and give back what this session then knows, for
+   * that record (`progress.ts`). Whose record it is is neither asked nor kept: sending someone
+   * else's changes only the sender's own session.
+   */
+  async exchangeProgress(l: LearnerDoc, body: { progress?: unknown }): Promise<ProgressResponse> {
+    const claim = body.progress == null ? null : parseProgress(body.progress);
+    if (body.progress != null && !claim) throw new LearnError(400, "invalid progress");
+    // As when adding one by hand, a private course cannot be added.
+    const closed = new Set<string>();
+    for (const { plugin } of claim?.courses ?? []) {
+      if (!ownEntry(l.courses, plugin)?.addedAt && (await courseAccess(this.db, plugin)) !== "open") closed.add(plugin);
+    }
+    const learners = this.db.collection("learners");
+    for (let i = 0; i < 10; i++) {
+      const doc = (await learners.document(l._key)) as LearnerDoc & { _rev: string };
+      const part = doc.part ?? newPart();
+      const patch: Partial<LearnerDoc> = { ...(claim ? takeUp(doc, part, claim, closed) : {}), ...(doc.part ? {} : { part }) };
+      if (!Object.keys(patch).length) return { me: this.view(doc), progress: progressOf(doc, part) };
+      try {
+        const saved = (await learners.update(l._key, patch, { ifMatch: doc._rev, mergeObjects: true, returnNew: true })).new as LearnerDoc;
+        return { me: this.view(saved), progress: progressOf(saved, part) };
+      } catch (err) {
+        // 1200: the document changed meanwhile (an answer, another tab). Recompute.
+        if ((err as { errorNum?: number }).errorNum !== 1200) throw err;
+        await new Promise((r) => setTimeout(r, 10 + Math.random() * 40 * (i + 1)));
+      }
+    }
+    throw new LearnError(409, "learner is busy, try again");
   }
 
   /** The learner's rating in a language after each rated round, read from the attempts log. */
@@ -143,7 +183,13 @@ export class LearningService {
         SORT a.receivedAt
         RETURN { at: a.receivedAt, r: a.learnerAfter.r, rd: a.learnerAfter.rd }`);
     const points = (await cursor.all()) as RatingPoint[];
-    return { language, rounds: points.length, points: thinHistory(points, HISTORY_POINTS) };
+    const st = l.languages[language];
+    const elsewhere = Object.values(st?.others ?? {}).reduce((sum, p) => sum + p.rounds, 0);
+    const rounds = points.length;
+    // Rounds played on another device are not in this log: the curve ends at the level they led to.
+    if (st?.lastPlayedAt && elsewhere && (rounds === 0 || points[rounds - 1]!.r !== st.rating.r))
+      points.push({ at: rounds ? [st.lastPlayedAt, points[rounds - 1]!.at].sort()[1]! : st.lastPlayedAt, r: st.rating.r, rd: st.rating.rd });
+    return { language, rounds, elsewhere, points: thinHistory(points, HISTORY_POINTS) };
   }
 
   /** The learner's state in one language, its RD grown by the time since the last round. */
@@ -503,7 +549,8 @@ export class LearningService {
       if (s.score !== null) {
         const round = playRound2(st.rating, mask.rating, s.score);
         learnerAfter = round.learner.after;
-        maskAfter = round.mask.after;
+        // A level taken up from an account is a claim: it moves no gap until some rounds confirm it.
+        if (!st.unconfirmed) maskAfter = round.mask.after;
         weight = round.learner.weight;
       }
       const counted = s.verdict !== "almost";
@@ -541,13 +588,16 @@ export class LearningService {
           };
           await trx.step(() => this.db.collection("exercises").save(doc));
         }
-        const patch: Partial<Pick<LearnerDoc, "languages" | "hidden">> = {};
+        const patch: Partial<Pick<LearnerDoc, "languages" | "hidden" | "hiddenAt">> = {};
         if (s.score !== null) {
           const outcomes = [...(st.outcomes ?? []), s.score].slice(-LEARNING_SETTINGS.successWindow);
-          patch.languages = { [language]: { ...st, rating: learnerAfter, plays: st.plays + 1, lastPlayedAt: at, outcomes } };
+          patch.languages = { [language]: { ...st, rating: learnerAfter, plays: st.plays + 1, lastPlayedAt: at, outcomes, ...(st.unconfirmed ? { unconfirmed: st.unconfirmed - 1 } : {}) } };
         }
         // Answering in a hidden language shows it again, rated round or not.
-        if (learner.hidden?.includes(language)) patch.hidden = learner.hidden.filter((x) => x !== language);
+        if (learner.hidden?.includes(language)) {
+          patch.hidden = learner.hidden.filter((x) => x !== language);
+          patch.hiddenAt = { [language]: at };
+        }
         if (Object.keys(patch).length) {
           await trx.step(() =>
             this.db.collection("learners").update(l._key, patch, { ifMatch: learner._rev, mergeObjects: true }),
@@ -613,7 +663,7 @@ export class LearningService {
         await trx.step(() => this.db.collection("exercises").update(ex._key, exPatch, { ifMatch: ex._rev, mergeObjects: false }));
         if (st && a.score !== null) {
           await trx.step(() =>
-            this.db.collection("learners").update(l._key, { languages: { [a.language]: { ...st, rating, ...(outcomes ? { outcomes } : {}) } } }, { ifMatch: learner._rev, mergeObjects: true }),
+            this.db.collection("learners").update(l._key, { languages: { [a.language]: { ...st, rating, undone: (st.undone ?? 0) + 1, ...(outcomes ? { outcomes } : {}) } } }, { ifMatch: learner._rev, mergeObjects: true }),
           );
         }
         await trx.step(() => attempts.update(a._key, { contested: { scope, reason, at } }, { ifMatch: a._rev }));

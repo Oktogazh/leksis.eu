@@ -53,6 +53,8 @@ export interface LessonProgress {
 export interface CourseProgress {
   /** When the learner added the course; null or absent when it is not added. Removing it keeps the rest. */
   addedAt?: string | null;
+  /** When the learner last added or removed it. Absent for a change made before 2026-12-23. */
+  changedAt?: string;
   /** The learner's own day (`practiceDate`) for which they put the home banner away. */
   dismissedOn?: string | null;
   lastLesson: string | null;
@@ -71,7 +73,7 @@ export interface LessonProgressRequest {
 }
 
 /** A learner's place in a course as the server gives it back (GET /learn/me). */
-export interface LearnerCourse extends Required<Omit<CourseProgress, "lessons">> {
+export interface LearnerCourse extends Required<Omit<CourseProgress, "lessons" | "changedAt">> {
   lessons: Record<string, Omit<LessonProgress, "played">>;
 }
 

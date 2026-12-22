@@ -3,7 +3,10 @@
 import { beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
 import type { Agent } from "@atproto/api";
-import { LEKSIS_PRACTICE_COLLECTION, practiceDate, shiftPracticeDate, type LeksisPracticeRecord } from "@leksis/types";
+import {
+  LEKSIS_PRACTICE_COLLECTION, LEKSIS_PROGRESS_COLLECTION, mergeProgress, NO_PROGRESS, practiceDate, sameProgress, shiftPracticeDate,
+  type LearnerProgress, type LeksisPracticeRecord, type LeksisProgressRecord,
+} from "@leksis/types";
 
 const KEY = "leksis.practice.v1";
 const stored = new Map<string, string>();
@@ -14,7 +17,7 @@ Object.defineProperty(globalThis, "navigator", { value: {}, configurable: true }
 console.error = () => undefined; // Failures are provoked here.
 const P = await import("../src/lib/practice");
 
-type Op = "list" | "get" | "put" | "delete";
+type Op = "list" | "get" | "put" | "putProgress" | "delete";
 /** `down`: nothing arrives. `lost`: it arrives, its answer does not. `twice`: the browser sends it again. */
 type Trouble = "down" | "lost" | "twice" | undefined;
 const failure = (error: string) => Object.assign(new Error(error), { error });
@@ -22,6 +25,9 @@ const failure = (error: string) => Object.assign(new Error(error), { error });
 class FakePds {
   records = new Map<string, { cid: string; value: LeksisPracticeRecord }>();
   puts = 0;
+  /** The progress record, apart from the days. */
+  progress: { cid: string; value: LeksisProgressRecord } | null = null;
+  progressPuts = 0;
   trouble: (op: Op) => Trouble = () => undefined;
   private n = 0;
 
@@ -48,13 +54,25 @@ class FakePds {
         const records = all.slice(from, from + 100).map(([date, r]) => ({ uri: `at://did/${LEKSIS_PRACTICE_COLLECTION}/${date}`, ...r }));
         return { data: { records, cursor: from + 100 < all.length ? String(from + 100) : undefined } };
       },
-      getRecord: async ({ rkey }: { rkey: string }) => {
+      getRecord: async ({ rkey, collection }: { rkey: string; collection: string }) => {
         fail(this.trouble("get"));
+        if (collection === LEKSIS_PROGRESS_COLLECTION) {
+          if (!this.progress) throw failure("RecordNotFound");
+          return { data: this.progress };
+        }
         const found = this.records.get(rkey);
         if (!found) throw failure("RecordNotFound");
         return { data: found };
       },
-      putRecord: async ({ rkey, record, swapRecord }: { rkey: string; record: LeksisPracticeRecord; swapRecord: string | null }) => {
+      putRecord: async ({ rkey, collection, record, swapRecord }: { rkey: string; collection: string; record: LeksisPracticeRecord; swapRecord: string | null }) => {
+        if (collection === LEKSIS_PROGRESS_COLLECTION) {
+          const t = this.trouble("putProgress");
+          if (t === "down") fail(t);
+          if ((this.progress?.cid ?? null) !== swapRecord) throw failure("InvalidSwap");
+          this.progressPuts++;
+          this.progress = { cid: `c${++this.n}`, value: record as unknown as LeksisProgressRecord };
+          return fail(t);
+        }
         const t = this.trouble("put");
         if (t === "down") fail(t);
         if ((this.records.get(rkey)?.cid ?? null) !== swapRecord) throw failure("InvalidSwap");
@@ -62,6 +80,9 @@ class FakePds {
         this.store(rkey, record);
         if (t === "twice") throw failure("InvalidSwap");
         fail(t);
+      },
+      deleteRecord: async () => {
+        this.progress = null;
       },
       applyWrites: async ({ writes }: { writes: { rkey: string }[] }) => {
         const t = this.trouble("delete");
@@ -219,4 +240,109 @@ test("with its server down, an account is not asked anything and nothing is lost
   P.noteRound();
   await connect();
   assert.deepEqual([P.practiceView().place, shown()], ["loading", 1]);
+});
+
+// ---- the progress record ------------------------------------------------------------------------
+
+/** Another device's rounds in a language, or this one's. */
+const played = (device: string, rounds: number, rating = 500): LearnerProgress => ({
+  ...NO_PROGRESS,
+  languages: [{ language: "br", rating, deviation: 80, volatility: 60_000, lastPlayedAt: "2026-12-20T10:00:00.000Z", parts: [{ id: `p${device.repeat(16)}`, rounds, undone: 0 }] }],
+});
+/** The learner session behind the page. */
+let mine: LearnerProgress;
+const connectAll = async (did = "did:a") => {
+  P.connectPractice(pds.agent(), did, async (_did, record) => (mine = mergeProgress(mine, record ?? NO_PROGRESS)));
+  await P.syncPractice();
+};
+const rounds = (p: LearnerProgress | undefined) => p?.languages[0]?.parts.reduce((sum, x) => sum + x.rounds, 0);
+const elsewhere = (p: LearnerProgress) => (pds.progress = { cid: `e${rounds(p)}`, value: { $type: LEKSIS_PROGRESS_COLLECTION, ...p, createdAt: "" } });
+
+test("levels are written only once agreed to, and then once", async () => {
+  mine = played("a", 3);
+  P.noteRound();
+  await connectAll();
+  assert.deepEqual([P.practiceView().place, pds.progress], ["ask", null]);
+  P.choosePractice("agreed");
+  await P.syncPractice();
+  await P.syncPractice();
+  assert.deepEqual([rounds(pds.progress?.value), pds.progressPuts, pds.puts], [3, 1, 1]);
+  assert.deepEqual([P.practiceView().progress, P.practiceView().progressSaved], ["agreed", true]);
+});
+
+test("someone who agreed to the days alone is asked again before their levels are written", async () => {
+  mine = played("a", 3);
+  await connect();
+  P.choosePractice("agreed");
+  // As the version before this one left it.
+  const s = JSON.parse(stored.get(KEY)!);
+  delete s.accounts["did:a"].progress;
+  stored.set(KEY, JSON.stringify(s));
+  P.noteRound();
+  await connectAll();
+  assert.deepEqual([P.practiceView().progress, pds.progress, pds.rounds()], ["ask", null, 1]);
+  P.chooseProgress("refused");
+  P.noteRound();
+  await P.syncPractice();
+  assert.deepEqual([P.practiceView().place, P.practiceView().progress, pds.progress, pds.rounds()], ["agreed", "refused", null, 2]);
+  P.chooseProgress("agreed");
+  await P.syncPractice();
+  assert.equal(rounds(pds.progress!.value), 3);
+});
+
+test("a second device takes up the record without being asked, and adds its own rounds", async () => {
+  elsewhere(played("b", 40));
+  mine = played("a", 3);
+  await connectAll();
+  assert.deepEqual([rounds(mine), rounds(pds.progress!.value), P.practiceView().place], [43, 43, "agreed"]);
+  assert.ok(sameProgress(mine, pds.progress!.value));
+});
+
+test("another device writing in between, or an answer that never comes, loses nothing", async () => {
+  elsewhere(played("b", 40));
+  mine = played("a", 3);
+  let first = true;
+  pds.trouble = (op) => {
+    if (op !== "putProgress" || !first) return undefined;
+    first = false;
+    elsewhere(played("b", 50));
+    return undefined;
+  };
+  await connectAll();
+  assert.deepEqual([rounds(mine), rounds(pds.progress!.value)], [53, 53]);
+  mine = mergeProgress(mine, played("a", 9));
+  only("putProgress", "lost");
+  await P.syncPractice();
+  only("putProgress", undefined);
+  await P.syncPractice();
+  assert.deepEqual([rounds(mine), rounds(pds.progress!.value), pds.progressPuts], [59, 59, 2]);
+});
+
+test("removed from the account: nothing goes back without asking, here or on another device", async () => {
+  mine = played("a", 3);
+  P.noteRound();
+  await connectAll();
+  P.choosePractice("agreed");
+  await P.syncPractice();
+  await P.withdrawPractice();
+  await P.syncPractice();
+  assert.deepEqual([pds.progress, pds.records.size, P.practiceView().place, P.practiceView().progressSaved], [null, 0, "refused", false]);
+  P.choosePractice("agreed");
+  await P.syncPractice();
+  assert.equal(rounds(pds.progress!.value), 3);
+  // Another device removes everything.
+  pds.progress = null;
+  pds.records.clear();
+  P.noteRound();
+  await P.syncPractice(false);
+  await P.syncPractice();
+  assert.deepEqual([pds.progress, P.practiceView().place], [null, "ask"]);
+});
+
+test("a record that cannot be read is left as it is, and the days are still saved", async () => {
+  pds.progress = { cid: "x", value: { $type: LEKSIS_PROGRESS_COLLECTION, languages: "?" } as unknown as LeksisProgressRecord };
+  mine = played("a", 3);
+  P.noteRound();
+  await connectAll();
+  assert.deepEqual([pds.progress.cid, pds.rounds()], ["x", 1]);
 });

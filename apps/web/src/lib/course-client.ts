@@ -17,6 +17,7 @@ import {
   type Localized,
   type PlayedRange,
 } from "@leksis/types";
+import { learnerKey } from "./learner-owner";
 import { http, HttpError, raw, updateCourse } from "./learn-client";
 
 const known = new Map<string, CourseView>();
@@ -72,7 +73,7 @@ let memory: Store = {};
 /** Read from storage each time: another tab may have written since. */
 function readAll(): Store {
   try {
-    return (JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null") as Store | null) ?? memory;
+    return (JSON.parse(localStorage.getItem(learnerKey(STORAGE_KEY)) ?? "null") as Store | null) ?? memory;
   } catch {
     return memory;
   }
@@ -81,7 +82,7 @@ function readAll(): Store {
 function write(key: string, p: LocalProgress): void {
   memory = { ...readAll(), [key]: p };
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(memory));
+    localStorage.setItem(learnerKey(STORAGE_KEY), JSON.stringify(memory));
   } catch {
     // Storage full or unavailable: kept until the page is closed.
   }
