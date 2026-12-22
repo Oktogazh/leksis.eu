@@ -145,4 +145,72 @@
   .docs-prose th {
     @apply font-semibold;
   }
+
+  /*
+   * Lesson texts (components/LessonText.tsx), on top of .docs-prose: they may hold any ordinary
+   * HTML. `contain` keeps whatever an author writes inside the text's own box.
+   */
+  .lesson-text {
+    contain: paint;
+    @apply -mx-2 px-2 pb-1;
+  }
+  .lesson-text [id] {
+    scroll-margin-top: 8rem;
+  }
+  /* The page's own title is above. */
+  .lesson-text h1 {
+    @apply mt-2 text-2xl;
+  }
+  .lesson-text a:focus-visible,
+  .lesson-text summary:focus-visible {
+    @apply rounded outline outline-2 outline-offset-1 outline-primary;
+  }
+  .lesson-text h2:first-child {
+    @apply mt-2;
+  }
+  .lesson-text blockquote {
+    @apply mb-4 border-l-2 pl-4 text-content-muted;
+  }
+  .lesson-text hr {
+    @apply my-6;
+  }
+  .lesson-text img {
+    @apply inline-block h-auto max-w-full;
+  }
+  .lesson-text summary {
+    @apply cursor-pointer font-medium;
+  }
+  /* A phrase of the recording, and when it is heard. */
+  .lesson-text[data-player="on"] a[data-second]:not([data-lesson]) {
+    @apply -mx-1 rounded px-1 py-0.5 font-medium text-content no-underline hover:bg-surface-muted;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .lesson-text[data-player="on"] a[data-second]:not([data-lesson])::after {
+    content: attr(data-time);
+    @apply ml-1.5 font-mono text-xs font-normal text-primary;
+  }
+  .lesson-text[data-player="on"] a[data-second][aria-current]:not([data-lesson]) {
+    @apply bg-primary/15 hover:bg-primary/15;
+  }
+  .lesson-text[data-player="off"] a[data-second]:not([data-lesson]) {
+    @apply text-content no-underline;
+  }
+
+  /* The player's position: only the thumb is drawn, over the strip of what was heard. */
+  .lesson-seek {
+    @apply absolute inset-0 m-0 h-full w-full cursor-pointer appearance-none bg-transparent focus:outline-none;
+  }
+  .lesson-seek::-webkit-slider-thumb {
+    @apply h-4 w-4 appearance-none rounded-full border-2 border-solid border-surface bg-content;
+  }
+  .lesson-seek::-moz-range-thumb {
+    @apply h-3 w-3 rounded-full border-2 border-solid border-surface bg-content;
+  }
+  .lesson-seek:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 3px rgb(var(--color-ring));
+  }
+  .lesson-seek:focus-visible::-moz-range-thumb {
+    box-shadow: 0 0 0 3px rgb(var(--color-ring));
+  }
 }

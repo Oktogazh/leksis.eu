@@ -432,3 +432,47 @@ export type CourseDraftDoc = {
       lesson: Partial<LessonContent> & { id: string };
     }
 );
+
+// ---- Reading a course -------------------------------------------------------------------
+
+/** One lesson in a course's list: no text, no link to its recording. */
+export interface LessonSummary {
+  id: string;
+  title: Localized;
+  /** Seconds of its recording; null when it has none. */
+  duration: number | null;
+  /** How many sentences it introduces. */
+  sentences: number;
+}
+
+/** GET /courses/:plugin: the published course. */
+export interface CourseView {
+  plugin: string;
+  /** Falls back to `pluginTitle`. */
+  title: Localized | null;
+  pluginTitle: string;
+  /** Markdown as written. Render it through `@leksis/course`, never directly. */
+  description: Localized | null;
+  teaches: string;
+  textLanguages: string[];
+  rhythm: CourseRhythm | null;
+  version: string;
+  revision: number;
+  /** In course order. */
+  lessons: LessonSummary[];
+}
+
+/** GET /courses/:plugin/lessons/:lesson: one published lesson, with what its page shows around it. */
+export interface LessonView {
+  id: string;
+  title: Localized;
+  /** Markdown as written. Render it through `@leksis/course`, never directly. */
+  text: Localized;
+  media: LessonMedia | null;
+  practice: LessonPractice | null;
+  /** 1 for the first lesson. */
+  position: number;
+  previous: LessonSummary | null;
+  next: LessonSummary | null;
+  course: Pick<CourseView, "plugin" | "title" | "pluginTitle" | "teaches" | "textLanguages" | "rhythm"> & { lessons: number };
+}

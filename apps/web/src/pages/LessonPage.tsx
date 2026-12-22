@@ -1,0 +1,275 @@
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import { parseTimecode, type LessonSummary, type LessonView, type PlayedRange } from "@leksis/types";
+import { LessonPlayer, type LessonPlayerHandle } from "../components/LessonPlayer";
+import { LessonText, timecodesOf, useCourseText } from "../components/LessonText";
+import { daysToNextLesson, fetchLesson, lessonProgress, pickLanguage, pickText, recordLesson, syncLessons } from "../lib/course-client";
+import { HttpError } from "../lib/learn-client";
+import { lessonPath, navigateTo, pluginPath } from "../lib/routes";
+
+/** While playing: how often what was heard is kept in the browser, and sent. */
+const KEEP_EVERY_MS = 3_000;
+const SEND_EVERY_MS = 30_000;
+
+function Link({ href, className, children }: { href: string; className?: string; children: ReactNode }) {
+  return (
+    <a
+      href={href}
+      onClick={(e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        navigateTo(href);
+      }}
+      className={className}
+    >
+      {children}
+    </a>
+  );
+}
+
+const anchor = (hash: string) => {
+  try {
+    return decodeURIComponent(hash.slice(1));
+  } catch {
+    return hash.slice(1);
+  }
+};
+
+/** One lesson of a plugin's course: its recording, its text, and the way to the next one. */
+export function LessonPage({ plugin, lessonId }: { plugin: string; lessonId: string }) {
+  const { t } = useTranslation();
+  const [lesson, setLesson] = useState<LessonView | null>(null);
+  const [error, setError] = useState<Error | null>(null);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let stale = false;
+    setError(null);
+    fetchLesson(plugin, lessonId)
+      .then((l) => !stale && setLesson(l))
+      .catch((err: Error) => !stale && setError(err));
+    return () => {
+      stale = true;
+    };
+  }, [plugin, lessonId, attempt]);
+
+  const status = error instanceof HttpError ? error.status : 0;
+  return (
+    <main id="main-content" className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 sm:px-6">
+      {lesson ? (
+        <Lesson lesson={lesson} />
+      ) : (
+        <>
+          <Link href={pluginPath(plugin)} className="text-sm text-primary hover:underline">
+            {t("lesson.back", { course: plugin })}
+          </Link>
+          {!error && <p className="mt-4 text-content-muted">{t("common.loading")}</p>}
+          {error && (
+            <div role="alert" className="mt-4 space-y-3 text-content">
+              <p>
+                {status === 404 || status === 400
+                  ? t("lesson.notFound")
+                  : status === 403
+                    ? t("lesson.private")
+                    : t("lesson.loadError", { message: error.message })}
+              </p>
+              {![400, 403, 404].includes(status) && (
+                <button type="button" onClick={() => setAttempt((n) => n + 1)} className="rounded-lg border px-3 py-1.5 text-sm hover:border-primary">
+                  {t("lesson.retry")}
+                </button>
+              )}
+            </div>
+          )}
+        </>
+      )}
+    </main>
+  );
+}
+
+function Lesson({ lesson }: { lesson: LessonView }) {
+  const { t, i18n } = useTranslation();
+  const { course, media } = lesson;
+  const plugin = course.plugin;
+  const duration = media?.duration ?? null;
+  const language = pickLanguage(lesson.text, i18n.language, course.textLanguages);
+  const title = pickText(lesson.title, i18n.language, course.textLanguages);
+  const courseTitle = (course.title && pickText(course.title, i18n.language, course.textLanguages)) || course.pluginTitle;
+  const text = useCourseText(lesson.text[language] ?? "", plugin);
+  const marks = useMemo(() => timecodesOf(text), [text]);
+
+  const player = useRef<LessonPlayerHandle>(null);
+  const [progress, setProgress] = useState(() => lessonProgress(plugin, lesson.id));
+  const [reachable, setReachable] = useState(true);
+  const [current, setCurrent] = useState<number | null>(null);
+  // The address may ask for a second; otherwise start where the learner stopped.
+  const [start] = useState(() => parseTimecode(window.location.hash) ?? progress.position);
+
+  /** The playback since the last time it was kept. */
+  const unkept = useRef<{ position: number; played: PlayedRange[] } | null>(null);
+  const kept = useRef({ at: 0, sentAt: Date.now() });
+
+  const keep = useCallback(() => {
+    if (!unkept.current) return;
+    const p = recordLesson(plugin, lesson.id, unkept.current, duration);
+    unkept.current = null;
+    kept.current.at = Date.now();
+    setProgress(p);
+  }, [plugin, lesson.id, duration]);
+
+  const send = useCallback(() => {
+    keep();
+    kept.current.sentAt = Date.now();
+    void syncLessons().then(() => setProgress(lessonProgress(plugin, lesson.id)));
+  }, [keep, plugin, lesson.id]);
+
+  const onProgress = useCallback(
+    (second: number, played: PlayedRange[]) => {
+      // Heard to the end: the next visit starts from the beginning.
+      unkept.current = { position: duration !== null && second >= duration - 1 ? 0 : second, played };
+      // A seek lands a hair before the second it was given.
+      setCurrent(marks.filter((m) => m <= second + 0.05).pop() ?? null);
+      if (Date.now() - kept.current.at >= KEEP_EVERY_MS) keep();
+      if (Date.now() - kept.current.sentAt >= SEND_EVERY_MS) send();
+    },
+    [duration, marks, keep, send],
+  );
+
+  // Over as soon as the last needed second is heard, not at the next pause.
+  const { listened } = progress;
+  useEffect(() => {
+    if (listened) void syncLessons();
+  }, [listened]);
+
+  useEffect(() => {
+    recordLesson(plugin, lesson.id, { opened: true }, duration);
+    send();
+    const onHide = () => document.visibilityState === "hidden" && send();
+    document.addEventListener("visibilitychange", onHide);
+    window.addEventListener("pagehide", send);
+    return () => {
+      document.removeEventListener("visibilitychange", onHide);
+      window.removeEventListener("pagehide", send);
+      send();
+    };
+  }, [plugin, lesson.id, duration, send]);
+
+  useEffect(() => {
+    document.title = `${title} · ${courseTitle}`;
+    return () => {
+      document.title = "Leksis";
+    };
+  }, [title, courseTitle]);
+
+  // The address: a second of the recording, or a place in the text. It plays only when a click led
+  // here; an address opened from elsewhere waits for the learner.
+  useEffect(() => {
+    const follow = (first: boolean) => {
+      const hash = window.location.hash;
+      const second = parseTimecode(hash);
+      if (second !== null) player.current?.goTo(second, navigator.userActivation?.isActive ?? false);
+      const place = hash && second === null ? document.getElementById(anchor(hash)) : null;
+      if (place) place.scrollIntoView();
+      else if (first) window.scrollTo(0, 0);
+    };
+    follow(true);
+    const onAddress = () => follow(false);
+    window.addEventListener("popstate", onAddress);
+    return () => window.removeEventListener("popstate", onAddress);
+  }, []);
+
+  const finish = () => {
+    setProgress(recordLesson(plugin, lesson.id, { finished: true }, duration));
+    send();
+  };
+
+  const days = progress.doneAt ? daysToNextLesson(progress.doneAt, course.rhythm?.every ?? "free") : 0;
+
+  return (
+    <>
+      <Link href={pluginPath(plugin)} className="text-sm text-primary hover:underline">
+        {t("lesson.back", { course: courseTitle })}
+      </Link>
+      <p className="mt-5 text-sm text-content-muted">{t("lesson.position", { n: lesson.position, total: course.lessons })}</p>
+      <h1 className="mb-5 mt-1 text-3xl font-semibold tracking-tight text-content" lang={language}>
+        {title}
+      </h1>
+
+      {media && (
+        <LessonPlayer
+          ref={player}
+          media={media}
+          start={start}
+          heard={progress.played}
+          listened={progress.listened}
+          marks={marks}
+          onProgress={onProgress}
+          onStop={send}
+          onReachable={setReachable}
+        />
+      )}
+
+      <div className="mt-6">
+        <LessonText
+          html={text.html}
+          language={language}
+          current={current}
+          onSecond={media && reachable ? (second) => player.current?.goTo(second, true) : null}
+        />
+      </div>
+
+      <section className="mt-8 rounded-2xl border bg-surface p-4" aria-live="polite">
+        {progress.doneAt ? (
+          <>
+            <p className="font-medium text-content">✓ {t("lesson.done")}</p>
+            <p className="mt-1 text-sm text-content-muted">
+              {!lesson.next
+                ? t("lesson.last")
+                : days === 0
+                  ? t("lesson.nextReady")
+                  : days === 1
+                    ? t("lesson.nextTomorrow")
+                    : t("lesson.nextInDays", { days })}
+            </p>
+          </>
+        ) : (
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <button type="button" onClick={finish} className="rounded-lg bg-primary px-4 py-2 font-medium text-primary-fg hover:bg-primary-hover">
+              {t("lesson.finish")}
+            </button>
+            {media && <p className="min-w-0 flex-1 basis-60 text-sm text-content-muted">{t("lesson.finishNote")}</p>}
+          </div>
+        )}
+      </section>
+
+      <nav aria-label={t("lesson.nav")} className="mt-4 grid gap-3 sm:grid-cols-2">
+        <Neighbour lesson={lesson.previous} label={t("lesson.previous")} plugin={plugin} languages={course.textLanguages} />
+        <Neighbour lesson={lesson.next} label={t("lesson.next")} plugin={plugin} languages={course.textLanguages} end />
+      </nav>
+    </>
+  );
+}
+
+function Neighbour({
+  lesson,
+  label,
+  plugin,
+  languages,
+  end = false,
+}: {
+  lesson: LessonSummary | null;
+  label: string;
+  plugin: string;
+  languages: readonly string[];
+  end?: boolean;
+}) {
+  const { i18n } = useTranslation();
+  if (!lesson) return null;
+  return (
+    <Link href={lessonPath(plugin, lesson.id)} className={`rounded-2xl border bg-surface px-4 py-3 hover:border-primary ${end ? "sm:col-start-2 sm:text-right" : ""}`}>
+      <span className="block text-xs text-content-muted">{label}</span>
+      <span className="block font-medium text-content" lang={pickLanguage(lesson.title, i18n.language, languages)}>
+        {pickText(lesson.title, i18n.language, languages)}
+      </span>
+    </Link>
+  );
+}

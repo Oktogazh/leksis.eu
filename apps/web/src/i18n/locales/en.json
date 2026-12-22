@@ -1125,5 +1125,33 @@
     "hiddenTitle": "Hidden languages",
     "hiddenNote": "Kept out of this page and of the language bar. Their ratings are kept.",
     "allHidden": "Every language you play is hidden."
+  },
+  "lesson": {
+    "position": "Lesson {{n}} of {{total}}",
+    "back": "← {{course}}",
+    "notFound": "This lesson does not exist.",
+    "private": "The lessons of this plugin are private.",
+    "loadError": "Could not load the lesson: {{message}}",
+    "retry": "Try again",
+    "player": "Recording of the lesson",
+    "play": "Play",
+    "pause": "Pause",
+    "back10": "Back 10 seconds",
+    "seek": "Position in the recording",
+    "seekValue": "{{time}} of {{duration}}",
+    "loadingAudio": "Loading the recording…",
+    "unreachable": "The recording cannot be reached. The lesson can still be read.",
+    "heard": "{{percent}}% heard",
+    "heardAll": "Listened in full",
+    "finish": "I have finished",
+    "done": "Lesson finished",
+    "nextReady": "The next lesson is ready.",
+    "nextTomorrow": "The next lesson is recommended tomorrow. You can also open it now.",
+    "nextInDays": "The next lesson is recommended in {{days}} days. You can also open it now.",
+    "last": "This was the last lesson of the course so far.",
+    "nav": "Previous and next lessons",
+    "previous": "Previous lesson",
+    "next": "Next lesson",
+    "finishNote": "Hearing the whole recording, in one go or several, finishes the lesson too."
   }
 }

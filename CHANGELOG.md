@@ -12,7 +12,7 @@ that teaches.
 
 - **The course contract** ([ADR-0023](docs/adr/0023-courses.md)). A plugin may carry a course: lessons
   with a Markdown text per language, a recording (a link to a file) and the sentences they
-  introduce, and a recommended rhythm. Nothing shows in the app yet. Types and the validator are in
+  introduce, and a recommended rhythm. Types and the validator are in
   `packages/types/src/course.ts`.
 - **`packages/course`**, the one way a lesson text becomes HTML, for the importer, the lesson page
   and the coming editor: Markdown, then a sanitiser (DOMPurify) that lists everything it removes,
@@ -24,6 +24,19 @@ that teaches.
 - **Lexicon `eu.leksis.practice`**: one record per day of practice, on the learner's own PDS. Not
   written by the app yet, and not published as a schema yet.
 - Test fixture: the invented course `scripts/fixtures/courses/lxc-learning`.
+- **The lesson page**, `/store/<plugin>/lesson/<id>`: the recording in the app's own player, the text
+  with its timecodes (a click plays from that second, the phrase being heard is highlighted), links
+  between lessons, previous and next. An address can carry a second: `/store/fluens/lesson/6#215.5`.
+  Without a recording, or when its host cannot be reached, the page is the text. No page links to it
+  yet.
+- **A lesson is finished** when 95 % of the seconds of its recording were really played, over any
+  number of sittings (the player's bar shows which), or with "I have finished". The page then says when
+  the next one is recommended. Progress is kept in the browser first and sent when it can be; the
+  place where one stopped stays in the browser.
+- **Routes**: `GET /courses/:plugin` (the course and its lesson list) and
+  `GET /courses/:plugin/lessons/:lesson` read published content only; the lessons of a private plugin
+  are refused (403). `PUT /learn/me/courses/:plugin/lessons/:lesson` keeps a lesson's progress on the
+  learner (`learners.courses`). The rules are shared, in `packages/types/src/lesson-progress.ts`.
 - **The Breton course**, `apps/api/courses/fluens`: the first 9 lessons, those Alan has reviewed, with
   their recordings, and their 60 sentences in the corpus `br-fluens` (starting difficulty from 0, rising
   with the lesson). The French hints are drafts, marked `to-verify`. Not in the deploy import yet.

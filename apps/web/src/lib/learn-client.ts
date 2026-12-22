@@ -127,7 +127,7 @@ export class HttpError extends Error {
 
 const online = () => navigator.onLine !== false;
 
-async function raw<T>(method: string, path: string, body?: unknown, withSession = true): Promise<T> {
+export async function raw<T>(method: string, path: string, body?: unknown, withSession = true): Promise<T> {
   const headers: Record<string, string> = { "content-type": "application/json" };
   if (withSession && S.secret) headers[LEARNER_SESSION_HEADER] = S.secret;
   let res: Response;
@@ -157,7 +157,7 @@ function ensureSession(): Promise<void> {
 }
 
 /** An authenticated call; a session the server no longer knows (database reset) is replaced once. */
-async function http<T>(method: string, path: string, body?: unknown): Promise<T> {
+export async function http<T>(method: string, path: string, body?: unknown): Promise<T> {
   await ensureSession();
   const used = S.secret;
   try {

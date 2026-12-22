@@ -14,8 +14,10 @@ import {
   type AttemptRequest,
   type ContestRequest,
   type ExerciseCreateRequest,
+  type LessonProgressRequest,
   type MasksAddRequest,
 } from "@leksis/types";
+import { saveLessonProgress } from "../courses/progress";
 import { LearnError, LearningService } from "./service";
 
 /** In-memory per-key limiter: at most `perHour` hits an hour and one per `minIntervalMs`. */
@@ -67,6 +69,7 @@ export function learnRoutes(db: Database, opts: { unlimited?: boolean } = {}): H
   const sessions = new Limiter(30);
   const attempts = new Limiter(1_500, 250);
   const writes = new Limiter(600);
+  const lessons = new Limiter(1_200);
   const limit = (l: Limiter, key: string) => {
     if (!opts.unlimited) l.check(key);
   };
@@ -94,6 +97,12 @@ export function learnRoutes(db: Database, opts: { unlimited?: boolean } = {}): H
   app.get("/me/history", async (c) => {
     const l = await learner(c);
     return c.json(await S.history(l, languageParam(c.req.query("language"), "language")));
+  });
+
+  app.put("/me/courses/:plugin/lessons/:lesson", async (c) => {
+    const l = await learner(c);
+    limit(lessons, l._key);
+    return c.json(await saveLessonProgress(db, l._key, c.req.param("plugin"), c.req.param("lesson"), await body<LessonProgressRequest>(c)));
   });
 
   app.get("/next", async (c) => {

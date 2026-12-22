@@ -2,6 +2,8 @@
 // the `leksis` database, and the `/learn/*` API contract. None of this is a PDS record: the
 // PDS is only the login (§18); ratings and attempts live in ArangoDB.
 
+import type { CourseProgress } from "./lesson-progress.js";
+
 /** What an exercise is built on: a corpus segment, or a dictionary entry's headword (§15). */
 export type ItemKind = "segment" | "entry";
 
@@ -178,6 +180,8 @@ export interface LearnerDoc {
   known: string[];
   /** Languages kept out of the progress page and the language bar. Nothing of theirs is deleted. */
   hidden?: string[];
+  /** Per plugin: the last lesson opened, and what was done of each lesson (ADR-0023). */
+  courses?: Record<string, CourseProgress>;
   createdAt: string;
 }
 
