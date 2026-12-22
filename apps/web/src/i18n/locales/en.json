@@ -1127,7 +1127,7 @@
     "showLanguage": "Show {{language}} again",
     "hideError": "Could not save this change: {{message}}",
     "hiddenTitle": "Hidden languages",
-    "hiddenNote": "Kept out of this page and of the language bar. Their ratings are kept.",
+    "hiddenNote": "Kept out of this page and of the language bar until you play them again. Their ratings are kept.",
     "allHidden": "Every language you play is hidden."
   },
   "practice": {

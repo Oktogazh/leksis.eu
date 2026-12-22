@@ -108,7 +108,7 @@ export function CorpusPage({ corpusKey }: { corpusKey: string; language: string 
               <p className="mt-2 text-sm text-content">{view.corpus.summary}</p>
               <h3 className="mt-4 text-sm font-semibold text-content">{t("corpusView.citation")}</h3>
               <p className="mt-1 text-xs text-content-muted">{view.corpus.citation}</p>
-              <p className="mt-1 text-xs text-content-subtle">{view.corpus.licence} · {view.corpus.version}</p>
+              <p className="mt-1 text-xs text-content-subtle">{[view.corpus.licence, view.corpus.version].filter(Boolean).join(" · ")}</p>
             </section>
           </div>
 

@@ -12,7 +12,7 @@ import { test } from "node:test";
 import { isValidLanguageTag, type CorpusLine, type CorpusManifest } from "@leksis/types";
 import { FLORES_TO_BCP47, floresToBcp47 } from "./flores-codes";
 import { FLORES_DEV, FLORES_DEVTEST, loadFlores } from "./flores";
-import { loadCorpusDir, validateCorpus, type LoadedCorpus } from "./format";
+import { loadCorpusDir, manifestErrors, validateCorpus, type LoadedCorpus } from "./format";
 import { keyIndex, planCorpus, planLanguage, segmentKey } from "./import";
 import { allowedBecause, parseAllowList, resolveUploader } from "./uploaders";
 
@@ -46,6 +46,15 @@ const br: CorpusLine[] = [
   { address: 1, text: "Unan.", from: "en" },
   { address: 3, text: "Tri.", from: "en", state: "to-verify" },
 ];
+
+test("a corpus may have no licence, but not an empty one", () => {
+  const bare: CorpusManifest = { ...tiny({ en }).manifest };
+  delete bare.licence;
+  assert.deepEqual(manifestErrors(bare), []);
+  assert.equal(planCorpus({ manifest: bare, lines: new Map([["en", en]]) }, ctx).corpus.licence, null);
+  assert.match(manifestErrors({ ...bare, licence: "" }).join(), /licence/);
+  assert.match(manifestErrors({ ...bare, licence: null }).join(), /licence/);
+});
 
 test("FLORES table: 204 codes, unique valid lowercase tags", () => {
   const entries = Object.entries(FLORES_TO_BCP47);

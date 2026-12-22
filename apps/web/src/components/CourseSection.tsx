@@ -77,6 +77,8 @@ function Course({ course, isPrivate }: { course: CourseView; isPrivate: boolean 
 
   const language = course.description ? pickLanguage(course.description, i18n.language, textLanguages) : undefined;
   const text = useCourseText(language ? (course.description?.[language] ?? "") : "", plugin);
+  // The page's own heading is the plugin's title: the course's is shown only when it says something else.
+  const title = courseTitle(course, i18n.language);
   const titleLanguage = course.title ? pickLanguage(course.title, i18n.language, textLanguages) : undefined;
 
   const done = lessons.filter((l) => ownEntry(state.done, l.id) !== undefined);
@@ -85,9 +87,11 @@ function Course({ course, isPrivate }: { course: CourseView; isPrivate: boolean 
 
   return (
     <section className="space-y-4">
-      <h2 className="text-xl font-semibold text-content" lang={titleLanguage}>
-        {courseTitle(course, i18n.language)}
-      </h2>
+      {title !== course.pluginTitle && (
+        <h2 className="text-xl font-semibold text-content" lang={titleLanguage}>
+          {title}
+        </h2>
+      )}
       {isPrivate ? (
         <p className="text-sm text-content-muted">{t("lesson.private")}</p>
       ) : (

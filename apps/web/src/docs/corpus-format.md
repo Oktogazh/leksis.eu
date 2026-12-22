@@ -42,7 +42,7 @@ The validator and the importer live in `apps/api/src/corpus/`; the shipped corpo
 | `format` | yes | Always `1` for this version of the format. |
 | `id` | yes | Lowercase letters, digits and hyphens (at most 64). The corpus's key in the database. |
 | `title`, `summary`, `citation` | yes | Shown in the store and on the corpus page. |
-| `licence` | yes | An SPDX identifier, such as `CC-BY-SA-4.0`. |
+| `licence` | no | An SPDX identifier, such as `CC-BY-SA-4.0`. Leave it out when the sentences carry none: the store then shows nothing. |
 | `url` | no | Where the corpus comes from. |
 | `version` | yes | Bumped by every patch of the corpus. |
 | `sourceLanguage` | yes | The language the others were translated from. It must have a file. |
@@ -103,6 +103,10 @@ A **segment's key is derived from its text**, which gives three useful propertie
   together with its translation links: nothing is ever deleted;
 - translations are links between two sentences, not "the same address": the address is only
   provenance, so a sentence can one day be translated outside its corpus, or several times.
+
+A line's `difficulty` is the one thing updated in place: change it, import again, and the stored
+sentence takes the new value, as do its gaps nobody has played yet. A gap already played keeps the
+rating that answers gave it. Removing a `difficulty` changes nothing.
 
 An **edition** (one corpus in one language) is what lets you watch a corpus grow language by
 language: the corpus page shows, for every language, how many addresses are translated, to

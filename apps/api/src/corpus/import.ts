@@ -4,7 +4,8 @@
 // Idempotent and patch-shaped (ADR-0022 §11): a segment's key is derived from its corpus,
 // language, address and text, so re-importing the same corpus writes nothing new, and a
 // changed text becomes a new segment while the old one keeps `current: false`. Nothing is
-// ever deleted.
+// ever deleted. A starting difficulty changed in the files reaches the stored sentence and its
+// masks nobody has played; a rating moved by answers is never touched.
 
 import { createHash } from "node:crypto";
 import { aql, type Database } from "arangojs";
@@ -12,10 +13,12 @@ import type {
   CorpusDoc,
   EditionDoc,
   EditionRow,
+  ExerciseDoc,
   PluginDoc,
   SegmentDoc,
   TranslationEdge,
 } from "@leksis/types";
+import { reseedUnplayed, summarize } from "../learning/masks";
 import type { LoadedCorpus } from "./format";
 import { ensureCorpusCollections } from "./schema";
 
@@ -135,7 +138,7 @@ export function planCorpus(c: LoadedCorpus, ctx: ImportContext): { plugin: Plugi
       plugin: m.plugin.id,
       title: m.title,
       summary: m.summary,
-      licence: m.licence,
+      licence: m.licence ?? null,
       citation: m.citation,
       url: m.url ?? null,
       version: m.version,
@@ -158,6 +161,10 @@ export interface ImportResult {
   edgesCreated: number;
   edgesArchived: number;
   editions: number;
+  /** Stored sentences whose starting difficulty the files changed. */
+  difficultiesChanged: number;
+  /** Exercises with an unplayed mask moved to its new starting difficulty. */
+  exercisesReseeded: number;
 }
 
 const BATCH = 5000;
@@ -169,6 +176,44 @@ async function importBatches(db: Database, collection: string, docs: object[]): 
     created += r.created;
   }
   return created;
+}
+
+/**
+ * Bring the stored starting difficulties in line with the files: absolute values, so a second run
+ * changes nothing. Only this corpus's sentences, and only those the files grade. Masks still at
+ * the start follow, whatever an interrupted run left behind; a mask that was played keeps its rating.
+ */
+async function syncDifficulties(db: Database, segments: SegmentDoc[]): Promise<{ changed: number; reseeded: number }> {
+  const graded = segments.filter((s) => s.difficulty !== undefined);
+  if (!graded.length) return { changed: 0, reseeded: 0 };
+  const want = Object.fromEntries(graded.map((s) => [s._key, s.difficulty!]));
+  const cursor = await db.query(aql`
+    LET want = ${want}
+    FOR s IN segments
+      FILTER s._key IN ATTRIBUTES(want) AND s.difficulty != want[s._key]
+      UPDATE s WITH { difficulty: want[s._key] } IN segments
+      RETURN 1`);
+  const changed = (await cursor.all()).length;
+
+  const exercises = db.collection("exercises");
+  if (!(await exercises.exists())) return { changed, reseeded: 0 };
+  let reseeded = 0;
+  for (const s of graded) {
+    // Learners may be playing meanwhile: written only if unchanged since it was read.
+    for (let i = 0; ; i++) {
+      const ex = (await exercises.document(`s:${s._key}`, { graceful: true })) as (ExerciseDoc & { _rev: string }) | null;
+      const masks = ex && !ex.excluded && reseedUnplayed(ex.masks, s.difficulty!);
+      if (!ex || !masks) break;
+      try {
+        await exercises.update(ex._key, { masks, ...summarize(masks) }, { ifMatch: ex._rev, mergeObjects: false });
+        reseeded++;
+        break;
+      } catch (err) {
+        if ((err as { errorNum?: number }).errorNum !== 1200 || i >= 9) throw err;
+      }
+    }
+  }
+  return { changed, reseeded };
 }
 
 /** Write a validated corpus. The caller has validated it and checked the uploader. */
@@ -196,12 +241,15 @@ export async function writeCorpus(
   await db.query(aql`UPSERT { _key: ${corpus._key} } INSERT ${corpus} REPLACE ${corpus} IN corpora`);
 
   const idx = keyIndex(c);
-  const result: ImportResult = { segmentsCreated: 0, segmentsArchived: 0, edgesCreated: 0, edgesArchived: 0, editions: 0 };
+  const result: ImportResult = { segmentsCreated: 0, segmentsArchived: 0, edgesCreated: 0, edgesArchived: 0, editions: 0, difficultiesChanged: 0, exercisesReseeded: 0 };
   // Segments first, every language, so each edge's both ends exist when edges go in.
   const tags = [...c.lines.keys()].sort();
   for (const tag of tags) {
     const plan = planLanguage(c, tag, idx, ctx);
     result.segmentsCreated += await importBatches(db, "segments", plan.segments);
+    const synced = await syncDifficulties(db, plan.segments);
+    result.difficultiesChanged += synced.changed;
+    result.exercisesReseeded += synced.reseeded;
     const keys = plan.segments.map((s) => s._key);
     // Archive what this import superseded; revive a text that came back.
     const cur = await db.query(aql`

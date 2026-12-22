@@ -31,8 +31,8 @@ export interface CorpusManifest {
   title: string;
   /** Prose description shown in the store. */
   summary: string;
-  /** SPDX licence identifier (`CC-BY-SA-4.0`). */
-  licence: string;
+  /** SPDX licence identifier (`CC-BY-SA-4.0`). Left out when the sentences carry none. */
+  licence?: string;
   /** How the corpus must be cited. */
   citation: string;
   url?: string;
@@ -112,7 +112,8 @@ export interface CorpusDoc {
   plugin: string;
   title: string;
   summary: string;
-  licence: string;
+  /** Null when the corpus names none: nothing is then shown. */
+  licence: string | null;
   citation: string;
   url: string | null;
   version: string;
@@ -188,7 +189,8 @@ export interface CorpusSummary {
   key: string;
   title: string;
   summary: string;
-  licence: string;
+  /** Null when the corpus names none: nothing is then shown. */
+  licence: string | null;
   version: string;
   addresses: number;
   sourceLanguage: string;

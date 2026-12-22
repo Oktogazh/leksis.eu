@@ -1,13 +1,13 @@
 {
   "formatVersion": 1,
   "plugin": "fluens",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "teaches": "br",
   "textLanguages": [
     "fr"
   ],
   "title": {
-    "fr": "Le breton, leçon par leçon"
+    "fr": "Le breton en 3 mois"
   },
   "description": {
     "fr": "description.fr.md"

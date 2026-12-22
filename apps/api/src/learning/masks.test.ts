@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { maskStart, randomGap, wordRuns, type Mask } from "@leksis/types";
-import { checkProposal, maskId, nextState, scoreAnswer, summarize } from "./masks";
+import { checkProposal, maskId, nextState, reseedUnplayed, scoreAnswer, summarize } from "./masks";
 
 const text = "Мама мила раму.";
 
@@ -70,6 +70,14 @@ test("mask start: by kind, or offset from the item's difficulty", () => {
 const m = (over: Partial<Mask> = {}): Mask => ({
   kind: "word-minus-first", start: 6, end: 9, id: "word-minus-first:6-9", answers: ["ила", "мила"],
   rating: { r: 1000, rd: 350, vol: 0.06 }, plays: 0, correct: 0, draws: 0, relevance: 0, state: "trial", createdAt: "", ...over,
+});
+
+test("a new difficulty moves the masks nobody has played, once, and no other", () => {
+  const masks = [m({ rating: { r: 1600, rd: 350, vol: 0.06 } }), m({ id: "played", plays: 1, rating: { r: 1590, rd: 340, vol: 0.06 } }), m({ id: "failed", state: "failed" })];
+  const moved = reseedUnplayed(masks, 700)!;
+  assert.deepEqual(moved[0]!.rating, { r: 800, rd: 350, vol: 0.06 });
+  assert.deepEqual(moved.slice(1), masks.slice(1));
+  assert.equal(reseedUnplayed(moved, 700), null);
 });
 
 test("scoring: right, second try, draw with hint, almost, wrong", () => {

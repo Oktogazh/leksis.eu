@@ -8,7 +8,7 @@ import { useLanguageName } from "../lib/language-names";
 import { corpusPath, learnPath, storePath } from "../lib/routes";
 import { PluginBadges, pluginLanguages } from "./StorePage";
 
-/** A plugin of the store: its course if it has one, its corpora, certification and licence. */
+/** A plugin of the store: its course if it has one, its corpora, certification and licence if any. */
 export function PluginPage({ pluginKey }: { pluginKey: string }) {
   const { t, i18n } = useTranslation();
   const name = useLanguageName();
@@ -25,6 +25,7 @@ export function PluginPage({ pluginKey }: { pluginKey: string }) {
 
   const n = (x: number) => x.toLocaleString(i18n.language);
   const langs = plugin ? pluginLanguages(plugin) : [];
+  const licences = [...new Set((plugin?.corpora ?? []).flatMap((c) => c.licence ?? []))];
   // Normal play draws from every certified corpus and is not selectable by plugin (ADR-0022 §9).
   // "Play" opens Learn; a small learning corpus (a few languages) opens it in its own language.
   const first = plugin?.corpora.length === 1 ? plugin.corpora[0]! : null;
@@ -104,10 +105,12 @@ export function PluginPage({ pluginKey }: { pluginKey: string }) {
               <h2 className="text-sm font-semibold text-content">{t("store.certifiedTitle")}</h2>
               <p className="mt-1 text-xs text-content-muted">{plugin.certified ? t("store.certifiedNote") : t("store.uncertifiedNote")}</p>
             </div>
-            <div className="rounded-2xl border bg-surface p-4">
-              <h2 className="text-sm font-semibold text-content">{t("store.licence")}</h2>
-              <p className="mt-1 text-xs text-content-muted">{[...new Set(plugin.corpora.map((c) => c.licence))].join(", ")}</p>
-            </div>
+            {licences.length > 0 && (
+              <div className="rounded-2xl border bg-surface p-4">
+                <h2 className="text-sm font-semibold text-content">{t("store.licence")}</h2>
+                <p className="mt-1 text-xs text-content-muted">{licences.join(", ")}</p>
+              </div>
+            )}
             <div className="rounded-2xl border bg-surface p-4">
               <h2 className="text-sm font-semibold text-content">{t("store.languages")}</h2>
               <p className="mt-1 text-xs text-content-muted">

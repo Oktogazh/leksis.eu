@@ -108,7 +108,7 @@ dictionary is not abandoned, it is put behind the learning app that will feed it
 | `languages` | document (existing) | + `keyboards[]`, + optional `alphabet` |
 | `entries` | document (existing) | unchanged for now |
 | `plugins` | document | title, owner DID, visibility, price, certified, corpora[] |
-| `corpora` | document | plugin, title, licence, source citation, version, size, description range, difficulty bands, source language |
+| `corpora` | document | plugin, title, licence if any, source citation, version, size, description range, difficulty bands, source language |
 | `editions` | document | one per corpus × language: per-address state, segment key, translated-from, counts, completion |
 | `segments` | document | text, language, author (DID or import), version, current, origin {corpus, address} for provenance only |
 | `translations` | **edge** | segment → segment (source → translation), preference |
@@ -248,9 +248,8 @@ Known limits:
 - **An unplayed language whose corpus gives no difficulties has no hard masks**, so a strong
   learner succeeds almost every time there (97 % and more in simulation from a true level of 900).
   Corpus difficulties, or rounds by other strong learners, are what fix it.
-- **`uk-learning` still grades its sentences 1000 to 1500**, on the old scale, and a re-import does
-  not change stored segments. Beginners in Ukrainian therefore get FLORES sentences first. To
-  decide.
+- ~~`uk-learning` still grades its sentences 1000 to 1500, on the old scale.~~ Lowered by 800: see
+  "Alan's answers of the evening" below.
 
 ## Amendment — 2026-12-22: contesting a failed attempt
 
@@ -283,6 +282,20 @@ languages"). Extends point 6 of the amendment of 2026-12-21.
    curve is read from the append-only `attempts` log, so it goes back to the first round; nothing
    new is stored for it.
 
-Defaults taken in the build: playing a hidden language does not show it again; a round taken back
+Defaults taken in the build: a round taken back
 by a contest is not on the curve; the uncertainty drawn is the one after each round, so its growth
 during a long absence is not drawn.
+
+## Amendment — 2026-12-22: Alan's answers of the evening
+
+Decided by Alan Kersaudy on 2026-12-22, after the first items of the night.
+
+1. **A corpus may have no licence.** Sentences are linguistic data: his Breton ones carry none. The
+   manifest leaves `licence` out and the app shows nothing in its place. Other corpora keep theirs,
+   and the recordings of the Breton course stay under CC BY-NC-SA 4.0.
+2. **The starting difficulties of `uk-learning` are lowered by 800**, to 200 to 700. The values are
+   changed in the corpus files, and an import now brings a changed `difficulty` to the stored
+   segment and to its masks nobody has played. It writes the file's value, never a subtraction, so it
+   can run on every deploy. A mask with at least one rated round keeps its rating.
+3. **Answering an exercise in a hidden language shows it again**, on the progress page and in the
+   language bar. This replaces the first default of the amendment above.

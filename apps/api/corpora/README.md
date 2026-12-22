@@ -46,7 +46,8 @@ only (`leksis-testset` skill, §3.6).
 ```
 
 - `id` and `plugin.id`: lowercase letters, digits and hyphens. They are the document keys.
-- `licence`: an SPDX identifier. `version`: bumped by every patch (ADR-0022 §11).
+- `licence` (optional): an SPDX identifier. Left out when the sentences carry none; the app then
+  shows nothing. `version`: bumped by every patch (ADR-0022 §11).
 - `sourceLanguage` and every key of `files`: **lowercase BCP 47 tags** (`uk`, `zh-hans`).
 - `purpose` (optional): `learning` (default, played as exercises) or `reference` (listed and
   translatable, never played — `leksis-interface`, built by `scripts/build-interface-corpus.mjs`).
@@ -91,7 +92,9 @@ A language file may be partial: missing addresses are a warning, not an error.
 
 Segment keys are derived from the text, so a re-import writes nothing, a changed text becomes
 a new segment and archives the old one (`current: false`) with its edges, and nothing is ever
-deleted. Translations are graph edges, not "same address": the address is provenance only.
+deleted. A changed `difficulty` is written on the stored segment and moves the masks nobody has
+played to their new start; a mask already played keeps its rating. The values are absolute, so a
+second run changes nothing, and a line without a `difficulty` leaves the stored one. Translations are graph edges, not "same address": the address is provenance only.
 
 ## Running it
 

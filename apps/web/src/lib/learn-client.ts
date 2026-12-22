@@ -283,6 +283,9 @@ export async function nextRound(source: RoundSource, hint: string | null): Promi
   return round ? { ...round, offline: true, learner: S.ratings[language] ?? round.learner } : null;
 }
 
+/** The kept view with a language shown again: answering in it does that on the server too. */
+const unhidden = (me: LearnerView, language: string): LearnerView => ({ ...me, hidden: (me.hidden ?? []).filter((l) => l !== language) });
+
 /** The kept view of the learner after a round or a contest moved a rating. */
 function rated(language: string, rating: Rating, played: boolean): LearnerView {
   const me = S.me ?? { learner: S.learner ?? "", did: null, known: [], languages: {} };
@@ -375,11 +378,12 @@ export async function answer(round: Round, text: string, attempt: 1 | 2, hintSho
   try {
     const res = await http<AttemptResponse>("POST", "/learn/attempts", body);
     const language = round.item.language;
+    const me = res.score !== null ? rated(language, res.learner.after, true) : S.me;
     S = {
       ...S,
       ratings: { ...S.ratings, [language]: res.learner.after },
       contests: earned(res.verdict, hintShown),
-      ...(res.score !== null ? { me: rated(language, res.learner.after, true) } : {}),
+      me: me && unhidden(me, language),
     };
     save();
     return { verdict: res.verdict, solution: res.solution, server: res };

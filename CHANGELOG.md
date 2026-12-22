@@ -64,6 +64,14 @@ that teaches.
 - **The Breton course**, `apps/api/courses/fluens`: the first 9 lessons, those Alan has reviewed, with
   their recordings, and their 60 sentences in the corpus `br-fluens` (starting difficulty from 0, rising
   with the lesson). The French hints are drafts, marked `to-verify`. Not in the deploy import yet.
+  Its title, and its plugin's, is **"Le breton en 3 mois"**.
+- **A corpus may have no licence** (`licence` is optional in the manifest, null in the API), and the
+  app then shows none. The Breton sentences carry none; the recordings stay under CC BY-NC-SA 4.0.
+- **`uk-learning` 1.2.0**: starting difficulties lowered by 800 (now 200 to 700), to match the scale
+  where a learner starts at 200. An import now brings a changed `difficulty` to the stored sentence
+  and to its gaps nobody has played, so the next deploy applies it. Ratings moved by answers stay, and
+  importing again changes nothing.
+- **Answering an exercise in a hidden language shows it again**, on `/progress` and in the language bar.
 
 ## Before Christmas: levels, contests, languages (unreleased)
 

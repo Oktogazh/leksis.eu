@@ -27,8 +27,8 @@ To build one:
    [the corpus format](/docs/corpus-format). Mark sentences nobody has checked yet with
    `"state": "to-verify"`. If you know how hard a sentence is, give it a `difficulty` on the
    [rating](/docs/rating) scale (200 is a new learner's level).
-3. Write `manifest.json` with the corpus's licence, citation and version, and the `plugin`
-   block above. Several corpora can belong to the same plugin: give them the same `plugin.id`.
+3. Write `manifest.json` with the corpus's citation and version, its licence if it has one, and the
+   `plugin` block above. Several corpora can belong to the same plugin: give them the same `plugin.id`.
 
 Check the licence of every sentence you did not write yourself: a corpus is shown to everyone
 who plays.
@@ -52,7 +52,8 @@ npm run import-corpus -- corpora/breton-first-steps --uploader your.handle
   from it. Certification is what lets a corpus rate learners.
 - **Patches.** To correct or extend a corpus, change its files, bump `version`, and import
   again. New addresses and new languages are added; a changed sentence becomes a new segment
-  and the old one is archived, never deleted. Sentences already played keep their history.
+  and the old one is archived, never deleted. Sentences already played keep their history. A new
+  `difficulty` applies to the gaps nobody has played yet.
 - **Large upstream corpora** such as FLORES-200 are not copied into the repository: their
   manifest names an `upstream` archive and an adapter that reads it, checked by its sha256.
 

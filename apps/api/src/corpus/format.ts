@@ -36,9 +36,10 @@ export function manifestErrors(m: unknown): string[] {
   if (!isObj(m)) return ["manifest: not a JSON object"];
   if (m.format !== CORPUS_FORMAT_VERSION) e.push(`manifest.format: expected ${CORPUS_FORMAT_VERSION}`);
   if (typeof m.id !== "string" || !ID_RE.test(m.id)) e.push("manifest.id: lowercase letters, digits and hyphens");
-  for (const k of ["title", "summary", "licence", "citation", "version"] as const) {
+  for (const k of ["title", "summary", "citation", "version"] as const) {
     if (!isStr(m[k])) e.push(`manifest.${k}: non-empty string required`);
   }
+  if (m.licence !== undefined && !isStr(m.licence)) e.push("manifest.licence: an SPDX identifier, or left out");
   if (m.url !== undefined && !isStr(m.url)) e.push("manifest.url: string");
   if (m.purpose !== undefined && m.purpose !== "learning" && m.purpose !== "reference") e.push("manifest.purpose: learning or reference");
   if (typeof m.sourceLanguage !== "string" || !isTag(m.sourceLanguage)) {

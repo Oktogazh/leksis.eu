@@ -455,7 +455,7 @@ importer (ADR-0022 §3), so this fixture follows different rules from everything
 | # | Covers | Fixture requirement |
 |---|---|---|
 | C-01 | store card and filters | a public plugin **with a display price**, so price and certified badges render and the Paid + language filters isolate it |
-| C-02 | plugin page | one corpus, its licence, version, source language and uploader DID |
+| C-02 | plugin page | one corpus, its licence (no licence card when the corpus has none), version, source language and uploader DID |
 | C-03 | edition progress | two editions with all three states (translated, to verify, to translate) |
 | C-04 | no sentence on the viewer | the viewer shows editions, completion, summary and citation, **no sentence and no address** (since 2026-12-21), and `GET /corpora/:key/segments` is 404 |
 | C-05 | partial edition | the **partial** hint edition's progress bar shows to-verify and to-translate shares |
@@ -467,10 +467,10 @@ importer (ADR-0022 §3), so this fixture follows different rules from everything
 | C-15 | gap rules | `POST /learn/attempts` with a new gap (`item` + `proposal`): a `word-part` at a word's start is accepted, one hiding a whole word or whose kind does not match its shape is refused; answered after the translation (a draw), a new gap is not stored (`stored: false`) |
 | C-10 | no hint available | addresses without a qtq line say so, and `/learn/next` returns `hint: null` |
 | C-11 | docs | all five `/docs` pages render with their numbers filled; an unknown slug has its own page |
-| C-12 | idempotent import | a re-import writes nothing |
+| C-12 | idempotent import | a re-import writes nothing; a changed `difficulty` reaches the segment and its unplayed masks once, never a played one |
 | C-13 | kept off production | not in the deploy's import list, not in the api image |
 | C-16 | the language bar | rounds in several languages: named in themselves, rated, most recent first, one click to switch; wraps on desktop, one sideways-scrolling row at 375 px with no page overflow |
-| C-17 | hiding a language | off the radar, the table and the bar, still in the Studying list, shown again with its rating; `PUT /learn/me` normalizes and refuses malformed tags |
+| C-17 | hiding a language | off the radar, the table and the bar, still in the Studying list, shown again with its rating, by "Show" or by answering an exercise in it; `PUT /learn/me` normalizes and refuses malformed tags |
 | C-18 | a rating over time | curve, band and table from `GET /learn/me/history`; a contested round leaves the curve |
 | C-19 | names on the radar | twelve or more languages: none cut, none overlapping, at 1024 px and 375 px; an unnamed language shows its tag |
 | C-20 | levels | a new learner starts at 200 with aim `measure`; the simulations and the contest rules are automated (`npm test`) |

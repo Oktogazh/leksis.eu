@@ -541,12 +541,16 @@ export class LearningService {
           };
           await trx.step(() => this.db.collection("exercises").save(doc));
         }
+        const patch: Partial<Pick<LearnerDoc, "languages" | "hidden">> = {};
         if (s.score !== null) {
           const outcomes = [...(st.outcomes ?? []), s.score].slice(-LEARNING_SETTINGS.successWindow);
+          patch.languages = { [language]: { ...st, rating: learnerAfter, plays: st.plays + 1, lastPlayedAt: at, outcomes } };
+        }
+        // Answering in a hidden language shows it again, rated round or not.
+        if (learner.hidden?.includes(language)) patch.hidden = learner.hidden.filter((x) => x !== language);
+        if (Object.keys(patch).length) {
           await trx.step(() =>
-            this.db.collection("learners").update(l._key,
-              { languages: { [language]: { ...st, rating: learnerAfter, plays: st.plays + 1, lastPlayedAt: at, outcomes } } },
-              { ifMatch: learner._rev, mergeObjects: true }),
+            this.db.collection("learners").update(l._key, patch, { ifMatch: learner._rev, mergeObjects: true }),
           );
         }
         const saved = await trx.step(() => this.db.collection("attempts").save(attempt));

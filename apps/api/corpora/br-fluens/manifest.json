@@ -1,11 +1,10 @@
 {
   "format": 1,
   "id": "br-fluens",
-  "title": "Breton, lesson by lesson",
+  "title": "Le breton en 3 mois",
   "summary": "60 Breton sentences by Alan Kersaudy, in the order his lessons teach them, from the first words on. The French hints are drafts until he has checked them. New sentences come with each new lesson.",
-  "licence": "CC-BY-NC-SA-4.0",
   "citation": "Alan Kersaudy, sentences from his Breton lessons, 2026.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "sourceLanguage": "br",
   "addresses": 60,
   "description": [
@@ -14,7 +13,7 @@
   ],
   "plugin": {
     "id": "fluens",
-    "title": "Breton, lesson by lesson",
+    "title": "Le breton en 3 mois",
     "summary": "Learn Breton with a recorded lesson a day: listen, read, then practise its sentences. In French, by Alan Kersaudy.",
     "visibility": "public",
     "price": null

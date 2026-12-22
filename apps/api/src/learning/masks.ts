@@ -6,6 +6,7 @@ import {
   checkGap,
   LEARNING_SETTINGS,
   MASK_KINDS,
+  maskStart,
   type AttemptVerdict,
   type Mask,
   type MaskKind,
@@ -67,6 +68,22 @@ export function nextState(m: Pick<Mask, "state" | "plays" | "draws" | "relevance
   if (m.plays + m.draws >= S.failMinRounds && m.relevance <= S.failRelevance) return "failed";
   if (m.state === "trial" && m.plays >= S.provenPlays && m.rating.rd <= S.provenRd) return "proven";
   return m.state;
+}
+
+/**
+ * The masks with those nobody has played moved to the start their sentence's difficulty now gives;
+ * null when none moves. A played mask keeps its rating: answers have moved it.
+ */
+export function reseedUnplayed(masks: Mask[], difficulty: number): Mask[] | null {
+  let moved = false;
+  const out = masks.map((m) => {
+    if (m.plays > 0 || m.state === "failed" || !isMaskKind(m.kind)) return m;
+    const r = maskStart(m.kind, difficulty);
+    if (m.rating.r === r) return m;
+    moved = true;
+    return { ...m, rating: { ...m.rating, r } };
+  });
+  return moved ? out : null;
 }
 
 /** Mean rating and RD of the playable masks, for the next-item draw. */
