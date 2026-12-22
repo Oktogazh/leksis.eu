@@ -1,0 +1,187 @@
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { useTranslation } from "react-i18next";
+import { nextLesson, ownEntry, type CourseView, type LessonSummary } from "@leksis/types";
+import { courseMinutes, courseState, courseTitle, fetchCourse, pickLanguage, pickText, setCourseAdded } from "../lib/course-client";
+import { fetchMe, localState, onLocalChange, setPreference } from "../lib/learn-client";
+import { learnPath, lessonPath } from "../lib/routes";
+import { LessonText, useCourseText } from "./LessonText";
+import { Link } from "./Link";
+
+const PRIMARY = "rounded-lg bg-primary px-4 py-2 font-medium text-primary-fg hover:bg-primary-hover disabled:opacity-50";
+const SECONDARY = "rounded-lg border px-4 py-2 text-content hover:border-primary";
+
+/** Add the course to the home page. The same button on the plugin page and after a lesson. */
+export function AddCourseButton({ plugin, teaches }: { plugin: string; teaches: string }) {
+  const { t } = useTranslation();
+  const { busy, error, set } = useAdding(plugin, teaches);
+  return (
+    <>
+      <button type="button" disabled={busy} onClick={() => void set(true)} className={PRIMARY}>
+        {t("course.add")}
+      </button>
+      {error && <p role="alert" className="w-full text-sm text-danger">{t("course.saveError", { message: error })}</p>}
+    </>
+  );
+}
+
+/** Adding a course also makes its language the one studied; removing it leaves that as it is. */
+function useAdding(plugin: string, teaches: string) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const set = async (added: boolean) => {
+    setBusy(true);
+    setError("");
+    try {
+      await setCourseAdded(plugin, added);
+      if (added) setPreference({ study: teaches });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return { busy, error, set };
+}
+
+/** The course of a plugin on its page: what it is, its lessons (all open), and the learner's place in it. */
+export function CourseSection({ plugin, isPrivate }: { plugin: string; isPrivate: boolean }) {
+  const { t } = useTranslation();
+  const [course, setCourse] = useState<CourseView | null>(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let stale = false;
+    setCourse(null);
+    setError("");
+    fetchCourse(plugin)
+      .then((c) => !stale && setCourse(c))
+      .catch((err: Error) => !stale && setError(err.message));
+    // The learner's place may have moved on another device.
+    if (localState().secret) fetchMe().catch(() => undefined);
+    return () => {
+      stale = true;
+    };
+  }, [plugin]);
+
+  if (error) return <p role="alert" className="text-danger">{t("course.loadError", { message: error })}</p>;
+  if (!course) return <p className="text-content-muted">{t("common.loading")}</p>;
+  return <Course course={course} isPrivate={isPrivate} />;
+}
+
+function Course({ course, isPrivate }: { course: CourseView; isPrivate: boolean }) {
+  const { t, i18n } = useTranslation();
+  const { plugin, lessons, rhythm, textLanguages } = course;
+  const { me } = useSyncExternalStore(onLocalChange, localState);
+  const state = courseState(plugin, me);
+  const { busy, error, set } = useAdding(plugin, course.teaches);
+
+  const language = course.description ? pickLanguage(course.description, i18n.language, textLanguages) : undefined;
+  const text = useCourseText(language ? (course.description?.[language] ?? "") : "", plugin);
+  const titleLanguage = course.title ? pickLanguage(course.title, i18n.language, textLanguages) : undefined;
+
+  const done = lessons.filter((l) => ownEntry(state.done, l.id) !== undefined);
+  const next = nextLesson(lessons, state.done);
+  const every = rhythm?.every ?? "free";
+
+  return (
+    <section className="space-y-4">
+      <h2 className="text-xl font-semibold text-content" lang={titleLanguage}>
+        {courseTitle(course, i18n.language)}
+      </h2>
+      {isPrivate ? (
+        <p className="text-sm text-content-muted">{t("lesson.private")}</p>
+      ) : (
+        <div className="rounded-2xl border bg-surface p-4">
+          {state.added ? (
+            <>
+              <div className="flex flex-wrap items-center gap-2">
+                {next && (
+                  <Link href={lessonPath(plugin, next.id)} className={PRIMARY}>
+                    {t(done.length ? "course.continue" : "course.start", { n: lessons.indexOf(next) + 1 })}
+                  </Link>
+                )}
+                {done.length > 0 && (
+                  <Link href={learnPath(course.teaches, plugin)} className={next ? SECONDARY : PRIMARY}>
+                    {t("course.practise")}
+                  </Link>
+                )}
+                <button type="button" disabled={busy} onClick={() => void set(false)} className="rounded-lg px-3 py-2 sm:ml-auto text-sm text-content-muted hover:text-content disabled:opacity-50">
+                  {t("course.remove")}
+                </button>
+              </div>
+              <p className="mt-3 text-sm text-content-muted">
+                {t("course.progress", { done: done.length, total: lessons.length })} {t(done.length ? "course.practiseNote" : "course.practiseLater")}
+              </p>
+              {error && <p role="alert" className="mt-2 text-sm text-danger">{t("course.saveError", { message: error })}</p>}
+            </>
+          ) : (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <AddCourseButton plugin={plugin} teaches={course.teaches} />
+              <p className="min-w-0 flex-1 basis-60 text-sm text-content-muted">
+                {t("course.addNote")} {done.length > 0 && t("course.kept", { count: done.length })}
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+      {language && <LessonText html={text.html} language={language} current={null} onSecond={null} />}
+
+      <div>
+        <h3 className="text-lg font-semibold text-content">{t("course.lessons")}</h3>
+        <p className="mt-1 text-sm text-content-muted">
+          {t(`course.rhythm.${every}`)} {t("course.allOpen")}
+        </p>
+        <ol className="mt-3 divide-y overflow-hidden rounded-2xl border bg-surface">
+          {lessons.map((l, i) => (
+            <LessonRow
+              key={l.id}
+              lesson={l}
+              languages={textLanguages}
+              href={isPrivate ? null : lessonPath(plugin, l.id)}
+              done={ownEntry(state.done, l.id) !== undefined}
+              last={state.lastLesson === l.id}
+              review={!!rhythm?.reviewEvery && (i + 1) % rhythm.reviewEvery === 0}
+            />
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+function LessonRow({ lesson, languages, href, done, last, review }: {
+  lesson: LessonSummary;
+  languages: readonly string[];
+  href: string | null;
+  done: boolean;
+  last: boolean;
+  review: boolean;
+}) {
+  const { t, i18n } = useTranslation();
+  const minutes = courseMinutes(lesson);
+  const notes = [
+    review && t("course.review"),
+    minutes !== null && t("course.minutes", { count: minutes }),
+    lesson.sentences > 0 && t("course.sentences", { count: lesson.sentences }),
+  ].filter(Boolean);
+  const content = (
+    <>
+      <span
+        aria-hidden
+        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs ${done ? "border-primary bg-primary text-primary-fg" : "text-transparent"}`}
+      >
+        ✓
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-medium text-content" lang={pickLanguage(lesson.title, i18n.language, languages)}>
+          {pickText(lesson.title, i18n.language, languages)}
+        </span>
+        <span className="block text-xs text-content-muted">{notes.join(" · ")}</span>
+      </span>
+      {done && <span className="sr-only">{t("lesson.done")}</span>}
+      {last && <span className="shrink-0 text-xs text-primary">{t("course.lastOpened")}</span>}
+    </>
+  );
+  const row = "flex items-center gap-3 px-4 py-3";
+  return <li>{href ? <Link href={href} className={`${row} hover:bg-surface-muted`}>{content}</Link> : <div className={row}>{content}</div>}</li>;
+}

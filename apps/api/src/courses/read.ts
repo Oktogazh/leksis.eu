@@ -34,6 +34,12 @@ export async function getCourse(db: Database, plugin: string): Promise<CourseVie
   return p && { ...p.course, lessons: p.lessons };
 }
 
+/** Whether a course exists, and whether its plugin keeps its lessons to itself. */
+export async function courseAccess(db: Database, plugin: string): Promise<"open" | "private" | null> {
+  const p = await published(db, plugin);
+  return p && (p.private ? "private" : "open");
+}
+
 /** A published lesson; `private` when its plugin keeps its lessons to itself (ADR-0022 §9). */
 export async function getLesson(db: Database, plugin: string, lesson: string): Promise<LessonView | "private" | null> {
   const p = await published(db, plugin);
@@ -53,4 +59,26 @@ export async function getLesson(db: Database, plugin: string, lesson: string): P
     next: p.lessons[i + 1] ?? null,
     course: { plugin, title, pluginTitle, teaches, textLanguages, rhythm, lessons: p.lessons.length },
   };
+}
+
+/**
+ * The sentences the lessons done introduce, as published now: current, certified, in the language
+ * taught, and not taken out of play by contests.
+ */
+export async function practicePool(db: Database, plugin: string, done: readonly string[], corpora: readonly string[]): Promise<{ teaches: string; segments: string[] } | null> {
+  const cursor = await db.query(aql`
+    LET c = DOCUMENT("courses", ${plugin}) FILTER c != null
+    LET segments = UNIQUE(FLATTEN(
+      FOR ref IN c.lessons
+        FILTER ref.id IN ${done}
+        LET p = DOCUMENT("lessons", ref.key).practice
+        FILTER p != null AND p.corpus IN ${corpora}
+        RETURN (FOR s IN segments
+          FILTER s.origin.corpus == p.corpus AND s.origin.address IN p.addresses
+          FILTER s.language == c.teaches AND s.current == true
+          LET e = DOCUMENT("exercises", CONCAT("s:", s._key))
+          FILTER e == null OR (e.excluded != true AND e.rating != null)
+          RETURN s._key)))
+    RETURN { teaches: c.teaches, segments }`);
+  return ((await cursor.next()) as { teaches: string; segments: string[] } | undefined) ?? null;
 }

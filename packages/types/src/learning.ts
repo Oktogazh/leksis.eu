@@ -2,7 +2,7 @@
 // the `leksis` database, and the `/learn/*` API contract. None of this is a PDS record: the
 // PDS is only the login (§18); ratings and attempts live in ArangoDB.
 
-import type { CourseProgress } from "./lesson-progress.js";
+import type { CourseProgress, LearnerCourse } from "./lesson-progress.js";
 
 /** What an exercise is built on: a corpus segment, or a dictionary entry's headword (§15). */
 export type ItemKind = "segment" | "entry";
@@ -245,6 +245,8 @@ export interface LearnerView {
   /** Absent from an API older than 2026-12-22. */
   hidden?: string[];
   languages: Record<string, { rating: Rating; plays: number; lastPlayedAt: string | null }>;
+  /** Per plugin, the courses added or begun. Absent from an API older than 2026-12-22. */
+  courses?: Record<string, LearnerCourse>;
 }
 
 /** PUT /learn/me body: the lists sent replace the stored ones, the others are kept. */
@@ -287,7 +289,12 @@ export interface LearnItem {
   difficulty?: number | null;
 }
 
-/** GET /learn/next?language=&hint= */
+/**
+ * GET /learn/next?language=&hint=&course=
+ *
+ * With `course`, the sentences of the lessons done in that course only. 403: the learner has not
+ * added it; 409: no lesson done yet; 404: the lessons done have no sentence left to play.
+ */
 export interface NextItemResponse {
   item: LearnItem;
   /** The exercise document, or null when the item has none yet (the front creates it). */

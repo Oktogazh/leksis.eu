@@ -26,7 +26,8 @@ const DICTIONARY_RESOURCES = new Set(["entry", "language", "user", "source"]);
 
 /** The app's top-level sections. Learn is the home; the dictionary is out of the main navigation. */
 export type Section =
-  | { kind: "learn" }
+  /** `course`: practise only the lessons done in that course. */
+  | { kind: "learn"; course: string | null }
   | { kind: "store" }
   /** `language`: the one whose rating history is open. */
   | { kind: "progress"; language: string | null }
@@ -54,7 +55,7 @@ export function sectionFromLocation(): Section {
   if (head === "corpus" && segments.length === 2) {
     return { kind: "corpus", key: decodeURIComponent(second!), language: new URLSearchParams(window.location.search).get("l") };
   }
-  return { kind: "learn" };
+  return { kind: "learn", course: new URLSearchParams(window.location.search).get("course") };
 }
 
 export const storePath = (): string => "/store";
@@ -66,8 +67,8 @@ export const lessonPath = (plugin: string, lesson: string, second?: number | nul
 export const corpusPath = (key: string, language?: string | null): string =>
   `/corpus/${encodeURIComponent(key)}${language ? `?l=${encodeURIComponent(language)}` : ""}`;
 export const docsPath = (page?: string | null): string => (page ? `/docs/${encodeURIComponent(page)}` : "/docs");
-export const learnPath = (language?: string | null): string =>
-  language ? `/?study=${encodeURIComponent(language)}` : "/";
+export const learnPath = (language?: string | null, course?: string | null): string =>
+  language ? `/?study=${encodeURIComponent(language)}${course ? `&course=${encodeURIComponent(course)}` : ""}` : "/";
 
 /** Parse the current pathname under /dictionary; unknown paths land on the search surface. */
 export function routeFromLocation(): Route {

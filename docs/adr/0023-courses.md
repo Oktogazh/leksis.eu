@@ -86,6 +86,17 @@ the end, and without running anything of theirs in the app.
 - `media.duration` is required: "listened in full" and the timecode check depend on it.
 - A lesson missing in one of the text languages is a warning.
 - A course whose plugin does not exist yet creates it, if the course has a title.
+- **The lesson due** is the first one not done after the last one finished, so a learner who starts at
+  lesson 5 goes on to 6; those skipped come at the end. Days missed do not add up. With a single
+  course added, it is announced whatever language is studied.
+- **Practice needs a finished lesson.** Before that nothing is drawn, rather than sentences the learner
+  has not met. Every sentence of a pool comes round before any comes back (within the last 80 rounds
+  of the language), so a lesson of four sentences can be practised, and none is left out for being far
+  from the learner's level.
+- **Practising by course is refused** (403) when the learner has not added it, and a private plugin's
+  course cannot be added: its sentences stay reachable at random only.
+- **What is added belongs to the learner session**, as ratings do. It follows someone to a second
+  device only once a learner can be tied to an account (open since ADR-0022).
 
 ## Consequences
 

@@ -14,10 +14,11 @@ import {
   type AttemptRequest,
   type ContestRequest,
   type ExerciseCreateRequest,
+  type LearnerCourseRequest,
   type LessonProgressRequest,
   type MasksAddRequest,
 } from "@leksis/types";
-import { saveLessonProgress } from "../courses/progress";
+import { saveLearnerCourse, saveLessonProgress } from "../courses/progress";
 import { LearnError, LearningService } from "./service";
 
 /** In-memory per-key limiter: at most `perHour` hits an hour and one per `minIntervalMs`. */
@@ -99,6 +100,12 @@ export function learnRoutes(db: Database, opts: { unlimited?: boolean } = {}): H
     return c.json(await S.history(l, languageParam(c.req.query("language"), "language")));
   });
 
+  app.put("/me/courses/:plugin", async (c) => {
+    const l = await learner(c);
+    limit(writes, l._key);
+    return c.json(S.view(await saveLearnerCourse(db, l._key, c.req.param("plugin"), await body<LearnerCourseRequest>(c))));
+  });
+
   app.put("/me/courses/:plugin/lessons/:lesson", async (c) => {
     const l = await learner(c);
     limit(lessons, l._key);
@@ -110,7 +117,7 @@ export function learnRoutes(db: Database, opts: { unlimited?: boolean } = {}): H
     const language = languageParam(c.req.query("language"), "language");
     const hintRaw = c.req.query("hint");
     const hint = hintRaw ? languageParam(hintRaw, "hint") : undefined;
-    const next = await S.next(l, language, hint);
+    const next = await S.next(l, language, hint, c.req.query("course") || undefined);
     if (!next) return c.json({ error: "no playable item in this language" }, 404);
     return c.json(next);
   });

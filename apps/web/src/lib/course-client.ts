@@ -6,17 +6,27 @@
 import {
   listenedInFull,
   mergePlayed,
-  type CourseRhythmUnit,
+  ownEntry,
+  practiceDate,
   type CourseView,
+  type LearnerView,
   type LessonProgress,
   type LessonProgressRequest,
+  type LessonSummary,
   type LessonView,
   type Localized,
   type PlayedRange,
 } from "@leksis/types";
-import { http, HttpError, raw } from "./learn-client";
+import { http, HttpError, raw, updateCourse } from "./learn-client";
 
-export const fetchCourse = (plugin: string) => raw<CourseView>("GET", `/courses/${encodeURIComponent(plugin)}`, undefined, false);
+const known = new Map<string, CourseView>();
+/** The course as last fetched since the page was opened: shown at once while it is fetched again. */
+export const knownCourse = (plugin: string): CourseView | undefined => known.get(plugin);
+export async function fetchCourse(plugin: string): Promise<CourseView> {
+  const course = await raw<CourseView>("GET", `/courses/${encodeURIComponent(plugin)}`, undefined, false);
+  known.set(plugin, course);
+  return course;
+}
 export const fetchLesson = (plugin: string, lesson: string) =>
   raw<LessonView>("GET", `/courses/${encodeURIComponent(plugin)}/lessons/${encodeURIComponent(lesson)}`, undefined, false);
 
@@ -35,13 +45,12 @@ export function pickLanguage(text: Localized, interfaceLanguage: string, courseL
 export const pickText = (text: Localized, interfaceLanguage: string, courseLanguages: readonly string[]): string =>
   text[pickLanguage(text, interfaceLanguage, courseLanguages)] ?? "";
 
-/** Days from today, in the learner's time zone, to the next recommended lesson; 0 when it is due. */
-export function daysToNextLesson(doneAt: string, every: CourseRhythmUnit, today = new Date()): number {
-  if (every === "free") return 0;
-  const done = new Date(doneAt);
-  const due = Date.UTC(done.getFullYear(), done.getMonth(), done.getDate() + (every === "day" ? 1 : 7));
-  return Math.max(0, Math.round((due - Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())) / 86_400_000));
-}
+/** The course's own title, or its plugin's. */
+export const courseTitle = (c: Pick<CourseView, "title" | "pluginTitle" | "textLanguages">, interfaceLanguage: string): string =>
+  (c.title && pickText(c.title, interfaceLanguage, c.textLanguages)) || c.pluginTitle;
+
+/** The length of a lesson's recording in minutes, or null without one. */
+export const courseMinutes = (l: LessonSummary): number | null => (l.duration ? Math.max(1, Math.round(l.duration / 60)) : null);
 
 // ---- progress --------------------------------------------------------------------------------
 
@@ -135,6 +144,8 @@ export function syncLessons(): Promise<void> {
         listened: now.listened || !!saved?.listened,
         doneAt: saved?.doneAt ?? now.doneAt,
       };
+      // What was heard on another device counts here too.
+      next.played = next.listened ? [] : mergePlayed([...now.played, ...(saved?.played ?? [])], Number.MAX_SAFE_INTEGER);
       if (!changed) delete next.unsent;
       write(key, next);
     }
@@ -144,3 +155,42 @@ export function syncLessons(): Promise<void> {
   return sending;
 }
 if (typeof window !== "undefined") window.addEventListener("online", () => void syncLessons());
+
+// ---- the learner's place in a course ----------------------------------------------------------
+
+export interface CourseState {
+  added: boolean;
+  dismissedOn: string | null;
+  lastLesson: string | null;
+  lastOpenedAt: string | null;
+  /** Lesson id → when it was over, here or on another device. */
+  done: Record<string, string>;
+}
+
+/** What the server last said of the learner (`me`), with what this browser noted and may not have sent yet. */
+export function courseState(plugin: string, me: LearnerView | null): CourseState {
+  const saved = ownEntry(me?.courses, plugin);
+  const done: Record<string, string> = {};
+  const note = (lesson: string, at: string | null) => {
+    const before = ownEntry(done, lesson);
+    if (at && (!before || Date.parse(at) < Date.parse(before))) done[lesson] = at;
+  };
+  for (const [lesson, p] of Object.entries(saved?.lessons ?? {})) note(lesson, p.doneAt);
+  for (const [key, p] of Object.entries(readAll())) if (key.startsWith(`${plugin}/`)) note(key.slice(plugin.length + 1), p.doneAt);
+  return {
+    added: !!saved?.addedAt,
+    dismissedOn: saved?.dismissedOn ?? null,
+    lastLesson: saved?.lastLesson ?? null,
+    lastOpenedAt: saved?.lastOpenedAt ?? null,
+    done,
+  };
+}
+
+/** Add the course to the learner's own, or remove it; their progress is kept either way. */
+export const setCourseAdded = (plugin: string, added: boolean): Promise<void> => updateCourse(plugin, { added });
+
+/** No banner for this course until tomorrow, on this learner's other devices too. */
+export function dismissBanner(plugin: string): void {
+  // Put away at once; if it cannot be sent, it stays so in this browser until the server answers.
+  updateCourse(plugin, { dismissedOn: practiceDate(new Date()) }, true).catch(() => undefined);
+}

@@ -14,6 +14,9 @@ export function PluginBadges({ plugin }: { plugin: PluginSummary }) {
   const pill = "rounded-full border px-2.5 py-0.5 text-xs";
   return (
     <div className="flex flex-wrap gap-1.5">
+      {plugin.course && (
+        <span className={`${pill} border-primary bg-primary font-medium text-primary-fg`}>{t("store.course", { count: plugin.course.lessons })}</span>
+      )}
       {plugin.certified && <span className={`${pill} border-primary bg-primary/10 font-medium text-primary`}>{t("store.certified")}</span>}
       <span className={`${pill} text-content-muted`}>{plugin.visibility === "private" ? t("store.private") : t("store.public")}</span>
       <span className={`${pill} text-content-muted`}>
@@ -55,7 +58,9 @@ export function StorePage() {
     const q = search.trim().toLowerCase();
     if (q && !`${p.title} ${p.summary} ${p.corpora.map((c) => `${c.title} ${c.summary}`).join(" ")}`.toLowerCase().includes(q)) return false;
     return true;
-  });
+  })
+    // Courses first: what someone who comes to learn is looking for.
+    .sort((a, b) => Number(!!b.course) - Number(!!a.course));
 
   const field = "flex flex-col gap-1 text-xs text-content-muted";
   const control = "rounded-lg border bg-surface px-2 py-1.5 text-sm text-content";

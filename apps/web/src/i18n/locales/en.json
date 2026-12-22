@@ -1033,11 +1033,12 @@
     "newGapNotStored": "New gap, not kept: found with the translation, the round said nothing about it.",
     "contestAlternative": "My answer fits this sentence too",
     "contestedAlternative": "Contest saved: your answer is recorded as fitting too, and this gap will not be played again. Your rating is back to {{rating}}.",
-    "theAnswerWas": "The answer was"
+    "theAnswerWas": "The answer was",
+    "courses": "Rather follow lessons? See the courses"
   },
   "store": {
-    "title": "Corpus store",
-    "lede": "Plugins hold one or more corpora, and later media and lessons. Public by default; a teacher's plugin may be private and paid. What evaluates stays accessible: a private plugin's segments still turn up at random in normal play, but cannot be browsed.",
+    "title": "Courses and corpora",
+    "lede": "A course teaches with lessons, recordings and sentences to practise. A corpus supplies sentences to everyone's exercises. A teacher's plugin may be private and paid: its sentences still turn up at random in normal play.",
     "language": "Language",
     "allLanguages": "All languages",
     "visibility": "Visibility",
@@ -1070,7 +1071,9 @@
     "uncertifiedNote": "Not certified: its segments are not drawn in normal play.",
     "licence": "Licence",
     "version": "Version",
-    "notFound": "This plugin does not exist."
+    "notFound": "This plugin does not exist.",
+    "course_one": "Course · {{count}} lesson",
+    "course_other": "Course · {{count}} lessons"
   },
   "corpusView": {
     "back": "← {{plugin}}",
@@ -1153,5 +1156,45 @@
     "previous": "Previous lesson",
     "next": "Next lesson",
     "finishNote": "Hearing the whole recording, in one go or several, finishes the lesson too."
+  },
+  "course": {
+    "bannerLabel": "Lesson due",
+    "bannerLead": "Your next lesson",
+    "openLesson": "Open the lesson",
+    "notToday": "Not today",
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "sentences_one": "{{count}} sentence",
+    "sentences_other": "{{count}} sentences",
+    "add": "Add this course",
+    "addNote": "Your next lesson will then be announced on the home page, and you can practise the sentences of the lessons you finish.",
+    "kept_one": "The lesson you finished is still counted.",
+    "kept_other": "The {{count}} lessons you finished are still counted.",
+    "remove": "Remove course",
+    "start": "Start with lesson {{n}}",
+    "continue": "Continue with lesson {{n}}",
+    "practise": "Practise finished lessons",
+    "progress": "{{done}} of {{total}} lessons finished.",
+    "practiseNote": "Practice draws on their sentences.",
+    "practiseLater": "Practice opens with the first one.",
+    "lessons": "Lessons",
+    "allOpen": "Every lesson is open: take them in any order, and missing a day costs nothing.",
+    "rhythm": {
+      "day": "One lesson a day is recommended.",
+      "week": "One lesson a week is recommended.",
+      "free": "At your own pace."
+    },
+    "review": "Review",
+    "lastOpened": "Last opened",
+    "practising": "Practising the lessons you finished in",
+    "leave": "Practise everything instead",
+    "closed": {
+      "notAdded": "Add this course to practise the sentences of its lessons.",
+      "noLessonDone": "Practice opens once you have finished a first lesson.",
+      "noSentence": "The lessons you finished have no sentence to practise yet."
+    },
+    "see": "See the course",
+    "loadError": "Could not load the course: {{message}}",
+    "saveError": "Could not save this change: {{message}}"
   }
 }

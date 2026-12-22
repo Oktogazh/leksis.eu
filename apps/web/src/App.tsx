@@ -49,7 +49,7 @@ function useSection(): Section {
 function SectionPage({ section }: { section: Section }) {
   switch (section.kind) {
     case "learn":
-      return <LearnPage />;
+      return <LearnPage key={section.course ?? ""} course={section.course} />;
     case "store":
       return <StorePage />;
     case "progress":

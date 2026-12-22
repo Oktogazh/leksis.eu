@@ -1,6 +1,7 @@
+process.env.TZ = "Europe/Paris";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { listenedInFull, mergePlayed, MAX_PLAYED_RANGES, playedSeconds, type PlayedRange } from "@leksis/types";
+import { daysToNextLesson, dueLesson, listenedInFull, mergePlayed, nextLesson, ownEntry, MAX_PLAYED_RANGES, playedSeconds, type PlayedRange } from "@leksis/types";
 import { nextProgress } from "./progress";
 
 const at = "2026-12-22T20:00:00.000Z";
@@ -43,4 +44,40 @@ test("saying so ends a lesson without counting as listened, with or without a re
   const heard = nextProgress(read, req([[10, 100]]), 100, later);
   assert.deepEqual([heard.listened, heard.doneAt], [true, at]);
   assert.deepEqual(nextProgress(undefined, req([[0, 10]], true), null, at), { openedAt: at, listened: false, doneAt: at, played: [] });
+});
+
+const lessons = ["1", "2", "3", "4"].map((id) => ({ id }));
+const due = (done: Record<string, string>, today: string, every: "day" | "week" | "free" = "day") =>
+  dueLesson(lessons, { every }, done, new Date(today))?.id ?? null;
+
+test("the first lesson is due at once, the next one the day after the last finished, in the learner's time zone", () => {
+  assert.equal(due({}, "2026-12-22T12:00:00Z"), "1");
+  // 23:30 in Paris on the 22nd; half an hour later is already the day after.
+  const done = { "1": "2026-12-22T22:30:00.000Z" };
+  assert.equal(due(done, "2026-12-22T22:59:00Z"), null);
+  assert.equal(due(done, "2026-12-22T23:01:00Z"), "2");
+  // Days missed do not add up: still one lesson.
+  assert.equal(due(done, "2027-01-20T12:00:00Z"), "2");
+  assert.equal(due(done, "2026-12-28T12:00:00Z", "week"), null);
+  assert.equal(due(done, "2026-12-29T12:00:00Z", "week"), "2");
+  assert.equal(due(done, "2026-12-22T22:31:00Z", "free"), "2");
+});
+
+test("the day after holds across a change of clocks", () => {
+  assert.equal(daysToNextLesson("2026-10-24T20:00:00Z", "day", new Date("2026-10-25T20:00:00Z")), 0);
+  assert.equal(daysToNextLesson("2026-10-25T00:30:00Z", "day", new Date("2026-10-25T22:30:00Z")), 1);
+});
+
+test("the next lesson follows the last one finished; skipped ones come at the end, then nothing", () => {
+  assert.equal(nextLesson(lessons, { "3": at })?.id, "4");
+  assert.equal(nextLesson(lessons, { "3": at, "1": later })?.id, "2");
+  assert.equal(nextLesson(lessons, { "3": at, "4": later })?.id, "1");
+  assert.equal(nextLesson(lessons, { "1": at, "2": at, "3": at, "4": at }), null);
+  // A lesson since withdrawn from the course does not count.
+  assert.equal(nextLesson(lessons, { "9": later })?.id, "1");
+});
+
+test("a course may be called constructor", () => {
+  assert.equal(ownEntry({}, "constructor"), undefined);
+  assert.equal(ownEntry(undefined, "x"), undefined);
 });

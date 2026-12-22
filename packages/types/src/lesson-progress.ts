@@ -1,5 +1,8 @@
 // A learner's progress in a lesson (plugin plan §4), judged the same way by the page and the
 // server. A lesson is over when its recording was listened to in full, or when the learner says so.
+// Also which lesson is due, from the course's rhythm: a recommendation, never a lock.
+
+import type { CourseRhythm, CourseRhythmUnit } from "./course.js";
 
 /** A stretch of a recording that was really played: `[from, to]`, in seconds. */
 export type PlayedRange = [number, number];
@@ -48,6 +51,10 @@ export interface LessonProgress {
 
 /** A learner's place in one course. Opening a lesson creates it: it does not mean the course was added. */
 export interface CourseProgress {
+  /** When the learner added the course; null or absent when it is not added. Removing it keeps the rest. */
+  addedAt?: string | null;
+  /** The learner's own day (`practiceDate`) for which they put the home banner away. */
+  dismissedOn?: string | null;
   lastLesson: string | null;
   lastOpenedAt: string | null;
   lessons: Record<string, LessonProgress>;
@@ -61,4 +68,65 @@ export interface LessonProgressRequest {
   played?: PlayedRange[];
   /** "I have finished". */
   finished?: boolean;
+}
+
+/** A learner's place in a course as the server gives it back (GET /learn/me). */
+export interface LearnerCourse extends Required<Omit<CourseProgress, "lessons">> {
+  lessons: Record<string, Omit<LessonProgress, "played">>;
+}
+
+/** PUT /learn/me/courses/:plugin → the `LearnerView`. A field left out is unchanged. */
+export interface LearnerCourseRequest {
+  /** Add the course, or remove it. Removing it keeps the learner's progress. */
+  added?: boolean;
+  /** Put the home banner away for this day, `2026-12-24`, in the learner's time zone. */
+  dismissedOn?: string;
+}
+
+/** `record[key]`, ignoring inherited names: "constructor" is a valid plugin or lesson id. */
+export const ownEntry = <T>(record: Readonly<Record<string, T>> | null | undefined, key: string): T | undefined =>
+  record && Object.hasOwn(record, key) ? record[key] : undefined;
+
+/** Days from today, in the learner's time zone, to the next recommended lesson; 0 when it is due. */
+export function daysToNextLesson(doneAt: string, every: CourseRhythmUnit, today = new Date()): number {
+  if (every === "free") return 0;
+  const done = new Date(doneAt);
+  const due = Date.UTC(done.getFullYear(), done.getMonth(), done.getDate() + (every === "day" ? 1 : 7));
+  return Math.max(0, Math.round((due - Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())) / 86_400_000));
+}
+
+/** Lesson id → when it was over. */
+export type LessonsDone = Readonly<Record<string, string>>;
+
+/**
+ * The lesson to take next: the first one not done after the last one finished, so a learner who
+ * starts at lesson 5 goes on to 6. Then those skipped before it. Null when all are done.
+ */
+export function nextLesson<L extends { id: string }>(lessons: readonly L[], done: LessonsDone): L | null {
+  const last = lastFinished(lessons, done);
+  const after = last === null ? 0 : lessons.indexOf(last) + 1;
+  const left = (l: L) => ownEntry(done, l.id) === undefined;
+  return lessons.slice(after).find(left) ?? lessons.find(left) ?? null;
+}
+
+function lastFinished<L extends { id: string }>(lessons: readonly L[], done: LessonsDone): L | null {
+  let last: L | null = null;
+  for (const l of lessons) {
+    const at = ownEntry(done, l.id);
+    // On equal dates the later lesson of the course wins.
+    if (at !== undefined && (last === null || Date.parse(at) >= Date.parse(done[last.id]!))) last = l;
+  }
+  return last;
+}
+
+/** `nextLesson` when the rhythm recommends it today; null when it is for another day, or all are done. */
+export function dueLesson<L extends { id: string }>(
+  lessons: readonly L[],
+  rhythm: CourseRhythm | null,
+  done: LessonsDone,
+  today = new Date(),
+): L | null {
+  const last = lastFinished(lessons, done);
+  if (last && daysToNextLesson(done[last.id]!, rhythm?.every ?? "free", today) > 0) return null;
+  return nextLesson(lessons, done);
 }

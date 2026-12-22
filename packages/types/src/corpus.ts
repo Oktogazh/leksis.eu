@@ -206,6 +206,8 @@ export interface PluginSummary {
   price: number | null;
   certified: boolean;
   corpora: CorpusSummary[];
+  /** The course it carries, if any. Absent from an API older than 2026-12-22. */
+  course?: { teaches: string; lessons: number } | null;
 }
 
 /** GET /corpora/plugins */

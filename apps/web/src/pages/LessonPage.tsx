@@ -1,31 +1,17 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
-import { parseTimecode, type LessonSummary, type LessonView, type PlayedRange } from "@leksis/types";
+import { daysToNextLesson, parseTimecode, type LessonSummary, type LessonView, type PlayedRange } from "@leksis/types";
+import { AddCourseButton } from "../components/CourseSection";
 import { LessonPlayer, type LessonPlayerHandle } from "../components/LessonPlayer";
 import { LessonText, timecodesOf, useCourseText } from "../components/LessonText";
-import { daysToNextLesson, fetchLesson, lessonProgress, pickLanguage, pickText, recordLesson, syncLessons } from "../lib/course-client";
-import { HttpError } from "../lib/learn-client";
-import { lessonPath, navigateTo, pluginPath } from "../lib/routes";
+import { courseState, courseTitle, fetchLesson, lessonProgress, pickLanguage, pickText, recordLesson, syncLessons } from "../lib/course-client";
+import { Link } from "../components/Link";
+import { HttpError, localState, onLocalChange } from "../lib/learn-client";
+import { learnPath, lessonPath, pluginPath } from "../lib/routes";
 
 /** While playing: how often what was heard is kept in the browser, and sent. */
 const KEEP_EVERY_MS = 3_000;
 const SEND_EVERY_MS = 30_000;
-
-function Link({ href, className, children }: { href: string; className?: string; children: ReactNode }) {
-  return (
-    <a
-      href={href}
-      onClick={(e) => {
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-        e.preventDefault();
-        navigateTo(href);
-      }}
-      className={className}
-    >
-      {children}
-    </a>
-  );
-}
 
 const anchor = (hash: string) => {
   try {
@@ -93,7 +79,9 @@ function Lesson({ lesson }: { lesson: LessonView }) {
   const duration = media?.duration ?? null;
   const language = pickLanguage(lesson.text, i18n.language, course.textLanguages);
   const title = pickText(lesson.title, i18n.language, course.textLanguages);
-  const courseTitle = (course.title && pickText(course.title, i18n.language, course.textLanguages)) || course.pluginTitle;
+  const ofCourse = courseTitle(course, i18n.language);
+  const { me } = useSyncExternalStore(onLocalChange, localState);
+  const { added } = courseState(plugin, me);
   const text = useCourseText(lesson.text[language] ?? "", plugin);
   const marks = useMemo(() => timecodesOf(text), [text]);
 
@@ -154,11 +142,11 @@ function Lesson({ lesson }: { lesson: LessonView }) {
   }, [plugin, lesson.id, duration, send]);
 
   useEffect(() => {
-    document.title = `${title} · ${courseTitle}`;
+    document.title = `${title} · ${ofCourse}`;
     return () => {
       document.title = "Leksis";
     };
-  }, [title, courseTitle]);
+  }, [title, ofCourse]);
 
   // The address: a second of the recording, or a place in the text. It plays only when a click led
   // here; an address opened from elsewhere waits for the learner.
@@ -187,7 +175,7 @@ function Lesson({ lesson }: { lesson: LessonView }) {
   return (
     <>
       <Link href={pluginPath(plugin)} className="text-sm text-primary hover:underline">
-        {t("lesson.back", { course: courseTitle })}
+        {t("lesson.back", { course: ofCourse })}
       </Link>
       <p className="mt-5 text-sm text-content-muted">{t("lesson.position", { n: lesson.position, total: course.lessons })}</p>
       <h1 className="mb-5 mt-1 text-3xl font-semibold tracking-tight text-content" lang={language}>
@@ -230,6 +218,18 @@ function Lesson({ lesson }: { lesson: LessonView }) {
                     ? t("lesson.nextTomorrow")
                     : t("lesson.nextInDays", { days })}
             </p>
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+              {added ? (
+                <Link href={learnPath(course.teaches, plugin)} className="rounded-lg bg-primary px-4 py-2 font-medium text-primary-fg hover:bg-primary-hover">
+                  {t("course.practise")}
+                </Link>
+              ) : (
+                <>
+                  <AddCourseButton plugin={plugin} teaches={course.teaches} />
+                  <p className="min-w-0 flex-1 basis-60 text-sm text-content-muted">{t("course.addNote")}</p>
+                </>
+              )}
+            </div>
           </>
         ) : (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">

@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { LEARNING_SETTINGS, type ContestReason, type ContestResponse, type PlayableLanguage, type Rating } from "@leksis/types";
+import { CourseBanner } from "../components/CourseBanner";
 import { LanguageBar } from "../components/LanguageBar";
+import { Link } from "../components/Link";
 import { VirtualKeyboard } from "../components/VirtualKeyboard";
 import {
   answer,
   contest,
   fetchPlayableLanguages,
   fillReserve,
+  HttpError,
   localState,
   nextRound,
   onLocalChange,
@@ -15,11 +18,13 @@ import {
   type AnswerResult,
   type Round,
 } from "../lib/learn-client";
+import { courseTitle, fetchCourse, knownCourse, syncLessons } from "../lib/course-client";
 import { useLanguageName } from "../lib/language-names";
 import { graphemes, splitAtMaskWord } from "../lib/learn-masks";
+import { learnPath, navigateTo, pluginPath, storePath } from "../lib/routes";
 import { useVirtualKeyboard } from "../lib/virtual-keyboard";
 
-type Phase = "loading" | "answer" | "almost" | "done" | "empty" | "error";
+type Phase = "loading" | "answer" | "almost" | "done" | "empty" | "error" | "closed";
 
 function initialStudy(): string | null {
   return new URLSearchParams(window.location.search).get("study") ?? localState().study;
@@ -132,14 +137,20 @@ function ContestPanel({
   );
 }
 
-export function LearnPage() {
-  const { t } = useTranslation();
+/** Why a course gives no exercise, by the status of GET /learn/next. */
+const CLOSED: Record<number, "notAdded" | "noLessonDone" | "noSentence"> = { 403: "notAdded", 409: "noLessonDone", 404: "noSentence" };
+
+/** `course`: practise only the sentences of the lessons done in that course (plugin plan §4). */
+export function LearnPage({ course }: { course: string | null }) {
+  const { t, i18n } = useTranslation();
   const [languages, setLanguages] = useState<PlayableLanguage[]>([]);
   const [study, setStudy] = useState<string | null>(initialStudy);
   const [hint, setHint] = useState<string | null>(initialHint);
   const [round, setRound] = useState<Round | null>(null);
   const [phase, setPhase] = useState<Phase>("loading");
   const [error, setError] = useState("");
+  const [closed, setClosed] = useState<(typeof CLOSED)[number]>("noSentence");
+  const [ofCourse, setOfCourse] = useState(() => (course ? knownCourse(course) : undefined));
   const [value, setValue] = useState("");
   const [hintShown, setHintShown] = useState(false);
   const [result, setResult] = useState<AnswerResult | null>(null);
@@ -187,6 +198,17 @@ export function LearnPage() {
       });
   }, []);
 
+  useEffect(() => {
+    if (course) fetchCourse(course).then(setOfCourse, () => undefined);
+  }, [course]);
+
+  // Choosing a language leaves the course: its exercises are in the language it teaches.
+  const choose = (language: string) => {
+    if (!course) return setStudy(language);
+    setPreference({ study: language });
+    navigateTo(learnPath());
+  };
+
   // The hint language applies from the next round: changing it mid-round keeps the round.
   const hintRef = useRef(hint);
   hintRef.current = hint;
@@ -202,17 +224,27 @@ export function LearnPage() {
     setGiven("");
     setRestored(null);
     try {
-      const r = await nextRound(study, hintRef.current);
+      // The server draws from the lessons it knows are finished.
+      if (course) await syncLessons();
+      // No hint language chosen yet: the one the lessons are written in.
+      if (course && localState().hint === null) {
+        const own = (await fetchCourse(course).catch(() => undefined))?.textLanguages[0];
+        if (id !== loadId.current) return;
+        if (own) setHint((hintRef.current = own));
+      }
+      const r = await nextRound({ language: study, course }, hintRef.current);
       if (id !== loadId.current) return;
       setRound(r);
       setPhase(r ? "answer" : "empty");
       if (r) requestAnimationFrame(() => input.current?.focus({ preventScroll: true }));
     } catch (err) {
       if (id !== loadId.current) return;
+      const why = course && err instanceof HttpError ? CLOSED[err.status] : undefined;
+      if (why) setClosed(why);
       setError(err instanceof Error ? err.message : String(err));
-      setPhase("error");
+      setPhase(why ? "closed" : "error");
     }
-  }, [study]);
+  }, [study, course]);
 
   useEffect(() => {
     if (study) setPreference({ study });
@@ -244,7 +276,7 @@ export function LearnPage() {
         requestAnimationFrame(() => input.current?.focus({ preventScroll: true }));
       } else {
         setPhase("done");
-        if (study) void fillReserve(study, hintRef.current);
+        if (study) void fillReserve({ language: study, course }, hintRef.current);
         requestAnimationFrame(() => nextButton.current?.focus({ preventScroll: true }));
       }
     } catch (err) {
@@ -271,17 +303,23 @@ export function LearnPage() {
 
   return (
     <main id="main-content" className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6">
-      <LanguageBar current={study} onSelect={setStudy} />
+      <CourseBanner study={study} />
+      <LanguageBar current={study} onSelect={choose} />
       <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-2xl">
           <h1 className="text-3xl font-semibold tracking-tight text-content">{t("learn.title")}</h1>
           <p className="mt-1 text-sm text-content-muted">{t("learn.lede")}</p>
+          <p className="mt-1 text-sm">
+            <Link href={storePath()} className="text-primary hover:underline">
+              {t("learn.courses")}
+            </Link>
+          </p>
         </div>
         <label className="flex flex-col gap-1 text-sm text-content-muted">
           {t("learn.studying")}
           <select
             value={study ?? ""}
-            onChange={(e) => setStudy(e.target.value)}
+            onChange={(e) => choose(e.target.value)}
             className="rounded-lg border bg-surface px-3 py-2 text-content"
           >
             {study && !languages.some((l) => l.language === study) && <option value={study}>{name(study)} · {study}</option>}
@@ -294,10 +332,32 @@ export function LearnPage() {
         </label>
       </div>
 
+      {course && (
+        <p className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm text-content-muted">
+          <span>
+            {t("course.practising")}{" "}
+            <Link href={pluginPath(course)} className="font-medium text-content hover:text-primary hover:underline">
+              {ofCourse ? courseTitle(ofCourse, i18n.language) : course}
+            </Link>
+          </span>
+          <Link href={learnPath()} className="text-primary hover:underline">
+            {t("course.leave")}
+          </Link>
+        </p>
+      )}
+
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
         <section className="space-y-4 rounded-2xl border bg-surface p-5" aria-live="polite">
           {phase === "loading" && <p className="py-8 text-content-muted">{t("learn.loading")}</p>}
           {phase === "empty" && <p className="py-8 text-content-muted">{navigator.onLine === false ? t("learn.offlineEmpty") : t("learn.nothing")}</p>}
+          {phase === "closed" && course && (
+            <div className="space-y-4 py-6">
+              <p className="text-content">{t(`course.closed.${closed}`)}</p>
+              <Link href={pluginPath(course)} className="inline-block rounded-lg bg-primary px-4 py-2 font-medium text-primary-fg hover:bg-primary-hover">
+                {t("course.see")}
+              </Link>
+            </div>
+          )}
           {phase === "error" && (
             <div className="space-y-3 py-6">
               <p className="text-danger">{t("learn.error", { message: error })}</p>

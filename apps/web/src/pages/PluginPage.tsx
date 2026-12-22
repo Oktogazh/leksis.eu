@@ -1,27 +1,14 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { PluginSummary } from "@leksis/types";
+import { CourseSection } from "../components/CourseSection";
+import { Link } from "../components/Link";
 import { fetchPlugin, HttpError } from "../lib/learn-client";
 import { useLanguageName } from "../lib/language-names";
-import { corpusPath, learnPath, navigateTo, storePath } from "../lib/routes";
+import { corpusPath, learnPath, storePath } from "../lib/routes";
 import { PluginBadges, pluginLanguages } from "./StorePage";
 
-function Link({ href, className, children }: { href: string; className?: string; children: React.ReactNode }) {
-  return (
-    <a
-      href={href}
-      onClick={(e) => {
-        e.preventDefault();
-        navigateTo(href);
-      }}
-      className={className}
-    >
-      {children}
-    </a>
-  );
-}
-
-/** A plugin of the store: its corpora, certification and licence. */
+/** A plugin of the store: its course if it has one, its corpora, certification and licence. */
 export function PluginPage({ pluginKey }: { pluginKey: string }) {
   const { t, i18n } = useTranslation();
   const name = useLanguageName();
@@ -51,7 +38,7 @@ export function PluginPage({ pluginKey }: { pluginKey: string }) {
       {error && <p className="mt-4 text-danger">{error}</p>}
       {!plugin && !error && <p className="mt-4 text-content-muted">{t("common.loading")}</p>}
       {plugin && (
-        <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
+        <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
           <div className="space-y-4">
             <div className="flex items-center gap-3">
               <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-xl font-semibold text-primary-fg" aria-hidden>
@@ -64,16 +51,25 @@ export function PluginPage({ pluginKey }: { pluginKey: string }) {
             </div>
             <p className="text-content">{plugin.summary}</p>
             <PluginBadges plugin={plugin} />
-            <div className="flex flex-wrap gap-2">
-              <Link href={learnPath(playLanguage)} className="rounded-lg bg-primary px-4 py-2 font-medium text-primary-fg hover:bg-primary-hover">
-                {t("store.play")}
-              </Link>
-              {plugin.corpora[0] && plugin.visibility !== "private" && (
-                <Link href={corpusPath(plugin.corpora[0].key)} className="rounded-lg border px-4 py-2 text-content hover:border-primary">
-                  {t("store.openCorpus")}
+            {/* A course has its own way in. */}
+            {!plugin.course && (
+              <div className="flex flex-wrap gap-2">
+                <Link href={learnPath(playLanguage)} className="rounded-lg bg-primary px-4 py-2 font-medium text-primary-fg hover:bg-primary-hover">
+                  {t("store.play")}
                 </Link>
-              )}
-            </div>
+                {plugin.corpora[0] && plugin.visibility !== "private" && (
+                  <Link href={corpusPath(plugin.corpora[0].key)} className="rounded-lg border px-4 py-2 text-content hover:border-primary">
+                    {t("store.openCorpus")}
+                  </Link>
+                )}
+              </div>
+            )}
+
+            {plugin.course && (
+              <div className="pt-4">
+                <CourseSection plugin={plugin.key} isPrivate={plugin.visibility === "private"} />
+              </div>
+            )}
 
             <h2 className="pt-4 text-xl font-semibold text-content">{t("store.corpora")}</h2>
             <div className="overflow-x-auto rounded-2xl border bg-surface">

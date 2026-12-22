@@ -3,17 +3,20 @@
 import type { Database } from "arangojs";
 import {
   COURSE_ID_RE,
+  isPracticeDate,
   LESSON_ID_RE,
   listenedInFull,
   mergePlayed,
+  ownEntry,
   type CourseProgress,
+  type LearnerCourseRequest,
   type LearnerDoc,
   type LessonProgress,
   type LessonProgressRequest,
   type PlayedRange,
 } from "@leksis/types";
 import { LearnError } from "../learning/service";
-import { getLesson } from "./read";
+import { courseAccess, getLesson } from "./read";
 
 /** Most stretches one request may send. */
 const MAX_SENT = 1000;
@@ -57,22 +60,58 @@ export async function saveLessonProgress(
   if (found === "private") throw new LearnError(403, "the lessons of this plugin are private");
   if (!found) throw new LearnError(404, "lesson not found");
 
-  const learners = db.collection("learners");
-  for (let i = 0; i < 5; i++) {
-    const doc = (await learners.document(learner)) as LearnerDoc & { _rev: string };
-    // Own keys only: "constructor" is a valid plugin or lesson id.
-    const course = doc.courses && Object.hasOwn(doc.courses, plugin) ? doc.courses[plugin] : undefined;
-    const before = course && Object.hasOwn(course.lessons, lesson) ? course.lessons[lesson] : undefined;
+  let after!: LessonProgress;
+  await updateCourse(db, learner, plugin, (course) => {
     const at = new Date().toISOString();
-    const after = nextProgress(before, { played, finished: body.finished === true }, found.media?.duration ?? null, at);
-    const patch: CourseProgress = {
+    after = nextProgress(ownEntry(course?.lessons, lesson), { played, finished: body.finished === true }, found.media?.duration ?? null, at);
+    return {
       lastLesson: body.opened === true ? lesson : (course?.lastLesson ?? null),
       lastOpenedAt: body.opened === true ? at : (course?.lastOpenedAt ?? null),
       lessons: { [lesson]: after },
     };
+  });
+  return after;
+}
+
+/** Add or remove a course, or put its home banner away for a day. Nothing of the progress is deleted. */
+export async function saveLearnerCourse(db: Database, learner: string, plugin: string, body: LearnerCourseRequest): Promise<LearnerDoc> {
+  if (!COURSE_ID_RE.test(plugin)) throw new LearnError(400, "invalid course");
+  const { added, dismissedOn } = body;
+  if (added === undefined && dismissedOn === undefined) throw new LearnError(400, "send added or dismissedOn");
+  if (added !== undefined && typeof added !== "boolean") throw new LearnError(400, "added must be true or false");
+  if (dismissedOn !== undefined && !isPracticeDate(dismissedOn)) throw new LearnError(400, "dismissedOn must be a day, YYYY-MM-DD");
+  if (added === true) {
+    // A course that is gone or private can still be removed.
+    const found = await courseAccess(db, plugin);
+    if (!found) throw new LearnError(404, "course not found");
+    if (found === "private") throw new LearnError(403, "the lessons of this plugin are private");
+  }
+  return updateCourse(db, learner, plugin, (course) => {
+    if (!course && added !== true) throw new LearnError(404, "course not added");
+    return {
+      lastLesson: course?.lastLesson ?? null,
+      lastOpenedAt: course?.lastOpenedAt ?? null,
+      lessons: {},
+      ...(added === undefined ? {} : { addedAt: added ? (course?.addedAt ?? new Date().toISOString()) : null }),
+      ...(dismissedOn === undefined ? {} : { dismissedOn }),
+    };
+  });
+}
+
+/** Merge `change` into one course of the learner, recomputed when the document changed meanwhile. */
+async function updateCourse(
+  db: Database,
+  learner: string,
+  plugin: string,
+  change: (course: CourseProgress | undefined) => CourseProgress,
+): Promise<LearnerDoc> {
+  const learners = db.collection("learners");
+  for (let i = 0; i < 5; i++) {
+    const doc = (await learners.document(learner)) as LearnerDoc & { _rev: string };
+    const patch = change(ownEntry(doc.courses, plugin));
     try {
-      await learners.update(learner, { courses: { [plugin]: patch } }, { ifMatch: doc._rev, mergeObjects: true });
-      return after;
+      const saved = await learners.update(learner, { courses: { [plugin]: patch } }, { ifMatch: doc._rev, mergeObjects: true, returnNew: true });
+      return saved.new as LearnerDoc;
     } catch (err) {
       // 1200: the document changed meanwhile (an answer, another tab). Recompute.
       if ((err as { errorNum?: number }).errorNum !== 1200) throw err;

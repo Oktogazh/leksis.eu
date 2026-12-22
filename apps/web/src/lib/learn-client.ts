@@ -10,6 +10,7 @@
 import { comparer } from "@leksis/glicko";
 import {
   chooseMask,
+  ownEntry,
   LEARNER_SESSION_HEADER,
   learnerTarget,
   LEARNING_SETTINGS,
@@ -21,6 +22,7 @@ import {
   type ContestResponse,
   type CorpusViewResponse,
   type LearnerSessionResponse,
+  type LearnerCourseRequest,
   type LearnerView,
   type LearnItem,
   type Mask,
@@ -235,8 +237,17 @@ function prepare(next: NextItemResponse, hintLanguage: string | null): Round {
   return { item, hint: next.hint, key, masks, mask, isNew, learner: next.learner.rating, receivedAt: Date.now(), hintLanguage };
 }
 
-async function fetchRound(language: string, hint: string | null): Promise<Round> {
+/** Where rounds come from: a language, or the lessons done in a course that teaches it. */
+export interface RoundSource {
+  language: string;
+  course?: string | null;
+}
+/** The key of the offline reserve: a course keeps its own. No language tag holds a slash. */
+const reserveKey = ({ language, course }: RoundSource) => (course ? `${language}/${course}` : language);
+
+async function fetchRound({ language, course }: RoundSource, hint: string | null): Promise<Round> {
   const q = new URLSearchParams({ language });
+  if (course) q.set("course", course);
   if (hint && hint !== language) q.set("hint", hint);
   // An item too short to mask is skipped: try a few draws.
   for (let i = 0; ; i++) {
@@ -251,11 +262,13 @@ async function fetchRound(language: string, hint: string | null): Promise<Round>
 }
 
 /** The next round: from the server when online, from the reserve otherwise. Null when nothing is left. */
-export async function nextRound(language: string, hint: string | null): Promise<Round | null> {
+export async function nextRound(source: RoundSource, hint: string | null): Promise<Round | null> {
+  const { language } = source;
+  const key = reserveKey(source);
   await synchronize();
   if (online()) {
     try {
-      const round = await fetchRound(language, hint);
+      const round = await fetchRound(source, hint);
       S = { ...S, ratings: { ...S.ratings, [language]: round.learner } };
       save();
       return round;
@@ -263,9 +276,9 @@ export async function nextRound(language: string, hint: string | null): Promise<
       if (!unreachable(err)) throw err;
     }
   }
-  const reserve = (S.reserve[language] ?? []).filter((r) => Date.now() - r.receivedAt < RESERVE_MAX_AGE_MS);
+  const reserve = (S.reserve[key] ?? []).filter((r) => Date.now() - r.receivedAt < RESERVE_MAX_AGE_MS);
   const round = reserve.shift() ?? null;
-  S = { ...S, reserve: { ...S.reserve, [language]: reserve } };
+  S = { ...S, reserve: { ...S.reserve, [key]: reserve } };
   save();
   return round ? { ...round, offline: true, learner: S.ratings[language] ?? round.learner } : null;
 }
@@ -281,21 +294,22 @@ function rated(language: string, rating: Rating, played: boolean): LearnerView {
 
 let filling = false;
 /** Keep a few rounds ahead for offline play. Called after a round is over. */
-export async function fillReserve(language: string, hint: string | null): Promise<void> {
+export async function fillReserve(source: RoundSource, hint: string | null): Promise<void> {
+  const key = reserveKey(source);
   if (filling || !online()) return;
   filling = true;
   try {
-    const kept = (S.reserve[language] ?? []).filter((r) => Date.now() - r.receivedAt < RESERVE_MAX_AGE_MS && r.hintLanguage === hint);
+    const kept = (S.reserve[key] ?? []).filter((r) => Date.now() - r.receivedAt < RESERVE_MAX_AGE_MS && r.hintLanguage === hint);
     const fresh: Round[] = [];
     while (kept.length + fresh.length < RESERVE_SIZE) {
-      const round = await fetchRound(language, hint).catch(() => null);
+      const round = await fetchRound(source, hint).catch(() => null);
       if (!round) break;
       if ([...kept, ...fresh].some((r) => r.key === round.key)) break;
       fresh.push(round);
     }
     // Re-read the reserve: a round may have been taken from it while we were fetching.
-    const now = (S.reserve[language] ?? []).filter((r) => Date.now() - r.receivedAt < RESERVE_MAX_AGE_MS && r.hintLanguage === hint);
-    S = { ...S, reserve: { ...S.reserve, [language]: [...now, ...fresh].slice(0, RESERVE_SIZE) } };
+    const now = (S.reserve[key] ?? []).filter((r) => Date.now() - r.receivedAt < RESERVE_MAX_AGE_MS && r.hintLanguage === hint);
+    S = { ...S, reserve: { ...S.reserve, [key]: [...now, ...fresh].slice(0, RESERVE_SIZE) } };
     save();
   } finally {
     filling = false;
@@ -384,10 +398,28 @@ export async function answer(round: Round, text: string, attempt: 1 | 2, hintSho
 
 /** The learner's rating in every language played (GET /learn/me). */
 export async function fetchMe(): Promise<LearnerView> {
-  const me = await http<LearnerView>("GET", "/learn/me");
+  const before = courseWrites;
+  let me = await http<LearnerView>("GET", "/learn/me");
+  // A course was added, removed or put away meanwhile: this answer may be older than that.
+  if (courseWrites !== before) me = { ...me, courses: S.me?.courses ?? me.courses };
   S = { ...S, me };
   save();
   return me;
+}
+
+let courseWrites = 0;
+/** Change a course of the learner. `atOnce`: the kept view shows it before the server has answered. */
+export async function updateCourse(plugin: string, change: LearnerCourseRequest, atOnce = false): Promise<void> {
+  courseWrites++;
+  const course = ownEntry(S.me?.courses, plugin);
+  if (atOnce && S.me && course) {
+    S = { ...S, me: { ...S.me, courses: { ...S.me.courses, [plugin]: { ...course, dismissedOn: change.dismissedOn ?? course.dismissedOn } } } };
+    save();
+  }
+  const me = await http<LearnerView>("PUT", `/learn/me/courses/${encodeURIComponent(plugin)}`, change);
+  courseWrites++;
+  S = { ...S, me };
+  save();
 }
 
 /** Hide a language from the progress page and the language bar, or show it again. */

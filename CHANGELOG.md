@@ -27,8 +27,7 @@ that teaches.
 - **The lesson page**, `/store/<plugin>/lesson/<id>`: the recording in the app's own player, the text
   with its timecodes (a click plays from that second, the phrase being heard is highlighted), links
   between lessons, previous and next. An address can carry a second: `/store/fluens/lesson/6#215.5`.
-  Without a recording, or when its host cannot be reached, the page is the text. No page links to it
-  yet.
+  Without a recording, or when its host cannot be reached, the page is the text.
 - **A lesson is finished** when 95 % of the seconds of its recording were really played, over any
   number of sittings (the player's bar shows which), or with "I have finished". The page then says when
   the next one is recommended. Progress is kept in the browser first and sent when it can be; the
@@ -37,6 +36,20 @@ that teaches.
   `GET /courses/:plugin/lessons/:lesson` read published content only; the lessons of a private plugin
   are refused (403). `PUT /learn/me/courses/:plugin/lessons/:lesson` keeps a lesson's progress on the
   learner (`learners.courses`). The rules are shared, in `packages/types/src/lesson-progress.ts`.
+- **A course can be added**, and removed, from its plugin's page, logged in or not. The page lists the
+  lessons, all open, with those finished, the last one opened and the reviews. Removing a course keeps
+  its progress. Adding one makes its language the one studied.
+- **The lesson due is announced at the top of the home page**, to those who added the course only: at
+  once, then the day after the last lesson finished (`rhythm`), in the learner's time zone. "Not today"
+  puts it away until the next day. With several courses, only the one in the language studied shows.
+- **"Practise finished lessons"** draws from the sentences of the lessons done in an added course, by
+  rating as elsewhere: `GET /learn/next?course=`. With few sentences, all come round before any comes
+  back. Before the first lesson is finished, it says so and leads to the course.
+- **`PUT /learn/me/courses/:plugin`** (`added`, `dismissedOn`) and `courses` in `GET /learn/me`: the
+  server gives back what was added, opened, finished and put away, so another browser holding the same
+  learner session agrees. A learner is still one browser session, not an account.
+- The store shows courses first, and the home page links to it. A plugin page no longer scrolls
+  sideways on a phone.
 - **The Breton course**, `apps/api/courses/fluens`: the first 9 lessons, those Alan has reviewed, with
   their recordings, and their 60 sentences in the corpus `br-fluens` (starting difficulty from 0, rising
   with the lesson). The French hints are drafts, marked `to-verify`. Not in the deploy import yet.
