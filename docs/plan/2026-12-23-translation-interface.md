@@ -1,6 +1,7 @@
 # Plan: translating, correcting and voting
 
-*23 December 2026. Status: **proposed, waits for Alan's validation**; no code before it. Built from
+*23 December 2026. Status: **validated by Alan on 23 December (night), as amended below**: the section keeps the
+name Store, and Alan adds Breton to FLORES himself. Built from
 Alan's answers of 23 December to twenty questions. Goal: start translating FLORES into Breton from
 the app on the morning of 23 December.*
 
@@ -34,7 +35,9 @@ compared with. Both are public and belong to their author.
 
 - An import never overwrites or archives a person's contribution.
 - A person who deletes their record withdraws the text; the previous version comes back.
-- FLORES has no Breton: the first translation creates that language in the corpus.
+- FLORES has no Breton. **A person adds a language to a corpus from the app**, as a deliberate step
+  before the first translation. Alan does it himself for Breton, in production, to test the whole
+  path: nobody else adds it there, by script or by hand, before he does.
 
 ## 3. Which version is shown
 
@@ -57,8 +60,8 @@ The standing is not the learning level. Tying them is left for later (§6).
 
 ## 4. Screens
 
-- **"Corpora" replaces "Store"** in the menu: courses and corpora, and in each corpus its languages,
-  their progress and **Translate**. The interface of the app is suggested first when it is
+- **The Store keeps its name** (Alan: "Corpora" is a weird name for a repository of plugins). In
+  each corpus: its languages, their progress, **Add a language** and **Translate**. The interface of the app is suggested first when it is
   incomplete in your language.
 - **Translate:** the sentence, a field, "Save and next". The language you translate from can be
   changed (English or French, for example) and is remembered. Sentences come in the corpus's order,
@@ -77,8 +80,8 @@ The standing is not the learning level. Tying them is left for later (§6).
 
 1. **C1, data:** the two records, their indexing, the standings, reading routes, protection from
    imports, owner's powers. Every formula tested, rebuilding included.
-2. **C2, translating:** the Corpora section, the Translate screen, the table. Proven by translating
-   FLORES sentences into Breton on the local version.
+2. **C2, translating:** the corpus pages of the Store, adding a language, the Translate screen, the table. Proven by adding
+   Breton to FLORES and translating sentences on the local version only.
 3. **C3, choosing:** competing versions, votes, history, side by side, "Improve" after an exercise.
 4. **C4, comments**, which the corpus owner can hide.
 5. **C5, release 3:** gates, tag, tests in production.
