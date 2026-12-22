@@ -1,0 +1,434 @@
+# Building a course
+
+A **course** is an ordered list of lessons that teaches one language. A lesson is a text. It may
+also have a recording, and a list of sentences to practise. This page explains how to write one.
+You need a text editor, and no programming: a course is a folder of files.
+
+You may write any method you like. Leksis provides the same things to every course: the lesson
+page, the player, the link between a phrase and the moment it is heard, practice on the lessons
+already finished, and a reminder on the home page. What the learner sees is described in
+[Learning with a course](/docs/courses).
+
+**How a course is published today.** There is no page in the app where you can write or send a
+course. The project loads it for you, with a command called the *importer*, once the folder passes
+the check described [below](#checking-your-course). To offer one, write to the project on
+[its public repository](https://github.com/Oktogazh/leksis.eu/issues).
+
+## What you prepare
+
+Two folders:
+
+```
+my-sentences/               the sentences to practise (a corpus)
+  manifest.json
+  br.jsonl
+  en.jsonl
+
+my-course/                  the course
+  course.json               the list of lessons
+  description.en.md         what the course is (optional)
+  lessons/
+    01.en.md                the text of lesson 1, in English
+    02.en.md                the text of lesson 2, in English
+```
+
+The sentences are optional. Without them your lessons can be read and heard, but there is nothing
+to practise. If you have none, skip the next section.
+
+The recordings are not in the folder. They stay on a file host of your choice, and the course
+gives their addresses.
+
+Save every file as plain text in UTF-8, the normal setting of any text editor. A word processor
+such as Word does not write plain text.
+
+The example on this page is a small Breton course for English speakers. It is complete: copy it,
+check it, then replace its content with yours.
+
+## The sentences
+
+A folder of sentences is a **corpus**. Every sentence has a number, its **address**, and the same
+number in two files is the same sentence in two languages.
+
+`my-sentences/br.jsonl`, one sentence per line:
+
+```json
+{"address": 1, "text": "Demat!"}
+{"address": 2, "text": "Trugarez vras!"}
+{"address": 3, "text": "Brav eo an amzer."}
+```
+
+`my-sentences/en.jsonl`, the translations, which learners may show as a hint:
+
+```json
+{"address": 1, "text": "Hello!", "from": "br"}
+{"address": 2, "text": "Thank you very much!", "from": "br"}
+{"address": 3, "text": "The weather is nice.", "from": "br"}
+```
+
+`my-sentences/manifest.json`:
+
+```json
+{
+  "format": 1,
+  "id": "breton-first-steps",
+  "title": "Breton, first steps: sentences",
+  "summary": "The sentences of the course.",
+  "citation": "Written for the course Breton, first steps.",
+  "version": "1.0.0",
+  "sourceLanguage": "br",
+  "addresses": 3,
+  "plugin": {
+    "id": "breton-first-steps",
+    "title": "Breton, first steps",
+    "summary": "A short course for beginners.",
+    "visibility": "public",
+    "price": null
+  },
+  "files": { "br": "br.jsonl", "en": "en.jsonl" }
+}
+```
+
+`addresses` is how many sentences there are. The `plugin` block describes the page of the
+[store](/store) where your course and its sentences will be found. Every other field, and the way
+to say how hard a sentence is, is in [the corpus format](/docs/corpus-format).
+
+- **Never reuse an address.** Add new sentences at the end, with new numbers.
+- **These sentences serve everyone.** They are also drawn at random in normal play, for people who
+  do not follow your course. Write sentences that make sense alone.
+- Use only sentences you have the right to publish.
+
+## The course file
+
+`my-course/course.json`:
+
+```json
+{
+  "formatVersion": {{COURSE.formatVersion}},
+  "plugin": "breton-first-steps",
+  "version": "1.0.0",
+  "teaches": "br",
+  "textLanguages": ["en"],
+  "title": { "en": "Breton, first steps" },
+  "description": { "en": "description.en.md" },
+  "rhythm": { "every": "day", "reviewEvery": 7 },
+  "lessons": [
+    {
+      "id": "1",
+      "title": { "en": "Lesson 1 · Hello" },
+      "text": { "en": "lessons/01.en.md" },
+      "media": {
+        "kind": "file",
+        "url": "https://example.org/recordings/01.m4a",
+        "type": "audio/mp4",
+        "duration": 185
+      },
+      "practice": { "corpus": "breton-first-steps", "addresses": [1, 2] }
+    },
+    {
+      "id": "2",
+      "title": { "en": "Lesson 2 · The weather" },
+      "text": { "en": "lessons/02.en.md" },
+      "practice": { "corpus": "breton-first-steps", "addresses": [3] }
+    }
+  ]
+}
+```
+
+This format (JSON) is strict about punctuation: a comma between two items, none after the last one,
+and straight quotes `"` only. Add no field of your own: an unknown field is an error, so that a
+misspelt one is never ignored.
+
+### The course
+
+| Field | Required | Rule |
+|---|---|---|
+| `formatVersion` | yes | Always `{{COURSE.formatVersion}}`. |
+| `plugin` | yes | The `plugin.id` of your sentences, or a new one if you have no sentences. Lowercase letters without accents, digits and hyphens; at most 64 characters; it does not start with a hyphen. It is in the address of your course and does not change. |
+| `version` | yes | Three numbers, such as `1.0.0`. Raise it each time you send a new version. |
+| `teaches` | yes | The language taught, as a language tag in lowercase: `br`, `uk`, `zh-hans`. |
+| `textLanguages` | yes | The languages your lessons are written in, the main one first. At least one, at most {{COURSE.textLanguages}}, each listed once. |
+| `title` | no | The title in each text language. Without it, the title of the plugin is shown. Required if you have no sentences, because the plugin then takes its title from the course. |
+| `description` | no | What the course is, shown on its page. Give the name of a Markdown file for each text language. |
+| `rhythm` | no | How often a lesson is recommended: see [Rhythm](#rhythm). |
+| `lessons` | yes | From 1 to {{COURSE.lessons}} lessons. Their order in the list is the order of the course. |
+
+### A lesson
+
+| Field | Required | Rule |
+|---|---|---|
+| `id` | yes | A short name, such as `1` or `verbs-2`: lowercase letters without accents, digits and hyphens; at most 32 characters; it does not start with a hyphen. Each lesson has its own. |
+| `title` | yes | The title in each language the lesson is written in. |
+| `text` | yes | The Markdown file of the lesson, for each language. |
+| `media` | no | The recording: see [The recording](#the-recording). |
+| `practice` | no | The sentences the lesson introduces: see [Practice](#practice). |
+
+**Never change the `id` of a published lesson**, even when you move the lesson to another place.
+Links to the lesson and the progress of your learners depend on it.
+
+A title is plain text of at most {{COURSE.title}} characters. A Markdown file has at most
+{{COURSE.text}} characters. The name of a Markdown file is relative to the course folder and ends in
+`.md`. It holds only letters without accents, digits, dots, hyphens and underscores: no spaces.
+
+**Several text languages.** List them in `textLanguages`, then give each lesson a title and a text
+in each: `"text": { "en": "lessons/01.en.md", "fr": "lessons/01.fr.md" }`. The app shows the
+language of its interface, then those of the learner's browser, then the first of your list. A
+lesson missing in one language is only a warning: learners get it in another one.
+
+## The text of a lesson
+
+Lessons are written in **Markdown**: plain text with a few signs. The title of the lesson is already
+shown at the top of the page, so do not repeat it.
+
+`my-course/lessons/01.en.md`:
+
+```markdown
+Listen once without reading, then again with the text.
+
+[Demat!](#4) is how you greet someone. To thank them, say [trugarez vras](#12.5).
+
+| Breton | English |
+|---|---|
+| **demat** | hello |
+| **trugarez** | thank you |
+
+## To remember
+
+- *Demat* is used at any time of the day.
+- The next lesson is about [the weather](lesson:2).
+```
+
+`my-course/lessons/02.en.md`:
+
+```markdown
+[Yesterday](lesson:1) you learnt to say hello. You can hear it [once more](lesson:1#4).
+
+**Brav eo an amzer** means *the weather is nice*.
+
+<details>
+<summary>What does <em>amzer</em> mean?</summary>
+
+It means **weather**, and also **time**.
+
+</details>
+```
+
+`my-course/description.en.md`:
+
+```markdown
+A first contact with Breton, in short lessons. No previous knowledge is needed.
+```
+
+| You write | You get |
+|---|---|
+| an empty line | a new paragraph |
+| `## To remember` | a heading |
+| `**word**`, `*word*` | bold, italics |
+| `- one` | an item of a list |
+| `1. one` | an item of a numbered list |
+| `> text` | a quotation |
+| `[text](https://example.org)` | a link to another site |
+| `![what it shows](https://example.org/map.png)` | a picture |
+
+Markdown has no sign for some things. You can then use ordinary HTML: `<u>` for underlining,
+`<center>`, `<sub>` and `<sup>`, `<ruby>` for a reading above a character, `<details>` for an answer
+to unfold, tables with merged cells, or `<p style="color: teal">` for a colour.
+
+### Two traps of Markdown
+
+**Bold that ends with a punctuation sign just before a letter.** `**d'**ar gêr` shows its stars
+instead of bold letters. Write `<strong>d'</strong>ar gêr`.
+
+**Markdown inside an HTML block** (`<center>`, `<div>`, `<details>`, a table…). It is read only after
+an empty line. This shows the stars:
+
+```markdown
+<center>
+**Demat!**
+</center>
+```
+
+This shows bold letters:
+
+```markdown
+<center>
+
+**Demat!**
+
+</center>
+```
+
+### Moments of the recording
+
+A link to `#` and a number of **seconds** makes a phrase playable: `[Demat!](#4)`. The page shows the
+time after the phrase. A click plays the recording from there, and while the recording plays, the
+last phrase reached is highlighted.
+
+- Count in seconds: 2 minutes 5 seconds is `#125`. `#2:05` does not work.
+- For more precision, use a point and up to three decimals: `#12.5`.
+- The lesson must have a recording, and the moment must be before its end. Otherwise the check
+  reports an error.
+
+### Links between lessons
+
+- `[the weather](lesson:2)` opens the lesson whose `id` is `2`.
+- `[once more](lesson:1#4)` opens lesson 1 at second 4 of its recording.
+- `[see below](#to-remember)` goes to the heading "To remember" of the same text: write the heading
+  in lowercase, with a hyphen in place of spaces and punctuation. A number alone is always a moment
+  of the recording, never a heading.
+
+The description of the course may link to lessons too, but it has no recording of its own.
+
+### What is removed from a text
+
+Your text is shown inside the app, on the devices of your learners. Whatever could run a program,
+imitate the app or cover it is therefore removed when the text is shown. Your file is kept as you
+wrote it.
+
+| Removed | Why |
+|---|---|
+| Scripts, and attributes such as `onclick` | They run a program in the learner's browser. |
+| `<iframe>`, `<object>`, `<embed>` | They bring another site into the page. |
+| `<audio>`, `<video>` | The recording goes in `media`, so that the app plays it and follows it. |
+| `<svg>`, `<math>` | They can hide scripts. Use a picture. |
+| Forms, fields and buttons | They could pass for those of the app. |
+| `<style>` blocks, `class`, and styles that place something on the page (`position`, negative margins…) | They could restyle the app or cover it. Colour, alignment, font, size, spacing and borders are kept. |
+| Pictures that do not start with `https://`, and links that do not lead to a site, an email address, a telephone number, a lesson or a place in the text | A picture or a page from your folder is not sent with the course. |
+| Comments, `<!-- … -->` | Nobody would see them, but anyone could read them. |
+
+Nothing disappears in silence: the check lists every element removed, with its lesson. The words
+inside a removed form or button stay; those inside a script, an `<iframe>` or an `<svg>` go with it.
+
+## The recording
+
+```json
+"media": {
+  "kind": "file",
+  "url": "https://example.org/recordings/01.m4a",
+  "type": "audio/mp4",
+  "duration": 185
+}
+```
+
+| Field | Rule |
+|---|---|
+| `kind` | Always `file`. |
+| `url` | The direct address of the file, starting with `https://`. Not the address of a page with a player on it. |
+| `type` | The kind of file: `audio/mp4` for `.m4a`, `audio/mpeg` for `.mp3`, `video/mp4` for a video. |
+| `duration` | The length in **seconds**: 3 minutes 5 seconds is `185`. |
+
+All four are required. Give the right duration: Leksis does not compare it with the file. It is used
+to check your moments, and to know when a learner has heard {{COURSE.listenedPercent}} % of the
+recording, which finishes the lesson.
+
+**What the file host must allow:**
+
+- **Reading a part of the file** (partial requests), so that the player can jump to a moment.
+- **Reading by other sites** (CORS), so that Leksis can use the file.
+- **No change to the file.** Some podcast hosts insert advertisements: every moment after them
+  would then be wrong.
+
+You need not know how to test the first two: the check does it. A public dataset on
+[Hugging Face](https://huggingface.co/docs/hub/datasets) allows both. It is free, but nothing there is guaranteed: keep your own copy of the files.
+
+A recording can be downloaded by anyone who has its address. Leksis never judges a recording: what
+is said in it is up to you.
+
+## Practice
+
+```json
+"practice": { "corpus": "breton-first-steps", "addresses": [1, 2] }
+```
+
+`corpus` is the `id` written in the manifest of your sentences. `addresses` lists the sentences this
+lesson introduces, from 1 to {{COURSE.addresses}}, each once. They must exist in the language you
+teach.
+
+Once a learner has added your course and finished a lesson, its sentences become exercises: some
+letters are hidden, and the learner finds them. You do not write the exercises. The gaps are made
+and [rated](/docs/rating) by Leksis.
+
+## Rhythm
+
+```json
+"rhythm": { "every": "day", "reviewEvery": 7 }
+```
+
+- `every` is `day`, `week` or `free`. It says when the next lesson is announced to those who added
+  the course: the day after a finished lesson, seven days after it, or at once.
+- `reviewEvery` is optional: a whole number, 2 or more. With 7, lessons 7, 14, 21… carry the word
+  "Review" in the list. It changes nothing else.
+
+Without `rhythm`, the course goes at the learner's own pace, as with `free`.
+
+A rhythm is a **recommendation, never a lock**. Every lesson is open from the first day. If your
+texts say "yesterday" or "tomorrow", remember that some learners will read two lessons in one day,
+or none for a week.
+
+## Checking your course
+
+The check, or *dry run*, reads your two folders and says what is wrong. It publishes nothing. It
+runs on your computer, in a terminal. If you have never used one, ask someone who has: the project
+runs the same check before publishing anyway.
+
+1. Install [Node.js](https://nodejs.org), in its LTS version, and [git](https://git-scm.com).
+2. Get Leksis, once:
+
+```bash
+git clone https://github.com/Oktogazh/leksis.eu.git
+cd leksis.eu
+npm install
+```
+
+3. In that same folder, give the full addresses of your course and of your sentences:
+
+```bash
+npm run import-course -- /home/me/my-course --dry-run --corpus /home/me/my-sentences
+```
+
+As long as your recordings are not online, add `--skip-media`. With it, the example of this page
+answers:
+
+```
+removed when shown: nothing
+recordings: 1, not contacted (--skip-media)
+valid: breton-first-steps v1.0.0, 2 lessons, texts in en
+dry run: nothing written
+```
+
+"valid" is the word to look for. Read the list after "removed when shown" as well: it is not an
+error, but your learners will not see those elements. Run the check a last time **without**
+`--skip-media` before you send the course: it then asks the host of each recording whether the app
+can use it.
+
+A **warning** does not stop a course. An **error** does. Each message begins with the place it is
+about. In `course.json` lessons are counted from 0: `lessons[0]` is the first one.
+
+The most common messages:
+
+| Message | What to do |
+|---|---|
+| `course.json: …` followed by a position | The punctuation of the file is wrong: often a comma missing, or one too many. |
+| `unknown field` | A field is misspelt or in the wrong place. |
+| `is not one of textLanguages` | Add the language to `textLanguages`, or correct its tag. |
+| `must be the path of a .md file in the directory` | The file name has a space, an accent, or does not end in `.md`. |
+| `ENOENT: no such file or directory` | A file named in `course.json` is not in the folder. |
+| `links to lesson 9, which does not exist` | No lesson has this `id`. |
+| `second 200 is after the end of lesson 1` | Correct the moment, or the `duration`. |
+| `lesson 2 has no recording` | A moment is linked, but the lesson has no `media`. |
+| `corpus … has no br sentence at 4` | This address is not in your sentences. |
+| `links to #2:05, which is not in the text` (warning) | Write the moment in seconds, or correct the name of the heading. |
+| `the addresses in corpus … were not checked` (warning) | Add `--corpus` and the folder of your sentences. |
+| `cannot be read (HTTP 404)` | The address of the recording is wrong, or the file is not public. |
+| `its host does not accept partial requests`, `its host does not allow other sites to read it` | Put the recording on another host. |
+
+## After publication
+
+Your course has its page in the [store](/store), and anyone can read its lessons, with or without an
+account.
+
+To correct or extend it, change the files, raise `version`, and send the folder again. Learners see
+the new version and keep their progress. Earlier versions are kept, but no longer shown. If you
+take a lesson out, links to it stop working.
+
+Leave `visibility` on `public` in the manifest of your sentences. The lessons of a private plugin
+cannot be opened by anyone yet, their author included.

@@ -1,9 +1,13 @@
 # Plugins: building, loading, selling
 
-A **plugin** is what the store lists. It holds one or more [corpora](/docs/corpus-format)
-today and, later, media (recordings, pictures) and lessons. You browse plugins in the
-[store](/store), open one to see its corpora, and open a corpus to read it language by
-language.
+A **plugin** is what the [store](/store) lists. It holds one or more
+[corpora](/docs/corpus-format), which supply sentences to the exercises, and it may carry a
+**course**: lessons with a text, a recording and sentences to practise. Open a plugin to see its
+lessons and its corpora, and open a corpus to see how far each of its languages is translated.
+
+This page is about plugins and their sentences. For lessons, read
+[Building a course](/docs/building-a-course) if you teach, and
+[Learning with a course](/docs/courses) if you learn.
 
 ## Building a plugin
 
@@ -30,24 +34,34 @@ To build one:
 3. Write `manifest.json` with the corpus's citation and version, its licence if it has one, and the
    `plugin` block above. Several corpora can belong to the same plugin: give them the same `plugin.id`.
 
-Check the licence of every sentence you did not write yourself: a corpus is shown to everyone
+4. To add lessons, write a course with the same plugin id: see
+   [Building a course](/docs/building-a-course). A plugin has one course at most.
+
+Check the licence of every sentence you did not write yourself: its sentences are shown to everyone
 who plays.
 
 ## Loading a plugin
 
-For now a plugin is loaded with a command, run from `apps/api` against the Leksis database.
-Always start with a dry run: it validates the whole directory and says what would be written,
-without connecting to the database.
+A plugin is loaded with a command, run from the root of the
+[Leksis repository](https://github.com/Oktogazh/leksis.eu) against the Leksis database. The paths are
+relative to `apps/api`. Always start with a dry run: it validates the whole directory and says what
+would be written, without connecting to the database. The corpus goes first, then the course if there
+is one.
 
 ```bash
 npm run import-corpus -- corpora/breton-first-steps --uploader your.handle --dry-run
 npm run import-corpus -- corpora/breton-first-steps --uploader your.handle
+
+npm run import-course -- courses/breton-first-steps --dry-run --corpus corpora/breton-first-steps
+npm run import-course -- courses/breton-first-steps --uploader your.handle
 ```
 
 - **Who may load.** The `--uploader` is resolved from handle to DID and back, both ways
   checked, and must be on the allow-list (the `CORPUS_UPLOADERS` setting). For now that is
   Alan's account and the accounts hosted on Leksis's own server, `pds.leksis.eu`. Anyone else
-  is refused, and resolution fails closed.
+  is refused, even for the dry run of a corpus, and resolution fails closed. The dry run of a course
+  needs no account, and checks the corpora it is given too. A course is published only by the owner
+  of its plugin: the account that first loaded it.
 - **Certification.** Everything an allowed account loads is **certified**: normal play draws
   from it. Certification is what lets a corpus rate learners.
 - **Patches.** To correct or extend a corpus, change its files, bump `version`, and import
@@ -57,8 +71,7 @@ npm run import-corpus -- corpora/breton-first-steps --uploader your.handle
 - **Large upstream corpora** such as FLORES-200 are not copied into the repository: their
   manifest names an `upstream` archive and an adapter that reads it, checked by its sha256.
 
-An interface where anyone can add their own sentences will come later; it will apply the same
-format, the same validation and the same allow-list.
+There is no page in the app for loading or editing a plugin.
 
 ## Public and private plugins
 
@@ -66,11 +79,18 @@ Play is chosen by language, never by plugin: normal play draws from every certif
 that has the language you study. ("Play" on a plugin's page opens Learn, in the plugin's own
 language when it is a small learning corpus.)
 
-A plugin is **public** by default: anyone can also browse its corpora address by address.
+The exception is a course: a learner who added it can practise the sentences of the lessons they
+finished.
 
-A plugin may be **private**. It still appears in the store with its title, summary and price,
-but its corpora cannot be browsed. Its sentences are still served to everyone, **at random,
-inside normal play**, like any other certified sentence. The rule is:
+The sentences of a corpus are never listed, whatever the plugin: that would give learners the
+answers. The page of a corpus shows its languages and how complete each one is.
+
+A plugin is **public** or **private**. The lessons of a public plugin can be read by anyone.
+
+A **private** plugin still appears in the store with its title, summary, price and the titles of its
+lessons, but the lessons cannot be opened, for now not even by their author, and the course cannot
+be added. Its sentences are still served to everyone, **at random, inside normal play**, like any
+other certified sentence. The rule is:
 *what evaluates stays accessible, what teaches may be private*. Sentences measure levels and
 calibrate exercises, so they serve every learner; the lessons and media a teacher writes
 around them are theirs.

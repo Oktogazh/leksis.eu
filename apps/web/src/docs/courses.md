@@ -1,0 +1,104 @@
+# Learning with a course
+
+A **course** is a series of lessons written by a teacher: a text to read, often a recording to hear,
+and sentences to practise. You need no account to follow one. Courses are listed first in the
+[store](/store).
+
+## Adding a course
+
+Open a course in the store and press **Add this course**. Three things follow:
+
+- its next lesson is announced at the top of the [home page](/);
+- you can practise the sentences of the lessons you finish;
+- its language becomes the one you study on the home page.
+
+You can also read its lessons without adding it. **Remove course** takes it off the home page. The
+lessons you finished stay counted, and you find them again if you add it back.
+
+Every lesson is open from the start. Take them in any order, as many a day as you like.
+
+## Following a lesson
+
+The page of a lesson has the player at the top and the text below. In the text, a phrase followed by
+a time can be clicked: the recording plays from there. While it plays, the phrase you are hearing
+is highlighted.
+
+A lesson is **finished** in one of two ways:
+
+- you have heard {{COURSE.listenedPercent}} % of its recording. What counts is what was really
+  played, in one sitting or several: jumping to the end does not count;
+- you press **I have finished**.
+
+## The lesson due
+
+The banner at the top of the home page shows the next lesson of a course you added. When it shows
+depends on the rhythm its teacher recommends:
+
+| Rhythm | The next lesson is announced |
+|---|---|
+| One lesson a day | the day after the last lesson you finished |
+| One lesson a week | seven days after it |
+| At your own pace | at once |
+
+- Before your first finished lesson, the banner shows at once.
+- The next lesson is the first one not finished after the last one you finished. If you start at
+  lesson 5, lesson 6 comes next; the lessons you skipped come at the end.
+- Missing days do not add up: one lesson is announced, never a pile of them.
+- **Not today** puts the banner away until tomorrow.
+- If you added several courses, only a course in the language you are studying is announced.
+- When every lesson is finished, there is no banner.
+
+Days are those of your device, in your time zone.
+
+## Practising finished lessons
+
+**Practise finished lessons**, on the page of the course, gives you exercises made only from the
+sentences of the lessons you finished. They are the same exercises as everywhere else, and they move
+[your rating](/docs/rating) in the same way. When there are few sentences, all of them come round
+before any comes back.
+
+Practice opens with your first finished lesson. **Practise everything instead** takes you back to
+sentences from the whole of Leksis.
+
+## Practice days
+
+The [progress page](/progress) shows one square for each day of the last year:
+
+| Square | What you did that day |
+|---|---|
+| Empty | nothing |
+| Light | you answered an exercise ("I don't know" counts too), or opened a lesson |
+| Full colour | you listened to a recording in full |
+
+The number of **days in a row** counts the days with a light or full square, up to today. A day that
+is not over breaks nothing: until midnight you still have yesterday's number. A whole day without
+practice brings it back to zero, and that is all: no level, lesson or square is lost.
+
+## Saving your progress on your account
+
+Without an account, your progress is tied to the browser you use.
+
+If you log in, Leksis asks whether to save it on your account, unless you already agreed on another
+device. Say yes, and your levels, courses,
+finished lessons and practice days follow you to your other devices. Say no, and nothing is written
+there. You can change your mind on the [progress page](/progress).
+
+**What is saved on your account is public**, as everything on an AT Protocol account is. Anyone could
+see:
+
+- your level in each language you play, and which languages you hid;
+- the courses you added or removed, and the lessons you finished, with their dates;
+- the days you practised, how many exercises you answered each day, the lessons you opened, and those
+  you listened to in full;
+- how many devices you play on, and how many exercises you played on each. The devices have random
+  names, which say nothing else about them.
+
+Your answers are never saved there, right or wrong.
+
+**To remove it all**, press **Remove from my account**, under the squares of the
+[progress page](/progress). The records are deleted from your account, and your progress stays in
+this browser. Your other devices keep the levels they already had, and no longer follow. Leksis
+cannot take back a copy that someone else made while the records were public.
+
+"Delete all my records", on your contributor page, is for the dictionary: it leaves your progress
+alone.

@@ -3,12 +3,14 @@
 // is replaced by the value the code actually runs with, so the docs cannot drift from it.
 
 import { GLICKO2, GLICKO2_VERSION, REGLAGES_TIRAGE } from "@leksis/glicko";
-import { LEARNING_SETTINGS } from "@leksis/types";
+import { COURSE_FORMAT_VERSION, COURSE_LIMITS, LEARNING_SETTINGS, LISTENED_SHARE } from "@leksis/types";
 import philosophy from "./philosophy.md?raw";
+import courses from "./courses.md?raw";
 import rating from "./rating.md?raw";
 import corpusFormat from "./corpus-format.md?raw";
 import exerciseSettings from "./exercise-settings.md?raw";
 import plugins from "./plugins.md?raw";
+import buildingACourse from "./building-a-course.md?raw";
 
 export interface DocPage {
   slug: string;
@@ -22,6 +24,7 @@ const SETTINGS: Record<string, unknown> = {
   GLICKO2_VERSION,
   LEARNING_SETTINGS,
   DRAW: REGLAGES_TIRAGE,
+  COURSE: { ...COURSE_LIMITS, formatVersion: COURSE_FORMAT_VERSION, listenedPercent: Math.round(LISTENED_SHARE * 100) },
 };
 
 /** Replace every `{{NAME.path}}` with its value; an unknown name is shown, loudly, as such. */
@@ -44,8 +47,10 @@ const page = (slug: string, source: string): DocPage => {
 /** In reading order: the first page is what `/docs` opens on. */
 export const DOC_PAGES: DocPage[] = [
   page("philosophy", philosophy),
+  page("courses", courses),
   page("rating", rating),
   page("corpus-format", corpusFormat),
   page("exercise-settings", exerciseSettings),
   page("plugins", plugins),
+  page("building-a-course", buildingACourse),
 ];

@@ -90,6 +90,11 @@ that teaches.
     empty or not; a refused or failed search says so.
   - A search replaced by another is dropped: its retry no longer takes the turn of the new one.
   - A language the dictionary does not know is searched as asked, not silently widened to all.
+- **Docs.** Two new pages: "Building a course", for teachers, with a complete example that passes the
+  dry run; and "Learning with a course", with the lesson due, practice days and what is public on the
+  account. The rating page explains how a level taken up on another device is confirmed. The plugins
+  page is brought up to date: the import commands run from the repository root, and the sentences of a
+  corpus cannot be browsed.
 
 ## Before Christmas: levels, contests, languages (unreleased)
 

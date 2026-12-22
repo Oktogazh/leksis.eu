@@ -613,6 +613,10 @@ word-to-word dictionary is live and stable (after the last content loop), the ro
 + AT Proto backend**. Keep these in view so today's choices don't foreclose them, but do **not** build
 them early:
 
+*Since ADR-0022 (2026-12-20, learning first) items 2 and 4 are no longer in the future: corpora, the
+exercises, and courses (ADR-0023) are built, inside `apps/web` and `apps/api`. Read those ADRs before
+applying the order below, or the "priority ladder" further down, to them.*
+
 1. **Weighted voting mechanism** — Elo/Rasch-derived, type-specific contributor ratings layered over the
    existing version history. The project's signature contribution; deferred until the prototype is live.
 2. **Sentence / monolingual corpora repository** — per-language content to translate into and out of.

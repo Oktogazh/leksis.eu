@@ -196,6 +196,10 @@ The server looks for a sentence in this order, and stops at the first it finds:
 The last {{LEARNING_SETTINGS.recentWindow}} sentences you were given in a language are left out,
 unless nothing else remains: then the one you saw longest ago comes back.
 
+When you [practise the finished lessons of a course](/docs/courses#practising-finished-lessons), the
+same order applies, among the sentences of those lessons only. A sentence then comes back once all
+the others have been given.
+
 A **fresh** sentence is a current sentence of a certified corpus that has no exercise document
 yet. Sentences whose new gaps would start near your target come first, with some randomness.
 

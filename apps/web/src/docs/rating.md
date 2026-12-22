@@ -139,6 +139,31 @@ RD = min({{GLICKO2.rdMax}}, {{GLICKO2.scale}} · √(φ² + days · σ²))
 This is computed whenever the learner is read and never stored, so coming back after a long
 break moves your rating faster again until it settles.
 
+## Changing device
+
+If you [save your progress on your account](/docs/courses#saving-your-progress-on-your-account),
+another device can take up your level. Rounds are counted device by device, so that none is counted
+twice:
+
+- if one side knows every round of the other, its level stands;
+- if each knows rounds that the other lacks, the level is the mean of the two, weighted by those
+  rounds.
+
+The record is on your account, so you can edit it. A level taken up from there is therefore a claim,
+to be confirmed by playing. Let *m* be how far it moves the level this device had
+({{GLICKO2.learnerRating}} if you never played there):
+
+```
+RD     = max( RD of that level,  min({{LEARNING_SETTINGS.takenUpRd}}, m) )
+rounds = min( {{LEARNING_SETTINGS.confirmRounds}},  ⌈m / {{LEARNING_SETTINGS.confirmPoints}}⌉ )
+```
+
+The further the level moves, the less certain it is held to be, so a wrong one is soon corrected.
+During the next *rounds* rated rounds, your own rating moves as usual but the masks' ratings do not:
+everyone shares them, and a claimed level must not measure them. Your recent success also starts
+again from nothing, so you are [being measured](/docs/exercise-settings#which-gap-you-play) for a
+while, and do not measure new masks.
+
 ## Two worked rounds
 
 A new learner (r 200, RD 350, σ 0.06) plays a mask whose difficulty is also 200. The expected

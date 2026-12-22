@@ -9,7 +9,7 @@ description: >
 ## What you are building
 
 Leksis is a distributed, crowdsourced multilingual dictionary on AT Protocol.
-Content does not go into its database directly: **contributors publish
+Dictionary content does not go into its database directly: **contributors publish
 `eu.leksis.*` records on their own PDS**, the Bluesky relay crawls that PDS,
 Jetstream re-serves the events, and the Leksis AppView (api.leksis.eu) indexes
 what its read surfaces need. The record on the PDS remains the source of truth
@@ -37,6 +37,11 @@ means the record is on the PDS, not that the AppView accepted it. Invalid
 records are logged and *silently skipped* by the AppView. Validate locally
 before writing (invariants below) — a bad batch is easy to publish and tedious
 to clean up.
+
+**Not covered here: sentences and lessons.** Corpora (sentences for the exercises) and courses are
+not records. They are directories loaded by `npm run import-corpus` and `npm run import-course`, so
+never publish them to a PDS. The formats are in `apps/web/src/docs/corpus-format.md` and
+`apps/web/src/docs/building-a-course.md`, the commands in `apps/api/corpora/README.md`.
 
 **A bot publishes two kinds of record, in this order:** one
 `eu.leksis.language` record carrying the language's **grammar declaration**,

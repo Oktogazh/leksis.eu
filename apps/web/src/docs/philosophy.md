@@ -53,9 +53,9 @@ click a language to see how your rating evolved. A language can be hidden from t
 the row of languages above the exercise: nothing is deleted, and it comes back when you show it
 again or answer an exercise in it.
 
-This is the ground Leksis is building for teachers. A language method (a course, a set of
-lessons, a sequence of texts) will be a [plugin](/docs/plugins), written by a teacher or an
-expert. Learners who follow it keep being measured by the same open exercises as everyone else,
+This is the ground Leksis is building for teachers. A language method is a
+[course](/docs/courses): lessons written by a teacher or an expert, carried by a
+[plugin](/docs/plugins). Learners who follow it keep being measured by the same open exercises as everyone else,
 so its results can be seen: how fast its learners progress, and how far, compared with other
 methods for the same language. Methods can then compete on proven results, each learner choosing
 one that suits their own pace, faster or slower. The aim is not to find one recipe that worked
@@ -101,8 +101,11 @@ browsed or chosen sentence by sentence; it can still be met by chance.
 
 ## Where to go next
 
+- [Learning with a course](/docs/courses): adding one, the lesson due, practice days, and what is
+  public when you save your progress on your account.
 - [The rating algorithm](/docs/rating): Glicko-2, in full, with the two changes Leksis makes.
 - [The corpus format](/docs/corpus-format): how a corpus is laid out on disk.
 - [The settings that build an exercise](/docs/exercise-settings): how a gap is made and shown,
   which gap you play, contesting, the life of a mask, how the next sentence is drawn.
 - [Plugins](/docs/plugins): building one, loading it, and (later) selling it.
+- [Building a course](/docs/building-a-course): for teachers, how to write lessons.
