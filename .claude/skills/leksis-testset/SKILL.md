@@ -434,8 +434,8 @@ importer (ADR-0022 §3), so this fixture follows different rules from everything
 
 - It lives in the repo, in the corpus directory format, at
   **`scripts/fixtures/corpora/lxc-learning/`** — outside `apps/api`, so the api image never
-  carries it, and absent from the deploy's import list (`ci.yml` imports `uk-learning` and
-  `flores200` only). **It must never be imported on a production deploy.**
+  carries it, and absent from the deploy's import list (`ci.yml` imports `uk-learning`,
+  `leksis-interface` and `flores200` only). **It must never be imported on a production deploy.**
 - It is imported into the **local** database only (the importer refuses a non-local host),
   with the dev test account as uploader — resolution only, nothing is written to its PDS:
   `npm run import-corpus -- ../../scripts/fixtures/corpora/lxc-learning --uploader testaccount.leksis.eu`
@@ -469,6 +469,11 @@ importer (ADR-0022 §3), so this fixture follows different rules from everything
 | C-11 | docs | all five `/docs` pages render with their numbers filled; an unknown slug has its own page |
 | C-12 | idempotent import | a re-import writes nothing |
 | C-13 | kept off production | not in the deploy's import list, not in the api image |
+| C-16 | the language bar | rounds in several languages: named in themselves, rated, most recent first, one click to switch; wraps on desktop, one sideways-scrolling row at 375 px with no page overflow |
+| C-17 | hiding a language | off the radar, the table and the bar, still in the Studying list, shown again with its rating; `PUT /learn/me` normalizes and refuses malformed tags |
+| C-18 | a rating over time | curve, band and table from `GET /learn/me/history`; a contested round leaves the curve |
+| C-19 | names on the radar | twelve or more languages: none cut, none overlapping, at 1024 px and 375 px; an unnamed language shows its tag |
+| C-20 | levels | a new learner starts at 200 with aim `measure`; the simulations and the contest rules are automated (`npm test`) |
 
 **Verified 2026-12-20** (night item 8): every row passed in the browser against a local API,
 except C-10 and C-12, checked with curl and the importer.
@@ -477,6 +482,15 @@ API, C-01 to C-11 and C-14 in the browser, C-12 with the importer, C-13 against 
 Dockerfile, C-15 with curl.
 **Verified 2026-12-21** (v0.33.0 gate, random gaps): rows rerun against a local API after the gap
 rules and the selection changed; see the CHANGELOG section "Learning, random gaps".
+**Verified 2026-12-22** (v0.34.0 gate): every row passed against a local API, logged out: C-01 to
+C-11, C-14 and C-16 to C-19 in the browser, C-12 with the importer, C-13 against `ci.yml` and the
+built api image, C-15 and C-20 with a script on the API. The `itemExclusions` document of C-14 was
+not read in the database: the exclusion was seen from the API (`excluded`, rating null, refused, and
+never drawn).
+
+**C-14 uses the fixture up.** Each run that contests a second unfit gap removes one of the ten qtp
+sentences from play in the local database, for good. Play it once per gate; when few are left, the
+qtp documents of `exercises`, `itemExclusions` and `attempts` must be cleared by hand.
 
 ---
 

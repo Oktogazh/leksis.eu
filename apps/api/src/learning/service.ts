@@ -25,10 +25,8 @@ import {
   type AttemptDoc,
   type AttemptRequest,
   type AttemptResponse,
-  type ContestReason,
   type ContestRequest,
   type ContestResponse,
-  type ContestScope,
   type ExerciseDoc,
   type ItemExclusionDoc,
   type ExerciseWriteResponse,
@@ -44,6 +42,7 @@ import {
   type RatingHistoryResponse,
   type RatingPoint,
 } from "@leksis/types";
+import { contestOutcome, contestReason } from "./contest";
 import { thinHistory } from "./history";
 import { checkProposal, fitsRules, maskId, nextState, scoreAnswer, summarize } from "./masks";
 
@@ -68,16 +67,6 @@ const ITEM_KEY = /^[A-Za-z0-9_\-:.@()+,=;$!*'%]{1,254}$/;
 interface Drawn {
   item: LearnItem;
   exercise: ExerciseDoc | null;
-}
-
-/**
- * The reason of a contest request, or null when it has none this API knows. A page loaded before
- * 2026-12-22 still sends `scope: "item"`, or `scope: "mask"` with `irrelevant`: both are `unfit`.
- */
-function contestReason(body: unknown): ContestReason | null {
-  const b = (body ?? {}) as { scope?: unknown; reason?: unknown };
-  if (b.reason === "alternative" || b.reason === "unfit") return b.reason;
-  return b.reason === "irrelevant" || b.scope === "item" || b.scope === "mask" ? "unfit" : null;
 }
 
 /** A list of language tags as sent by a client, normalized and without repeats. */
@@ -570,28 +559,10 @@ export class LearningService {
       const st = learner.languages[a.language];
       const at = now();
 
-      // Take the round back: the learner's rating moves by minus what the round moved it, so
-      // rounds played since are kept. The RD keeps its current value.
-      let rating = st?.rating ?? a.learnerBefore;
-      const outcomes = [...(st?.outcomes ?? [])];
-      if (st && a.score !== null) {
-        rating = { ...st.rating, r: Math.max(0, st.rating.r - (a.learnerAfter.r - a.learnerBefore.r)) };
-        // The round no longer counts in the recent success either (its latest equal score goes).
-        const at = outcomes.lastIndexOf(a.score);
-        if (at >= 0) outcomes.splice(at, 1);
-      }
-      const masks = ex.masks.map((m) =>
-        m.id === a.mask ? { ...m, state: "failed" as const, contested: (m.contested ?? 0) + 1 } : m,
-      );
       // Read after `ex`: a contest of another mask committed since then changes the exercise's
       // revision, so the write below fails and this is read again.
-      const scope: ContestScope = reason === "unfit" && (ex.excluded || (await this.otherMaskUnfit(a))) ? "item" : "mask";
-      // An excluded item stays excluded whatever is contested after: its exercise never gets a
-      // rating back (that would return it to the draw).
-      const exPatch =
-        scope === "item" || ex.excluded
-          ? { masks, excluded: true, rating: null, rd: null, updatedAt: at }
-          : { masks, ...summarize(masks), updatedAt: at };
+      const { scope, rating, outcomes, exercise } = contestOutcome(a, ex, st, reason, reason === "unfit" && (await this.otherMaskUnfit(a)));
+      const exPatch = { ...exercise, updatedAt: at };
 
       const write = ["exercises", "learners", "attempts", ...(scope === "item" ? ["itemExclusions"] : [])];
       const trx = await this.db.beginTransaction({ write });
@@ -599,7 +570,7 @@ export class LearningService {
         await trx.step(() => this.db.collection("exercises").update(ex._key, exPatch, { ifMatch: ex._rev, mergeObjects: false }));
         if (st && a.score !== null) {
           await trx.step(() =>
-            this.db.collection("learners").update(l._key, { languages: { [a.language]: { ...st, rating, ...(st.outcomes ? { outcomes } : {}) } } }, { ifMatch: learner._rev, mergeObjects: true }),
+            this.db.collection("learners").update(l._key, { languages: { [a.language]: { ...st, rating, ...(outcomes ? { outcomes } : {}) } } }, { ifMatch: learner._rev, mergeObjects: true }),
           );
         }
         await trx.step(() => attempts.update(a._key, { contested: { scope, reason, at } }, { ifMatch: a._rev }));

@@ -907,12 +907,10 @@
 {"address":907,"text":"Do you contest this correction?","label":"learn.contestTitle"}
 {"address":908,"text":"Contesting takes this round back: your rating is restored. You earn one contest per right answer found without the translation, up to {{max}}.","label":"learn.contestNote"}
 {"address":909,"text":"Contests available: {{count}}","label":"learn.contestLeft"}
-{"address":910,"text":"This gap tests guessing, not the language","label":"learn.contestMask"}
-{"address":911,"text":"This sentence is unfit for learning","label":"learn.contestItem"}
 {"address":912,"text":"Answer right without the translation to earn a contest.","label":"learn.contestNone"}
 {"address":913,"text":"Contesting needs a connection: this answer was kept offline.","label":"learn.contestOffline"}
 {"address":914,"text":"Contest saved: this gap will not be played again. Your rating is back to {{rating}}.","label":"learn.contestedMask"}
-{"address":915,"text":"Contest saved: this sentence leaves the exercises. Your rating is back to {{rating}}.","label":"learn.contestedItem"}
+{"address":915,"text":"Contest saved: a second gap of this sentence was found unfit, so the sentence leaves the exercises. Your rating is back to {{rating}}.","label":"learn.contestedItem"}
 {"address":916,"text":"Could not save the contest: {{message}}","label":"learn.contestError"}
 {"address":917,"text":"Corpus store","label":"store.title"}
 {"address":918,"text":"Plugins hold one or more corpora, and later media and lessons. Public by default; a teacher's plugin may be private and paid. What evaluates stays accessible: a private plugin's segments still turn up at random in normal play, but cannot be browsed.","label":"store.lede"}
@@ -975,7 +973,7 @@
 {"address":975,"text":"Contest saved: your answer is recorded as fitting too, and this gap will not be played again. Your rating is back to {{rating}}.","label":"learn.contestedAlternative"}
 {"address":976,"text":"The answer was","label":"learn.theAnswerWas"}
 {"address":977,"text":"Your levels","label":"progress.title"}
-{"address":978,"text":"One ray per language you play. The centre is 0; the further out a point sits, the higher your rating in that language. The thin bar across each point is its uncertainty (± RD): it shrinks as you play.","label":"progress.lede"}
+{"address":978,"text":"One ray per language you play. The centre is 0; the further out a point sits, the higher your rating in that language. The thin bar across each point is its uncertainty (± RD): it shrinks as you play. Click a language to see how your rating evolved.","label":"progress.lede"}
 {"address":979,"text":"Loading your ratings…","label":"progress.loading"}
 {"address":980,"text":"Could not load your ratings: {{message}}","label":"progress.error"}
 {"address":981,"text":"Play a few rounds first: each language you play gets its own ray.","label":"progress.none"}
@@ -988,4 +986,22 @@
 {"address":988,"text":"Rounds","label":"progress.plays"}
 {"address":989,"text":"Last played","label":"progress.lastPlayed"}
 {"address":990,"text":"{{language}}: {{rating}} ± {{rd}} · {{plays}} rounds","label":"progress.tooltip"}
-{"address":991,"text":"Play {{language}}","label":"progress.play"}
+{"address":992,"text":"Languages you practise","label":"learn.barLabel"}
+{"address":993,"text":"Unfit for learning","label":"learn.contestUnfit"}
+{"address":994,"text":"See your rating in {{language}} over time","label":"progress.open"}
+{"address":995,"text":"Practise","label":"progress.practise"}
+{"address":996,"text":"Close","label":"progress.close"}
+{"address":997,"text":"{{count}} rated round","label":"progress.rounds_one"}
+{"address":998,"text":"{{count}} rated rounds","label":"progress.rounds_other"}
+{"address":999,"text":"Date","label":"progress.date"}
+{"address":1000,"text":"The line is your rating after each round; the band around it is its uncertainty (± RD). Rounds taken back by a contest are left out.","label":"progress.historyNote"}
+{"address":1001,"text":"Your rating in {{language}} over time, with its uncertainty","label":"progress.historyLabel"}
+{"address":1002,"text":"No rated round in this language yet.","label":"progress.historyNone"}
+{"address":1003,"text":"Hide","label":"progress.hide"}
+{"address":1004,"text":"Show","label":"progress.show"}
+{"address":1005,"text":"Hide {{language}}","label":"progress.hideLanguage"}
+{"address":1006,"text":"Show {{language}} again","label":"progress.showLanguage"}
+{"address":1007,"text":"Could not save this change: {{message}}","label":"progress.hideError"}
+{"address":1008,"text":"Hidden languages","label":"progress.hiddenTitle"}
+{"address":1009,"text":"Kept out of this page and of the language bar. Their ratings are kept.","label":"progress.hiddenNote"}
+{"address":1010,"text":"Every language you play is hidden.","label":"progress.allHidden"}

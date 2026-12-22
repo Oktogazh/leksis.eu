@@ -5,9 +5,10 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
 
-## Before Christmas (unreleased)
+## Before Christmas: levels, contests, languages (unreleased)
 
-The first slices of the [Christmas plan](docs/plan/2026-12-22-christmas.md).
+Prepared as **v0.34.0**, not tagged yet. The first slices of the
+[Christmas plan](docs/plan/2026-12-22-christmas.md).
 
 - **Levels** (ADR-0022, amendment of 2026-12-22). A new learner starts at **200** (was 1000), a new
   gap at 0, 200 or 300 by kind (was 800, 1000, 1100): it is better to begin by succeeding.
@@ -49,6 +50,10 @@ The first slices of the [Christmas plan](docs/plan/2026-12-22-christmas.md).
   uncertainty (`/progress?language=br`), read from `attempts` by `GET /learn/me/history`. Contested
   rounds are left out; a long history is thinned to about `HISTORY_POINTS` points.
 - **The page no longer scrolls sideways on a phone**: the navigation has its own row there.
+- **The contest rules are tested** (`apps/api/src/learning/contest.test.ts`): they moved out of the
+  service into a pure module, `contest.ts`, with no change in behaviour. The learning testset gains
+  rows C-16 to C-20 (language bar, hiding, rating over time, radar names, levels).
+- **Interface corpus 1.2.0**: the strings above, 19 of them new.
 
 
 ## Learning, random gaps
