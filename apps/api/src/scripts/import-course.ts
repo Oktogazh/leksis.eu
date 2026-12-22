@@ -126,7 +126,8 @@ if (result.status === "refused") fail(`refused: ${result.reason}`);
 if (result.status === "kept") {
   const why = result.reason === "draft" ? "it has an unpublished draft in the app" : "it was edited in the app, which holds the master copy";
   console.log(`left untouched: ${course.plugin}: ${why}`);
-} else if (result.status === "unchanged") console.log(`unchanged: revision ${result.revision} is already this course`);
+} else if (result.status === "changed") fail("the course changed meanwhile, nothing written: run the import again");
+else if (result.status === "unchanged") console.log(`unchanged: revision ${result.revision} is already this course`);
 else {
   console.log(`published revision ${result.revision}: ${result.lessonsCreated} lessons created, ${result.lessonsArchived} archived`);
   if (result.removedLessons.length) {

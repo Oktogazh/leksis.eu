@@ -55,3 +55,4 @@ export * from "./practice.js";
 export * from "./lesson-progress.js";
 export * from "./progress.js";
 export * from "./account.js";
+export * from "./course-editor.js";

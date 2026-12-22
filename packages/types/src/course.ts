@@ -354,6 +354,39 @@ export function courseContentIssues(
   return issues;
 }
 
+/**
+ * The directory of a course (`course.json` and its Markdown files): path → content. The reverse of
+ * the importer's reading, so that a course written in the app can leave it.
+ */
+export function courseDirectory(c: CourseContent): Record<string, string> {
+  const files: Record<string, string> = {};
+  const write = (texts: Localized, path: (tag: string) => string): Localized =>
+    Object.fromEntries(
+      Object.entries(texts).map(([tag, text]) => {
+        files[path(tag)] = text;
+        return [tag, path(tag)];
+      }),
+    );
+  const manifest: CourseManifest = {
+    formatVersion: COURSE_FORMAT_VERSION,
+    plugin: c.plugin,
+    version: c.version,
+    teaches: c.teaches,
+    textLanguages: c.textLanguages,
+    ...(c.title ? { title: c.title } : {}),
+    ...(c.description ? { description: write(c.description, (tag) => `description.${tag}.md`) } : {}),
+    ...(c.rhythm ? { rhythm: c.rhythm } : {}),
+    lessons: c.lessons.map((l) => ({
+      id: l.id,
+      title: l.title,
+      text: write(l.text, (tag) => `lessons/${l.id}.${tag}.md`),
+      ...(l.media ? { media: l.media } : {}),
+      ...(l.practice ? { practice: l.practice } : {}),
+    })),
+  };
+  return { "course.json": `${JSON.stringify(manifest, null, 2)}\n`, ...files };
+}
+
 // ---- Documents --------------------------------------------------------------------------
 
 /** What published a revision: a directory import, or the editor in the app. */

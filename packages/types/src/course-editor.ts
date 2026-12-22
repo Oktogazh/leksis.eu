@@ -1,0 +1,99 @@
+// What the course editor and the API exchange (ADR-0025). The working copy of a course is what is
+// published with the unpublished changes over it; every route that reads or writes it is for the
+// plugin's owner alone.
+
+import type { CourseContent, CourseIssue, CourseSource, LessonContent, LessonPractice, Localized, RemovedMarkup } from "./course.js";
+
+/** What the editor changes of a course itself. The version is raised by publishing. */
+export type CourseFields = Omit<CourseContent, "plugin" | "version" | "lessons"> & {
+  /** Lesson ids in course order. One that has no content yet is a new, empty lesson. */
+  lessons: string[];
+};
+
+/**
+ * Names a content exactly. A save says which content it started from: when that is no longer the
+ * stored one, somebody saved in between (another tab, another device) and nothing is written.
+ */
+export type ContentTag = string;
+
+export interface EditorLessonSummary {
+  id: string;
+  title: Localized;
+  /** Languages with a text. */
+  languages: string[];
+  duration: number | null;
+  practice: LessonPractice | null;
+  /** Differs from what is published. */
+  changed: boolean;
+}
+
+/** GET /editor/:plugin */
+export interface CourseEditorView {
+  plugin: string;
+  pluginTitle: string;
+  published: { revision: number; version: string; publishedAt: string; source: CourseSource };
+  fields: CourseFields;
+  /** Of `fields`. */
+  tag: ContentTag;
+  /** In the order of `fields.lessons`. */
+  lessons: EditorLessonSummary[];
+  /** Anything unpublished. */
+  changed: boolean;
+}
+
+/** GET /editor/:plugin/lessons/:lesson. Titles and texts may be empty in a draft. */
+export interface EditorLesson {
+  lesson: LessonContent;
+  tag: ContentTag;
+}
+
+/** PUT /editor/:plugin */
+export interface SaveFieldsRequest {
+  fields: CourseFields;
+  /** The content the change started from. */
+  from: ContentTag;
+}
+/** PUT /editor/:plugin/lessons/:lesson */
+export interface SaveLessonRequest {
+  lesson: LessonContent;
+  from: ContentTag;
+}
+export interface SaveResponse {
+  tag: ContentTag;
+}
+/** 409 to a save: what is stored now. */
+export interface FieldsConflict {
+  error: string;
+  current: { fields: CourseFields; tag: ContentTag };
+}
+export interface LessonConflict {
+  error: string;
+  current: EditorLesson;
+}
+
+/** GET /editor/:plugin/check: the whole working copy, judged as publishing would. */
+export interface CourseCheckResponse {
+  /** Of the working copy as a whole: publishing takes it, so that what is published is what was checked. */
+  tag: ContentTag;
+  changed: boolean;
+  issues: CourseIssue[];
+  /** What readers will not see, text by text. `lesson` is null for the description. */
+  removed: { lesson: string | null; language: string; items: RemovedMarkup[] }[];
+  /** Published lessons this publication takes out of the course. */
+  withdrawn: string[];
+}
+
+/** POST /editor/:plugin/publish and /discard */
+export interface WorkingCopyRequest {
+  tag: ContentTag;
+}
+export interface CoursePublishResponse {
+  revision: number;
+  version: string;
+}
+
+/** GET /editor/:plugin/sentences: the plugin's own corpora, in the language taught. */
+export interface EditorSentencesResponse {
+  language: string;
+  corpora: { key: string; title: string; sentences: { address: number; text: string }[] }[];
+}

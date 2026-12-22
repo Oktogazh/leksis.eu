@@ -23,6 +23,7 @@ import { db, pingDb } from "./db";
 import { learnRoutes } from "./learning/routes";
 import { corpusRoutes } from "./corpus/routes";
 import { courseRoutes } from "./courses/routes";
+import { editorRoutes } from "./courses/editor";
 import { AccountVerifier } from "./account/verify";
 import { ensureLearningCollections } from "./learning/schema";
 import { getEntry, resolveEntryKeys, searchEntries } from "./entries";
@@ -317,6 +318,9 @@ const accounts = new AccountVerifier();
 
 // Courses (ADR-0023): a published course and its lessons. Never a draft.
 app.route("/courses", courseRoutes(db, accounts));
+
+// The course editor (ADR-0025): drafts and publication, for a plugin's verified owner only.
+app.route("/editor", editorRoutes(db, accounts));
 
 const port = Number(process.env.PORT ?? 8080);
 serve({ fetch: app.fetch, port }, (info) => {

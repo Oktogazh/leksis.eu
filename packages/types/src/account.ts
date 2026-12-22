@@ -9,5 +9,15 @@ export const LEKSIS_SERVICE_DID = "did:web:leksis.eu";
 export const ACCOUNT_METHODS = {
   /** GET /courses/:plugin/lessons/:lesson, for the owner of a private plugin. */
   getLesson: "eu.leksis.course.getLesson",
+  /** The course editor, `/editor/:plugin…`: for the plugin's owner alone. */
+  editorCourse: "eu.leksis.editor.getCourse",
+  editorSaveCourse: "eu.leksis.editor.saveCourse",
+  editorLesson: "eu.leksis.editor.getLesson",
+  editorSaveLesson: "eu.leksis.editor.saveLesson",
+  editorSentences: "eu.leksis.editor.getSentences",
+  editorCheck: "eu.leksis.editor.checkCourse",
+  editorPublish: "eu.leksis.editor.publishCourse",
+  editorDiscard: "eu.leksis.editor.discardChanges",
+  editorExport: "eu.leksis.editor.exportCourse",
 } as const;
 export type AccountMethod = (typeof ACCOUNT_METHODS)[keyof typeof ACCOUNT_METHODS];

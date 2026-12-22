@@ -95,6 +95,8 @@ export interface CorpusLine {
 export interface PluginDoc {
   _key: string;
   title: string;
+  /** The title was written in the course editor: an import leaves it alone. */
+  titleFromApp?: true;
   summary: string;
   ownerDID: string;
   visibility: PluginVisibility;

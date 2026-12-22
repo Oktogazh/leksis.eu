@@ -228,12 +228,12 @@ export async function writeCorpus(
   const { plugin, corpus } = planCorpus(c, ctx);
 
   // Plugin: created once; later imports add the corpus and refresh the display fields,
-  // keeping the original owner and creation date.
+  // keeping the original owner and creation date, and a title written in the course editor.
   await db.query(aql`
     UPSERT { _key: ${plugin._key} }
     INSERT ${plugin}
     UPDATE {
-      title: ${plugin.title}, summary: ${plugin.summary}, visibility: ${plugin.visibility},
+      title: OLD.titleFromApp ? OLD.title : ${plugin.title}, summary: ${plugin.summary}, visibility: ${plugin.visibility},
       price: ${plugin.price}, certified: ${plugin.certified}, updatedAt: ${plugin.updatedAt},
       corpora: UNION_DISTINCT(OLD.corpora, ${plugin.corpora})
     }

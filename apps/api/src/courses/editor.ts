@@ -1,0 +1,320 @@
+// `/editor/*` (ADR-0025): the only routes that read or write `courseDrafts`. Every one of them
+// verifies the account, then compares it with the plugin's owner, before anything else is read.
+
+import { Hono, type Context } from "hono";
+import { bodyLimit } from "hono/body-limit";
+import { aql, type Database } from "arangojs";
+import { checkCourse } from "@leksis/course";
+import {
+  ACCOUNT_METHODS,
+  COURSE_ID_RE,
+  LESSON_ID_RE,
+  type AccountMethod,
+  type CourseCheckResponse,
+  type CourseContent,
+  type CourseDraftDoc,
+  type CourseEditorView,
+  type CourseFields,
+  type CourseIssue,
+  type CoursePublishResponse,
+  type EditorLesson,
+  type EditorSentencesResponse,
+  type FieldsConflict,
+  type LessonConflict,
+  type LessonContent,
+  type SaveFieldsRequest,
+  type SaveLessonRequest,
+  type SaveResponse,
+  type WorkingCopyRequest,
+} from "@leksis/types";
+import { AccountError, type AccountVerifier } from "../account/verify";
+import { clientIp, Limiter } from "../learning/routes";
+import { LearnError } from "../learning/service";
+import { practiceCorpora, publishCourse } from "./publish";
+import { courseRenderer } from "./renderer";
+import {
+  assembleCourse,
+  contentTag,
+  currentFields,
+  currentLesson,
+  draftFieldsIssues,
+  draftLessonIssues,
+  hasChanges,
+  publishedFields,
+  publishedLesson,
+  type CourseState,
+} from "./working-copy";
+
+/** Every text of the longest lesson allowed, in a few languages. */
+const MAX_BODY = 4 * 1024 * 1024;
+
+export class EditorError extends Error {
+  constructor(
+    public status: 400 | 403 | 404 | 409 | 422,
+    message: string,
+    /** Sent with the message. */
+    public data: object = {},
+  ) {
+    super(message);
+  }
+}
+
+type Query = <T>(q: ReturnType<typeof aql>) => Promise<T[]>;
+type Draft = CourseDraftDoc & { _rev: string };
+type State = Omit<CourseState, "drafts"> & { drafts: Draft[]; pluginTitle: string; corpora: string[] };
+
+const direct = (db: Database): Query => async <T>(q: ReturnType<typeof aql>) => (await db.query(q)).all() as Promise<T[]>;
+
+/** The course and its drafts, for its owner. `lesson`: only that lesson's text. */
+async function readState(query: Query, plugin: string, did: string, lesson: string | null = null): Promise<State> {
+  const [owner] = await query<string>(aql`LET p = DOCUMENT("plugins", ${plugin}) FILTER p != null RETURN p.ownerDID`);
+  if (owner === undefined) throw new EditorError(404, "plugin not found");
+  if (owner !== did) throw new EditorError(403, "only the owner of this plugin can edit it");
+  const [state] = await query<State>(aql`
+    LET c = DOCUMENT("courses", ${plugin}) FILTER c != null
+    LET p = DOCUMENT("plugins", ${plugin})
+    RETURN {
+      course: c,
+      pluginTitle: p.title,
+      corpora: p.corpora,
+      lessons: (FOR ref IN c.lessons FILTER ${lesson} == null OR ref.id == ${lesson}
+        LET l = DOCUMENT("lessons", ref.key) FILTER l != null RETURN l),
+      drafts: (FOR d IN courseDrafts FILTER d.plugin == ${plugin}
+        FILTER ${lesson} == null OR d.kind == "course" OR d.lesson.id == ${lesson} SORT d._key RETURN d)
+    }`);
+  if (!state) throw new EditorError(404, "this plugin has no course");
+  return state;
+}
+
+/** One change of the drafts at a time, and none while a publication runs. */
+async function change<T>(db: Database, f: (query: Query) => Promise<T>): Promise<T> {
+  const trx = await db.beginTransaction({ exclusive: ["courseDrafts"], read: ["plugins", "courses", "lessons"] });
+  try {
+    const result = await f(async <R>(q: ReturnType<typeof aql>) => {
+      const cursor = await trx.step(() => db.query(q));
+      return trx.step(() => cursor.all()) as Promise<R[]>;
+    });
+    await trx.commit();
+    return result;
+  } catch (err) {
+    await trx.abort().catch(() => undefined);
+    throw err;
+  }
+}
+
+const refuse = (issues: CourseIssue[]) => {
+  if (issues.length) throw new EditorError(400, issues.slice(0, 3).map((i) => `${i.at}: ${i.message}`).join("; "));
+};
+
+const same = (a: unknown, b: unknown) => contentTag(a) === contentTag(b);
+
+/** Keep a draft, or drop it when it says what is already published. */
+async function writeDraft(query: Query, doc: CourseDraftDoc, asPublished: boolean): Promise<void> {
+  if (asPublished) await query(aql`FOR d IN courseDrafts FILTER d._key == ${doc._key} REMOVE d IN courseDrafts`);
+  else await query(aql`UPSERT { _key: ${doc._key} } INSERT ${doc} REPLACE ${doc} IN courseDrafts`);
+}
+
+export async function saveFields(db: Database, plugin: string, did: string, { fields, from }: SaveFieldsRequest): Promise<SaveResponse> {
+  refuse(draftFieldsIssues(fields));
+  return change(db, async (query) => {
+    const s = await readState(query, plugin, did, "");
+    const now = currentFields(s);
+    const tag = contentTag(fields);
+    // Already there: a save whose answer was lost, or two tabs that agree.
+    if (tag === contentTag(now)) return { tag };
+    if (contentTag(now) !== from) {
+      throw new EditorError(409, "the course was changed elsewhere", { current: { fields: now, tag: contentTag(now) } } satisfies Omit<FieldsConflict, "error">);
+    }
+    const { lessons, ...course } = fields;
+    const doc: CourseDraftDoc = {
+      _key: plugin, plugin, kind: "course", course, lessons,
+      baseRevision: s.course.revision, updatedBy: did, updatedAt: new Date().toISOString(),
+    };
+    await writeDraft(query, doc, same(fields, publishedFields(s.course)));
+    return { tag };
+  });
+}
+
+export async function saveLesson(db: Database, plugin: string, id: string, did: string, { lesson, from }: SaveLessonRequest): Promise<SaveResponse> {
+  refuse(draftLessonIssues(id, lesson));
+  return change(db, async (query) => {
+    const s = await readState(query, plugin, did, id);
+    const now = currentLesson(s, id);
+    const tag = contentTag(lesson);
+    if (tag === contentTag(now)) return { tag };
+    if (contentTag(now) !== from) {
+      throw new EditorError(409, "the lesson was changed elsewhere", { current: { lesson: now, tag: contentTag(now) } } satisfies Omit<LessonConflict, "error">);
+    }
+    if (!currentFields(s).lessons.includes(id)) throw new EditorError(404, "this lesson is no longer in the course");
+    const doc: CourseDraftDoc = {
+      _key: `${plugin}.${id}`, plugin, kind: "lesson", lesson,
+      baseRevision: s.course.revision, updatedBy: did, updatedAt: new Date().toISOString(),
+    };
+    await writeDraft(query, doc, same(lesson, publishedLesson(s, id)));
+    return { tag };
+  });
+}
+
+async function judge(db: Database, s: State): Promise<{ course: CourseContent; check: CourseCheckResponse }> {
+  const course = assembleCourse(s);
+  const report = checkCourse(course, courseRenderer(), await practiceCorpora(db, course));
+  const kept = new Set(course.lessons.map((l) => l.id));
+  return {
+    course,
+    check: {
+      tag: contentTag(course),
+      changed: hasChanges(s),
+      issues: report.issues,
+      removed: report.texts.flatMap((t) => (t.removed.length ? [{ lesson: t.lesson, language: t.language, items: t.removed }] : [])),
+      withdrawn: s.course.lessons.map((l) => l.id).filter((id) => !kept.has(id)),
+    },
+  };
+}
+
+export async function publishWorkingCopy(db: Database, plugin: string, did: string, tag: string): Promise<CoursePublishResponse> {
+  const changed = () => new EditorError(409, "the course changed since it was checked");
+  const s = await readState(direct(db), plugin, did);
+  const { course, check } = await judge(db, s);
+  if (check.tag !== tag) throw changed();
+  if (!check.changed) throw new EditorError(409, "nothing to publish");
+  if (check.issues.some((i) => i.severity === "error")) throw new EditorError(422, "the course has errors", { check });
+  const result = await publishCourse(db, course, {
+    by: did,
+    source: "app",
+    now: new Date().toISOString(),
+    editing: { revision: s.course.revision, drafts: s.drafts.map(({ _key, _rev }) => ({ _key, _rev })) },
+  });
+  if (result.status === "changed") throw changed();
+  if (result.status !== "published") throw new EditorError(409, "reason" in result ? result.reason : "nothing to publish");
+  return { revision: result.revision, version: course.version };
+}
+
+async function discard(db: Database, plugin: string, did: string, tag: string): Promise<void> {
+  await change(db, async (query) => {
+    const s = await readState(query, plugin, did);
+    if (contentTag(assembleCourse(s)) !== tag) throw new EditorError(409, "the course changed since it was checked");
+    await query(aql`FOR d IN courseDrafts FILTER d.plugin == ${plugin} REMOVE d IN courseDrafts`);
+  });
+}
+
+export function editorView(plugin: string, s: State): CourseEditorView {
+  const fields = currentFields(s);
+  return {
+    plugin,
+    pluginTitle: s.pluginTitle,
+    published: { revision: s.course.revision, version: s.course.version, publishedAt: s.course.publishedAt, source: s.course.source },
+    fields,
+    tag: contentTag(fields),
+    lessons: fields.lessons.map((id) => {
+      const l = currentLesson(s, id);
+      return {
+        id,
+        title: l.title,
+        languages: Object.keys(l.text).filter((tag) => l.text[tag]!.trim() !== ""),
+        duration: l.media?.duration ?? null,
+        practice: l.practice ?? null,
+        changed: !s.lessons.some((x) => x.lesson === id) || !same(l, publishedLesson(s, id)),
+      };
+    }),
+    changed: hasChanges(s),
+  };
+}
+
+async function sentences(db: Database, s: State): Promise<EditorSentencesResponse> {
+  const language = currentFields(s).teaches;
+  const corpora = await direct(db)<EditorSentencesResponse["corpora"][number]>(aql`
+    FOR id IN ${s.corpora}
+      LET c = DOCUMENT("corpora", id) FILTER c != null
+      LET rows = DOCUMENT("editions", CONCAT(id, ":", ${language})).rows || {}
+      RETURN { key: id, title: c.title, sentences: (
+        FOR a IN ATTRIBUTES(rows)
+          LET text = DOCUMENT("segments", rows[a].segment).text FILTER text != null
+          SORT TO_NUMBER(a) RETURN { address: TO_NUMBER(a), text }) }`);
+  return { language, corpora };
+}
+
+export function editorRoutes(db: Database, accounts: AccountVerifier): Hono {
+  const app = new Hono();
+  // Before the token is looked at: checking one may ask another server for a key.
+  const requests = new Limiter(4_000);
+
+  app.onError((err, c) => {
+    if (err instanceof EditorError) return c.json({ error: err.message, ...err.data }, err.status);
+    if (err instanceof AccountError || err instanceof LearnError) return c.json({ error: err.message }, err.status);
+    console.error(`${c.req.method} ${c.req.path} failed:`, err);
+    return c.json({ error: "database unavailable" }, 503);
+  });
+  app.use("*", async (c, next) => {
+    c.header("Cache-Control", "no-store");
+    await next();
+  });
+  app.use("*", bodyLimit({ maxSize: MAX_BODY, onError: (c) => c.json({ error: "too long" }, 413) }));
+
+  /** The plugin asked for, and the verified account asking. Whether it is the owner's is `readState`'s to say. */
+  const caller = async (c: Context, method: AccountMethod): Promise<{ plugin: string; did: string }> => {
+    requests.check(clientIp(c));
+    const did = await accounts.verify(c.req.header("authorization"), method);
+    const plugin = c.req.param("plugin") ?? "";
+    if (!COURSE_ID_RE.test(plugin)) throw new EditorError(400, "invalid plugin key");
+    return { plugin, did };
+  };
+  const lessonParam = (c: Context): string => {
+    const id = c.req.param("lesson") ?? "";
+    if (!LESSON_ID_RE.test(id)) throw new EditorError(400, "invalid lesson");
+    return id;
+  };
+  const body = async <T extends object>(c: Context): Promise<Partial<T>> => {
+    const b: unknown = await c.req.json().catch(() => null);
+    if (typeof b !== "object" || b === null) throw new EditorError(400, "invalid JSON body");
+    return b as Partial<T>;
+  };
+  const text = (v: unknown): string => (typeof v === "string" ? v : "");
+
+  app.get("/:plugin", async (c) => {
+    const { plugin, did } = await caller(c, ACCOUNT_METHODS.editorCourse);
+    return c.json(editorView(plugin, await readState(direct(db), plugin, did)));
+  });
+  app.put("/:plugin", async (c) => {
+    const { plugin, did } = await caller(c, ACCOUNT_METHODS.editorSaveCourse);
+    const b = await body<SaveFieldsRequest>(c);
+    return c.json(await saveFields(db, plugin, did, { fields: b.fields as CourseFields, from: text(b.from) }));
+  });
+  app.get("/:plugin/lessons/:lesson", async (c) => {
+    const { plugin, did } = await caller(c, ACCOUNT_METHODS.editorLesson);
+    const id = lessonParam(c);
+    const s = await readState(direct(db), plugin, did, id);
+    if (!currentFields(s).lessons.includes(id)) throw new EditorError(404, "lesson not found");
+    const lesson = currentLesson(s, id);
+    return c.json({ lesson, tag: contentTag(lesson) } satisfies EditorLesson);
+  });
+  app.put("/:plugin/lessons/:lesson", async (c) => {
+    const { plugin, did } = await caller(c, ACCOUNT_METHODS.editorSaveLesson);
+    const id = lessonParam(c);
+    const b = await body<SaveLessonRequest>(c);
+    return c.json(await saveLesson(db, plugin, id, did, { lesson: b.lesson as LessonContent, from: text(b.from) }));
+  });
+  app.get("/:plugin/sentences", async (c) => {
+    const { plugin, did } = await caller(c, ACCOUNT_METHODS.editorSentences);
+    return c.json(await sentences(db, await readState(direct(db), plugin, did, "")));
+  });
+  app.get("/:plugin/check", async (c) => {
+    const { plugin, did } = await caller(c, ACCOUNT_METHODS.editorCheck);
+    return c.json((await judge(db, await readState(direct(db), plugin, did))).check);
+  });
+  app.post("/:plugin/publish", async (c) => {
+    const { plugin, did } = await caller(c, ACCOUNT_METHODS.editorPublish);
+    return c.json(await publishWorkingCopy(db, plugin, did, text((await body<WorkingCopyRequest>(c)).tag)));
+  });
+  app.post("/:plugin/discard", async (c) => {
+    const { plugin, did } = await caller(c, ACCOUNT_METHODS.editorDiscard);
+    await discard(db, plugin, did, text((await body<WorkingCopyRequest>(c)).tag));
+    return c.json({});
+  });
+  // The whole working copy: the browser makes the directory of it (`courseDirectory`).
+  app.get("/:plugin/export", async (c) => {
+    const { plugin, did } = await caller(c, ACCOUNT_METHODS.editorExport);
+    return c.json(assembleCourse(await readState(direct(db), plugin, did)));
+  });
+
+  return app;
+}
