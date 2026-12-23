@@ -5,7 +5,7 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
 
-*The two sections below are prepared as v0.36.0. The tag, not this file, says whether it is live.*
+*The two sections below are v0.36.0, live since 23 December 2026.*
 
 ## Defects seen on leksis.eu after v0.35.0 (v0.36.0)
 
@@ -75,7 +75,7 @@ The [translation plan](docs/plan/2026-12-23-translation-interface.md)
 
 ## Courses, progress on the account, the app in French (v0.35.0)
 
-Prepared as **v0.35.0**, not tagged yet. The second part of the [Christmas plan](docs/plan/2026-12-22-christmas.md): a plugin
+Released as **v0.35.0** on 23 December 2026. The second part of the [Christmas plan](docs/plan/2026-12-22-christmas.md): a plugin
 that teaches.
 
 - **The course contract** ([ADR-0023](docs/adr/0023-courses.md)). A plugin may carry a course: lessons
