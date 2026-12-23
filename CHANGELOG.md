@@ -5,7 +5,9 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
 
-## Fixes from the check on screen (not released yet)
+*The 17 sections below are v0.37.0, released on 23 December 2026.*
+
+## Fixes from the check on screen (v0.37.0)
 
 - **The keyboard follows the round.** After a language is chosen with the plus or for the hint, the gap has the focus: Enter no
   longer opens the list again. After an answer the focus is always on Next, also when the browser draws a frame early.
@@ -14,8 +16,10 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 - An answer in Arabic, or in another script written from right to left, no longer mixes with the points after it.
 - "Something wrong with this exercise?" fits on one line on a phone, a very long word no longer leaves its card, the state of
   a gap stays on one line, and the Enter key of the on-screen keyboard shows its sign.
+- **An answer sent while many people play the same exercise is no longer lost**: the server asks for it again (503 instead of
+  409), and the browser keeps it and sends it with the next round.
 
-## Equations in the docs (not released yet)
+## Equations in the docs (v0.37.0)
 
 - **The formulas of the docs are drawn as equations**, in English and French: how a round is scored and weighted, what an
   absence or another device changes, where a gap starts, which one you play. Each symbol is explained where it first
@@ -29,7 +33,7 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
   compressed, plus the fonts used). Its licence: `/katex-license.txt`.
 - ADR-0022, amendment "equations in the docs".
 
-## The learners' view in the course editor (not released yet)
+## The learners' view in the course editor (v0.37.0)
 
 - **"See as a learner"**, on the course and on each lesson of the editor, opens the learners' own pages with the draft in
   them: the course, its lessons with recording and text, and their exercises. Marked "Preview" throughout.
@@ -37,7 +41,7 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 - **"Back to the editor"** returns to the same place, text language and selection.
 - ADR-0025, amendment "the learners' view". Interface corpus 1.26.0.
 
-## The docs, the plugins and the course check in French (not released yet)
+## The docs, the plugins and the course check in French (v0.37.0)
 
 - **The seven docs pages are in French** when the interface is: drafts, and the page says so. The same address and the
   same anchors open the same place in both languages; numbers still come from the code. A page without a translation
@@ -49,7 +53,7 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
   (`scripts/docs-translations.mjs`).
 - ADR-0022, amendment "the docs in French". Interface corpus 1.25.0.
 
-## Deleted lessons, long courses (not released yet)
+## Deleted lessons, long courses (v0.37.0)
 
 - **In the editor, a new lesson never takes the name of a deleted one**, whenever it was deleted: the number offered
   passes over it, and the server refuses it. A lesson taken out since the last publication can still come back.
@@ -60,7 +64,7 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
   Nothing is cut.
 - ADR-0024 and ADR-0025, amendments of 23 December. Interface corpus 1.24.0.
 
-## Names, counts and titles (not released yet)
+## Names, counts and titles (v0.37.0)
 
 - **A language has the same name in every browser**: in itself where known, else in the interface language, else in
   English, from our own tables (Unicode CLDR, twelve added by hand). Chrome named about one in four of the languages
@@ -73,14 +77,14 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
   for the app's own texts, instead of the 1,610 addresses, withdrawn ones included.
 - **The browser's title** of the docs is in the interface language, and the editor has one for a visitor.
 
-## The Store becomes Plugins (not released yet)
+## The Store becomes Plugins (v0.37.0)
 
 - **No text says "store" any more**, nor "boutique" in French: interface, docs pages, glossary.
 - **Its addresses start with `/plugins`**, lessons and editor included. Every `/store…` link opens the same page, at
   the same second of a recording, and shows the new address.
 - API routes, collections and i18n keys keep their names. ADR-0023, amendment "the Store becomes Plugins".
 
-## Fixes from the review (not released yet)
+## Fixes from the review (v0.37.0)
 
 - **Removing a sentence for everybody takes reports from two different learners**, on two of its gaps. One visitor
   could do it alone. One report still removes a gap; sentences already removed stay so.
@@ -91,7 +95,7 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 - The other languages of a sentence (`atLeast`) are read from a few editions, no longer from the whole corpus.
 - The note on an exercise's gaps says which one is played. ADR-0022, amendment "after the review".
 
-## Choosing a language (not released yet)
+## Choosing a language (v0.37.0)
 
 - **The plus and the hint's language open the dictionary's language search**, instead of the device's own list:
   every language by its code, found by its name in itself or in the interface language, or by its code.
@@ -99,7 +103,7 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
   sentence, with "No hint" first. Escape closes either, back on its button and on the same round.
 - ADR-0022, amendment "choosing a language".
 
-## Saying what is wrong (not released yet)
+## Saying what is wrong (v0.37.0)
 
 - **"Something wrong with this exercise?"**, a full line after a right or a wrong answer, replaces "Do you contest
   this correction?" and "Improve". Five reasons, each explained: my answer fits too, the sentence is wrong, the
@@ -114,7 +118,7 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 - Fixed: Escape did not close the correction window.
 - ADR-0022, amendment "saying what is wrong".
 
-## Typed text like the sentence (not released yet)
+## Typed text like the sentence (v0.37.0)
 
 - **The letters typed in a gap are written like the sentence**, same font and size, each over its dash; one dash
   stays for each place left. Arabic and N'Ko letters join each other and the word around the gap.
@@ -123,7 +127,7 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
   letters is written smaller on a phone.
 - ADR-0022, amendment "typed text like the sentence".
 
-## Phone keyboard first (not released yet)
+## Phone keyboard first (v0.37.0)
 
 - **On a touch screen, the phone's own keyboard comes first** and ours stays closed. A tap anywhere on the
   sentence opens it, and Next opens it again for the next gap. Ours opens when asked for, is remembered for
@@ -134,7 +138,7 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
   cut to the places of the gap once composed, and when it is checked.
 - ADR-0022, amendment "the phone's keyboard first".
 
-## Compact play screen (not released yet)
+## Compact play screen (v0.37.0)
 
 - **The sentence comes first**: the title, the instructions, the link to the courses and the "Studying" selector
   are gone from Play. The days in a row and the notice about saving are below the exercise.
@@ -145,7 +149,7 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 - The translation and its language take one line. On a phone, long sentences are written smaller.
 - ADR-0022, amendment "the compact play screen".
 
-## Side menu, Learn and Play (not released yet)
+## Side menu, Learn and Play (v0.37.0)
 
 - **A side menu replaces the tabs**: Learn, Play, Progress, Plugins, Docs, then the dictionary, the interface
   language, the theme and, on a phone, the account. A button at the top left opens it; from 1280 px it stays
@@ -157,7 +161,7 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 - **"My library"**, the courses added, opens the Store, now titled Plugins (its address is unchanged).
 - ADR-0023, amendment "Learn, Play and the side menu".
 
-## Level rules (not released yet)
+## Level rules (v0.37.0)
 
 - **A new learner starts at 300** (was 200). Existing levels are kept.
 - **Gaps are chosen 200 points under the level, ±70** (`targetOffset`, `nearMask`; were 191 and ±150), for about
@@ -169,7 +173,7 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 - Algorithm `glicko2-weighted-1.4.0`; no stored rating is rewritten. Simulation with mostly new gaps:
   `apps/api/src/learning/mix.test.ts`. ADR-0022, amendments "level rules" and "levels waver less".
 
-## Gaps (not released yet)
+## Gaps (v0.37.0)
 
 - **A gap hides letters only.** Words are cut at every character that is not a letter, apostrophes included:
   "п'ять" and "aujourd'hui" are two words. The apostrophe stays inside a letter: Breton `c'h`, Uzbek `o'`, `g'`.
@@ -179,7 +183,7 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 - **The visible letters of the word stand out** (bold, coloured): in "(l_______)", the `l` read as a parenthesis.
 - Stored gaps the new rules refuse are kept and never given. ADR-0022, amendment "gaps hide letters only".
 
-## Choosing the sentence (not released yet)
+## Choosing the sentence (v0.37.0)
 
 - **A relevant gap comes first**: within ±70 of the target, never rejected by anyone, not played by this
   learner in their last 200 rounds; the most played one. Without any, **a new gap in that range**, on a random
