@@ -5,6 +5,17 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
 
+## Phone keyboard first (not released yet)
+
+- **On a touch screen, the phone's own keyboard comes first** and ours stays closed. A tap anywhere on the
+  sentence opens it, and Next opens it again for the next gap. Ours opens when asked for, is remembered for
+  that language on that device, and never shows with the phone's. On a computer nothing changes.
+- **Letters of another alphabet than the sentence** bring a notice: how to change keyboard on an iPhone, on
+  Android or elsewhere, and a button for ours when the language has one.
+- **A word being composed** (Android, long-press accents, dead keys, input methods) is never written over. It is
+  cut to the places of the gap once composed, and when it is checked.
+- ADR-0022, amendment "the phone's keyboard first".
+
 ## Compact play screen (not released yet)
 
 - **The sentence comes first**: the title, the instructions, the link to the courses and the "Studying" selector

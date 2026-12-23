@@ -479,6 +479,7 @@ importer (ADR-0022 §3), so this fixture follows different rules from everything
 | C-23 | the hint's language | the choice made by hand, else the course's, the interface's, those known, the browser's, any other; one tap offers another when there is none |
 | C-24 | the browser's title | follows the page and the interface language, also after leaving the docs |
 | C-25 | the compact play screen | at 375×667 with a keyboard open, the sentence and its button show without scrolling, in English and French, long sentences included; Skip until every place is filled, then Check, then Next, in the same place; the button's states and the order of the screen are automated (`play-screen.test.ts`) |
+| C-26 | the phone's keyboard first | on a phone, a tap on the sentence opens its keyboard and Next opens it again; ours stays closed until asked for, never beside the phone's; letters of another alphabet show how to change keyboard and offer ours; long-press accents and Android's composed words are typed whole. The events are automated (`play-screen.test.ts`); which keyboard is open needs a simulator or a phone |
 
 **Courses, progress on the account, search, French** (ADR-0023 to 0025). Same rules. The course fixture
 is `scripts/fixtures/courses/lxc-learning`, imported after the corpus:

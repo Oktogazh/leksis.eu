@@ -6,6 +6,8 @@ import { after, before, beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { JSDOM } from "jsdom";
 import { build } from "vite";
+import { foreignLetters } from "../src/lib/alphabet";
+import { phoneSystem } from "../src/lib/device";
 import { roundAction, sentenceSize } from "../src/lib/play-screen";
 
 test("Check once every place is filled, Skip until then", () => {
@@ -25,6 +27,27 @@ test("a long sentence is written smaller on a phone, never under 16 px", () => {
   assert.match(sentenceSize("日".repeat(50)), /^text-xl /, "a wide glyph counts for two");
 });
 
+test("letters of another alphabet than the hidden ones", () => {
+  assert.deepEqual(foreignLetters("privит", "привіт"), ["p", "r", "i", "v"]);
+  assert.deepEqual(foreignLetters("привіт", "oant"), [..."привіт"]);
+  assert.deepEqual(foreignLetters("éñ'-1 ", "oant"), [], "accents, signs and figures belong to any");
+  assert.deepEqual(foreignLetters("漢ア", "ひら"), [], "it never says which Japanese script is hidden");
+  assert.deepEqual(foreignLetters("p", "привіт", true), ["p"], "Android composes every word");
+  assert.deepEqual(foreignLetters("k", "か", true), [], "on the way to か");
+  assert.deepEqual(foreignLetters("ka", "か"), ["k", "a"]);
+});
+
+const ANDROID = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36";
+const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1";
+const MAC = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15";
+
+test("the phone's system, for the way to change its keyboard", () => {
+  assert.equal(phoneSystem({ userAgent: ANDROID, maxTouchPoints: 5 }), "android");
+  assert.equal(phoneSystem({ userAgent: IPHONE, maxTouchPoints: 5 }), "ios");
+  assert.equal(phoneSystem({ userAgent: MAC, maxTouchPoints: 5 }), "ios", "an iPad");
+  assert.equal(phoneSystem({ userAgent: MAC, maxTouchPoints: 0 }), null);
+});
+
 // ---- the page ------------------------------------------------------------------------------
 
 const web = fileURLToPath(new URL("..", import.meta.url));
@@ -42,6 +65,9 @@ const mask = {
   plays: 3, correct: 2, draws: 0, relevance: 1, state: "proven", createdAt: "2026-12-01T00:00:00Z",
 };
 let played: Record<string, unknown> = {};
+const BRETON = { language: "br", text: SENTENCE, mask };
+const UKRAINIAN = { language: "uk", text: "Я люблю тебе.", mask: { ...mask, id: "word-part:4-7", start: 4, end: 7, answers: ["юбл"] } };
+let drawn: typeof BRETON = BRETON;
 let sent: { answer: string; try: number }[] = [];
 const answers = (path: string, body: string | undefined): unknown => {
   if (path === "/corpora/languages") return { languages: ["br", "fr", "uk"].map((language) => ({ language, segments: 60 })) };
@@ -49,8 +75,8 @@ const answers = (path: string, body: string | undefined): unknown => {
   if (path === "/learn/me") return { learner: "l1", did: null, known: [], hidden: [], languages: played, courses: {} };
   if (path.startsWith("/learn/next"))
     return {
-      item: { kind: "segment", key: "k1", language: "br", text: SENTENCE, origin: { corpus: "br-fluens", address: 1 }, difficulty: null },
-      exercise: { text: SENTENCE, masks: [mask] }, hint: { language: "fr", text: "Maintenant j’ai envie d’apprendre." },
+      item: { kind: "segment", key: "k1", language: drawn.language, text: drawn.text, origin: { corpus: "br-fluens", address: 1 }, difficulty: null },
+      exercise: { text: drawn.text, masks: [drawn.mask] }, hint: { language: "fr", text: "Maintenant j’ai envie d’apprendre." },
       learner: { rating: rating(300), plays: 0 }, lately: [],
     };
   if (path === "/learn/attempts") {
@@ -115,8 +141,14 @@ after(async () => {
 beforeEach(() => {
   sent = [];
   played = {};
+  drawn = BRETON;
+  device(null);
 });
 
+function device(userAgent: string | null) {
+  if (userAgent) Object.defineProperty(dom.window.navigator, "userAgent", { value: userAgent, configurable: true });
+  else Reflect.deleteProperty(dom.window.navigator, "userAgent");
+}
 const $ = <T extends Element = HTMLElement>(selector: string) => dom.window.document.querySelector<T>(selector);
 const text = () => $("main")!.textContent!;
 const wait = (ms = 60) => page.act(() => new Promise((r) => setTimeout(r, ms)));
@@ -227,4 +259,146 @@ test("the languages practised are chips with their levels; the plus plays anothe
   await wait();
   assert.equal($("main nav [aria-pressed=true]")!.querySelector("bdi")!.lang, "uk");
   assert.equal(chips().length, 3);
+});
+
+// ---- keyboards -----------------------------------------------------------------------------
+// The events below are those of the real keyboards, in their order. What they cannot show: whether
+// the phone's keyboard is open, which needs a phone.
+
+const field = () => $<HTMLInputElement>("form input")!;
+const setField = (value: string) => Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, "value")!.set!.call(field(), value);
+const fire = (event: Event) => page.act(async () => void field().dispatchEvent(event));
+const key = (type: string) => {
+  const e = new dom.window.KeyboardEvent(type, { key: "Unidentified", keyCode: 229, bubbles: true, cancelable: true });
+  return fire(e);
+};
+const composition = (type: string, data: string) => fire(new dom.window.CompositionEvent(type, { data, bubbles: true }));
+async function input(value: string, inputType: string, data: string | null, isComposing: boolean) {
+  await fire(new dom.window.InputEvent("beforeinput", { inputType, data, isComposing, bubbles: true, cancelable: !isComposing }));
+  setField(value);
+  await fire(new dom.window.InputEvent("input", { inputType, data, isComposing, bubbles: true }));
+}
+/** Android (Gboard): the whole word is one composition, every key is 229. */
+async function android(steps: string[], end = true) {
+  await key("keydown");
+  await composition("compositionstart", "");
+  for (const text of steps) {
+    await composition("compositionupdate", text);
+    await input(text, "insertCompositionText", text, true);
+    assert.equal(field().value, text, "the page never writes in the field while a text is composed");
+    await key("keyup");
+    await key("keydown");
+  }
+  if (end) await composition("compositionend", steps.at(-1)!);
+}
+const ours = () => $("form [role=group]");
+const named = (label: string) => [...dom.window.document.querySelectorAll("form button")].find((b) => b.textContent!.includes(label)) as HTMLButtonElement | undefined;
+
+test("Android: a word composed letter by letter is neither cut nor doubled, and Check works before its end", async () => {
+  device(ANDROID);
+  await open("en");
+  await android(["o", "oa", "oan", "oant"], false);
+  assert.deepEqual(buttons().map((b) => b.textContent), ["Check"]);
+  await enter();
+  assert.deepEqual(sent.map((a) => a.answer), ["oant"]);
+
+  await open("en");
+  await android(["o", "oa", "oan", "oant", "oanta"], false);
+  await enter();
+  assert.deepEqual(sent.map((a) => a.answer), ["oant", "oant"], "what is sent has no more letters than places");
+
+  await open("en");
+  await android(["o", "oa", "oan", "oant", "oanta"]);
+  assert.equal(field().value, "oant", "cut once composed");
+  await android(["oan", "oa"]);
+  assert.equal(field().value, "oa", "deleting is a composition too");
+});
+
+test("iOS: long-press accents, in one event or replacing the letter, in the last place too", async () => {
+  device(IPHONE);
+  await open("en");
+  await input("é", "insertText", "é", false);
+  assert.equal(field().value, "é");
+  await input("éañe", "insertText", "e", false);
+  await input("éañé", "insertReplacementText", "é", false);
+  assert.equal(field().value, "éañé");
+  await input("éañéu", "insertText", "u", false);
+  assert.equal(field().value, "éañé", "no more letters than places");
+});
+
+test("a dead key gives one letter, and Safari's composition ending before its last input too", async () => {
+  await open("en");
+  await composition("compositionstart", "");
+  await input("´", "insertCompositionText", "´", true);
+  await input("é", "insertCompositionText", "é", true);
+  await composition("compositionend", "é");
+  await input("é", "insertFromComposition", "é", false);
+  assert.equal(field().value, "é");
+});
+
+test("on a computer our keyboard shows, as chosen; on a touch screen it stays closed", async () => {
+  await open("en");
+  assert.ok(ours());
+  assert.equal(field().inputMode ?? field().getAttribute("inputmode"), "none");
+  for (const phone of [ANDROID, IPHONE]) {
+    device(phone);
+    await open("en");
+    assert.equal(ours(), null);
+    assert.equal(field().getAttribute("inputmode"), "text");
+    assert.equal(field().lang, "br");
+  }
+});
+
+for (const language of ["en", "fr"] as const) {
+  const say = (k: string) => (language === "fr" ? french[k]! : new Map(corpus("en.jsonl").map((l) => [l.label!, l.text])).get(k)!);
+  test(`${language}: the wrong alphabet shows how to change keyboard and offers ours, never beside the phone's`, async () => {
+    drawn = UKRAINIAN;
+    for (const [phone, system] of [[ANDROID, "android"], [IPHONE, "ios"]] as const) {
+      device(phone);
+      await open(language);
+      assert.equal(field().lang, "uk");
+      if (system === "android") await android(["u"], false);
+      else await input("u", "insertText", "u", false);
+      assert.ok(text().includes(say("learn.otherAlphabet")));
+      assert.ok(text().includes(say(`learn.changeKeyboard.${system}`)));
+      await click(named(say("learn.useOurKeyboard"))!);
+      assert.ok(ours());
+      assert.equal(field().getAttribute("inputmode"), "none", "the phone's keyboard stays closed");
+      assert.equal(dom.window.document.activeElement, field());
+      assert.equal(field().value, "", "the wrong letters leave their places");
+      assert.ok(!text().includes(say("learn.otherAlphabet")));
+      await click([...ours()!.querySelectorAll("button")].find((b) => b.textContent === "ю")!);
+      assert.equal(field().value, "ю");
+
+      // Kept for this language, on this device.
+      await open(language);
+      assert.ok(ours());
+      await click($(`form [aria-label="${say("learn.keyboardHide")}"]`)!);
+      assert.equal(ours(), null);
+      assert.equal(field().getAttribute("inputmode"), "text");
+      assert.equal(dom.window.document.activeElement, field());
+      await input("ю", "insertText", "ю", false);
+      assert.ok(!text().includes(say("learn.otherAlphabet")));
+    }
+  });
+}
+
+test("a tap on the sentence, or on Next, gives the focus within the tap", async () => {
+  device(ANDROID);
+  await open("en");
+  field().blur();
+  $("form p[lang=br]")!.click();
+  assert.equal(dom.window.document.activeElement, field());
+  await android(["oant"]);
+  await click(buttons()[0]!);
+  assert.deepEqual(buttons().map((b) => b.textContent), ["Next"]);
+  const holder = $<HTMLInputElement>("main input[aria-hidden]")!;
+  let held = false;
+  await page.act(async () => {
+    buttons()[0]!.click();
+    held = dom.window.document.activeElement === holder;
+  });
+  assert.ok(held, "the phone's keyboard opens within the tap");
+  await wait();
+  assert.equal(dom.window.document.activeElement, field(), "then the gap has it");
 });

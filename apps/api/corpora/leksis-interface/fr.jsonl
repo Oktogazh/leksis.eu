@@ -1491,3 +1491,8 @@
 {"address":1626,"text":"Vous n’avez pas encore de leçons dans cette langue : {{language}}.","from":"en","sourceHash":"c25f76c19c","state":"to-verify"}
 {"address":1627,"text":"Prochaine leçon : {{n}}","from":"en","sourceHash":"2daafb070c","state":"to-verify"}
 {"address":1628,"text":"Pratiquer une autre langue","from":"en","sourceHash":"7a3f1b866d","state":"to-verify"}
+{"address":1629,"text":"Ces lettres ne sont pas de l’alphabet de cette phrase.","from":"en","sourceHash":"ddf87d8c74","state":"to-verify"}
+{"address":1630,"text":"Pour changer de clavier, touchez la touche globe, ou maintenez-la pour choisir. Pour en ajouter un : Réglages, Général, Clavier, Claviers.","from":"en","sourceHash":"f351f36214","state":"to-verify"}
+{"address":1631,"text":"Pour changer de clavier, maintenez la barre d’espace ou touchez la touche globe. Pour en ajouter un : les paramètres de votre clavier, puis Langues.","from":"en","sourceHash":"ee358fbfcf","state":"to-verify"}
+{"address":1632,"text":"Changez de clavier dans les réglages de votre appareil.","from":"en","sourceHash":"58780c0724","state":"to-verify"}
+{"address":1633,"text":"Utiliser le clavier de Leksis","from":"en","sourceHash":"f41d4a92cb","state":"to-verify"}

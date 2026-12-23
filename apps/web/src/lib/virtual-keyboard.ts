@@ -5,7 +5,8 @@
 // carries it, the built-in layouts below answer, and a language with none gets the device's
 // own keyboard (or its IME, for scripts written without spaces such as Japanese and Chinese).
 
-import { useCallback, useState, type RefObject } from "react";
+import { useCallback, type RefObject } from "react";
+import { flushSync } from "react-dom";
 import { graphemes } from "@leksis/types";
 
 export type KeyboardLayout = string[][];
@@ -26,16 +27,16 @@ export function keyboardFor(language: string, recordKeyboards?: KeyboardLayout[]
 /**
  * Drive a text input from on-screen keys. The input keeps its caret (keys never take focus),
  * and while the virtual keyboard is shown the device keyboard stays closed (`inputMode="none"`).
- * A physical keyboard always works.
+ * A physical keyboard always works. The choice to show it is the caller's to keep.
  */
 export function useVirtualKeyboard(
   language: string | null,
   input: RefObject<HTMLInputElement>,
   setValue: (v: string) => void,
-  opts: { initiallyShown?: boolean; recordKeyboards?: KeyboardLayout[] | null; onShownChange?: (shown: boolean) => void } = {},
+  opts: { shown: boolean; onShownChange: (shown: boolean) => void; recordKeyboards?: KeyboardLayout[] | null },
 ) {
   const layout = language ? keyboardFor(language, opts.recordKeyboards) : null;
-  const [shown, setShownState] = useState(opts.initiallyShown ?? true);
+  const shown = opts.shown && layout !== null;
   const { onShownChange } = opts;
 
   const edit = useCallback(
@@ -59,21 +60,27 @@ export function useVirtualKeyboard(
     [input, setValue],
   );
 
+  /**
+   * Swap the two keyboards, from a tap: the field takes its new `inputMode`, then the focus again,
+   * within the tap, since a phone opens its keyboard only then. Leaving the field first also ends
+   * a composition, whose letters are kept.
+   */
   const setShown = useCallback(
     (v: boolean) => {
-      setShownState(v);
-      onShownChange?.(v);
+      input.current?.blur();
+      flushSync(() => onShownChange(v));
+      input.current?.focus({ preventScroll: true });
     },
-    [onShownChange],
+    [input, onShownChange],
   );
 
   return {
     layout,
-    shown: shown && layout !== null,
+    shown,
     setShown,
     insert: (text: string) => edit(text),
     backspace: () => edit(null),
     /** For the input: keep the device keyboard closed while ours is shown. */
-    inputMode: (shown && layout !== null ? "none" : "text") as "none" | "text",
+    inputMode: (shown ? "none" : "text") as "none" | "text",
   };
 }

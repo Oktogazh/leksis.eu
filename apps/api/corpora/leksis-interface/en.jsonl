@@ -1607,3 +1607,8 @@
 {"address":1626,"text":"You have no lessons in this language yet: {{language}}.","label":"course.noneIn"}
 {"address":1627,"text":"Lesson {{n}} is next","label":"course.isNext"}
 {"address":1628,"text":"Practise another language","label":"learn.addLanguage"}
+{"address":1629,"text":"These letters are not from the alphabet of this sentence.","label":"learn.otherAlphabet"}
+{"address":1630,"text":"To change keyboard, tap the globe key, or hold it to choose. To add one: Settings, General, Keyboard, Keyboards.","label":"learn.changeKeyboard.ios"}
+{"address":1631,"text":"To change keyboard, hold the space bar or tap the globe key. To add one: your keyboard's settings, then Languages.","label":"learn.changeKeyboard.android"}
+{"address":1632,"text":"Change keyboard in your device's settings.","label":"learn.changeKeyboard.other"}
+{"address":1633,"text":"Use the Leksis keyboard","label":"learn.useOurKeyboard"}

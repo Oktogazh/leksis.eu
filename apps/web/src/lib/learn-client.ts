@@ -83,12 +83,15 @@ interface LocalState {
   study: string | null;
   /** The hint's language chosen by hand; "" for none, null when nothing was chosen. */
   hint: string | null;
+  /** On a computer, our own keyboard is shown. */
   keyboard: boolean;
+  /** On a touch screen the device's keyboard comes first: the languages for which ours was asked for. */
+  ownKeyboards: string[];
   /** Contests earned by correct answers and not spent yet (docs: "Contesting an exercise"). */
   contests: number;
 }
 
-const empty = (): LocalState => ({ secret: null, learner: null, queue: [], reserve: {}, ratings: {}, me: null, study: null, hint: null, keyboard: true, contests: 0 });
+const empty = (): LocalState => ({ secret: null, learner: null, queue: [], reserve: {}, ratings: {}, me: null, study: null, hint: null, keyboard: true, ownKeyboards: [], contests: 0 });
 
 let S: LocalState = load();
 function load(): LocalState {
@@ -119,7 +122,7 @@ export function onLocalChange(f: () => void): () => void {
   return () => listeners.delete(f);
 }
 export const localState = (): Readonly<LocalState> => S;
-export function setPreference(p: Partial<Pick<LocalState, "study" | "hint" | "keyboard">>): void {
+export function setPreference(p: Partial<Pick<LocalState, "study" | "hint" | "keyboard" | "ownKeyboards">>): void {
   S = { ...S, ...p };
   save();
 }

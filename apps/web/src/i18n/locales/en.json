@@ -1032,6 +1032,13 @@
     "keyboardHide": "Hide the keyboard",
     "keyboardShow": "Show the on-screen keyboard",
     "keyboardNone": "No on-screen layout for this language yet: use your device's keyboard or input method.",
+    "otherAlphabet": "These letters are not from the alphabet of this sentence.",
+    "changeKeyboard": {
+      "ios": "To change keyboard, tap the globe key, or hold it to choose. To add one: Settings, General, Keyboard, Keyboards.",
+      "android": "To change keyboard, hold the space bar or tap the globe key. To add one: your keyboard's settings, then Languages.",
+      "other": "Change keyboard in your device's settings."
+    },
+    "useOurKeyboard": "Use the Leksis keyboard",
     "space": "Space",
     "delete": "Delete",
     "slots_one": "{{count}} letter missing",

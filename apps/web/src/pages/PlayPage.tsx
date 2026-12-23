@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type FormEvent, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { LEARNING_SETTINGS, type ContestReason, type ContestResponse, type PlayableLanguage } from "@leksis/types";
 import { useSession } from "../auth/SessionProvider";
@@ -22,10 +22,12 @@ import {
   type Round,
 } from "../lib/learn-client";
 import { courseTitle, fetchCourse, knownCourse, syncLessons } from "../lib/course-client";
+import { phoneSystem, touchScreen } from "../lib/device";
 import { hintLanguages } from "../lib/hint-language";
 import { useLanguageName } from "../lib/language-names";
 import { noteRound } from "../lib/practice";
 import { textDirection } from "../lib/language-search";
+import { foreignLetters } from "../lib/alphabet";
 import { graphemes, splitAtMaskWord } from "../lib/learn-masks";
 import { roundAction, sentenceSize, WIDE } from "../lib/play-screen";
 import { playPath, navigateTo, pluginPath } from "../lib/routes";
@@ -162,14 +164,26 @@ export function PlayPage({ course }: { course: string | null }) {
   const [contests, setContests] = useState(() => localState().contests);
   const input = useRef<HTMLInputElement>(null);
   const nextButton = useRef<HTMLButtonElement>(null);
-  // Never more letters than the gap has slots (during IME composition the text is left alone,
-  // and cut once composed).
+  const { ratings, me, hint: chosenHint, keyboard: keyboardOn, ownKeyboards } = useSyncExternalStore(onLocalChange, localState);
+  // Never more letters than the gap has slots. While a text is being composed (an IME, a dead key,
+  // every word on Android) it is left alone: writing in the field then loses or doubles letters.
+  // It is cut once composed, and when it is sent.
   const slotsRef = useRef(0);
-  const setLimited = useCallback((v: string) => setValue(graphemes(v).slice(0, slotsRef.current || undefined).join("")), []);
-  const keyboard = useVirtualKeyboard(round?.item.language ?? study, input, setLimited, {
-    initiallyShown: localState().keyboard,
-    onShownChange: (keyboard) => setPreference({ keyboard }),
+  const limited = (v: string) => graphemes(v).slice(0, slotsRef.current || undefined).join("");
+  const [composing, setComposing] = useState(false);
+  const setLimited = useCallback((v: string) => setValue(limited(v)), []);
+  // On a touch screen the device's keyboard comes first; ours opens when asked for, language by language.
+  const [touch] = useState(touchScreen);
+  const typing = round?.item.language ?? study;
+  const keyboard = useVirtualKeyboard(typing, input, setLimited, {
+    shown: touch ? typing !== null && ownKeyboards.includes(typing) : keyboardOn,
+    onShownChange: (shown) => {
+      if (!touch) setPreference({ keyboard: shown });
+      else if (typing) setPreference({ ownKeyboards: [...ownKeyboards.filter((l) => l !== typing), ...(shown ? [typing] : [])] });
+    },
   });
+  /** Holds the phone's keyboard open from the tap on Next until the next gap is there. */
+  const holder = useRef<HTMLInputElement>(null);
 
   useEffect(
     () =>
@@ -212,7 +226,6 @@ export function PlayPage({ course }: { course: string | null }) {
     navigateTo(playPath());
   };
 
-  const { ratings, me, hint: chosenHint } = useSyncExternalStore(onLocalChange, localState);
   const hints = hintLanguages({
     study,
     chosen: chosenHint,
@@ -240,6 +253,7 @@ export function PlayPage({ course }: { course: string | null }) {
     const id = ++loadId.current;
     setPhase("loading");
     setValue("");
+    setComposing(false);
     setHintShown(false);
     setResult(null);
     setGiven("");
@@ -263,12 +277,14 @@ export function PlayPage({ course }: { course: string | null }) {
       setRound(r);
       setPhase(r ? "answer" : "empty");
       if (r) requestAnimationFrame(() => input.current?.focus({ preventScroll: true }));
+      else holder.current?.blur();
     } catch (err) {
       if (id !== loadId.current) return;
       const why = course && err instanceof HttpError ? CLOSED[err.status] : undefined;
       if (why) setClosed(why);
       setError(err instanceof Error ? err.message : String(err));
       setPhase(why ? "closed" : "error");
+      holder.current?.blur();
     }
   }, [study, course, source]);
 
@@ -317,13 +333,28 @@ export function PlayPage({ course }: { course: string | null }) {
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
-    if (phase === "done") void load();
-    else check();
+    if (phase !== "done") return check();
+    // A phone opens its keyboard only within a tap, and the next gap comes after it.
+    if (touch && !keyboard.shown && holder.current) {
+      holder.current.value = "";
+      holder.current.focus({ preventScroll: true });
+    }
+    void load();
+  }
+
+  /** On a touch screen, a tap anywhere on the sentence opens the keyboard: a gap of one letter is a small target. */
+  function onSentenceTap(e: MouseEvent) {
+    const field = input.current;
+    if (!touch || !field || (e.target as Element).closest("button, input")) return;
+    // The page gave it the focus without a tap: the keyboard stayed closed.
+    if (document.activeElement === field) field.blur();
+    field.focus({ preventScroll: true });
   }
 
   /** Enter, on any keyboard: it checks a filled gap, and never skips. */
   function check() {
-    if (action === "check") void submit(value);
+    const typed = limited(input.current?.value ?? value);
+    if (roundAction(typed, slotsRef.current) === "check") void submit(typed);
   }
 
   // One level for the whole page, the language bar included: never the one a round began with.
@@ -335,6 +366,7 @@ export function PlayPage({ course }: { course: string | null }) {
   const action = roundAction(value, slotsRef.current);
   const missed = phase === "done" && result?.verdict === "wrong" && given.trim() && given.trim() !== "?";
   const answering = phase === "answer" || phase === "almost";
+  const foreign = answering && parts ? foreignLetters(value, parts.hidden, composing) : [];
   const wordLetters = answering ? "font-semibold text-primary" : undefined;
   // Chosen by hand, or else the language of the hint this round has.
   const hint = chosenHint ?? round?.hint?.language ?? hints[0] ?? "";
@@ -371,7 +403,7 @@ export function PlayPage({ course }: { course: string | null }) {
 
           {round && parts && (phase === "answer" || phase === "almost" || phase === "done") && (
             <form onSubmit={onSubmit} className="space-y-3">
-              <p lang={round.item.language} dir={textDirection(round.item.language)} className={`font-serif text-content ${sentenceSize(round.item.text)}`}>
+              <p lang={round.item.language} dir={textDirection(round.item.language)} onClick={onSentenceTap} className={`font-serif text-content ${sentenceSize(round.item.text)}`}>
                 {parts.before}
                 {/* The masked word is one unit that never breaks across lines: its visible letters,
                     then one slot per hidden character, framed so where the word starts and ends is
@@ -386,8 +418,14 @@ export function PlayPage({ course }: { course: string | null }) {
                       <input
                         ref={input}
                         value={value}
+                        lang={round.item.language}
+                        dir={textDirection(round.item.language)}
                         onChange={(e) => ((e.nativeEvent as InputEvent).isComposing ? setValue(e.target.value) : setLimited(e.target.value))}
-                        onCompositionEnd={(e) => setLimited(e.currentTarget.value)}
+                        onCompositionStart={() => setComposing(true)}
+                        onCompositionEnd={(e) => {
+                          setComposing(false);
+                          setLimited(e.currentTarget.value);
+                        }}
                         inputMode={keyboard.inputMode}
                         autoComplete="off"
                         autoCapitalize="off"
@@ -418,7 +456,7 @@ export function PlayPage({ course }: { course: string | null }) {
                     {t("learn.next")}
                   </button>
                 ) : action === "check" ? (
-                  <button key="check" type="submit" disabled={busy} lang={i18n.language} className={`${ROUND_BUTTON} border-primary bg-primary text-primary-fg hover:bg-primary-hover`}>
+                  <button key="check" type="submit" disabled={busy} onMouseDown={(e) => e.preventDefault()} lang={i18n.language} className={`${ROUND_BUTTON} border-primary bg-primary text-primary-fg hover:bg-primary-hover`}>
                     {t("learn.check")}
                   </button>
                 ) : (
@@ -428,6 +466,26 @@ export function PlayPage({ course }: { course: string | null }) {
                 )}
               </p>
 
+              {foreign.length > 0 && (
+                <div className="space-y-1.5 rounded-lg bg-surface-muted px-3 py-2 text-sm text-content">
+                  <p>
+                    <span className="font-medium">{t("learn.otherAlphabet")}</span> {t(`learn.changeKeyboard.${phoneSystem() ?? "other"}`)}
+                  </p>
+                  {keyboard.layout && !keyboard.shown && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        keyboard.setShown(true);
+                        // They would hold the places of the letters to type.
+                        setValue((v) => [...v].filter((c) => !foreign.includes(c)).join(""));
+                      }}
+                      className="font-medium text-primary hover:underline"
+                    >
+                      {t("learn.useOurKeyboard")}
+                    </button>
+                  )}
+                </div>
+              )}
               {answering && (
                 <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm text-content-muted">
                   {!hintShown && round.hint && (
@@ -486,7 +544,7 @@ export function PlayPage({ course }: { course: string | null }) {
                   <Improve key={round.receivedAt} round={round} onOpen={prepareNext} />
                 </div>
               )}
-              {answering && keyboard.layout && !keyboard.shown && (
+              {answering && keyboard.layout && !keyboard.shown && foreign.length === 0 && (
                 <button type="button" onClick={() => keyboard.setShown(true)} className="rounded-lg border px-3 py-1.5 text-sm text-content-muted">
                   ⌨ {t("learn.keyboardShow")}
                 </button>
@@ -503,10 +561,13 @@ export function PlayPage({ course }: { course: string | null }) {
                   onHide={() => keyboard.setShown(false)}
                 />
               )}
-              {answering && !keyboard.layout && <p className="text-xs text-content-subtle">{t("learn.keyboardNone")}</p>}
+              {answering && !touch && !keyboard.layout && <p className="text-xs text-content-subtle">{t("learn.keyboardNone")}</p>}
             </form>
           )}
         </section>
+        {touch && (
+          <input ref={holder} type="text" lang={typing ?? undefined} aria-hidden tabIndex={-1} autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} className="pointer-events-none fixed left-0 top-0 h-px w-px text-base opacity-0" />
+        )}
         {course && (
           <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm text-content-muted">
             <span>

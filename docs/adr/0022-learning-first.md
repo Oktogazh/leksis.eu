@@ -508,3 +508,21 @@ Ordered by Alan Kersaudy on 2026-12-23 (`docs/plan/night/QUEUE-2026-12-23.md`, i
 4. **The points of the round show beside the verdict**, as in drawing 2B.
 5. **On a phone, a sentence over 70 characters is written at 20 px, over 130 at 18 px**, instead of 24 (default).
    In a language written from right to left the sentence, its gap and its button follow that direction (default).
+
+## Amendment — 2026-12-23: the phone's keyboard first
+
+Ordered by Alan Kersaudy on 2026-12-23 (`docs/plan/night/QUEUE-2026-12-23.md`, item D5). It replaces, on touch
+screens only, the virtual keyboard shown at once (§14). Points marked (default) were taken in the build.
+
+1. **On a touch screen the device's keyboard is used and ours stays closed**, whatever was stored before. Ours,
+   once asked for, is remembered for that language on that device (default). The field has `inputmode="none"`
+   while ours shows, so the two never show together.
+2. **A phone opens its keyboard only within a tap.** On arrival the gap has the focus, but a tap may be needed:
+   anywhere on the sentence will do (default). The tap on Next gives the focus to a hidden field, which passes it
+   to the next gap once that has loaded (default). While the correction shows, the keyboard is closed (default).
+3. **Letters of another alphabet than the hidden ones bring a notice**, on a computer too (default): how to change
+   keyboard on iOS, on Android or elsewhere, and ours if there is a layout. Opening ours from there removes
+   those letters (default). Han, kana, bopomofo and hangul count as one alphabet, so the notice never says which
+   one a gap hides; in alphabets often typed in Latin letters first, a text is judged once composed.
+4. **The page never writes in the field while a text is being composed.** Android composes every word: its text is
+   cut to the number of places when the composition ends, and when the answer is sent. No key code is read.
