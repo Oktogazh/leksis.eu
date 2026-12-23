@@ -7,8 +7,21 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 
 ## Translating, correcting and voting (unreleased)
 
-The data side of the [translation plan](docs/plan/2026-12-23-translation-interface.md)
-([ADR-0026](docs/adr/0026-contributed-segments.md)). No screen uses it yet.
+The [translation plan](docs/plan/2026-12-23-translation-interface.md)
+([ADR-0026](docs/adr/0026-contributed-segments.md)). Reading, comparing and voting on versions have no screen yet.
+
+- **The Translate screen**, `/corpus/<corpus>/translate/<language>`: one sentence, one field, "Save and
+  next". It resumes where the person stopped, keeps unfinished text, remembers the language read, and
+  works from the keyboard (Enter, Alt + ↓, Alt + ↑). "More" shows the sentences around.
+- **Saving never waits**: texts wait in the browser and are written behind the next sentence, under a key
+  chosen once, so a retry never doubles one. Without a connection or a login they are kept. The login is
+  asked at the first save, and comes back to the same sentence.
+- **The corpus page** starts with the person's languages, and one field finds any other by its name in any
+  language or its code, to translate it or add it. With `?l=`, the corpus's sentences in that language, by state.
+- **The Store opens with what can be translated**, the app itself first while it is incomplete in the
+  person's language.
+- **Translations and votes in the list of one's contributions**, with links and what deleting them does.
+- `scripts/stand-in-pds.mjs` also plays the firehose, and can be slow, down or refuse an expired session.
 
 - **Two records on their author's PDS**, `eu.leksis.segment` (a translation or a correction) and
   `eu.leksis.vote` (a preference between two versions), indexed by the firehose. Not published as schemas yet.

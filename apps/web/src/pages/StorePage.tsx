@@ -1,9 +1,12 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
-import type { PluginSummary } from "@leksis/types";
+import { INTERFACE_CORPUS, type PluginSummary } from "@leksis/types";
+import { Link } from "../components/Link";
+import { knownInterfaceLanguages, subscribeInterface } from "../i18n";
 import { fetchPlugins } from "../lib/learn-client";
 import { useLanguageName } from "../lib/language-names";
-import { navigateTo, pluginPath } from "../lib/routes";
+import { useOwnLanguages } from "../lib/own-languages";
+import { corpusPath, navigateTo, pluginPath } from "../lib/routes";
 
 export function pluginLanguages(p: PluginSummary): string[] {
   return [...new Set(p.corpora.flatMap((c) => c.languages))];
@@ -23,6 +26,62 @@ export function PluginBadges({ plugin }: { plugin: PluginSummary }) {
         {plugin.price === null ? t("store.free") : t("store.priceValue", { price: plugin.price.toLocaleString(i18n.language, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) })}
       </span>
     </div>
+  );
+}
+
+/**
+ * The way in for people who come to translate: what there is, said in plain words, and whether their
+ * own language is missing. The app's own texts come first while it is incomplete in their language.
+ */
+function TranslateSection({ plugins }: { plugins: PluginSummary[] }) {
+  const { t, i18n } = useTranslation();
+  const name = useLanguageName();
+  const own = useOwnLanguages();
+  const spoken = useSyncExternalStore(subscribeInterface, knownInterfaceLanguages);
+  const open = plugins.filter((p) => p.visibility === "public").flatMap((p) => p.corpora);
+  const app = open.find((c) => c.key === INTERFACE_CORPUS);
+  const largest = open.filter((c) => c !== app).sort((a, b) => b.addresses - a.addresses)[0];
+  const n = (x: number) => x.toLocaleString(i18n.language);
+
+  const share = (l: string) => spoken.find((x) => x.tag === l)?.completion ?? 0;
+  const wanted = spoken.length ? own.find((l) => share(l) < 100) : undefined;
+  const rows = [
+    largest && {
+      corpus: largest,
+      title: largest.key === "flores200" ? t("store.flores", { count: largest.addresses }) : largest.title,
+      detail: t("store.inLanguages", { corpus: largest.title, count: largest.languages.length }),
+      missing: own.find((l) => !largest.languages.includes(l)),
+    },
+    app && {
+      corpus: app,
+      title: t("store.interface"),
+      detail: wanted && share(wanted) > 0 ? t("store.interfaceShare", { language: name(wanted), share: n(share(wanted)) }) : t("store.interfaceNote"),
+      missing: wanted && share(wanted) === 0 ? wanted : undefined,
+    },
+  ].filter((r) => !!r);
+  if (wanted) rows.reverse();
+  if (!rows.length) return null;
+
+  return (
+    <section aria-labelledby="store-translate" className="mt-5 rounded-2xl border bg-surface p-4">
+      <h2 id="store-translate" className="font-semibold text-content">{t("store.translateTitle")}</h2>
+      <ul className="mt-2 divide-y">
+        {rows.map(({ corpus, title, detail, missing }) => (
+          <li key={corpus.key} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3 last:pb-0">
+            <div className="min-w-0 flex-1 basis-56">
+              <p className="font-medium text-content">{title}</p>
+              <p className="text-sm text-content-muted">
+                {detail}
+                {missing && <span className="font-medium text-content"> {t("store.notYetIn", { language: name(missing) })}</span>}
+              </p>
+            </div>
+            <Link href={corpusPath(corpus.key)} className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-fg hover:bg-primary-hover">
+              {t("store.translate")}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -69,6 +128,8 @@ export function StorePage() {
     <main id="main-content" className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6">
       <h1 className="text-3xl font-semibold tracking-tight text-content">{t("store.title")}</h1>
       <p className="mt-1 max-w-3xl text-sm text-content-muted">{t("store.lede")}</p>
+
+      {plugins && <TranslateSection plugins={plugins} />}
 
       <div className="mt-5 flex flex-wrap items-end gap-3 rounded-2xl border bg-surface p-4">
         <label className={field}>

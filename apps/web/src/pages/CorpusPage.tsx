@@ -1,119 +1,112 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { CorpusViewResponse, EditionSummary } from "@leksis/types";
+import { normalizeLanguageTag, type CorpusViewResponse } from "@leksis/types";
+import { useSession } from "../auth/SessionProvider";
+import { EditionBar, LanguagePicker } from "../components/LanguagePicker";
+import { Link } from "../components/Link";
+import { SentenceTable } from "../components/SentenceTable";
+import { TranslationsStatus } from "../components/TranslationsStatus";
+import { useLanguageName } from "../lib/language-names";
 import { fetchCorpus, HttpError } from "../lib/learn-client";
-import { languageMatches, useLanguageName } from "../lib/language-names";
-import { navigateTo, pluginPath } from "../lib/routes";
-
-const COLLAPSED = 12;
-
-function Progress({ edition }: { edition: EditionSummary }) {
-  const { translated, toVerify, toTranslate } = edition.counts;
-  const total = translated + toVerify + toTranslate || 1;
-  return (
-    <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-surface-muted" aria-hidden>
-      <div className="bg-primary" style={{ width: `${(100 * translated) / total}%` }} />
-      <div className="bg-warning" style={{ width: `${(100 * toVerify) / total}%` }} />
-    </div>
-  );
-}
+import { licenceName, progressOf } from "../lib/own-languages";
+import { corpusPath, pluginPath, translatePath } from "../lib/routes";
 
 /**
- * The corpus viewer (ADR-0022 §8): per-language editions and their completion, the summary and
- * the citation. Since the 2026-12-21 field report it shows no sentence and no address: reading
- * them gave learners the answers. Sentences are met only as exercises.
+ * A corpus (translation plan §4): its languages, each with its progress and the way to translate it, and
+ * what the corpus is. With a language, its sentences.
  */
-export function CorpusPage({ corpusKey }: { corpusKey: string; language: string | null }) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.language;
-  const name = useLanguageName();
+export function CorpusPage({ corpusKey, language }: { corpusKey: string; language: string | null }) {
+  const { t } = useTranslation();
   const [view, setView] = useState<CorpusViewResponse | null>(null);
   const [error, setError] = useState("");
-  const [filter, setFilter] = useState("");
-  const [all, setAll] = useState(false);
   useEffect(() => {
+    let stale = false;
     setView(null);
     setError("");
-    fetchCorpus(corpusKey)
-      .then(setView)
-      .catch((err: Error) => setError(err instanceof HttpError && err.status === 404 ? t("corpusView.notFound") : err.message));
+    fetchCorpus(corpusKey).then(
+      (v) => !stale && setView(v),
+      (err: Error) => !stale && setError(err instanceof HttpError && err.status === 404 ? t("corpusView.notFound") : err.message),
+    );
+    return () => {
+      stale = true;
+    };
   }, [corpusKey, t]);
 
-  const n = (x: number) => x.toLocaleString(locale);
-  const q = filter.trim();
-  const editions = (view?.editions ?? []).filter((e) => !q || languageMatches(e.language, q));
-  const listed = all || q ? editions : editions.slice(0, COLLAPSED);
+  // A plugin that is only this corpus has nothing to go back to: the Store then.
+  const back = !view ? null : language ? { href: corpusPath(corpusKey), title: view.corpus.title } : view.plugin.title === view.corpus.title ? { href: "/store", title: t("nav.store") } : { href: pluginPath(view.plugin.key), title: view.plugin.title };
 
   return (
     <main id="main-content" className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6">
-      {view && (
-        <a
-          href={pluginPath(view.plugin.key)}
-          onClick={(e) => {
-            e.preventDefault();
-            navigateTo(pluginPath(view.plugin.key));
-          }}
-          className="text-sm text-primary hover:underline"
-        >
-          {t("corpusView.back", { plugin: view.plugin.title })}
-        </a>
+      {back && (
+        <Link href={back.href} className="text-sm text-primary hover:underline">
+          {t("corpusView.back", { plugin: back.title })}
+        </Link>
       )}
       {error && <p className="mt-4 text-danger">{error}</p>}
       {!view && !error && <p className="mt-4 text-content-muted">{t("common.loading")}</p>}
-      {view && (
-        <>
-          <h1 className="mt-3 text-3xl font-semibold tracking-tight text-content">{t("corpusView.title", { corpus: view.corpus.title })}</h1>
-          <p className="mt-1 max-w-3xl text-sm text-content-muted">{t("corpusView.lede")}</p>
-          {!view.browsable && <p className="mt-4 rounded-lg bg-surface-muted p-3 text-sm text-content">{t("corpusView.private")}</p>}
-
-          <div className="mt-5 grid gap-5 lg:grid-cols-2">
-            <section className="rounded-2xl border bg-surface p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-semibold text-content">{t("corpusView.progress")}</h2>
-                <div className="flex gap-3 text-xs text-content-muted">
-                  <span className="flex items-center gap-1"><i className="inline-block h-2.5 w-2.5 rounded-sm bg-primary" />{t("corpusView.translated")}</span>
-                  <span className="flex items-center gap-1"><i className="inline-block h-2.5 w-2.5 rounded-sm bg-warning" />{t("corpusView.toVerify")}</span>
-                  <span className="flex items-center gap-1"><i className="inline-block h-2.5 w-2.5 rounded-sm bg-surface-muted" />{t("corpusView.toTranslate")}</span>
-                </div>
-              </div>
-              <input
-                type="search"
-                value={filter}
-                onChange={(e) => setFilter(e.target.value)}
-                placeholder={t("corpusView.filter")}
-                aria-label={t("corpusView.filter")}
-                className="mt-3 w-full rounded-lg border bg-surface px-3 py-1.5 text-sm text-content"
-              />
-              <ul className="mt-3 space-y-1">
-                {listed.map((e) => (
-                  <li key={e.language} className="grid grid-cols-[9rem_minmax(0,1fr)_3.5rem] items-center gap-3 px-2 py-1 text-sm">
-                    <span className="min-w-0 break-words text-content">{name(e.language)} <span className="text-xs text-content-subtle">{e.language}</span></span>
-                    <Progress edition={e} />
-                    <span className="text-right font-mono text-xs text-content-muted">{(e.completion / 100).toLocaleString(locale, { style: "percent", maximumFractionDigits: 1 })}</span>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-2 text-xs text-content-subtle">
-                {t("corpusView.showing", { shown: n(listed.length), total: n(view.editions.length) })}{" "}
-                {!all && !q && editions.length > COLLAPSED && (
-                  <button type="button" onClick={() => setAll(true)} className="text-primary hover:underline">
-                    {t("corpusView.showAll")}
-                  </button>
-                )}
-              </p>
-            </section>
-
-            <section className="rounded-2xl border bg-surface p-4">
-              <h2 className="font-semibold text-content">{t("corpusView.description")}</h2>
-              <p className="mt-2 text-sm text-content">{view.corpus.summary}</p>
-              <h3 className="mt-4 text-sm font-semibold text-content">{t("corpusView.citation")}</h3>
-              <p className="mt-1 text-xs text-content-muted">{view.corpus.citation}</p>
-              <p className="mt-1 text-xs text-content-subtle">{[view.corpus.licence, view.corpus.version].filter(Boolean).join(" · ")}</p>
-            </section>
-          </div>
-
-        </>
-      )}
+      {view && (language ? <InLanguage view={view} language={normalizeLanguageTag(language)} /> : <Overview view={view} />)}
     </main>
+  );
+}
+
+function Overview({ view }: { view: CorpusViewResponse }) {
+  const { t } = useTranslation();
+  const { corpus } = view;
+  const licence = corpus.licence && licenceName(corpus.licence);
+  return (
+    <>
+      <h1 className="mt-2 text-3xl font-semibold tracking-tight text-content">{corpus.title}</h1>
+      <p className="mt-1 text-content-muted">{t("corpusView.lede", { count: corpus.addresses })}</p>
+      {!view.browsable && <p className="mt-4 rounded-lg bg-surface-muted p-3 text-sm text-content">{t("corpusView.private")}</p>}
+      {view.browsable && corpus.closed && <p className="mt-4 rounded-lg bg-surface-muted p-3 text-sm text-content">{t("translating.refused.closed")}</p>}
+      <div className="mt-4">
+        <TranslationsStatus />
+      </div>
+      <div className="mt-4 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <LanguagePicker view={view} />
+        <section className="rounded-2xl border bg-surface p-4 sm:p-5">
+          <h2 className="font-semibold text-content">{t("corpusView.description")}</h2>
+          <p className="mt-2 text-sm text-content">{corpus.summary}</p>
+          <h3 className="mt-4 text-sm font-semibold text-content">{t("corpusView.citation")}</h3>
+          <p className="mt-1 break-words text-xs text-content-muted">{corpus.citation}</p>
+          <p className="mt-1 text-xs text-content-subtle">{[licence && licence.name, corpus.version].filter(Boolean).join(" · ")}</p>
+        </section>
+      </div>
+    </>
+  );
+}
+
+function InLanguage({ view, language }: { view: CorpusViewResponse; language: string }) {
+  const { t, i18n } = useTranslation();
+  const name = useLanguageName();
+  const { did } = useSession();
+  const { corpus } = view;
+  const edition = view.editions.find((e) => e.language === language);
+  const progress = edition && progressOf(edition);
+  const mayTranslate = view.browsable && !(corpus.closed && did !== view.plugin.ownerDID);
+  const n = (x: number) => x.toLocaleString(i18n.language);
+  return (
+    <>
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <div className="min-w-0 flex-1 basis-60">
+          <h1 className="text-2xl font-semibold tracking-tight text-content sm:text-3xl">
+            <bdi>{name(language)}</bdi>
+          </h1>
+          {edition && progress && language !== corpus.sourceLanguage && (
+            <div className="mt-2 max-w-md">
+              <EditionBar edition={edition} />
+              <p className="mt-1 text-sm text-content-muted">{t("translating.progress", { done: n(progress.done), total: n(progress.total) })}</p>
+            </div>
+          )}
+          {!edition && <p className="mt-1 text-sm text-content-muted">{t("corpusView.absent")}</p>}
+        </div>
+        {mayTranslate && language !== corpus.sourceLanguage && (!progress || progress.share < 1) && (
+          <Link href={translatePath(corpus.key, language)} className="rounded-lg bg-primary px-4 py-2 font-medium text-primary-fg hover:bg-primary-hover">
+            {t("store.translate")}
+          </Link>
+        )}
+      </div>
+      {view.browsable ? <SentenceTable view={view} language={language} mayTranslate={mayTranslate} /> : <p className="mt-4 rounded-lg bg-surface-muted p-3 text-sm text-content">{t("corpusView.private")}</p>}
+    </>
   );
 }

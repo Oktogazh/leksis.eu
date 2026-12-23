@@ -16,7 +16,7 @@
 {"address":17,"text":"Connect your account","label":"auth.promptTitle"}
 {"address":18,"text":"Reading Leksis needs no account. Contributing to it does — so that what you write lives on your own server, under your name.","label":"auth.promptDefault"}
 {"address":19,"text":"Any AT Protocol account works, including a Bluesky one. Your password is only ever typed on your own server.","label":"auth.promptReassurance"}
-{"address":20,"text":"Keep reading without an account","label":"auth.promptDismiss"}
+{"address":20,"text":"Continue without an account","label":"auth.promptDismiss"}
 {"address":21,"text":"Adding a word publishes a record to your own server, so the entry stays yours. Connect an account to write it.","label":"auth.reasonEntry"}
 {"address":22,"text":"Proposing a change publishes your version alongside the existing one — nothing is overwritten and nothing is lost. Connect an account to propose it.","label":"auth.reasonEditEntry"}
 {"address":23,"text":"Registering a language publishes a record under your name. Connect an account to add it.","label":"auth.reasonLanguage"}
@@ -934,7 +934,6 @@
 {"address":937,"text":"Prices are displayed only: no payment exists yet.","label":"store.priceNote"}
 {"address":938,"text":"← Store","label":"store.back"}
 {"address":939,"text":"Play this plugin","label":"store.play"}
-{"address":940,"text":"Open the corpus","label":"store.openCorpus"}
 {"address":941,"text":"Corpora in this plugin","label":"store.corpora"}
 {"address":942,"text":"Corpus","label":"store.corpus"}
 {"address":943,"text":"Addresses","label":"store.addresses"}
@@ -947,17 +946,11 @@
 {"address":950,"text":"Version","label":"store.version"}
 {"address":951,"text":"This plugin does not exist.","label":"store.notFound"}
 {"address":952,"text":"← {{plugin}}","label":"corpusView.back"}
-{"address":953,"text":"{{corpus}} · editions","label":"corpusView.title"}
 {"address":954,"text":"One edition per corpus × language tracks how far each translation has come. The sentences themselves are not shown here: you meet them, at random, as exercises.","label":"corpusView.lede"}
-{"address":955,"text":"Per-language progress","label":"corpusView.progress"}
-{"address":956,"text":"Translated","label":"corpusView.translated"}
-{"address":957,"text":"To verify","label":"corpusView.toVerify"}
-{"address":958,"text":"To translate","label":"corpusView.toTranslate"}
 {"address":959,"text":"Filter languages","label":"corpusView.filter"}
-{"address":960,"text":"Showing {{shown}} of {{total}} editions.","label":"corpusView.showing"}
 {"address":961,"text":"Show all","label":"corpusView.showAll"}
 {"address":962,"text":"Description","label":"corpusView.description"}
-{"address":963,"text":"This corpus belongs to a private plugin: its segments are played at random.","label":"corpusView.private"}
+{"address":963,"text":"This corpus belongs to a private plugin: its sentences are only met in exercises.","label":"corpusView.private"}
 {"address":964,"text":"This corpus does not exist.","label":"corpusView.notFound"}
 {"address":965,"text":"Citation","label":"corpusView.citation"}
 {"address":966,"text":"Docs sections","label":"docs.label"}
@@ -1361,3 +1354,154 @@
 {"address":1365,"text":"{{count}} sentences chosen","label":"editor.practiceChosen_two","tags":["plural:two"]}
 {"address":1366,"text":"{{count}} sentences chosen","label":"editor.practiceChosen_few","tags":["plural:few"]}
 {"address":1367,"text":"{{count}} sentences chosen","label":"editor.practiceChosen_many","tags":["plural:many"]}
+{"address":1368,"text":"Sentences: your text leaves the corpus. The one it had replaced shows again, if there was one.","label":"deleteRecords.consequenceSentence"}
+{"address":1369,"text":"Choices: they no longer count between two versions of a sentence.","label":"deleteRecords.consequenceVote"}
+{"address":1370,"text":"Sentences","label":"repoFeed.filterSentences"}
+{"address":1371,"text":"Choices","label":"repoFeed.filterVotes"}
+{"address":1372,"text":"translation of “{{text}}”","label":"repoFeed.translationOf"}
+{"address":1373,"text":"correction of “{{text}}”","label":"repoFeed.correctionOf"}
+{"address":1374,"text":"preferred to “{{text}}”","label":"repoFeed.preferredTo"}
+{"address":1375,"text":"found right","label":"repoFeed.agreed"}
+{"address":1376,"text":"Translate","label":"store.translate"}
+{"address":1377,"text":"Translate sentences into your language","label":"store.translateTitle"}
+{"address":1378,"text":"{{count}} sentence from news, encyclopedias and travel guides","label":"store.flores_one"}
+{"address":1379,"text":"{{count}} sentences from news, encyclopedias and travel guides","label":"store.flores_other"}
+{"address":1380,"text":"{{corpus}}, already in {{count}} language.","label":"store.inLanguages_one"}
+{"address":1381,"text":"{{corpus}}, already in {{count}} languages.","label":"store.inLanguages_other"}
+{"address":1382,"text":"The app itself","label":"store.interface"}
+{"address":1383,"text":"The texts of Leksis: buttons, titles, explanations.","label":"store.interfaceNote"}
+{"address":1384,"text":"The texts of Leksis: {{share}}% in {{language}}.","label":"store.interfaceShare"}
+{"address":1385,"text":"Not yet in: {{language}}.","label":"store.notYetIn"}
+{"address":1386,"text":"{{count}} sentence, the same in every language. Choose yours and translate.","label":"corpusView.lede_one"}
+{"address":1387,"text":"{{count}} sentences, the same in every language. Choose yours and translate.","label":"corpusView.lede_other"}
+{"address":1388,"text":"Languages","label":"corpusView.languages"}
+{"address":1389,"text":"Add a language","label":"corpusView.addLanguage"}
+{"address":1390,"text":"Type the name of a language","label":"corpusView.find"}
+{"address":1391,"text":"Your languages","label":"corpusView.yours"}
+{"address":1392,"text":"{{count}} other language","label":"corpusView.others_one"}
+{"address":1393,"text":"{{count}} other languages","label":"corpusView.others_other"}
+{"address":1394,"text":"The language of the original sentences","label":"corpusView.source"}
+{"address":1395,"text":"Not here yet","label":"corpusView.absent"}
+{"address":1396,"text":"See the sentences","label":"corpusView.read"}
+{"address":1397,"text":"Add {{language}}","label":"corpusView.add"}
+{"address":1398,"text":"Adding…","label":"corpusView.adding"}
+{"address":1399,"text":"No language found under this name. You can type its code instead, for example br or gcf.","label":"corpusView.noLanguage"}
+{"address":1400,"text":"You have added several languages that have no sentence yet. Translate a first sentence in one of them before adding another.","label":"corpusView.tooManyEmpty"}
+{"address":1401,"text":"Translate into {{language}}","label":"translating.title"}
+{"address":1402,"text":"From","label":"translating.from"}
+{"address":1403,"text":"Other languages","label":"translating.otherLanguages"}
+{"address":1404,"text":"Sentence {{number}}","label":"translating.number"}
+{"address":1405,"text":"Previous sentence","label":"translating.previous"}
+{"address":1406,"text":"Your translation","label":"translating.placeholder"}
+{"address":1407,"text":"Save and next","label":"translating.save"}
+{"address":1408,"text":"Skip","label":"translating.skip"}
+{"address":1409,"text":"More","label":"translating.more"}
+{"address":1410,"text":"Edit","label":"translating.edit"}
+{"address":1411,"text":"Saving…","label":"translating.saving"}
+{"address":1412,"text":"Saved:","label":"translating.saved"}
+{"address":1413,"text":"Saved, shown once someone else agrees:","label":"translating.savedProposal"}
+{"address":1414,"text":"Enter: save and next · Alt + ↓: skip · Alt + ↑: previous sentence","label":"translating.keys"}
+{"address":1415,"text":"{{done}} of {{total}} sentences","label":"translating.progress"}
+{"address":1416,"text":"{{count}} translated!","label":"translating.reached_one"}
+{"address":1417,"text":"{{count}} translated!","label":"translating.reached_other"}
+{"address":1418,"text":"Your translations are public, under your account’s name.","label":"translating.public"}
+{"address":1419,"text":"They carry the licence of this corpus:","label":"translating.licence"}
+{"address":1420,"text":"Your text is kept, and so is your place. Log in to publish it: translations are public, under your account’s name.","label":"translating.loginReason"}
+{"address":1421,"text":"Change it if you have better.","label":"translating.correcting"}
+{"address":1422,"text":"Not translated into {{language}} yet: shown in {{shown}}.","label":"translating.notInFrom"}
+{"address":1423,"text":"Keep as they are:","label":"translating.keepMarks"}
+{"address":1424,"text":"Insert it in your text","label":"translating.insertMark"}
+{"address":1425,"text":"Write at least one letter.","label":"translating.problem.empty"}
+{"address":1426,"text":"This text is too long: {{max}} characters at most.","label":"translating.problem.too-long"}
+{"address":1427,"text":"A sentence holds on one line.","label":"translating.problem.not-one-line"}
+{"address":1428,"text":"This text holds invisible characters that cannot be saved. Type it again rather than pasting it.","label":"translating.problem.forbidden-characters"}
+{"address":1429,"text":"Your text must keep {{marks}}: the app writes a value there.","label":"translating.problem.missingMark"}
+{"address":1430,"text":"{{marks}} is not in the original text. Remove it.","label":"translating.problem.unknownMark"}
+{"address":1431,"text":"No connection. {{count}} text is kept here and will be sent by itself.","label":"translating.offline_one"}
+{"address":1432,"text":"No connection. {{count}} texts are kept here and will be sent by themselves.","label":"translating.offline_other"}
+{"address":1433,"text":"Try now","label":"translating.sendNow"}
+{"address":1434,"text":"Your login has expired. {{count}} text is kept here: log in to publish it.","label":"translating.expired_one"}
+{"address":1435,"text":"Your login has expired. {{count}} texts are kept here: log in to publish them.","label":"translating.expired_other"}
+{"address":1436,"text":"{{count}} text is kept in this browser: log in to publish it.","label":"translating.loggedOut_one"}
+{"address":1437,"text":"{{count}} texts are kept in this browser: log in to publish them.","label":"translating.loggedOut_other"}
+{"address":1438,"text":"{{count}} text was written on this browser without an account.","label":"translating.unclaimed_one"}
+{"address":1439,"text":"{{count}} texts were written on this browser without an account.","label":"translating.unclaimed_other"}
+{"address":1440,"text":"Publish under my name","label":"translating.publish"}
+{"address":1441,"text":"Your account’s server did not accept it: {{message}}","label":"translating.failed"}
+{"address":1442,"text":"This corpus is closed to changes for now.","label":"translating.refused.closed"}
+{"address":1443,"text":"Not accepted: a mark between double braces is missing, or is one too many.","label":"translating.refused.placeholders"}
+{"address":1444,"text":"The app’s English is written in its code, and is not corrected here.","label":"translating.refused.source-in-code"}
+{"address":1445,"text":"This sentence is no longer in the corpus.","label":"translating.refused.unknown-sentence"}
+{"address":1446,"text":"Leksis did not accept this text.","label":"translating.refused.other"}
+{"address":1447,"text":"Correct","label":"translating.correct"}
+{"address":1448,"text":"Discard","label":"translating.discard"}
+{"address":1449,"text":"The sentences could not be loaded. They will come back with the connection.","label":"translating.loadError"}
+{"address":1450,"text":"You have reached the end of the corpus.","label":"translating.end"}
+{"address":1451,"text":"Every sentence has a translation.","label":"translating.complete"}
+{"address":1452,"text":"{{count}} sentence is still to translate.","label":"translating.left_one"}
+{"address":1453,"text":"{{count}} sentences are still to translate.","label":"translating.left_other"}
+{"address":1454,"text":"Start again from the first","label":"translating.again"}
+{"address":1455,"text":"See all the sentences","label":"translating.seeAll"}
+{"address":1456,"text":"Show more","label":"translating.showMore"}
+{"address":1457,"text":"This address does not name a language.","label":"translating.notALanguage"}
+{"address":1458,"text":"The sentences of this corpus were written in this language.","label":"translating.sourceItself"}
+{"address":1459,"text":"Translation:","label":"translating.stateLabel"}
+{"address":1460,"text":"Yours","label":"translating.state.yours"}
+{"address":1461,"text":"Your proposal waits until someone else agrees","label":"translating.state.proposed"}
+{"address":1462,"text":"To verify again: the original changed","label":"translating.state.outdated"}
+{"address":1463,"text":"Several versions","label":"translating.state.disputed"}
+{"address":1464,"text":"To verify","label":"translating.state.to-verify"}
+{"address":1465,"text":"Verified","label":"translating.state.translated"}
+{"address":1466,"text":"To translate","label":"translating.state.to-translate"}
+{"address":1467,"text":"Origin in the corpus: {{label}}","label":"translating.origin"}
+{"address":1468,"text":"Name in the app: {{label}}","label":"translating.interfaceKey"}
+{"address":1469,"text":"The sentences around it","label":"translating.neighbours"}
+{"address":1470,"text":"They cannot be loaded now.","label":"translating.neighboursError"}
+{"address":1471,"text":"Which sentences","label":"translating.filter.label"}
+{"address":1472,"text":"All","label":"translating.filter.all"}
+{"address":1473,"text":"To translate","label":"translating.filter.to-translate"}
+{"address":1474,"text":"To verify","label":"translating.filter.to-verify"}
+{"address":1475,"text":"Several versions","label":"translating.filter.disputed"}
+{"address":1476,"text":"No sentence here.","label":"translating.filter.none"}
+{"address":1477,"text":"next goal: {{goal}}","label":"translating.nextGoal"}
+{"address":1478,"text":"Kept here:","label":"translating.kept"}
+{"address":1479,"text":"{{count}} sentences from news, encyclopedias and travel guides","label":"store.flores_zero","tags":["plural:zero"]}
+{"address":1480,"text":"{{count}} sentences from news, encyclopedias and travel guides","label":"store.flores_two","tags":["plural:two"]}
+{"address":1481,"text":"{{count}} sentences from news, encyclopedias and travel guides","label":"store.flores_few","tags":["plural:few"]}
+{"address":1482,"text":"{{count}} sentences from news, encyclopedias and travel guides","label":"store.flores_many","tags":["plural:many"]}
+{"address":1483,"text":"{{corpus}}, already in {{count}} languages.","label":"store.inLanguages_zero","tags":["plural:zero"]}
+{"address":1484,"text":"{{corpus}}, already in {{count}} languages.","label":"store.inLanguages_two","tags":["plural:two"]}
+{"address":1485,"text":"{{corpus}}, already in {{count}} languages.","label":"store.inLanguages_few","tags":["plural:few"]}
+{"address":1486,"text":"{{corpus}}, already in {{count}} languages.","label":"store.inLanguages_many","tags":["plural:many"]}
+{"address":1487,"text":"{{count}} sentences, the same in every language. Choose yours and translate.","label":"corpusView.lede_zero","tags":["plural:zero"]}
+{"address":1488,"text":"{{count}} sentences, the same in every language. Choose yours and translate.","label":"corpusView.lede_two","tags":["plural:two"]}
+{"address":1489,"text":"{{count}} sentences, the same in every language. Choose yours and translate.","label":"corpusView.lede_few","tags":["plural:few"]}
+{"address":1490,"text":"{{count}} sentences, the same in every language. Choose yours and translate.","label":"corpusView.lede_many","tags":["plural:many"]}
+{"address":1491,"text":"{{count}} other languages","label":"corpusView.others_zero","tags":["plural:zero"]}
+{"address":1492,"text":"{{count}} other languages","label":"corpusView.others_two","tags":["plural:two"]}
+{"address":1493,"text":"{{count}} other languages","label":"corpusView.others_few","tags":["plural:few"]}
+{"address":1494,"text":"{{count}} other languages","label":"corpusView.others_many","tags":["plural:many"]}
+{"address":1495,"text":"{{count}} translated!","label":"translating.reached_zero","tags":["plural:zero"]}
+{"address":1496,"text":"{{count}} translated!","label":"translating.reached_two","tags":["plural:two"]}
+{"address":1497,"text":"{{count}} translated!","label":"translating.reached_few","tags":["plural:few"]}
+{"address":1498,"text":"{{count}} translated!","label":"translating.reached_many","tags":["plural:many"]}
+{"address":1499,"text":"No connection. {{count}} texts are kept here and will be sent by themselves.","label":"translating.offline_zero","tags":["plural:zero"]}
+{"address":1500,"text":"No connection. {{count}} texts are kept here and will be sent by themselves.","label":"translating.offline_two","tags":["plural:two"]}
+{"address":1501,"text":"No connection. {{count}} texts are kept here and will be sent by themselves.","label":"translating.offline_few","tags":["plural:few"]}
+{"address":1502,"text":"No connection. {{count}} texts are kept here and will be sent by themselves.","label":"translating.offline_many","tags":["plural:many"]}
+{"address":1503,"text":"Your login has expired. {{count}} texts are kept here: log in to publish them.","label":"translating.expired_zero","tags":["plural:zero"]}
+{"address":1504,"text":"Your login has expired. {{count}} texts are kept here: log in to publish them.","label":"translating.expired_two","tags":["plural:two"]}
+{"address":1505,"text":"Your login has expired. {{count}} texts are kept here: log in to publish them.","label":"translating.expired_few","tags":["plural:few"]}
+{"address":1506,"text":"Your login has expired. {{count}} texts are kept here: log in to publish them.","label":"translating.expired_many","tags":["plural:many"]}
+{"address":1507,"text":"{{count}} texts are kept in this browser: log in to publish them.","label":"translating.loggedOut_zero","tags":["plural:zero"]}
+{"address":1508,"text":"{{count}} texts are kept in this browser: log in to publish them.","label":"translating.loggedOut_two","tags":["plural:two"]}
+{"address":1509,"text":"{{count}} texts are kept in this browser: log in to publish them.","label":"translating.loggedOut_few","tags":["plural:few"]}
+{"address":1510,"text":"{{count}} texts are kept in this browser: log in to publish them.","label":"translating.loggedOut_many","tags":["plural:many"]}
+{"address":1511,"text":"{{count}} texts were written on this browser without an account.","label":"translating.unclaimed_zero","tags":["plural:zero"]}
+{"address":1512,"text":"{{count}} texts were written on this browser without an account.","label":"translating.unclaimed_two","tags":["plural:two"]}
+{"address":1513,"text":"{{count}} texts were written on this browser without an account.","label":"translating.unclaimed_few","tags":["plural:few"]}
+{"address":1514,"text":"{{count}} texts were written on this browser without an account.","label":"translating.unclaimed_many","tags":["plural:many"]}
+{"address":1515,"text":"{{count}} sentences are still to translate.","label":"translating.left_zero","tags":["plural:zero"]}
+{"address":1516,"text":"{{count}} sentences are still to translate.","label":"translating.left_two","tags":["plural:two"]}
+{"address":1517,"text":"{{count}} sentences are still to translate.","label":"translating.left_few","tags":["plural:few"]}
+{"address":1518,"text":"{{count}} sentences are still to translate.","label":"translating.left_many","tags":["plural:many"]}

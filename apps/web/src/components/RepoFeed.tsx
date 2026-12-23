@@ -6,11 +6,16 @@ import {
   LEKSIS_LANGUAGE_COLLECTION,
   LEKSIS_PROFILE_COLLECTION,
   LEKSIS_RELATION_COLLECTION,
+  LEKSIS_SEGMENT_COLLECTION,
+  LEKSIS_VOTE_COLLECTION,
+  parseSegmentRecord,
+  parseVoteRecord,
   type LanguageView,
 } from "@leksis/types";
 import { resolveEntryKeys } from "../lib/api";
 import { relativeTime } from "../lib/relative-time";
 import type { RepoRecord } from "../lib/pds-repo";
+import { navigateTo, translatePath } from "../lib/routes";
 
 // A contributor's records as a readable stream, filtered by kind.
 //
@@ -180,6 +185,17 @@ export function RepoFeed({
         const tag = text(value.tag) ?? record.rkey;
         return { record, label: languageName(tag), detail: tag };
       }
+      case LEKSIS_SEGMENT_COLLECTION: {
+        const r = parseSegmentRecord(value);
+        if (!r) return { record, label: t("repoFeed.filterSentences"), detail: record.rkey };
+        const correction = r.language === r.renders.language;
+        return { record, label: r.text, detail: `${languageName(r.language)} · ${t(correction ? "repoFeed.correctionOf" : "repoFeed.translationOf", { text: r.renders.text })}` };
+      }
+      case LEKSIS_VOTE_COLLECTION: {
+        const r = parseVoteRecord(value);
+        if (!r) return { record, label: t("repoFeed.filterVotes"), detail: record.rkey };
+        return { record, label: r.preferred, detail: `${languageName(r.language)} · ${r.over ? t("repoFeed.preferredTo", { text: r.over }) : t("repoFeed.agreed")}` };
+      }
       case LEKSIS_PROFILE_COLLECTION:
         return { record, label: t("repoFeed.profileRecord"), detail: null };
       default:
@@ -216,6 +232,10 @@ export function RepoFeed({
       const tag = text(record.value.tag) ?? record.rkey;
       return () => onOpenLanguage(tag);
     }
+    const sentence = parseSegmentRecord(record.value) ?? parseVoteRecord(record.value);
+    if (sentence && sentence.language !== sentence.renders.language) {
+      return () => navigateTo(translatePath(sentence.renders.corpus, sentence.language, sentence.renders.address));
+    }
     return null;
   }
 
@@ -228,6 +248,10 @@ export function RepoFeed({
         return t("repoFeed.filterRelations");
       case LEKSIS_LANGUAGE_COLLECTION:
         return t("repoFeed.filterLanguages");
+      case LEKSIS_SEGMENT_COLLECTION:
+        return t("repoFeed.filterSentences");
+      case LEKSIS_VOTE_COLLECTION:
+        return t("repoFeed.filterVotes");
       case LEKSIS_PROFILE_COLLECTION:
         return t("repoFeed.filterProfile");
       default:
@@ -273,7 +297,7 @@ export function RepoFeed({
                 <button
                   type="button"
                   onClick={onOpen}
-                  className="text-sm text-primary hover:text-primary-hover"
+                  className="text-left text-sm text-primary hover:text-primary-hover"
                 >
                   {label}
                 </button>

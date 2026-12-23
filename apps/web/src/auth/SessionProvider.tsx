@@ -13,7 +13,8 @@ import type { BrowserOAuthClient } from "@atproto/oauth-client-browser";
 import type { LeksisProfileRecord } from "@leksis/types";
 import i18n, { applyInterfaceLanguage } from "../i18n";
 import { getOAuthClient } from "./client";
-import { clearDevSession, initDevSession } from "./dev-session";
+import { clearDevSession, devSignIn, initDevSession } from "./dev-session";
+import { comeBack, noteReturn } from "./return-to";
 import { fetchProfile, putProfile } from "../lib/profile";
 import { readLocalPrefs, writeLocalPrefs } from "../lib/local-prefs";
 
@@ -82,6 +83,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         // whenever the VITE_DEV_* vars are absent.
         const devAgent = await initDevSession();
         if (devAgent?.session) {
+          comeBack();
           setAgent(devAgent);
           setDid(devAgent.session.did);
           setStatus("connected");
@@ -101,6 +103,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         // Restores a stored session, or processes the OAuth callback if we just
         // came back from the PDS (and cleans the params out of the URL).
         const result = await client.init();
+        comeBack();
         if (result?.session) {
           const session = result.session;
           sessionRef.current = session;
@@ -125,6 +128,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         }
       } catch (err) {
         console.error("OAuth init failed", err);
+        comeBack();
         disconnect();
       }
     })();
@@ -148,6 +152,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }
 
   const signIn = useCallback(async (input: string) => {
+    noteReturn();
+    if (devSignIn()) return;
     const client = await getOAuthClient();
     const cleaned = input.trim().replace(/^@/, "");
     // Redirects the whole page to the user's PDS; on success nothing after this

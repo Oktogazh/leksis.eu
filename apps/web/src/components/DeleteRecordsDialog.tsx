@@ -4,6 +4,8 @@ import {
   LEKSIS_ENTRY_COLLECTION,
   LEKSIS_LANGUAGE_COLLECTION,
   LEKSIS_RELATION_COLLECTION,
+  LEKSIS_SEGMENT_COLLECTION,
+  LEKSIS_VOTE_COLLECTION,
 } from "@leksis/types";
 import { useSession } from "../auth/SessionProvider";
 import { deleteRecords, type DeleteProgress, type RepoRecord } from "../lib/pds-repo";
@@ -98,6 +100,12 @@ export function DeleteRecordsDialog({
             )}
             {collections.has(LEKSIS_RELATION_COLLECTION) && (
               <li>{t("deleteRecords.consequenceRelation")}</li>
+            )}
+            {collections.has(LEKSIS_SEGMENT_COLLECTION) && (
+              <li>{t("deleteRecords.consequenceSentence")}</li>
+            )}
+            {collections.has(LEKSIS_VOTE_COLLECTION) && (
+              <li>{t("deleteRecords.consequenceVote")}</li>
             )}
             {/* Deliberately last and worded hardest: a language record carries
                 the names and the whole grammar declaration every reader sees. */}

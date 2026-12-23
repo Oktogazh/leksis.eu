@@ -84,8 +84,14 @@ language when it is a small learning corpus.)
 The exception is a course: a learner who added it can practise the sentences of the lessons they
 finished.
 
-The sentences of a corpus are never listed, whatever the plugin: that would give learners the
-answers. The page of a corpus shows its languages and how complete each one is.
+The page of a public corpus shows its languages, how complete each one is, and its sentences.
+
+## Translating a corpus
+
+Anyone with an account can translate a public corpus: open it, choose **Translate** next to your
+language, or type the language's name to add it when it is missing. Each translation is published on
+your own account, in public, under the licence of the corpus. A first translation shows at once, to
+verify. A new version of someone else's text shows once another person agrees with it.
 
 A plugin is **public** or **private**. The lessons of a public plugin can be read by anyone.
 

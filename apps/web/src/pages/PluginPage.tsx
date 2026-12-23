@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { PluginSummary } from "@leksis/types";
+import { INTERFACE_CORPUS, type PluginSummary } from "@leksis/types";
 import { useSession } from "../auth/SessionProvider";
 import { CourseSection } from "../components/CourseSection";
 import { Link } from "../components/Link";
@@ -57,12 +57,15 @@ export function PluginPage({ pluginKey }: { pluginKey: string }) {
             {/* A course has its own way in. */}
             {!plugin.course && (
               <div className="flex flex-wrap gap-2">
-                <Link href={learnPath(playLanguage)} className="rounded-lg bg-primary px-4 py-2 font-medium text-primary-fg hover:bg-primary-hover">
-                  {t("store.play")}
-                </Link>
                 {plugin.corpora[0] && plugin.visibility !== "private" && (
-                  <Link href={corpusPath(plugin.corpora[0].key)} className="rounded-lg border px-4 py-2 text-content hover:border-primary">
-                    {t("store.openCorpus")}
+                  <Link href={corpusPath(plugin.corpora[0].key)} className="rounded-lg bg-primary px-4 py-2 font-medium text-primary-fg hover:bg-primary-hover">
+                    {t("store.translate")}
+                  </Link>
+                )}
+                {/* The app's own texts are never played. */}
+                {first?.key !== INTERFACE_CORPUS && (
+                  <Link href={learnPath(playLanguage)} className="rounded-lg border px-4 py-2 text-content hover:border-primary">
+                    {t("store.play")}
                   </Link>
                 )}
               </div>

@@ -68,6 +68,18 @@ export async function initDevSession(): Promise<AtpAgent | null> {
   return agent;
 }
 
+/**
+ * "Log in" with the stand-in PDS of scripts/stand-in-pds.mjs, whatever handle was typed: the page
+ * leaves and comes back to the root as after OAuth. False with any other server.
+ */
+export function devSignIn(): boolean {
+  if (!import.meta.env.DEV || !(import.meta.env.VITE_DEV_PDS as string | undefined)?.startsWith("http://127.0.0.1:")) return false;
+  localStorage.removeItem(ANON_KEY);
+  localStorage.removeItem(STORAGE_KEY);
+  window.location.assign("/?iss=stand-in#state=stand-in&code=stand-in");
+  return true;
+}
+
 export function clearDevSession(): void {
   if (!import.meta.env.DEV) return;
   localStorage.removeItem(STORAGE_KEY);

@@ -1,0 +1,82 @@
+import { useSyncExternalStore } from "react";
+import { useTranslation } from "react-i18next";
+import { useLoginPrompt } from "../auth/LoginPrompt";
+import { navigateTo, translatePath } from "../lib/routes";
+import { claimTranslations, dismiss, loginAsked, onTranslationsChange, send, translations, type Sent } from "../lib/translations";
+
+const REFUSALS = ["closed", "placeholders", "source-in-code", "unknown-sentence"] as const;
+
+/**
+ * What became of the texts that are not on the account yet, when something keeps them here. Nothing
+ * shows while all goes well. `onOpen`: put a text that was not accepted back in the field.
+ */
+export function TranslationsStatus({ onOpen }: { onOpen?: (sent: Sent) => void }) {
+  const { t } = useTranslation();
+  const { requestLogin } = useLoginPrompt();
+  const { waiting, unclaimed, problems, obstacle, connected } = useSyncExternalStore(onTranslationsChange, translations);
+  const loggedOut = waiting.length > 0 && (!connected || obstacle === "expired");
+
+  const button = "shrink-0 rounded-lg border bg-surface px-3 py-1.5 text-sm font-medium text-content hover:border-primary";
+  const box = "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl border border-warning/50 bg-warning/5 px-4 py-3 text-sm text-content";
+  const login = () => {
+    loginAsked();
+    requestLogin(t("translating.loginReason"));
+  };
+  const why = (x: Sent) => {
+    const known = REFUSALS.find((r) => r === x.reason);
+    return x.state === "failed" ? t("translating.failed", { message: x.reason ?? "" }) : known ? t(`translating.refused.${known}`) : t("translating.refused.other");
+  };
+
+  return (
+    <div role="status" className="space-y-2 empty:hidden">
+      {waiting.length > 0 && !loggedOut && obstacle === "offline" && (
+        <div className={box}>
+          <p className="min-w-0 flex-1 basis-60">{t("translating.offline", { count: waiting.length })}</p>
+          <button type="button" onClick={() => void send()} className={button}>
+            {t("translating.sendNow")}
+          </button>
+        </div>
+      )}
+      {loggedOut && (
+        <div className={box}>
+          <p className="min-w-0 flex-1 basis-60">{t(connected ? "translating.expired" : "translating.loggedOut", { count: waiting.length })}</p>
+          <button type="button" onClick={login} className={button}>
+            {t("auth.logIn")}
+          </button>
+        </div>
+      )}
+      {unclaimed.length > 0 && (
+        <div className={box}>
+          <p className="min-w-0 flex-1 basis-60">{t("translating.unclaimed", { count: unclaimed.length })}</p>
+          <button type="button" onClick={claimTranslations} className={button}>
+            {t("translating.publish")}
+          </button>
+        </div>
+      )}
+      {problems.map((x) => (
+        <div key={x.id} className={box}>
+          <div className="min-w-0 flex-1 basis-60">
+            <p lang={x.record.language} dir="auto" className="truncate font-medium">{x.record.text}</p>
+            <p className="text-content-muted">{why(x)}</p>
+          </div>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                dismiss(x.id, true);
+                if (onOpen) onOpen(x);
+                else navigateTo(translatePath(x.record.renders.corpus, x.record.language, x.record.renders.address));
+              }}
+              className={button}
+            >
+              {t("translating.correct")}
+            </button>
+            <button type="button" onClick={() => dismiss(x.id, false)} className="rounded-lg px-2 py-1.5 text-sm text-content-muted hover:text-content">
+              {t("translating.discard")}
+            </button>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}

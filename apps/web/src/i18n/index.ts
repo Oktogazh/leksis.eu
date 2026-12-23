@@ -52,7 +52,8 @@ function nest(texts: Texts): Tree {
   return root;
 }
 
-const english = flatten(en);
+/** i18n key → English text: what a translation of the interface is checked against. */
+export const english: Readonly<Texts> = flatten(en);
 
 /** Counts follow the language: 1,250 or 1 250. The other values are written as they are. */
 const counts: FormatterModule = {

@@ -14,12 +14,15 @@ import { LessonPage } from "./pages/LessonPage";
 import { EditCoursePage } from "./pages/EditCoursePage";
 import { EditLessonPage } from "./pages/EditLessonPage";
 import { CorpusPage } from "./pages/CorpusPage";
+import { TranslatePage } from "./pages/TranslatePage";
 import { DocsPage } from "./pages/DocsPage";
 import { interfaceReady, subscribeInterface } from "./i18n";
 import { fetchLanguages } from "./lib/api";
 import { syncLessons } from "./lib/course-client";
 import { connectLearner, exchangeProgress, localState, onLocalChange } from "./lib/learn-client";
 import { connectPractice, progressChanged } from "./lib/practice";
+import { fetchStatuses } from "./lib/corpus-client";
+import { connectTranslations } from "./lib/translations";
 import { sectionFromLocation, type Section } from "./lib/routes";
 
 /**
@@ -71,7 +74,9 @@ function SectionPage({ section }: { section: Section }) {
         <EditLessonPage key={`${section.plugin}/${section.lesson}`} plugin={section.plugin} lessonId={section.lesson} />
       );
     case "corpus":
-      return <CorpusPage corpusKey={section.key} language={section.language} />;
+      return <CorpusPage key={`${section.key}/${section.language ?? ""}`} corpusKey={section.key} language={section.language} />;
+    case "translate":
+      return <TranslatePage key={`${section.corpus}/${section.language}`} corpus={section.corpus} language={section.language} />;
     case "docs":
       return <DocsPage page={section.page} />;
     case "dictionary":
@@ -101,6 +106,7 @@ export default function App() {
       await syncLessons();
       return exchangeProgress(account, record);
     });
+    connectTranslations(agent, did, fetchStatuses);
     setReady(true);
   }, [status, agent, did]);
 

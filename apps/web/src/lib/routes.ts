@@ -1,4 +1,4 @@
-import { normalizeOclc } from "@leksis/types";
+import { normalizeLanguageTag, normalizeOclc, type SentenceFilter } from "@leksis/types";
 
 // Path-based routing: one canonical URL per resource page — /entry/<key>,
 // /language/<tag> — while the query string stays reserved for parameterized
@@ -36,7 +36,10 @@ export type Section =
   | { kind: "lesson"; plugin: string; lesson: string }
   /** The editor of a plugin's course, or of one of its lessons. */
   | { kind: "edit"; plugin: string; lesson: string | null }
+  /** `language`: the one whose sentences are listed. */
   | { kind: "corpus"; key: string; language: string | null }
+  /** Translating a corpus into a language, one sentence at a time. */
+  | { kind: "translate"; corpus: string; language: string }
   /** `page` is a docs page slug; null opens the first page. */
   | { kind: "docs"; page: string | null }
   | { kind: "dictionary" };
@@ -57,6 +60,9 @@ export function sectionFromLocation(): Section {
   if (head === "store" && segments[2] === "edit" && segments.length <= 4) {
     return { kind: "edit", plugin: decodeURIComponent(second!), lesson: segments[3] ? decodeURIComponent(segments[3]) : null };
   }
+  if (head === "corpus" && segments.length === 4 && segments[2] === "translate") {
+    return { kind: "translate", corpus: decodeURIComponent(second!), language: normalizeLanguageTag(decodeURIComponent(segments[3]!)) };
+  }
   if (head === "corpus" && segments.length === 2) {
     return { kind: "corpus", key: decodeURIComponent(second!), language: new URLSearchParams(window.location.search).get("l") };
   }
@@ -73,6 +79,11 @@ export const editPath = (plugin: string, lesson?: string | null): string =>
   `${pluginPath(plugin)}/edit${lesson ? `/${encodeURIComponent(lesson)}` : ""}`;
 export const corpusPath = (key: string, language?: string | null): string =>
   `/corpus/${encodeURIComponent(key)}${language ? `?l=${encodeURIComponent(language)}` : ""}`;
+/** `address`: open at this sentence. `filter`: which sentences follow it, those to translate by default. */
+export const translatePath = (corpus: string, language: string, address?: number | null, filter: SentenceFilter = "to-translate"): string => {
+  const query = [...(address ? [`n=${address}`] : []), ...(filter === "to-translate" ? [] : [`filter=${filter}`])].join("&");
+  return `/corpus/${encodeURIComponent(corpus)}/translate/${encodeURIComponent(language)}${query ? `?${query}` : ""}`;
+};
 export const docsPath = (page?: string | null): string => (page ? `/docs/${encodeURIComponent(page)}` : "/docs");
 export const learnPath = (language?: string | null, course?: string | null): string =>
   language ? `/?study=${encodeURIComponent(language)}${course ? `&course=${encodeURIComponent(course)}` : ""}` : "/";
