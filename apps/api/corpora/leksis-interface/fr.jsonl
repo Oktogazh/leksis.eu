@@ -1315,7 +1315,7 @@
 {"address":1412,"text":"Enregistré :","from":"en","sourceHash":"b6199040d9","state":"to-verify"}
 {"address":1413,"text":"Enregistré, affiché dès que quelqu’un d’autre l’approuve :","from":"en","sourceHash":"65eae1385c","state":"to-verify"}
 {"address":1414,"text":"Entrée : enregistrer et continuer · Alt + ↓ : passer · Alt + ↑ : phrase précédente","from":"en","sourceHash":"0a65d50477","state":"to-verify"}
-{"address":1415,"text":"Phrases traduites : {{done}} sur {{total}}","from":"en","sourceHash":"32d9054d33","state":"to-verify"}
+{"address":1415,"text":"Phrases traduites : {{done}} sur {{total}}","from":"en","sourceHash":"32d9054d33","state":"to-verify"}
 {"address":1416,"text":"{{count}} traduite !","from":"en","sourceHash":"00004bafa1","state":"to-verify"}
 {"address":1417,"text":"{{count}} traduites !","from":"en","sourceHash":"00004bafa1","state":"to-verify"}
 {"address":1418,"text":"Vos traductions sont publiques, sous le nom de votre compte.","from":"en","sourceHash":"9679f10db6","state":"to-verify"}
