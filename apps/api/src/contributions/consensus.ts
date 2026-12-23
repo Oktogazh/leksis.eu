@@ -61,6 +61,8 @@ export interface Vote {
   preferred: string;
   over: string | null;
   base: Base | null;
+  /** The sentence as the voter read it. */
+  source?: string;
 }
 export interface Ruling {
   text: string;
@@ -131,9 +133,12 @@ function standingVotes(records: readonly (Submission | Vote)[]): Vote[] {
   return [...last.values()];
 }
 
-/** Replay every sentence of a language together: a standing earned on one weighs on the others. */
-export function replay(sentences: readonly Sentence[]): { outcomes: Map<string, Outcome>; standings: Map<string, number> } {
-  const standings = new Map<string, number>();
+/**
+ * Replay every sentence of a language together: a standing earned on one weighs on the others.
+ * `known`: standings to begin with, to try something on a single sentence.
+ */
+export function replay(sentences: readonly Sentence[], known?: ReadonlyMap<string, number>): { outcomes: Map<string, Outcome>; standings: Map<string, number> } {
+  const standings = new Map<string, number>(known);
   const standing = (did: string) => standings.get(did) ?? CONSENSUS.start;
   const outcomes = new Map<string, Outcome>();
   const events: Event[] = [];

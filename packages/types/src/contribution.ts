@@ -149,6 +149,68 @@ export function voteRecord(r: { language: string; renders: SentenceRef; preferre
   };
 }
 
+/**
+ * The key of a vote's record: the sentence, and the two versions in either order. One account then has
+ * one record for each pair: changing one's mind writes over it, and withdrawing needs no search.
+ */
+export function voteKey(v: Pick<LeksisVoteRecord, "language" | "renders" | "preferred" | "over">): string {
+  // cyrb53: only the versions of one sentence must not meet.
+  let [a, b] = [0xdeadbeef, 0x41c6ce57];
+  for (const c of JSON.stringify([v.preferred, v.over ?? ""].sort())) {
+    a = Math.imul(a ^ c.codePointAt(0)!, 2654435761);
+    b = Math.imul(b ^ c.codePointAt(0)!, 1597334677);
+  }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  const pair = (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
+  return `${v.renders.corpus}.${v.language}.${v.renders.address}.${pair}`;
+}
+
+// ---- choosing ----------------------------------------------------------------------------------
+
+export type Pair = Pick<LeksisVoteRecord, "preferred" | "over">;
+type Shown = Pick<SentenceVersion, "text" | "status">;
+
+/** The versions there is a choice between: the one shown, then those that wait. */
+export const openVersions = <V extends Shown>(versions: readonly V[]): V[] => versions.filter((v) => v.status === "current" || v.status === "waiting");
+
+/** What choosing `text` says: it is better than the one shown; or, if it is that one, than each that waits. */
+export function votesFor(versions: readonly Shown[], text: string): Pair[] {
+  const [current, ...waiting] = openVersions(versions);
+  if (!current) return [];
+  if (text !== current.text) return [{ preferred: text, over: current.text }];
+  return waiting.length ? waiting.map((w) => ({ preferred: text, over: w.text })) : [{ preferred: text }];
+}
+
+/**
+ * An account's votes on what is still open: they are replaced when it changes its mind. Its votes on
+ * versions settled before are left alone, as the version shown may be so thanks to them.
+ */
+export function openVotes<P extends Pair>(versions: readonly Shown[], votes: readonly P[]): P[] {
+  const [current, ...waiting] = openVersions(versions);
+  if (!current) return [];
+  return votes.filter((v) => {
+    if (v.over === undefined) return v.preferred === current.text || waiting.some((w) => w.text === v.preferred);
+    const other = v.preferred === current.text ? v.over : v.over === current.text ? v.preferred : null;
+    return other !== null && waiting.some((w) => w.text === other);
+  });
+}
+
+/**
+ * What an account's votes come to, now: the version it prefers, and the votes that say so, which
+ * withdrawing takes back. Once nothing waits, that is the vote that led to the version shown.
+ */
+export function choiceOf<P extends Pair>(versions: readonly Shown[], votes: readonly P[]): { text: string; votes: P[] } | null {
+  const [current, ...waiting] = openVersions(versions);
+  if (!current) return null;
+  let mine = openVotes(versions, votes);
+  // Having said that a text was right says nothing of a version that came later.
+  if (waiting.length) mine = mine.filter((v) => v.over !== undefined);
+  else if (!mine.length) mine = votes.filter((v) => v.preferred === current.text);
+  const last = mine.at(-1);
+  return last ? { text: last.preferred, votes: mine } : null;
+}
+
 // ---- documents ---------------------------------------------------------------------------------
 
 /** `contributions` document: the copy of one record. Everything else here is computed from them. */
@@ -242,7 +304,7 @@ export interface SentencesResponse {
   next: number | null;
 }
 
-/** GET /corpora/:corpus/sentences/:address?language=&from=&with= */
+/** GET /corpora/:corpus/sentences/:address?language=&from=&with=&voter= */
 export interface SentenceResponse extends SentenceRow {
   corpus: string;
   language: string;
@@ -254,6 +316,24 @@ export interface SentenceResponse extends SentenceRow {
   history: SentenceChange[];
   /** The sentence in the languages asked for (`with=fr,cy`), when it has a text there. */
   others: { language: string; text: string; state: EditionState }[];
+  /** Of the corpus: its own language, its licence, who may settle, whether it is closed to changes. */
+  sourceLanguage: string;
+  licence: string | null;
+  owner: string | null;
+  closed: boolean;
+  /** The votes of the account asked about (`voter=<did>`), oldest first. */
+  votes: (Pair & { source: string })[];
+  /** What the choice of each version would do, for that account; for a newcomer without `voter`. */
+  effects: VersionEffect[];
+}
+
+/** What becomes of the sentence if this version is chosen, everything else staying as it is. */
+export interface VersionEffect {
+  text: string;
+  /** This version is then the one shown. */
+  shown: boolean;
+  /** No other one waits any more. */
+  settled: boolean;
 }
 
 /** What became of a record. */
@@ -261,6 +341,8 @@ export interface ContributionStatus {
   uri: string;
   /** `unknown`: not received yet, or never written. */
   state: "unknown" | "indexed" | "refused" | "removed";
+  /** Which version of the record this is about: a vote can be written over. */
+  cid?: string;
   reason?: ContributionRefusal;
   /** For a segment: whether its text is the one shown, waits, or was replaced. */
   version?: SentenceVersion["status"];

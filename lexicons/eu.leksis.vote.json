@@ -4,8 +4,8 @@
   "defs": {
     "main": {
       "type": "record",
-      "description": "A preference between two versions of a sentence of a corpus, or, with a single version, the statement that it is right. Versions are quoted, not linked: a text changed after a vote does not keep it. For the same two versions, the latest record of an account counts; a vote for one's own version does not. Deleting the record withdraws the vote.",
-      "key": "tid",
+      "description": "A preference between two versions of a sentence of a corpus, or, with a single version, the statement that it is right. Versions are quoted, not linked: a text changed after a vote does not keep it. An account has one record for the same two versions, whose key names the sentence and the pair: voting again writes over it. Of several, the latest counts; a vote for one's own version does not. Deleting the record withdraws the vote.",
+      "key": "any",
       "record": {
         "type": "object",
         "required": ["language", "renders", "preferred", "createdAt"],

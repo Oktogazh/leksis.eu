@@ -112,10 +112,12 @@ export function contributionRoutes(db: Database, accounts: AccountVerifier): Hon
 
   app.get("/:corpus/sentences/:address", async (c) => {
     const corpus = await readable(c);
+    const voter = c.req.query("voter") ?? null;
+    if (voter !== null && !/^did:[a-z]+:[A-Za-z0-9._:%-]{1,256}$/.test(voter)) throw new RouteError(400, "invalid voter");
     const others = (c.req.query("with") ?? "").split(",").filter(Boolean).slice(0, 10).map((t) => tag(t, "with"));
     const res = await getSentence(
       db, corpus, tag(c.req.query("language"), "language"), whole(c.req.param("address"), "address", 0, 1, Number.MAX_SAFE_INTEGER),
-      tag(c.req.query("from") ?? corpus.sourceLanguage, "from"), others,
+      tag(c.req.query("from") ?? corpus.sourceLanguage, "from"), others, voter,
     );
     if (!res) throw new RouteError(404, "this corpus has no such sentence for this language");
     return c.json(res);

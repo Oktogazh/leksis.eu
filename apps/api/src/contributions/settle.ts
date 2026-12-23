@@ -11,14 +11,19 @@ import {
   INTERFACE_CORPUS,
   interfaceTextProblem,
   neededIn,
+  openVersions,
+  openVotes,
+  votesFor,
   type ContributionDoc,
   type ContributionRefusal,
+  type Pair,
   type SegmentDoc,
   type SentenceChange,
+  type SentenceResponse,
   type SentenceVersion,
 } from "@leksis/types";
 import { editionKey, segmentKey, translationKey } from "../corpus/keys";
-import { replay, IMPORT, isWeighed, type Base, type Filed, type Outcome, type Ruling, type Sentence } from "./consensus";
+import { replay, IMPORT, isWeighed, type Base, type Filed, type Outcome, type Ruling, type Sentence, type Vote } from "./consensus";
 
 export type Query = <T>(q: ReturnType<typeof aql>) => Promise<T[]>;
 
@@ -99,13 +104,14 @@ export interface CorpusInfo {
   owner: string | null;
   version: string;
   sourceLanguage: string;
+  licence: string | null;
   closures: { from: string; to: string | null }[];
 }
 export async function corpusInfo(query: Query, corpus: string): Promise<CorpusInfo | null> {
   const [c] = await query<CorpusInfo>(aql`
     LET c = DOCUMENT("corpora", ${corpus}) FILTER c != null
     RETURN { key: c._key, owner: DOCUMENT("plugins", c.plugin).ownerDID, version: c.version,
-      sourceLanguage: c.sourceLanguage, closures: c.closures || [] }`);
+      sourceLanguage: c.sourceLanguage, licence: c.licence, closures: c.closures || [] }`);
   return c ?? null;
 }
 export const isClosed = (c: Pick<CorpusInfo, "closures">, at = Date.now()): boolean =>
@@ -125,16 +131,15 @@ async function filedNow(query: Query, p: Place): Promise<Filed[]> {
   return f ? [{ ...f, at: Date.parse(f.at) }] : [];
 }
 
+const blank = async (query: Query, p: Place): Promise<SentenceDoc> => ({
+  _key: sentenceKey(p), corpus: p.corpus, language: p.language, address: p.address, filed: await filedNow(query, p), rulings: [],
+  weighed: false, versions: [], history: [], refused: {}, updatedAt: new Date().toISOString(),
+});
+
 /** The document of a sentence, begun from what the files hold when nobody had touched it. */
 async function openSentence(query: Query, p: Place): Promise<void> {
-  const key = sentenceKey(p);
-  const [there] = await query<1>(aql`FOR v IN sentenceVersions FILTER v._key == ${key} RETURN 1`);
-  if (there) return;
-  const doc: SentenceDoc = {
-    _key: key, corpus: p.corpus, language: p.language, address: p.address, filed: await filedNow(query, p), rulings: [],
-    weighed: false, versions: [], history: [], refused: {}, updatedAt: new Date().toISOString(),
-  };
-  await query(aql`INSERT ${doc} INTO sentenceVersions`);
+  const [there] = await query<1>(aql`FOR v IN sentenceVersions FILTER v._key == ${sentenceKey(p)} RETURN 1`);
+  if (!there) await query(aql`INSERT ${await blank(query, p)} INTO sentenceVersions`);
 }
 
 const baseOf = (language: string, renders: { language: string; text: string }): Base | null =>
@@ -182,11 +187,47 @@ async function gather(query: Query, docs: SentenceDoc[], infos: Map<string, Corp
       rulings: d.rulings,
       records: (by.get(d._key) ?? []).map(({ uri, did, at, record: r }) =>
         "preferred" in r
-          ? { kind: "vote", uri, did, at, preferred: r.preferred, over: r.over ?? null, base: baseOf(d.language, r.renders) }
+          ? { kind: "vote", uri, did, at, preferred: r.preferred, over: r.over ?? null, base: baseOf(d.language, r.renders), source: r.renders.text }
           : { kind: "segment", uri, did, at, text: r.text, replaces: r.replaces ?? null, base: baseOf(d.language, r.renders) }),
     };
   });
 }
+
+/**
+ * What an account said about a sentence, and what each of its possible choices would do: they are
+ * tried with the rules themselves, on this sentence alone, everyone keeping their present standing.
+ * Without an account, for a newcomer. `source`: the sentence as it is read. Writes nothing.
+ */
+export async function foresee(db: Database, info: CorpusInfo, p: Place, source: Base, voter: string | null): Promise<Pick<SentenceResponse, "votes" | "effects">> {
+  const query = direct(db);
+  const [doc] = await query<SentenceDoc>(aql`FOR v IN sentenceVersions FILTER v._key == ${sentenceKey(p)} RETURN v`);
+  // Nothing to say about a sentence without a text.
+  const [sentence] = await gather(query, [doc ?? (await blank(query, p))], new Map([[p.corpus, info]]));
+  const did = voter ?? "did:none";
+  const mine = sentence!.records
+    .flatMap((r) => (r.kind === "vote" && r.did === did ? [{ uri: r.uri, at: r.at, preferred: r.preferred, ...(r.over !== null && { over: r.over }), source: r.source }] : []))
+    .sort((a, b) => a.at - b.at || (a.uri < b.uri ? -1 : 1));
+  const votes = mine.map(({ preferred, over, source }) => ({ preferred, ...(over !== undefined && { over }), source: source ?? "" }));
+  if (isClosed(info) && info.owner !== did) return { votes, effects: [] };
+
+  const people = [...new Set([did, ...sentence!.records.map((r) => r.did)])];
+  const known = new Map((await query<[string, number]>(aql`
+    FOR s IN standings FILTER s._key IN ${people.map((d) => contributionKey(`${p.language}:${d}`))} RETURN [s.did, s.rating]`)));
+  const now = replay([sentence!], known).outcomes.get(sentence!.key)!;
+  const at = Math.max(Date.now(), ...sentence!.records.map((r) => r.at + 1), ...sentence!.rulings.map((r) => r.at + 1));
+  const effects = openVersions(now.versions).filter((v) => !v.authors.includes(did)).map(({ text }) => {
+    const chosen = votesFor(now.versions, text);
+    const dropped = new Set([...openVotes(now.versions, mine), ...mine.filter((m) => chosen.some((c) => samePair(c, m)))].map((m) => m.uri));
+    const records = [
+      ...sentence!.records.filter((r) => !dropped.has(r.uri)),
+      ...chosen.map((c, i): Vote => ({ kind: "vote", uri: `at://new/${i}`, did, at, preferred: c.preferred, over: c.over ?? null, base: baseOf(p.language, source), source: source.text })),
+    ];
+    const then = replay([{ ...sentence!, records }], known).outcomes.get(sentence!.key)!;
+    return { text, shown: then.current?.text === text, settled: !then.disputed };
+  });
+  return { votes, effects };
+}
+const samePair = (a: Pair, b: Pair) => [a.preferred, a.over ?? ""].sort().join("\n") === [b.preferred, b.over ?? ""].sort().join("\n");
 
 /** The texts shown now at some addresses of a corpus: `language:address` → the segment. */
 async function shownTexts(query: Query, corpus: string, languages: string[], addresses: number[]): Promise<Map<string, { key: string; text: string }>> {

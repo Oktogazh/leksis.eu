@@ -8,7 +8,7 @@ import { test } from "node:test";
 import { Secp256k1Keypair } from "@atproto/crypto";
 import { createServiceJwt } from "@atproto/xrpc-server";
 import {
-  ACCOUNT_METHODS, LEKSIS_SEGMENT_COLLECTION, LEKSIS_SERVICE_DID, LEKSIS_VOTE_COLLECTION, segmentRecord, voteRecord,
+  ACCOUNT_METHODS, choiceOf, LEKSIS_SEGMENT_COLLECTION, LEKSIS_SERVICE_DID, LEKSIS_VOTE_COLLECTION, openVotes, segmentRecord, voteKey, voteRecord, votesFor,
   type AccountMethod, type ContributionsResponse, type CorpusLine, type CorpusManifest, type CorpusViewResponse, type EditionDoc, type InterfaceResponse,
   type SentenceResponse, type SentencesResponse, type SentenceRef,
 } from "@leksis/types";
@@ -160,7 +160,7 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
     const s = await sentence("gv", 1, "&from=fr&with=en,fr,cy");
     assert.deepEqual([s.text, s.state, s.versions[0]!.authors, s.versions[0]!.from, s.neighbours.map((x) => x.address)], ["Un voddey.", "to-verify", [ANA], "fr", [2, 3]]);
     assert.deepEqual(s.others.map((o) => [o.language, o.text]), [["en", "One dog."], ["fr", "Un chien."]]);
-    assert.deepEqual(await status(first), { uri: first, state: "indexed", version: "current" });
+    assert.deepEqual(await status(first), { uri: first, state: "indexed", cid: "cid1", version: "current" });
     assert.deepEqual((await edition("gv")).counts, { translated: 0, toVerify: 1, toTranslate: 3 });
     assert.equal(await hint("gv", "en"), "One dog.", "also in a language it was not made from");
     assert.equal(await hint("gv", "fr"), "Un chien.");
@@ -257,6 +257,46 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
     // The files take the person's text: nothing is left to choose.
     await load(invented({ fr: ["Un chien.", "Deux chiens.", "Trois toutous.", "Quatre chiens."] }));
     assert.deepEqual([(await sentence("fr", 3)).text, (await sentence("fr", 3)).disputed], ["Trois toutous.", false]);
+  });
+
+  await t.test("choosing: what a vote would do is said before, happens after, and can be changed or withdrawn", async () => {
+    const R = ref("inv", 4, "en", "Four dogs.");
+    const see = async (who: string | null) => sentence("gv", 4, who ? `&voter=${who}` : "");
+    const cast = async (who: string, chosen: string) => {
+      const s = await see(who);
+      const pairs = votesFor(s.versions, chosen);
+      const keys = pairs.map((p) => voteKey({ language: "gv", renders: R, ...p }));
+      for (const v of openVotes(s.versions, s.votes).map((v) => voteKey({ language: "gv", renders: R, ...v }))) if (!keys.includes(v)) await remove(`at://${who}/${LEKSIS_VOTE_COLLECTION}/${v}`);
+      for (const [i, p] of pairs.entries()) await send({ did: who, uri: `at://${who}/${LEKSIS_VOTE_COLLECTION}/${keys[i]}`, record: voteRecord({ language: "gv", renders: R, ...p, at: new Date(clock) }) });
+    };
+    const a = await write(ANA, "gv", "A.", R);
+    let s = await see(BOB);
+    assert.deepEqual([s.effects, s.votes, s.owner, s.closed], [[{ text: "A.", shown: true, settled: true }], [], OWNER, false]);
+    assert.deepEqual((await see(ANA)).effects, [], "not for one's own text");
+    const b = await write(BOB, "gv", "B.", R, "A.");
+    assert.deepEqual((await see(BOB)).effects.map((e) => e.text), ["A."]);
+    s = await see(CAT);
+    assert.deepEqual(s.effects, [{ text: "A.", shown: true, settled: true }, { text: "B.", shown: true, settled: true }]);
+    assert.deepEqual((await see(null)).effects, s.effects, "a newcomer weighs as much");
+    await cast(CAT, "B.");
+    s = await see(CAT);
+    assert.deepEqual([s.text, s.disputed, choiceOf(s.versions, s.votes)?.text], ["B.", false, "B."]);
+    // Changing one's mind writes over the same record: nothing is left of the first choice.
+    await send({ did: CAT, uri: `at://${CAT}/${LEKSIS_VOTE_COLLECTION}/${voteKey({ language: "gv", renders: R, preferred: "A.", over: "B." })}`, record: voteRecord({ language: "gv", renders: R, preferred: "A.", over: "B.", at: new Date(clock) }) });
+    s = await see(CAT);
+    assert.deepEqual([s.text, s.disputed, s.votes.length, choiceOf(s.versions, s.votes)?.text], ["A.", false, 1, "A."]);
+    for (const v of choiceOf(s.versions, s.votes)!.votes) await remove(`at://${CAT}/${LEKSIS_VOTE_COLLECTION}/${voteKey({ language: "gv", renders: R, ...v })}`);
+    s = await see(CAT);
+    assert.deepEqual([s.text, s.disputed, s.votes], ["A.", true, []], "withdrawn: open again");
+    // Three versions: one choice at a time.
+    const c = await write(OWNER, "gv", "C.", R, "A.");
+    await cast(CAT, "A.");
+    s = await see(CAT);
+    assert.deepEqual([s.text, s.disputed, s.votes.length], ["A.", false, 2], "better than both");
+    for (const u of [a, b, c]) await remove(u);
+    for (const v of s.votes) await remove(`at://${CAT}/${LEKSIS_VOTE_COLLECTION}/${voteKey({ language: "gv", renders: R, ...v })}`);
+    assert.equal(await text("gv", 4), null);
+    assert.equal((await app.request("/corpora/inv/sentences/4?language=gv&voter=me")).status, 400);
   });
 
   await t.test("malformed and hostile records", async () => {

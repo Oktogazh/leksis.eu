@@ -16,7 +16,7 @@ import {
   type SentenceVersion,
 } from "@leksis/types";
 import { editionKey } from "../corpus/keys";
-import { contributionKey, corpusSentences, direct, sentenceKey, type SentenceDoc } from "./settle";
+import { contributionKey, corpusSentences, direct, foresee, isClosed, sentenceKey, type CorpusInfo, type SentenceDoc } from "./settle";
 
 type Rows = Record<string, EditionRow>;
 
@@ -83,7 +83,7 @@ export async function getSentences(
 
 /** One sentence with everything about it; null when the corpus has none there for that language. */
 export async function getSentence(
-  db: Database, corpus: OpenCorpus, language: string, address: number, from: string, others: string[],
+  db: Database, corpus: CorpusInfo, language: string, address: number, from: string, others: string[], voter: string | null = null,
 ): Promise<SentenceResponse | null> {
   const { list: all } = await lines(db, corpus, language, from);
   const at = all.findIndex((l) => l.address === address);
@@ -106,28 +106,35 @@ export async function getSentence(
     text: s.text, authors: ["import"], uri: null, createdAt: s.createdAt, status: "current", rating: 1000, agreements: 0,
     from: own?.from ?? null, outdated: row.outdated,
   }));
+  const place = { corpus: corpus.key, language, address };
   return {
     corpus: corpus.key, language, ...row,
     neighbours: rows.filter((r) => r !== row),
     versions: doc?.versions ?? alone,
     history: doc?.history ?? alone.map((v) => ({ at: v.createdAt, text: v.text, author: "import", why: "import" })),
     others: elsewhere,
+    sourceLanguage: corpus.sourceLanguage,
+    licence: corpus.licence,
+    owner: corpus.owner,
+    closed: isClosed(corpus),
+    ...(row.text === null ? { votes: [], effects: [] } : await foresee(db, corpus, place, row.source, voter)),
   };
 }
 
 /** What became of these records, for the app that wrote them. */
 export async function getContributions(db: Database, uris: string[]): Promise<ContributionStatus[]> {
-  const found = await direct(db)<{ uri: string; removed: boolean; text: string | null; refused: ContributionRefusal | null; versions: SentenceVersion[] }>(aql`
+  const found = await direct(db)<{ uri: string; cid: string | null; removed: boolean; text: string | null; refused: ContributionRefusal | null; versions: SentenceVersion[] }>(aql`
     FOR c IN contributions FILTER c._key IN ${uris.map(contributionKey)}
       LET v = c.sentence == null ? null : DOCUMENT("sentenceVersions", c.sentence)
-      RETURN { uri: c.uri, removed: c.removed == true, text: c.record.text, refused: c.refused || v.refused[c._key], versions: v.versions || [] }`);
+      RETURN { uri: c.uri, cid: c.cid, removed: c.removed == true, text: c.record.text, refused: c.refused || v.refused[c._key], versions: v.versions || [] }`);
   const by = new Map(found.map((f) => [f.uri as ContributionDoc["uri"], f]));
   return uris.map((uri): ContributionStatus => {
     const f = by.get(uri);
     if (!f) return { uri, state: "unknown" };
-    if (f.refused) return { uri, state: "refused", reason: f.refused };
+    const cid = f.cid !== null && { cid: f.cid };
+    if (f.refused) return { uri, state: "refused", reason: f.refused, ...cid };
     if (f.removed) return { uri, state: "removed" };
     const version = f.versions.find((v) => v.text === f.text)?.status;
-    return { uri, state: "indexed", ...(version && { version }) };
+    return { uri, state: "indexed", ...cid, ...(version && { version }) };
   });
 }

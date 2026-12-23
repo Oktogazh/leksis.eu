@@ -1,7 +1,7 @@
 # ADR-0026 — One kind of segment, kept by its author
 
-- **Status:** **Accepted** on 2026-12-23. Built: the data side (records, indexing, choice of the version
-  shown, reading routes). The screens follow.
+- **Status:** **Accepted** on 2026-12-23. Built: the records, the choice of the version shown, the
+  reading routes, and the screens to translate and to choose.
 - **Date:** 2026-12-23
 - **Deciders:** Alan Kersaudy (`docs/plan/2026-12-23-translation-interface.md`, validated on 23 December).
   What is marked *default* was chosen in the build.
@@ -25,6 +25,9 @@ Screens, links, exercises and votes see the segment only.
   proposes to replace (`replaces`). Correcting is the same record in the sentence's own language.
 - **`eu.leksis.vote`**: the text preferred and the one it was compared with (`over`). Without `over` it says
   that the only version is right (*default*: something had to end "to verify" when nobody disagrees).
+- **One vote record per account and pair of versions** (*default*). Its key is worked out from the sentence and the
+  two texts in either order (`voteKey`), so sending it again or changing it writes over the same record, and
+  taking it back deletes it. Votes on versions settled earlier are left alone: they made the text shown.
 - **A sentence is named by corpus, number, and the text that was read.** The number survives a new import;
   the text says what it was about to a reader without Leksis, and tells when it has changed since.
 - **A version is named by its text, not by a link.** Imported texts have no address to link to, and an
@@ -56,6 +59,10 @@ standing, not 400 points under: the plan gives new versions one handicap only.
 
 **The time of a record is when the network announced it**, not what it says: otherwise a version dated in the
 past would count as the first one.
+
+**What a vote will do is said before it is given**: `GET /corpora/:corpus/sentences/:address?voter=<did>` replays
+the same function with that vote added, on this sentence and with the standings of the moment. Without `voter`,
+for an account that never voted. It is a forecast: a vote arriving in between can change it.
 
 ### 4. Adding a language
 

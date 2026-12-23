@@ -3,7 +3,7 @@
 //
 //   node scripts/stand-in-pds.mjs [--owner <did>]
 //
-// It holds two accounts, `owner` and `other`, with keys made at each start, and signs real tokens
+// It holds three accounts, `owner`, `other` and `third`, with keys made at each start, and signs real tokens
 // with them. Nothing it does leaves this machine: it listens on 127.0.0.1 only, its records live in
 // memory, and only an API started with DEV_PLC_URL believes it (which an API in production ignores).
 //
@@ -33,7 +33,7 @@ const ORIGIN = `http://127.0.0.1:${PORT}`;
 const { values } = parseArgs({ options: { owner: { type: "string", default: "did:plc:standinowner222222222222" } } });
 
 const accounts = await Promise.all(
-  [["owner", values.owner], ["other", "did:plc:standinother222222222222"]].map(async ([name, did]) => ({
+  [["owner", values.owner], ["other", "did:plc:standinother222222222222"], ["third", "did:plc:standinthird222222222222"]].map(async ([name, did]) => ({
     name, did, handle: `${name}.standin.test`, keypair: await Secp256k1Keypair.create(), session: randomBytes(16).toString("hex"),
     /** `collection/rkey` → { cid, value } */
     records: new Map(),
