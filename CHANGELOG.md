@@ -5,6 +5,16 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
 
+## Fixes from the check on screen (not released yet)
+
+- **The keyboard follows the round.** After a language is chosen with the plus or for the hint, the gap has the focus: Enter no
+  longer opens the list again. After an answer the focus is always on Next, also when the browser draws a frame early.
+- **A correction made while logged out is no longer announced as saved**: the text is kept in this browser, and the line says so,
+  with "Log in".
+- An answer in Arabic, or in another script written from right to left, no longer mixes with the points after it.
+- "Something wrong with this exercise?" fits on one line on a phone, a very long word no longer leaves its card, the state of
+  a gap stays on one line, and the Enter key of the on-screen keyboard shows its sign.
+
 ## Equations in the docs (not released yet)
 
 - **The formulas of the docs are drawn as equations**, in English and French: how a round is scored and weighted, what an

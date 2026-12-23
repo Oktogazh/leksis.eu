@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type MouseEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent, type MouseEvent } from "react";
+import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 import type { PlayableLanguage } from "@leksis/types";
 import { useSession } from "../auth/SessionProvider";
@@ -70,6 +71,8 @@ export function PlayPage({ course }: { course: string | null }) {
   const [picking, setPicking] = useState<"study" | "hint" | null>(null);
   const plus = useRef<HTMLButtonElement>(null);
   const hintButton = useRef<HTMLButtonElement>(null);
+  /** Once the round changes, and once a language is chosen: in the gap, or on Next after an answer. */
+  const focusRound = () => (input.current ?? nextButton.current)?.focus({ preventScroll: true });
   const closePicker = useCallback(() => {
     (picking === "hint" ? hintButton : plus).current?.focus({ preventScroll: true });
     setPicking(null);
@@ -136,7 +139,10 @@ export function PlayPage({ course }: { course: string | null }) {
 
   // Choosing a language leaves the course: its exercises are in the language it teaches.
   const choose = (language: string) => {
-    if (picking) closePicker();
+    // The focus goes to the exercise, not to the button that opens the list: Enter would open it again.
+    // Another language's round takes it once it comes.
+    flushSync(() => setPicking(null));
+    if (language === study) focusRound();
     if (!course) return setStudy(language);
     setPreference({ study: language });
     navigateTo(paths.playPath());
@@ -193,8 +199,7 @@ export function PlayPage({ course }: { course: string | null }) {
       if (id !== loadId.current) return;
       setRound(r);
       setPhase(r ? "answer" : "empty");
-      if (r) requestAnimationFrame(() => input.current?.focus({ preventScroll: true }));
-      else holder.current?.blur();
+      if (!r) holder.current?.blur();
     } catch (err) {
       if (id !== loadId.current) return;
       const why = course && err instanceof HttpError ? CLOSED[err.status] : undefined;
@@ -209,6 +214,12 @@ export function PlayPage({ course }: { course: string | null }) {
     if (study) setPreference({ study });
     void load();
   }, [study, load, setPreference]);
+
+  // With the screen, not in a frame asked for before it: that frame could come first and find no button.
+  const received = round?.receivedAt;
+  useLayoutEffect(() => {
+    if (received !== undefined && (phase === "answer" || phase === "almost" || phase === "done")) focusRound();
+  }, [phase, received]);
 
   async function submit(text: string) {
     if (!round || busy || !text.trim()) return;
@@ -233,11 +244,9 @@ export function PlayPage({ course }: { course: string | null }) {
       }
       if (res.verdict === "almost") {
         setPhase("almost");
-        requestAnimationFrame(() => input.current?.focus({ preventScroll: true }));
       } else {
         setPhase("done");
         if (study) void fillReserve({ language: study, course }, hintsRef.current);
-        requestAnimationFrame(() => nextButton.current?.focus({ preventScroll: true }));
       }
     } catch (err) {
       if (id !== loadId.current) return;
@@ -294,7 +303,8 @@ export function PlayPage({ course }: { course: string | null }) {
   const points = before === undefined || after === undefined ? 0 : Math.round(after) - Math.round(before);
   const chooseHint = (language: string) => {
     setPreference({ hint: language });
-    closePicker();
+    flushSync(() => setPicking(null));
+    focusRound();
   };
   const hintElsewhere = round?.hint && round.hint.language !== hint ? round.hint.language : null;
 
@@ -332,7 +342,7 @@ export function PlayPage({ course }: { course: string | null }) {
 
           {round && parts && (phase === "answer" || phase === "almost" || phase === "done") && (
             <form onSubmit={onSubmit} className="space-y-3">
-              <p lang={round.item.language} dir={textDirection(round.item.language)} onClick={onSentenceTap} className={`font-serif text-content ${sentenceSize(round.item.text, parts.slots)}`}>
+              <p lang={round.item.language} dir={textDirection(round.item.language)} onClick={onSentenceTap} className={`break-words font-serif text-content ${sentenceSize(round.item.text, parts.slots)}`}>
                 {parts.before}
                 {/* The masked word is one unit: it goes whole to the next line, and breaks only when
                     longer than a line. Its visible letters, then one dash per hidden character, framed
@@ -452,6 +462,7 @@ export function PlayPage({ course }: { course: string | null }) {
                 </LanguageChooser>
               )}
               {phase === "almost" && <p className="font-medium text-warning">{t("learn.almost")}</p>}
+              {/* `dir` on the words keeps an Arabic one apart from the points after it. */}
               {phase === "done" && result && (
                 <p className={result.verdict === "correct" ? "font-medium text-primary" : "font-medium text-danger"}>
                   {result.verdict === "correct"
@@ -459,8 +470,8 @@ export function PlayPage({ course }: { course: string | null }) {
                       ? t("learn.draw")
                       : t("learn.correct")
                     : missed
-                      ? <>{t("learn.wrong")} {t("learn.youWrote")} <del className="decoration-danger" lang={round.item.language}>{given.trim()}</del>, {t("learn.answerWas")} <strong lang={round.item.language}>{result.solution ?? parts.hidden}</strong>.</>
-                      : <>{t("learn.wrong")} {t("learn.theAnswerWas")} <strong lang={round.item.language}>{result.solution ?? parts.hidden}</strong>.</>}
+                      ? <>{t("learn.wrong")} {t("learn.youWrote")} <del className="decoration-danger" lang={round.item.language} dir={textDirection(round.item.language)}>{given.trim()}</del>, {t("learn.answerWas")} <strong lang={round.item.language} dir={textDirection(round.item.language)}>{result.solution ?? parts.hidden}</strong>.</>
+                      : <>{t("learn.wrong")} {t("learn.theAnswerWas")} <strong lang={round.item.language} dir={textDirection(round.item.language)}>{result.solution ?? parts.hidden}</strong>.</>}
                   {points !== 0 && <> {new Intl.NumberFormat(i18n.language, { signDisplay: "always" }).format(points)}</>}
                 </p>
               )}
@@ -544,7 +555,7 @@ export function PlayPage({ course }: { course: string | null }) {
                     <span>
                       {t("learn.maskLine", { kind: t(`learn.kinds.${m.kind}`), rating: Math.round(m.rating.r), rd: Math.round(m.rating.rd), plays: m.plays })}
                     </span>
-                    <span className={m.state === "proven" ? "text-primary" : m.state === "failed" ? "text-danger" : ""}>
+                    <span className={`shrink-0 ${m.state === "proven" ? "text-primary" : m.state === "failed" ? "text-danger" : ""}`}>
                       {m.id === round.mask.id ? (round.isNew ? t("learn.newGap") : t("learn.playing")) : t(`learn.maskState.${m.state}`)}
                     </span>
                   </li>

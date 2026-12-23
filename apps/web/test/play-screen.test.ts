@@ -431,6 +431,7 @@ test("logged out, saving a correction opens the login prompt with the focus in i
   assert.ok(!dialog());
   assert.ok(dom.window.document.activeElement === buttons()[0]);
   assert.deepEqual(buttons().map((b) => b.textContent), ["Next"]);
+  assert.ok(text().includes("1 text is kept in this browser: log in to publish it."), "not \"saved\": it is on no account yet");
 });
 
 test("a stored gap rejected by somebody else meanwhile: the verdict shows, no error, and Next goes on", async () => {
@@ -501,7 +502,7 @@ for (const language of ["en", "fr"] as const) {
     await find("ukrain");
     await click(rows()[0]!);
     assert.ok(!search());
-    assert.ok(focused() === hintIn());
+    assert.ok(focused() === field(), "in the gap: Enter must not open the list again");
     assert.match(hintIn().textContent!, /^Українська/);
     await click(hintIn());
     const none = language === "fr" ? french["learn.noHintLanguage"]! : "No hint";
@@ -571,6 +572,28 @@ test("the languages practised are chips with their levels; the plus plays anothe
   await click(rows().find((b) => codeOf(b) === "uk")!);
   assert.equal($("main nav [aria-pressed=true]")!.querySelector("bdi")!.lang, "uk");
   assert.equal(chips().length, 3);
+  assert.ok(focused() === field(), "in the gap of the new language");
+  await click(plus());
+  await click(rows().find((b) => codeOf(b) === "uk")!);
+  assert.ok(focused() === field(), "and back in it when the same one is chosen");
+});
+
+test("the focus follows the round even when the browser draws a frame before React does", async () => {
+  await open("en");
+  const { requestAnimationFrame } = globalThis;
+  const frames = (value: typeof requestAnimationFrame) => Object.defineProperty(globalThis, "requestAnimationFrame", { value, configurable: true });
+  frames((f) => (f(0), 0));
+  try {
+    for (let i = 0; i < 2; i++) {
+      assert.ok(focused() === field());
+      await type("oant");
+      await enter();
+      assert.ok(focused() === buttons()[0], "on Next");
+      await enter();
+    }
+  } finally {
+    frames(requestAnimationFrame);
+  }
 });
 
 // ---- keyboards -----------------------------------------------------------------------------
@@ -753,4 +776,6 @@ test("Arabic: the letters typed stay one text, joined to the word, over as many 
   await type("تا");
   assert.deepEqual(gap(), { letters: [["\u200Dتا", "2"]], left: 0 });
   assert.equal(field().value, "تا", "what is sent holds no joiner");
+  await enter();
+  assert.deepEqual([...$("main")!.querySelectorAll<HTMLElement>("p:not([dir]) > :is(del, strong)")].map((e) => [e.textContent, e.dir]), [["تا", "rtl"], ["oant", "rtl"]], "apart from the points after them");
 });

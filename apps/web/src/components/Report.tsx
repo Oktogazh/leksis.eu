@@ -8,6 +8,7 @@ import { useSentence } from "../lib/use-sentence";
 import { Dialog } from "./Dialog";
 import { SentenceChoice } from "./SentenceChoice";
 import { SentenceDialog, type CorrectableText } from "./SentenceDialog";
+import { TranslationsStatus } from "./TranslationsStatus";
 
 type Correctable = Extract<ContestReason, "sentence" | "translation">;
 const isCorrectable = (reason: ContestReason): reason is Correctable => reason === "sentence" || reason === "translation";
@@ -40,6 +41,7 @@ export function Report({ round, result, given, contests, onCorrecting, onDone }:
   onDone: () => void;
 }) {
   const { t } = useTranslation();
+  const { status } = useSession();
   const [choosing, setChoosing] = useState(false);
   const [correcting, setCorrecting] = useState<Correctable | null>(null);
   const [saved, setSaved] = useState(false);
@@ -98,12 +100,13 @@ export function Report({ round, result, given, contests, onCorrecting, onDone }:
           )}
         </div>
       ) : (
-        <button type="button" disabled={busy} onClick={() => setChoosing(true)} className="flex w-full items-center justify-between gap-3 rounded-xl border bg-surface px-3 py-3 text-start font-medium text-content hover:border-primary disabled:opacity-50">
+        <button type="button" disabled={busy} onClick={() => setChoosing(true)} className="flex w-full items-center justify-between gap-3 rounded-xl border bg-surface px-3 py-3 text-start text-[0.9375rem] font-medium text-content hover:border-primary disabled:opacity-50">
           {t("learn.report.open")}
           <Chevron />
         </button>
       )}
-      {saved && <p className="text-sm text-content">{t("learn.report.saved")}</p>}
+      {/* Logged out, it is only in this browser. */}
+      {saved && (status === "disconnected" ? <TranslationsStatus /> : <p className="text-sm text-content">{t("learn.report.saved")}</p>)}
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}
       {choosing && (
         <Dialog title={t("learn.report.title")} onClose={() => setChoosing(false)}>

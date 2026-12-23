@@ -41,7 +41,7 @@ export function VirtualKeyboard({
         <button type="button" tabIndex={-1} onMouseDown={keep} onClick={onBackspace} aria-label={t("learn.delete")} className={`${key} max-w-[4rem]`}>
           ⌫
         </button>
-        <button type="button" tabIndex={-1} onMouseDown={keep} onClick={onEnter} aria-label={t("learn.check")} className={`${key} max-w-[5rem] bg-primary text-primary-fg`}>
+        <button type="button" tabIndex={-1} onMouseDown={keep} onClick={onEnter} aria-label={t("learn.check")} className={`${key} max-w-[5rem] !bg-primary !text-primary-fg`}>
           ↵
         </button>
       </div>
