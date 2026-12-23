@@ -132,7 +132,10 @@ export function PlayPage({ course }: { course: string | null }) {
   }, []);
 
   // From the end of a lesson, the exercise is at the top.
-  useEffect(() => window.scrollTo(0, 0), []);
+  // Braces matter: scrollTo returns a Promise in recent Chrome, and React would call it as a clean-up.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   useEffect(() => {
     if (course) fetchCourse(course).then(setOfCourse, () => undefined);
