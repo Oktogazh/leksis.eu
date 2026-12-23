@@ -5,6 +5,25 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
 
+## Translating, correcting and voting (unreleased)
+
+The data side of the [translation plan](docs/plan/2026-12-23-translation-interface.md)
+([ADR-0026](docs/adr/0026-contributed-segments.md)). No screen uses it yet.
+
+- **Two records on their author's PDS**, `eu.leksis.segment` (a translation or a correction) and
+  `eu.leksis.vote` (a preference between two versions), indexed by the firehose. Not published as schemas yet.
+- **Which version is shown** is worked out from the records alone: a first translation at once, to verify; a
+  new version after one agreement between equals; the owner can choose, or close the corpus.
+- **A corrected sentence** sends its translations back to verify and starts its exercises afresh.
+- **Imports never overwrite what people wrote**, and `db:init` works it out again.
+  `npm run contributions:rebuild` reads it again from the PDSs.
+- **Routes**: `GET /corpora/:corpus/sentences` (a page, by state), `GET /corpora/:corpus/sentences/:address`
+  (versions, history, neighbours, other languages), `GET /corpora/contributions?uri=` (what became of a
+  record); with a verified account, `PUT /corpora/:corpus/languages/:tag`, and for the owner
+  `PUT /corpora/:corpus/closed` and `POST /corpora/:corpus/sentences/:address/settle`.
+- **New collections** `contributions`, `sentenceVersions`, `standings`, created by `db:init` and at the API's start.
+- A round on a sentence corrected meanwhile still counts, instead of an error.
+
 ## Courses, progress on the account, the app in French (unreleased)
 
 Prepared as **v0.35.0**, not tagged yet. The second part of the [Christmas plan](docs/plan/2026-12-22-christmas.md): a plugin

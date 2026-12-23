@@ -1,10 +1,9 @@
 // `/corpora/*` read routes (ADR-0022): what the store, the plugin page and the corpus viewer
-// read. Corpora are imported, never written through the API, so every route here is a GET.
+// read. Every route here is a GET; what people write is in ../contributions/.
 //
 // Private plugins (ADR-0022 §9): "what evaluates stays accessible, what teaches may be private".
-// A private plugin is listed in the store (title, price). Since the 2026-12-21 field report no
-// corpus's sentences are browsable at all (they gave learners the answers): segments reach a
-// reader only at random in normal play, through /learn/next.
+// A private plugin is listed in the store (title, price). The sentences of a public one can be read
+// where people translate them (ADR-0026), which reopens what the 2026-12-21 field report had closed.
 
 import { Hono } from "hono";
 import { aql, type Database } from "arangojs";
@@ -81,8 +80,8 @@ export function corpusRoutes(db: Database): Hono {
       LET c = DOCUMENT("corpora", ${key}) FILTER c != null
       LET p = DOCUMENT("plugins", c.plugin)
       RETURN {
-        corpus: MERGE(UNSET(c, "_key", "_id", "_rev"), { key: c._key }),
-        plugin: { key: p._key, title: p.title, visibility: p.visibility, price: p.price },
+        corpus: MERGE(UNSET(c, "_key", "_id", "_rev", "closures"), { key: c._key, closed: LENGTH((c.closures || [])[* FILTER CURRENT.to == null]) > 0 }),
+        plugin: { key: p._key, title: p.title, ownerDID: p.ownerDID, visibility: p.visibility, price: p.price },
         editions: (FOR e IN editions FILTER e.corpus == c._key
           SORT e.completion DESC, e.language
           RETURN { language: e.language, counts: e.counts, completion: e.completion }),

@@ -92,11 +92,22 @@ A language file may be partial: missing addresses are a warning, not an error.
 | `segments` | address × language × text; `current: false` once superseded | `{corpus}.{tag}.{address}.{sha256(text)[0:10]}` |
 | `translations` (edges) | line with a `from`: source segment → this segment | hash of both ends |
 
-Segment keys are derived from the text, so a re-import writes nothing, a changed text becomes
+Where nobody wrote (see below), segment keys being derived from the text, a re-import writes nothing, a changed text becomes
 a new segment and archives the old one (`current: false`) with its edges, and nothing is ever
 deleted. A changed `difficulty` is written on the stored segment and moves the masks nobody has
 played to their new start; a mask already played keeps its rating. The values are absolute, so a
 second run changes nothing, and a line without a `difficulty` leaves the stored one. Translations are graph edges, not "same address": the address is provenance only.
+
+## What people write
+
+Translations, corrections and votes are records on their authors' PDSs
+([ADR-0026](../../../docs/adr/0026-contributed-segments.md)). **An import never overwrites or archives
+them.** Where somebody wrote, the text of the files is one version among others: a changed line is shown if
+the files' former text was, and waits beside the person's otherwise. To make a person's text the files' own, copy
+it into the files. Languages added in the app, and whether the corpus is closed, are kept too.
+
+After losing the database: `db:init`, the imports, then `npm run contributions:rebuild -w @leksis/api`, which
+reads the records again from the PDSs (`-- --did <did>` for one account).
 
 ## Running it
 

@@ -81,7 +81,7 @@ export function segmentTextProblem(text: string): SegmentTextProblem | null {
 const CORPUS_ID_RE = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
 /** A text quoted as it was read: imported ones may hold what nobody could write today. */
-const quote = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" && !tooLong(v) ? v : null);
+const quote = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" && !/\p{Cs}/u.test(v) && !tooLong(v) ? v : null);
 
 /** A language a sentence can be in: a well-formed tag that names one. */
 export function isContributionLanguage(tag: string): boolean {

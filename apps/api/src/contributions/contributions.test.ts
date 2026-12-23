@@ -1,0 +1,367 @@
+// The whole path, from a firehose event to what is read, on a scratch database: only when
+// CONTRIBUTIONS_TEST_DB names one (it is emptied). CI has no ArangoDB.
+//
+//   CONTRIBUTIONS_TEST_DB=leksis_contributions_test node --env-file=.env --import tsx --test src/contributions/contributions.test.ts
+
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { Secp256k1Keypair } from "@atproto/crypto";
+import { createServiceJwt } from "@atproto/xrpc-server";
+import {
+  ACCOUNT_METHODS, LEKSIS_SEGMENT_COLLECTION, LEKSIS_SERVICE_DID, LEKSIS_VOTE_COLLECTION, segmentRecord, voteRecord,
+  type AccountMethod, type ContributionsResponse, type CorpusLine, type CorpusManifest, type CorpusViewResponse, type EditionDoc, type InterfaceResponse,
+  type SentenceResponse, type SentencesResponse, type SentenceRef,
+} from "@leksis/types";
+import { aql, Database } from "arangojs";
+import { Hono } from "hono";
+import { AccountVerifier } from "../account/verify";
+import type { LoadedCorpus } from "../corpus/format";
+import { writeCorpus } from "../corpus/import";
+import { interfaceRoutes } from "../corpus/interface";
+import { corpusRoutes } from "../corpus/routes";
+import { ensureCourseCollections } from "../courses/schema";
+import { ensureLearningCollections } from "../learning/schema";
+import { LearningService } from "../learning/service";
+import { ingestContribution, type ContributionEvent } from "./ingest";
+import { rebuildAccount } from "./rebuild";
+import { contributionRoutes } from "./routes";
+import { settleCorpus } from "./settle";
+
+const did = (c: string) => `did:plc:${c.repeat(24)}`;
+const [OWNER, ANA, BOB, CAT] = ["a", "b", "c", "d"].map(did) as [string, string, string, string];
+const NOW = "2026-12-01T00:00:00.000Z";
+
+const manifest = (id: string, files: string[], purpose?: "reference"): CorpusManifest => ({
+  format: 1, id, title: id, summary: "s", citation: "c", version: "1.0.0", sourceLanguage: files[0]!, addresses: 99,
+  plugin: { id: `p-${id}`, title: id, summary: "s", visibility: "public", price: null },
+  files: Object.fromEntries(files.map((t) => [t, `${t}.jsonl`])), ...(purpose && { purpose }),
+});
+/** Without the order of the keys, which means nothing. */
+const canonical = (x: unknown): string =>
+  JSON.stringify(x, (_, v: unknown) => (v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) : v), 1);
+const lines = (texts: string[], from?: string): CorpusLine[] => texts.map((text, i) => ({ address: i + 1, text, ...(from && { from }), label: `x ${i + 1}` }));
+const invented = (over: { en?: string[]; fr?: string[] } = {}): LoadedCorpus => ({
+  manifest: manifest("inv", ["en", "fr"]),
+  lines: new Map([["en", lines(over.en ?? ["One dog.", "Two dogs.", "Three dogs.", "Four dogs."])], ["fr", lines(over.fr ?? ["Un chien.", "Deux chiens.", "Trois chiens."], "en")]]),
+});
+const app18n = (): LoadedCorpus => ({
+  manifest: manifest("leksis-interface", ["en"], "reference"),
+  lines: new Map([["en", [
+    { address: 1, text: "Hello {{name}}", label: "home.hello" }, { address: 2, text: "Store", label: "nav.store" },
+    { address: 3, text: "{{count}} day", label: "d_one", tags: ["plural:one"] }, { address: 4, text: "{{count}} days", label: "d_other", tags: ["plural:other"] },
+    { address: 5, text: "{{count}} days", label: "d_few", tags: ["plural:few"] },
+  ]]]),
+});
+
+test("contributions, from the firehose to the reader", { skip: !process.env.CONTRIBUTIONS_TEST_DB }, async (t) => {
+  const name = process.env.CONTRIBUTIONS_TEST_DB!;
+  assert.match(name, /test/, "a scratch database: it is emptied");
+  const system = new Database({ url: process.env.ARANGO_URL ?? "http://127.0.0.1:8529", auth: { username: process.env.ARANGO_USER ?? "root", password: process.env.ARANGO_PASSWORD ?? "" } });
+  if ((await system.listDatabases()).includes(name)) await system.dropDatabase(name);
+  await system.createDatabase(name);
+  t.after(() => system.dropDatabase(name).then(() => system.close()));
+  const db = system.database(name);
+  await ensureLearningCollections(db);
+  await ensureCourseCollections(db);
+  await db.createCollection("entries");
+  const load = (c: LoadedCorpus) => writeCorpus(db, c, { ownerDID: OWNER, certified: true, now: NOW });
+  await load(invented());
+  await load(app18n());
+
+  const keys = new Map(await Promise.all([OWNER, ANA, BOB].map(async (d) => [d, await Secp256k1Keypair.create()] as const)));
+  const app = new Hono();
+  app.route("/corpora", contributionRoutes(db, new AccountVerifier({ resolveAtprotoKey: async (d) => keys.get(d)!.did() })));
+  app.route("/corpora", corpusRoutes(db));
+  app.route("/interface", interfaceRoutes(db));
+  const get = async <T>(path: string): Promise<T> => {
+    const r = await app.request(path);
+    assert.equal(r.status, 200, `${path}: ${r.status}`);
+    return (await r.json()) as T;
+  };
+  const call = async (as: string | null, method: AccountMethod, verb: string, path: string, body?: unknown) => {
+    const headers: Record<string, string> = { "content-type": "application/json" };
+    if (as) headers.authorization = `Bearer ${await createServiceJwt({ iss: as, aud: LEKSIS_SERVICE_DID, lxm: method, keypair: keys.get(as)! } as Parameters<typeof createServiceJwt>[0])}`;
+    return (await app.request(path, { method: verb, headers, ...(body === undefined ? {} : { body: JSON.stringify(body) }) })).status;
+  };
+
+  // ---- a stand-in firehose. Every event is kept, to play them again.
+  let clock = Date.parse("2026-12-10T00:00:00Z");
+  let step = 1000;
+  let n = 0;
+  const events: ContributionEvent[] = [];
+  const send = async (e: Omit<ContributionEvent, "at" | "cid">) => {
+    const event = { ...e, at: (clock += step), cid: `cid${++n}` };
+    events.push(event);
+    return ingestContribution(db, event);
+  };
+  const ref = (corpus: string, address: number, language: string, text: string): SentenceRef => ({ corpus, address, language, text });
+  const write = async (who: string, language: string, text: string, renders: SentenceRef, replaces?: string) => {
+    const uri = `at://${who}/${LEKSIS_SEGMENT_COLLECTION}/r${n}`;
+    await send({ did: who, uri, record: segmentRecord({ text, language, renders, replaces, at: new Date(clock) }) });
+    return uri;
+  };
+  const vote = async (who: string, language: string, preferred: string, over: string | null, renders: SentenceRef) => {
+    const uri = `at://${who}/${LEKSIS_VOTE_COLLECTION}/r${n}`;
+    await send({ did: who, uri, record: voteRecord({ language, renders, preferred, over, at: new Date(clock) }) });
+    return uri;
+  };
+  const remove = (uri: string) => send({ did: uri.split("/")[2]!, uri });
+
+  const sentence = (language: string, address: number, more = "", corpus = "inv") => get<SentenceResponse>(`/corpora/${corpus}/sentences/${address}?language=${language}${more}`);
+  const text = async (language: string, address: number) => (await sentence(language, address)).text;
+  const edition = async (language: string, corpus = "inv") => (await db.collection("editions").document(`${corpus}:${language}`)) as EditionDoc;
+  const status = async (uri: string) => (await get<ContributionsResponse>(`/corpora/contributions?uri=${encodeURIComponent(uri)}`)).contributions[0]!;
+  const service = new LearningService(db);
+  const learner = await service.learnerFromSecret((await service.createLearner()).secret);
+  /** The hint of the one sentence a language has. */
+  const hint = async (language: string, hintLanguage: string) => (await service.next(learner, language, hintLanguage))?.hint?.text ?? null;
+  /** All that is computed, to compare two ways of getting there. */
+  const everything = async () => {
+    const q = async (x: ReturnType<typeof aql>) => (await db.query(x)).all();
+    return canonical([
+      await q(aql`FOR v IN sentenceVersions SORT v._key RETURN UNSET(v, "_id", "_rev", "updatedAt", "filed")`),
+      await q(aql`FOR s IN standings SORT s._key RETURN [s._key, s.rating]`),
+      await q(aql`FOR s IN segments FILTER s.current SORT s._key RETURN [s._key, s.text]`),
+      await q(aql`FOR e IN editions SORT e._key RETURN KEEP(e, "_key", "rows", "counts", "completion", "addedBy")`),
+      await q(aql`FOR e IN translations FILTER e.current SORT e._key RETURN [e._key, e.outdated == true]`),
+    ]);
+  };
+
+  const en = ["One dog.", "Two dogs.", "Three dogs.", "Four dogs."].map((x, i) => ref("inv", i + 1, "en", x)) as [SentenceRef, SentenceRef, SentenceRef, SentenceRef];
+
+  await t.test("adding a language: any account on an open corpus, the owner alone on a closed one", async () => {
+    const M = ACCOUNT_METHODS.addCorpusLanguage;
+    assert.equal(await call(null, M, "PUT", "/corpora/inv/languages/gv"), 401);
+    assert.equal((await app.request("/corpora/inv/sentences?language=gv")).status, 404);
+    assert.equal(await call(ANA, M, "PUT", "/corpora/inv/languages/GV"), 201);
+    assert.equal(await call(BOB, M, "PUT", "/corpora/inv/languages/gv"), 200, "already there");
+    for (const bad of ["breton", "und", "g", "x".repeat(40)]) assert.equal(await call(ANA, M, "PUT", `/corpora/inv/languages/${bad}`), 400, bad);
+    assert.equal(await call(ANA, M, "PUT", "/corpora/nowhere/languages/gv"), 404);
+    const view = await get<CorpusViewResponse>("/corpora/inv");
+    assert.deepEqual([view.corpus.closed, view.corpus.languages, view.plugin.ownerDID], [false, ["en", "fr", "gv"], OWNER]);
+    assert.deepEqual(view.editions.find((e) => e.language === "gv")!.counts, { translated: 0, toVerify: 0, toTranslate: 4 });
+    const page = await get<SentencesResponse>("/corpora/inv/sentences?language=gv&from=fr&filter=to-translate&limit=3");
+    assert.deepEqual(page.sentences.map((s) => [s.address, s.source.language, s.source.text, s.text]), [[1, "fr", "Un chien.", null], [2, "fr", "Deux chiens.", null], [3, "fr", "Trois chiens.", null]]);
+    assert.deepEqual([page.total, page.next], [4, 3]);
+    const last = await get<SentencesResponse>("/corpora/inv/sentences?language=gv&from=fr&filter=to-translate&after=3");
+    assert.deepEqual(last.sentences.map((s) => [s.address, s.source.language]), [[4, "en"]], "no French there: the corpus's own language");
+    // Not playable while it is empty.
+    const { languages } = await get<{ languages: { language: string }[] }>("/corpora/languages");
+    assert.equal(languages.some((l) => l.language === "gv"), false);
+    for (const tag of ["aa", "ab", "ae", "af"]) assert.equal(await call(ANA, M, "PUT", `/corpora/inv/languages/${tag}`), 201);
+    assert.equal(await call(ANA, M, "PUT", "/corpora/inv/languages/ak"), 409, "too many empty ones");
+    await db.query(aql`FOR e IN editions FILTER e.language IN ["aa", "ab", "ae", "af"] REMOVE e IN editions`);
+  });
+
+  let first = "";
+  await t.test("a first translation is shown, playable and a hint at once, to verify", async () => {
+    first = await write(ANA, "gv", "Un voddey.", ref("inv", 1, "fr", "Un chien."));
+    const s = await sentence("gv", 1, "&from=fr&with=en,fr,cy");
+    assert.deepEqual([s.text, s.state, s.versions[0]!.authors, s.versions[0]!.from, s.neighbours.map((x) => x.address)], ["Un voddey.", "to-verify", [ANA], "fr", [2, 3]]);
+    assert.deepEqual(s.others.map((o) => [o.language, o.text]), [["en", "One dog."], ["fr", "Un chien."]]);
+    assert.deepEqual(await status(first), { uri: first, state: "indexed", version: "current" });
+    assert.deepEqual((await edition("gv")).counts, { translated: 0, toVerify: 1, toTranslate: 3 });
+    assert.equal(await hint("gv", "en"), "One dog.", "also in a language it was not made from");
+    assert.equal(await hint("gv", "fr"), "Un chien.");
+    const [seg] = await (await db.query(aql`FOR s IN segments FILTER s.language == "gv" RETURN s`)).all();
+    assert.deepEqual([seg.author, seg.origin], [ANA, { corpus: "inv", address: 1, label: "x 1", record: first }]);
+  });
+
+  await t.test("the same event again changes nothing; an older one neither", async () => {
+    const before = await everything();
+    await ingestContribution(db, events[0]!);
+    assert.equal(await everything(), before);
+    assert.equal((await db.collection("contributions").count()).count, 1);
+    await ingestContribution(db, { ...events[0]!, cid: "old", at: events[0]!.at - 5, record: segmentRecord({ text: "older", language: "gv", renders: en[0] }) });
+    assert.equal(await text("gv", 1), "Un voddey.");
+  });
+
+  await t.test("a new version waits, one agreement shows it, deleting brings the former one back", async () => {
+    const other = await write(BOB, "gv", "Un vadran.", en[0], "Un voddey.");
+    assert.equal((await status(other)).version, "waiting");
+    assert.deepEqual((await get<SentencesResponse>("/corpora/inv/sentences?language=gv&filter=disputed")).sentences.map((s) => [s.address, s.text]), [[1, "Un voddey."]]);
+    const own = await vote(BOB, "gv", "Un vadran.", "Un voddey.", en[0]);
+    assert.deepEqual([await text("gv", 1), (await status(own)).reason], ["Un voddey.", "own-version"]);
+    const agreed = await vote(CAT, "gv", "Un vadran.", "Un voddey.", en[0]);
+    let s = await sentence("gv", 1);
+    assert.deepEqual([s.text, s.state, s.disputed, s.history.map((h) => [h.text, h.why])], ["Un vadran.", "translated", false, [["Un voddey.", "first"], ["Un vadran.", "agreed"]]]);
+    assert.equal((await edition("gv")).completion, 25);
+    await remove(agreed);
+    assert.equal(await text("gv", 1), "Un voddey.", "a vote withdrawn");
+    await vote(CAT, "gv", "Un vadran.", "Un voddey.", en[0]);
+    await remove(other);
+    s = await sentence("gv", 1);
+    assert.deepEqual([s.text, s.versions.length, (await status(other)).state], ["Un voddey.", 1, "removed"]);
+    const [kept] = await (await db.query(aql`FOR c IN contributions FILTER c.uri == ${other} RETURN c`)).all();
+    assert.equal(kept.record, undefined, "nothing of a deleted record is kept");
+  });
+
+  await t.test("replacing one's own text: at once; the exercises of the old one are left aside", async () => {
+    await write(ANA, "gv", "Shey ushtey.", en[1]);
+    const item = (await (await db.query(aql`FOR s IN segments FILTER s.text == "Shey ushtey." RETURN s._key`)).next()) as string;
+    await service.createExercise({ kind: "segment", key: item }, [{ kind: "word-part", start: 1, end: 3 }]);
+    const mine = await write(ANA, "gv", "Daa voddey.", en[1], "Shey ushtey.");
+    assert.equal(await text("gv", 2), "Daa voddey.");
+    for (let i = 0; i < 12; i++) assert.notEqual((await service.next(learner, "gv", "en"))!.item.text, "Shey ushtey.");
+    const drawn = await service.item({ kind: "segment", key: (await (await db.query(aql`FOR s IN segments FILTER s.text == "Daa voddey." RETURN s._key`)).next()) as string });
+    assert.equal(await db.collection("exercises").document(`s:${drawn.key}`, { graceful: true }), null, "ratings start afresh");
+    await remove(mine);
+    assert.equal(await text("gv", 2), "Shey ushtey.");
+  });
+
+  await t.test("a corrected source sends its translations back to verify, still as hints; and forth", async () => {
+    await vote(BOB, "gv", "Shey ushtey.", null, en[1]);
+    assert.equal((await sentence("gv", 2)).state, "translated");
+    const c = await write(BOB, "en", "Two dogs!", en[1], "Two dogs.");
+    assert.equal(await text("en", 2), "Two dogs.");
+    await vote(CAT, "en", "Two dogs!", "Two dogs.", en[1]);
+    assert.equal(await text("en", 2), "Two dogs!");
+    for (const tag of ["gv", "fr"]) {
+      const s = await sentence(tag, 2);
+      assert.deepEqual([tag, s.state, s.outdated], [tag, "to-verify", true]);
+    }
+    assert.deepEqual((await edition("fr")).counts, { translated: 2, toVerify: 1, toTranslate: 1 });
+    const frKey = (await edition("fr")).rows["2"]!.segment;
+    const linked = await (await db.query(aql`FOR v, e IN 1..1 ANY ${"segments/" + frKey} translations FILTER e.current AND v.language == "en" RETURN v.text`)).all();
+    assert.deepEqual(linked, ["Two dogs!"], "one hint, the present one");
+    // Read again against the new text.
+    await vote(BOB, "gv", "Shey ushtey.", null, ref("inv", 2, "en", "Two dogs!"));
+    assert.deepEqual([(await sentence("gv", 2)).state, (await sentence("fr", 2)).state], ["translated", "to-verify"]);
+    // An import in between: the files still say "Two dogs."
+    const before = await everything();
+    await load(invented());
+    assert.equal(await everything(), before);
+    await remove(c);
+    assert.deepEqual([await text("en", 2), (await sentence("fr", 2)).state, (await sentence("gv", 2)).state], ["Two dogs.", "translated", "to-verify"]);
+    assert.deepEqual((await edition("fr")).rows["2"], { state: "translated", segment: frKey, from: "en" });
+  });
+
+  await t.test("imports leave what people wrote, and bring their own new texts beside it", async () => {
+    await write(ANA, "fr", "Trois toutous.", en[2], "Trois chiens.");
+    await vote(BOB, "fr", "Trois toutous.", "Trois chiens.", en[2]);
+    const before = await everything();
+    const r = await load(invented());
+    assert.deepEqual([r.segmentsCreated, r.segmentsArchived], [0, 0]);
+    assert.ok(r.contributed >= 4);
+    assert.equal(await everything(), before);
+    await load(invented({ fr: ["Un chien.", "Deux chiens.", "Trois chiens !", "Quatre chiens."] }));
+    const s = await sentence("fr", 3);
+    assert.deepEqual([s.text, s.disputed, s.versions.map((v) => v.text)], ["Trois toutous.", true, ["Trois toutous.", "Trois chiens !", "Trois chiens."]]);
+    assert.equal(await text("fr", 4), "Quatre chiens.");
+    assert.equal(await text("gv", 1), "Un voddey.");
+    assert.deepEqual((await get<CorpusViewResponse>("/corpora/inv")).corpus.languages, ["en", "fr", "gv"]);
+    // The files take the person's text: nothing is left to choose.
+    await load(invented({ fr: ["Un chien.", "Deux chiens.", "Trois toutous.", "Quatre chiens."] }));
+    assert.deepEqual([(await sentence("fr", 3)).text, (await sentence("fr", 3)).disputed], ["Trois toutous.", false]);
+  });
+
+  await t.test("malformed and hostile records", async () => {
+    const good = segmentRecord({ text: "ok", language: "gv", renders: en[3] });
+    const uri = (k: string, c = LEKSIS_SEGMENT_COLLECTION) => `at://${ANA}/${c}/${k}`;
+    const before = await everything();
+    const cases: [string, unknown, string][] = [
+      [uri("h1"), null, "invalid"], [uri("h2"), { ...good, text: "a\nb" }, "invalid"], [uri("h3"), { ...good, renders: { ...en[3], corpus: "nowhere" } }, "unknown-sentence"],
+      [uri("h4"), { ...good, renders: { ...en[3], address: 98 } }, "unknown-sentence"], [uri("h5", LEKSIS_VOTE_COLLECTION), good, "invalid"],
+      [uri("h6"), { ...good, language: "x".repeat(500) }, "invalid"],
+    ];
+    for (const [u, record, reason] of cases) {
+      assert.equal(await send({ did: ANA, uri: u, record }), reason, u);
+      assert.deepEqual(await status(u), { uri: u, state: "refused", reason });
+    }
+    assert.equal(await everything(), before);
+    assert.equal((await status(uri("never"))).state, "unknown");
+    // A record that turns bad withdraws what it said.
+    const w = await write(ANA, "gv", "Kiare moddee.", en[3]);
+    await send({ did: ANA, uri: w, record: { $type: "nonsense" } });
+    assert.equal(await text("gv", 4), null);
+    assert.deepEqual((await edition("gv")).counts.toTranslate, 2);
+    for (const path of ["/corpora/inv/sentences", "/corpora/inv/sentences?language=gv&limit=0", "/corpora/inv/sentences?language=gv&filter=x", "/corpora/contributions"])
+      assert.equal((await app.request(path)).status, 400, path);
+    assert.equal((await app.request("/corpora/inv/sentences/77?language=gv")).status, 404);
+  });
+
+  await t.test("the interface: shown at once, refused without its placeholders, English left to the code", async () => {
+    const I = (a: number, x: string) => ref("leksis-interface", a, "en", x);
+    const texts = async () => (await get<InterfaceResponse>("/interface/gv")).texts;
+    assert.deepEqual(await texts(), {});
+    const bad = await write(ANA, "gv", "Moghrey mie", I(1, "Hello {{name}}"));
+    assert.deepEqual([(await status(bad)).reason, await texts()], ["placeholders", {}]);
+    await write(ANA, "gv", "Moghrey mie {{name}}", I(1, "Hello {{name}}"));
+    assert.deepEqual(await texts(), { "home.hello": "Moghrey mie {{name}}" });
+    const code = await write(ANA, "en", "Shop", I(2, "Store"));
+    assert.equal((await status(code)).reason, "source-in-code");
+    // Manx has a "few" form, French has not.
+    assert.equal((await get<SentencesResponse>("/corpora/leksis-interface/sentences?language=gv")).sentences.some((s) => s.address === 5), true);
+    await write(ANA, "fr", "Boutique", I(2, "Store"));
+    assert.equal((await get<SentencesResponse>("/corpora/leksis-interface/sentences?language=fr")).sentences.some((s) => s.address === 5), false);
+    const before = await everything();
+    await load(app18n());
+    assert.equal(await everything(), before);
+  });
+
+  await t.test("the owner settles, and closes", async () => {
+    const M = ACCOUNT_METHODS;
+    await write(BOB, "gv", "Un vadran.", en[0], "Un voddey.");
+    const settle = (as: string, x: string) => call(as, M.settleSentence, "POST", "/corpora/inv/sentences/1/settle", { language: "gv", text: x });
+    assert.equal(await settle(ANA, "Un vadran."), 403);
+    assert.equal(await settle(OWNER, "Nothing like it"), 404);
+    assert.equal(await settle(OWNER, "Un vadran."), 200);
+    const s = await sentence("gv", 1);
+    assert.deepEqual([s.text, s.state, s.disputed], ["Un vadran.", "translated", false]);
+    assert.equal(await call(BOB, M.closeCorpus, "PUT", "/corpora/inv/closed", { closed: true }), 403);
+    // The firehose's clock is ours here: closing is dated by the server's.
+    assert.equal(await call(OWNER, M.closeCorpus, "PUT", "/corpora/inv/closed", { closed: true }), 200);
+    clock = Date.now();
+    step = 1;
+    const late = await write(ANA, "gv", "Kiare moddee.", en[3]);
+    assert.deepEqual([(await status(late)).reason, await text("gv", 4)], ["closed", null]);
+    const elsewhere = await write(ANA, "kw", "Peswar ki.", en[3]);
+    assert.equal((await status(elsewhere)).reason, "closed");
+    assert.equal((await app.request("/corpora/inv/sentences?language=kw")).status, 404, "nor a new language");
+    assert.equal(await call(ANA, M.addCorpusLanguage, "PUT", "/corpora/inv/languages/cy"), 403);
+    assert.equal((await get<CorpusViewResponse>("/corpora/inv")).corpus.closed, true);
+    await load(invented());
+    assert.equal((await get<CorpusViewResponse>("/corpora/inv")).corpus.closed, true, "an import does not open it");
+    const its = await write(OWNER, "gv", "Kiare moddee dhoo.", en[3]);
+    assert.equal((await status(its)).version, "current");
+    await new Promise((r) => setTimeout(r, 20));
+    assert.equal(await call(OWNER, M.closeCorpus, "PUT", "/corpora/inv/closed", { closed: false }), 200);
+  });
+
+  await t.test("worked out again, received in another order, or read from the PDSs: the same", async () => {
+    // Rulings and closings are the API's own: they are compared first, then left out.
+    let before = await everything();
+    for (const c of ["inv", "leksis-interface"]) await settleCorpus(db, c);
+    assert.equal(await everything(), before);
+
+    const wipe = async () => {
+      for (const c of ["contributions", "sentenceVersions", "standings", "segments", "editions", "translations", "corpora"]) await db.collection(c).truncate();
+      await load(invented());
+      await load(app18n());
+    };
+    await wipe();
+    for (const e of events) await ingestContribution(db, e);
+    before = await everything();
+    for (let i = 0; i < 4; i++) {
+      await wipe();
+      for (const e of events.map((x) => [Math.random(), x] as const).sort((a, b) => a[0] - b[0]).map(([, x]) => x)) await ingestContribution(db, e);
+      assert.deepEqual(JSON.parse((await everything()).replaceAll(/"addedBy": "[^"]*"/g, "\"addedBy\": \"\"")), JSON.parse(before.replaceAll(/"addedBy": "[^"]*"/g, "\"addedBy\": \"\"")));
+    }
+
+    // What the PDSs would hold now: the last state of each record.
+    const held = new Map<string, ContributionEvent>();
+    for (const e of events) if (e.record === undefined) held.delete(e.uri); else held.set(e.uri, e);
+    const pds = (async (url: string) => {
+      const p = new URL(url).searchParams;
+      const all = [...held.values()].filter((e) => e.uri.startsWith(`at://${p.get("repo")}/${p.get("collection")}/`));
+      const from = Number(p.get("cursor") ?? 0);
+      return new Response(JSON.stringify({ records: all.slice(from, from + 2).map((e) => ({ uri: e.uri, cid: e.cid, value: e.record })), ...(from + 2 < all.length ? { cursor: String(from + 2) } : {}) }));
+    }) as unknown as typeof fetch;
+    await wipe();
+    let read = 0;
+    for (const d of [CAT, BOB, ANA, OWNER]) read += (await rebuildAccount(db, d, "https://pds.test", pds)).read;
+    assert.equal(read, held.size);
+    const shown = (x: string) => (JSON.parse(x) as [unknown, unknown, [string, string][]])[2];
+    assert.deepEqual(shown(await everything()), shown(before));
+  });
+});

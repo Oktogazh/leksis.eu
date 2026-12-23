@@ -7,6 +7,7 @@ import {
   LEKSIS_RELATION_COLLECTION,
   LEKSIS_SOURCE_COLLECTION,
 } from "@leksis/types";
+import { CONTRIBUTION_COLLECTIONS, ingestContributionEvent } from "../contributions/ingest";
 import { db } from "../db";
 import { ingestCognate, ingestCognateDelete } from "./ingest-cognate";
 import { ingestEntry, ingestEntryDelete } from "./ingest-entry";
@@ -56,6 +57,7 @@ const WANTED_COLLECTIONS = [
   LEKSIS_COGNATE_COLLECTION,
   LEKSIS_SOURCE_COLLECTION,
   LEKSIS_PARADIGM_COLLECTION,
+  ...CONTRIBUTION_COLLECTIONS,
 ];
 
 const CURSOR_KEY = "jetstream";
@@ -134,6 +136,11 @@ async function handleEvent(event: JetstreamCommitEvent): Promise<void> {
     } else {
       await ingestParadigm(event.did, recordURI, cid ?? "", record);
     }
+  } else if (CONTRIBUTION_COLLECTIONS.includes(collection)) {
+    await ingestContributionEvent(db, {
+      did: event.did, uri: recordURI, cid: cid ?? "", at: event.time_us / 1000,
+      ...(operation === "delete" ? {} : { record: record ?? null }),
+    });
   }
 }
 

@@ -22,6 +22,8 @@ import { getLanguageDashboard } from "./dashboard";
 import { db, pingDb } from "./db";
 import { learnRoutes } from "./learning/routes";
 import { corpusRoutes } from "./corpus/routes";
+import { ensureCorpusCollections } from "./corpus/schema";
+import { contributionRoutes } from "./contributions/routes";
 import { interfaceRoutes } from "./corpus/interface";
 import { courseRoutes } from "./courses/routes";
 import { editorRoutes } from "./courses/editor";
@@ -312,14 +314,16 @@ app.get("/entries/:key", async (c) => {
 // Learning (ADR-0022): learners, the next-item draw, exercise documents, attempts.
 app.route("/learn", learnRoutes(db));
 
-// Corpora (ADR-0022): the store, the plugin page and the corpus viewer read these.
+// Who is calling, when a route needs to know (ADR-0025).
+const accounts = new AccountVerifier();
+
+// Corpora (ADR-0022): the store, the plugin page and the corpus viewer read these. Before them, the
+// pages where people translate (ADR-0026), whose /corpora/contributions is not a corpus.
+app.route("/corpora", contributionRoutes(db, accounts));
 app.route("/corpora", corpusRoutes(db));
 
 // The app's own texts, translated.
 app.route("/interface", interfaceRoutes(db));
-
-// Who is calling, when a route needs to know (ADR-0025).
-const accounts = new AccountVerifier();
 
 // Courses (ADR-0023): a published course and its lessons. Never a draft.
 app.route("/courses", courseRoutes(db, accounts));
@@ -332,7 +336,11 @@ serve({ fetch: app.fetch, port }, (info) => {
   console.log(`leksis-api listening on :${info.port}`);
   // The consumer manages its own reconnection and never throws; this catch
   // only guards startup so a firehose problem cannot take down HTTP.
-  startJetstream().catch((err) => console.error("jetstream: failed to start:", err));
+  // After its collections, which a first deploy does not have yet.
+  ensureCorpusCollections(db)
+    .catch((err) => console.error("corpora: collections not ensured:", err))
+    .then(startJetstream)
+    .catch((err) => console.error("jetstream: failed to start:", err));
   // Idempotent; db:init does the same on deploy. A failure here only logs.
   // The store reads `courses`: on the first deploy with courses it must not wait for db:init's rebuilds.
   ensureLearningCollections(db).catch((err) => console.error("learning: collections not ensured:", err));

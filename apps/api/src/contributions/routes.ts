@@ -1,0 +1,179 @@
+// The pages where people translate (ADR-0026), under `/corpora`. Reading needs no account. Sentences and
+// votes are never sent here: they are records on their author's PDS, and come by the firehose. Only
+// what is not a sentence goes through the API, for a verified account (ADR-0025): adding a language to
+// a corpus, and the powers of its owner.
+
+import { Hono, type Context } from "hono";
+import { bodyLimit } from "hono/body-limit";
+import { aql, type Database } from "arangojs";
+import {
+  ACCOUNT_METHODS,
+  CONTRIBUTIONS_LIMIT,
+  INTERFACE_CORPUS,
+  isContributionLanguage,
+  normalizeLanguageTag,
+  SENTENCE_FILTERS,
+  type AccountMethod,
+  type ContributionsResponse,
+  type SentenceFilter,
+  type SettleRequest,
+} from "@leksis/types";
+import { AccountError, type AccountVerifier } from "../account/verify";
+import { clientIp, Limiter } from "../learning/routes";
+import { LearnError } from "../learning/service";
+import { getContributions, getSentence, getSentences } from "./read";
+import { change, corpusInfo, corpusSentences, direct, isClosed, openEdition, rule, sentenceKey, type CorpusInfo, type SentenceDoc } from "./settle";
+
+/** Languages one account may have added and that still hold no sentence. */
+const MAX_EMPTY_LANGUAGES = 5;
+const KEY = /^[a-z0-9][a-z0-9-]{0,63}$/;
+
+class RouteError extends Error {
+  constructor(public status: 400 | 403 | 404 | 409, message: string) {
+    super(message);
+  }
+}
+
+export function contributionRoutes(db: Database, accounts: AccountVerifier): Hono {
+  const app = new Hono();
+  const requests = new Limiter(1_000);
+
+  app.onError((err, c) => {
+    if (err instanceof RouteError || err instanceof AccountError || err instanceof LearnError) return c.json({ error: err.message }, err.status);
+    console.error(`${c.req.method} ${c.req.path} failed:`, err);
+    return c.json({ error: "database unavailable" }, 503);
+  });
+
+  const key = (c: Context): string => {
+    const k = c.req.param("corpus") ?? "";
+    if (!KEY.test(k)) throw new RouteError(400, "invalid corpus key");
+    return k;
+  };
+  const tag = (value: string | undefined, name: string): string => {
+    const t = normalizeLanguageTag(value ?? "");
+    if (!isContributionLanguage(t)) throw new RouteError(400, `invalid ${name}`);
+    return t;
+  };
+  const whole = (value: string | undefined, name: string, fallback: number, min: number, max: number): number => {
+    if (value === undefined) return fallback;
+    const n = Number(value);
+    if (!/^\d+$/.test(value) || n < min || n > max) throw new RouteError(400, `invalid ${name}`);
+    return n;
+  };
+  const info = async (k: string): Promise<CorpusInfo> => {
+    const found = await corpusInfo(direct(db), k);
+    if (!found) throw new RouteError(404, "corpus not found");
+    return found;
+  };
+  /** A corpus whose sentences may be read: not those of a private plugin (ADR-0022 §9). */
+  const readable = async (c: Context): Promise<CorpusInfo> => {
+    const found = await info(key(c));
+    const [visibility] = await direct(db)<string>(aql`RETURN DOCUMENT("plugins", DOCUMENT("corpora", ${found.key}).plugin).visibility`);
+    if (visibility === "private") throw new RouteError(403, "this corpus is private");
+    c.header("Cache-Control", "no-cache");
+    return found;
+  };
+  const caller = async (c: Context, method: AccountMethod): Promise<string> => {
+    requests.check(clientIp(c));
+    c.header("Cache-Control", "no-store");
+    return accounts.verify(c.req.header("authorization"), method);
+  };
+  const owned = async (c: Context, method: AccountMethod): Promise<{ did: string; corpus: CorpusInfo }> => {
+    const did = await caller(c, method);
+    const corpus = await info(key(c));
+    if (corpus.owner !== did) throw new RouteError(403, "only the owner of this corpus can do this");
+    return { did, corpus };
+  };
+  const body = async <T extends object>(c: Context): Promise<Partial<T>> => {
+    const b: unknown = await c.req.json().catch(() => null);
+    if (typeof b !== "object" || b === null) throw new RouteError(400, "invalid JSON body");
+    return b as Partial<T>;
+  };
+  const small = bodyLimit({ maxSize: 64 * 1024, onError: (c) => c.json({ error: "too long" }, 413) });
+
+  // What became of records just written: the app asks until none is `unknown`.
+  app.get("/contributions", async (c) => {
+    const uris = c.req.queries("uri") ?? [];
+    if (!uris.length || uris.length > CONTRIBUTIONS_LIMIT) throw new RouteError(400, `send 1 to ${CONTRIBUTIONS_LIMIT} uri`);
+    c.header("Cache-Control", "no-store");
+    return c.json({ contributions: await getContributions(db, uris) } satisfies ContributionsResponse);
+  });
+
+  app.get("/:corpus/sentences", async (c) => {
+    const corpus = await readable(c);
+    const filter = c.req.query("filter") ?? "all";
+    if (!(SENTENCE_FILTERS as readonly string[]).includes(filter)) throw new RouteError(400, `filter: ${SENTENCE_FILTERS.join(", ")}`);
+    const res = await getSentences(
+      db, corpus, tag(c.req.query("language"), "language"), tag(c.req.query("from") ?? corpus.sourceLanguage, "from"), filter as SentenceFilter,
+      whole(c.req.query("after"), "after", 0, 0, Number.MAX_SAFE_INTEGER), whole(c.req.query("limit"), "limit", 50, 1, 200),
+    );
+    if (!res) throw new RouteError(404, "this corpus does not have this language");
+    return c.json(res);
+  });
+
+  app.get("/:corpus/sentences/:address", async (c) => {
+    const corpus = await readable(c);
+    const others = (c.req.query("with") ?? "").split(",").filter(Boolean).slice(0, 10).map((t) => tag(t, "with"));
+    const res = await getSentence(
+      db, corpus, tag(c.req.query("language"), "language"), whole(c.req.param("address"), "address", 0, 1, Number.MAX_SAFE_INTEGER),
+      tag(c.req.query("from") ?? corpus.sourceLanguage, "from"), others,
+    );
+    if (!res) throw new RouteError(404, "this corpus does not have this sentence in this language");
+    return c.json(res);
+  });
+
+  // Add a language. It writes an empty edition and nothing on the account: the first sentence is what
+  // tells, and a language whose sentences are read again from the PDSs comes back with them.
+  app.put("/:corpus/languages/:tag", async (c) => {
+    const did = await caller(c, ACCOUNT_METHODS.addCorpusLanguage);
+    const corpus = await info(key(c));
+    const language = tag(c.req.param("tag"), "language tag");
+    if (isClosed(corpus) && corpus.owner !== did) throw new RouteError(403, "this corpus is closed to changes");
+    const added = await change(db, async (query) => {
+      const [state] = await query<{ there: boolean; empty: number }>(aql`
+        RETURN {
+          there: DOCUMENT("editions", ${`${corpus.key}:${language}`}) != null,
+          empty: LENGTH(FOR e IN editions FILTER e.addedBy == ${did} AND e.counts.translated + e.counts.toVerify == 0 RETURN 1)
+        }`);
+      if (state!.there) return false;
+      if (state!.empty >= MAX_EMPTY_LANGUAGES) throw new RouteError(409, "translate a first sentence in the languages you added before adding another");
+      return openEdition(query, corpus.key, language, did, await corpusSentences(db, query, corpus.key, corpus.sourceLanguage));
+    });
+    return c.json({ language, added }, added ? 201 : 200);
+  });
+
+  app.put("/:corpus/closed", small, async (c) => {
+    const { corpus } = await owned(c, ACCOUNT_METHODS.closeCorpus);
+    const { closed } = await body<{ closed: boolean }>(c);
+    if (typeof closed !== "boolean") throw new RouteError(400, "send closed: true or false");
+    await change(db, async (query) => {
+      const now = new Date().toISOString();
+      const [closures = []] = await query<CorpusInfo["closures"]>(aql`RETURN DOCUMENT("corpora", ${corpus.key}).closures || []`);
+      if (isClosed({ closures }) === closed) return;
+      const next = closed ? [...closures, { from: now, to: null }] : closures.map((x) => (x.to === null ? { ...x, to: now } : x));
+      await query(aql`UPDATE ${corpus.key} WITH { closures: ${next} } IN corpora`);
+    });
+    return c.json({ closed });
+  });
+
+  // The owner chooses among the versions there are.
+  app.post("/:corpus/sentences/:address/settle", small, async (c) => {
+    const { did, corpus } = await owned(c, ACCOUNT_METHODS.settleSentence);
+    const b = await body<SettleRequest>(c);
+    const language = tag(typeof b.language === "string" ? b.language : "", "language");
+    const address = whole(c.req.param("address"), "address", 0, 1, Number.MAX_SAFE_INTEGER);
+    if (corpus.key === INTERFACE_CORPUS && language === corpus.sourceLanguage) throw new RouteError(409, "these texts are written in the app's code");
+    const now = await getSentence(db, corpus, language, address, corpus.sourceLanguage, []);
+    if (!now?.versions.some((v) => v.text === b.text)) throw new RouteError(404, "no such version of this sentence");
+    const base = language === corpus.sourceLanguage ? null : now.source;
+    await change(db, async (query) => {
+      const place = { corpus: corpus.key, language, address };
+      await rule(db, query, place, { text: b.text!, at: Date.now(), base, by: did });
+      const [doc] = await query<Pick<SentenceDoc, "versions">>(aql`FOR v IN sentenceVersions FILTER v._key == ${sentenceKey(place)} RETURN KEEP(v, "versions")`);
+      if (doc?.versions[0]?.text !== b.text) throw new RouteError(409, "this version was withdrawn");
+    });
+    return c.json({});
+  });
+
+  return app;
+}

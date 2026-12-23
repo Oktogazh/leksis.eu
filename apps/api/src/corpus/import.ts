@@ -4,10 +4,10 @@
 // Idempotent and patch-shaped (ADR-0022 §11): a segment's key is derived from its corpus,
 // language, address and text, so re-importing the same corpus writes nothing new, and a
 // changed text becomes a new segment while the old one keeps `current: false`. Nothing is
-// ever deleted. A starting difficulty changed in the files reaches the stored sentence and its
+// ever deleted. What people wrote is never overwritten either (ADR-0026): the sentences they wrote on
+// are left out of every write here, then worked out again with the new texts beside theirs. A starting difficulty changed in the files reaches the stored sentence and its
 // masks nobody has played; a rating moved by answers is never touched.
 
-import { createHash } from "node:crypto";
 import { aql, type Database } from "arangojs";
 import {
   neededIn,
@@ -20,25 +20,11 @@ import {
   type TranslationEdge,
 } from "@leksis/types";
 import { reseedUnplayed, summarize } from "../learning/masks";
+import { settleCorpus } from "../contributions/settle";
+import type { Filed } from "../contributions/consensus";
 import type { LoadedCorpus } from "./format";
+import { editionKey, segmentKey, textHash, translationKey } from "./keys";
 import { ensureCorpusCollections } from "./schema";
-
-const hex = (s: string, n: number) => createHash("sha256").update(s).digest("hex").slice(0, n);
-
-/** What a segment's key keeps of its text, and what `CorpusLine.sourceHash` holds. */
-export const textHash = (text: string): string => hex(text, 10);
-
-export function segmentKey(corpus: string, language: string, address: number, text: string): string {
-  return `${corpus}.${language}.${address}.${textHash(text)}`;
-}
-
-export function editionKey(corpus: string, language: string): string {
-  return `${corpus}:${language}`;
-}
-
-export function translationKey(fromKey: string, toKey: string): string {
-  return hex(`${fromKey}>${toKey}`, 24);
-}
 
 export interface ImportContext {
   ownerDID: string;
@@ -175,9 +161,34 @@ export interface ImportResult {
   difficultiesChanged: number;
   /** Exercises with an unplayed mask moved to its new starting difficulty. */
   exercisesReseeded: number;
+  /** Sentences people wrote or voted on, kept as they left them. */
+  contributed: number;
 }
 
 const BATCH = 5000;
+
+/** Again when another writer (the firehose, in the API) changed the same document meanwhile. */
+async function retried<T>(f: () => Promise<T>): Promise<T> {
+  for (let i = 0; ; i++) {
+    try {
+      return await f();
+    } catch (err) {
+      if ((err as { errorNum?: number }).errorNum !== 1200 || i >= 9) throw err;
+      await new Promise((r) => setTimeout(r, 50 * (i + 1)));
+    }
+  }
+}
+
+/** What the files hold, for the sentences people wrote on. */
+function filedLines(c: LoadedCorpus): Map<string, Map<number, Omit<Filed, "at">>> {
+  const texts = new Map([...c.lines].map(([tag, lines]) => [tag, new Map(lines.map((l) => [l.address, l.text]))]));
+  return new Map([...c.lines].map(([tag, lines]) => [tag, new Map(lines.map((l) => {
+    const source = l.from === undefined ? undefined : texts.get(l.from)?.get(l.address);
+    const outdated = l.sourceHash !== undefined && source !== undefined && textHash(source) !== l.sourceHash;
+    const base = l.from === undefined ? null : { language: l.from, text: outdated ? "" : (source ?? "") };
+    return [l.address, { text: l.text, state: outdated ? "to-verify" as const : (l.state ?? "translated"), base }];
+  }))]));
+}
 
 async function importBatches(db: Database, collection: string, docs: object[]): Promise<number> {
   let created = 0;
@@ -248,10 +259,15 @@ export async function writeCorpus(
       corpora: UNION_DISTINCT(OLD.corpora, ${plugin.corpora})
     }
     IN plugins`);
-  await db.query(aql`UPSERT { _key: ${corpus._key} } INSERT ${corpus} REPLACE ${corpus} IN corpora`);
+  // Whether it is closed is its owner's to say, and languages added in the app stay.
+  await retried(() => db.query(aql`
+    LET old = DOCUMENT("corpora", ${corpus._key})
+    LET added = (FOR e IN editions FILTER e.corpus == ${corpus._key} AND e.addedBy != null RETURN e.language)
+    INSERT MERGE(${corpus}, { languages: SORTED_UNIQUE(APPEND(${corpus.languages}, added)) }, old.closures == null ? {} : { closures: old.closures })
+      INTO corpora OPTIONS { overwriteMode: "replace" }`));
 
   const idx = keyIndex(c);
-  const result: ImportResult = { segmentsCreated: 0, segmentsArchived: 0, edgesCreated: 0, edgesArchived: 0, editions: 0, difficultiesChanged: 0, exercisesReseeded: 0 };
+  const result: ImportResult = { segmentsCreated: 0, segmentsArchived: 0, edgesCreated: 0, edgesArchived: 0, editions: 0, difficultiesChanged: 0, exercisesReseeded: 0, contributed: 0 };
   // Segments first, every language, so each edge's both ends exist when edges go in.
   const tags = [...c.lines.keys()].sort();
   for (const tag of tags) {
@@ -262,15 +278,21 @@ export async function writeCorpus(
     result.exercisesReseeded += synced.reseeded;
     const keys = plan.segments.map((s) => s._key);
     // Archive what this import superseded; revive a text that came back.
-    const cur = await db.query(aql`
+    const cur = await retried(() => db.query(aql`
+      LET people = (FOR v IN sentenceVersions FILTER v.corpus == ${m.id} AND v.language == ${tag} RETURN v.address)
       FOR s IN segments
-        FILTER s.origin.corpus == ${m.id} AND s.language == ${tag}
+        FILTER s.origin.corpus == ${m.id} AND s.language == ${tag} AND s.origin.address NOT IN people
         LET want = POSITION(${keys}, s._key)
         FILTER s.current != want
         UPDATE s WITH { current: want } IN segments
-        RETURN NEW.current`);
+        RETURN NEW.current`));
     for (const v of await cur.all()) if (v === false) result.segmentsArchived++;
-    await db.query(aql`UPSERT { _key: ${plan.edition._key} } INSERT ${plan.edition} REPLACE ${plan.edition} IN editions`);
+    await retried(() => db.query(aql`
+      LET old = DOCUMENT("editions", ${plan.edition._key})
+      LET kept = (FOR a IN ATTRIBUTES(old.rows || {}) FILTER old.rows[a].contributed == true RETURN a)
+      INSERT MERGE(${plan.edition}, { rows: MERGE(${plan.edition.rows}, ZIP(kept, (FOR a IN kept RETURN old.rows[a]))) },
+        old.addedBy == null ? {} : { addedBy: old.addedBy })
+        INTO editions OPTIONS { overwriteMode: "replace" }`));
     result.editions++;
   }
   for (const tag of tags) {
@@ -278,14 +300,22 @@ export async function writeCorpus(
     result.edgesCreated += await importBatches(db, "translations", plan.edges);
     log(`${tag}: ${plan.segments.length} segments, ${plan.edges.length} edges`);
   }
+  // A link made while its translation was to verify again, and that the files now give as good.
+  const doubtful = await db.query(aql`FOR e IN translations FILTER e.corpus == ${m.id} AND e.outdated == true RETURN e._key`);
+  const stale = new Set((await doubtful.all()) as string[]);
+  if (stale.size) {
+    const good = tags.flatMap((tag) => planLanguage(c, tag, idx, ctx).edges.map((e) => e._key)).filter((k) => stale.has(k));
+    await retried(() => db.query(aql`FOR k IN ${good} UPDATE k WITH { outdated: false, preference: 1 } IN translations`));
+  }
   // An edge whose end is no longer current is history, not a live translation.
-  const arch = await db.query(aql`
+  const arch = await retried(() => db.query(aql`
     FOR e IN translations
       FILTER e.corpus == ${m.id}
       LET live = DOCUMENT(e._from).current == true AND DOCUMENT(e._to).current == true
       FILTER e.current != live
       UPDATE e WITH { current: live } IN translations
-      RETURN NEW.current`);
+      RETURN NEW.current`));
   for (const v of await arch.all()) if (v === false) result.edgesArchived++;
+  result.contributed = await settleCorpus(db, m.id, filedLines(c));
   return result;
 }

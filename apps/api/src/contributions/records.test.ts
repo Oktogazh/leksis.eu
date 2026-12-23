@@ -1,0 +1,52 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
+import { parseSegmentRecord, parseVoteRecord, SEGMENT_MAX_BYTES, SEGMENT_MAX_GRAPHEMES, segmentRecord, segmentTextProblem, voteRecord } from "@leksis/types";
+
+const renders = { corpus: "flores200", address: 12, language: "en", text: "Hello.", url: "https://example.org", label: "dev 12" };
+
+test("what the builders write, the parsers read", () => {
+  const s = segmentRecord({ text: "  Demad\u0065\u0301. ", language: "BR", renders });
+  assert.equal(s.text, "Demad\u00e9.");
+  assert.equal(s.language, "br");
+  assert.equal("replaces" in s, false);
+  // The link and the label are for other readers: Leksis has its own.
+  const kept = { corpus: "flores200", address: 12, language: "en", text: "Hello." };
+  assert.deepEqual(parseSegmentRecord(s), { ...s, renders: kept });
+  const v = voteRecord({ language: "br", renders, preferred: "A", over: "B" });
+  assert.deepEqual(parseVoteRecord(v), { ...v, renders: kept });
+  assert.equal(parseVoteRecord(s), null);
+  assert.equal(parseSegmentRecord(v), null);
+});
+
+test("texts that cannot be a segment", () => {
+  for (const [text, problem] of [
+    ["", "empty"], ["   ", "empty"], ["\u200b", "empty"], ["a\nb", "not-one-line"], ["a\u202eb", "forbidden-characters"], ["a\u0000b", "forbidden-characters"],
+    ["a".repeat(SEGMENT_MAX_GRAPHEMES + 1), "too-long"], ["e" + "\u0301".repeat(30_000), "too-long"], ["\ud800", "forbidden-characters"],
+    ["a".repeat(SEGMENT_MAX_GRAPHEMES), null], ["→", null], ["می‌خواهم", null], ["🇧🇷", null],
+  ] as const) assert.equal(segmentTextProblem(text), problem, JSON.stringify(text.slice(0, 20)));
+});
+
+test("malformed and hostile records are not records", () => {
+  const good = segmentRecord({ text: "Demat.", language: "br", renders }) as unknown as Record<string, unknown>;
+  const bad: Record<string, unknown>[] = [
+    { ...good, text: 5 }, { ...good, text: " Demat." }, { ...good, text: "x".repeat(100_000) }, { ...good, language: "breton" }, { ...good, language: "und" },
+    { ...good, language: ["br"] }, { ...good, renders: null }, { ...good, renders: { ...renders, corpus: "../x" } }, { ...good, renders: { ...renders, corpus: "a.b" } },
+    { ...good, renders: { ...renders, address: 1.5 } }, { ...good, renders: { ...renders, address: "12" } }, { ...good, renders: { ...renders, address: 0 } },
+    { ...good, renders: { ...renders, text: "" } }, { ...good, replaces: 3 }, { ...good, replaces: "\ud800" }, { ...good, createdAt: "yesterday" }, { ...good, $type: "eu.leksis.entry" },
+  ];
+  for (const r of bad) assert.equal(parseSegmentRecord(r), null, JSON.stringify(r).slice(0, 200));
+  for (const v of [null, 3, "x", [], {}]) assert.deepEqual([parseSegmentRecord(v), parseVoteRecord(v)], [null, null]);
+  assert.equal(parseVoteRecord({ ...voteRecord({ language: "br", renders, preferred: "A" }), over: "A" }), null);
+});
+
+test("the lexicons say the same as the code", async () => {
+  type Limits = { maxLength?: number; maxGraphemes?: number };
+  for (const [name, fields] of [["segment", ["text", "replaces"]], ["vote", ["preferred", "over"]]] as const) {
+    const lexicon = JSON.parse(await readFile(new URL(`../../../../lexicons/eu.leksis.${name}.json`, import.meta.url), "utf8")) as { defs: { main: { record: { properties: Record<string, Limits> } } } };
+    for (const f of fields) {
+      const { maxLength, maxGraphemes } = lexicon.defs.main.record.properties[f]!;
+      assert.deepEqual([maxLength, maxGraphemes], [SEGMENT_MAX_BYTES, SEGMENT_MAX_GRAPHEMES], `${name}.${f}`);
+    }
+  }
+});

@@ -14,7 +14,8 @@ import { interfaceTextProblem, isValidLanguageTag, neededIn, type CorpusLine, ty
 import { FLORES_TO_BCP47, floresToBcp47 } from "./flores-codes";
 import { FLORES_DEV, FLORES_DEVTEST, loadFlores } from "./flores";
 import { loadCorpusDir, manifestErrors, validateCorpus, type LoadedCorpus } from "./format";
-import { keyIndex, planCorpus, planLanguage, segmentKey, textHash } from "./import";
+import { keyIndex, planCorpus, planLanguage } from "./import";
+import { segmentKey, textHash } from "./keys";
 import { interfaceLanguages } from "./interface";
 import { allowedBecause, parseAllowList, resolveUploader } from "./uploaders";
 

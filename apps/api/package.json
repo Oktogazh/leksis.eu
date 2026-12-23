@@ -12,6 +12,7 @@
     "db:init": "tsx src/scripts/init-db.ts",
     "test": "node --import tsx --test src/**/*.test.ts",
     "corpus:import": "tsx --env-file-if-exists=.env src/scripts/import-corpus.ts",
+    "contributions:rebuild": "tsx --env-file-if-exists=.env src/scripts/rebuild-contributions.ts",
     "course:import": "tsx --env-file-if-exists=.env src/scripts/import-course.ts"
   },
   "dependencies": {

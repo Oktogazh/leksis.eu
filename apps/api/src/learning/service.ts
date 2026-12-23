@@ -211,15 +211,18 @@ export class LearningService {
     return corpora;
   }
 
-  /** Load a playable item: a current segment of a certified corpus, or a current entry's headword. */
-  async item(ref: ItemRef): Promise<LearnItem> {
+  /**
+   * Load a playable item: a current segment of a certified corpus, or a current entry's headword.
+   * `replaced`: also a sentence corrected since, for the round of someone who was playing it.
+   */
+  async item(ref: ItemRef, { replaced = false } = {}): Promise<LearnItem> {
     if (!ref || (ref.kind !== "segment" && ref.kind !== "entry") || typeof ref.key !== "string" || !ITEM_KEY.test(ref.key))
       throw new LearnError(400, "invalid item");
     if (ref.kind === "segment") {
       const s = (await this.db.collection("segments").document(ref.key, { graceful: true })) as {
         text: string; language: string; current: boolean; origin: { corpus: string; address: number }; difficulty?: number;
       } | null;
-      if (!s || !s.current) throw new LearnError(404, "segment not found");
+      if (!s || (!s.current && !replaced)) throw new LearnError(404, "segment not found");
       if (!(await this.certifiedCorpora()).includes(s.origin.corpus)) throw new LearnError(403, "segment is not in a certified corpus");
       return { kind: "segment", key: ref.key, language: s.language, text: s.text, origin: { corpus: s.origin.corpus, address: s.origin.address }, difficulty: s.difficulty };
     }
@@ -508,7 +511,7 @@ export class LearningService {
       ? ({ kind: body.proposal.kind, start: body.proposal.start, end: body.proposal.end } as MaskProposal)
       : null;
     if (!proposal && (!exerciseKeyIn || !maskIdIn)) throw new LearnError(400, "send exercise and mask, or item and proposal");
-    const source = proposal ? await this.item(body.item as ItemRef) : null;
+    const source = proposal ? await this.item(body.item as ItemRef, { replaced: true }) : null;
 
     for (let i = 0; i < 10; i++) {
       let ex: (ExerciseDoc & { _rev?: string }) | null;

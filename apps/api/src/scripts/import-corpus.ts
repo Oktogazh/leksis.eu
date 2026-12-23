@@ -116,5 +116,6 @@ const result = await writeCorpus(db, corpus, ctx, (m) => console.log(m));
 console.log(
   `done: ${result.segmentsCreated} segments created, ${result.segmentsArchived} archived; ` +
     `${result.edgesCreated} translations created, ${result.edgesArchived} archived; ${result.editions} editions written; ` +
-    `${result.difficultiesChanged} starting difficulties changed, ${result.exercisesReseeded} exercises with unplayed gaps moved`,
+    `${result.difficultiesChanged} starting difficulties changed, ${result.exercisesReseeded} exercises with unplayed gaps moved; ` +
+    `${result.contributed} sentences written on by people kept`,
 );
