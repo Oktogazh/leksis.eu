@@ -511,6 +511,11 @@ built api image, C-15 and C-20 with a script on the API. The `itemExclusions` do
 not read in the database: the exclusion was seen from the API (`excluded`, rating null, refused, and
 never drawn).
 
+**Verified 2026-12-23** (v0.35.0 gate): C and K rows against the built images on a scratch database holding
+v0.34.0's data, logged out in the browser, except C-12, C-15, C-20 and K-12 with scripts. K-06 to K-09 with
+the stand-in PDS and the dev web app, not a real account. Not run in the browser: C-21 (automated), K-06's
+refusal (automated), and playing on a real phone, in Safari or in Firefox.
+
 **C-14 uses the fixture up.** Each run that contests a second unfit gap removes one of the ten qtp
 sentences from play in the local database, for good. Play it once per gate; when few are left, the
 qtp documents of `exercises`, `itemExclusions` and `attempts` must be cleared by hand.
