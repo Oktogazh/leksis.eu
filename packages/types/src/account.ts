@@ -19,5 +19,10 @@ export const ACCOUNT_METHODS = {
   editorPublish: "eu.leksis.editor.publishCourse",
   editorDiscard: "eu.leksis.editor.discardChanges",
   editorExport: "eu.leksis.editor.exportCourse",
+  /** PUT /corpora/:corpus/languages/:tag, for anyone on an open corpus. */
+  addCorpusLanguage: "eu.leksis.corpus.addLanguage",
+  /** PUT /corpora/:corpus/closed and POST /corpora/:corpus/sentences/:address/settle: its owner alone. */
+  closeCorpus: "eu.leksis.corpus.setClosed",
+  settleSentence: "eu.leksis.corpus.settleSentence",
 } as const;
 export type AccountMethod = (typeof ACCOUNT_METHODS)[keyof typeof ACCOUNT_METHODS];

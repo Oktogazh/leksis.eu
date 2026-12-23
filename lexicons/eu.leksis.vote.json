@@ -1,0 +1,46 @@
+{
+  "lexicon": 1,
+  "id": "eu.leksis.vote",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "A preference between two versions of a sentence of a corpus, or, with a single version, the statement that it is right. Versions are quoted, not linked: a text changed after a vote does not keep it. For the same two versions, the latest record of an account counts; a vote for one's own version does not. Deleting the record withdraws the vote.",
+      "key": "tid",
+      "record": {
+        "type": "object",
+        "required": ["language", "renders", "preferred", "createdAt"],
+        "properties": {
+          "language": {
+            "type": "string",
+            "maxLength": 35,
+            "description": "BCP 47 tag of the language of the versions, in lowercase."
+          },
+          "renders": {
+            "type": "ref",
+            "ref": "eu.leksis.segment#sentence",
+            "description": "The sentence the versions render, as the voter read it."
+          },
+          "preferred": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000,
+            "maxGraphemes": 2000,
+            "description": "The text of the version preferred."
+          },
+          "over": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000,
+            "maxGraphemes": 2000,
+            "description": "The text of the version it was compared with."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "datetime",
+            "description": "Client-declared creation time."
+          }
+        }
+      }
+    }
+  }
+}

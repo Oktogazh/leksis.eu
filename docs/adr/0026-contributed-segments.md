@@ -1,0 +1,101 @@
+# ADR-0026 — One kind of segment, kept by its author
+
+- **Status:** **Accepted** on 2026-12-23. Built: the data side (records, indexing, choice of the version
+  shown, reading routes). The screens follow.
+- **Date:** 2026-12-23
+- **Deciders:** Alan Kersaudy (`docs/plan/2026-12-23-translation-interface.md`, validated on 23 December).
+  What is marked *default* was chosen in the build.
+- **Amends:** ADR-0014 (an example sentence is "never stored in ArangoDB": it will be a segment like any
+  other, its original staying in the entry; built with the dictionary's turn) and the 2026-12-21 rule that no
+  sentence of a corpus can be read outside play.
+- **Carries out:** ADR-0022 §12 (translations are edges, one edition per language).
+- **Supersedes, for corpora:** the rollout of `docs/design/weighted-voting.md`. Its formulas are kept.
+
+## Decision
+
+### 1. One document, three places for the original
+
+Every sentence is a `segments` document. Its `origin` says where the original is: the corpus files, or
+`origin.record`, a record on its author's PDS. A sentence of a dictionary entry will be the third case.
+Screens, links, exercises and votes see the segment only.
+
+### 2. The records
+
+- **`eu.leksis.segment`**: a text, its language, the sentence it renders (`renders`), and the text it
+  proposes to replace (`replaces`). Correcting is the same record in the sentence's own language.
+- **`eu.leksis.vote`**: the text preferred and the one it was compared with (`over`). Without `over` it says
+  that the only version is right (*default*: something had to end "to verify" when nobody disagrees).
+- **A sentence is named by corpus, number, and the text that was read.** The number survives a new import;
+  the text says what it was about to a reader without Leksis, and tells when it has changed since.
+- **A version is named by its text, not by a link.** Imported texts have no address to link to, and an
+  author cannot collect votes and then change what they were for. The same text written by a second person
+  is their agreement with it.
+- One line, 2,000 characters at most. An interface text that loses a mark such as `{{count}}`, or adds one,
+  is refused. The interface's English is written in the code, and cannot be corrected by a record.
+
+### 3. Which version is shown
+
+`apps/api/src/contributions/consensus.ts`, one pure function that replays the records in order.
+
+1. A first translation is shown at once, to verify. One other person who agrees verifies it.
+2. A person's own text is replaced at once by their next one, as long as nobody else voted on it.
+3. Otherwise a new version starts 24 points under the current one, and waits. The vote of an equal moves
+   the two about 33 points closer, so one agreement shows it, and one vote for the current version ends the
+   dispute.
+4. A standing per account and language starts at 1000 and moves only when others settle a dispute. Nobody
+   votes for their own version, and an account weighs once on each version.
+5. The owner of the corpus can choose a version, which moves no standing, and can close the corpus: what
+   others send meanwhile is refused for good. Both go through the account check (ADR-0025).
+6. When the source changes, what was made from it is to verify again. It stays shown, and stays a hint.
+   Its state comes back if the source does. A changed text is a new segment, so its exercises start afresh and
+   the old ones are no longer drawn.
+
+Two differences with the design note. Its decrement `K·(1 − E(voter over against))` grew as the voter stood
+lower, against its own table: `K·E(voter over against)` is used. And a first version starts at its author's
+standing, not 400 points under: the plan gives new versions one handicap only.
+
+**The time of a record is when the network announced it**, not what it says: otherwise a version dated in the
+past would count as the first one.
+
+### 4. Adding a language
+
+`PUT /corpora/:corpus/languages/:tag` writes an empty edition and nothing on the account (*default*). Any
+account may, on an open corpus; on a closed one, its owner. An account may have five languages still empty.
+A sentence received for a language not added yet adds it, which is what a rebuild needs.
+
+### 5. How soon it shows
+
+Records are never sent to the API: they are written on the PDS and come by the firehose. Measured on
+23 December on Bluesky posts: half within 1.9 seconds of being written, nine in ten within 3.9. For its author the
+app shows the text at once, keeps it, and asks `GET /corpora/contributions?uri=…` what became of it. If the
+firehose is late, nothing is lost: the text is on the PDS and stays shown from the browser. Fetching the
+record at once from the PDS was left out: it would make the API request addresses chosen by others.
+
+### 6. Imports, `db:init`, rebuilding
+
+- **An import never writes on a sentence people wrote on.** The files' new text joins the versions: shown if
+  the files' former text was, waiting otherwise. An import may run while records arrive.
+- **`db:init` works everything out again** from the stored records, so changing a rule needs no migration.
+- **After losing the database:** `db:init`, the imports, then `npm run contributions:rebuild`, which asks a relay
+  for the accounts that hold these records and reads them from each PDS.
+- **Not on any PDS:** the owner's choices, the closings, and languages still empty. Only the database has
+  them.
+
+### 7. What is kept
+
+`contributions` (a copy of each record), `sentenceVersions` (one per sentence and language people wrote on:
+versions, history) and `standings`. A deleted record leaves only its address and the date, so that an
+older event does not bring it back. Its text is no longer served, but its archived segment stays, as the
+exercises played on it refer to it.
+
+## Consequences
+
+- The sentences of public corpora can be read again, by anyone: translating needs them. A learner can find
+  answers there. Those of a private plugin stay closed.
+- Anyone with an account can have a first translation shown, in the app's interface too. The answers are another
+  person's version, the owner's choice, and closing.
+- With several accounts, one person can agree with themselves. Weights limit it only once others have settled
+  disputes. Accepted for now, as in the design note (§4.1).
+- After a rebuild, records carry the time they give themselves, so someone could then pass for the first.
+- A correction of a source used by 204 languages takes 0.7 s, during which other records wait.
+- A vote is weighed against every disputed sentence of its language: to be revisited at tens of thousands.

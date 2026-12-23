@@ -4,6 +4,8 @@
 the 2026-08-07 design session; the numeric parameters in §6 carry concrete v1 values, to be revised
 against the shadow ledger (slice 1) before they become binding at slice 4. Nothing here is code yet.
 **Date:** 2026-08-07.
+**Since 2026-12-23**, built for the sentences of corpora by [ADR-0026](../adr/0026-contributed-segments.md),
+which replaces §5 for them, and corrects the decrement of §3.2 (it grew as the voter stood lower).
 **For:** The post-prototype "signature contribution" — replacing last-write-wins with rating-ordered
 consensus over the version history that every loop since Loop 1 has been accumulating for exactly
 this purpose.

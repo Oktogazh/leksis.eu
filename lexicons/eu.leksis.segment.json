@@ -1,0 +1,84 @@
+{
+  "lexicon": 1,
+  "id": "eu.leksis.segment",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "A sentence somebody wrote for a corpus: a translation of one of its sentences, or, when it is in the sentence's own language, a correction. The first translation of a sentence is shown at once, to verify; a new version of an existing text waits beside it until someone else prefers it (eu.leksis.vote). Deleting the record withdraws the text. A version is identified by its text, so a new version is a new record, not an update of the former one.",
+      "key": "tid",
+      "record": {
+        "type": "object",
+        "required": ["text", "language", "renders", "createdAt"],
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000,
+            "maxGraphemes": 2000,
+            "description": "The sentence: one line, with no space around it."
+          },
+          "language": {
+            "type": "string",
+            "maxLength": 35,
+            "description": "BCP 47 tag of the language of `text`, in lowercase."
+          },
+          "renders": {
+            "type": "ref",
+            "ref": "#sentence",
+            "description": "The sentence it renders, as its author read it."
+          },
+          "replaces": {
+            "type": "string",
+            "maxLength": 20000,
+            "maxGraphemes": 2000,
+            "description": "The text that was shown in `language` when this one was written. Left out for a first translation."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "datetime",
+            "description": "Client-declared creation time."
+          }
+        }
+      }
+    },
+    "sentence": {
+      "type": "object",
+      "required": ["corpus", "address", "language", "text"],
+      "description": "A sentence of a corpus. The text read is quoted, so that the reference says what it is about without Leksis, and still does once the corpus is imported again or corrected.",
+      "properties": {
+        "corpus": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Id of the corpus, for example flores200."
+        },
+        "address": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Number of the sentence in the corpus, the same in every language. It never changes."
+        },
+        "language": {
+          "type": "string",
+          "maxLength": 35,
+          "description": "BCP 47 tag of the language the sentence was read in."
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000,
+          "maxGraphemes": 2000,
+          "description": "The sentence as it was read. Once it says something else, what was made from it is to verify again."
+        },
+        "url": {
+          "type": "string",
+          "maxLength": 2048,
+          "description": "Page of the corpus."
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 256,
+          "description": "Name of the sentence in the original corpus, for example dev 12."
+        }
+      }
+    }
+  }
+}

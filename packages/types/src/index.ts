@@ -25,6 +25,7 @@ export * from "./paradigm.js";
 export * from "./rate-limit.js";
 export * from "./corpus.js";
 export * from "./interface.js";
+export * from "./contribution.js";
 
 /** Response shape for the API health-check endpoint. */
 export interface HealthResponse {

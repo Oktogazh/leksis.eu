@@ -1,6 +1,7 @@
 # ADR-0014 — The source is a record, the citation is a number
 
-- **Status:** Accepted
+- **Status:** Accepted; amended by [ADR-0026](0026-contributed-segments.md) (an example sentence will also
+  be a segment in the database)
 - **Date:** 2026-08-14
 - **Deciders:** Alan Kersaudy
 - **Relates to:** ADR-0003 (one small lexicon per loop; the precedent for a record

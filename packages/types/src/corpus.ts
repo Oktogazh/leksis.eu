@@ -136,6 +136,8 @@ export interface CorpusDoc {
   certified: boolean;
   /** Absent on corpora imported before it existed: read as `learning`. */
   purpose?: CorpusPurpose;
+  /** When the owner closed it to changes; the last one has no `to` while it is closed. */
+  closures?: { from: string; to: string | null }[];
   importedBy: string;
   importedAt: string;
 }
@@ -151,6 +153,12 @@ export interface EditionRow {
   from: string | null;
   /** The source text changed after this translation was made: see `CorpusLine.sourceHash`. */
   outdated?: true;
+  /** Its state before its source changed, given back if the source comes back. */
+  was?: "translated" | "to-verify";
+  /** People wrote or voted here (`sentenceVersions`): an import leaves the row alone. */
+  contributed?: true;
+  /** Another version waits beside this one. */
+  disputed?: true;
 }
 
 /** `editions` document: one per corpus × language (ADR-0022 §12). */
@@ -161,9 +169,12 @@ export interface EditionDoc {
   language: string;
   /** Address (as a decimal string) → row. */
   rows: Record<string, EditionRow>;
-  counts: { translated: number; toVerify: number; toTranslate: number };
+  /** `disputed`, left out when none: sentences with a version waiting beside the one shown. */
+  counts: { translated: number; toVerify: number; toTranslate: number; disputed?: number };
   /** Translated share of the addresses this language needs, 0–100, one decimal. */
   completion: number;
+  /** The account that added this language from the app. */
+  addedBy?: string;
   updatedAt: string;
 }
 
@@ -178,8 +189,11 @@ export interface SegmentDoc {
   /** Corpus version that introduced this text. */
   version: string;
   current: boolean;
-  /** Provenance only: translations are edges, never "same corpus, same address". */
-  origin: { corpus: string; address: number; label?: string };
+  /**
+   * Provenance only: translations are edges, never "same corpus, same address". `record`: the
+   * original is this record, on its author's PDS; without it, the corpus files (ADR-0026).
+   */
+  origin: { corpus: string; address: number; label?: string; record?: string };
   difficulty?: number;
   tags?: string[];
   createdAt: string;
@@ -194,6 +208,8 @@ export interface TranslationEdge {
   preference: number;
   corpus: string;
   current: boolean;
+  /** Made from an earlier text of the source: still a hint, no longer checked. */
+  outdated?: boolean;
   createdAt: string;
 }
 
@@ -252,8 +268,9 @@ export interface EditionSummary {
 
 /** GET /corpora/:key */
 export interface CorpusViewResponse {
-  corpus: Omit<CorpusDoc, "_key"> & { key: string };
-  plugin: { key: string; title: string; visibility: PluginVisibility; price: number | null };
+  /** `closed`: only its owner can change it now. */
+  corpus: Omit<CorpusDoc, "_key" | "closures"> & { key: string; closed: boolean };
+  plugin: { key: string; title: string; ownerDID: string; visibility: PluginVisibility; price: number | null };
   editions: EditionSummary[];
   /**
    * Kept for the store's wording. No corpus's sentences are served any more, public or private:

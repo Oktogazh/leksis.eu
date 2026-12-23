@@ -2,7 +2,8 @@
 
 - **Status:** **Accepted** on 2026-12-20; built (v0.31.0); **amended 2026-12-21, 2026-12-22 and 2026-12-23** (below),
   and by [ADR-0023](0023-courses.md) (decisions 9 and 18: courses, practice on the PDS) and
-  [ADR-0024](0024-progress-follows-the-account.md) (decision 18: levels on the PDS too).
+  [ADR-0024](0024-progress-follows-the-account.md) (decision 18: levels on the PDS too). Decision 12 is
+  carried out by [ADR-0026](0026-contributed-segments.md).
 - **Date:** 2026-12-20
 - **Deciders:** Alan Kersaudy
 - **Supersedes:** ADR-0021's shape — the separate `apps/elo-api` and `apps/elo-web`, the separate
