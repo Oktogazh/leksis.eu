@@ -4,19 +4,20 @@ All notable changes to Leksis. Each section is one loop — a unit of work, not 
 unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
-## Accounts hosted here
+*The 5 sections below are v0.38.0, released on 23 December 2026.*
 
-- **An account counts as hosted here only when our server confirms it**, for adding plugins and for starting or first publishing a
-  course. If the server does not answer, the app and the import commands say to try again.
-- Accounts named in the `CORPUS_UPLOADERS` setting, the deploy's among them, are checked as before. ADR-0025, amendment "starting a course".
+## Fixes from the review (v0.38.0)
 
-## Bounds on identity lookups
+- **A sentence taken out of a lesson is no longer offered** in the lists of the editor once the page is opened again.
+- **A new recording asks to hear the sentences again only when the lesson has some.**
 
-- **The size, the time and the number of the lookups that read an account's public identity are bounded**, and only the signing key
-  is kept. The accounts of the public directory are counted apart from those published on a site of their own.
-- The check of who may add plugins reads identities the same way, from public addresses only.
+## Accounts and identities (v0.38.0)
 
-## Sentences from a recording
+- **An account counts as hosted here only when our server confirms it.** If it does not answer, the app and the import commands say
+  to try again.
+- **Identity lookups are bounded in size, time and number.**
+
+## Sentences from a recording (v0.38.0)
 
 - **In the editor of a lesson with a recording, the author marks where a sentence starts and ends**, writes what is said and its
   translations, and hears it alone. The moments already linked in the text become sentences with one press.
@@ -27,7 +28,7 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 - No transcription, no outside service; neither the recording nor the text is changed. Exercises do not play the sentence yet.
 - Interface corpus 1.30.0; ADR-0025, amendment "sentences from a recording".
 
-## Starting a course in the app
+## Starting a course in the app (v0.38.0)
 
 - **"Start a course", in Plugins**: a title, the language taught, the languages of the texts, an address. The editor opens on an
   empty course. Until now, a course existed only once loaded from files.
@@ -40,7 +41,7 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
   the same name by the same account, they join it. Another account's files cannot take the address.
 - Interface corpus 1.29.0; ADR-0025, amendment "starting a course".
 
-## Going back to an earlier version of a course
+## Going back to an earlier version of a course (v0.38.0)
 
 - **"See every version"**, in the course editor, lists every publication: number, date, what changed. Each can be looked at as
   its learners had it: lessons, recordings, exercises.
