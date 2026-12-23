@@ -15,6 +15,7 @@ import { PluginPage } from "./pages/PluginPage";
 import { LessonPage } from "./pages/LessonPage";
 import { EditCoursePage } from "./pages/EditCoursePage";
 import { EditLessonPage } from "./pages/EditLessonPage";
+import { PreviewPage } from "./pages/PreviewPage";
 import { CorpusPage } from "./pages/CorpusPage";
 import { TranslatePage } from "./pages/TranslatePage";
 import { DocsPage } from "./pages/DocsPage";
@@ -77,6 +78,8 @@ function SectionPage({ section }: { section: Section }) {
       ) : (
         <EditLessonPage key={`${section.plugin}/${section.lesson}`} plugin={section.plugin} lessonId={section.lesson} />
       );
+    case "preview":
+      return <PreviewPage key={section.plugin} plugin={section.plugin} page={section.page} lesson={section.lesson} />;
     case "corpus":
       return <CorpusPage key={`${section.key}/${section.language ?? ""}`} corpusKey={section.key} language={section.language} />;
     case "translate":

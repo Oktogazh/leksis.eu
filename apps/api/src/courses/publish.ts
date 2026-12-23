@@ -69,6 +69,10 @@ const comparable = (r: Omit<CourseRevision, "revision">) =>
     description: r.description, rhythm: r.rhythm, lessons: r.lessons.map((l) => l.key),
   });
 
+/** The name a publication from the editor gives the plugin; undefined for a course without a title. */
+export const titleFor = (c: Pick<CourseContent, "title" | "textLanguages">): string | undefined =>
+  c.title && (c.title[c.textLanguages[0]!] ?? Object.values(c.title)[0]);
+
 export type PublishResult =
   | { status: "published"; revision: number; lessonsCreated: number; lessonsArchived: number; removedLessons: string[] }
   /** Already the published state: nothing written. */
@@ -111,8 +115,8 @@ export async function publishCourse(db: Database, c: CourseContent, ctx: Publish
       if (!same) return await stop({ status: "changed" });
     }
     if (owner === null) {
-      if (!c.title) return await stop({ status: "refused", reason: `plugin ${plugin} does not exist: import its corpus first, or give the course a title` });
-      const title = c.title[c.textLanguages[0]!] ?? Object.values(c.title)[0]!;
+      const title = titleFor(c);
+      if (!title) return await stop({ status: "refused", reason: `plugin ${plugin} does not exist: import its corpus first, or give the course a title` });
       const doc: PluginDoc = {
         _key: plugin, title, summary: "", ownerDID: ctx.by, visibility: "public", price: null,
         certified: true, corpora: [], createdAt: ctx.now, updatedAt: ctx.now,
@@ -143,9 +147,9 @@ export async function publishCourse(db: Database, c: CourseContent, ctx: Publish
     await query(aql`
       LET doc = MERGE(${revision}, { _key: ${plugin} })
       UPSERT { _key: ${plugin} } INSERT doc REPLACE doc IN courses`);
-    if (ctx.source === "app" && c.title) {
+    const title = titleFor(c);
+    if (ctx.source === "app" && title) {
       // The store and the plugin's page show the plugin's title. An import must not undo this one.
-      const title = c.title[c.textLanguages[0]!] ?? Object.values(c.title)[0]!;
       await query(aql`UPDATE ${plugin} WITH { title: ${title}, titleFromApp: true, updatedAt: ${ctx.now} } IN plugins`);
     }
     if (ctx.editing) await query(aql`FOR d IN courseDrafts FILTER d.plugin == ${plugin} REMOVE d IN courseDrafts`);

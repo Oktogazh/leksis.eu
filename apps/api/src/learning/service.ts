@@ -38,6 +38,7 @@ import {
   type LearnerSessionResponse,
   type LearnerView,
   type LearnItem,
+  type LessonPractice,
   type Mask,
   type MaskProposal,
   type NextItemResponse,
@@ -46,7 +47,7 @@ import {
   type RatingHistoryResponse,
   type RatingPoint,
 } from "@leksis/types";
-import { courseAccess, practicePool } from "../courses/read";
+import { courseAccess, practicePool, practiceSegments } from "../courses/read";
 import { contestOutcome, contestReason, SENTENCE_KEPT } from "./contest";
 import { databaseSentences, drawSentence, latelyIn, playedLately, recentLimit } from "./draw";
 import { thinHistory } from "./history";
@@ -272,20 +273,10 @@ export class LearningService {
   async next(l: LearnerDoc, language: string, hintLanguage: string | string[] | undefined, course?: string, rng: () => number = Math.random): Promise<NextItemResponse | null> {
     const st = this.languageState(l, language);
     const pool = course === undefined ? null : await this.coursePool(l, course, language);
-    if (pool?.length === 0) return null;
-    const sentences = databaseSentences(this.db, language, await this.certifiedCorpora(), pool);
-    // Every sentence of a course comes round before any comes back. Elsewhere, half the sentences
-    // of a small language: were fewer left to choose from, none might suit the learner's level.
-    const recent = pool
-      ? lastOf(st.recent.filter((k) => pool.includes(k)), pool.length - 1)
-      : lastOf(st.recent, recentLimit(await sentences.count()));
-    const lately = await playedLately(this.db, l._key, language);
-    const draw = { target: learnerTarget(st.rating.r), recent, lately };
-    const found = await drawSentence(sentences, draw, rng);
-    if (!found) return null;
-    const { item, exercise } = found;
+    const next = await this.draw(language, pool, st, () => playedLately(this.db, l._key, language), hintLanguage, rng);
+    if (!next) return null;
 
-    const key = exerciseKey(item);
+    const key = exerciseKey(next.item);
     const nextRecent = [...st.recent.filter((k) => k !== key), key].slice(-LEARNING_SETTINGS.recentWindow);
     // Only `recent` is written here: the rating's absence growth is derived on read, never
     // stored, and a concurrent attempt's rating update must not be overwritten.
@@ -293,7 +284,40 @@ export class LearningService {
     await this.db.collection("learners").update(l._key, {
       languages: { [language]: known ? { recent: nextRecent } : { ...st, recent: nextRecent } },
     }, { mergeObjects: true });
+    return next;
+  }
 
+  /**
+   * An exercise on the sentences of lessons not published yet, for someone new to the language: what
+   * the owner of a course sees in its preview (ADR-0025). It writes nothing.
+   */
+  async preview(teaches: string, practices: readonly LessonPractice[], seen: string[], hintLanguages: string[]): Promise<NextItemResponse | null> {
+    const pool = (await practiceSegments(this.db, practices, teaches, await this.certifiedCorpora())).map((key) => exerciseKey({ kind: "segment", key }));
+    const newcomer = { rating: newLearnerRating(), plays: 0, recent: seen };
+    return this.draw(teaches, pool, newcomer, async () => [], hintLanguages.length ? hintLanguages : undefined);
+  }
+
+  /** Draw a sentence, among `pool` if there is one, and its translation. It writes nothing. */
+  private async draw(
+    language: string,
+    pool: string[] | null,
+    st: Pick<LearnerLanguage, "rating" | "plays" | "recent">,
+    played: () => Promise<string[]>,
+    hintLanguage: string | string[] | undefined,
+    rng?: () => number,
+  ): Promise<NextItemResponse | null> {
+    if (pool?.length === 0) return null;
+    const sentences = databaseSentences(this.db, language, await this.certifiedCorpora(), pool);
+    // Every sentence of a course comes round before any comes back. Elsewhere, half the sentences
+    // of a small language: were fewer left to choose from, none might suit the learner's level.
+    const recent = pool
+      ? lastOf(st.recent.filter((k) => pool.includes(k)), pool.length - 1)
+      : lastOf(st.recent, recentLimit(await sentences.count()));
+    const lately = await played();
+    const draw = { target: learnerTarget(st.rating.r), recent, lately };
+    const found = await drawSentence(sentences, draw, rng);
+    if (!found) return null;
+    const { item, exercise } = found;
     return {
       item,
       exercise,

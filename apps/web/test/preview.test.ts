@@ -1,0 +1,239 @@
+// The learners' view of a draft (PreviewPage) in jsdom, in English and in French: the learners' own pages
+// on the draft, marked as a preview, nothing kept anywhere, and the way back to the editor.
+import { readFileSync, rmSync } from "node:fs";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { after, before, beforeEach, test } from "node:test";
+import assert from "node:assert/strict";
+import { JSDOM } from "jsdom";
+import { build } from "vite";
+import en from "../src/i18n/locales/en.json";
+
+const web = fileURLToPath(new URL("..", import.meta.url));
+const outDir = `${web}node_modules/.preview-test`;
+const corpus = (file: string) =>
+  readFileSync(new URL(`../../api/corpora/leksis-interface/${file}`, import.meta.url), "utf-8").trim().split("\n").map((l) => JSON.parse(l) as { address: number; text: string; label?: string });
+const labels = new Map(corpus("en.jsonl").map((l) => [l.address, l.label!]));
+const french = Object.fromEntries(corpus("fr.jsonl").map((l) => [labels.get(l.address)!, l.text]));
+
+const PLUGIN = "p1";
+const summary = (id: string, title: Record<string, string>, duration: number | null, sentences: number) => ({ id, title, duration, sentences });
+const LESSONS = [summary("1", { fr: "Leçon brouillon" }, 60, 2), summary("2", {}, null, 0)];
+const COURSE = {
+  plugin: PLUGIN, title: { fr: "Cours brouillon" }, pluginTitle: "Cours brouillon", description: { fr: "Une description de brouillon." },
+  teaches: "br", textLanguages: ["fr"], rhythm: { every: "day" }, version: "1.0.1", revision: 1, lessons: LESSONS,
+};
+const lessonView = (i: number) => ({
+  id: LESSONS[i]!.id, title: LESSONS[i]!.title, text: { fr: "Texte de brouillon, [demat](#10), [la suite](lesson:2)." },
+  media: i ? null : { kind: "file", url: "https://media.test/a.mp3", type: "audio/mpeg", duration: 60 },
+  practice: i ? null : { corpus: "c", addresses: [1, 2] }, position: i + 1, previous: LESSONS[i - 1] ?? null, next: LESSONS[i + 1] ?? null,
+  course: { plugin: PLUGIN, title: COURSE.title, pluginTitle: COURSE.pluginTitle, teaches: "br", textLanguages: ["fr"], rhythm: COURSE.rhythm, lessons: 2 },
+});
+const rating = (r: number) => ({ r, rd: 90, vol: 0.06 });
+const SENTENCE = "Bremañ em eus c'hoant deskiñ.";
+const next = {
+  item: { kind: "segment", key: "k1", language: "br", text: SENTENCE, origin: { corpus: "c", address: 1 }, difficulty: null },
+  exercise: { text: SENTENCE, masks: [{ id: "word-part:17-21", kind: "word-part", start: 17, end: 21, answers: ["oant"], rating: rating(100), plays: 3, correct: 2, draws: 0, relevance: 1, state: "proven", createdAt: "2026-12-01T00:00:00Z" }] },
+  hint: { language: "fr", text: "Maintenant j’ai envie d’apprendre." }, learner: { rating: rating(300), plays: 0 }, lately: [],
+};
+const FIELDS = { title: COURSE.title, description: COURSE.description, teaches: "br", textLanguages: ["fr", "en"], lessons: ["1", "2"] };
+const VIEW = {
+  plugin: PLUGIN, pluginTitle: "Cours publié", published: { revision: 1, version: "1.0.0", publishedAt: "2026-12-01T00:00:00Z", source: "app" }, fields: FIELDS, tag: "t1",
+  lessons: LESSONS.map((l) => ({ ...l, languages: ["fr"], practice: null, changed: true })), changed: true,
+};
+
+let asked: { method: string; path: string; body?: unknown }[] = [];
+let refused: { status: number; error: string } | null = null;
+function answer(path: string): unknown {
+  if (path === `/editor/${PLUGIN}/preview`) return COURSE;
+  if (path === `/editor/${PLUGIN}/preview/lessons/1`) return lessonView(0);
+  if (path === `/editor/${PLUGIN}/preview/lessons/2`) return lessonView(1);
+  if (path === `/editor/${PLUGIN}/preview/next`) return next;
+  if (path === `/editor/${PLUGIN}`) return VIEW;
+  if (path === `/editor/${PLUGIN}/lessons/1`) return { lesson: { id: "1", title: LESSONS[0]!.title, text: { fr: "Texte de brouillon.", en: "A draft text." } }, tag: "t2" };
+  if (path === `/editor/${PLUGIN}/sentences`) return { language: "br", corpora: [] };
+  if (path === "/corpora/languages") return { languages: [{ language: "uk", segments: 60 }] };
+  return undefined;
+}
+
+type Page = {
+  App: unknown; ThemeProvider: unknown; StrictMode: unknown;
+  createElement: (type: unknown, props: unknown) => unknown;
+  createRoot: (el: Element) => { render: (node: unknown) => void; unmount: () => void };
+  act: (f: () => unknown) => Promise<void>;
+  i18n: { addResource: (l: string, ns: string, key: string, text: string) => void; changeLanguage: (l: string) => Promise<unknown> };
+};
+let page: Page;
+let dom: JSDOM;
+let root: ReturnType<Page["createRoot"]> | undefined;
+const agent = { com: { atproto: { server: { getServiceAuth: async () => ({ data: { token: "a.b.c" } }) }, repo: { getRecord: async () => Promise.reject(new Error("no account in this test")) } } } };
+const OWNER = { status: "connected", did: "did:plc:owner", handle: "owner.test", agent, profile: { interfaceLanguage: "en" } };
+const NOBODY = { status: "disconnected", did: null, handle: null, agent: null, profile: null };
+const session = (s: unknown) => Object.defineProperty(globalThis, "testSession", { value: s, configurable: true });
+
+before(async () => {
+  dom = new JSDOM("<!doctype html><div id=root></div>", { url: "https://leksis.test/", pretendToBeVisual: true });
+  const w = dom.window;
+  w.scrollTo = ((_x: number, y: number) => Object.defineProperty(w, "scrollY", { value: y, configurable: true })) as typeof w.scrollTo;
+  w.HTMLElement.prototype.scrollTo = () => undefined;
+  w.HTMLMediaElement.prototype.load = () => undefined;
+  w.HTMLMediaElement.prototype.pause = () => undefined;
+  w.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof w.matchMedia;
+  const globals = {
+    window: w, document: w.document, navigator: w.navigator, localStorage: w.localStorage, sessionStorage: w.sessionStorage, PopStateEvent: w.PopStateEvent,
+    requestAnimationFrame: w.requestAnimationFrame.bind(w), IS_REACT_ACT_ENVIRONMENT: true,
+  };
+  for (const [k, value] of Object.entries(globals)) Object.defineProperty(globalThis, k, { value, configurable: true });
+  globalThis.fetch = (async (url: string, init?: RequestInit) => {
+    const path = url.replace(/^\/api/, "");
+    asked.push({ method: init?.method ?? "GET", path, ...(init?.body ? { body: JSON.parse(init.body as string) } : {}) });
+    if (refused && path.startsWith("/editor/")) return new Response(JSON.stringify({ error: refused.error }), { status: refused.status });
+    const body = answer(path);
+    return new Response(JSON.stringify(body ?? { error: "not in this test" }), { status: body ? 200 : 404 });
+  }) as typeof fetch;
+  const ENTRY = "virtual:preview";
+  const virtual: Record<string, string> = {
+    [ENTRY]: `export { default as App } from "/src/App.tsx"; export { ThemeProvider } from "/src/theme/ThemeProvider.tsx"; export { default as i18n } from "/src/i18n/index.ts";
+      export { act, createElement, StrictMode } from "react"; export { createRoot } from "react-dom/client";`,
+    session: `export const useSession = () => globalThis.testSession;`,
+  };
+  await build({
+    root: web, configFile: false, logLevel: "error",
+    plugins: [{
+      name: "preview-test", enforce: "pre",
+      resolveId: (id) => (id === ENTRY ? `\0${ENTRY}` : /\/SessionProvider$/.test(id) ? "\0session" : null),
+      load: (id) => virtual[id.slice(1)] ?? null,
+    }],
+    build: { ssr: true, outDir, emptyOutDir: true, rollupOptions: { input: ENTRY, output: { entryFileNames: "app.mjs" } } },
+  });
+  process.env.NODE_ENV = "test";
+  page = (await import(pathToFileURL(`${outDir}/app.mjs`).href)) as Page;
+  for (const [key, text] of Object.entries(french)) page.i18n.addResource("fr", "translation", key, text);
+});
+after(async () => {
+  await page?.act(async () => root?.unmount());
+  rmSync(outDir, { recursive: true, force: true });
+  dom.window.close();
+});
+beforeEach(() => {
+  asked = [];
+  refused = null;
+  session(OWNER);
+});
+
+const doc = () => dom.window.document;
+const wait = () => page.act(() => new Promise((r) => setTimeout(r, 80)));
+const main = () => doc().querySelector("main")!.textContent!;
+const at = () => dom.window.location.pathname + dom.window.location.hash;
+const say = (language: "en" | "fr", key: string): string => (language === "fr" ? french[key]! : (key.split(".").reduce<unknown>((o, k) => (o as Record<string, unknown>)[k], en) as string));
+async function open(address: string, language: "en" | "fr") {
+  await page.act(async () => root?.unmount());
+  dom.window.history.replaceState(null, "", address);
+  await page.i18n.changeLanguage(language);
+  root = page.createRoot(doc().querySelector("#root")!);
+  await page.act(async () => root!.render(page.createElement(page.StrictMode, { children: page.createElement(page.ThemeProvider, { children: page.createElement(page.App, {}) }) })));
+  await wait();
+}
+/** Follow the first link or button whose text holds `text`. */
+async function follow(text: string, within = "#root") {
+  const el = [...doc().querySelectorAll<HTMLElement>(`${within} a, ${within} button`)].find((x) => x.textContent!.includes(text));
+  assert.ok(el, `no "${text}" on ${at()}: ${doc().querySelector("#root")!.textContent}`);
+  await page.act(async () => void el.dispatchEvent(new dom.window.MouseEvent("click", { bubbles: true, cancelable: true })));
+  await wait();
+}
+const marked = (language: "en" | "fr") => {
+  assert.equal(doc().querySelector("[role=note]")!.textContent, say(language, "preview.note"));
+  assert.ok(doc().querySelector("[role=region]")!.textContent!.includes(say(language, "preview.back")));
+};
+const stored = () => JSON.stringify([Object.entries(dom.window.localStorage), Object.entries(dom.window.sessionStorage)]);
+
+for (const language of ["en", "fr"] as const) {
+  test(`${language}: the course, a lesson, its end, its exercises, and nothing kept`, async () => {
+    await open(`/plugins/${PLUGIN}`, language); // Whatever the app keeps of itself is there before.
+    dom.window.localStorage.setItem("leksis.other", "1");
+    const was = stored();
+    asked = [];
+
+    await open(`/plugins/${PLUGIN}/preview`, language);
+    marked(language);
+    assert.match(main(), /Cours brouillon/);
+    assert.match(main(), /Une description de brouillon/);
+    assert.ok(main().includes(say(language, "editor.noTitle").replace("{{id}}", "2")), "a lesson without a title is still named");
+    assert.ok(!main().includes(say(language, "editor.open")));
+
+    await follow("Leçon brouillon", "main");
+    assert.equal(at(), `/plugins/${PLUGIN}/preview/lesson/1`);
+    marked(language);
+    assert.match(main(), /Texte de brouillon/);
+    assert.ok(doc().querySelector("audio"));
+    assert.ok([...doc().querySelectorAll("main a")].every((a) => !a.getAttribute("href")!.startsWith("/plugins/") || a.getAttribute("href")!.startsWith(`/plugins/${PLUGIN}/preview`)), "no link leaves the preview");
+    await follow(say(language, "lesson.finish"), "main");
+    assert.equal(at(), `/plugins/${PLUGIN}/preview/practice`);
+    marked(language);
+    assert.ok(main().includes("Bremañ"));
+    assert.deepEqual((asked.findLast((a) => a.path.endsWith("/next"))!.body as { lessons: string[] }).lessons, ["1"]);
+
+    const input = doc().querySelector<HTMLInputElement>("form input")!;
+    await page.act(async () => {
+      Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, "value")!.set!.call(input, "oant");
+      input.dispatchEvent(new dom.window.Event("input", { bubbles: true }));
+    });
+    await page.act(async () => void doc().querySelector("form")!.dispatchEvent(new dom.window.Event("submit", { bubbles: true, cancelable: true })));
+    await wait();
+    assert.ok(main().includes(say(language, "learn.correct")), main());
+    assert.ok(!main().includes(say(language, "learn.report.open")));
+
+    assert.equal(stored(), was, "nothing in the browser");
+    const sent = asked.filter((a) => a.method !== "GET");
+    assert.ok(sent.length > 0 && sent.every((a) => a.path === `/editor/${PLUGIN}/preview/next`), JSON.stringify(sent));
+    assert.ok(!asked.some((a) => a.path.startsWith("/learn") || a.path.startsWith("/courses/p1/")), JSON.stringify(asked.map((a) => a.path)));
+
+    // Back to the lesson the exercises came from.
+    await follow(say(language, "preview.back"));
+    assert.equal(at(), `/plugins/${PLUGIN}/edit/1`);
+    // A new preview starts again.
+    await open(`/plugins/${PLUGIN}/preview/practice`, language);
+    assert.ok(main().includes(say(language, "course.closed.noLessonDone")), main());
+  });
+
+  test(`${language}: from a lesson of the editor and back, at the same place`, async () => {
+    await open(`/plugins/${PLUGIN}/edit/1`, language);
+    await follow("English", "main");
+    const area = () => doc().querySelector("textarea")!;
+    assert.equal(area().value, "A draft text.");
+    area().setSelectionRange(2, 7);
+    area().scrollTop = 40;
+    dom.window.scrollTo(0, 120);
+    await follow(say(language, "preview.open"));
+    assert.equal(at(), `/plugins/${PLUGIN}/preview/lesson/1`);
+    marked(language);
+    await follow(say(language, "preview.back"));
+    assert.equal(at(), `/plugins/${PLUGIN}/edit/1`);
+    assert.deepEqual([area().value, area().selectionStart, area().selectionEnd, area().scrollTop, dom.window.scrollY], ["A draft text.", 2, 7, 40, 120]);
+  });
+
+  test(`${language}: the course in Learn, and Play at large, where the preview stops`, async () => {
+    await open(`/plugins/${PLUGIN}/preview/learn`, language);
+    marked(language);
+    assert.match(main(), /Cours brouillon[^]*Leçon brouillon/);
+    assert.ok([...doc().querySelectorAll("main a")].every((a) => a.getAttribute("href")!.startsWith(`/plugins/${PLUGIN}/preview`)));
+    await open(`/plugins/${PLUGIN}/preview/play`, language);
+    marked(language);
+    assert.ok(main().startsWith(say(language, "preview.play").split("{{")[0]!));
+    assert.ok(!asked.some((a) => a.path.startsWith("/learn")));
+  });
+
+  test(`${language}: only for the owner`, async () => {
+    refused = { status: 403, error: "only the owner of this plugin can edit its course" };
+    for (const page of ["", "/learn", "/lesson/1", "/practice", "/play"]) {
+      await open(`/plugins/${PLUGIN}/preview${page}`, language);
+      assert.ok(!/brouillon|Bremañ/.test(doc().querySelector("#root")!.textContent!), page);
+      assert.equal(doc().querySelector("[role=note]"), null);
+    }
+    refused = null;
+    asked = [];
+    session(NOBODY);
+    await open(`/plugins/${PLUGIN}/preview`, language);
+    assert.ok(!/brouillon/.test(doc().querySelector("#root")!.textContent!));
+    assert.deepEqual(asked.filter((a) => a.path.startsWith("/editor")), []);
+  });
+}

@@ -1727,3 +1727,9 @@
 {"address":1762,"text":"60 Breton sentences by Alan Kersaudy, in the order his lessons teach them, from the first words on. The French hints are drafts until he has checked them. New sentences come with each new lesson.","label":"catalogue.breton.summary"}
 {"address":1763,"text":"Alan Kersaudy, sentences from his Breton lessons, 2026.","label":"catalogue.breton.citation"}
 {"address":1764,"text":"Learn Breton with a recorded lesson a day: listen, read, then practise its sentences. In French, by Alan Kersaudy.","label":"catalogue.breton.pluginSummary"}
+{"address":1765,"text":"See as a learner","label":"preview.open"}
+{"address":1766,"text":"Preview","label":"preview.title"}
+{"address":1767,"text":"This is your draft, as learners will see it once published. Only you can see this page, and nothing you do here is kept: no progress, no level, no exercise.","label":"preview.note"}
+{"address":1768,"text":"Some of your changes are not saved yet: they are not shown here.","label":"preview.unsaved"}
+{"address":1769,"text":"Back to the editor","label":"preview.back"}
+{"address":1770,"text":"This lesson leads to Play, with any sentence in this language ({{language}}): it has no sentence of its own, or the course is not added. The exercises there do not depend on your course, so the preview stops here.","label":"preview.play"}

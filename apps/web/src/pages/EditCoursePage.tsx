@@ -13,7 +13,8 @@ import { dataText, errorText } from "../lib/data-texts";
 import type { DraftState, DraftSync } from "../lib/draft-sync";
 import { checkWorkingCopy, discardChanges, exportCourse, fetchEditorView, fieldsSource } from "../lib/editor-client";
 import { useLanguageName } from "../lib/language-names";
-import { editPath, navigateTo, pluginPath } from "../lib/routes";
+import { placeKey, useEditorPlace } from "../lib/editor-place";
+import { editPath, navigateTo, pluginPath, previewPath } from "../lib/routes";
 import { usePageTitle } from "../lib/page-title";
 
 /** The editor of a plugin's course, for its owner: its fields, its lessons, publication. */
@@ -59,7 +60,8 @@ function Editor({
   const name = useLanguageName();
   const { agent, did } = useSession();
   const languages = fields.textLanguages;
-  const [chosen, setChosen] = useState(() => (languages.length ? pickLanguage(Object.fromEntries(languages.map((l) => [l, ""])), i18n.language, languages) : ""));
+  const { back, leave } = useEditorPlace(placeKey(did!, plugin, null));
+  const [chosen, setChosen] = useState(() => back?.language ?? (languages.length ? pickLanguage(Object.fromEntries(languages.map((l) => [l, ""])), i18n.language, languages) : ""));
   const language = languages.includes(chosen) ? chosen : languages[0]!;
   const [added, setAdded] = useState("");
   const [publishing, setPublishing] = useState(false);
@@ -141,6 +143,9 @@ function Editor({
               {t("editor.checkButton")}
             </button>
           )}
+          <Link href={previewPath(plugin)} onFollow={() => leave(language)} className={SECONDARY}>
+            {t("preview.open")}
+          </Link>
           <span className="px-1 text-sm text-content-muted">{t(changed ? "editor.hasChanges" : "editor.noChanges")}</span>
         </div>
         {published && (

@@ -57,7 +57,7 @@ browser proves nothing: anyone can send any.
 12. **The link to a recording is tested in the browser, never fetched by the API**, which would otherwise
     request any address somebody types.
 
-Left for later: the learners' view, creating sentences from moments of a recording, restoring an earlier
+Left for later: creating sentences from moments of a recording, restoring an earlier
 version, starting a course in the app, and several teachers for one plugin.
 
 ## Amendment — 2026-12-23: a deleted lesson's name
@@ -72,6 +72,22 @@ a new lesson could take the name of a deleted one, with its links and its learne
 - **Until the publication, the lesson taken out can come back**, as it was, by adding its name again; the page says so.
   The number offered passes over it. A name that was never published is free again after a publication or a discard.
 - The importer is not concerned: a teacher's folder may bring a lesson back under its own `id`.
+
+## Amendment — 2026-12-23: the learners' view
+
+Item E6 of `docs/plan/night/QUEUE-2026-12-23.md`. The owner opens the draft as a learner will see it, at
+`/plugins/<plugin>/preview`, from the course and from each lesson of the editor.
+
+- **It is the learners' own pages** (the course, Learn, a lesson, Play limited to the course), not copies. They take
+  everything that reads or writes progress from one place (`useLearner`); the preview gives them another learner.
+- **That learner is new, has added the course, and lives in the memory of the page.** They finish lessons and answer
+  exercises by the same rules, at the starting level. Nothing is written in the browser, on the server or on the account,
+  and a reload starts again. Reports, votes, levels and practice days are left out: they would count for everybody.
+- **Three routes under `/editor`** serve the draft, assembled as a publication would, to the verified owner alone. An
+  exercise is drawn by the same code as Play, which now writes what was given only afterwards; the answer is judged in the
+  browser, as offline.
+- **The way back** is the same page of the editor, at the same place, text language and selection.
+- Not shown: what surrounds a course on its plugin's page (summary, corpora), which a draft does not change.
 
 ## Consequences
 

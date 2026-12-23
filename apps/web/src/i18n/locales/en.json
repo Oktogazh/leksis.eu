@@ -1343,6 +1343,14 @@
     "noneIn": "You have no lessons in this language yet: {{language}}.",
     "isNext": "Lesson {{n}} is next"
   },
+  "preview": {
+    "open": "See as a learner",
+    "title": "Preview",
+    "note": "This is your draft, as learners will see it once published. Only you can see this page, and nothing you do here is kept: no progress, no level, no exercise.",
+    "unsaved": "Some of your changes are not saved yet: they are not shown here.",
+    "back": "Back to the editor",
+    "play": "This lesson leads to Play, with any sentence in this language ({{language}}): it has no sentence of its own, or the course is not added. The exercises there do not depend on your course, so the preview stops here."
+  },
   "editor": {
     "open": "Edit the course",
     "title": "Edit the course",

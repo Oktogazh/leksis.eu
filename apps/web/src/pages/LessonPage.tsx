@@ -5,12 +5,12 @@ import { useSession } from "../auth/SessionProvider";
 import { AddCourseButton } from "../components/CourseSection";
 import { LessonPlayer, type LessonPlayerHandle } from "../components/LessonPlayer";
 import { LessonText, timecodesOf, useCourseText } from "../components/LessonText";
-import { courseState, courseTitle, fetchLesson, lessonProgress, pickLanguage, pickText, recordLesson, syncLessons } from "../lib/course-client";
+import { courseTitle, pickLanguage, pickText } from "../lib/course-client";
 import { Link } from "../components/Link";
 import { errorText } from "../lib/data-texts";
-import { HttpError, localState, onLocalChange } from "../lib/learn-client";
-import { noteLesson, progressChanged } from "../lib/practice";
-import { learnPath, lessonPath, navigateTo, playPath, pluginPath } from "../lib/routes";
+import { HttpError } from "../lib/learn-client";
+import { useLearner } from "../lib/learner";
+import { navigateTo } from "../lib/routes";
 import { usePageTitle } from "../lib/page-title";
 
 /** While playing: how often what was heard is kept in the browser, and sent. */
@@ -29,6 +29,7 @@ const anchor = (hash: string) => {
 export function LessonPage({ plugin, lessonId }: { plugin: string; lessonId: string }) {
   const { t } = useTranslation();
   const { agent } = useSession();
+  const { fetchLesson, paths } = useLearner();
   const [found, setFound] = useState<{ lesson: LessonView; asOwner: boolean } | null>(null);
   const [error, setError] = useState<Error | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -42,7 +43,7 @@ export function LessonPage({ plugin, lessonId }: { plugin: string; lessonId: str
     return () => {
       stale = true;
     };
-  }, [plugin, lessonId, attempt, agent]);
+  }, [plugin, lessonId, attempt, agent, fetchLesson]);
 
   const status = error instanceof HttpError ? error.status : 0;
   return (
@@ -51,7 +52,7 @@ export function LessonPage({ plugin, lessonId }: { plugin: string; lessonId: str
         <Lesson lesson={found.lesson} asOwner={found.asOwner} />
       ) : (
         <>
-          <Link href={pluginPath(plugin)} className="text-sm text-primary hover:underline">
+          <Link href={paths.pluginPath(plugin)} className="text-sm text-primary hover:underline">
             {t("lesson.back", { course: plugin })}
           </Link>
           {!error && <p className="mt-4 text-content-muted">{t("common.loading")}</p>}
@@ -80,6 +81,7 @@ export function LessonPage({ plugin, lessonId }: { plugin: string; lessonId: str
 /** `asOwner`: a private plugin, read by its owner; its course cannot be added. */
 function Lesson({ lesson, asOwner }: { lesson: LessonView; asOwner: boolean }) {
   const { t, i18n } = useTranslation();
+  const { courseState, lessonProgress, localState, noteLesson, onLocalChange, paths, progressChanged, recordLesson, syncLessons } = useLearner();
   const { course, media } = lesson;
   const plugin = course.plugin;
   const duration = media?.duration ?? null;
@@ -118,13 +120,13 @@ function Lesson({ lesson, asOwner }: { lesson: LessonView; asOwner: boolean }) {
     unkept.current = null;
     kept.current.at = Date.now();
     setProgress(p);
-  }, [plugin, lesson.id, duration]);
+  }, [plugin, lesson.id, duration, lessonProgress, noteLesson, recordLesson]);
 
   const send = useCallback(() => {
     keep();
     kept.current.sentAt = Date.now();
     void syncLessons().then(() => setProgress(lessonProgress(plugin, lesson.id)));
-  }, [keep, plugin, lesson.id]);
+  }, [keep, plugin, lesson.id, lessonProgress, syncLessons]);
 
   const onProgress = useCallback(
     (second: number, played: PlayedRange[]) => {
@@ -142,7 +144,7 @@ function Lesson({ lesson, asOwner }: { lesson: LessonView; asOwner: boolean }) {
   const { listened } = progress;
   useEffect(() => {
     if (listened) void syncLessons();
-  }, [listened]);
+  }, [listened, syncLessons]);
 
   useEffect(() => {
     recordLesson(plugin, lesson.id, { opened: true }, duration);
@@ -156,7 +158,7 @@ function Lesson({ lesson, asOwner }: { lesson: LessonView; asOwner: boolean }) {
       window.removeEventListener("pagehide", send);
       send();
     };
-  }, [plugin, lesson.id, duration, send]);
+  }, [plugin, lesson.id, duration, send, noteLesson, recordLesson]);
 
   usePageTitle(title, ofCourse);
 
@@ -179,7 +181,7 @@ function Lesson({ lesson, asOwner }: { lesson: LessonView; asOwner: boolean }) {
 
   // A finished lesson leads to Play: its sentences and those of the lessons before it, or the language
   // at large when the course is not added or the lesson has none.
-  const play = playPath(course.teaches, added && lesson.practice?.addresses.length ? plugin : null);
+  const play = paths.playPath(course.teaches, added && lesson.practice?.addresses.length ? plugin : null);
   const finish = () => {
     recordLesson(plugin, lesson.id, { finished: true }, duration);
     send();
@@ -191,7 +193,7 @@ function Lesson({ lesson, asOwner }: { lesson: LessonView; asOwner: boolean }) {
 
   return (
     <>
-      <Link href={added ? learnPath(plugin) : pluginPath(plugin)} className="text-sm text-primary hover:underline">
+      <Link href={added ? paths.learnPath(plugin) : paths.pluginPath(plugin)} className="text-sm text-primary hover:underline">
         {t("lesson.back", { course: ofCourse })}
       </Link>
       <p className="mt-5 text-sm text-content-muted">{t("lesson.position", { n: lesson.position, total: course.lessons })}</p>
@@ -275,6 +277,7 @@ function Neighbour({
   end?: boolean;
 }) {
   const { i18n } = useTranslation();
+  const { lessonPath } = useLearner().paths;
   if (!lesson) return null;
   return (
     <Link href={lessonPath(plugin, lesson.id)} className={`rounded-2xl border bg-surface px-4 py-3 hover:border-primary ${end ? "sm:col-start-2 sm:text-right" : ""}`}>

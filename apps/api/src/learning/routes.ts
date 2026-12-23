@@ -59,7 +59,7 @@ async function body<T>(c: Context): Promise<T> {
   }
 }
 
-function languageParam(v: string | undefined, name: string): string {
+export function languageParam(v: string | undefined, name: string): string {
   const tag = normalizeLanguageTag(v ?? "");
   if (!isValidLanguageTag(tag)) throw new LearnError(400, `invalid ${name}`);
   return tag;

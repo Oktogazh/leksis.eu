@@ -10,6 +10,8 @@ import {
   COURSE_ID_RE,
   LESSON_ID_RE,
   courseIssue,
+  COURSE_LIMITS,
+  LEARNING_SETTINGS,
   type AccountMethod,
   type CourseCheckResponse,
   type CourseContent,
@@ -23,6 +25,7 @@ import {
   type FieldsConflict,
   type LessonConflict,
   type LessonContent,
+  type PreviewExerciseRequest,
   type RefusedContent,
   type SaveFieldsRequest,
   type SaveLessonRequest,
@@ -30,9 +33,10 @@ import {
   type WorkingCopyRequest,
 } from "@leksis/types";
 import { AccountError, type AccountVerifier } from "../account/verify";
-import { clientIp, Limiter } from "../learning/routes";
-import { LearnError } from "../learning/service";
+import { clientIp, languageParam, Limiter } from "../learning/routes";
+import { LearnError, LearningService } from "../learning/service";
 import { practiceCorpora, publishCourse } from "./publish";
+import { lessonView } from "./read";
 import { courseRenderer } from "./renderer";
 import {
   assembleCourse,
@@ -42,6 +46,7 @@ import {
   draftFieldsIssues,
   draftLessonIssues,
   hasChanges,
+  previewCourse,
   publishedFields,
   publishedLesson,
   removedLessons,
@@ -255,6 +260,7 @@ export function editorRoutes(db: Database, accounts: AccountVerifier): Hono {
   const app = new Hono();
   // Before the token is looked at: checking one may ask another server for a key.
   const requests = new Limiter(4_000);
+  const learning = new LearningService(db);
 
   app.onError((err, c) => {
     if (err instanceof EditorError) return c.json({ error: err.message, ...err.data }, err.status);
@@ -310,6 +316,39 @@ export function editorRoutes(db: Database, accounts: AccountVerifier): Hono {
     const id = lessonParam(c);
     const b = await body<SaveLessonRequest>(c);
     return c.json(await saveLesson(db, plugin, id, did, { lesson: b.lesson as LessonContent, from: text(b.from) }));
+  });
+  // The learners' view: the working copy in the shape of the published course. Nothing is written.
+  const preview = async (plugin: string, did: string) => {
+    const s = await readState(direct(db), plugin, did);
+    const content = assembleCourse(s);
+    return { content, course: previewCourse(content, s.course.revision, s.pluginTitle) };
+  };
+  app.get("/:plugin/preview", async (c) => {
+    const { plugin, did } = await caller(c, ACCOUNT_METHODS.editorPreview);
+    return c.json((await preview(plugin, did)).course);
+  });
+  app.get("/:plugin/preview/lessons/:lesson", async (c) => {
+    const { plugin, did } = await caller(c, ACCOUNT_METHODS.editorPreviewLesson);
+    const id = lessonParam(c);
+    const { content, course } = await preview(plugin, did);
+    const i = content.lessons.findIndex((l) => l.id === id);
+    if (i < 0) throw new EditorError(404, "lesson not found");
+    return c.json(lessonView(course, i, content.lessons[i]!));
+  });
+  app.post("/:plugin/preview/next", async (c) => {
+    const { plugin, did } = await caller(c, ACCOUNT_METHODS.editorPreviewNext);
+    const { content } = await preview(plugin, did);
+    const b = await body<PreviewExerciseRequest>(c);
+    const list = (v: unknown, max: number): string[] => {
+      if (!Array.isArray(v) || v.length > max || !v.every((x) => typeof x === "string" && x.length <= 254)) throw new EditorError(400, "invalid lesson");
+      return v as string[];
+    };
+    const done = new Set(list(b.lessons, COURSE_LIMITS.lessons));
+    const seen = list(b.seen, LEARNING_SETTINGS.recentWindow);
+    const hints = list(b.hints, 21).map((tag) => languageParam(tag, "hint"));
+    const practices = content.lessons.flatMap((l) => (l.practice && done.has(l.id) ? [l.practice] : []));
+    const next = await learning.preview(content.teaches, practices, seen, hints);
+    return next ? c.json(next) : c.json({ error: "no playable item in this language" }, 404);
   });
   app.get("/:plugin/sentences", async (c) => {
     const { plugin, did } = await caller(c, ACCOUNT_METHODS.editorSentences);

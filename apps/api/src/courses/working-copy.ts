@@ -12,10 +12,12 @@ import {
   type CourseDraftDoc,
   type CourseFields,
   type CourseIssue,
+  type CourseView,
   type LessonContent,
   type LessonDoc,
   type Localized,
 } from "@leksis/types";
+import { titleFor } from "./publish";
 
 export interface CourseState {
   course: CourseDoc;
@@ -87,6 +89,22 @@ export function assembleCourse(s: CourseState): CourseContent {
       const l = currentLesson(s, id);
       return { ...l, title: written(l.title), text: written(l.text) };
     }),
+  };
+}
+
+/** The working copy as its course page would show it, once published. */
+export function previewCourse(c: CourseContent, revision: number, pluginTitle: string): CourseView {
+  return {
+    plugin: c.plugin,
+    title: c.title ?? null,
+    pluginTitle: titleFor(c) ?? pluginTitle,
+    description: c.description ?? null,
+    teaches: c.teaches,
+    textLanguages: c.textLanguages,
+    rhythm: c.rhythm ?? null,
+    version: c.version,
+    revision,
+    lessons: c.lessons.map((l) => ({ id: l.id, title: l.title, duration: l.media?.duration ?? null, sentences: l.practice?.addresses.length ?? 0 })),
   };
 }
 

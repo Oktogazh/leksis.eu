@@ -3,11 +3,12 @@ import { useTranslation } from "react-i18next";
 import { ownEntry, type CourseView, type LessonSummary } from "@leksis/types";
 import { LanguageBar } from "../components/LanguageBar";
 import { Link } from "../components/Link";
-import { courseMinutes, courseState, courseTitle, pickLanguage, pickText, syncLessons } from "../lib/course-client";
+import { courseMinutes, courseTitle, pickLanguage, pickText, syncLessons } from "../lib/course-client";
 import { chooseCourse, coursePlace } from "../lib/course-place";
 import { useLanguageName } from "../lib/language-names";
-import { fetchMe, localState, onLocalChange, setPreference } from "../lib/learn-client";
-import { learnLanguagePath, learnPath, lessonPath, navigateTo, playPath, pluginPath, storePath } from "../lib/routes";
+import { fetchMe, localState, setPreference } from "../lib/learn-client";
+import { useLearner } from "../lib/learner";
+import { learnLanguagePath, learnPath, navigateTo, storePath } from "../lib/routes";
 import { usePageTitle } from "../lib/page-title";
 import { useCourses } from "../lib/use-courses";
 
@@ -54,7 +55,7 @@ export function LearnPage({ course: asked, language }: { course: string | null; 
         </label>
       )}
       {course ? (
-        <Course course={course} />
+        <LearnCourse course={course} />
       ) : waiting ? (
         <p className="text-content-muted">{t("common.loading")}</p>
       ) : (
@@ -73,8 +74,10 @@ export function LearnPage({ course: asked, language }: { course: string | null; 
   );
 }
 
-function Course({ course }: { course: CourseView }) {
+/** The lessons of a course, with the one to take next. */
+export function LearnCourse({ course }: { course: CourseView }) {
   const { t, i18n } = useTranslation();
+  const { courseState, localState, onLocalChange, paths } = useLearner();
   const { plugin, lessons, textLanguages } = course;
   const { me } = useSyncExternalStore(onLocalChange, localState);
   const { done } = courseState(plugin, me);
@@ -87,7 +90,7 @@ function Course({ course }: { course: CourseView }) {
       </h1>
       <p className="mt-0.5 text-sm text-content-muted">
         {t("course.progress", { done: finished, total: lessons.length })}{" "}
-        <Link href={pluginPath(plugin)} className="text-primary hover:underline">
+        <Link href={paths.pluginPath(plugin)} className="text-primary hover:underline">
           {t("course.see")}
         </Link>
       </p>
@@ -103,7 +106,7 @@ function Course({ course }: { course: CourseView }) {
               <Minutes lesson={next.lesson} before=" · " />
             </p>
           </div>
-          <Link href={lessonPath(plugin, next.lesson.id)} className={PRIMARY}>
+          <Link href={paths.lessonPath(plugin, next.lesson.id)} className={PRIMARY}>
             {t("course.open")}
           </Link>
         </section>
@@ -113,7 +116,7 @@ function Course({ course }: { course: CourseView }) {
         {lessons.map((l) =>
           l === next?.lesson ? null : (
             <li key={l.id}>
-              <Link href={lessonPath(plugin, l.id)} className="flex min-h-[2.75rem] items-center justify-between gap-4 py-2.5 hover:text-primary">
+              <Link href={paths.lessonPath(plugin, l.id)} className="flex min-h-[2.75rem] items-center justify-between gap-4 py-2.5 hover:text-primary">
                 <span className="min-w-0 text-content">
                   <Title lesson={l} languages={textLanguages} />
                 </span>
@@ -126,7 +129,7 @@ function Course({ course }: { course: CourseView }) {
 
       {finished > 0 && (
         <p className="mt-4">
-          <Link href={playPath(course.teaches, plugin)} className="text-primary hover:underline">
+          <Link href={paths.playPath(course.teaches, plugin)} className="text-primary hover:underline">
             {t("course.practise")}
           </Link>
         </p>

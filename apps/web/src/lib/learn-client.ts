@@ -73,7 +73,7 @@ interface QueuedAttempt extends AttemptRequest {
   language?: string;
 }
 
-interface LocalState {
+export interface LocalState {
   secret: string | null;
   learner: string | null;
   queue: QueuedAttempt[];
@@ -93,7 +93,7 @@ interface LocalState {
   contests: number;
 }
 
-const empty = (): LocalState => ({ secret: null, learner: null, queue: [], reserve: {}, ratings: {}, me: null, study: null, hint: null, keyboard: true, ownKeyboards: [], contests: 0 });
+export const empty = (): LocalState => ({ secret: null, learner: null, queue: [], reserve: {}, ratings: {}, me: null, study: null, hint: null, keyboard: true, ownKeyboards: [], contests: 0 });
 
 let S: LocalState = load();
 function load(): LocalState {
@@ -303,9 +303,13 @@ async function fetchRound({ language, course }: RoundSource, hints: readonly str
     q.set("hint", hint);
     q.set("hintElse", others.join(","));
   }
-  // An item too short to mask is skipped: try a few draws.
+  return roundFrom(() => http<NextItemResponse>("GET", `/learn/next?${q}`), hint);
+}
+
+/** A playable round, from what `draw` gives. An item too short to mask is skipped: a few draws are tried. */
+export async function roundFrom(draw: () => Promise<NextItemResponse>, hint: string | null): Promise<Round> {
   for (let i = 0; ; i++) {
-    const next = await http<NextItemResponse>("GET", `/learn/next?${q}`);
+    const next = await draw();
     try {
       return prepare(next, hint);
     } catch (err) {
@@ -380,7 +384,7 @@ export interface AnswerResult {
 }
 
 /** The server's scoring (apps/api/src/learning/masks.ts), for a verdict shown offline. */
-function localVerdict(round: Round, answer: string, attempt: 1 | 2, hintShown: boolean): AttemptVerdict {
+export function localVerdict(round: Round, answer: string, attempt: 1 | 2, hintShown: boolean): AttemptVerdict {
   const base = round.item.language.split("-")[0] ?? round.item.language;
   const c = comparer(answer, round.mask.answers, base, round.mask.kind !== "word-minus-first");
   if (c.juste) return "correct";

@@ -5,6 +5,14 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
 
+## The learners' view in the course editor (not released yet)
+
+- **"See as a learner"**, on the course and on each lesson of the editor, opens the learners' own pages with the draft in
+  them: the course, its lessons with recording and text, and their exercises. Marked "Preview" throughout.
+- **Nothing done there is kept**: no progress, level, attempt, gap or practice day. Only the owner can open it.
+- **"Back to the editor"** returns to the same place, text language and selection.
+- ADR-0025, amendment "the learners' view". Interface corpus 1.26.0.
+
 ## The docs, the plugins and the course check in French (not released yet)
 
 - **The seven docs pages are in French** when the interface is: drafts, and the page says so. The same address and the

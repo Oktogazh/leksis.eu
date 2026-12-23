@@ -118,3 +118,16 @@ export interface EditorSentencesResponse {
   language: string;
   corpora: { key: string; title: string; sentences: { address: number; text: string }[] }[];
 }
+
+// The learners' view: GET /editor/:plugin/preview is a `CourseView` and GET
+// /editor/:plugin/preview/lessons/:lesson a `LessonView`, of the working copy as it would be published.
+
+/** POST /editor/:plugin/preview/next: an exercise (`NextItemResponse`) of the working copy, for someone new to it. */
+export interface PreviewExerciseRequest {
+  /** The lessons finished in this preview: their sentences are practised. */
+  lessons: string[];
+  /** Exercise keys of the sentences already given in it, the last one last. */
+  seen: string[];
+  /** The languages of the translation, the first wanted most. */
+  hints: string[];
+}

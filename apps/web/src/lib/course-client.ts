@@ -104,14 +104,10 @@ export function lessonProgress(plugin: string, lesson: string): LocalProgress {
   return readAll()[keyOf(plugin, lesson)] ?? { played: [], listened: false, doneAt: null, position: 0 };
 }
 
-/** Note what happened in a lesson. Call `syncLessons` to send it. */
-export function recordLesson(
-  plugin: string,
-  lesson: string,
-  event: LessonProgressRequest & { position?: number },
-  duration: number | null,
-): LocalProgress {
-  const p = lessonProgress(plugin, lesson);
+export type LessonEvent = LessonProgressRequest & { position?: number };
+
+/** What `event` makes of the progress in a lesson. */
+export function progressAfter(p: LocalProgress, event: LessonEvent, duration: number | null): LocalProgress {
   const played = p.listened || duration === null ? [] : mergePlayed([...p.played, ...(event.played ?? [])], duration);
   const listened = p.listened || (duration !== null && listenedInFull(played, duration));
   const next: LocalProgress = {
@@ -124,6 +120,12 @@ export function recordLesson(
   if (p.unsent || news) {
     next.unsent = { ...p.unsent, ...(event.opened ? { opened: true } : {}), ...(event.finished ? { finished: true } : {}) };
   }
+  return next;
+}
+
+/** Note what happened in a lesson. Call `syncLessons` to send it. */
+export function recordLesson(plugin: string, lesson: string, event: LessonEvent, duration: number | null): LocalProgress {
+  const next = progressAfter(lessonProgress(plugin, lesson), event, duration);
   write(keyOf(plugin, lesson), next);
   return next;
 }

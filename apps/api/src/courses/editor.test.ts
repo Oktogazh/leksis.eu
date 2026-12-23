@@ -12,7 +12,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { Secp256k1Keypair } from "@atproto/crypto";
 import { createServiceJwt } from "@atproto/xrpc-server";
-import { ACCOUNT_METHODS, courseDirectory, LEKSIS_SERVICE_DID, type AccountMethod, type CourseContent, type CourseDoc, type CourseEditorView, type EditorLesson, type LessonContent, type RefusedContent } from "@leksis/types";
+import { ACCOUNT_METHODS, courseDirectory, LEKSIS_SERVICE_DID, type AccountMethod, type CourseContent, type CourseDoc, type CourseEditorView, type EditorLesson, type LessonContent, type NextItemResponse, type RefusedContent } from "@leksis/types";
 import { aql, Database } from "arangojs";
 import { Hono } from "hono";
 import { AccountVerifier } from "../account/verify";
@@ -141,6 +141,7 @@ test("the routes: owner only, conflicts, publication, imports kept off", { skip:
   const all = [
     [M.editorCourse, "GET", base], [M.editorSaveCourse, "PUT", base], [M.editorLesson, "GET", `${base}/lessons/1`],
     [M.editorSaveLesson, "PUT", `${base}/lessons/1`], [M.editorSentences, "GET", `${base}/sentences`], [M.editorCheck, "GET", `${base}/check`],
+    [M.editorPreview, "GET", `${base}/preview`], [M.editorPreviewLesson, "GET", `${base}/preview/lessons/1`], [M.editorPreviewNext, "POST", `${base}/preview/next`],
     [M.editorPublish, "POST", `${base}/publish`], [M.editorDiscard, "POST", `${base}/discard`], [M.editorExport, "GET", `${base}/export`],
   ] as const;
 
@@ -180,6 +181,56 @@ test("the routes: owner only, conflicts, publication, imports kept off", { skip:
     // Back to what is published: no draft is left.
     const back = await lesson("1");
     await save("1", l.lesson, back.tag);
+    assert.equal((await view()).changed, false);
+  });
+
+  await t.test("the learners' view: the draft, as the pages of learners get it, and nothing stored", async () => {
+    const preview = async (path = "") => (await call(OWNER, path ? M.editorPreviewLesson : M.editorPreview, "GET", `${base}/preview${path}`)).body as unknown;
+    const open = async (path: string) => (await app.request(path)).json();
+    const next = (body: unknown) => call(OWNER, M.editorPreviewNext, "POST", `${base}/preview/next`, body);
+    const everything = async () => {
+      const names = (await db.listCollections()).map((c) => c.name).sort();
+      return Promise.all(names.map(async (n) => [n, await (await db.query(aql`FOR d IN ${db.collection(n)} SORT d._key RETURN [d._key, d._rev]`)).all()]));
+    };
+    // Without a draft, exactly what is public, but for the plugin's name: a publication gives it the course's.
+    const pluginTitle = "Leksis test course (lxc-02)";
+    assert.deepEqual(await preview(), { ...((await open("/courses/lxc-learning")) as object), pluginTitle });
+    for (const id of ["1", "2", "3"]) {
+      const shown = (await open(`/courses/lxc-learning/lessons/${id}`)) as { course: object };
+      assert.deepEqual(await preview(`/lessons/${id}`), { ...shown, course: { ...shown.course, pluginTitle } });
+    }
+
+    const [v, l] = [await view(), await lesson("3")];
+    const fields = { ...v.fields, title: { en: "DRAFT course", fr: " " }, lessons: ["3", "1", "2", "new"] };
+    const { tag } = (await call(OWNER, M.editorSaveCourse, "PUT", base, { fields, from: v.tag })).body as { tag: string };
+    const saved = await save("3", { ...l.lesson, text: { en: "DRAFT text", fr: "" }, practice: { corpus: "lxc-learning", addresses: [6, 7] } }, l.tag);
+    const before = await everything();
+    const course1 = (await preview()) as { title: unknown; pluginTitle: string; lessons: { id: string; sentences: number }[] };
+    assert.deepEqual([course1.title, course1.pluginTitle], [{ en: "DRAFT course" }, "DRAFT course"]);
+    assert.deepEqual(course1.lessons.map((x) => [x.id, x.sentences]), [["3", 2], ["1", 3], ["2", 2], ["new", 0]]);
+    const three = (await preview("/lessons/3")) as { text: unknown; position: number; previous: unknown; next: { id: string } };
+    assert.deepEqual([three.text, three.position, three.previous, three.next.id], [{ en: "DRAFT text" }, 1, null, "1"]);
+    assert.equal((await call(OWNER, M.editorPreviewLesson, "GET", `${base}/preview/lessons/9`)).status, 404);
+
+    // Its exercises: the draft's sentences only, all before any comes back, at the level of a new learner.
+    const seen: string[] = [];
+    for (let i = 0; i < 6; i++) {
+      const r = await next({ lessons: ["3", "gone"], seen, hints: ["qtq", "fr"] });
+      assert.equal(r.status, 200);
+      const { item, learner, lately } = r.body as NextItemResponse;
+      assert.ok([6, 7].includes(item.origin!.address));
+      assert.deepEqual([learner.rating.r, learner.plays, lately], [300, 0, []]);
+      assert.notEqual(`s:${item.key}`, seen.at(-1));
+      seen.push(`s:${item.key}`);
+    }
+    assert.equal(new Set(seen).size, 2);
+    for (const lessons of [[], ["new"]]) assert.equal((await next({ lessons, seen: [], hints: [] })).status, 404);
+    for (const body of [{}, { lessons: "3", seen: [], hints: [] }, { lessons: ["3"], seen: [1], hints: [] }, { lessons: ["3"], seen: [], hints: ["not a tag"] }]) assert.equal((await next(body)).status, 400);
+    assert.deepEqual(await everything(), before, "nothing is written");
+    for (const path of ["/courses/lxc-learning", "/courses/lxc-learning/lessons/3"]) assert.doesNotMatch(JSON.stringify(await open(path)), /DRAFT/);
+
+    await save("3", l.lesson, (saved.body as { tag: string }).tag);
+    await call(OWNER, M.editorSaveCourse, "PUT", base, { fields: v.fields, from: tag });
     assert.equal((await view()).changed, false);
   });
 

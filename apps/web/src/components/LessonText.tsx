@@ -1,15 +1,17 @@
 import { useLayoutEffect, useMemo, useRef, type MouseEvent } from "react";
 import { createCourseRenderer, type CourseRenderer, type RenderedText } from "@leksis/course";
-import { lessonPath, navigateTo } from "../lib/routes";
+import { useLearner } from "../lib/learner";
+import { navigateTo } from "../lib/routes";
 
 let renderer: CourseRenderer | null = null;
 
 /** A text of a course as safe HTML (ADR-0023 §6), its lesson links pointing at this plugin's lessons. */
 export function useCourseText(markdown: string, plugin: string): RenderedText {
+  const { lessonPath } = useLearner().paths;
   return useMemo(() => {
     renderer ??= createCourseRenderer(window);
     return renderer(markdown, { lessonHref: (lesson, second) => lessonPath(plugin, lesson, second) });
-  }, [markdown, plugin]);
+  }, [markdown, plugin, lessonPath]);
 }
 
 /** The seconds a text points at, in order, each once. */

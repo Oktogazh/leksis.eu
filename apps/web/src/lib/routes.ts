@@ -38,6 +38,8 @@ export type Section =
   | { kind: "lesson"; plugin: string; lesson: string }
   /** The editor of a plugin's course, or of one of its lessons. */
   | { kind: "edit"; plugin: string; lesson: string | null }
+  /** The draft of a course as its learners will see it, for its owner. */
+  | { kind: "preview"; plugin: string; page: PreviewKind; lesson: string | null }
   /** `language`: the one whose sentences are listed. */
   | { kind: "corpus"; key: string; language: string | null }
   /** Translating a corpus into a language, one sentence at a time. */
@@ -45,6 +47,12 @@ export type Section =
   /** `page` is a docs page slug; null opens the first page. */
   | { kind: "docs"; page: string | null }
   | { kind: "dictionary" };
+
+/**
+ * The pages of a preview: the course on its plugin's page, the course in Learn, a lesson, the practice of
+ * its lessons, and Play at large, which holds nothing of the course.
+ */
+export type PreviewKind = "course" | "learn" | "lesson" | "practice" | "play";
 
 export function sectionFromLocation(): Section {
   const segments = window.location.pathname.split("/").filter((s) => s !== "");
@@ -68,6 +76,12 @@ export function sectionFromLocation(): Section {
   if (plugins && segments[2] === "edit" && segments.length <= 4) {
     return { kind: "edit", plugin: decodeURIComponent(second!), lesson: segments[3] ? decodeURIComponent(segments[3]) : null };
   }
+  if (plugins && segments[2] === "preview" && segments.length <= 5) {
+    const [page = "course", lesson] = segments.slice(3);
+    const plugin = decodeURIComponent(second!);
+    if (page === "lesson" && lesson) return { kind: "preview", plugin, page, lesson: decodeURIComponent(lesson) };
+    return { kind: "preview", plugin, page: page === "learn" || page === "practice" || page === "play" ? page : "course", lesson: null };
+  }
   if (head === "corpus" && segments.length === 4 && segments[2] === "translate") {
     return { kind: "translate", corpus: decodeURIComponent(second!), language: normalizeLanguageTag(decodeURIComponent(segments[3]!)) };
   }
@@ -85,6 +99,8 @@ export const lessonPath = (plugin: string, lesson: string, second?: number | nul
   `${pluginPath(plugin)}/lesson/${encodeURIComponent(lesson)}${typeof second === "number" ? `#${second}` : ""}`;
 export const editPath = (plugin: string, lesson?: string | null): string =>
   `${pluginPath(plugin)}/edit${lesson ? `/${encodeURIComponent(lesson)}` : ""}`;
+export const previewPath = (plugin: string, page: PreviewKind = "course", lesson?: string | null, second?: number | null): string =>
+  `${pluginPath(plugin)}/preview${page === "course" ? "" : `/${page}`}${lesson ? `/${encodeURIComponent(lesson)}` : ""}${typeof second === "number" ? `#${second}` : ""}`;
 export const corpusPath = (key: string, language?: string | null): string =>
   `/corpus/${encodeURIComponent(key)}${language ? `?l=${encodeURIComponent(language)}` : ""}`;
 /** `address`: open at this sentence. `filter`: which sentences follow it, those to translate by default. */

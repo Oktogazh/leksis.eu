@@ -1,10 +1,10 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { nextLesson, ownEntry, type CourseView, type LessonSummary } from "@leksis/types";
-import { courseMinutes, courseState, courseTitle, fetchCourse, pickLanguage, pickText, setCourseAdded } from "../lib/course-client";
+import { courseMinutes, courseTitle, pickLanguage, pickText } from "../lib/course-client";
 import { errorText } from "../lib/data-texts";
-import { fetchMe, localState, onLocalChange, setPreference } from "../lib/learn-client";
-import { editPath, playPath, lessonPath } from "../lib/routes";
+import { useLearner } from "../lib/learner";
+import { editPath } from "../lib/routes";
 import { LessonText, useCourseText } from "./LessonText";
 import { Link } from "./Link";
 
@@ -27,6 +27,7 @@ export function AddCourseButton({ plugin, teaches }: { plugin: string; teaches: 
 
 /** Adding a course also makes its language the one studied; removing it leaves that as it is. */
 function useAdding(plugin: string, teaches: string) {
+  const { setCourseAdded, setPreference } = useLearner();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const set = async (added: boolean) => {
@@ -47,6 +48,7 @@ function useAdding(plugin: string, teaches: string) {
 /** The course of a plugin on its page: what it is, its lessons (all open), and the learner's place in it. */
 export function CourseSection({ plugin, isPrivate, isOwner }: { plugin: string; isPrivate: boolean; isOwner: boolean }) {
   const { t } = useTranslation();
+  const { fetchCourse, refresh } = useLearner();
   const [course, setCourse] = useState<CourseView | null>(null);
   const [error, setError] = useState("");
 
@@ -58,11 +60,11 @@ export function CourseSection({ plugin, isPrivate, isOwner }: { plugin: string; 
       .then((c) => !stale && setCourse(c))
       .catch((err: Error) => !stale && setError(errorText(err)));
     // The learner's place may have moved on another device.
-    if (localState().secret) fetchMe().catch(() => undefined);
+    refresh();
     return () => {
       stale = true;
     };
-  }, [plugin]);
+  }, [plugin, fetchCourse, refresh]);
 
   if (error) return <p role="alert" className="text-danger">{t("course.loadError", { message: error })}</p>;
   if (!course) return <p className="text-content-muted">{t("common.loading")}</p>;
@@ -71,6 +73,7 @@ export function CourseSection({ plugin, isPrivate, isOwner }: { plugin: string; 
 
 function Course({ course, isPrivate, isOwner }: { course: CourseView; isPrivate: boolean; isOwner: boolean }) {
   const { t, i18n } = useTranslation();
+  const { courseState, localState, onLocalChange, paths } = useLearner();
   const { plugin, lessons, rhythm, textLanguages } = course;
   const { me } = useSyncExternalStore(onLocalChange, localState);
   const state = courseState(plugin, me);
@@ -106,12 +109,12 @@ function Course({ course, isPrivate, isOwner }: { course: CourseView; isPrivate:
             <>
               <div className="flex flex-wrap items-center gap-2">
                 {next && (
-                  <Link href={lessonPath(plugin, next.id)} className={PRIMARY}>
+                  <Link href={paths.lessonPath(plugin, next.id)} className={PRIMARY}>
                     {t(done.length ? "course.continue" : "course.start", { n: lessons.indexOf(next) + 1 })}
                   </Link>
                 )}
                 {done.length > 0 && (
-                  <Link href={playPath(course.teaches, plugin)} className={next ? SECONDARY : PRIMARY}>
+                  <Link href={paths.playPath(course.teaches, plugin)} className={next ? SECONDARY : PRIMARY}>
                     {t("course.practise")}
                   </Link>
                 )}
@@ -147,7 +150,7 @@ function Course({ course, isPrivate, isOwner }: { course: CourseView; isPrivate:
               key={l.id}
               lesson={l}
               languages={textLanguages}
-              href={isPrivate && !isOwner ? null : lessonPath(plugin, l.id)}
+              href={isPrivate && !isOwner ? null : paths.lessonPath(plugin, l.id)}
               done={ownEntry(state.done, l.id) !== undefined}
               last={state.lastLesson === l.id}
               review={!!rhythm?.reviewEvery && (i + 1) % rhythm.reviewEvery === 0}

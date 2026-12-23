@@ -505,6 +505,7 @@ never a real account; a restart of it changes its keys, so restart the API too.
 | K-12 | the deploy's imports | on the previous release's data, twice |
 | K-13 | the side menu | with and without a course, logged in or not, at 375 px, 1024 px and 1280 px (always open), in English and French; Escape, a click beside it and "back" close it, Tab stays inside, the focus goes back to its button |
 | K-14 | My library | at the top of `/plugins`, only for those who added a course; opens the course in Learn |
+| K-15 | the learners' view | from the editor, for the owner only: the draft on the course page, in Learn, on a lesson (recording, moments, links) and in its exercises, always marked "Preview", at 375 px too; nothing stored; back to the same place of the editor. Automated: the routes with `EDITOR_TEST_DB` (`editor.test.ts`), the pages in `preview.test.ts` |
 
 **Translating, choosing, commenting** (ADR-0026). On a scratch database holding `flores200`, `leksis-interface`,
 `uk-learning` and the two fixtures, **never on production, and never a language somebody is waiting to add himself**.

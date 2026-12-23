@@ -1611,3 +1611,9 @@
 {"address":1762,"text":"60 phrases en breton d’Alan Kersaudy, dans l’ordre où ses leçons les enseignent, dès les premiers mots. Les aides en français sont des brouillons tant qu’il ne les a pas vérifiées. De nouvelles phrases arrivent avec chaque nouvelle leçon.","from":"en","sourceHash":"57a7e3c03f","state":"to-verify"}
 {"address":1763,"text":"Alan Kersaudy, phrases de ses leçons de breton, 2026.","from":"en","sourceHash":"8997c613f8","state":"to-verify"}
 {"address":1764,"text":"Apprenez le breton avec une leçon enregistrée par jour : écoutez, lisez, puis pratiquez ses phrases. En français, par Alan Kersaudy.","from":"en","sourceHash":"dde7301348","state":"to-verify"}
+{"address":1765,"text":"Voir comme un apprenant","from":"en","sourceHash":"5939cc8076","state":"to-verify"}
+{"address":1766,"text":"Aperçu","from":"en","sourceHash":"324b134f57","state":"to-verify"}
+{"address":1767,"text":"C’est votre brouillon, tel que les apprenants le verront une fois publié. Vous seul voyez cette page, et rien de ce que vous y faites n’est gardé : ni progrès, ni niveau, ni exercice.","from":"en","sourceHash":"fe5bedf496","state":"to-verify"}
+{"address":1768,"text":"Certaines de vos modifications ne sont pas encore enregistrées : elles n’apparaissent pas ici.","from":"en","sourceHash":"718db14cab","state":"to-verify"}
+{"address":1769,"text":"Retour à l’éditeur","from":"en","sourceHash":"3ce903612c","state":"to-verify"}
+{"address":1770,"text":"Cette leçon mène à Jouer, avec n’importe quelle phrase dans cette langue ({{language}}) : elle n’a pas de phrases à elle, ou le cours n’est pas ajouté. Les exercices n’y dépendent pas de votre cours, donc l’aperçu s’arrête ici.","from":"en","sourceHash":"a83c1f2a78","state":"to-verify"}

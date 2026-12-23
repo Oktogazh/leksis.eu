@@ -20,7 +20,8 @@ import { pickLanguage, pickText, withText } from "../lib/course-client";
 import { errorText, issueText } from "../lib/data-texts";
 import type { DraftState, DraftSync } from "../lib/draft-sync";
 import { fetchEditorView, fetchSentences, lessonSource } from "../lib/editor-client";
-import { docsPath, editPath, lessonPath, navigateTo } from "../lib/routes";
+import { placeKey, useEditorPlace } from "../lib/editor-place";
+import { docsPath, editPath, lessonPath, navigateTo, previewPath } from "../lib/routes";
 import { roundSecond, setTimecode } from "../lib/timecode-edit";
 import { usePageTitle } from "../lib/page-title";
 
@@ -101,7 +102,10 @@ function Editor({
 }) {
   const { t, i18n } = useTranslation();
   const languages = useMemo(() => view?.fields.textLanguages ?? Object.keys({ ...lesson.text, ...lesson.title }), [view, lesson]);
-  const [chosen, setChosen] = useState(() => pickLanguage(lesson.text, i18n.language, languages));
+  const { did } = useSession();
+  const area = useRef<HTMLTextAreaElement>(null);
+  const { back, leave } = useEditorPlace(placeKey(did!, plugin, lesson.id), area);
+  const [chosen, setChosen] = useState(() => back?.language ?? pickLanguage(lesson.text, i18n.language, languages));
   const language = languages.includes(chosen) ? chosen : (languages[0] ?? "en");
   const markdown = lesson.text[language] ?? "";
   const shown = useDeferredValue(markdown);
@@ -109,11 +113,10 @@ function Editor({
   const marks = useMemo(() => timecodesOf(text), [text]);
   const { media } = lesson;
 
-  const area = useRef<HTMLTextAreaElement>(null);
   const player = useRef<LessonPlayerHandle>(null);
   const [current, setCurrent] = useState<number | null>(null);
   const [reachable, setReachable] = useState(true);
-  const [pane, setPane] = useState<"write" | "preview">("write");
+  const [pane, setPane] = useState<"write" | "preview">(back?.pane ?? "write");
   const [said, setSaid] = useState<{ text: string; problem: boolean } | null>(null);
 
   const change = (part: Partial<LessonContent>) => sync.change({ ...lesson, ...part });
@@ -194,6 +197,11 @@ function Editor({
         <h1 className="text-3xl font-semibold tracking-tight text-content" lang={language}>
           {title}
         </h1>
+        <p>
+          <Link href={previewPath(plugin, "lesson", lesson.id)} onFollow={() => leave(language, pane)} className={`${SECONDARY} inline-block`}>
+            {t("preview.open")}
+          </Link>
+        </p>
       </header>
 
       <LanguageTabs languages={languages} value={language} onChange={setChosen} />

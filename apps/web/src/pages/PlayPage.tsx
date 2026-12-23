@@ -10,36 +10,26 @@ import { PracticeNotice, PracticeStreak } from "../components/Practice";
 import { AskWhichIsBetter, Report } from "../components/Report";
 import { VirtualKeyboard } from "../components/VirtualKeyboard";
 import {
-  answer,
   fetchPlayableLanguages,
-  fillReserve,
   HttpError,
-  localState,
-  nextRound,
-  onLocalChange,
-  setPreference,
   type AnswerResult,
   type Round,
 } from "../lib/learn-client";
-import { courseTitle, fetchCourse, knownCourse, syncLessons } from "../lib/course-client";
+import { courseTitle } from "../lib/course-client";
 import { phoneSystem, touchScreen } from "../lib/device";
 import { hintLanguages } from "../lib/hint-language";
 import { useLanguageName } from "../lib/language-names";
-import { noteRound } from "../lib/practice";
+import { useLearner } from "../lib/learner";
 import { textDirection } from "../lib/language-search";
 import { foreignLetters } from "../lib/alphabet";
 import { joinAt, ZWJ } from "../lib/gap-text";
 import { graphemes, splitAtMaskWord } from "../lib/learn-masks";
 import { roundAction, sentenceSize, WIDE } from "../lib/play-screen";
-import { playPath, navigateTo, pluginPath } from "../lib/routes";
+import { navigateTo } from "../lib/routes";
 import { useVirtualKeyboard } from "../lib/virtual-keyboard";
 import { usePageTitle } from "../lib/page-title";
 
 type Phase = "loading" | "answer" | "almost" | "done" | "empty" | "error" | "closed";
-
-function initialStudy(): string | null {
-  return new URLSearchParams(window.location.search).get("study") ?? localState().study;
-}
 
 const ROUND_BUTTON = "ms-1 inline-block rounded-lg border px-3.5 py-1.5 align-middle font-sans text-sm font-medium leading-5 disabled:opacity-50";
 
@@ -55,8 +45,9 @@ const CLOSED: Record<number, "notAdded" | "noLessonDone" | "noSentence"> = { 403
  */
 export function PlayPage({ course }: { course: string | null }) {
   const { t, i18n } = useTranslation();
+  const { preview, paths, answer, fetchCourse, fillReserve, knownCourse, localState, nextRound, noteRound, onLocalChange, setPreference, syncLessons } = useLearner();
   const [languages, setLanguages] = useState<PlayableLanguage[]>([]);
-  const [study, setStudy] = useState<string | null>(initialStudy);
+  const [study, setStudy] = useState<string | null>(() => new URLSearchParams(window.location.search).get("study") ?? localState().study);
   const { profile } = useSession();
   /** The language the lessons of the course are written in. */
   const [lessons, setLessons] = useState<string | null>(null);
@@ -110,7 +101,7 @@ export function PlayPage({ course }: { course: string | null }) {
         setQueued(localState().queue.length);
         setContests(localState().contests);
       }),
-    [],
+    [localState, onLocalChange],
   );
 
   useEffect(() => {
@@ -118,18 +109,20 @@ export function PlayPage({ course }: { course: string | null }) {
       .then((r) => {
         setLanguages(r.languages);
         setStudy((s) => {
+          // A draft may teach a language nobody can play yet.
+          if (s && preview) return s;
           if (s && r.languages.some((l) => l.language === s)) return s;
           // No stored choice: the most complete playable language that is not the reader's own.
           const own = (navigator.language || "").split("-")[0];
           return r.languages.find((l) => l.language.split("-")[0] !== own)?.language ?? r.languages[0]?.language ?? null;
         });
-        if (!r.languages.length) setPhase("empty");
+        if (!r.languages.length && !preview) setPhase("empty");
       })
       .catch(() => {
         // Offline: keep the stored choice, the reserve may still hold items.
         if (!localState().study) setPhase("empty");
       });
-  }, []);
+  }, [preview, localState]);
 
   // From the end of a lesson, the exercise is at the top.
   // Braces matter: scrollTo returns a Promise in recent Chrome, and React would call it as a clean-up.
@@ -139,14 +132,14 @@ export function PlayPage({ course }: { course: string | null }) {
 
   useEffect(() => {
     if (course) fetchCourse(course).then(setOfCourse, () => undefined);
-  }, [course]);
+  }, [course, fetchCourse]);
 
   // Choosing a language leaves the course: its exercises are in the language it teaches.
   const choose = (language: string) => {
     if (picking) closePicker();
     if (!course) return setStudy(language);
     setPreference({ study: language });
-    navigateTo(playPath());
+    navigateTo(paths.playPath());
   };
 
   const hints = hintLanguages({
@@ -169,7 +162,7 @@ export function PlayPage({ course }: { course: string | null }) {
     const round = nextRound({ language: study, course }, hintsRef.current);
     round.catch(() => undefined);
     ahead.current = { source, hint: hintsRef.current[0], round };
-  }, [study, course, source]);
+  }, [study, course, source, nextRound]);
   const load = useCallback(async () => {
     if (!study) return;
     // A newer load (language changed meanwhile) wins over a slower older one.
@@ -210,12 +203,12 @@ export function PlayPage({ course }: { course: string | null }) {
       setPhase(why ? "closed" : "error");
       holder.current?.blur();
     }
-  }, [study, course, source]);
+  }, [study, course, source, fetchCourse, localState, nextRound, syncLessons]);
 
   useEffect(() => {
     if (study) setPreference({ study });
     void load();
-  }, [study, load]);
+  }, [study, load, setPreference]);
 
   async function submit(text: string) {
     if (!round || busy || !text.trim()) return;
@@ -308,7 +301,7 @@ export function PlayPage({ course }: { course: string | null }) {
   return (
     <main id="main-content" className="mx-auto w-full max-w-5xl flex-1 px-4 py-3 sm:px-6 sm:py-6">
       <h1 className="sr-only">{t("nav.play")}</h1>
-      <LanguageBar current={study} onSelect={choose} picker={{ open: picking === "study", onToggle: () => (picking === "study" ? closePicker() : setPicking("study")), button: plus }} />
+      {!preview && <LanguageBar current={study} onSelect={choose} picker={{ open: picking === "study", onToggle: () => (picking === "study" ? closePicker() : setPicking("study")), button: plus }} />}
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
         <div className="min-w-0 space-y-4">
         {picking === "study" && (
@@ -323,7 +316,7 @@ export function PlayPage({ course }: { course: string | null }) {
           {phase === "closed" && course && (
             <div className="space-y-4 py-6">
               <p className="text-content">{t(`course.closed.${closed}`)}</p>
-              <Link href={pluginPath(course)} className="inline-block rounded-lg bg-primary px-4 py-2 font-medium text-primary-fg hover:bg-primary-hover">
+              <Link href={paths.pluginPath(course)} className="inline-block rounded-lg bg-primary px-4 py-2 font-medium text-primary-fg hover:bg-primary-hover">
                 {t("course.see")}
               </Link>
             </div>
@@ -482,7 +475,8 @@ export function PlayPage({ course }: { course: string | null }) {
               )}
               {round.offline && <p className="text-xs text-content-subtle">{t("learn.offlineRound")}</p>}
 
-              {phase === "done" && result && (
+              {/* A report or a vote would count for everybody. */}
+              {!preview && phase === "done" && result && (
                 <Report key={`report ${round.receivedAt}`} round={round} result={result} given={given} contests={contests} onCorrecting={prepareNext} onDone={() => requestAnimationFrame(() => nextButton.current?.focus({ preventScroll: true }))} />
               )}
               {answering && keyboard.layout && !keyboard.shown && foreign.length === 0 && (
@@ -491,7 +485,7 @@ export function PlayPage({ course }: { course: string | null }) {
                 </button>
               )}
 
-              {phase === "done" && <AskWhichIsBetter key={round.receivedAt} round={round} />}
+              {!preview && phase === "done" && <AskWhichIsBetter key={round.receivedAt} round={round} />}
               {answering && keyboard.shown && keyboard.layout && (
                 <VirtualKeyboard
                   layout={keyboard.layout}
@@ -513,20 +507,25 @@ export function PlayPage({ course }: { course: string | null }) {
           <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm text-content-muted">
             <span>
               {t("course.practising")}{" "}
-              <Link href={pluginPath(course)} className="font-medium text-content hover:text-primary hover:underline">
+              <Link href={paths.pluginPath(course)} className="font-medium text-content hover:text-primary hover:underline">
                 {ofCourse ? courseTitle(ofCourse, i18n.language) : course}
               </Link>
             </span>
-            <Link href={playPath()} className="text-primary hover:underline">
+            <Link href={paths.playPath()} className="text-primary hover:underline">
               {t("course.leave")}
             </Link>
           </p>
         )}
-        <PracticeStreak />
-        <PracticeNotice />
+        {!preview && (
+          <>
+            <PracticeStreak />
+            <PracticeNotice />
+          </>
+        )}
         </div>
 
-        <aside className="space-y-4">
+        {/* Levels and counts: in a preview, nothing is counted. */}
+        {!preview && <aside className="space-y-4">
           <div className="rounded-2xl border bg-surface p-4">
             <h2 className="text-sm font-semibold text-content">{t("learn.ratingTitle", { language: study ? name(study) : "—" })}</h2>
             <p className="mt-1 font-mono text-3xl text-content">{rating ? Math.round(rating.r) : "—"}</p>
@@ -567,7 +566,7 @@ export function PlayPage({ course }: { course: string | null }) {
             <p className="mt-2 text-xs text-content-muted">{t("learn.queue", { count: queued })}</p>
             <p className="mt-1 text-xs text-content-muted">{t("learn.contestLeft", { count: contests })}</p>
           </div>
-        </aside>
+        </aside>}
       </div>
     </main>
   );

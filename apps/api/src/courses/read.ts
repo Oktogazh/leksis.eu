@@ -1,7 +1,7 @@
 // What readers see of a course: the published state only. `courseDrafts` is never read here.
 
 import { aql, type Database } from "arangojs";
-import type { CourseView, LessonDoc, LessonSummary, LessonView } from "@leksis/types";
+import type { CourseView, LessonContent, LessonDoc, LessonPractice, LessonSummary, LessonView } from "@leksis/types";
 
 interface Published {
   course: Omit<CourseView, "lessons">;
@@ -52,38 +52,53 @@ export async function getLesson(db: Database, plugin: string, lesson: string, ac
   if (!p || i < 0) return null;
   if (p.private && (await account()) !== p.owner) return "private";
   const doc = (await db.collection("lessons").document(p.keys[i]!)) as LessonDoc;
-  const { title, pluginTitle, teaches, textLanguages, rhythm } = p.course;
+  return lessonView({ ...p.course, lessons: p.lessons }, i, doc);
+}
+
+/** The lesson at place `i` of a course, with what its page shows around it. */
+export function lessonView(course: CourseView, i: number, l: Pick<LessonContent, "title" | "text"> & { media?: LessonView["media"]; practice?: LessonView["practice"] }): LessonView {
+  const { plugin, title, pluginTitle, teaches, textLanguages, rhythm, lessons } = course;
   return {
-    id: doc.lesson,
-    title: doc.title,
-    text: doc.text,
-    media: doc.media,
-    practice: doc.practice,
+    id: lessons[i]!.id,
+    title: l.title,
+    text: l.text,
+    media: l.media ?? null,
+    practice: l.practice ?? null,
     position: i + 1,
-    previous: p.lessons[i - 1] ?? null,
-    next: p.lessons[i + 1] ?? null,
-    course: { plugin, title, pluginTitle, teaches, textLanguages, rhythm, lessons: p.lessons.length },
+    previous: lessons[i - 1] ?? null,
+    next: lessons[i + 1] ?? null,
+    course: { plugin, title, pluginTitle, teaches, textLanguages, rhythm, lessons: lessons.length },
   };
 }
 
-/**
- * The sentences the lessons done introduce, as published now: current, certified, in the language
- * taught, and not taken out of play by contests: one whose gaps were all rejected can be given a new one.
- */
+/** The sentences the lessons done introduce, as published now (`practiceSegments`). */
 export async function practicePool(db: Database, plugin: string, done: readonly string[], corpora: readonly string[]): Promise<{ teaches: string; segments: string[] } | null> {
   const cursor = await db.query(aql`
     LET c = DOCUMENT("courses", ${plugin}) FILTER c != null
-    LET segments = UNIQUE(FLATTEN(
+    RETURN { teaches: c.teaches, practices: (
       FOR ref IN c.lessons
         FILTER ref.id IN ${done}
         LET p = DOCUMENT("lessons", ref.key).practice
-        FILTER p != null AND p.corpus IN ${corpora}
+        FILTER p != null
+        RETURN p) }`);
+  const course = (await cursor.next()) as { teaches: string; practices: LessonPractice[] } | undefined;
+  return course ? { teaches: course.teaches, segments: await practiceSegments(db, course.practices, course.teaches, corpora) } : null;
+}
+
+/**
+ * The sentences of `practices` that can be played: current, certified, in the language taught, and not
+ * taken out of play by contests: one whose gaps were all rejected can be given a new one.
+ */
+export async function practiceSegments(db: Database, practices: readonly LessonPractice[], teaches: string, corpora: readonly string[]): Promise<string[]> {
+  const cursor = await db.query(aql`
+    RETURN UNIQUE(FLATTEN(
+      FOR p IN ${practices}
+        FILTER p.corpus IN ${corpora}
         RETURN (FOR s IN segments
           FILTER s.origin.corpus == p.corpus AND s.origin.address IN p.addresses
-          FILTER s.language == c.teaches AND s.current == true
+          FILTER s.language == ${teaches} AND s.current == true
           LET e = DOCUMENT("exercises", CONCAT("s:", s._key))
           FILTER e == null OR e.excluded != true
-          RETURN s._key)))
-    RETURN { teaches: c.teaches, segments }`);
-  return ((await cursor.next()) as { teaches: string; segments: string[] } | undefined) ?? null;
+          RETURN s._key)))`);
+  return (await cursor.next()) as string[];
 }
