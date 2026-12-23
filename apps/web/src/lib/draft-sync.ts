@@ -43,6 +43,8 @@ export interface DraftState<T> {
   content: T | null;
   other: Stored<T> | null;
   message: string;
+  /** The failure `message` comes from. */
+  error: unknown;
   /** Status of the server's refusal, 0 without one. */
   code: number;
 }
@@ -82,7 +84,7 @@ function keptKeys(key: string): string[] {
 export const unsaved = (keys: string[]): string[] => keys.filter((k) => keptKeys(k).length > 0);
 
 export class DraftSync<T> {
-  state: DraftState<T> = { status: "loading", content: null, other: null, message: "", code: 0 };
+  state: DraftState<T> = { status: "loading", content: null, other: null, message: "", error: null, code: 0 };
   private listeners = new Set<() => void>();
   /** The stored content the present one started from. */
   private from: ContentTag = "";
@@ -108,7 +110,7 @@ export class DraftSync<T> {
   };
   snapshot = () => this.state;
   private set(s: Partial<DraftState<T>>) {
-    this.state = { ...this.state, message: "", code: 0, ...s };
+    this.state = { ...this.state, message: "", error: null, code: 0, ...s };
     this.listeners.forEach((f) => f());
   }
 
@@ -169,7 +171,7 @@ export class DraftSync<T> {
         this.takeUp(last);
         this.set({ status: "offline", content: last.kept.content });
         this.schedule(RETRY_MS);
-      } else this.set({ status: "failed", message: err instanceof Error ? err.message : String(err), code });
+      } else this.set({ status: "failed", message: err instanceof Error ? err.message : String(err), error: err, code });
       return;
     }
     if (this.closed) return;
@@ -254,7 +256,7 @@ export class DraftSync<T> {
           this.schedule(0);
         } else this.set({ status: "conflict", other });
       } else if (err instanceof HttpError && err.status < 500 && err.status !== 429) {
-        this.set({ status: "refused", message: err.message, code: err.status });
+        this.set({ status: "refused", message: err.message, error: err, code: err.status });
       } else {
         this.maybeStored = content;
         this.set({ status: "offline" });

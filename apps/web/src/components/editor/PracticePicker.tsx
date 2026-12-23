@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { COURSE_LIMITS, type EditorLessonSummary, type EditorSentencesResponse, type LessonPractice } from "@leksis/types";
+import { dataText } from "../../lib/data-texts";
 import { useLanguageName } from "../../lib/language-names";
 import { Field, FIELD } from "./parts";
 
@@ -63,7 +64,7 @@ export function PracticePicker({
                   <select id={id} value={corpus.key} onChange={(e) => setShown(e.target.value)} className={FIELD}>
                     {corpora.map((c) => (
                       <option key={c.key} value={c.key}>
-                        {c.title}
+                        {dataText(c.title)}
                       </option>
                     ))}
                   </select>

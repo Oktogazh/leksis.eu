@@ -9,6 +9,7 @@ import {
   ACCOUNT_METHODS,
   COURSE_ID_RE,
   LESSON_ID_RE,
+  courseIssue,
   type AccountMethod,
   type CourseCheckResponse,
   type CourseContent,
@@ -22,6 +23,7 @@ import {
   type FieldsConflict,
   type LessonConflict,
   type LessonContent,
+  type RefusedContent,
   type SaveFieldsRequest,
   type SaveLessonRequest,
   type SaveResponse,
@@ -106,10 +108,11 @@ async function change<T>(db: Database, f: (query: Query) => Promise<T>): Promise
 }
 
 const refuse = (issues: CourseIssue[]) => {
-  if (issues.length) throw new EditorError(400, issues.slice(0, 3).map((i) => `${i.at}: ${i.message}`).join("; "));
+  const first = issues.slice(0, 3);
+  if (first.length) throw new EditorError(400, first.map((i) => `${i.at}: ${i.message}`).join("; "), { issues: first } satisfies RefusedContent);
 };
 
-const retiredMessage = (id: string) => `"${id}" was the name of a lesson deleted earlier: remove this lesson, then add it under another name`;
+const retired = (id: string) => courseIssue("error", "retired-lesson", `lesson ${id}`, "retired", { lesson: id });
 
 const same = (a: unknown, b: unknown) => contentTag(a) === contentTag(b);
 
@@ -131,9 +134,12 @@ export async function saveFields(db: Database, plugin: string, did: string, { fi
       throw new EditorError(409, "the course was changed elsewhere", { current: { fields: now, tag: contentTag(now) } } satisfies Omit<FieldsConflict, "error">);
     }
     const { lessons, ...course } = fields;
-    const [before, retired] = [new Set(now.lessons), new Set(retiredLessons(s))];
-    const taken = lessons.find((id) => retired.has(id) && !before.has(id));
-    if (taken !== undefined) throw new EditorError(400, retiredMessage(taken));
+    const [before, gone] = [new Set(now.lessons), new Set(retiredLessons(s))];
+    const taken = lessons.find((id) => gone.has(id) && !before.has(id));
+    if (taken !== undefined) {
+      const issue = retired(taken);
+      throw new EditorError(400, issue.message, { issues: [issue] } satisfies RefusedContent);
+    }
     const doc: CourseDraftDoc = {
       _key: plugin, plugin, kind: "course", course, lessons,
       baseRevision: s.course.revision, updatedBy: did, updatedAt: new Date().toISOString(),
@@ -168,14 +174,13 @@ async function judge(db: Database, s: State): Promise<{ course: CourseContent; c
   const report = checkCourse(course, courseRenderer(), await practiceCorpora(db, course));
   const kept = new Set(course.lessons.map((l) => l.id));
   // One added before `saveFields` refused it.
-  const retired: CourseIssue[] = retiredLessons(s).filter((id) => kept.has(id))
-    .map((id) => ({ severity: "error", code: "retired-lesson", at: `lesson ${id}`, message: retiredMessage(id) }));
+  const taken = retiredLessons(s).filter((id) => kept.has(id)).map(retired);
   return {
     course,
     check: {
       tag: contentTag(course),
       changed: hasChanges(s),
-      issues: [...retired, ...report.issues],
+      issues: [...taken, ...report.issues],
       removed: report.texts.flatMap((t) => (t.removed.length ? [{ lesson: t.lesson, language: t.language, items: t.removed }] : [])),
       withdrawn: s.course.lessons.map((l) => l.id).filter((id) => !kept.has(id)),
     },

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { isValidLanguageTag, normalizeLanguageTag, type RemovedMarkup } from "@leksis/types";
 import { useSession } from "../../auth/SessionProvider";
 import { useLoginPrompt } from "../../auth/LoginPrompt";
+import { errorText, refusalText } from "../../lib/data-texts";
 import type { DraftState, DraftSync } from "../../lib/draft-sync";
 import { useLanguageName } from "../../lib/language-names";
 
@@ -79,7 +80,7 @@ export function NotOpened({ state, onRetry }: { state: DraftState<unknown>; onRe
     const text = { 403: t("editor.notOwner"), 404: t("editor.notFound"), 400: t("editor.notFound") }[state.code];
     return (
       <div role="alert" className="mt-4 space-y-3 text-content">
-        <p>{text ?? t("editor.loadError", { message: state.message })}</p>
+        <p>{text ?? t("editor.loadError", { message: errorText(state.error) })}</p>
         {!text && (
           <button type="button" onClick={onRetry} className={SECONDARY}>
             {t("editor.retry")}
@@ -103,7 +104,7 @@ export function SaveBar<T>(props: { sync: DraftSync<T>; state: DraftState<T>; de
 /** Whether what is on the page is on the server, and the choice to make when somebody else saved. */
 function SaveState<T>({ sync, state, describe }: { sync: DraftSync<T>; state: DraftState<T>; describe: (content: T) => string }) {
   const { t } = useTranslation();
-  const { status, other, code, message } = state;
+  const { status, other, code, error } = state;
   if (status === "conflict" && other) {
     return (
       <section role="alert" className="rounded-2xl border border-warning bg-surface p-4 text-content">
@@ -131,7 +132,7 @@ function SaveState<T>({ sync, state, describe }: { sync: DraftSync<T>; state: Dr
         {status === "refused"
           ? code === 401
             ? t("editor.save.logIn")
-            : t("editor.save.refused", { message })
+            : t("editor.save.refused", { message: refusalText(error) })
           : status === "offline" || status === "waiting" || status === "saving"
             ? t(`editor.save.${status}`)
             : t("editor.save.saved")}

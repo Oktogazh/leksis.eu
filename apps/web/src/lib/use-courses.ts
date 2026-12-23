@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { CourseView } from "@leksis/types";
 import { fetchCourse, knownCourse } from "./course-client";
 import { addedCourses } from "./course-place";
+import { errorText } from "./data-texts";
 import { localState, onLocalChange } from "./learn-client";
 
 /** The plugins with lessons this person added, the one last opened first. Asks the server nothing. */
@@ -29,7 +30,7 @@ export function useCourses(): AddedCourse[] {
     for (const plugin of keys ? keys.split(" ") : []) {
       fetchCourse(plugin).then(
         () => !stale && refresh((n) => n + 1),
-        (err: Error) => !stale && setErrors((e) => ({ ...e, [plugin]: err.message })),
+        (err: Error) => !stale && setErrors((e) => ({ ...e, [plugin]: errorText(err) })),
       );
     }
     return () => {

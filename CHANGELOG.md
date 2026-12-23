@@ -5,6 +5,18 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
 
+## The docs, the plugins and the course check in French (not released yet)
+
+- **The seven docs pages are in French** when the interface is: drafts, and the page says so. The same address and the
+  same anchors open the same place in both languages; numbers still come from the code. A page without a translation
+  shows in English. Downloaded only when read in French.
+- **The descriptions of the plugins Leksis ships**, everything the course check says, and the errors of the API on the
+  Plugins, corpus, course and editor pages are in French, as drafts to verify. An error nobody translated is named by
+  its kind and its number.
+- **An English docs page can no longer change alone**: the tests name the parts whose French is behind
+  (`scripts/docs-translations.mjs`).
+- ADR-0022, amendment "the docs in French". Interface corpus 1.25.0.
+
 ## Deleted lessons, long courses (not released yet)
 
 - **In the editor, a new lesson never takes the name of a deleted one**, whenever it was deleted: the number offered

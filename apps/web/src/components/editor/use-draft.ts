@@ -1,7 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { DraftSync, type DraftSource, type DraftState } from "../../lib/draft-sync";
 
-const LOADING: DraftState<never> = { status: "loading", content: null, other: null, message: "", code: 0 };
+const LOADING: DraftState<never> = { status: "loading", content: null, other: null, message: "", error: null, code: 0 };
 const never = () => () => undefined;
 
 /** The draft of one document, saved by itself while the page is open. `make` must be stable. */

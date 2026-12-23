@@ -1,0 +1,113 @@
+# Apprendre avec un cours
+
+Un **cours** est une série de leçons écrites par un enseignant : un texte à lire, souvent un
+enregistrement à écouter, et des phrases à pratiquer. Il n’est pas nécessaire d’avoir un compte pour en
+suivre un. Les cours sont en tête de liste dans [Extensions](/plugins).
+
+## Ajouter un cours
+
+Ouvrez un cours dans Extensions et appuyez sur **Ajouter ce cours**. Trois choses se passent alors :
+
+- **Apprendre** apparaît dans le menu et en haut de l’écran, à côté de **Jouer**, avec les leçons et celle
+  qui est à suivre ;
+- vous pouvez pratiquer les phrases des leçons que vous terminez ;
+- sa langue devient celle dans laquelle vous jouez.
+
+Vous pouvez aussi lire ses leçons sans l’ajouter. **Retirer le cours**, sur la page du cours, l’enlève
+d’[Apprendre](/learn). Les leçons terminées comptent toujours, et vous les retrouvez si vous ajoutez à
+nouveau ce cours.
+
+Avec plusieurs cours, Apprendre s’ouvre sur celui dont vous avez ouvert une leçon en dernier, et une liste
+permet d’en changer. Vos cours sont aussi en haut de la page Extensions, sous **Ma bibliothèque**.
+
+Toutes les leçons sont ouvertes dès le début. Suivez-les dans l’ordre que vous voulez, autant par jour que
+vous le souhaitez.
+
+## Suivre une leçon
+
+La page d’une leçon montre le lecteur en haut et le texte en dessous. Dans le texte, on peut cliquer sur
+une expression suivie d’une durée : l’enregistrement démarre à cet endroit. Pendant la lecture,
+l’expression que vous entendez est mise en évidence.
+
+Une leçon est **terminée** de l’une de ces deux façons :
+
+- vous avez entendu {{COURSE.listenedPercent}} % de son enregistrement. Seul compte ce qui a vraiment été
+  joué, en une ou plusieurs fois : sauter à la fin ne compte pas ;
+- vous appuyez sur **J’ai terminé**, ce qui vous mène directement à Jouer, avec les phrases des leçons que
+  vous avez terminées.
+
+## La prochaine leçon
+
+Apprendre la montre en premier, avec le jour pour lequel elle est conseillée. Ce jour dépend du rythme que
+l’enseignant recommande :
+
+| Rythme | La prochaine leçon est conseillée |
+|---|---|
+| Une leçon par jour | le lendemain de la dernière leçon terminée |
+| Une leçon par semaine | sept jours après |
+| À votre rythme | tout de suite |
+
+- Avant votre première leçon terminée, elle est pour aujourd’hui.
+- La prochaine leçon est la première qui n’est pas terminée après la dernière que vous avez terminée. Si
+  vous commencez par la leçon 5, la leçon 6 vient ensuite ; les leçons sautées viennent à la fin.
+- Les jours manqués ne s’accumulent pas : une seule leçon est montrée, jamais toute une pile.
+- Rien n’oblige à attendre ce jour : chaque leçon peut être ouverte à tout moment.
+
+Les jours sont ceux de votre appareil, dans votre fuseau horaire.
+
+## Pratiquer les leçons terminées
+
+**Pratiquer les leçons terminées**, dans Apprendre et sur la page du cours, vous donne des exercices faits
+uniquement avec les phrases des leçons que vous avez terminées. Ce sont les mêmes exercices que partout
+ailleurs, et ils font bouger [votre niveau](/docs/rating) de la même façon. Quand il y a peu de phrases,
+elles passent toutes avant qu’aucune ne revienne.
+
+La pratique s’ouvre avec votre première leçon terminée. **Tout pratiquer** vous ramène aux phrases de
+l’ensemble de Leksis.
+
+## Les jours de pratique
+
+La [page Progrès](/progress) montre un carré pour chaque jour de l’année écoulée :
+
+| Carré | Ce que vous avez fait ce jour-là |
+|---|---|
+| Vide | rien |
+| Clair | vous avez répondu à un exercice (« je ne sais pas » compte aussi), ou ouvert une leçon |
+| Pleine couleur | vous avez écouté un enregistrement en entier |
+
+Le nombre de **jours d’affilée** compte les jours au carré clair ou plein, jusqu’à aujourd’hui. Un jour qui
+n’est pas fini n’interrompt rien : jusqu’à minuit, vous gardez le nombre d’hier. Un jour entier sans
+pratique le ramène à zéro, et c’est tout : aucun niveau, aucune leçon, aucun carré n’est perdu.
+
+## Enregistrer vos progrès sur votre compte
+
+Sans compte, vos progrès sont liés au navigateur que vous utilisez.
+
+Si vous vous connectez, Leksis demande s’il faut les enregistrer sur votre compte, sauf si vous avez déjà
+accepté sur un autre appareil. Si vous dites oui, vos niveaux, vos cours, vos leçons terminées et vos jours
+de pratique vous suivent sur vos autres appareils. Si vous dites non, rien n’y est écrit. Vous pouvez
+changer d’avis sur la [page Progrès](/progress).
+
+Toutes vos leçons terminées sont gardées, jusqu’à {{COURSE.lessons}} par cours. Le serveur de votre compte
+limite la taille d’une fiche : avec des milliers de leçons terminées, il pourrait refuser les derniers
+changements. Ils restent alors dans votre navigateur, et la page Progrès le dit.
+
+**Ce qui est enregistré sur votre compte est public**, comme tout ce qui se trouve sur un compte AT
+Protocol. N’importe qui pourrait voir :
+
+- votre niveau dans chaque langue que vous jouez, et les langues que vous avez masquées ;
+- les cours ajoutés ou retirés, et les leçons terminées, avec leurs dates ;
+- vos jours de pratique, le nombre d’exercices faits chaque jour, les leçons ouvertes et celles que vous
+  avez écoutées en entier ;
+- sur combien d’appareils vous jouez, et le nombre d’exercices faits sur chacun. Les appareils portent des
+  noms tirés au hasard, qui ne disent rien d’autre à leur sujet.
+
+Vos réponses n’y sont jamais enregistrées, justes ou fausses.
+
+**Pour tout enlever**, appuyez sur **Retirer de mon compte**, sous les carrés de la
+[page Progrès](/progress). Les fiches sont supprimées de votre compte, et vos progrès restent dans ce
+navigateur. Vos autres appareils gardent les niveaux qu’ils avaient déjà, et ne suivent plus. Leksis ne
+peut pas reprendre une copie que quelqu’un aurait faite pendant que les fiches étaient publiques.
+
+« Supprimer toutes mes fiches », sur votre page de contribution, concerne le dictionnaire : ce bouton ne
+touche pas à vos progrès.

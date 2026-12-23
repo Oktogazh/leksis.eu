@@ -2,6 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { nextLesson, ownEntry, type CourseView, type LessonSummary } from "@leksis/types";
 import { courseMinutes, courseState, courseTitle, fetchCourse, pickLanguage, pickText, setCourseAdded } from "../lib/course-client";
+import { errorText } from "../lib/data-texts";
 import { fetchMe, localState, onLocalChange, setPreference } from "../lib/learn-client";
 import { editPath, playPath, lessonPath } from "../lib/routes";
 import { LessonText, useCourseText } from "./LessonText";
@@ -35,7 +36,7 @@ function useAdding(plugin: string, teaches: string) {
       await setCourseAdded(plugin, added);
       if (added) setPreference({ study: teaches });
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      setError(errorText(err));
     } finally {
       setBusy(false);
     }
@@ -55,7 +56,7 @@ export function CourseSection({ plugin, isPrivate, isOwner }: { plugin: string; 
     setError("");
     fetchCourse(plugin)
       .then((c) => !stale && setCourse(c))
-      .catch((err: Error) => !stale && setError(err.message));
+      .catch((err: Error) => !stale && setError(errorText(err)));
     // The learner's place may have moved on another device.
     if (localState().secret) fetchMe().catch(() => undefined);
     return () => {

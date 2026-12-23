@@ -612,3 +612,26 @@ English comes with the app; another language of the interface is a file download
 one without a table gets English. `scripts/build-language-names.mjs` writes the tables. CLDR's licence, Unicode
 License v3, asks for its notice: `apps/web/public/unicode-license.txt`. The search still looks through the browser's
 names as well, to find a language by its name in others; it never shows one as the language's name.
+
+## Amendment — 2026-12-23: the docs in French, and texts that are data
+
+Ordered by Alan Kersaudy on 2026-12-23 (`docs/plan/night/QUEUE-2026-12-23.md`, item E5). Points marked (default) were
+taken in the build. Every French text is a draft, to verify.
+
+1. **Short texts go through the interface corpus**, as the rest of the app: the descriptions of the plugins Leksis
+   ships (`catalogue`), what the course check says (`courseCheck`), the errors of the API (`serverErrors`). They come
+   from the server in English. A description or an error is recognised by its exact English
+   (`apps/web/src/lib/data-texts.ts`), so one that changed on the server shows as it is, never with an outdated
+   translation; the tests compare the English with the manifests and with `packages/types`. An issue of the check
+   carries the name of its message and its values besides its English, which the importer and older pages go on using.
+2. **The docs pages are files, one per page and language** (`apps/web/src/docs/fr/`) (default), not addresses of the
+   corpus. A line of a corpus is one line: a page would be cut into hundreds of paragraphs, table rows and blocks of
+   code, translated without what surrounds them, and every visitor in French would download them with the interface.
+   The price: a docs page is corrected in the repository, not in the app.
+3. **A translation cannot fall behind in silence.** `source.json` holds the hash of each part of the English it was made
+   from. When the English changes, `scripts/docs-translations.mjs` names the parts, and the web tests fail until the
+   translation follows and is recorded with `--done`. The tests also compare headings, links, settings and examples.
+4. **The anchors of a page are those of the English one**, so that one link works in every language.
+5. **English stands in** for a page without a translation, or one that cannot be downloaded, and the page says so.
+6. **An error without a translation is named by its kind** in the other languages ("the server answered with an error
+   (502)"); English shows the server's own words (default).

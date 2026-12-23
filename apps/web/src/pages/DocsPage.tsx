@@ -1,47 +1,34 @@
-import { useEffect, useMemo, type MouseEvent } from "react";
+import { useEffect, useMemo, useState, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { Marked } from "marked";
-import { DOC_PAGES } from "../docs";
+import { DOC_PAGES, docPages, isTranslated, type DocPage } from "../docs";
+import { renderDoc } from "../docs/render";
 import { docsPath, navigateTo } from "../lib/routes";
 import { usePageTitle } from "../lib/page-title";
 
-/** Heading anchors, so a page can link to `#the-life-of-a-mask`. */
-export const headingId = (text: string): string =>
-  text
-    .toLowerCase()
-    .replace(/<[^>]*>/g, "")
-    .replace(/&[a-z0-9#]+;/g, "")
-    .replace(/[^\p{L}\p{N}]+/gu, "-")
-    .replace(/^-|-$/g, "");
-
-const marked = new Marked({
-  gfm: true,
-  async: false,
-  renderer: {
-    heading({ tokens, depth }) {
-      const html = this.parser.parseInline(tokens);
-      return `<h${depth} id="${headingId(html)}">${html}</h${depth}>\n`;
-    },
-    link({ href, title, tokens }) {
-      const text = this.parser.parseInline(tokens);
-      const external = /^https?:\/\//.test(href);
-      const t = title ? ` title="${title}"` : "";
-      return `<a href="${href}"${t}${external ? ' target="_blank" rel="noopener noreferrer"' : ""}>${text}</a>`;
-    },
-  },
-});
-
 /**
  * The docs section (ADR-0022 decision 18): a table of contents and one Markdown page at a time.
- * The sources are bundled from `src/docs/` (trusted, written in this repo), so rendering them
- * to HTML needs no sanitiser and no network.
+ * The English sources are bundled from `src/docs/`; a translation is downloaded when it is shown, and
+ * English stands in for a page it lacks or when it cannot be had.
  */
 export function DocsPage({ page }: { page: string | null }) {
   const { t, i18n } = useTranslation();
-  const current = page === null ? DOC_PAGES[0]! : DOC_PAGES.find((p) => p.slug === page);
-  const html = useMemo(() => (current ? (marked.parse(current.markdown) as string) : ""), [current]);
+  const { language } = i18n;
+  const [loaded, setLoaded] = useState<{ language: string; pages: DocPage[] } | null>(null);
+  useEffect(() => {
+    let stale = false;
+    void docPages(language).then((pages) => !stale && setLoaded({ language, pages }));
+    return () => {
+      stale = true;
+    };
+  }, [language]);
+  /** Null while a translation is on its way. */
+  const pages = loaded?.language === language ? loaded.pages : isTranslated(language) ? null : DOC_PAGES;
+  const slug = page ?? DOC_PAGES[0]!.slug;
+  const exists = DOC_PAGES.some((p) => p.slug === slug);
+  const current = pages?.find((p) => p.slug === slug);
+  const html = useMemo(() => (current ? renderDoc(current.markdown, current.english) : ""), [current]);
 
-  usePageTitle(current && t(`docs.titles.${current.slug}`), t("nav.docs"));
+  usePageTitle(exists ? t(`docs.titles.${slug as DocPage["slug"]}`) : null, t("nav.docs"));
   useEffect(() => {
     const hash = decodeURIComponent(window.location.hash.slice(1));
     const target = hash ? document.getElementById(hash) : null;
@@ -64,12 +51,14 @@ export function DocsPage({ page }: { page: string | null }) {
     <main id="main-content" className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6">
       <div className="grid gap-6 md:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]">
         <nav aria-label={t("docs.label")} className="md:sticky md:top-4 md:self-start">
-          {i18n.language !== "en" && <p className="mb-2 px-3 text-xs text-content-muted">{t("docs.inEnglish")}</p>}
-          <ul lang="en" className="flex flex-wrap gap-1 md:flex-col">
-            {DOC_PAGES.map((p) => {
+          {current && language !== "en" && (
+            <p className="mb-2 px-3 text-xs text-content-muted">{t(current.language === "en" ? "docs.inEnglish" : "docs.draft")}</p>
+          )}
+          <ul className="flex flex-wrap gap-1 md:flex-col">
+            {pages?.map((p) => {
               const active = p === current;
               return (
-                <li key={p.slug}>
+                <li key={p.slug} lang={p.language}>
                   <a
                     href={docsPath(p.slug)}
                     aria-current={active ? "page" : undefined}
@@ -87,7 +76,9 @@ export function DocsPage({ page }: { page: string | null }) {
           </ul>
         </nav>
         {current ? (
-          <article lang="en" className="docs-prose min-w-0" onClick={onClick} dangerouslySetInnerHTML={{ __html: html }} />
+          <article lang={current.language} className="docs-prose min-w-0" onClick={onClick} dangerouslySetInnerHTML={{ __html: html }} />
+        ) : exists ? (
+          <p className="text-content-muted">{t("common.loading")}</p>
         ) : (
           <div className="text-content">
             <p>{t("docs.notFound", { page })}</p>

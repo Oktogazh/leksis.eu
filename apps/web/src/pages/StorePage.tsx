@@ -5,6 +5,7 @@ import { Link } from "../components/Link";
 import { knownInterfaceLanguages, subscribeInterface } from "../i18n";
 import { courseState, courseTitle, pickLanguage } from "../lib/course-client";
 import { coursePlace } from "../lib/course-place";
+import { dataText, errorText } from "../lib/data-texts";
 import { fetchPlugins, localState, onLocalChange } from "../lib/learn-client";
 import { useLanguageName } from "../lib/language-names";
 import { useOwnLanguages } from "../lib/own-languages";
@@ -52,8 +53,8 @@ function TranslateSection({ plugins }: { plugins: PluginSummary[] }) {
   const rows = [
     largest && {
       corpus: largest,
-      title: largest.key === "flores200" ? t("store.flores", { count: largest.addresses }) : largest.title,
-      detail: t("store.inLanguages", { corpus: largest.title, count: largest.languages.length }),
+      title: largest.key === "flores200" ? t("store.flores", { count: largest.addresses }) : dataText(largest.title),
+      detail: t("store.inLanguages", { corpus: dataText(largest.title), count: largest.languages.length }),
       missing: own.find((l) => !largest.languages.includes(l)),
     },
     app && {
@@ -139,7 +140,7 @@ export function StorePage() {
   useEffect(() => {
     fetchPlugins()
       .then((r) => setPlugins(r.plugins))
-      .catch((err: Error) => setError(err.message));
+      .catch((err: Error) => setError(errorText(err)));
   }, []);
 
   const allLanguages = useMemo(
@@ -154,7 +155,9 @@ export function StorePage() {
     if (price === "paid" && p.price === null) return false;
     if (certifiedOnly && !p.certified) return false;
     const q = search.trim().toLowerCase();
-    if (q && !`${p.title} ${p.summary} ${p.corpora.map((c) => `${c.title} ${c.summary}`).join(" ")}`.toLowerCase().includes(q)) return false;
+    // By what is shown, and by the words of the author.
+    const texts = [p.title, p.summary, ...p.corpora.flatMap((c) => [c.title, c.summary])];
+    if (q && !texts.flatMap((x) => [x, dataText(x)]).join(" ").toLowerCase().includes(q)) return false;
     return true;
   })
     // Courses first: what someone who comes to learn is looking for.
@@ -231,11 +234,11 @@ export function StorePage() {
             >
               <div className="flex items-center gap-3">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-lg font-semibold text-primary-fg" aria-hidden>
-                  {p.title.slice(0, 1)}
+                  {dataText(p.title).slice(0, 1)}
                 </span>
-                <h3 className="text-lg font-semibold text-content">{p.title}</h3>
+                <h3 className="text-lg font-semibold text-content">{dataText(p.title)}</h3>
               </div>
-              <p className="flex-1 text-sm text-content-muted">{p.summary}</p>
+              <p className="flex-1 text-sm text-content-muted">{dataText(p.summary)}</p>
               <p className="text-xs text-content-subtle">
                 {t("store.stats", { languages: langs.length.toLocaleString(i18n.language), addresses: addresses.toLocaleString(i18n.language) })}
               </p>

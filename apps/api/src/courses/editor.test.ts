@@ -12,7 +12,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { Secp256k1Keypair } from "@atproto/crypto";
 import { createServiceJwt } from "@atproto/xrpc-server";
-import { ACCOUNT_METHODS, courseDirectory, LEKSIS_SERVICE_DID, type AccountMethod, type CourseContent, type CourseDoc, type CourseEditorView, type EditorLesson, type LessonContent } from "@leksis/types";
+import { ACCOUNT_METHODS, courseDirectory, LEKSIS_SERVICE_DID, type AccountMethod, type CourseContent, type CourseDoc, type CourseEditorView, type EditorLesson, type LessonContent, type RefusedContent } from "@leksis/types";
 import { aql, Database } from "arangojs";
 import { Hono } from "hono";
 import { AccountVerifier } from "../account/verify";
@@ -273,6 +273,8 @@ test("the routes: owner only, conflicts, publication, imports kept off", { skip:
     const refused = await put(v, ["2", "1", "3"]);
     assert.equal(refused.status, 400);
     assert.match((refused.body as { error: string }).error, /deleted earlier/);
+    // By name too, for the app to translate.
+    assert.deepEqual((refused.body as RefusedContent).issues?.map((i) => [i.id, i.values]), [["retired", { lesson: "3" }]]);
     // A tab open since before: told of the change, then refused when it insists.
     assert.equal((await put(open, ["3", "2", "1", "5"])).status, 409);
     assert.equal((await put({ ...open, tag: v.tag }, ["3", "2", "1", "5"])).status, 400);

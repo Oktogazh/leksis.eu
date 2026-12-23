@@ -4,6 +4,7 @@
 import { createHash } from "node:crypto";
 import {
   canonical,
+  courseIssue,
   courseShapeIssues,
   type ContentTag,
   type CourseContent,
@@ -107,7 +108,7 @@ const filled = (v: unknown): unknown =>
   isObj(v) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, typeof x === "string" && x.trim() === "" ? "x" : x])) : v;
 
 export function draftLessonIssues(id: string, lesson: unknown): CourseIssue[] {
-  if (!isObj(lesson) || lesson.id !== id) return [{ severity: "error", code: "shape", at: "lesson", message: `must be lesson ${id}` }];
+  if (!isObj(lesson) || lesson.id !== id) return [courseIssue("error", "shape", "lesson", "thisLesson", { lesson: id })];
   const languages = [...new Set([...Object.keys(isObj(lesson.title) ? lesson.title : {}), ...Object.keys(isObj(lesson.text) ? lesson.text : {})])];
   const sample = Object.fromEntries((languages.length ? languages : ["en"]).map((l) => [l, "x"]));
   const candidate = {
@@ -119,7 +120,7 @@ export function draftLessonIssues(id: string, lesson: unknown): CourseIssue[] {
 }
 
 export function draftFieldsIssues(fields: unknown): CourseIssue[] {
-  if (!isObj(fields) || !Array.isArray(fields.lessons)) return [{ severity: "error", code: "shape", at: "fields", message: "must be the fields of a course" }];
+  if (!isObj(fields) || !Array.isArray(fields.lessons)) return [courseIssue("error", "shape", "fields", "courseFields")];
   const { lessons, ...rest } = fields;
   const language = Array.isArray(rest.textLanguages) && typeof rest.textLanguages[0] === "string" ? rest.textLanguages[0] : "en";
   // An empty list may be saved: publishing refuses it.

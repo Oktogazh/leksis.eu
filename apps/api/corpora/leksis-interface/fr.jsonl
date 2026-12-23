@@ -1198,7 +1198,7 @@
 {"address":1227,"text":"La lecture fonctionne, mais l’hébergeur ne laisse pas les autres sites lire le fichier, ce que demande le format des cours. Un autre hébergeur est plus sûr.","from":"en","sourceHash":"46532060b0","state":"to-verify"}
 {"address":1228,"text":"Texte de la leçon","from":"en","sourceHash":"a70d7a3a01","state":"to-verify"}
 {"address":1229,"text":"En Markdown. Comment l’écrire :","from":"en","sourceHash":"8a29c6ca0b","state":"to-verify"}
-{"address":1230,"text":"Construire un cours (en anglais)","from":"en","sourceHash":"aa122824fc","state":"to-verify"}
+{"address":1230,"text":"Créer un cours","from":"en","sourceHash":"aa122824fc","state":"to-verify"}
 {"address":1231,"text":"Fixer le moment","from":"en","sourceHash":"c8758a9406","state":"to-verify"}
 {"address":1232,"text":"Lancez l’enregistrement, sélectionnez une expression dans le texte, puis appuyez sur le bouton ou sur {{key}} quand vous l’entendez. {{playKey}} lance et arrête la lecture.","from":"en","sourceHash":"825abb4245","state":"to-verify"}
 {"address":1233,"text":"Entendu à {{time}}.","from":"en","sourceHash":"c17c604932","state":"to-verify"}
@@ -1514,3 +1514,100 @@
 {"address":1665,"text":"Vos jours de pratique sont enregistrés sur votre compte. Vos niveaux, vos cours et vos leçons terminées sont devenus trop longs pour son serveur : les derniers changements restent dans ce navigateur seulement.","from":"en","sourceHash":"2f226996d3","state":"to-verify"}
 {"address":1666,"text":"Une leçon supprimée portait ce nom. Des liens et les progrès des apprenants s’en servent encore : choisissez-en un autre.","from":"en","sourceHash":"46bfdcf654","state":"to-verify"}
 {"address":1667,"text":"Vous avez retiré la leçon de ce nom et n’avez pas publié depuis : l’ajouter fait revenir cette leçon.","from":"en","sourceHash":"57cde5e653","state":"to-verify"}
+{"address":1668,"text":"Cette traduction est un brouillon, encore à vérifier.","from":"en","sourceHash":"3a16e12101","state":"to-verify"}
+{"address":1669,"text":"{{place}} : {{message}}","from":"en","sourceHash":"bae2529c93","state":"to-verify"}
+{"address":1670,"text":"doit être un objet JSON","from":"en","sourceHash":"bd805d9338","state":"to-verify"}
+{"address":1671,"text":"champ inconnu","from":"en","sourceHash":"b118d94a36","state":"to-verify"}
+{"address":1672,"text":"doit être {{value}}","from":"en","sourceHash":"380419204b","state":"to-verify"}
+{"address":1673,"text":"ne doit contenir que des minuscules sans accent, des chiffres et des traits d’union","from":"en","sourceHash":"56418af6f5","state":"to-verify"}
+{"address":1674,"text":"doit ressembler à 1.0.0","from":"en","sourceHash":"0a9d34092c","state":"to-verify"}
+{"address":1675,"text":"doit être un code de langue BCP 47 en minuscules","from":"en","sourceHash":"7e840b0149","state":"to-verify"}
+{"address":1676,"text":"doit contenir au moins un code de langue BCP 47 en minuscules","from":"en","sourceHash":"ea9562e9fb","state":"to-verify"}
+{"address":1677,"text":"{{language}} y figure deux fois","from":"en","sourceHash":"6dd904112c","state":"to-verify"}
+{"address":1678,"text":"n’est encore écrit dans aucune langue","from":"en","sourceHash":"b5208a5d2a","state":"to-verify"}
+{"address":1679,"text":"doit donner un texte par langue","from":"en","sourceHash":"9054e21c7b","state":"to-verify"}
+{"address":1680,"text":"cette langue ne fait pas partie des langues des textes","from":"en","sourceHash":"abb8d34fb8","state":"to-verify"}
+{"address":1681,"text":"doit être un texte","from":"en","sourceHash":"6c3f7471bb","state":"to-verify"}
+{"address":1682,"text":"est vide","from":"en","sourceHash":"86aaa00d0f","state":"to-verify"}
+{"address":1683,"text":"dépasse {{max}} caractères","from":"en","sourceHash":"b594fa87c8","state":"to-verify"}
+{"address":1684,"text":"doit être day (jour), week (semaine) ou free (libre)","from":"en","sourceHash":"8d3ff089b9","state":"to-verify"}
+{"address":1685,"text":"doit être un nombre entier, 2 ou plus","from":"en","sourceHash":"b0bec60fd5","state":"to-verify"}
+{"address":1686,"text":"doit contenir de 1 à {{max}} leçons","from":"en","sourceHash":"5b3cb73db3","state":"to-verify"}
+{"address":1687,"text":"{{lesson}} est déjà le nom d’une autre leçon","from":"en","sourceHash":"e13bfc3202","state":"to-verify"}
+{"address":1688,"text":"pas de titre en {{language}}, alors que le texte existe","from":"en","sourceHash":"065fe0836f","state":"to-verify"}
+{"address":1689,"text":"doit être file : un enregistrement est un lien vers un fichier","from":"en","sourceHash":"d949115c53","state":"to-verify"}
+{"address":1690,"text":"doit être un lien https direct","from":"en","sourceHash":"15514d039c","state":"to-verify"}
+{"address":1691,"text":"doit être audio/… ou video/…","from":"en","sourceHash":"ebc3e7c23b","state":"to-verify"}
+{"address":1692,"text":"doit être la durée en secondes","from":"en","sourceHash":"74bfd44007","state":"to-verify"}
+{"address":1693,"text":"doit être l’identifiant d’un corpus","from":"en","sourceHash":"e33a04c889","state":"to-verify"}
+{"address":1694,"text":"doit contenir de 1 à {{max}} adresses, des nombres entiers à partir de 1","from":"en","sourceHash":"cee7a3fee2","state":"to-verify"}
+{"address":1695,"text":"contient deux fois la même adresse","from":"en","sourceHash":"f5ef65808c","state":"to-verify"}
+{"address":1696,"text":"seconde {{second}} : la leçon {{lesson}} n’a pas d’enregistrement","from":"en","sourceHash":"682e8c4338","state":"to-verify"}
+{"address":1697,"text":"la seconde {{second}} est après la fin de la leçon {{lesson}} ({{duration}} s)","from":"en","sourceHash":"6aa0b96190","state":"to-verify"}
+{"address":1698,"text":"seconde {{second}} : une description n’a pas d’enregistrement","from":"en","sourceHash":"c622c84296","state":"to-verify"}
+{"address":1699,"text":"« {{text}} » mène à la leçon {{lesson}}, qui n’existe pas","from":"en","sourceHash":"357fec122f","state":"to-verify"}
+{"address":1700,"text":"« {{text}} » mène à #{{anchor}}, qui n’est pas dans le texte","from":"en","sourceHash":"0ebddfe46e","state":"to-verify"}
+{"address":1701,"text":"pas de texte en {{language}}","from":"en","sourceHash":"8919baa891","state":"to-verify"}
+{"address":1702,"text":"le corpus {{corpus}} n’existe pas","from":"en","sourceHash":"8162c5d925","state":"to-verify"}
+{"address":1703,"text":"le corpus {{corpus}} n’a pas de phrase en {{language}} à l’adresse {{addresses}}","from":"en","sourceHash":"8df8e451ae","state":"to-verify"}
+{"address":1704,"text":"les adresses du corpus {{corpus}} n’ont pas été vérifiées","from":"en","sourceHash":"7191acd115","state":"to-verify"}
+{"address":1705,"text":"« {{lesson}} » était le nom d’une leçon supprimée auparavant : retirez cette leçon, puis ajoutez-la sous un autre nom","from":"en","sourceHash":"f9c06d6d85","state":"to-verify"}
+{"address":1706,"text":"doit être la leçon {{lesson}}","from":"en","sourceHash":"6395a742cb","state":"to-verify"}
+{"address":1707,"text":"doit contenir les champs d’un cours","from":"en","sourceHash":"a57f629bcc","state":"to-verify"}
+{"address":1708,"text":"leçon {{lesson}}","from":"en","sourceHash":"363df956f0","state":"to-verify"}
+{"address":1709,"text":"leçon {{lesson}} ({{language}})","from":"en","sourceHash":"79bf0faa37","state":"to-verify"}
+{"address":1710,"text":"titre ({{language}})","from":"en","sourceHash":"cf1c26657d","state":"to-verify"}
+{"address":1711,"text":"texte ({{language}})","from":"en","sourceHash":"10c95843ed","state":"to-verify"}
+{"address":1712,"text":"titre","from":"en","sourceHash":"aaf2320646","state":"to-verify"}
+{"address":1713,"text":"texte","from":"en","sourceHash":"982d9e3eb9","state":"to-verify"}
+{"address":1714,"text":"nom court","from":"en","sourceHash":"a56145270c","state":"to-verify"}
+{"address":1715,"text":"langues des textes","from":"en","sourceHash":"c6fc572057","state":"to-verify"}
+{"address":1716,"text":"langue enseignée","from":"en","sourceHash":"94d9728d67","state":"to-verify"}
+{"address":1717,"text":"rythme","from":"en","sourceHash":"add8bed82d","state":"to-verify"}
+{"address":1718,"text":"rythme conseillé","from":"en","sourceHash":"c5828cae3b","state":"to-verify"}
+{"address":1719,"text":"leçons de révision","from":"en","sourceHash":"24bc62d88e","state":"to-verify"}
+{"address":1720,"text":"leçons","from":"en","sourceHash":"314a6b4966","state":"to-verify"}
+{"address":1721,"text":"enregistrement","from":"en","sourceHash":"721c9525ad","state":"to-verify"}
+{"address":1722,"text":"lien de l’enregistrement","from":"en","sourceHash":"19272f8d77","state":"to-verify"}
+{"address":1723,"text":"type de l’enregistrement","from":"en","sourceHash":"9ee3b2232d","state":"to-verify"}
+{"address":1724,"text":"durée de l’enregistrement","from":"en","sourceHash":"8c2697a760","state":"to-verify"}
+{"address":1725,"text":"nature de l’enregistrement","from":"en","sourceHash":"bb36ed745e","state":"to-verify"}
+{"address":1726,"text":"pratique","from":"en","sourceHash":"ada750e3f8","state":"to-verify"}
+{"address":1727,"text":"corpus de la pratique","from":"en","sourceHash":"f0e64ba773","state":"to-verify"}
+{"address":1728,"text":"phrases à pratiquer","from":"en","sourceHash":"bb0d122dec","state":"to-verify"}
+{"address":1729,"text":"la base de données ne répond pas","from":"en","sourceHash":"0a67cc6110","state":"to-verify"}
+{"address":1730,"text":"Leksis est injoignable","from":"en","sourceHash":"4523817430","state":"to-verify"}
+{"address":1731,"text":"le serveur de votre compte est injoignable","from":"en","sourceHash":"075f1a75ee","state":"to-verify"}
+{"address":1732,"text":"l’identité du compte ne peut pas être lue pour l’instant, réessayez","from":"en","sourceHash":"1944922291","state":"to-verify"}
+{"address":1733,"text":"trop de demandes à la fois, patientez un peu","from":"en","sourceHash":"9ac672d78a","state":"to-verify"}
+{"address":1734,"text":"vos progrès sont déjà en cours d’enregistrement, réessayez","from":"en","sourceHash":"bf5b7a8a20","state":"to-verify"}
+{"address":1735,"text":"le texte est trop long","from":"en","sourceHash":"24f3ac3b49","state":"to-verify"}
+{"address":1736,"text":"cette extension n’existe pas","from":"en","sourceHash":"1da934357b","state":"to-verify"}
+{"address":1737,"text":"ce corpus n’existe pas","from":"en","sourceHash":"9764121b89","state":"to-verify"}
+{"address":1738,"text":"ce cours n’existe pas","from":"en","sourceHash":"0d132c547b","state":"to-verify"}
+{"address":1739,"text":"cette leçon n’existe pas","from":"en","sourceHash":"e2ebfc6e89","state":"to-verify"}
+{"address":1740,"text":"cette extension n’a pas de cours","from":"en","sourceHash":"d28a1b8105","state":"to-verify"}
+{"address":1741,"text":"cette leçon n’est plus dans le cours","from":"en","sourceHash":"66e954ea15","state":"to-verify"}
+{"address":1742,"text":"les leçons de cette extension sont privées","from":"en","sourceHash":"28569172ad","state":"to-verify"}
+{"address":1743,"text":"ce corpus est privé","from":"en","sourceHash":"2118d71c46","state":"to-verify"}
+{"address":1744,"text":"seul le propriétaire de cette extension peut la modifier","from":"en","sourceHash":"808576f046","state":"to-verify"}
+{"address":1745,"text":"seul le propriétaire de ce corpus peut le faire","from":"en","sourceHash":"ce193641f8","state":"to-verify"}
+{"address":1746,"text":"le cours a changé depuis sa vérification","from":"en","sourceHash":"5b2cfbe36c","state":"to-verify"}
+{"address":1747,"text":"il n’y a rien à publier","from":"en","sourceHash":"2be9696258","state":"to-verify"}
+{"address":1748,"text":"le cours contient des erreurs","from":"en","sourceHash":"1162af63ab","state":"to-verify"}
+{"address":1749,"text":"votre compte n’a pas pu être vérifié","from":"en","sourceHash":"c69205ad24","state":"to-verify"}
+{"address":1750,"text":"le serveur a répondu par une erreur ({{status}})","from":"en","sourceHash":"fbad2ac407","state":"to-verify"}
+{"address":1751,"text":"une erreur inattendue","from":"en","sourceHash":"82d61262ff","state":"to-verify"}
+{"address":1752,"text":"2 009 phrases tirées des éditions anglaises de Wikinews, Wikijunior et Wikivoyage, traduites par des professionnels dans 204 variétés de langues (les parties dev et devtest sont réunies). Toutes les langues ont les mêmes adresses, ce qui en fait le corpus de référence pour mesurer la difficulté des trous d’une langue à l’autre.","from":"en","sourceHash":"900212502a","state":"to-verify"}
+{"address":1753,"text":"2 009 phrases, les mêmes dans 204 variétés de langues. Le corpus de référence pour mesurer la difficulté des trous.","from":"en","sourceHash":"4db27a8658","state":"to-verify"}
+{"address":1754,"text":"Corpus d’apprentissage de l’ukrainien","from":"en","sourceHash":"024007d425","state":"to-verify"}
+{"address":1755,"text":"162 phrases ukrainiennes avec une traduction française comme aide : 152 de niveau intermédiaire (niveau 700), chacune construite autour d’un point de grammaire, et, depuis la version 1.1.0, 10 phrases plus faciles de la vie courante (A1–A2, niveau 200–350) pour débuter. Synthétiques : écrites par Claude pour l’exercice à trous et pas encore relues par une personne qui parle la langue, elles sont donc toutes marquées à vérifier. Ce corpus sert à apprendre l’ukrainien, et non de source pour d’autres langues.","from":"en","sourceHash":"734dde57a2","state":"to-verify"}
+{"address":1756,"text":"Leksis, corpus d’apprentissage de l’ukrainien (phrases synthétiques écrites par Claude, non relues), 2026.","from":"en","sourceHash":"0720eecda2","state":"to-verify"}
+{"address":1757,"text":"Phrases ukrainiennes graduées pour l’exercice à trous, avec une aide en français.","from":"en","sourceHash":"4e89d8950b","state":"to-verify"}
+{"address":1758,"text":"Interface de Leksis","from":"en","sourceHash":"fd7ede6072","state":"to-verify"}
+{"address":1759,"text":"Tous les textes de l’interface de l’application web Leksis, une adresse par texte (sa clé i18n est l’étiquette de la ligne). L’anglais est la langue source ; les autres langues sont des traductions de l’interface, faites par des bénévoles. C’est un corpus de référence : il figure dans la liste et se traduit comme les autres, mais n’est jamais joué en exercices. Il évolue avec l’application : les nouveaux textes s’ajoutent à de nouvelles adresses, et une adresse n’est jamais réutilisée.","from":"en","sourceHash":"c556fc4057","state":"to-verify"}
+{"address":1760,"text":"Leksis, corpus de l’interface (les textes de l’application web), 2026.","from":"en","sourceHash":"8e07c0eeb3","state":"to-verify"}
+{"address":1761,"text":"Les textes de l’application elle-même, pour traduire Leksis dans de nouvelles langues.","from":"en","sourceHash":"70f6747c03","state":"to-verify"}
+{"address":1762,"text":"60 phrases en breton d’Alan Kersaudy, dans l’ordre où ses leçons les enseignent, dès les premiers mots. Les aides en français sont des brouillons tant qu’il ne les a pas vérifiées. De nouvelles phrases arrivent avec chaque nouvelle leçon.","from":"en","sourceHash":"57a7e3c03f","state":"to-verify"}
+{"address":1763,"text":"Alan Kersaudy, phrases de ses leçons de breton, 2026.","from":"en","sourceHash":"8997c613f8","state":"to-verify"}
+{"address":1764,"text":"Apprenez le breton avec une leçon enregistrée par jour : écoutez, lisez, puis pratiquez ses phrases. En français, par Alan Kersaudy.","from":"en","sourceHash":"dde7301348","state":"to-verify"}

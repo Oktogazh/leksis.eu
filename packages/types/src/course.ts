@@ -118,13 +118,75 @@ export type CourseIssueCode =
   | "unknown-address"
   | "practice-unchecked";
 
+/**
+ * What the checks say, in English. The app has the same texts under `courseCheck.messages`, where they
+ * are translated: change both together (its tests compare them).
+ */
+export const COURSE_MESSAGES = {
+  object: "must be an object",
+  unknownField: "unknown field",
+  exactly: "must be {{value}}",
+  id: "must be lowercase letters, digits and hyphens",
+  version: "must look like 1.0.0",
+  tag: "must be a lowercase BCP 47 tag",
+  textLanguages: "must list at least one lowercase BCP 47 tag",
+  languageTwice: "{{language}} is listed twice",
+  notWritten: "is not written in any language yet",
+  localized: 'must give a text per language, as in { "fr": "…" }',
+  otherLanguage: "is not one of textLanguages",
+  notText: "must be a text",
+  empty: "is empty",
+  tooLong: "is longer than {{max}} characters",
+  every: "must be day, week or free",
+  reviewEvery: "must be a whole number, 2 or more",
+  lessons: "must list 1 to {{max}} lessons",
+  lessonTwice: "{{lesson}} is used by another lesson",
+  noTitle: "no title in {{language}}, although the text exists",
+  mediaKind: "must be file: a recording is a link to a file",
+  mediaUrl: "must be a direct https link",
+  mediaType: "must be audio/… or video/…",
+  mediaDuration: "must be the length in seconds",
+  corpusId: "must be a corpus id",
+  addresses: "must list 1 to {{max}} addresses, whole numbers from 1",
+  addressTwice: "lists an address twice",
+  noRecording: "second {{second}}: lesson {{lesson}} has no recording",
+  afterEnd: "second {{second}} is after the end of lesson {{lesson}} ({{duration}} s)",
+  descriptionMoment: "second {{second}}: a description has no recording",
+  unknownLesson: '"{{text}}" links to lesson {{lesson}}, which does not exist',
+  unknownAnchor: '"{{text}}" links to #{{anchor}}, which is not in the text',
+  noText: "no text in {{language}}",
+  unknownCorpus: "corpus {{corpus}} does not exist",
+  unknownAddress: "corpus {{corpus}} has no {{language}} sentence at {{addresses}}",
+  unchecked: "the addresses in corpus {{corpus}} were not checked",
+  retired: '"{{lesson}}" was the name of a lesson deleted earlier: remove this lesson, then add it under another name',
+  thisLesson: "must be lesson {{lesson}}",
+  courseFields: "must be the fields of a course",
+} as const;
+export type CourseMessageId = keyof typeof COURSE_MESSAGES;
+export type CourseMessageValues = Record<string, string | number>;
+
 export interface CourseIssue {
   /** An `error` stops publication. */
   severity: "error" | "warning";
   code: CourseIssueCode;
   /** Where: `lessons[2].media.url`, or `lesson 13 (fr)`. */
   at: string;
+  /** In English. */
   message: string;
+  /** The same message for another language: which one, and what fills it. Absent from an older API, and from what only the importer says. */
+  id?: CourseMessageId;
+  values?: CourseMessageValues;
+}
+
+export function courseIssue(
+  severity: CourseIssue["severity"],
+  code: CourseIssueCode,
+  at: string,
+  id: CourseMessageId,
+  values: CourseMessageValues = {},
+): CourseIssue {
+  const message = COURSE_MESSAGES[id].replace(/\{\{(\w+)\}\}/g, (_, name: string) => String(values[name]));
+  return { severity, code, at, message, id, ...(Object.keys(values).length ? { values } : {}) };
 }
 
 export const COURSE_LIMITS = {
@@ -189,31 +251,31 @@ const has = (o: object, k: string) => Object.prototype.hasOwnProperty.call(o, k)
  */
 export function courseShapeIssues(v: unknown, { manifest = false }: { manifest?: boolean } = {}): CourseIssue[] {
   const issues: CourseIssue[] = [];
-  const bad = (at: string, message: string, code: CourseIssueCode = "shape") =>
-    issues.push({ severity: "error", code, at, message });
+  const bad = (at: string, id: CourseMessageId, values?: CourseMessageValues, code: CourseIssueCode = "shape") =>
+    issues.push(courseIssue("error", code, at, id, values));
   const fields = (o: Record<string, unknown>, at: string, known: string[]) => {
-    for (const k of Object.keys(o)) if (!known.includes(k)) bad(at ? `${at}.${k}` : k, "unknown field", "unknown-field");
+    for (const k of Object.keys(o)) if (!known.includes(k)) bad(at ? `${at}.${k}` : k, "unknownField", {}, "unknown-field");
   };
   if (!isObj(v)) {
-    bad("course", "must be an object");
+    bad("course", "object");
     return issues;
   }
   fields(v, "", [
     ...(manifest ? ["formatVersion"] : []),
     "plugin", "version", "teaches", "textLanguages", "title", "description", "rhythm", "lessons",
   ]);
-  if (manifest && v.formatVersion !== COURSE_FORMAT_VERSION) bad("formatVersion", `must be ${COURSE_FORMAT_VERSION}`);
-  if (typeof v.plugin !== "string" || !COURSE_ID_RE.test(v.plugin)) bad("plugin", "must be lowercase letters, digits and hyphens");
-  if (typeof v.version !== "string" || !VERSION_RE.test(v.version)) bad("version", "must look like 1.0.0");
-  if (!isTag(v.teaches)) bad("teaches", "must be a lowercase BCP 47 tag");
+  if (manifest && v.formatVersion !== COURSE_FORMAT_VERSION) bad("formatVersion", "exactly", { value: COURSE_FORMAT_VERSION });
+  if (typeof v.plugin !== "string" || !COURSE_ID_RE.test(v.plugin)) bad("plugin", "id");
+  if (typeof v.version !== "string" || !VERSION_RE.test(v.version)) bad("version", "version");
+  if (!isTag(v.teaches)) bad("teaches", "tag");
 
   const langs = v.textLanguages;
   const known = new Set<string>();
   if (!Array.isArray(langs) || langs.length === 0 || langs.length > COURSE_LIMITS.textLanguages || !langs.every(isTag)) {
-    bad("textLanguages", "must list at least one lowercase BCP 47 tag");
+    bad("textLanguages", "textLanguages");
   } else {
     for (const l of langs as string[]) {
-      if (known.has(l)) bad("textLanguages", `${l} is listed twice`, "duplicate");
+      if (known.has(l)) bad("textLanguages", "languageTwice", { language: l }, "duplicate");
       known.add(l);
     }
   }
@@ -221,18 +283,18 @@ export function courseShapeIssues(v: unknown, { manifest = false }: { manifest?:
   const localized = (x: unknown, at: string, max: number, required: boolean): string[] => {
     if (x === undefined && !required) return [];
     if (isObj(x) && required && Object.keys(x).length === 0) {
-      bad(at, "is not written in any language yet");
+      bad(at, "notWritten");
       return [];
     }
     if (!isObj(x)) {
-      bad(at, "must give a text per language, as in { \"fr\": \"…\" }");
+      bad(at, "localized");
       return [];
     }
     for (const [tag, text] of Object.entries(x)) {
-      if (!known.has(tag)) bad(`${at}.${tag}`, "is not one of textLanguages");
-      if (typeof text !== "string") bad(`${at}.${tag}`, "must be a text");
-      else if (text.trim() === "") bad(`${at}.${tag}`, "is empty", "missing-text");
-      else if (text.length > max) bad(`${at}.${tag}`, `is longer than ${max} characters`);
+      if (!known.has(tag)) bad(`${at}.${tag}`, "otherLanguage");
+      if (typeof text !== "string") bad(`${at}.${tag}`, "notText");
+      else if (text.trim() === "") bad(`${at}.${tag}`, "empty", {}, "missing-text");
+      else if (text.length > max) bad(`${at}.${tag}`, "tooLong", { max });
     }
     return Object.keys(x);
   };
@@ -241,58 +303,58 @@ export function courseShapeIssues(v: unknown, { manifest = false }: { manifest?:
 
   if (v.rhythm !== undefined) {
     const r = v.rhythm;
-    if (!isObj(r)) bad("rhythm", "must be an object");
+    if (!isObj(r)) bad("rhythm", "object");
     else {
       fields(r, "rhythm", ["every", "reviewEvery"]);
-      if (!COURSE_RHYTHM_UNITS.includes(r.every as CourseRhythmUnit)) bad("rhythm.every", "must be day, week or free");
+      if (!COURSE_RHYTHM_UNITS.includes(r.every as CourseRhythmUnit)) bad("rhythm.every", "every");
       if (r.reviewEvery !== undefined && !(Number.isInteger(r.reviewEvery) && (r.reviewEvery as number) >= 2)) {
-        bad("rhythm.reviewEvery", "must be a whole number, 2 or more");
+        bad("rhythm.reviewEvery", "reviewEvery");
       }
     }
   }
 
   if (!Array.isArray(v.lessons) || v.lessons.length === 0 || v.lessons.length > COURSE_LIMITS.lessons) {
-    bad("lessons", `must list 1 to ${COURSE_LIMITS.lessons} lessons`);
+    bad("lessons", "lessons", { max: COURSE_LIMITS.lessons });
     return issues;
   }
   const ids = new Set<string>();
   v.lessons.forEach((l: unknown, i) => {
     const at = `lessons[${i}]`;
-    if (!isObj(l)) return bad(at, "must be an object");
+    if (!isObj(l)) return bad(at, "object");
     fields(l, at, ["id", "title", "text", "media", "practice"]);
-    if (typeof l.id !== "string" || !LESSON_ID_RE.test(l.id)) bad(`${at}.id`, "must be lowercase letters, digits and hyphens");
-    else if (ids.has(l.id)) bad(`${at}.id`, `${l.id} is used by another lesson`, "duplicate");
+    if (typeof l.id !== "string" || !LESSON_ID_RE.test(l.id)) bad(`${at}.id`, "id");
+    else if (ids.has(l.id)) bad(`${at}.id`, "lessonTwice", { lesson: l.id }, "duplicate");
     else ids.add(l.id);
     const titles = localized(l.title, `${at}.title`, COURSE_LIMITS.title, true);
     for (const tag of localized(l.text, `${at}.text`, COURSE_LIMITS.text, true)) {
-      if (!titles.includes(tag)) bad(`${at}.title`, `no title in ${tag}, although the text exists`, "missing-title");
+      if (!titles.includes(tag)) bad(`${at}.title`, "noTitle", { language: tag }, "missing-title");
     }
     if (l.media !== undefined) {
       const m = l.media;
-      if (!isObj(m)) bad(`${at}.media`, "must be an object");
+      if (!isObj(m)) bad(`${at}.media`, "object");
       else {
         fields(m, `${at}.media`, ["kind", "url", "type", "duration"]);
-        if (m.kind !== "file") bad(`${at}.media.kind`, "must be file: a recording is a link to a file");
-        if (!isHttpsUrl(m.url)) bad(`${at}.media.url`, "must be a direct https link");
-        if (typeof m.type !== "string" || !MEDIA_TYPE_RE.test(m.type)) bad(`${at}.media.type`, "must be audio/… or video/…");
+        if (m.kind !== "file") bad(`${at}.media.kind`, "mediaKind");
+        if (!isHttpsUrl(m.url)) bad(`${at}.media.url`, "mediaUrl");
+        if (typeof m.type !== "string" || !MEDIA_TYPE_RE.test(m.type)) bad(`${at}.media.type`, "mediaType");
         if (!(typeof m.duration === "number" && Number.isFinite(m.duration) && m.duration > 0)) {
-          bad(`${at}.media.duration`, "must be the length in seconds");
+          bad(`${at}.media.duration`, "mediaDuration");
         }
       }
     }
     if (l.practice !== undefined) {
       const p = l.practice;
-      if (!isObj(p)) bad(`${at}.practice`, "must be an object");
+      if (!isObj(p)) bad(`${at}.practice`, "object");
       else {
         fields(p, `${at}.practice`, ["corpus", "addresses"]);
-        if (typeof p.corpus !== "string" || !COURSE_ID_RE.test(p.corpus)) bad(`${at}.practice.corpus`, "must be a corpus id");
+        if (typeof p.corpus !== "string" || !COURSE_ID_RE.test(p.corpus)) bad(`${at}.practice.corpus`, "corpusId");
         const a = p.addresses;
         if (
           !Array.isArray(a) || a.length === 0 || a.length > COURSE_LIMITS.addresses ||
           !a.every((n) => Number.isInteger(n) && n >= 1)
         ) {
-          bad(`${at}.practice.addresses`, `must list 1 to ${COURSE_LIMITS.addresses} addresses, whole numbers from 1`);
-        } else if (new Set(a).size !== a.length) bad(`${at}.practice.addresses`, "lists an address twice", "duplicate");
+          bad(`${at}.practice.addresses`, "addresses", { max: COURSE_LIMITS.addresses });
+        } else if (new Set(a).size !== a.length) bad(`${at}.practice.addresses`, "addressTwice", {}, "duplicate");
       }
     }
   });
@@ -310,14 +372,14 @@ export function courseContentIssues(
   corpora: ReadonlyMap<string, ReadonlySet<number> | null>,
 ): CourseIssue[] {
   const issues: CourseIssue[] = [];
-  const add = (severity: CourseIssue["severity"], code: CourseIssueCode, at: string, message: string) =>
-    issues.push({ severity, code, at, message });
+  const add = (severity: CourseIssue["severity"], code: CourseIssueCode, at: string, id: CourseMessageId, values?: CourseMessageValues) =>
+    issues.push(courseIssue(severity, code, at, id, values));
   const lessons = new Map(course.lessons.map((l) => [l.id, l]));
 
   const checkTime = (at: string, target: LessonContent, second: number) => {
-    if (!target.media) add("error", "time-without-media", at, `second ${second}: lesson ${target.id} has no recording`);
+    if (!target.media) add("error", "time-without-media", at, "noRecording", { second, lesson: target.id });
     else if (second > target.media.duration) {
-      add("error", "time-beyond-end", at, `second ${second} is after the end of lesson ${target.id} (${target.media.duration} s)`);
+      add("error", "time-beyond-end", at, "afterEnd", { second, lesson: target.id, duration: target.media.duration });
     }
   };
 
@@ -327,13 +389,13 @@ export function courseContentIssues(
     for (const link of t.links) {
       if (link.kind === "time") {
         if (own) checkTime(at, own, link.second);
-        else add("error", "time-without-media", at, `second ${link.second}: a description has no recording`);
+        else add("error", "time-without-media", at, "descriptionMoment", { second: link.second });
       } else if (link.kind === "lesson") {
         const target = lessons.get(link.lesson);
-        if (!target) add("error", "unknown-lesson", at, `"${link.text}" links to lesson ${link.lesson}, which does not exist`);
+        if (!target) add("error", "unknown-lesson", at, "unknownLesson", { text: link.text, lesson: link.lesson });
         else if (link.second !== null) checkTime(at, target, link.second);
       } else if (link.kind === "anchor" && !link.found) {
-        add("warning", "unknown-anchor", at, `"${link.text}" links to #${link.id}, which is not in the text`);
+        add("warning", "unknown-anchor", at, "unknownAnchor", { text: link.text, anchor: link.id });
       }
     }
   }
@@ -342,20 +404,20 @@ export function courseContentIssues(
   for (const l of course.lessons) {
     const at = `lesson ${l.id}`;
     for (const tag of course.textLanguages) {
-      if (!has(l.text, tag)) add("warning", "missing-text", at, `no text in ${tag}`);
+      if (!has(l.text, tag)) add("warning", "missing-text", at, "noText", { language: tag });
     }
     if (!l.practice) continue;
     const addresses = corpora.get(l.practice.corpus);
     if (addresses === undefined) unchecked.add(l.practice.corpus);
-    else if (addresses === null) add("error", "unknown-corpus", at, `corpus ${l.practice.corpus} does not exist`);
+    else if (addresses === null) add("error", "unknown-corpus", at, "unknownCorpus", { corpus: l.practice.corpus });
     else {
       const missing = l.practice.addresses.filter((n) => !addresses.has(n));
       if (missing.length) {
-        add("error", "unknown-address", at, `corpus ${l.practice.corpus} has no ${course.teaches} sentence at ${missing.join(", ")}`);
+        add("error", "unknown-address", at, "unknownAddress", { corpus: l.practice.corpus, language: course.teaches, addresses: missing.join(", ") });
       }
     }
   }
-  for (const id of unchecked) add("warning", "practice-unchecked", "practice", `the addresses in corpus ${id} were not checked`);
+  for (const id of unchecked) add("warning", "practice-unchecked", "practice", "unchecked", { corpus: id });
   return issues;
 }
 

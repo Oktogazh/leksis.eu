@@ -7,6 +7,7 @@ import { LessonPlayer, type LessonPlayerHandle } from "../components/LessonPlaye
 import { LessonText, timecodesOf, useCourseText } from "../components/LessonText";
 import { courseState, courseTitle, fetchLesson, lessonProgress, pickLanguage, pickText, recordLesson, syncLessons } from "../lib/course-client";
 import { Link } from "../components/Link";
+import { errorText } from "../lib/data-texts";
 import { HttpError, localState, onLocalChange } from "../lib/learn-client";
 import { noteLesson, progressChanged } from "../lib/practice";
 import { learnPath, lessonPath, navigateTo, playPath, pluginPath } from "../lib/routes";
@@ -61,7 +62,7 @@ export function LessonPage({ plugin, lessonId }: { plugin: string; lessonId: str
                   ? t("lesson.notFound")
                   : status === 403
                     ? t("lesson.private")
-                    : t("lesson.loadError", { message: error.message })}
+                    : t("lesson.loadError", { message: errorText(error) })}
               </p>
               {![400, 403, 404].includes(status) && (
                 <button type="button" onClick={() => setAttempt((n) => n + 1)} className="rounded-lg border px-3 py-1.5 text-sm hover:border-primary">

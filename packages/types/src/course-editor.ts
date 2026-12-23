@@ -78,6 +78,10 @@ export interface SaveLessonRequest {
 export interface SaveResponse {
   tag: ContentTag;
 }
+/** 400 to a save of something that cannot be: the first reasons, also said in English in `error`. Absent from an older API. */
+export interface RefusedContent {
+  issues?: CourseIssue[];
+}
 /** 409 to a save: what is stored now. */
 export interface FieldsConflict {
   error: string;

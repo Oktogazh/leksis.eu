@@ -4,6 +4,7 @@ import { INTERFACE_CORPUS, type PluginSummary } from "@leksis/types";
 import { useSession } from "../auth/SessionProvider";
 import { CourseSection } from "../components/CourseSection";
 import { Link } from "../components/Link";
+import { dataText, errorText } from "../lib/data-texts";
 import { fetchPlugin, HttpError } from "../lib/learn-client";
 import { useLanguageName } from "../lib/language-names";
 import { corpusPath, playPath, storePath } from "../lib/routes";
@@ -23,10 +24,10 @@ export function PluginPage({ pluginKey }: { pluginKey: string }) {
     setError("");
     fetchPlugin(pluginKey)
       .then(setPlugin)
-      .catch((err: Error) => setError(err instanceof HttpError && err.status === 404 ? t("store.notFound") : err.message));
+      .catch((err: Error) => setError(err instanceof HttpError && err.status === 404 ? t("store.notFound") : errorText(err)));
   }, [pluginKey, t]);
 
-  usePageTitle(plugin?.title, t("nav.store"));
+  usePageTitle(plugin && dataText(plugin.title), t("nav.store"));
   const n = (x: number) => x.toLocaleString(i18n.language);
   const langs = plugin ? pluginLanguages(plugin) : [];
   const licences = [...new Set((plugin?.corpora ?? []).flatMap((c) => c.licence ?? []))];
@@ -47,14 +48,14 @@ export function PluginPage({ pluginKey }: { pluginKey: string }) {
           <div className="space-y-4">
             <div className="flex items-center gap-3">
               <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-xl font-semibold text-primary-fg" aria-hidden>
-                {plugin.title.slice(0, 1)}
+                {dataText(plugin.title).slice(0, 1)}
               </span>
               <div>
-                <h1 className="text-3xl font-semibold tracking-tight text-content">{plugin.title}</h1>
+                <h1 className="text-3xl font-semibold tracking-tight text-content">{dataText(plugin.title)}</h1>
                 <p className="text-xs text-content-subtle">{plugin.ownerDID}</p>
               </div>
             </div>
-            <p className="text-content">{plugin.summary}</p>
+            <p className="text-content">{dataText(plugin.summary)}</p>
             <PluginBadges plugin={plugin} />
             {/* A course has its own way in. */}
             {!plugin.course && (
@@ -95,7 +96,7 @@ export function PluginPage({ pluginKey }: { pluginKey: string }) {
                   {plugin.corpora.map((c) => (
                     <tr key={c.key} className="border-t">
                       <td className="px-4 py-2">
-                        {plugin.visibility === "private" ? c.title : <Link href={corpusPath(c.key)} className="text-primary hover:underline">{c.title}</Link>}
+                        {plugin.visibility === "private" ? dataText(c.title) : <Link href={corpusPath(c.key)} className="text-primary hover:underline">{dataText(c.title)}</Link>}
                       </td>
                       <td className="px-4 py-2 font-mono">{n(c.addresses)}</td>
                       <td className="px-4 py-2 font-mono">{n(c.languages.length)}</td>

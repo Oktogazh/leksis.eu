@@ -1630,3 +1630,100 @@
 {"address":1665,"text":"Your practice days are saved on your account. Your levels, courses and finished lessons have become too long for its server: the latest changes are kept in this browser only.","label":"practice.place.tooLarge"}
 {"address":1666,"text":"A deleted lesson had this name. Links and learners’ progress still use it: choose another.","label":"editor.lessonIdRetired"}
 {"address":1667,"text":"You removed the lesson with this name and have not published since: adding it brings that lesson back.","label":"editor.lessonIdRemoved"}
+{"address":1668,"text":"This translation is a draft, still to be verified.","label":"docs.draft"}
+{"address":1669,"text":"{{place}}: {{message}}","label":"courseCheck.issue"}
+{"address":1670,"text":"must be an object","label":"courseCheck.messages.object"}
+{"address":1671,"text":"unknown field","label":"courseCheck.messages.unknownField"}
+{"address":1672,"text":"must be {{value}}","label":"courseCheck.messages.exactly"}
+{"address":1673,"text":"must be lowercase letters, digits and hyphens","label":"courseCheck.messages.id"}
+{"address":1674,"text":"must look like 1.0.0","label":"courseCheck.messages.version"}
+{"address":1675,"text":"must be a lowercase BCP 47 tag","label":"courseCheck.messages.tag"}
+{"address":1676,"text":"must list at least one lowercase BCP 47 tag","label":"courseCheck.messages.textLanguages"}
+{"address":1677,"text":"{{language}} is listed twice","label":"courseCheck.messages.languageTwice"}
+{"address":1678,"text":"is not written in any language yet","label":"courseCheck.messages.notWritten"}
+{"address":1679,"text":"must give a text per language, as in { \"fr\": \"…\" }","label":"courseCheck.messages.localized"}
+{"address":1680,"text":"is not one of textLanguages","label":"courseCheck.messages.otherLanguage"}
+{"address":1681,"text":"must be a text","label":"courseCheck.messages.notText"}
+{"address":1682,"text":"is empty","label":"courseCheck.messages.empty"}
+{"address":1683,"text":"is longer than {{max}} characters","label":"courseCheck.messages.tooLong"}
+{"address":1684,"text":"must be day, week or free","label":"courseCheck.messages.every"}
+{"address":1685,"text":"must be a whole number, 2 or more","label":"courseCheck.messages.reviewEvery"}
+{"address":1686,"text":"must list 1 to {{max}} lessons","label":"courseCheck.messages.lessons"}
+{"address":1687,"text":"{{lesson}} is used by another lesson","label":"courseCheck.messages.lessonTwice"}
+{"address":1688,"text":"no title in {{language}}, although the text exists","label":"courseCheck.messages.noTitle"}
+{"address":1689,"text":"must be file: a recording is a link to a file","label":"courseCheck.messages.mediaKind"}
+{"address":1690,"text":"must be a direct https link","label":"courseCheck.messages.mediaUrl"}
+{"address":1691,"text":"must be audio/… or video/…","label":"courseCheck.messages.mediaType"}
+{"address":1692,"text":"must be the length in seconds","label":"courseCheck.messages.mediaDuration"}
+{"address":1693,"text":"must be a corpus id","label":"courseCheck.messages.corpusId"}
+{"address":1694,"text":"must list 1 to {{max}} addresses, whole numbers from 1","label":"courseCheck.messages.addresses"}
+{"address":1695,"text":"lists an address twice","label":"courseCheck.messages.addressTwice"}
+{"address":1696,"text":"second {{second}}: lesson {{lesson}} has no recording","label":"courseCheck.messages.noRecording"}
+{"address":1697,"text":"second {{second}} is after the end of lesson {{lesson}} ({{duration}} s)","label":"courseCheck.messages.afterEnd"}
+{"address":1698,"text":"second {{second}}: a description has no recording","label":"courseCheck.messages.descriptionMoment"}
+{"address":1699,"text":"\"{{text}}\" links to lesson {{lesson}}, which does not exist","label":"courseCheck.messages.unknownLesson"}
+{"address":1700,"text":"\"{{text}}\" links to #{{anchor}}, which is not in the text","label":"courseCheck.messages.unknownAnchor"}
+{"address":1701,"text":"no text in {{language}}","label":"courseCheck.messages.noText"}
+{"address":1702,"text":"corpus {{corpus}} does not exist","label":"courseCheck.messages.unknownCorpus"}
+{"address":1703,"text":"corpus {{corpus}} has no {{language}} sentence at {{addresses}}","label":"courseCheck.messages.unknownAddress"}
+{"address":1704,"text":"the addresses in corpus {{corpus}} were not checked","label":"courseCheck.messages.unchecked"}
+{"address":1705,"text":"\"{{lesson}}\" was the name of a lesson deleted earlier: remove this lesson, then add it under another name","label":"courseCheck.messages.retired"}
+{"address":1706,"text":"must be lesson {{lesson}}","label":"courseCheck.messages.thisLesson"}
+{"address":1707,"text":"must be the fields of a course","label":"courseCheck.messages.courseFields"}
+{"address":1708,"text":"lesson {{lesson}}","label":"courseCheck.places.lesson"}
+{"address":1709,"text":"lesson {{lesson}} ({{language}})","label":"courseCheck.places.lessonIn"}
+{"address":1710,"text":"title.{{language}}","label":"courseCheck.places.titleIn"}
+{"address":1711,"text":"text.{{language}}","label":"courseCheck.places.textIn"}
+{"address":1712,"text":"title","label":"courseCheck.places.title"}
+{"address":1713,"text":"text","label":"courseCheck.places.text"}
+{"address":1714,"text":"id","label":"courseCheck.places.id"}
+{"address":1715,"text":"textLanguages","label":"courseCheck.places.textLanguages"}
+{"address":1716,"text":"teaches","label":"courseCheck.places.teaches"}
+{"address":1717,"text":"rhythm","label":"courseCheck.places.rhythm"}
+{"address":1718,"text":"rhythm.every","label":"courseCheck.places.rhythmEvery"}
+{"address":1719,"text":"rhythm.reviewEvery","label":"courseCheck.places.rhythmReviewEvery"}
+{"address":1720,"text":"lessons","label":"courseCheck.places.lessons"}
+{"address":1721,"text":"media","label":"courseCheck.places.media"}
+{"address":1722,"text":"media.url","label":"courseCheck.places.mediaUrl"}
+{"address":1723,"text":"media.type","label":"courseCheck.places.mediaType"}
+{"address":1724,"text":"media.duration","label":"courseCheck.places.mediaDuration"}
+{"address":1725,"text":"media.kind","label":"courseCheck.places.mediaKind"}
+{"address":1726,"text":"practice","label":"courseCheck.places.practice"}
+{"address":1727,"text":"practice.corpus","label":"courseCheck.places.practiceCorpus"}
+{"address":1728,"text":"practice.addresses","label":"courseCheck.places.practiceAddresses"}
+{"address":1729,"text":"database unavailable","label":"serverErrors.known.databaseUnavailable"}
+{"address":1730,"text":"network unreachable","label":"serverErrors.known.unreachable"}
+{"address":1731,"text":"the account's server cannot be reached","label":"serverErrors.known.accountUnreachable"}
+{"address":1732,"text":"the account's identity cannot be read now, try again","label":"serverErrors.known.identityUnreadable"}
+{"address":1733,"text":"too many requests, slow down","label":"serverErrors.known.tooMany"}
+{"address":1734,"text":"learner is busy, try again","label":"serverErrors.known.busy"}
+{"address":1735,"text":"too long","label":"serverErrors.known.tooLong"}
+{"address":1736,"text":"plugin not found","label":"serverErrors.known.pluginNotFound"}
+{"address":1737,"text":"corpus not found","label":"serverErrors.known.corpusNotFound"}
+{"address":1738,"text":"course not found","label":"serverErrors.known.courseNotFound"}
+{"address":1739,"text":"lesson not found","label":"serverErrors.known.lessonNotFound"}
+{"address":1740,"text":"this plugin has no course","label":"serverErrors.known.noCourse"}
+{"address":1741,"text":"this lesson is no longer in the course","label":"serverErrors.known.lessonGone"}
+{"address":1742,"text":"the lessons of this plugin are private","label":"serverErrors.known.lessonsPrivate"}
+{"address":1743,"text":"this corpus is private","label":"serverErrors.known.corpusPrivate"}
+{"address":1744,"text":"only the owner of this plugin can edit it","label":"serverErrors.known.pluginOwner"}
+{"address":1745,"text":"only the owner of this corpus can do this","label":"serverErrors.known.corpusOwner"}
+{"address":1746,"text":"the course changed since it was checked","label":"serverErrors.known.changedSince"}
+{"address":1747,"text":"nothing to publish","label":"serverErrors.known.nothingToPublish"}
+{"address":1748,"text":"the course has errors","label":"serverErrors.known.courseErrors"}
+{"address":1749,"text":"your account could not be verified","label":"serverErrors.account"}
+{"address":1750,"text":"the server answered with an error ({{status}})","label":"serverErrors.other"}
+{"address":1751,"text":"an unexpected error","label":"serverErrors.unexpected"}
+{"address":1752,"text":"2,009 sentences from English Wikinews, Wikijunior and Wikivoyage, professionally translated into 204 language varieties (the dev and devtest splits merged). Every language carries the same addresses, which makes it the reference corpus for rating masks across languages.","label":"catalogue.flores.summary"}
+{"address":1753,"text":"2,009 aligned sentences in 204 language varieties. The reference corpus for rating masks.","label":"catalogue.flores.pluginSummary"}
+{"address":1754,"text":"Ukrainian learning corpus","label":"catalogue.ukrainian.title"}
+{"address":1755,"text":"162 Ukrainian sentences with a French translation as a hint: 152 around the intermediate level (rating 700), each built around one grammar point, and, since 1.1.0, 10 easier everyday sentences (A1–A2, rating 200–350) for beginners. Synthetic: written by Claude for the cloze exercise and not yet reviewed by a speaker, so every segment is marked to verify. Meant for learning Ukrainian, not as a source corpus for other languages.","label":"catalogue.ukrainian.summary"}
+{"address":1756,"text":"Leksis, Ukrainian learning corpus (synthetic sentences written by Claude, unreviewed), 2026.","label":"catalogue.ukrainian.citation"}
+{"address":1757,"text":"Graded Ukrainian sentences for the cloze exercise, with French hints.","label":"catalogue.ukrainian.pluginSummary"}
+{"address":1758,"text":"Leksis interface","label":"catalogue.interface.title"}
+{"address":1759,"text":"Every text of the Leksis web app's interface, one address per interface string (its i18n key is the line's label). English is the source; other languages are translations of the interface, made by volunteer translators. A reference corpus: listed and translated like any other, never played as exercises. It changes with the app: new strings are appended at new addresses, and an address is never reused.","label":"catalogue.interface.summary"}
+{"address":1760,"text":"Leksis, interface corpus (the web app's strings), 2026.","label":"catalogue.interface.citation"}
+{"address":1761,"text":"The app's own interface texts, to translate Leksis into new languages.","label":"catalogue.interface.pluginSummary"}
+{"address":1762,"text":"60 Breton sentences by Alan Kersaudy, in the order his lessons teach them, from the first words on. The French hints are drafts until he has checked them. New sentences come with each new lesson.","label":"catalogue.breton.summary"}
+{"address":1763,"text":"Alan Kersaudy, sentences from his Breton lessons, 2026.","label":"catalogue.breton.citation"}
+{"address":1764,"text":"Learn Breton with a recorded lesson a day: listen, read, then practise its sentences. In French, by Alan Kersaudy.","label":"catalogue.breton.pluginSummary"}

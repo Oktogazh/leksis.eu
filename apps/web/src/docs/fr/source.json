@@ -1,0 +1,87 @@
+{
+  "state": "to-verify",
+  "pages": {
+    "building-a-course": {
+      "# Building a course": "48747fd238",
+      "## What you prepare": "0e22cf5a26",
+      "## The sentences": "4fc7acd829",
+      "## The course file": "020f43535a",
+      "### The course": "4ea018bc2a",
+      "### A lesson": "7711e36982",
+      "## The text of a lesson": "36c99e8845",
+      "### Two traps of Markdown": "071e6c0a38",
+      "### Moments of the recording": "2b713dcbe7",
+      "### Links between lessons": "6dd2457b68",
+      "### What is removed from a text": "573130300c",
+      "## The recording": "0b61be77b4",
+      "## Practice": "54f86f900b",
+      "## Rhythm": "9839397dee",
+      "## Checking your course": "1f0222784a",
+      "## After publication": "1cde54cb1f",
+      "## Editing in the app": "4509d1ccf8"
+    },
+    "corpus-format": {
+      "# The corpus format": "1bec3bfcdf",
+      "## The directory": "f1d1f683d4",
+      "## `manifest.json`": "d72947498e",
+      "## `<tag>.jsonl`": "6a5674df88",
+      "## Validation": "b5387aac43",
+      "## What the importer writes": "5fd23d5037"
+    },
+    "courses": {
+      "# Learning with a course": "d4528d095e",
+      "## Adding a course": "f99f2449f7",
+      "## Following a lesson": "87ecf5bee5",
+      "## The lesson to take next": "a6e217153b",
+      "## Practising finished lessons": "7467cd6325",
+      "## Practice days": "9f3e655850",
+      "## Saving your progress on your account": "d758b96ab1"
+    },
+    "exercise-settings": {
+      "# The settings that build an exercise": "8870727023",
+      "## Characters and words": "f405a25be2",
+      "## How a gap is made": "c28901d525",
+      "## How a gap is shown": "65a84a224c",
+      "## Starting difficulty": "a56e9b9508",
+      "## The life of a mask": "8541cf325a",
+      "## Which gap you play": "eedf613608",
+      "## Saying what is wrong": "f9681672ec",
+      "## Which sentence comes next": "f48d036b3e",
+      "## How long it takes to find your level": "6e4f651594",
+      "## The hint": "ed64d97f10",
+      "## Your rating, the virtual keyboard, playing offline": "1018c576ce"
+    },
+    "philosophy": {
+      "# Philosophy": "ccbd0741e2",
+      "## Learning first": "bba4bb13ab",
+      "## What Leksis measures, and why": "826f1d0c4e",
+      "## One scale, across languages and across methods": "c6557a5e87",
+      "## Learners and teachers are the same people": "b49b0c2002",
+      "## The dictionary": "3aa131c4f4",
+      "## What is published, and what is not": "e382cf889c",
+      "## What evaluates stays open, what teaches may be private": "8d558bda6f",
+      "## Where to go next": "a5f7ea2164"
+    },
+    "plugins": {
+      "# Plugins: building, loading, selling": "e638f27751",
+      "## Building a plugin": "f96bb3258f",
+      "## Loading a plugin": "18f557307b",
+      "## Public and private plugins": "6123245b4f",
+      "## Translating a corpus": "b3dc78f2b3",
+      "## Selling a plugin (later)": "ed199a0bde"
+    },
+    "rating": {
+      "# The rating algorithm": "cb4232d746",
+      "## Players and games": "4194e7d90e",
+      "## How a round is scored": "64a99aecba",
+      "## Glicko-2, step by step": "8d893613fd",
+      "## Change 1: weighting the round": "211e7f9487",
+      "## Change 2: a learner's rating never drops below 0": "e5e975f798",
+      "## Bounds on RD": "5501c30bc4",
+      "## Time away": "7e9a413512",
+      "## Changing device": "65c23b823f",
+      "## Worked rounds": "a0562a913d",
+      "## Replaying": "52d671e892"
+    }
+  }
+}

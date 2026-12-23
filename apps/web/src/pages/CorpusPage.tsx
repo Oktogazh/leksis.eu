@@ -7,6 +7,7 @@ import { Link } from "../components/Link";
 import { SentenceTable } from "../components/SentenceTable";
 import { TranslationsStatus } from "../components/TranslationsStatus";
 import { setClosed } from "../lib/corpus-client";
+import { dataText, errorText } from "../lib/data-texts";
 import { useLanguageName } from "../lib/language-names";
 import { fetchCorpus, HttpError } from "../lib/learn-client";
 import { licenceName, progressOf, sentenceRange } from "../lib/own-languages";
@@ -27,7 +28,7 @@ export function CorpusPage({ corpusKey, language }: { corpusKey: string; languag
     setError("");
     fetchCorpus(corpusKey).then(
       (v) => !stale && setView(v),
-      (err: Error) => !stale && setError(err instanceof HttpError && err.status === 404 ? t("corpusView.notFound") : err.message),
+      (err: Error) => !stale && setError(err instanceof HttpError && err.status === 404 ? t("corpusView.notFound") : errorText(err)),
     );
     return () => {
       stale = true;
@@ -35,10 +36,10 @@ export function CorpusPage({ corpusKey, language }: { corpusKey: string; languag
   }, [corpusKey, t]);
 
   const name = useLanguageName();
-  usePageTitle(view && language ? name(normalizeLanguageTag(language)) : null, view?.corpus.title, t("nav.store"));
+  usePageTitle(view && language ? name(normalizeLanguageTag(language)) : null, view && dataText(view.corpus.title), t("nav.store"));
 
   // A plugin that is only this corpus has nothing to go back to: Plugins then.
-  const back = !view ? null : language ? { href: corpusPath(corpusKey), title: view.corpus.title } : view.plugin.title === view.corpus.title ? { href: storePath(), title: t("nav.store") } : { href: pluginPath(view.plugin.key), title: view.plugin.title };
+  const back = !view ? null : language ? { href: corpusPath(corpusKey), title: dataText(view.corpus.title) } : view.plugin.title === view.corpus.title ? { href: storePath(), title: t("nav.store") } : { href: pluginPath(view.plugin.key), title: dataText(view.plugin.title) };
 
   return (
     <main id="main-content" className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6">
@@ -64,7 +65,7 @@ function Overview({ view, onClosed }: { view: CorpusViewResponse; onClosed: (clo
   const isOwner = did !== null && did === view.plugin.ownerDID;
   return (
     <>
-      <h1 className="mt-2 text-3xl font-semibold tracking-tight text-content">{corpus.title}</h1>
+      <h1 className="mt-2 text-3xl font-semibold tracking-tight text-content">{dataText(corpus.title)}</h1>
       <p className="mt-1 text-content-muted">{least === most ? t("corpusView.lede", { count: most }) : t("corpusView.ledeRange", { least: n(least), most: n(most) })}</p>
       {!view.browsable && <p className="mt-4 rounded-lg bg-surface-muted p-3 text-sm text-content">{t("corpusView.private")}</p>}
       {view.browsable && corpus.closed && !isOwner && <p className="mt-4 rounded-lg bg-surface-muted p-3 text-sm text-content">{t("translating.refused.closed")}</p>}
@@ -75,9 +76,9 @@ function Overview({ view, onClosed }: { view: CorpusViewResponse; onClosed: (clo
         <LanguagePicker view={view} />
         <section className="rounded-2xl border bg-surface p-4 sm:p-5">
           <h2 className="font-semibold text-content">{t("corpusView.description")}</h2>
-          <p className="mt-2 text-sm text-content">{corpus.summary}</p>
+          <p className="mt-2 text-sm text-content">{dataText(corpus.summary)}</p>
           <h3 className="mt-4 text-sm font-semibold text-content">{t("corpusView.citation")}</h3>
-          <p className="mt-1 break-words text-xs text-content-muted">{corpus.citation}</p>
+          <p className="mt-1 break-words text-xs text-content-muted">{dataText(corpus.citation)}</p>
           <p className="mt-1 text-xs text-content-subtle">{[licence && licence.name, corpus.version].filter(Boolean).join(" · ")}</p>
           {isOwner && <OwnerControls corpus={corpus.key} closed={corpus.closed} onClosed={onClosed} />}
         </section>
@@ -100,7 +101,7 @@ function OwnerControls({ corpus, closed, onClosed }: { corpus: string; closed: b
       await setClosed(agent, corpus, !closed);
       onClosed(!closed);
     } catch (err) {
-      setError(t("choosing.settleError", { message: err instanceof Error ? err.message : String(err) }));
+      setError(t("choosing.settleError", { message: errorText(err) }));
     } finally {
       setBusy(false);
     }

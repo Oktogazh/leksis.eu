@@ -17,6 +17,7 @@ import { LessonPlayer, type LessonPlayerHandle } from "../components/LessonPlaye
 import { LessonText, timecodesOf, useCourseText } from "../components/LessonText";
 import { Link } from "../components/Link";
 import { pickLanguage, pickText, withText } from "../lib/course-client";
+import { errorText, issueText } from "../lib/data-texts";
 import type { DraftState, DraftSync } from "../lib/draft-sync";
 import { fetchEditorView, fetchSentences, lessonSource } from "../lib/editor-client";
 import { docsPath, editPath, lessonPath, navigateTo } from "../lib/routes";
@@ -60,7 +61,7 @@ export function EditLessonPage({ plugin, lessonId }: { plugin: string; lessonId:
     let stale = false;
     fetchSentences(agent, plugin)
       .then((s) => !stale && setSentences(s))
-      .catch((err: Error) => !stale && setSentencesError(err.message));
+      .catch((err: Error) => !stale && setSentencesError(errorText(err)));
     return () => {
       stale = true;
     };
@@ -295,7 +296,7 @@ function Editor({
             <h3 className="font-medium text-content">{t("editor.issues")}</h3>
             <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-content">
               {issues.map((i, n) => (
-                <li key={n}>{i.message}</li>
+                <li key={n}>{issueText(i)}</li>
               ))}
             </ul>
           </section>

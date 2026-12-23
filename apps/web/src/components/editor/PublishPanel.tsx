@@ -2,10 +2,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Agent } from "@atproto/api";
 import type { CourseCheckResponse, CourseIssue } from "@leksis/types";
+import { errorText, issueText, placeText } from "../../lib/data-texts";
 import { settled, unsaved } from "../../lib/draft-sync";
 import { checkWorkingCopy, fieldsKey, lessonKey, publishWorkingCopy } from "../../lib/editor-client";
 import { useLanguageName } from "../../lib/language-names";
-import { HttpError } from "../../lib/http-error";
 import { editPath } from "../../lib/routes";
 import { Link } from "../Link";
 import { CARD, PRIMARY, RemovedItem, SECONDARY } from "./parts";
@@ -52,7 +52,7 @@ export function PublishPanel({
       setLeft([...(saved ? [] : [""]), ...lessons.filter((l) => unsaved([lessonKey(did, plugin, l)]).length)]);
       setCheck(await checkWorkingCopy(agent, plugin));
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      setError(errorText(err));
     } finally {
       setBusy(null);
     }
@@ -73,7 +73,7 @@ export function PublishPanel({
       onPublished((await publishWorkingCopy(agent, plugin, check.tag)).version);
     } catch (err) {
       setCheck(null);
-      setError(err instanceof HttpError || err instanceof Error ? err.message : String(err));
+      setError(errorText(err));
       setBusy(null);
     }
   };
@@ -94,11 +94,11 @@ export function PublishPanel({
             {titleOf(lesson)}
           </Link>
         ) : (
-          <span className="font-mono text-xs">{i.at}</span>
+          <span className="font-mono text-xs">{placeText(i.at)}</span>
         )}
         {" · "}
-        {lesson && i.at.startsWith("lessons[") && <span className="font-mono text-xs">{i.at.replace(/^lessons\[\d+\]\.?/, "")} </span>}
-        {i.message}
+        {lesson && i.at.startsWith("lessons[") && <span className="font-mono text-xs">{placeText(i.at)} </span>}
+        {issueText(i)}
       </li>
     );
   };

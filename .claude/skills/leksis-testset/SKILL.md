@@ -466,7 +466,7 @@ importer (ADR-0022 §3), so this fixture follows different rules from everything
 | C-14 | saying what is wrong | after a right or a wrong answer, "Something wrong with this exercise?" lists the reasons, each explained; "My answer fits too" only after a miss with letters typed, "The translation is wrong" only with a hint. Each is stored on the attempt (`contested.reason`). The translation leaves the gap and the rating; the others fail the mask. The first gap reported leaves the sentence in play, and so do the others of the same learner; a second, different one reported by another learner writes an `itemExclusions` document and nulls the exercise's rating, `alternative` and `translation` never counting. After a miss, one contest is spent and the rating returns to its value before the round; with none banked the reason counts and the points stay lost. What each reason does is automated through the routes with `ROUNDS_TEST_DB` (`rounds.test.ts`), the page in `play-screen.test.ts` |
 | C-15 | gap rules | `POST /learn/attempts` with a new gap (`item` + `proposal`): a `word-part` at a word's start is accepted, one hiding a whole word or whose kind does not match its shape is refused; answered after the translation (a draw), a new gap is not stored (`stored: false`) |
 | C-10 | no hint available | addresses without a qtq line say so, and `/learn/next` returns `hint: null` |
-| C-11 | docs | all seven `/docs` pages render with their numbers filled; an unknown slug has its own page |
+| C-11 | docs | all seven `/docs` pages render with their numbers filled; an unknown slug has its own page; in French, each page in French with the note that it is a draft, and a link to a part of a page leading there |
 | C-12 | idempotent import | a re-import writes nothing; a changed `difficulty` reaches the segment and its unplayed masks once, never a played one |
 | C-13 | kept off production | not in the deploy's import list, not in the api image |
 | C-16 | the language bar | rounds in several languages: named in themselves, rated, most recent first, one click to switch; wraps on desktop, one sideways-scrolling row at 375 px with no page overflow; on Play, the plus on its left and the current language always in it |
@@ -501,7 +501,7 @@ never a real account; a restart of it changes its keys, so restart the API too.
 | K-08 | who may edit | nobody but the plugin's owner, checked by the server |
 | K-09 | the course editor | drafts seen by the owner only, the check, publication, imports kept off; a deleted lesson's name refused to a new one, one taken out since the last publication brought back (automated with `EDITOR_TEST_DB`, and `lesson-list.test.ts`) |
 | K-10 | dictionary search by address | one call, no "Add …" before an answer, a failed search run again |
-| K-11 | the app in French | from the interface corpus in the database |
+| K-11 | the app in French | from the interface corpus in the database; the descriptions of the plugins and the messages of the course check too |
 | K-12 | the deploy's imports | on the previous release's data, twice |
 | K-13 | the side menu | with and without a course, logged in or not, at 375 px, 1024 px and 1280 px (always open), in English and French; Escape, a click beside it and "back" close it, Tab stays inside, the focus goes back to its button |
 | K-14 | My library | at the top of `/plugins`, only for those who added a course; opens the course in Learn |

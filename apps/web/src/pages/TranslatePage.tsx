@@ -16,6 +16,7 @@ import { fetchSentence, fetchSentences } from "../lib/corpus-client";
 import { useLanguageName } from "../lib/language-names";
 import { textDirection } from "../lib/language-search";
 import { fetchCorpus, HttpError } from "../lib/learn-client";
+import { dataText, errorText } from "../lib/data-texts";
 import { progressOf, sentenceRange } from "../lib/own-languages";
 import { corpusPath, translatePath } from "../lib/routes";
 import { oneLine, whyNot } from "../lib/segment-check";
@@ -138,7 +139,7 @@ export function TranslatePage({ corpus, language }: { corpus: string; language: 
         await fill();
       } catch (err) {
         if (mine !== run.current) return;
-        setError(err instanceof Error ? err.message : String(err));
+        setError(errorText(err));
         return setPhase("error");
       }
       if (mine !== run.current) return;
@@ -155,7 +156,7 @@ export function TranslatePage({ corpus, language }: { corpus: string; language: 
       },
       (err: Error) => {
         if (stale) return;
-        setError(err instanceof HttpError && err.status === 404 ? t("corpusView.notFound") : err.message);
+        setError(err instanceof HttpError && err.status === 404 ? t("corpusView.notFound") : errorText(err));
         setPhase("error");
       },
     );
@@ -197,7 +198,7 @@ export function TranslatePage({ corpus, language }: { corpus: string; language: 
         await advance();
       } catch (err) {
         if (mine !== run.current) return;
-        setError(err instanceof Error ? err.message : String(err));
+        setError(errorText(err));
         setPhase("error");
       }
     },
@@ -390,12 +391,12 @@ export function TranslatePage({ corpus, language }: { corpus: string; language: 
 
   const savedText = saved && ownText(corpus, language, saved.address);
   const title = t("translating.title", { language: name(language) });
-  usePageTitle(title, view?.corpus.title);
+  usePageTitle(title, view && dataText(view.corpus.title));
 
   return (
     <main id="main-content" className="mx-auto w-full max-w-2xl flex-1 px-4 py-4 sm:px-6 sm:py-6">
       <Link href={corpusPath(corpus)} className="text-sm text-primary hover:underline">
-        ← {view?.corpus.title ?? t("nav.store")}
+        ← {view ? dataText(view.corpus.title) : t("nav.store")}
       </Link>
       <h1 className="mt-1 text-xl font-semibold tracking-tight text-content sm:text-2xl">{title}</h1>
 

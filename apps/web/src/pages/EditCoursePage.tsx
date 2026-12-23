@@ -9,6 +9,7 @@ import { useDraft } from "../components/editor/use-draft";
 import { LessonText, useCourseText } from "../components/LessonText";
 import { Link } from "../components/Link";
 import { pickLanguage, pickText, withText } from "../lib/course-client";
+import { dataText, errorText } from "../lib/data-texts";
 import type { DraftState, DraftSync } from "../lib/draft-sync";
 import { checkWorkingCopy, discardChanges, exportCourse, fetchEditorView, fieldsSource } from "../lib/editor-client";
 import { useLanguageName } from "../lib/language-names";
@@ -28,7 +29,7 @@ export function EditCoursePage({ plugin }: { plugin: string }) {
   return (
     <main id="main-content" className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 sm:px-6">
       <Link href={pluginPath(plugin)} className="text-sm text-primary hover:underline">
-        {t("editor.back", { course: view?.pluginTitle ?? plugin })}
+        {t("editor.back", { course: view ? dataText(view.pluginTitle) : plugin })}
       </Link>
       {sync && view && state.content ? (
         <Editor plugin={plugin} view={view} sync={sync} state={state} fields={state.content} onView={setView} />
@@ -112,7 +113,7 @@ function Editor({
       setPublishing(false);
       await sync.reload();
     } catch (err) {
-      setError(t("editor.discardError", { message: err instanceof Error ? err.message : String(err) }));
+      setError(t("editor.discardError", { message: errorText(err) }));
     }
   };
   const download = async () => {
@@ -121,7 +122,7 @@ function Editor({
       await sync.flush();
       await exportCourse(agent!, plugin);
     } catch (err) {
-      setError(t("editor.exportError", { message: err instanceof Error ? err.message : String(err) }));
+      setError(t("editor.exportError", { message: errorText(err) }));
     }
   };
 

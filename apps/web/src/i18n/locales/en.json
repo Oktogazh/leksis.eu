@@ -1176,7 +1176,8 @@
       "exercise-settings": "The settings that build an exercise",
       "plugins": "Plugins: building, loading, selling",
       "building-a-course": "Building a course"
-    }
+    },
+    "draft": "This translation is a draft, still to be verified."
   },
   "progress": {
     "title": "Your progress",
@@ -1670,6 +1671,122 @@
     "refused": {
       "too-many": "Not shown to others: you wrote many comments in a short time. Delete this one, and write it again later.",
       "other": "Leksis did not accept this comment."
+    }
+  },
+  "courseCheck": {
+    "issue": "{{place}}: {{message}}",
+    "messages": {
+      "object": "must be an object",
+      "unknownField": "unknown field",
+      "exactly": "must be {{value}}",
+      "id": "must be lowercase letters, digits and hyphens",
+      "version": "must look like 1.0.0",
+      "tag": "must be a lowercase BCP 47 tag",
+      "textLanguages": "must list at least one lowercase BCP 47 tag",
+      "languageTwice": "{{language}} is listed twice",
+      "notWritten": "is not written in any language yet",
+      "localized": "must give a text per language, as in { \"fr\": \"…\" }",
+      "otherLanguage": "is not one of textLanguages",
+      "notText": "must be a text",
+      "empty": "is empty",
+      "tooLong": "is longer than {{max}} characters",
+      "every": "must be day, week or free",
+      "reviewEvery": "must be a whole number, 2 or more",
+      "lessons": "must list 1 to {{max}} lessons",
+      "lessonTwice": "{{lesson}} is used by another lesson",
+      "noTitle": "no title in {{language}}, although the text exists",
+      "mediaKind": "must be file: a recording is a link to a file",
+      "mediaUrl": "must be a direct https link",
+      "mediaType": "must be audio/… or video/…",
+      "mediaDuration": "must be the length in seconds",
+      "corpusId": "must be a corpus id",
+      "addresses": "must list 1 to {{max}} addresses, whole numbers from 1",
+      "addressTwice": "lists an address twice",
+      "noRecording": "second {{second}}: lesson {{lesson}} has no recording",
+      "afterEnd": "second {{second}} is after the end of lesson {{lesson}} ({{duration}} s)",
+      "descriptionMoment": "second {{second}}: a description has no recording",
+      "unknownLesson": "\"{{text}}\" links to lesson {{lesson}}, which does not exist",
+      "unknownAnchor": "\"{{text}}\" links to #{{anchor}}, which is not in the text",
+      "noText": "no text in {{language}}",
+      "unknownCorpus": "corpus {{corpus}} does not exist",
+      "unknownAddress": "corpus {{corpus}} has no {{language}} sentence at {{addresses}}",
+      "unchecked": "the addresses in corpus {{corpus}} were not checked",
+      "retired": "\"{{lesson}}\" was the name of a lesson deleted earlier: remove this lesson, then add it under another name",
+      "thisLesson": "must be lesson {{lesson}}",
+      "courseFields": "must be the fields of a course"
+    },
+    "places": {
+      "lesson": "lesson {{lesson}}",
+      "lessonIn": "lesson {{lesson}} ({{language}})",
+      "titleIn": "title.{{language}}",
+      "textIn": "text.{{language}}",
+      "title": "title",
+      "text": "text",
+      "id": "id",
+      "textLanguages": "textLanguages",
+      "teaches": "teaches",
+      "rhythm": "rhythm",
+      "rhythmEvery": "rhythm.every",
+      "rhythmReviewEvery": "rhythm.reviewEvery",
+      "lessons": "lessons",
+      "media": "media",
+      "mediaUrl": "media.url",
+      "mediaType": "media.type",
+      "mediaDuration": "media.duration",
+      "mediaKind": "media.kind",
+      "practice": "practice",
+      "practiceCorpus": "practice.corpus",
+      "practiceAddresses": "practice.addresses"
+    }
+  },
+  "serverErrors": {
+    "known": {
+      "databaseUnavailable": "database unavailable",
+      "unreachable": "network unreachable",
+      "accountUnreachable": "the account's server cannot be reached",
+      "identityUnreadable": "the account's identity cannot be read now, try again",
+      "tooMany": "too many requests, slow down",
+      "busy": "learner is busy, try again",
+      "tooLong": "too long",
+      "pluginNotFound": "plugin not found",
+      "corpusNotFound": "corpus not found",
+      "courseNotFound": "course not found",
+      "lessonNotFound": "lesson not found",
+      "noCourse": "this plugin has no course",
+      "lessonGone": "this lesson is no longer in the course",
+      "lessonsPrivate": "the lessons of this plugin are private",
+      "corpusPrivate": "this corpus is private",
+      "pluginOwner": "only the owner of this plugin can edit it",
+      "corpusOwner": "only the owner of this corpus can do this",
+      "changedSince": "the course changed since it was checked",
+      "nothingToPublish": "nothing to publish",
+      "courseErrors": "the course has errors"
+    },
+    "account": "your account could not be verified",
+    "other": "the server answered with an error ({{status}})",
+    "unexpected": "an unexpected error"
+  },
+  "catalogue": {
+    "flores": {
+      "summary": "2,009 sentences from English Wikinews, Wikijunior and Wikivoyage, professionally translated into 204 language varieties (the dev and devtest splits merged). Every language carries the same addresses, which makes it the reference corpus for rating masks across languages.",
+      "pluginSummary": "2,009 aligned sentences in 204 language varieties. The reference corpus for rating masks."
+    },
+    "ukrainian": {
+      "title": "Ukrainian learning corpus",
+      "summary": "162 Ukrainian sentences with a French translation as a hint: 152 around the intermediate level (rating 700), each built around one grammar point, and, since 1.1.0, 10 easier everyday sentences (A1–A2, rating 200–350) for beginners. Synthetic: written by Claude for the cloze exercise and not yet reviewed by a speaker, so every segment is marked to verify. Meant for learning Ukrainian, not as a source corpus for other languages.",
+      "citation": "Leksis, Ukrainian learning corpus (synthetic sentences written by Claude, unreviewed), 2026.",
+      "pluginSummary": "Graded Ukrainian sentences for the cloze exercise, with French hints."
+    },
+    "interface": {
+      "title": "Leksis interface",
+      "summary": "Every text of the Leksis web app's interface, one address per interface string (its i18n key is the line's label). English is the source; other languages are translations of the interface, made by volunteer translators. A reference corpus: listed and translated like any other, never played as exercises. It changes with the app: new strings are appended at new addresses, and an address is never reused.",
+      "citation": "Leksis, interface corpus (the web app's strings), 2026.",
+      "pluginSummary": "The app's own interface texts, to translate Leksis into new languages."
+    },
+    "breton": {
+      "summary": "60 Breton sentences by Alan Kersaudy, in the order his lessons teach them, from the first words on. The French hints are drafts until he has checked them. New sentences come with each new lesson.",
+      "citation": "Alan Kersaudy, sentences from his Breton lessons, 2026.",
+      "pluginSummary": "Learn Breton with a recorded lesson a day: listen, read, then practise its sentences. In French, by Alan Kersaudy."
     }
   }
 }

@@ -46,4 +46,7 @@ espace fine insécable avant `;` `!` `?`.
 **Pluriels** : `_one` sert pour 0 et 1, donc `{{count}}` y figure toujours ; `_many` sert pour les
 millions (« 1 000 000 de leçons »).
 
+Les pages de la documentation suivent le même vocabulaire. Leur français est dans `apps/web/src/docs/fr/` ; quand
+l'anglais change, `node scripts/docs-translations.mjs` dit ce qu'il faut reprendre.
+
 Pour ajouter ou corriger des textes, voir « The interface corpus » dans `../README.md`.
