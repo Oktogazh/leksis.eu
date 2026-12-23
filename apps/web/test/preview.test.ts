@@ -318,6 +318,47 @@ for (const language of ["en", "fr"] as const) {
     assert.deepEqual((await saved()).sentences!.map((x) => x.start), [10]);
   });
 
+  test(`${language}: another recording: the warning about the moments only when there are sentences`, async () => {
+    const warning = say(language, "editor.fromRecording.replaced");
+    const create = doc().createElement.bind(doc());
+    // A video element that plays everything: what `testMedia` asks of the browser.
+    doc().createElement = ((tag: string) => {
+      const el = create(tag) as HTMLVideoElement;
+      if (tag === "video") Object.defineProperties(el, { duration: { value: 60 }, src: { set: () => void setTimeout(() => el.onloadedmetadata?.(new dom.window.Event("loadedmetadata"))) } });
+      return el;
+    }) as typeof document.createElement;
+    try {
+      for (const sentences of [undefined, [], [{ id: "a", start: 1, end: 2, text: "Demat" }]]) {
+        recorded = { id: "1", title: LESSONS[0]!.title, text: { fr: "Demat." }, media: { kind: "file", url: "https://media.test/a.mp3", type: "audio/mpeg", duration: 60 }, ...(sentences ? { sentences } : {}) };
+        await open(`/plugins/${PLUGIN}/edit/1`, language);
+        const link = doc().querySelector<HTMLInputElement>("main input[type=url]")!;
+        await page.act(async () => {
+          Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, "value")!.set!.call(link, "https://media.test/b.mp3");
+          link.dispatchEvent(new dom.window.Event("input", { bubbles: true }));
+        });
+        await follow(say(language, "editor.test"), "main form");
+        assert.equal(doc().querySelector("audio")!.getAttribute("src"), "https://media.test/b.mp3");
+        assert.equal(main().includes(warning), !!sentences?.length);
+        // Marked on the new recording, a sentence needs no second hearing.
+        if (!sentences?.length) {
+          const audio = doc().querySelector("audio")!;
+          let second = 1;
+          Object.defineProperties(audio, { readyState: { value: 4 }, duration: { value: 60 }, currentTime: { get: () => second }, played: { value: { length: 0 } } });
+          await page.act(async () => void audio.dispatchEvent(new dom.window.Event("loadedmetadata")));
+          await follow(say(language, "editor.fromRecording.start"), "main");
+          second = 3;
+          await follow(say(language, "editor.fromRecording.end"), "main");
+          assert.equal(doc().querySelectorAll("[data-sentence]").length, 1);
+          assert.ok(!main().includes(warning));
+        }
+        // Saved: nothing is left in this browser for the next one.
+        await page.act(() => new Promise((ok) => setTimeout(ok, 1500)));
+      }
+    } finally {
+      doc().createElement = create;
+    }
+  });
+
   test(`${language}: only for the owner`, async () => {
     refused = { status: 403, error: "only the owner of this plugin can edit its course" };
     for (const page of ["", "/learn", "/lesson/1", "/practice", "/play"]) {

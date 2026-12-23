@@ -236,7 +236,7 @@ function Editor({
           onChange={(m) => {
             const { media: _before, ...rest } = latest.current;
             void _before;
-            if (m && marked.current && m.url !== marked.current) setReplaced(true);
+            if (m && marked.current && m.url !== marked.current && latest.current.sentences?.length) setReplaced(true);
             if (m) marked.current = m.url;
             sync.change(m ? { ...rest, media: m } : rest);
           }}

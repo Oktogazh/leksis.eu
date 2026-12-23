@@ -47,6 +47,7 @@ import { Uploaders } from "../corpus/uploaders";
 import { clientIp, languageParam, Limiter } from "../learning/routes";
 import { LearnError, LearningService } from "../learning/service";
 import { practiceCorpora, publishCourse, titleFor } from "./publish";
+import { lessonCorpusAddresses } from "./sentences";
 import { lessonView } from "./read";
 import { courseRenderer } from "./renderer";
 import {
@@ -366,6 +367,8 @@ export function editorView(plugin: string, s: State): CourseEditorView {
 
 async function sentences(db: Database, s: State): Promise<EditorSentencesResponse> {
   const language = currentFields(s).teaches;
+  // Of the sentences of the lessons, those there will be once this draft is published: the check refuses the others.
+  const kept = [...(await lessonCorpusAddresses(db, assembleCourse(s)))];
   const corpora = await direct(db)<EditorSentencesResponse["corpora"][number]>(aql`
     FOR id IN ${s.corpora}
       LET c = DOCUMENT("corpora", id) FILTER c != null
@@ -373,6 +376,7 @@ async function sentences(db: Database, s: State): Promise<EditorSentencesRespons
       LET ids = c.fromLessons == true ? MERGE(FOR s IN segments FILTER s.origin.corpus == id AND s.origin.sentence != null RETURN { [s.origin.address]: s.origin.sentence }) : {}
       RETURN { key: id, title: c.title, sentences: (
         FOR a IN ATTRIBUTES(rows)
+          FILTER c.fromLessons != true OR TO_NUMBER(a) IN ${kept}
           LET text = DOCUMENT("segments", rows[a].segment).text FILTER text != null
           SORT TO_NUMBER(a) RETURN MERGE({ address: TO_NUMBER(a), text }, ids[a] == null ? {} : { id: ids[a] })) }`);
   return { language, corpora };
@@ -504,7 +508,7 @@ export function editorRoutes(db: Database, accounts: AccountVerifier, uploaders 
   });
   app.get("/:plugin/sentences", async (c) => {
     const { plugin, did } = await caller(c, ACCOUNT_METHODS.editorSentences);
-    return c.json(await sentences(db, await readState(direct(db), plugin, did, "")));
+    return c.json(await sentences(db, await readState(direct(db), plugin, did)));
   });
   app.get("/:plugin/check", async (c) => {
     const { plugin, did } = await caller(c, ACCOUNT_METHODS.editorCheck);

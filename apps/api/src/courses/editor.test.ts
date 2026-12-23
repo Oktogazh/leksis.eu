@@ -566,10 +566,19 @@ test("the routes: owner only, conflicts, publication, imports kept off", { skip:
     assert.deepEqual((await lesson("1")).lesson.sentences, [{ ...a, text: "Rurr a ra.", translations: { fr: "Il rugit." } }, b]);
     const learner = (await (await app.request("/courses/lxc-learning/lessons/1")).json()) as { sentences: number; text: unknown };
     assert.equal(learner.sentences, 5);
-    const listed = (await call(OWNER, M.editorSentences, "GET", `${base}/sentences`)).body as unknown as EditorSentencesResponse;
-    assert.deepEqual(listed.corpora.find((c) => c.key === own)!.sentences, [{ address: 1, text: "Rurr a ra.", id: "aaa" }, { address: 2, text: "Adarre.", id: "bbb" }]);
+    const listed = async () => ((await call(OWNER, M.editorSentences, "GET", `${base}/sentences`)).body as unknown as EditorSentencesResponse).corpora;
+    assert.deepEqual((await listed()).find((c) => c.key === own)!.sentences, [{ address: 1, text: "Rurr a ra.", id: "aaa" }, { address: 2, text: "Adarre.", id: "bbb" }]);
     const edition = async (l: string) => (await db.collection("editions").document(`${own}:${l}`)) as EditionDoc;
     assert.deepEqual([(await edition("qtp")).counts, (await edition("fr")).counts], [{ translated: 2, toVerify: 0, toTranslate: 0 }, { translated: 1, toVerify: 0, toTranslate: 1 }]);
+
+    // One taken out of the draft is no longer offered: the check would refuse it. The files' sentences all are.
+    const offered = (await listed()).filter((c) => c.key !== own);
+    assert.equal((await write("1", { sentences: [a] })).status, 200);
+    assert.deepEqual((await listed()).find((c) => c.key === own)!.sentences.map((s) => s.address), [1]);
+    assert.deepEqual((await listed()).filter((c) => c.key !== own), offered);
+    assert.ok(offered.some((c) => c.sentences.length > 0));
+    assert.equal((await write("1", { sentences: [a, b] })).status, 200);
+    assert.deepEqual((await listed()).find((c) => c.key === own)!.sentences.map((s) => s.address), [1, 2]);
 
     // Two people correct them; the owner then changes words, moves a moment, takes one out, adds one.
     const ref = { corpus: own, address: 1, language: "qtp", text: "Rurr a ra." };

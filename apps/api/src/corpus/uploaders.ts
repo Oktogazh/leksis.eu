@@ -6,7 +6,7 @@
 //
 // An account counts as hosted on a PDS of the list only when that PDS confirms it.
 
-import { resolveTxt } from "node:dns/promises";
+import { Resolver } from "node:dns/promises";
 import { publicFetch } from "../account/identity";
 
 export const DEFAULT_CORPUS_UPLOADERS = "alankersaudy.bsky.social,pds:https://pds.leksis.eu";
@@ -63,9 +63,26 @@ export async function allowedBecause(id: UploaderIdentity, list: AllowList, isHo
   return origin && (await isHosted(origin, id.did)) ? `account hosted on ${origin}` : null;
 }
 
+const DNS_TIMEOUT_MS = 2_000;
+const DNS_TRIES = 2;
+const DNS_MAX_MS = 5_000;
+
+/** The TXT records of a name, or a failure in five seconds at most. `servers`: the machine's own by default. */
+export async function lookupTxt(name: string, servers?: string[]): Promise<string[][]> {
+  const resolver = new Resolver({ timeout: DNS_TIMEOUT_MS, tries: DNS_TRIES });
+  if (servers) resolver.setServers(servers);
+  // Each server of the machine has its own tries: together, they could take longer.
+  const end = setTimeout(() => resolver.cancel(), DNS_MAX_MS);
+  try {
+    return await resolver.resolveTxt(name);
+  } finally {
+    clearTimeout(end);
+  }
+}
+
 async function handleToDid(handle: string, fetchFn: Fetch): Promise<string | null> {
   try {
-    const txt = await resolveTxt(`_atproto.${handle}`);
+    const txt = await lookupTxt(`_atproto.${handle}`);
     for (const parts of txt) {
       const v = parts.join("");
       if (v.startsWith("did=")) return v.slice(4);
@@ -138,10 +155,13 @@ export async function admitUploader(
 }
 
 const REMEMBER_MS = 10 * 60_000;
+/** Accounts looked up at once. */
+export const MAX_ACCOUNT_LOOKUPS = 20;
 
 /** The same rule for what is uploaded in the app: whether an account, already verified, is on the list. */
 export class Uploaders {
   private known = new Map<string, { may: boolean; until: number }>();
+  private running = 0;
 
   constructor(
     private resolve: (did: string) => Promise<UploaderIdentity> = (did) => resolveUploader(did),
@@ -155,13 +175,23 @@ export class Uploaders {
     for (const [k, v] of this.known) if (v.until <= now) this.known.delete(k);
     const known = this.known.get(did);
     if (known) return known.may;
+    if (this.running >= MAX_ACCOUNT_LOOKUPS) throw new Error("too many lookups at once, try again");
+    this.running++;
+    try {
+      return await this.lookUp(did);
+    } finally {
+      this.running--;
+    }
+  }
+
+  private async lookUp(did: string): Promise<boolean> {
     const id = await this.resolve(did).catch((err: unknown) => {
       if (err instanceof UnknownAccount) return null;
       throw err;
     });
     const may = id !== null && (await allowedBecause(id, this.list(), this.isHosted)) !== null;
     // A handle that could not be verified may be one of the list, on a bad day.
-    if (may || id?.handle) this.known.set(did, { may, until: now + REMEMBER_MS });
+    if (may || id?.handle) this.known.set(did, { may, until: Date.now() + REMEMBER_MS });
     return may;
   }
 }

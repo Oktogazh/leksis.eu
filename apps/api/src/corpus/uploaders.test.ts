@@ -2,11 +2,12 @@
 // The directory and the servers are played by one local server, over real connections.
 
 import assert from "node:assert/strict";
+import { createSocket } from "node:dgram";
 import { createServer, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { after, test } from "node:test";
 import { createPublicFetch } from "../account/identity";
-import { admitUploader, parseAllowList, resolveUploader, Uploaders, isHostedOn } from "./uploaders";
+import { admitUploader, isHostedOn, lookupTxt, MAX_ACCOUNT_LOOKUPS, parseAllowList, resolveUploader, Uploaders } from "./uploaders";
 
 const DID = "did:plc:aaaaaaaaaaaaaaaaaaaaaaaa";
 const LISTED = "did:plc:bbbbbbbbbbbbbbbbbbbbbbbb";
@@ -113,4 +114,44 @@ test("the answer is remembered, a failure is not", async () => {
   answer = json(200, { did: DID, active: true });
   asked = [];
   assert.deepEqual([await uploaders.may(DID), await uploaders.may(DID), asked.length], [true, true, 1]);
+});
+
+/** A name server that gives one TXT record after `delay` ms, or never answers. */
+async function nameServer(delay: number | null) {
+  const socket = createSocket("udp4");
+  socket.on("message", (query, from) => {
+    if (delay === null) return;
+    const end = query.indexOf(0, 12) + 5;
+    const text = Buffer.from(`did=${DID}`);
+    const answer = Buffer.concat([
+      query.subarray(0, 2), Buffer.from([0x81, 0x80, 0, 1, 0, 1, 0, 0, 0, 0]), query.subarray(12, end),
+      Buffer.from([0xc0, 12, 0, 16, 0, 1, 0, 0, 0, 60, 0, text.length + 1, text.length]), text,
+    ]);
+    setTimeout(() => socket.send(answer, from.port, from.address), delay);
+  });
+  await new Promise<void>((ready) => socket.bind(0, "127.0.0.1", ready));
+  return { address: `127.0.0.1:${socket.address().port}`, close: () => socket.close() };
+}
+
+test("names: a slow server is waited for, a silent one is given up on", { timeout: 20_000 }, async () => {
+  const [slow, ...silent] = await Promise.all([nameServer(1_500), nameServer(null), nameServer(null), nameServer(null)]);
+  try {
+    assert.deepEqual(await lookupTxt("_atproto.someone.test", [slow!.address]), [[`did=${DID}`]]);
+    const start = Date.now();
+    await assert.rejects(lookupTxt("_atproto.someone.test", silent.map((s) => s.address)));
+    assert.ok(Date.now() - start < 6_000);
+  } finally {
+    for (const s of [slow!, ...silent]) s.close();
+  }
+});
+
+test("only so many accounts are looked up at once; one more is told to try again", async () => {
+  let release = () => undefined as void;
+  const gate = new Promise<void>((r) => (release = r));
+  const uploaders = new Uploaders(async (did) => (await gate, { did, handle: "someone.test", pds: OURS }), () => list, async () => true);
+  const waiting = Array.from({ length: MAX_ACCOUNT_LOOKUPS }, (_, i) => uploaders.may(`did:plc:${i}`));
+  await assert.rejects(uploaders.may("did:plc:one-more"), /try again/);
+  release();
+  assert.ok((await Promise.all(waiting)).every(Boolean));
+  assert.equal(await uploaders.may("did:plc:one-more"), true, "and there is room again");
 });
