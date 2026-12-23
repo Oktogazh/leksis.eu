@@ -136,8 +136,10 @@ and sha256-checked at build time (`apps/api/Dockerfile`), so git never holds the
 **Who may import.** `--uploader` is resolved (handle → DID → DID document, both directions
 verified) and must be on the allow-list (ADR-0022 §10): the `CORPUS_UPLOADERS` variable, a
 comma-separated list of handles, DIDs and `pds:<origin>` entries, defaulting to
-`alankersaudy.bsky.social,pds:https://pds.leksis.eu`. Everything an allowed account imports is
-certified for normal play. Resolution fails closed.
+`alankersaudy.bsky.social,pds:https://pds.leksis.eu`. A `pds:<origin>` entry allows the accounts which
+that server confirms it hosts, deactivated ones excepted; it is asked at each import, unless the list names the account
+itself, as it does for the deploy's. Everything an allowed account imports is
+certified for normal play. Resolution fails closed, and so does a server that does not answer.
 
 **Where it writes.** Only to `127.0.0.1`, `localhost` or the compose stack's internal
 `arangodb` host, unless `--allow-remote` is passed.

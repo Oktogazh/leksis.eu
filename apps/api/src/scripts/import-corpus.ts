@@ -22,7 +22,7 @@ import { FLORES_TO_BCP47 } from "../corpus/flores-codes";
 import { FLORES_ADAPTER, loadFlores } from "../corpus/flores";
 import { loadCorpusDir, manifestErrors, validateCorpus, type LoadedCorpus } from "../corpus/format";
 import { AddressHeld, keyIndex, planLanguage, writeCorpus } from "../corpus/import";
-import { allowedBecause, parseAllowList, resolveUploader } from "../corpus/uploaders";
+import { admitUploader } from "../corpus/uploaders";
 
 /** Hosts the importer writes to without --allow-remote: this machine, or the compose stack's internal service. */
 const LOCAL_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]", "arangodb"]);
@@ -74,9 +74,7 @@ const lineCount = [...corpus.lines.values()].reduce((n, l) => n + l.length, 0);
 console.log(`valid: ${manifest.id} v${manifest.version}, ${corpus.lines.size} languages, ${lineCount} segments, ${manifest.addresses} addresses`);
 
 // 3. The uploader: resolved, verified, and on the allow-list — or nothing happens.
-const identity = await resolveUploader(values.uploader!).catch((e: Error) => fail(`uploader: ${e.message}`));
-const because = allowedBecause(identity, parseAllowList());
-if (!because) fail(`uploader ${values.uploader} (${identity.did}, PDS ${identity.pds}) is not on the corpus allow-list`);
+const { identity, because } = await admitUploader(values.uploader!).catch((e: Error) => fail(`uploader: ${e.message}`));
 console.log(`uploader ${identity.handle ?? identity.did} (${identity.did}) allowed: ${because}; corpus certified`);
 
 const ctx = { ownerDID: identity.did, certified: true, now: new Date().toISOString() };

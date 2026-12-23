@@ -189,8 +189,16 @@ test("the routes: owner only, conflicts, publication, imports kept off", { skip:
     if (!hosts.has(did)) throw new Error("the directory is down");
     return { did, handle: null, pds: hosts.get(did)! };
   };
+  /** What Leksis's PDS says of each account; a missing one: no answer. */
+  const hosted = new Map([[OWNER, true], [OTHER, true], [STRANGER, false]]);
+  const isHosted = async (origin: string, did: string): Promise<boolean> => {
+    assert.equal(origin, "https://pds.leksis.eu");
+    if (!hosted.has(did)) throw new Error("no answer");
+    return hosted.get(did)!;
+  };
+  const uploaders = () => new Uploaders(identify, undefined, isHosted);
   const app = new Hono();
-  app.route("/editor", editorRoutes(db, accounts, new Uploaders(identify)));
+  app.route("/editor", editorRoutes(db, accounts, uploaders()));
   app.route("/courses", courseRoutes(db, accounts));
   app.route("/corpora", corpusRoutes(db));
   const call = async (as: string | null, method: AccountMethod, verb: string, path: string, body?: unknown) => {
@@ -638,6 +646,14 @@ test("the routes: owner only, conflicts, publication, imports kept off", { skip:
     hosts.delete(OTHER);
     assert.equal((await start(START, OTHER)).status, 503, "not known is not refused");
     hosts.set(OTHER, "https://pds.leksis.eu");
+    // Hosted here only when our server confirms it.
+    hosts.set(STRANGER, "https://pds.leksis.eu");
+    assert.equal((await start(START, STRANGER)).status, 403);
+    assert.equal((await own(STRANGER)).mayStart, false);
+    hosts.set(STRANGER, "https://elsewhere.test");
+    hosted.delete(OTHER);
+    assert.deepEqual([(await start(START, OTHER)).status, (await call(OTHER, M.editorOwnCourses, "GET", "/editor")).status], [503, 503], "no answer, no right");
+    hosted.set(OTHER, true);
     // What.
     for (const b of [{}, { ...START, plugin: "A b" }, { ...START, plugin: "" }, { ...START, plugin: 3 }, { ...START, title: " " }, { ...START, title: "x".repeat(301) },
       { ...START, teaches: "Breton!" }, { ...START, teaches: undefined }, { ...START, textLanguages: [] }, { ...START, textLanguages: ["en", "en"] }, { ...START, textLanguages: "en" }]) {
@@ -717,11 +733,20 @@ test("the routes: owner only, conflicts, publication, imports kept off", { skip:
     await put({ lessons: ["1"] });
     await write("Hello", l.tag);
     c = await check();
+    const publishLater = async () => {
+      const later = new Hono().route("/editor", editorRoutes(db, accounts, uploaders()));
+      const token = await createServiceJwt({ iss: OWNER, aud: LEKSIS_SERVICE_DID, lxm: M.editorPublish, keypair: keys.get(OWNER)! } as Parameters<typeof createServiceJwt>[0]);
+      return (await later.request(`${at}/publish`, { method: "POST", headers: { authorization: `Bearer ${token}` }, body: JSON.stringify({ tag: c.tag }) })).status;
+    };
     hosts.set(OWNER, "https://elsewhere.test");
-    const later = new Hono().route("/editor", editorRoutes(db, accounts, new Uploaders(identify)));
-    const token = await createServiceJwt({ iss: OWNER, aud: LEKSIS_SERVICE_DID, lxm: M.editorPublish, keypair: keys.get(OWNER)! } as Parameters<typeof createServiceJwt>[0]);
-    assert.equal((await later.request(`${at}/publish`, { method: "POST", headers: { authorization: `Bearer ${token}` }, body: JSON.stringify({ tag: c.tag }) })).status, 403, "no longer on the list");
+    assert.equal(await publishLater(), 403, "no longer on the list");
     hosts.set(OWNER, "https://pds.leksis.eu");
+    hosted.set(OWNER, false);
+    assert.equal(await publishLater(), 403, "no longer hosted");
+    hosted.delete(OWNER);
+    assert.equal(await publishLater(), 503, "no answer, no right");
+    hosted.set(OWNER, true);
+    assert.deepEqual(await publicly(), before, "still nothing public");
     assert.deepEqual((await publish(c.tag)).body, { revision: 1, version: "1.0.0" });
     v = await open();
     assert.deepEqual([v.published?.revision, v.changed, v.pluginTitle], [1, false, "First steps"]);

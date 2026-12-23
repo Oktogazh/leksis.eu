@@ -117,8 +117,13 @@ address open the editor on an empty draft (`/new-course`, `POST /editor`).
 
 - **Who may: the accounts that may upload (ADR-0022 §10)**, by the same setting, `CORPUS_UPLOADERS`, asked of the public directory
   and remembered ten minutes. It is asked again at the first publication, which certifies the plugin like everything these accounts
-  upload. If the directory does not answer, the answer is "try again" (503), not a refusal. Whether to open this to every
-  account is left to Alan.
+  upload. If the directory does not answer, the answer is "try again" (503), not a refusal.
+- **An account counts as hosted here only when our server confirms it.** For a `pds:<origin>` entry of the setting, the PDS at that
+  origin is asked (`com.atproto.sync.getRepoStatus`): the answer must be about that account, and say it is active. Without a clear
+  answer in five seconds, nobody is allowed (503, "try again"; an import stops and says so). Accounts the setting names are not asked
+  about. This holds because accounts on `pds.leksis.eu` are created by its operator only: were sign-up opened there, the entry
+  would have to leave the setting first.
+- Whether to open this to every account is left to Alan.
 - **An unpublished course is its drafts, and nothing else.** The course's draft names its `owner`; no `plugins` or `courses`
   document exists before the first publication, so no public route can show it, and anybody else is told it does not exist (404).
 - **An address is refused** when it has a course, a draft, a lesson or a revision, past ones included; when its plugin or a corpus

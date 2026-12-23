@@ -58,7 +58,8 @@ npm run import-course -- courses/breton-first-steps --uploader your.handle
 
 - **Who may load.** The `--uploader` is resolved from handle to DID and back, both ways
   checked, and must be on the allow-list (the `CORPUS_UPLOADERS` setting). For now that is
-  Alan's account and the accounts hosted on Leksis's own server, `pds.leksis.eu`. Anyone else
+  Alan's account and the accounts hosted on Leksis's own server, `pds.leksis.eu`. An account counts as
+  hosted there only when that server confirms it; if it does not answer, try again later. Anyone else
   is refused, even for the dry run of a corpus, and resolution fails closed. The dry run of a course
   needs no account, and checks the corpora it is given too. A course is published only by the owner
   of its plugin: the account that first loaded it. The same accounts, and no others, may

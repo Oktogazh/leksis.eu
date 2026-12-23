@@ -19,7 +19,7 @@ import { checkCourse } from "@leksis/course";
 import { Database } from "arangojs";
 import { loadCorpusDir, validateCorpus } from "../corpus/format";
 import { ensureCorpusCollections } from "../corpus/schema";
-import { allowedBecause, parseAllowList, resolveUploader } from "../corpus/uploaders";
+import { admitUploader } from "../corpus/uploaders";
 import { loadCourseDir } from "../courses/load";
 import { mediaProblems } from "../courses/media";
 import { practiceCorpora, publishCourse } from "../courses/publish";
@@ -109,9 +109,7 @@ console.log(`valid: ${course.plugin} v${course.version}, ${course.lessons.length
 // 4. The uploader: resolved, verified, and on the allow-list.
 let by: string | null = null;
 if (values.uploader) {
-  const identity = await resolveUploader(values.uploader).catch((e: Error) => fail(`uploader: ${e.message}`));
-  const because = allowedBecause(identity, parseAllowList());
-  if (!because) fail(`uploader ${values.uploader} (${identity.did}, PDS ${identity.pds}) is not on the allow-list`);
+  const { identity, because } = await admitUploader(values.uploader).catch((e: Error) => fail(`uploader: ${e.message}`));
   console.log(`uploader ${identity.handle ?? identity.did} (${identity.did}) allowed: ${because}`);
   by = identity.did;
 }

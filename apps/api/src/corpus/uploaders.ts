@@ -3,6 +3,8 @@
 // entries, each a handle, a DID, or `pds:<origin>` for every account that PDS hosts — with
 // the default below when the variable is unset. Everything an allowed account uploads is
 // certified for normal play.
+//
+// An account counts as hosted on a PDS of the list only when that PDS confirms it.
 
 import { resolveTxt } from "node:dns/promises";
 import { publicFetch } from "../account/identity";
@@ -19,7 +21,7 @@ export interface UploaderIdentity {
   did: string;
   /** The handle, verified both ways (the DID document claims it and it resolves to the DID). */
   handle: string | null;
-  /** Origin of the account's PDS, from its DID document. */
+  /** The account's PDS as its DID document names it. `isHostedOn` confirms it. */
   pds: string | null;
 }
 
@@ -35,15 +37,31 @@ export function parseAllowList(spec: string = process.env.CORPUS_UPLOADERS ?? DE
   return list;
 }
 
-/** Why an identity is allowed, or null when it is not. */
-export function allowedBecause(id: UploaderIdentity, list: AllowList): string | null {
-  if (list.dids.has(id.did.toLowerCase())) return `DID ${id.did} is on the allow-list`;
-  if (id.handle && list.handles.has(id.handle.toLowerCase())) return `handle ${id.handle} is on the allow-list`;
-  if (id.pds && list.pdsOrigins.has(new URL(id.pds).origin)) return `account hosted on ${new URL(id.pds).origin}`;
-  return null;
+type Fetch = typeof fetch;
+
+/** What a PDS answers for an account it does not serve. */
+const NOT_SERVED = new Set(["RepoNotFound", "RepoDeactivated", "RepoSuspended", "RepoTakendown"]);
+
+/** Whether the PDS at `origin` hosts this account and serves it now, by its own word. Throws when it gives no clear answer. */
+export async function isHostedOn(origin: string, did: string, fetchFn: Fetch = publicFetch): Promise<boolean> {
+  const r = await fetchFn(`${origin}/xrpc/com.atproto.sync.getRepoStatus?did=${encodeURIComponent(did)}`, { redirect: "error" });
+  const body = (await r.json()) as { did?: unknown; active?: unknown; error?: unknown } | null;
+  if (r.status === 400 && NOT_SERVED.has(String(body?.error))) return false;
+  if (r.status === 200 && body?.did === did && typeof body.active === "boolean") return body.active;
+  throw new Error(`${origin}: no clear answer about ${did} (HTTP ${r.status})`);
 }
 
-type Fetch = typeof fetch;
+/**
+ * Why an identity is allowed, or null when it is not. Only an account that the list does not name, and that
+ * declares a PDS of the list, is asked about, at the address the list gives. Throws when that PDS cannot say.
+ */
+export async function allowedBecause(id: UploaderIdentity, list: AllowList, isHosted: typeof isHostedOn = isHostedOn): Promise<string | null> {
+  if (list.dids.has(id.did.toLowerCase())) return `DID ${id.did} is on the allow-list`;
+  if (id.handle && list.handles.has(id.handle.toLowerCase())) return `handle ${id.handle} is on the allow-list`;
+  const declared = id.pds && URL.canParse(id.pds) ? new URL(id.pds).origin : null;
+  const origin = [...list.pdsOrigins].find((o) => o === declared);
+  return origin && (await isHosted(origin, id.did)) ? `account hosted on ${origin}` : null;
+}
 
 async function handleToDid(handle: string, fetchFn: Fetch): Promise<string | null> {
   try {
@@ -104,6 +122,21 @@ export async function resolveUploader(handleOrDid: string, fetchFn: Fetch = publ
   return { did, handle, pds };
 }
 
+/** For the import commands: the verified uploader and why it is allowed. Throws, with what to say, when it is not. */
+export async function admitUploader(
+  handleOrDid: string,
+  fetchFn: Fetch = publicFetch,
+  list: AllowList = parseAllowList(),
+): Promise<{ identity: UploaderIdentity; because: string }> {
+  const identity = await resolveUploader(handleOrDid, fetchFn);
+  const who = `${handleOrDid} (${identity.did}, PDS ${identity.pds})`;
+  const because = await allowedBecause(identity, list, (origin, did) => isHostedOn(origin, did, fetchFn)).catch((err: unknown) => {
+    throw new Error(`cannot check now that ${who} is hosted there, try again: ${(err as Error).message}`);
+  });
+  if (!because) throw new Error(`${who} is not on the allow-list, or its PDS does not confirm that it hosts it`);
+  return { identity, because };
+}
+
 const REMEMBER_MS = 10 * 60_000;
 
 /** The same rule for what is uploaded in the app: whether an account, already verified, is on the list. */
@@ -113,6 +146,7 @@ export class Uploaders {
   constructor(
     private resolve: (did: string) => Promise<UploaderIdentity> = (did) => resolveUploader(did),
     private list: () => AllowList = parseAllowList,
+    private isHosted: typeof isHostedOn = isHostedOn,
   ) {}
 
   /** Throws when it cannot be known now. */
@@ -125,7 +159,7 @@ export class Uploaders {
       if (err instanceof UnknownAccount) return null;
       throw err;
     });
-    const may = id !== null && allowedBecause(id, this.list()) !== null;
+    const may = id !== null && (await allowedBecause(id, this.list(), this.isHosted)) !== null;
     // A handle that could not be verified may be one of the list, on a bad day.
     if (may || id?.handle) this.known.set(did, { may, until: now + REMEMBER_MS });
     return may;

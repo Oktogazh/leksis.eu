@@ -17,7 +17,7 @@ import { loadCorpusDir, manifestErrors, validateCorpus, type LoadedCorpus } from
 import { keyIndex, planCorpus, planLanguage } from "./import";
 import { segmentKey, textHash } from "./keys";
 import { interfaceLanguages } from "./interface";
-import { allowedBecause, parseAllowList, resolveUploader } from "./uploaders";
+import { allowedBecause, parseAllowList, resolveUploader, type UploaderIdentity } from "./uploaders";
 
 const corpora = join(dirname(fileURLToPath(import.meta.url)), "../../corpora");
 const ctx = { ownerDID: "did:plc:test", certified: true, now: "2026-12-20T00:00:00.000Z" };
@@ -233,13 +233,14 @@ test("completion counts the plural forms a language has, and not the addresses g
   );
 });
 
-test("allow-list: handle, DID and PDS entries; everything else refused", () => {
+test("allow-list: handle, DID and PDS entries; everything else refused", async () => {
   const list = parseAllowList("alankersaudy.bsky.social, pds:https://pds.leksis.eu/, did:plc:abc");
-  assert.ok(allowedBecause({ did: "did:plc:x", handle: "alankersaudy.bsky.social", pds: "https://bsky.network" }, list));
-  assert.ok(allowedBecause({ did: "did:plc:y", handle: "testaccount.leksis.eu", pds: "https://pds.leksis.eu" }, list));
-  assert.ok(allowedBecause({ did: "did:plc:abc", handle: null, pds: null }, list));
-  assert.equal(allowedBecause({ did: "did:plc:z", handle: "someone.bsky.social", pds: "https://morel.us-east.host.bsky.network" }, list), null);
-  assert.equal(allowedBecause({ did: "did:plc:z", handle: "evil.pds.leksis.eu.example", pds: "https://pds.leksis.eu.example" }, list), null);
+  const allowed = (id: UploaderIdentity) => allowedBecause(id, list, async (origin) => origin === "https://pds.leksis.eu");
+  assert.ok(await allowed({ did: "did:plc:x", handle: "alankersaudy.bsky.social", pds: "https://bsky.network" }));
+  assert.ok(await allowed({ did: "did:plc:y", handle: "testaccount.leksis.eu", pds: "https://pds.leksis.eu" }));
+  assert.ok(await allowed({ did: "did:plc:abc", handle: null, pds: null }));
+  assert.equal(await allowed({ did: "did:plc:z", handle: "someone.bsky.social", pds: "https://morel.us-east.host.bsky.network" }), null);
+  assert.equal(await allowed({ did: "did:plc:z", handle: "evil.pds.leksis.eu.example", pds: "https://pds.leksis.eu.example" }), null);
   // The default allows Alan and Leksis's PDS, nothing else.
   const def = parseAllowList(undefined);
   assert.deepEqual([...def.handles], ["alankersaudy.bsky.social"]);

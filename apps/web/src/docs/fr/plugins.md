@@ -57,7 +57,8 @@ npm run import-course -- courses/breton-first-steps --uploader your.handle
 
 - **Qui peut charger.** L’identifiant donné à `--uploader` est converti en DID puis inversement, avec une vérification
   dans les deux sens, et doit figurer sur la liste des comptes autorisés (le réglage `CORPUS_UPLOADERS`). Pour
-  l’instant, ce sont le compte d’Alan et ceux hébergés sur le serveur de Leksis, `pds.leksis.eu`. Tout autre compte
+  l’instant, ce sont le compte d’Alan et ceux hébergés sur le serveur de Leksis, `pds.leksis.eu`. Un compte n’est
+  considéré comme hébergé là que si ce serveur le confirme ; s’il ne répond pas, réessayez plus tard. Tout autre compte
   est refusé, même pour l’essai à blanc d’un corpus, et si la vérification échoue, la réponse est non. L’essai à blanc
   d’un cours ne demande aucun compte, et vérifie aussi les corpus qu’on lui donne. Un cours n’est publié que par le
   propriétaire de son extension : le compte qui l’a chargée le premier. Les mêmes comptes, et aucun autre, peuvent

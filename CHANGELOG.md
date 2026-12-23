@@ -4,6 +4,12 @@ All notable changes to Leksis. Each section is one loop — a unit of work, not 
 unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
+## Accounts hosted here
+
+- **An account counts as hosted here only when our server confirms it**, for adding plugins and for starting or first publishing a
+  course. If the server does not answer, the app and the import commands say to try again.
+- Accounts named in the `CORPUS_UPLOADERS` setting, the deploy's among them, are checked as before. ADR-0025, amendment "starting a course".
+
 ## Bounds on identity lookups
 
 - **The size, the time and the number of the lookups that read an account's public identity are bounded**, and only the signing key
