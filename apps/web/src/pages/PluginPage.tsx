@@ -10,7 +10,7 @@ import { corpusPath, playPath, storePath } from "../lib/routes";
 import { usePageTitle } from "../lib/page-title";
 import { PluginBadges, pluginLanguages } from "./StorePage";
 
-/** A plugin of the store: its course if it has one, its corpora, certification and licence if any. */
+/** A plugin: its course if it has one, its corpora, certification and licence if any. */
 export function PluginPage({ pluginKey }: { pluginKey: string }) {
   const { t, i18n } = useTranslation();
   const name = useLanguageName();

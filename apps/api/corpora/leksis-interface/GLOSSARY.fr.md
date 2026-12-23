@@ -27,7 +27,7 @@ l'infinitif pour les actions (« Ajouter ce cours »).
 | label | étiquette | |
 | language tag | code de langue | |
 | pending work, flagged for review | à compléter, à relire | |
-| plugin | extension | |
+| plugin | extension | la page « Plugins » : « Extensions » |
 | practise, practice | pratiquer, pratique | |
 | rating | niveau ; pour un trou : difficulté | « cote » pour personne |
 | record (AT Protocol) | fiche | jamais « enregistrement » |
@@ -35,7 +35,6 @@ l'infinitif pour les actions (« Ajouter ce cours »).
 | round | exercice | |
 | sense, spelling, form | sens, graphie, forme | |
 | settings saved, save | enregistrer | |
-| Store | Boutique | |
 | tag (grammar) | balise | |
 
 Restent tels quels : Leksis, PDS, AT Protocol, OCLC, Universal Dependencies, Glicko-2, RD, Markdown,

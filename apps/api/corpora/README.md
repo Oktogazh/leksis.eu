@@ -31,7 +31,7 @@ only (`leksis-testset` skill, §3.6).
   "format": 1,
   "id": "uk-learning",
   "title": "Ukrainian learning corpus",
-  "summary": "Prose shown in the store.",
+  "summary": "Prose shown in Plugins.",
   "licence": "CC-BY-SA-4.0",
   "citation": "How to cite it.",
   "url": "https://…",

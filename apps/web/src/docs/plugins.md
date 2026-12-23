@@ -1,6 +1,6 @@
 # Plugins: building, loading, selling
 
-A **plugin** is what the [store](/store) lists. It holds one or more
+A **plugin** is what the [Plugins](/plugins) page lists. It holds one or more
 [corpora](/docs/corpus-format), which supply sentences to the exercises, and it may carry a
 **course**: lessons with a text, a recording and sentences to practise. Open a plugin to see its
 lessons and its corpora, and open a corpus to see how far each of its languages is translated.
@@ -95,7 +95,7 @@ verify. A new version of someone else's text shows once another person agrees wi
 
 A plugin is **public** or **private**. The lessons of a public plugin can be read by anyone.
 
-A **private** plugin still appears in the store with its title, summary, price and the titles of its
+A **private** plugin still appears in Plugins with its title, summary, price and the titles of its
 lessons, but the lessons can be opened by its owner only, and the course cannot
 be added. Its sentences are still served to everyone, **at random, inside normal play**, like any
 other certified sentence. The rule is:
@@ -107,7 +107,7 @@ around them are theirs.
 
 Selling is **not built yet**. What exists today:
 
-- a plugin may carry a `price`, which the store shows and lets you filter on; it is display
+- a plugin may carry a `price`, which the Plugins page shows and lets you filter on; it is display
   only, and nothing can be bought;
 - a plugin may be `private`, with the behaviour above.
 

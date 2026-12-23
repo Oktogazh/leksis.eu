@@ -440,7 +440,7 @@ importer (ADR-0022 §3), so this fixture follows different rules from everything
   with the dev test account as uploader — resolution only, nothing is written to its PDS:
   `npm run import-corpus -- ../../scripts/fixtures/corpora/lxc-learning --uploader testaccount.leksis.eu`
 - **No teardown**: segment keys are content-addressed, so a re-import writes nothing and the
-  URLs (`/store/lxc-learning`, `/corpus/lxc-learning`) are stable. It stays in the local
+  URLs (`/plugins/lxc-learning`, `/corpus/lxc-learning`) are stable. It stays in the local
   database between sessions; nothing reaches production.
 - **Quarantined tags `qtp` (studied, source) and `qtq` (hint)**, the next free ones after
   `qto` (§1), so the fixture never enters a real language's normal play. Size: 10 addresses
@@ -448,13 +448,13 @@ importer (ADR-0022 §3), so this fixture follows different rules from everything
   pass writes only local learner/attempt documents.
 - **The expect lines are in `scripts/fixtures/corpora/lxc-learning/expect.json`** (the
   manifest of this fixture), one per row below. Learning reads need no session: drive
-  `/store`, `/store/lxc-learning`, `/corpus/lxc-learning`, `/` (qtp chosen from the plus, hint = qtq)
+  `/plugins`, `/plugins/lxc-learning`, `/corpus/lxc-learning`, `/` (qtp chosen from the plus, hint = qtq)
   and `/docs` against a local API (`LEKSIS_API=http://127.0.0.1:8080`), since production
   carries no fixture.
 
 | # | Covers | Fixture requirement |
 |---|---|---|
-| C-01 | store card and filters | a public plugin **with a display price**, so price and certified badges render and the Paid + language filters isolate it |
+| C-01 | plugin card and filters | a public plugin **with a display price**, so price and certified badges render and the Paid + language filters isolate it |
 | C-02 | plugin page | one corpus, its licence (no licence card when the corpus has none), version, source language and uploader DID |
 | C-03 | edition progress | two editions with all three states (translated, to verify, to translate) |
 | C-04 | the corpus page | languages with their completion, summary and citation; **no sentence before a language is chosen**, then its table (`?l=`), readable by anyone (since ADR-0026). Those of a private plugin: 403 |
@@ -504,7 +504,7 @@ never a real account; a restart of it changes its keys, so restart the API too.
 | K-11 | the app in French | from the interface corpus in the database |
 | K-12 | the deploy's imports | on the previous release's data, twice |
 | K-13 | the side menu | with and without a course, logged in or not, at 375 px, 1024 px and 1280 px (always open), in English and French; Escape, a click beside it and "back" close it, Tab stays inside, the focus goes back to its button |
-| K-14 | My library | at the top of `/store`, only for those who added a course; opens the course in Learn |
+| K-14 | My library | at the top of `/plugins`, only for those who added a course; opens the course in Learn |
 
 **Translating, choosing, commenting** (ADR-0026). On a scratch database holding `flores200`, `leksis-interface`,
 `uk-learning` and the two fixtures, **never on production, and never a language somebody is waiting to add himself**.
@@ -513,7 +513,7 @@ automated: `CONTRIBUTIONS_TEST_DB=leksis_contributions_test`, see `contributions
 
 | # | Covers | Fixture requirement |
 |---|---|---|
-| T-01 | the Store and adding a language | what can be translated comes first; a language found by its name in another language; added in one tap |
+| T-01 | Plugins and adding a language | what can be translated comes first; a language found by its name in another language; added in one tap |
 | T-02 | the Translate screen | ten sentences from the keyboard, each stored once; the place, the draft and the language read are kept |
 | T-03 | logged out, offline, session over | nothing written without a login, nothing lost; the texts go with the login asked for there, and are only proposed to any other |
 | T-04 | one's own correction | replaces one's own text at once while nobody else voted on it |

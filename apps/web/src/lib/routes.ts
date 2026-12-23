@@ -49,21 +49,23 @@ export type Section =
 export function sectionFromLocation(): Section {
   const segments = window.location.pathname.split("/").filter((s) => s !== "");
   const [head, second] = segments;
+  // /store is the address Plugins had until v0.36.0: still read, for links and the browser's history.
+  const plugins = head === "plugins" || head === "store";
   if (head === "dictionary") return { kind: "dictionary" };
   if (head === "docs" && segments.length <= 2) return { kind: "docs", page: second ? decodeURIComponent(second) : null };
   if (head === "learn" && segments.length === 1) {
     const query = new URLSearchParams(window.location.search);
     return { kind: "learn", course: query.get("course"), language: query.get("language") };
   }
-  if (head === "store" && segments.length === 1) return { kind: "store" };
+  if (plugins && segments.length === 1) return { kind: "store" };
   if (head === "progress" && segments.length === 1) {
     return { kind: "progress", language: new URLSearchParams(window.location.search).get("language") };
   }
-  if (head === "store" && segments.length === 2) return { kind: "plugin", key: decodeURIComponent(second!) };
-  if (head === "store" && segments.length === 4 && segments[2] === "lesson") {
+  if (plugins && segments.length === 2) return { kind: "plugin", key: decodeURIComponent(second!) };
+  if (plugins && segments.length === 4 && segments[2] === "lesson") {
     return { kind: "lesson", plugin: decodeURIComponent(second!), lesson: decodeURIComponent(segments[3]!) };
   }
-  if (head === "store" && segments[2] === "edit" && segments.length <= 4) {
+  if (plugins && segments[2] === "edit" && segments.length <= 4) {
     return { kind: "edit", plugin: decodeURIComponent(second!), lesson: segments[3] ? decodeURIComponent(segments[3]) : null };
   }
   if (head === "corpus" && segments.length === 4 && segments[2] === "translate") {
@@ -75,10 +77,10 @@ export function sectionFromLocation(): Section {
   return { kind: "play", course: new URLSearchParams(window.location.search).get("course") };
 }
 
-export const storePath = (): string => "/store";
+export const storePath = (): string => "/plugins";
 export const progressPath = (language?: string | null): string =>
   language ? `/progress?language=${encodeURIComponent(language)}` : "/progress";
-export const pluginPath = (key: string): string => `/store/${encodeURIComponent(key)}`;
+export const pluginPath = (key: string): string => `/plugins/${encodeURIComponent(key)}`;
 export const lessonPath = (plugin: string, lesson: string, second?: number | null): string =>
   `${pluginPath(plugin)}/lesson/${encodeURIComponent(lesson)}${typeof second === "number" ? `#${second}` : ""}`;
 export const editPath = (plugin: string, lesson?: string | null): string =>
@@ -163,7 +165,10 @@ export function normalizeLegacyRoutes(): void {
   // resource paths (/entry/<key>, /language/<tag>, /user/<id>, /source/<oclc>).
   const path = window.location.pathname;
   const head = path.split("/").filter((s) => s !== "")[0];
-  if (path === "/" && params.has("q")) {
+  if (/^\/store(\/|$)/.test(path)) {
+    // Plugins was the Store. The hash may hold a second of a recording.
+    window.history.replaceState(null, "", `/plugins${path.slice("/store".length)}${window.location.search}${window.location.hash}`);
+  } else if (path === "/" && params.has("q")) {
     window.history.replaceState(null, "", `${DICTIONARY_BASE}${window.location.search}`);
   } else if (head !== undefined && DICTIONARY_RESOURCES.has(head)) {
     window.history.replaceState(null, "", `${DICTIONARY_BASE}${path}${window.location.search}`);

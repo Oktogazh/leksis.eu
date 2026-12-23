@@ -10,7 +10,7 @@ import { setClosed } from "../lib/corpus-client";
 import { useLanguageName } from "../lib/language-names";
 import { fetchCorpus, HttpError } from "../lib/learn-client";
 import { licenceName, progressOf } from "../lib/own-languages";
-import { corpusPath, pluginPath, translatePath } from "../lib/routes";
+import { corpusPath, pluginPath, storePath, translatePath } from "../lib/routes";
 import { usePageTitle } from "../lib/page-title";
 
 /**
@@ -37,8 +37,8 @@ export function CorpusPage({ corpusKey, language }: { corpusKey: string; languag
   const name = useLanguageName();
   usePageTitle(view && language ? name(normalizeLanguageTag(language)) : null, view?.corpus.title, t("nav.store"));
 
-  // A plugin that is only this corpus has nothing to go back to: the Store then.
-  const back = !view ? null : language ? { href: corpusPath(corpusKey), title: view.corpus.title } : view.plugin.title === view.corpus.title ? { href: "/store", title: t("nav.store") } : { href: pluginPath(view.plugin.key), title: view.plugin.title };
+  // A plugin that is only this corpus has nothing to go back to: Plugins then.
+  const back = !view ? null : language ? { href: corpusPath(corpusKey), title: view.corpus.title } : view.plugin.title === view.corpus.title ? { href: storePath(), title: t("nav.store") } : { href: pluginPath(view.plugin.key), title: view.plugin.title };
 
   return (
     <main id="main-content" className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6">

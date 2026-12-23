@@ -93,7 +93,7 @@ records either: they are far too heavy. They are imported into Leksis as
 
 ## What evaluates stays open, what teaches may be private
 
-Corpora come packaged as plugins, in a store, a little like a library of extensions. Most are
+Corpora come packaged as plugins, a little like a library of extensions. Most are
 public. A teacher's plugin may one day be private and paid: its lessons and media belong to its
 author. But its sentences still serve everyone, at random, inside normal play, because an
 exercise that measures a learner's level must be open to all. A private plugin cannot be

@@ -144,3 +144,14 @@ Ordered by Alan Kersaudy on 2026-12-23 (`docs/plan/night/QUEUE-2026-12-23.md`, i
    finishes the lesson without leaving it, since the learner may still be reading: a button leads to Play
    (default).
 6. **"My library" is the courses added** (default): no other plugin can be added.
+
+## Amendment — 2026-12-23: the Store becomes Plugins
+
+Ordered by Alan Kersaudy on 2026-12-23 (`docs/plan/night/QUEUE-2026-12-23.md`, item E2).
+
+1. **The page, its addresses and the docs say Plugins**: `/plugins`, `/plugins/<plugin>`, and under it
+   `/lesson/<id>` and `/edit`. In French, "Extensions".
+2. **Every `/store…` address opens the same page**, with its query and its second of a recording. The app rewrites
+   it when it starts, and still reads it from the browser's history or a link in a text (default).
+3. **Nothing stored or served changes its name**: API routes, collections, record types, and the i18n keys
+   (`store.*`), which are the labels of the interface corpus.

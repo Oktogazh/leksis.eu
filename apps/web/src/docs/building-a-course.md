@@ -90,8 +90,8 @@ number in two files is the same sentence in two languages.
 }
 ```
 
-`addresses` is how many sentences there are. The `plugin` block describes the page of the
-[store](/store) where your course and its sentences will be found. Every other field, and the way
+`addresses` is how many sentences there are. The `plugin` block describes the page in
+[Plugins](/plugins) where your course and its sentences will be found. Every other field, and the way
 to say how hard a sentence is, is in [the corpus format](/docs/corpus-format).
 
 - **Never reuse an address.** Add new sentences at the end, with new numbers.
@@ -425,7 +425,7 @@ The most common messages:
 
 ## After publication
 
-Your course has its page in the [store](/store), and anyone can read its lessons, with or without an
+Your course has its page in [Plugins](/plugins), and anyone can read its lessons, with or without an
 account.
 
 Correct and extend it in the app, as described below. Learners see the new version and keep their
@@ -437,11 +437,11 @@ can be opened by you only.
 
 ## Editing in the app
 
-Log in with the account that owns the plugin, open its page in the [store](/store), and choose **Edit
+Log in with the account that owns the plugin, open its page in [Plugins](/plugins), and choose **Edit
 the course**. Nobody else has this button, and Leksis checks your account at every request.
 
 - **The course**: its title, its description, its languages, its rhythm, and the order of the lessons.
-  The title is also the name of the plugin in the store. You can add a lesson or take one out.
+  The title is also the name of the plugin. You can add a lesson or take one out.
 - **The text of a lesson** is written on one side and shown on the other as learners will see it.
   What is [removed](#what-is-removed-from-a-text) is listed under it.
 - **The recording**: paste its link and choose **Test and use**. Leksis plays the file and reads its

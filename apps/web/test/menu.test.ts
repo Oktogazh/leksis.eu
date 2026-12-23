@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import type { LearnerView } from "@leksis/types";
 import { addedCourses, chooseCourse, coursePlace } from "../src/lib/course-place";
 import { currentEntry, mainEntries } from "../src/lib/menu";
-import { learnLanguagePath, learnPath, lessonPath, playPath, sectionFromLocation, storePath } from "../src/lib/routes";
+import { editPath, learnLanguagePath, learnPath, lessonPath, normalizeLegacyRoutes, playPath, pluginPath, sectionFromLocation, storePath } from "../src/lib/routes";
 
 function sectionOf(address: string) {
   const url = new URL(address, "https://leksis.test");
@@ -26,12 +26,41 @@ test("the addresses, old and new, and the entry each belongs to", () => {
   assert.deepEqual(sectionOf(learnPath("br-fluens")), { kind: "learn", course: "br-fluens", language: null });
   assert.deepEqual(sectionOf(learnLanguagePath("br")), { kind: "learn", course: null, language: "br" });
   assert.equal(entry(storePath()), "store");
-  assert.equal(entry("/store/br-fluens"), "store");
+  assert.equal(entry("/plugins/br-fluens"), "store");
   assert.equal(entry("/corpus/flores200"), "store");
   assert.equal(entry("/dictionary/entry/x"), "dictionary");
   assert.equal(entry(lessonPath("br-fluens", "kentel-1"), ["br-fluens"]), "learn");
   assert.equal(entry(lessonPath("br-fluens", "kentel-1")), "store");
   assert.equal(entry("/learn", ["br-fluens"]), "learn");
+});
+
+test("Plugins was the Store: its old addresses open the same page, at the new address", () => {
+  const rewritten = (address: string) => {
+    const url = new URL(address, "https://leksis.test");
+    let shown = address;
+    const history = { replaceState: (_: unknown, __: string, to: string) => void (shown = to) };
+    Object.defineProperty(globalThis, "window", { value: { location: url, history }, configurable: true });
+    normalizeLegacyRoutes();
+    return shown;
+  };
+  const pages: [string, string][] = [
+    ["/store", storePath()],
+    ["/store/", "/plugins/"],
+    ["/store?a=1&b=%C3%A9", "/plugins?a=1&b=%C3%A9"],
+    ["/store/br-fluens", pluginPath("br-fluens")],
+    ["/store/br-fluens/lesson/13#215.5", lessonPath("br-fluens", "13", 215.5)],
+    ["/store/a%20b/lesson/c%2Fd?x=1#2", "/plugins/a%20b/lesson/c%2Fd?x=1#2"],
+    ["/store/br-fluens/edit", editPath("br-fluens")],
+    ["/store/br-fluens/edit/kentel-1", editPath("br-fluens", "kentel-1")],
+  ];
+  for (const [old, now] of pages) {
+    assert.equal(rewritten(old), now);
+    assert.notEqual(sectionOf(now).kind, "play", now);
+    // From the browser's history or a link in a text, the old address is read as it is.
+    assert.deepEqual(sectionOf(old), sectionOf(now));
+  }
+  assert.equal(rewritten("/plugins/br-fluens#2"), "/plugins/br-fluens#2");
+  assert.equal(rewritten("/stores"), "/stores");
 });
 
 const added = (addedAt: string | null, lastOpenedAt: string | null) => ({ addedAt, lastOpenedAt, dismissedOn: null, lastLesson: null, lessons: {} });

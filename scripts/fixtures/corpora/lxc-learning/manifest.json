@@ -17,7 +17,7 @@
   "plugin": {
     "id": "lxc-learning",
     "title": "Leksis test plugin (lxc-01)",
-    "summary": "Leksis fixture lxc-01: a one-corpus plugin with a display price, for the store check.",
+    "summary": "Leksis fixture lxc-01: a one-corpus plugin with a display price, for the Plugins page check.",
     "visibility": "public",
     "price": 3
   },

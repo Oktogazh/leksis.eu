@@ -918,7 +918,7 @@
 {"address":931,"text":"Search","label":"store.search"}
 {"address":932,"text":"Title or description","label":"store.searchPlaceholder"}
 {"address":933,"text":"No plugin matches these filters.","label":"store.empty"}
-{"address":934,"text":"Could not load the store: {{message}}","label":"store.loadError"}
+{"address":934,"text":"Could not load the plugins: {{message}}","label":"store.loadError"}
 {"address":935,"text":"{{languages}} languages · {{addresses}} addresses","label":"store.stats"}
 {"address":936,"text":"€{{price}}","label":"store.priceValue"}
 {"address":937,"text":"Prices are displayed only: no payment exists yet.","label":"store.priceNote"}
@@ -1124,7 +1124,7 @@
 {"address":1153,"text":"Remove {{language}}","label":"editor.removeLanguage"}
 {"address":1154,"text":"Give a language tag in lowercase, such as br or zh-hans.","label":"editor.tagInvalid"}
 {"address":1155,"text":"Title","label":"editor.titleField"}
-{"address":1156,"text":"Also the name of the plugin in the store, in the first language of the texts.","label":"editor.titleNote"}
+{"address":1156,"text":"Also the name of the plugin, in the first language of the texts.","label":"editor.titleNote"}
 {"address":1157,"text":"Description","label":"editor.description"}
 {"address":1158,"text":"Language taught","label":"editor.teaches"}
 {"address":1159,"text":"Its tag: br for Breton, uk for Ukrainian.","label":"editor.teachesNote"}

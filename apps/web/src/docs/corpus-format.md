@@ -23,7 +23,7 @@ The validator and the importer live in `apps/api/src/corpus/`; the shipped corpo
   "format": 1,
   "id": "uk-learning",
   "title": "Ukrainian learning corpus",
-  "summary": "Prose shown in the store.",
+  "summary": "Prose shown in Plugins.",
   "licence": "CC-BY-SA-4.0",
   "citation": "How to cite it.",
   "url": "https://…",
@@ -41,12 +41,12 @@ The validator and the importer live in `apps/api/src/corpus/`; the shipped corpo
 |---|---|---|
 | `format` | yes | Always `1` for this version of the format. |
 | `id` | yes | Lowercase letters, digits and hyphens (at most 64). The corpus's key in the database. |
-| `title`, `summary`, `citation` | yes | Shown in the store and on the corpus page. |
-| `licence` | no | An SPDX identifier, such as `CC-BY-SA-4.0`. Leave it out when the sentences carry none: the store then shows nothing. |
+| `title`, `summary`, `citation` | yes | Shown in Plugins and on the corpus page. |
+| `licence` | no | An SPDX identifier, such as `CC-BY-SA-4.0`. Leave it out when the sentences carry none: the app then shows nothing. |
 | `url` | no | Where the corpus comes from. |
 | `version` | yes | Bumped by every patch of the corpus. |
 | `sourceLanguage` | yes | The language the others were translated from. It must have a file. |
-| `purpose` | no | `learning` (default): the sentences are played as exercises. `reference`: listed in the store and translated like any corpus, never played. The interface corpus, holding the app's own texts, is one. |
+| `purpose` | no | `learning` (default): the sentences are played as exercises. `reference`: listed in Plugins and translated like any corpus, never played. The interface corpus, holding the app's own texts, is one. |
 | `addresses` | yes | The size of the corpus: every address is an integer from 1 to this number. |
 | `description` | no | The first and last address of the sentences that describe the corpus to a reader. |
 | `difficultyBands` | no | Named ranges of starting difficulty, on the [rating](/docs/rating) scale. |

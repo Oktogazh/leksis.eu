@@ -1,8 +1,8 @@
 # Learning with a course
 
 A **course** is a series of lessons written by a teacher: a text to read, often a recording to hear,
-and sentences to practise. You need no account to follow one. Courses are listed first in the
-[Plugins](/store).
+and sentences to practise. You need no account to follow one. Courses are listed first in
+[Plugins](/plugins).
 
 ## Adding a course
 

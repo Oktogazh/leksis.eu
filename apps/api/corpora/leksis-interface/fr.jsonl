@@ -918,7 +918,7 @@
 {"address":931,"text":"Rechercher","from":"en","sourceHash":"49c266baaa","state":"to-verify"}
 {"address":932,"text":"Titre ou description","from":"en","sourceHash":"888f014b05","state":"to-verify"}
 {"address":933,"text":"Aucune extension ne correspond à ces filtres.","from":"en","sourceHash":"619227526e","state":"to-verify"}
-{"address":934,"text":"La boutique n’a pas pu être chargée : {{message}}","from":"en","sourceHash":"2234e86dab","state":"to-verify"}
+{"address":934,"text":"Les extensions n’ont pas pu être chargées : {{message}}","from":"en","sourceHash":"e29c5f318b","state":"to-verify"}
 {"address":935,"text":"{{languages}} langues · {{addresses}} adresses","from":"en","sourceHash":"837c67661f","state":"to-verify"}
 {"address":936,"text":"{{price}} €","from":"en","sourceHash":"9f54369818","state":"to-verify"}
 {"address":937,"text":"Les prix sont affichés à titre indicatif : aucun paiement n’existe encore.","from":"en","sourceHash":"2a320c411f","state":"to-verify"}
@@ -1124,7 +1124,7 @@
 {"address":1153,"text":"Retirer {{language}}","from":"en","sourceHash":"cf13c456ee","state":"to-verify"}
 {"address":1154,"text":"Donnez un code de langue en minuscules, comme br ou zh-hans.","from":"en","sourceHash":"32e13a09ce","state":"to-verify"}
 {"address":1155,"text":"Titre","from":"en","sourceHash":"7e8cd2056d","state":"to-verify"}
-{"address":1156,"text":"C’est aussi le nom de l’extension dans la boutique, dans la première langue des textes.","from":"en","sourceHash":"9ec7d0b862","state":"to-verify"}
+{"address":1156,"text":"C’est aussi le nom de l’extension, dans la première langue des textes.","from":"en","sourceHash":"c0d84f10fd","state":"to-verify"}
 {"address":1157,"text":"Description","from":"en","sourceHash":"526e0087cc","state":"to-verify"}
 {"address":1158,"text":"Langue enseignée","from":"en","sourceHash":"c35978a0c2","state":"to-verify"}
 {"address":1159,"text":"Son code : br pour le breton, uk pour l’ukrainien.","from":"en","sourceHash":"3a53bfe23a","state":"to-verify"}

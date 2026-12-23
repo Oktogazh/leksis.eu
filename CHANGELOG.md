@@ -5,6 +5,13 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
 
+## The Store becomes Plugins (not released yet)
+
+- **No text says "store" any more**, nor "boutique" in French: interface, docs pages, glossary.
+- **Its addresses start with `/plugins`**, lessons and editor included. Every `/store…` link opens the same page, at
+  the same second of a recording, and shows the new address.
+- API routes, collections and i18n keys keep their names. ADR-0023, amendment "the Store becomes Plugins".
+
 ## Fixes from the review (not released yet)
 
 - **Removing a sentence for everybody takes reports from two different learners**, on two of its gaps. One visitor
