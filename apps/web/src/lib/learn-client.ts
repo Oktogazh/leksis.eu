@@ -265,7 +265,7 @@ if (typeof window !== "undefined") window.addEventListener("online", () => void 
 
 /**
  * Turn a /learn/next answer into a playable round (docs "Which gap you play"): a stored mask
- * near the learner's target, chosen by the round's aim, otherwise a new random gap. Nothing
+ * in the learner's range, otherwise a new gap in that range (`chooseGap`). Nothing
  * is written to the server here: a new gap is sent with the answer.
  */
 function prepare(next: NextItemResponse, hintLanguage: string | null): Round {
@@ -274,8 +274,8 @@ function prepare(next: NextItemResponse, hintLanguage: string | null): Round {
   const text = exercise?.text ?? item.text;
   const masks = exercise?.masks ?? [];
   const target = learnerTarget(next.learner.rating.r);
-  // An API older than this page (a deploy in progress) sends no aim: play known masks.
-  const pick = chooseGap({ text, language: item.language, difficulty: item.difficulty }, masks, target, next.aim ?? "measure");
+  // An API older than this page (a deploy in progress) does not say which masks were played lately.
+  const pick = chooseGap({ text, language: item.language, difficulty: item.difficulty }, masks, target, next.lately ?? []);
   const isNew = !!pick && "gap" in pick;
   const mask = pick && ("gap" in pick ? provisionalMask(text, item.language, pick.gap) : pick.mask);
   if (!mask) throw new HttpError(404, "no playable gap on this item");

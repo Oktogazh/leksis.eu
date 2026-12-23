@@ -6,7 +6,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { aql, type Database } from "arangojs";
 import {
-  choisir,
   GLICKO2,
   GLICKO2_VERSION,
   newLearnerRating,
@@ -20,11 +19,9 @@ import {
   learnerTarget,
   LEARNING_SETTINGS,
   gapStart,
-  gapStarts,
   normalizeLanguageTag,
   ownEntry,
   parseProgress,
-  roundAim,
   type AttemptDoc,
   type AttemptRequest,
   type AttemptResponse,
@@ -49,6 +46,7 @@ import {
 } from "@leksis/types";
 import { courseAccess, practicePool } from "../courses/read";
 import { contestOutcome, contestReason } from "./contest";
+import { databaseSentences, drawSentence, latelyIn, playedLately, recentLimit } from "./draw";
 import { thinHistory } from "./history";
 import { newPart, progressOf, takeUp } from "./progress";
 import { checkProposal, fitsRules, maskId, nextState, scoreAnswer, summarize } from "./masks";
@@ -70,15 +68,6 @@ const lastOf = <T>(list: readonly T[], n: number): T[] => list.slice(Math.max(0,
 export const exerciseKey = (item: ItemRef): string => `${item.kind === "segment" ? "s" : "e"}:${item.key}`;
 
 const ITEM_KEY = /^[A-Za-z0-9_\-:.@()+,=;$!*'%]{1,254}$/;
-
-/** A drawn sentence, with its exercise document when it has one. */
-interface Drawn {
-  item: LearnItem;
-  exercise: ExerciseDoc | null;
-}
-
-/** The exercise keys a draw is limited to; null for every certified corpus. */
-type Pool = string[] | null;
 
 /** A list of language tags as sent by a client, normalized and without repeats. */
 function languageList(value: unknown, name: string, max: number): string[] {
@@ -257,85 +246,6 @@ export class LearningService {
 
   // ---------------------------------------------------------------- next item
 
-  /**
-   * An exercise holding a playable mask of this state near the target, drawn by the bell curve
-   * of `choisir` on that mask's own rating (an exercise's mean says little about any one gap).
-   */
-  private async drawNear(state: "proven" | "trial", st: LearnerLanguage, language: string, target: number, pool: Pool, rng: () => number): Promise<Drawn | null> {
-    const cursor = await this.db.query(aql`
-      FOR e IN exercises
-        FILTER e.language == ${language} AND e.rating != null AND e.excluded != true AND e._key NOT IN ${st.recent}
-        FILTER ${pool} == null OR e._key IN ${pool}
-        LET near = (FOR m IN e.masks
-          FILTER m.state == ${state} AND ABS(m.rating.r - ${target}) <= ${LEARNING_SETTINGS.nearMask}
-          SORT ABS(m.rating.r - ${target}) RETURN KEEP(m, "start", "end", "rating"))
-        FILTER LENGTH(near) > 0
-        SORT RAND() LIMIT 300
-        RETURN { id: e._key, text: e.text, near }`);
-    let candidates = ((await cursor.all()) as { id: string; text: string; near: Pick<Mask, "start" | "end" | "rating">[] }[]).map((c) => ({
-      ...c, type: "segment", score: c.near[0]!.rating.r, rd: c.near[0]!.rating.rd,
-    }));
-    while (candidates.length) {
-      const pick = choisir({ x: st.rating.r, rd: st.rating.rd, vues: st.recent }, candidates, () => "segment", rng, target);
-      if (!pick) return null;
-      // Masks made under an older rule are never played; an item may have left the corpora.
-      const drawn = pick.near.some((m) => fitsRules(pick.text, language, m)) ? await this.drawn(pick.id) : null;
-      if (drawn) return drawn;
-      candidates = candidates.filter((c) => c !== pick);
-    }
-    return null;
-  }
-
-  /** Load a drawn exercise with its item; null when either is gone or no longer playable. */
-  private async drawn(key: string): Promise<Drawn | null> {
-    const exercise = (await this.db.collection("exercises").document(key, { graceful: true })) as ExerciseDoc | null;
-    const item = exercise && (await this.item(exercise.item).catch(() => null));
-    return item ? { item, exercise } : null;
-  }
-
-  /** A sentence with no exercise yet, preferring those whose new gaps would start near the target. */
-  private async drawFresh(st: LearnerLanguage, language: string, target: number, pool: Pool): Promise<Drawn | null> {
-    const ungraded = LEARNING_SETTINGS.ungraded;
-    const { low, high } = gapStarts(0);
-    const corpora = await this.certifiedCorpora();
-    const cursor = await this.db.query(aql`
-      FOR s IN segments
-        FILTER s.language == ${language} AND s.current == true AND s.origin.corpus IN ${corpora}
-        FILTER ${pool} == null OR (CONCAT("s:", s._key) IN ${pool} AND CONCAT("s:", s._key) NOT IN ${st.recent})
-        FILTER DOCUMENT("exercises", CONCAT("s:", s._key)) == null
-        LET low = NOT_NULL(s.difficulty, ${ungraded}) + ${low}
-        LET high = NOT_NULL(s.difficulty, ${ungraded}) + ${high}
-        SORT MAX([0, low - ${target}, ${target} - high]) + RAND() * 300
-        LIMIT 1
-        RETURN { kind: "segment", key: s._key, language: s.language, text: s.text, difficulty: s.difficulty,
-                 origin: { corpus: s.origin.corpus, address: s.origin.address } }`);
-    const item = (await cursor.next()) as LearnItem | undefined;
-    return item ? { item, exercise: null } : null;
-  }
-
-  /**
-   * Last resort, when no mask is near and every sentence has been opened: any exercise, played
-   * with a new gap or its closest mask. Recent ones come back only when nothing else is left,
-   * the one given longest ago first, so a small corpus never runs out.
-   */
-  private async drawAny(st: LearnerLanguage, language: string, target: number, pool: Pool, rng: () => number): Promise<Drawn | null> {
-    const cursor = await this.db.query(aql`
-      FOR e IN exercises
-        FILTER e.language == ${language} AND e.rating != null AND e.excluded != true
-        FILTER ${pool} == null OR e._key IN ${pool}
-        LET seen = POSITION(${st.recent}, e._key, true)
-        SORT seen, ABS(e.rating - ${target}) LIMIT 200
-        RETURN { id: e._key, seen }`);
-    const all = (await cursor.all()) as { id: string; seen: number }[];
-    const unseen = all.filter((c) => c.seen < 0);
-    if (unseen.length) unseen.unshift(...unseen.splice(Math.floor(rng() * unseen.length), 1));
-    for (const c of [...unseen, ...all.filter((c) => c.seen >= 0)]) {
-      const drawn = await this.drawn(c.id);
-      if (drawn) return drawn;
-    }
-    return null;
-  }
-
   /** The exercise keys of the sentences of the lessons this learner has done in a course they added. */
   private async coursePool(l: LearnerDoc, plugin: string, language: string): Promise<string[]> {
     const course = ownEntry(l.courses, plugin);
@@ -349,31 +259,23 @@ export class LearningService {
   }
 
   /**
-   * The next sentence (docs "Which gap you play"). `measure`: a proven mask near the target,
-   * else a trial one, else a fresh sentence. `calibrate` (a settled learner): a trial mask or a
-   * fresh sentence. The browser then picks the gap with the same rules (`chooseGap`).
-   * With `course`, among the sentences of the lessons done in it (ADR-0023 §5).
+   * The next sentence (docs "Which sentence comes next", `draw.ts`): one with a relevant mask, else
+   * one where a new gap in the learner's range can be made. The browser then picks the gap with the
+   * same rules (`chooseGap`). With `course`, among the sentences of the lessons done in it (ADR-0023 §5).
    */
   async next(l: LearnerDoc, language: string, hintLanguage: string | string[] | undefined, course?: string, rng: () => number = Math.random): Promise<NextItemResponse | null> {
     const st = this.languageState(l, language);
     const pool = course === undefined ? null : await this.coursePool(l, course, language);
     if (pool?.length === 0) return null;
-    // Every sentence of a small pool comes round before any comes back, the near ones first: were
-    // a choice left, those far from the learner's target would never be given.
-    const among = pool ? { ...st, recent: lastOf(st.recent.filter((k) => pool.includes(k)), pool.length - 1) } : st;
-    const target = learnerTarget(st.rating.r);
-    const aim = roundAim(st.rating, st.outcomes, rng);
-    const near = (state: "proven" | "trial") => () => this.drawNear(state, among, language, target, pool, rng);
-    const fresh = () => this.drawFresh(among, language, target, pool);
-    const order =
-      aim === "measure" ? [near("proven"), near("trial"), fresh]
-      : rng() < LEARNING_SETTINGS.freshShare ? [fresh, near("trial")]
-      : [near("trial"), fresh];
-    let found: Drawn | null = null;
-    for (const draw of [...order, () => this.drawAny(among, language, target, pool, rng)]) {
-      found = await draw();
-      if (found) break;
-    }
+    const sentences = databaseSentences(this.db, language, await this.certifiedCorpora(), pool);
+    // Every sentence of a course comes round before any comes back. Elsewhere, half the sentences
+    // of a small language: were fewer left to choose from, none might suit the learner's level.
+    const recent = pool
+      ? lastOf(st.recent.filter((k) => pool.includes(k)), pool.length - 1)
+      : lastOf(st.recent, recentLimit(await sentences.count()));
+    const lately = await playedLately(this.db, l._key, language);
+    const draw = { target: learnerTarget(st.rating.r), recent, lately };
+    const found = await drawSentence(sentences, draw, rng);
     if (!found) return null;
     const { item, exercise } = found;
 
@@ -391,7 +293,7 @@ export class LearningService {
       exercise,
       hint: await this.hint(item, hintLanguage),
       learner: { rating: st.rating, plays: st.plays },
-      aim,
+      lately: latelyIn(draw, item),
     };
   }
 

@@ -68,7 +68,7 @@ test("a stored gap the rule no longer allows is not played, and no place is draw
   const failed = m({ id: "word-minus-first:3-7", start: 3, end: 7, state: "failed" });
   const cut = m({ id: "letter:2-3", kind: "letter", start: 2, end: 3, rating: { r: 0, rd: 100, vol: 0.06 }, state: "proven" });
   for (let i = 0; i < 200; i++) {
-    const pick = chooseGap(item, [failed, cut], 0, "measure")!;
+    const pick = chooseGap(item, [failed, cut], 0)!;
     assert.ok("gap" in pick && !(pick.gap.start === 3 && pick.gap.end === 7));
   }
 });

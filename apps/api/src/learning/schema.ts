@@ -7,7 +7,7 @@ import type { Database } from "arangojs";
 export const LEARNING_COLLECTIONS = ["exercises", "attempts", "learners", "itemExclusions"] as const;
 
 const INDEXES: { collection: string; name: string; fields: string[]; unique?: boolean; sparse?: boolean }[] = [
-  // The next-item draw: playable exercises of a language near a rating.
+  // The exercises of a language. The draw no longer uses it: it starts from the segments (draw.ts).
   { collection: "exercises", name: "idx_exercise_language_rating", fields: ["language", "rating"] },
   { collection: "attempts", name: "idx_attempt_learner", fields: ["learner", "receivedAt"] },
   { collection: "attempts", name: "idx_attempt_exercise", fields: ["exercise", "mask"] },

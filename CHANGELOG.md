@@ -17,6 +17,20 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 - Algorithm `glicko2-weighted-1.3.0`; no stored rating is rewritten. Simulation with mostly new gaps:
   `apps/api/src/learning/mix.test.ts`. ADR-0022, amendment "level rules".
 
+## Choosing the sentence (not released yet)
+
+- **A relevant gap comes first**: within ±70 of the target, never rejected by anyone, not played by this
+  learner in their last 200 rounds; the most played one. Without any, **a new gap in that range**, on a random
+  sentence that has none there, else on one of those with the fewest. Nothing in range: the closest.
+- **No more rounds set aside for measuring gaps**, nor one-letter gaps swapped for new ones; `aim` leaves
+  `GET /learn/next`, which now says which gaps of the sentence were played lately (`lately`).
+- **A new gap always starts in the learner's range** when the sentence allows it, so the number of letters
+  hidden follows the level: at 300, two or three in a sentence without a difficulty.
+- **A small corpus no longer runs in circles**: a sentence waits for half of the language's sentences (at most
+  80). A sentence whose gaps were all rejected can get new ones.
+- One module chooses for the server and the simulations (`apps/api/src/learning/draw.ts`). ADR-0022, amendment
+  "choosing the sentence".
+
 *The two sections below are v0.36.0, live since 23 December 2026.*
 
 ## Defects seen on leksis.eu after v0.35.0 (v0.36.0)

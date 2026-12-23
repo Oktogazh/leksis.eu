@@ -167,7 +167,7 @@ After weighting, RD is kept between a floor and {{GLICKO2.rdMax}}: the floor is
 {{GLICKO2.rdMinLearner}} for a learner and {{GLICKO2.rdMinMask}} for a mask. The floor keeps a
 rating able to move: a deviation that shrank to nothing would freeze it. The learner's is high enough
 that, once your level is settled, a usual win is worth 8 points or more: about 8 on a new mask and 11 on
-a known one, for 24 and 33 lost on a miss. The price is a level that wavers more, by about ±65 to ±85
+a known one, for 24 and 33 lost on a miss. The price is a level that wavers more, by about ±55 to ±85
 around the true one.
 
 ## Time away
@@ -203,9 +203,8 @@ rounds = min( {{LEARNING_SETTINGS.confirmRounds}},  ⌈m / {{LEARNING_SETTINGS.c
 
 The further the level moves, the less certain it is held to be, so a wrong one is soon corrected.
 During the next *rounds* rated rounds, your own rating moves as usual but the masks' ratings do not:
-everyone shares them, and a claimed level must not measure them. Your recent success also starts
-again from nothing, so you are [being measured](/docs/exercise-settings#which-gap-you-play) for a
-while, and do not measure new masks.
+everyone shares them, and a claimed level must not measure them. Your recent answers also start
+again from nothing.
 
 ## Worked rounds
 

@@ -1,9 +1,9 @@
-// Which gap a learner plays (ADR-0022, amendment of 2026-12-22; docs "Which gap you play").
-// Pure rules shared by the API (which draws the sentence), the browser (which picks the gap in
-// it) and the simulation in apps/api/src/learning/levels.test.ts.
+// Which gap a learner plays (ADR-0022, amendment "choosing the sentence"; docs "Which gap you play").
+// Pure rules shared by the API (which draws the sentence, apps/api/src/learning/draw.ts), the browser
+// (which picks the gap in it) and the simulations of apps/api/src/learning.
 
-import { LEARNING_SETTINGS, type Mask, type MaskProposal, type Rating, type RoundAim } from "./learning.js";
-import { checkGap, gapDrawer } from "./segmentation.js";
+import { LEARNING_SETTINGS, type Mask, type MaskProposal } from "./learning.js";
+import { checkGap, gapsByWord, pickGap, type DrawnGap } from "./segmentation.js";
 
 /** The difficulty of the gaps for a learner rated `r`. Only the choice uses it: points are counted from `r`. */
 export const learnerTarget = (r: number): number => r - LEARNING_SETTINGS.targetOffset;
@@ -35,108 +35,56 @@ export function gapStart(text: string, language: string, gap: { start: number; e
   return c.ok ? startIn(c, itemDifficulty) : null;
 }
 
-/**
- * Whether a learner's level is known well enough to measure new masks: their RD is at most
- * `settledRd`, and their mean score over the last `successWindow` rated rounds is within
- * `successBand` of the target. Until then (no recorded rounds included) they are the one being
- * measured, by masks whose difficulty is already known.
- */
-export function canCalibrate(rating: Rating, outcomes: readonly number[] | undefined): boolean {
-  const S = LEARNING_SETTINGS;
-  if (rating.rd > S.settledRd || !outcomes || outcomes.length < S.successWindow) return false;
-  const last = outcomes.slice(-S.successWindow);
-  const success = last.reduce((a, b) => a + b, 0) / last.length;
-  return Math.abs(success - targetSuccess()) <= S.successBand + 1e-9;
-}
+/** Whether a difficulty is in the range played: `nearMask` points around the target. */
+export const inRange = (r: number, target: number): boolean => Math.abs(r - target) <= LEARNING_SETTINGS.nearMask;
 
-/** What the next round is for: a settled learner calibrates masks in `calibrateShare` of rounds. */
-export function roundAim(rating: Rating, outcomes: readonly number[] | undefined, rng: () => number = Math.random): RoundAim {
-  return canCalibrate(rating, outcomes) && rng() < LEARNING_SETTINGS.calibrateShare ? "calibrate" : "measure";
-}
+/** Whether a mask was rejected: by a learner, once is enough, or for being guessed from the translation. */
+export const isRejected = (m: Pick<Mask, "state" | "contested">): boolean => m.state === "failed" || (m.contested ?? 0) > 0;
+
+/** What the choice of a gap reads of a mask. */
+export type StoredMask = Pick<Mask, "id" | "state" | "rating" | "start" | "end" | "plays" | "contested">;
+
+/** The gap chosen in a sentence, and how many points it is from the target. */
+export type ChosenGap<M> = { far: number } & ({ mask: M } | { gap: MaskProposal });
 
 /**
- * The stored mask to play, or null for a new gap. Only masks within `nearMask` of the target
- * count. `measure`: the closest proven one, otherwise the closest trial one. `calibrate`: the
- * closest trial one.
+ * The gap a learner aiming at `target` plays in a sentence. `lately`: the ids of the masks they
+ * played lately in it, which are not relevant for them.
+ *  1. A relevant mask, in the range and never rejected: the most played, whose difficulty is best known.
+ *  2. A new gap in the range, at a place no mask of the sentence ever had. Word, length and place are random.
+ *  3. Nothing in the range: the closest of both. A mask played lately comes back only when nothing else is left.
+ * Null when the sentence has nothing to play.
  */
-export function chooseMask<M extends Pick<Mask, "state" | "rating">>(
-  masks: readonly M[],
-  target: number,
-  aim: RoundAim,
-  playable: (m: M) => boolean = () => true,
-): M | null {
-  const closest = (state: Mask["state"]): M | null => {
-    let best: M | null = null;
-    for (const m of masks) {
-      if (m.state !== state || Math.abs(m.rating.r - target) > LEARNING_SETTINGS.nearMask || !playable(m)) continue;
-      if (!best || Math.abs(m.rating.r - target) < Math.abs(best.rating.r - target)) best = m;
-    }
-    return best;
-  };
-  return (aim === "measure" ? closest("proven") : null) ?? closest("trial");
-}
-
-/**
- * A new random gap for a learner aiming at `target`, among those the exercise does not hold yet
- * (`taken`, by place: `start-end`; a failed one is never re-drawn). Word, length and place are
- * random (`gapDrawer`), and every length stays possible at every level. Only the odds lean towards
- * the shorter gaps while the learner is a beginner: a gap that starts `gapBias` points above the
- * target is e times less likely, an easier one is never held back. Null when nothing can be drawn.
- */
-export function newGap(
-  text: string,
-  language: string,
-  taken: ReadonlySet<string>,
-  target: number,
-  itemDifficulty: number | null | undefined,
-  rng: () => number = Math.random,
-): MaskProposal | null {
-  const draw = gapDrawer(text, language);
-  if (!draw) return null;
-  let picked: MaskProposal | null = null;
-  let best = -Infinity;
-  for (let tries = 0; tries < LEARNING_SETTINGS.gapTries; tries++) {
-    const { gap, ...share } = draw(rng);
-    if (taken.has(`${gap.start}-${gap.end}`)) continue;
-    // One of the draws, by weight: the highest log-weight plus Gumbel noise. Only the difference
-    // between two gaps counts, so this holds however far above the target the whole sentence is.
-    const above = Math.max(0, startIn(share, itemDifficulty) - target);
-    const score = -above / LEARNING_SETTINGS.gapBias - Math.log(-Math.log(rng() || Number.MIN_VALUE));
-    if (score > best) [picked, best] = [gap, score];
-  }
-  return picked;
-}
-
-/**
- * The gap to play in an item: a stored mask near the target (`chooseMask`), otherwise a new one.
- * Most stored masks hide a single letter, so in `varyLetters` of the rounds where one was chosen a
- * new gap is played instead, unless it would be too easy for this learner. When neither exists (a
- * short or full item): the closest playable mask, however far.
- */
-export function chooseGap<M extends Pick<Mask, "id" | "state" | "rating" | "start" | "end">>(
+export function chooseGap<M extends StoredMask>(
   item: { text: string; language: string; difficulty?: number | null },
   masks: readonly M[],
   target: number,
-  aim: RoundAim,
+  lately: readonly string[] = [],
   rng: () => number = Math.random,
-): { mask: M } | { gap: MaskProposal } | null {
+): ChosenGap<M> | null {
   const { text, language, difficulty } = item;
+  const far = (r: number) => Math.abs(r - target);
   // Masks made under an older rule are never played, so they do not hold a place either.
-  const live = masks.filter((m) => checkGap(text, language, m.start, m.end).ok);
-  const stored = chooseMask(live, target, aim);
-  const vary = stored !== null && hidesOneLetter(text, language, stored) && rng() < LEARNING_SETTINGS.varyLetters;
-  if ((!stored || vary) && live.length < LEARNING_SETTINGS.maxMasks) {
-    const gap = newGap(text, language, new Set(masks.map((m) => `${m.start}-${m.end}`)), target, difficulty, rng);
-    if (gap && (!stored || gapStart(text, language, gap, difficulty)! >= target - LEARNING_SETTINGS.nearMask)) return { gap };
-  }
-  if (stored) return { mask: stored };
-  const far = (m: M) => Math.abs(m.rating.r - target);
-  const closest = live.filter((m) => m.state !== "failed").sort((a, b) => far(a) - far(b))[0];
-  return closest ? { mask: closest } : null;
-}
+  const fitting = masks.filter((m) => checkGap(text, language, m.start, m.end).ok);
+  const live = fitting.filter((m) => !isRejected(m)).sort((a, b) => far(a.rating.r) - far(b.rating.r));
+  const free = live.filter((m) => !lately.includes(m.id));
 
-/** One letter of a word; a script without spaces has no other gap, so it never counts there. */
-function hidesOneLetter(text: string, language: string, m: { start: number; end: number }): boolean {
-  const c = checkGap(text, language, m.start, m.end);
-  return c.ok && c.run.spaced && c.hidden === 1;
+  const relevant = free.filter((m) => inRange(m.rating.r, target)).sort((a, b) => b.plays - a.plays)[0];
+  if (relevant) return { mask: relevant, far: far(relevant.rating.r) };
+
+  const taken = new Set(masks.map((m) => `${m.start}-${m.end}`));
+  // A gap played lately without being stored (found with the translation) is not drawn again either.
+  const unstored = new Set(lately);
+  const start = (d: DrawnGap) => far(startIn(d, difficulty));
+  const words = fitting.length >= LEARNING_SETTINGS.maxMasks ? [] : gapsByWord(text, language).map((w) =>
+    w.filter(({ gap }) => !taken.has(`${gap.start}-${gap.end}`) && !unstored.has(`${gap.kind}:${gap.start}-${gap.end}`)));
+  const within = (most: number) => pickGap(words.map((w) => w.filter((d) => start(d) <= most)), rng);
+  let drawn = within(LEARNING_SETTINGS.nearMask);
+  if (!drawn) {
+    const nearest = words.flat().reduce((least, d) => Math.min(least, start(d)), Infinity);
+    if (free[0] && far(free[0].rating.r) <= nearest) return { mask: free[0], far: far(free[0].rating.r) };
+    drawn = within(nearest);
+  }
+  if (drawn) return { gap: drawn.gap, far: start(drawn) };
+  return live[0] ? { mask: live[0], far: far(live[0].rating.r) } : null;
 }

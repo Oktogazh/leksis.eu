@@ -22,7 +22,7 @@ globalThis.fetch = (async (url: string, init: RequestInit) => {
   const path = url.replace(/^\/api/, "").replace(/\?.*/, "");
   let body: unknown;
   if (path === "/learn/sessions") body = { learner: "l", secret: "s" };
-  else if (path === "/learn/next") body = { item, exercise: null, hint: null, learner: { rating: rating(), plays }, aim: "measure" };
+  else if (path === "/learn/next") body = { item, exercise: null, hint: null, learner: { rating: rating(), plays }, lately: [] };
   else if (path === "/learn/me") body = { learner: "l", did: null, known: [], hidden: [], languages: { fr: { rating: rating(), plays, lastPlayedAt: null } } };
   else if (path === "/learn/attempts") {
     const before = rating();

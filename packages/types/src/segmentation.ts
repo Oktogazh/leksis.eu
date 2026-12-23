@@ -175,35 +175,38 @@ export interface DrawnGap {
   letters: number;
 }
 
-/**
- * Random gaps of a text, as the docs describe them: a random word, then a random number of hidden
- * letters (one to all but one), then a random start. In a run without spaces every character is a
- * candidate, so a sentence's chance of each character does not depend on its punctuation.
- * Null when the text holds nothing maskable.
- */
-export function gapDrawer(text: string, language: string): ((rng: () => number) => DrawnGap) | null {
+/** Every gap the rules allow in a text, word by word. In a run without spaces, each character stands for a word. */
+export function gapsByWord(text: string, language: string): DrawnGap[][] {
   const g = graphemes(text);
-  /** The letters of each maskable word; one character alone in a script without spaces. */
-  const units: Letter[][] = [];
+  const out: DrawnGap[][] = [];
   for (const r of wordRuns(text, language)) {
-    if (r.spaced) {
-      const letters = lettersOf(g, r, language);
-      if (letters.length >= 2 && !DIGIT.test(g.slice(r.start, r.end).join(""))) units.push(letters);
-    } else {
-      for (let k = r.start; k < r.end; k++) if (!DIGIT.test(g[k]!)) units.push([{ start: k, end: k + 1 }]);
+    if (!r.spaced) {
+      for (let k = r.start; k < r.end; k++) if (!DIGIT.test(g[k]!)) out.push([{ gap: { kind: "letter", start: k, end: k + 1 }, hidden: 1, letters: 1 }]);
+      continue;
     }
+    const word = lettersOf(g, r, language);
+    if (word.length < 2 || DIGIT.test(g.slice(r.start, r.end).join(""))) continue;
+    const gaps: DrawnGap[] = [];
+    for (let hidden = 1; hidden < word.length; hidden++) {
+      for (let first = 0; first + hidden <= word.length; first++) {
+        gaps.push({ gap: { kind: gapKind(word, first, hidden), start: word[first]!.start, end: word[first + hidden - 1]!.end }, hidden, letters: word.length });
+      }
+    }
+    out.push(gaps);
   }
-  if (!units.length) return null;
-  return (rng) => {
-    const unit = units[Math.floor(rng() * units.length)]!;
-    const letters = unit.length;
-    const hidden = letters > 1 ? 1 + Math.floor(rng() * (letters - 1)) : 1;
-    const first = Math.floor(rng() * (letters - hidden + 1));
-    const [start, end] = [unit[first]!.start, unit[first + hidden - 1]!.end];
-    return { gap: { kind: letters > 1 ? gapKind(unit, first, hidden) : "letter", start, end }, hidden, letters };
-  };
+  return out;
 }
 
-/** One random gap of a text, every length and place alike (`newGap` favours the shorter ones). */
+/** One of these gaps: a random word, then a random number of hidden letters, then a random place. */
+export function pickGap(words: readonly (readonly DrawnGap[])[], rng: () => number = Math.random): DrawnGap | null {
+  const one = <T>(xs: readonly T[]): T => xs[Math.floor(rng() * xs.length)]!;
+  const able = words.filter((w) => w.length > 0);
+  if (!able.length) return null;
+  const word = one(able);
+  const hidden = one([...new Set(word.map((d) => d.hidden))]);
+  return one(word.filter((d) => d.hidden === hidden));
+}
+
+/** One random gap of a text, whatever its difficulty. Null when the text holds nothing maskable. */
 export const randomGap = (text: string, language: string, rng: () => number = Math.random): DrawnGap["gap"] | null =>
-  gapDrawer(text, language)?.(rng).gap ?? null;
+  pickGap(gapsByWord(text, language), rng)?.gap ?? null;

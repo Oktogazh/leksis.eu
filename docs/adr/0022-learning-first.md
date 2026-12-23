@@ -421,3 +421,41 @@ A fluent player (true level 1800), after 7, 10, 20 and 50 rounds, before and aft
 
 What the choice of sentences must respect: a new gap has to be drawn within the range, on a sentence that has
 one there. On a sentence taken at random whatever its difficulty, a true level of 200 succeeds 49 % of the time.
+
+## Amendment — 2026-12-23: choosing the sentence
+
+Ordered by Alan Kersaudy on 2026-12-23 (`docs/plan/night/QUEUE-2026-12-23.md`, item D2). Replaces "who
+measures whom" (points 2 to 4 of the amendment of 2026-12-22 on levels), the one-letter variation and the bias
+towards short gaps. Points marked (default) were taken in the build.
+
+1. **A mask is relevant** when it is within `nearMask` of the target, was never rejected (one contest is
+   enough) and was not played lately by this learner. The most played one is given first.
+2. **"Lately" is 200 rounds for a mask** (`maskWindow`, read from the attempts log) and 80 for a sentence, or
+   half of the language's sentences if fewer (default). With one window for both, a corpus of 60 sentences
+   would give the same thirty gaps over and over and never make new ones.
+3. **Without a relevant mask, a new gap is made in the range**, on a random sentence that holds no unrejected
+   mask in the range, else on one of those with the fewest.
+4. **"Random" is among the sentences where such a gap exists** (default). A new gap must be relevant, which a
+   sentence of the wrong difficulty cannot give; with any sentence, a true level of 200 succeeds 49 % of
+   the time. Without any such sentence, the closest mask or gap among 50 sentences near the target.
+5. **The browser still picks the gap**, with the rule the server chose the sentence by (`chooseGap`). The
+   server sends the ids of the masks played lately in that sentence; `aim` is gone.
+6. The sentences of a course's lessons keep their rule: each comes round before any comes back.
+
+The number of letters hidden now follows the level, since it sets where a gap starts: this amends "every
+length possible at every level". Dictionary headwords have no round yet: only corpus sentences are drawn.
+
+Simulated with the shipped choice, 60 players per case, after round 100 (`mix.test.ts`; replaces the table of
+the amendment above, made with a model):
+
+| World | New masks | Success | Win | Loss | Usual error |
+|---|---|---|---|---|---|
+| alone, no mask yet | 82 to 85 % | 73 to 74 % | +8.5 | −24 to −25 | ±57 to ±70 |
+| alone, 200 known masks | 75 to 81 % | 73 to 75 % | +8.7 | −25 | ±61 to ±66 |
+| alone, 800 known masks | 53 to 56 % | 74 to 75 % | +9.5 | −28 | ±60 to ±63 |
+| 12 players, no mask yet | 28 to 42 % | 73 to 76 % | +8.1 | −24 to −25 | ±57 to ±86 |
+
+A fluent player (true level 1800) reaches 765, 1036, 1791 and 1873 after 7, 10, 20 and 50 rounds with no mask
+yet; 733, 885, 1020 and 1057 where sentences are not graded; 764, 920, 1303 and 1646 among 800 known masks.
+In a corpus of 60 sentences played by eight learners who reject one lost gap in five, relevant masks per
+sentence go from 0 to 0.4, 0.9, 1.1 and 1.2 every 100 rounds (`draw.test.ts`).

@@ -4,8 +4,7 @@ An **item** is what an exercise is built on: a sentence of a corpus (a *segment*
 dictionary headword treated as a very short sentence. Each item has one **exercise document**
 listing every gap ("mask") ever tried on it, with its own rating and counts. Your browser
 derives new masks on the fly; the server checks each one against the text before keeping it.
-The numbers below come from `LEARNING_SETTINGS` in `packages/types/src/learning.ts` and the
-draw settings in `packages/glicko`.
+The numbers below come from `LEARNING_SETTINGS` in `packages/types/src/learning.ts`.
 
 ## Characters and words
 
@@ -35,14 +34,15 @@ any script, including ones nobody thought of.
 
 ## How a gap is made
 
-Decided 2026-12-21. A new gap is drawn **at random**, in three steps:
+A new gap is drawn **at random**, among those whose starting difficulty is in your range (see
+[Which gap you play](#which-gap-you-play)), in three steps:
 
 1. a random **word** of the sentence (in a run without spaces, a random character instead);
 2. a random **number of letters** to hide, from one to all but one of the word's letters;
 3. a random **start**, so that the hidden letters fit in the word.
 
-Every length and every place is possible at every level. While your level is low the draw only leans
-towards the shorter gaps (see [Which gap you play](#which-gap-you-play)).
+A step only offers what leads to a gap in the range. Every place in a word is possible at every level; the
+number of letters hidden follows your level.
 
 So **at least one letter of the word always stays visible**, and the gap may sit at the start,
 in the middle or at the end of the word. Long words are not preferred over short ones. In a run
@@ -120,8 +120,10 @@ Every mask is in one of three states.
   or less.
 - **failed**: kept only as "do not retry". A mask fails, at any time, once it has had at least
   {{LEARNING_SETTINGS.failMinRounds}} rounds (rated rounds plus draws) and its relevance is
-  {{LEARNING_SETTINGS.failRelevance}} or lower. A failed mask is never played and never
-  re-created.
+  {{LEARNING_SETTINGS.failRelevance}} or lower, or as soon as one learner
+  [contests](#contesting-an-exercise) it. A failed mask is never played and never re-created.
+
+Trial and proven masks are played alike: what counts is how often a mask was played.
 
 **Relevance** counts how often the translation decided the round: −1 each time a learner
 found the gap only after showing the translation (the gap was guessed from the meaning), +1
@@ -135,67 +137,51 @@ is created by the first rated round played on its sentence.
 
 ## Which gap you play
 
-Decided 2026-12-22. Every round aims at your **target**, a difficulty under your rating:
+Every round aims at your **target**, a difficulty under your rating:
 
 ```
 target = r − {{LEARNING_SETTINGS.targetOffset}}
 ```
 
-A stored mask is played only when its rating is within **±{{LEARNING_SETTINGS.nearMask}}** of that target.
-You find such gaps about 76 % of the time: 68 % at the hard end, 83 % at the easy one. The lowered level only
-serves to choose the gap: what a round is worth is computed from your real rating. (Before 2026-12-23, the
-target was 191 points under, ±150.)
+Your **range** is ±{{LEARNING_SETTINGS.nearMask}} around it. You find such gaps about 76 % of the time: 68 % at
+the hard end, 83 % at the easy one. The lowered level only serves to choose the gap: what a round is worth is
+computed from your real rating.
 
-**Who measures whom.** A round between a learner and a mask can only tell something new about one
-of them if the other is already known. So the choice depends on how well *you* are known:
+A stored mask is **relevant** for you when:
 
-- **Your rating is still uncertain: you are being measured.** You play the *proven* mask closest
-  to your target, whose difficulty is known. If there is none, a *trial* mask; if there is none
-  either, a new gap.
-- **Your rating is settled: you can measure masks.** In half of your rounds
-  (share {{LEARNING_SETTINGS.calibrateShare}}), you are given a trial mask near your target or a
-  new gap. The other rounds are played on proven masks, which keeps your own rating exact.
+- its rating is in your range;
+- it was **never rejected**: one learner contesting it is enough to remove it for everyone;
+- you have not played it in your last {{LEARNING_SETTINGS.maskWindow}} rounds in the language.
 
-Your rating is **settled** when both are true:
+You play, in this order:
 
-- your RD is {{LEARNING_SETTINGS.settledRd}} or less;
-- your mean score over your last {{LEARNING_SETTINGS.successWindow}} rated rounds is within
-  ±{{LEARNING_SETTINGS.successBand}} of the 76 % expected.
+1. **The relevant mask that was played most.** Its difficulty is the best known, so the round says the most
+   about your level.
+2. **A new gap**, when there is no relevant mask. It is drawn among those of the sentence that start in your
+   range (see *How a gap is made*), at a place no mask of the sentence ever had.
+3. **The closest there is**, mask or new gap, when nothing at all is in your range.
 
-If you suddenly succeed or fail much more than that, you are measured again.
-
-**When a new gap is drawn**, your browser draws {{LEARNING_SETTINGS.gapTries}} random gaps (see *How a
-gap is made*), leaves out those the document already holds, and plays one of the others. Those that
-start at or under your target all have the same chance; above it, a gap is *e* (about 2.7) times less
-likely for every {{LEARNING_SETTINGS.gapBias}} points:
-
-```
-weight = exp( −max(0, start − target) / {{LEARNING_SETTINGS.gapBias}} )
-```
-
-So a beginner mostly meets short gaps, but longer ones and first letters come from the first rounds;
-from a level of about 550 the draw is purely random. On ordinary French sentences without a
-difficulty:
+So the length of a new gap follows your level. On ordinary French sentences without a difficulty:
 
 | Level | 1 letter | 2 | 3 | 4 or more | holding the first letter |
 |---|---|---|---|---|---|
-| 200 | 71 % | 16 % | 7 % | 6 % | 32 % |
-| 400 | 43 % | 24 % | 16 % | 17 % | 33 % |
-| 800 and above | 38 % | 21 % | 15 % | 26 % | 34 % |
+| 200 | 88 % | 12 % | 0 % | 0 % | 24 % |
+| 300 | 0 % | 66 % | 30 % | 4 % | 21 % |
+| 400 | 0 % | 21 % | 44 % | 35 % | 32 % |
+| 500 | 0 % | 0 % | 12 % | 88 % | 43 % |
+| 600 | 0 % | 0 % | 0 % | 100 % | 49 % |
 
-Most stored masks hide a single letter. So that they do not shut the others out, when the mask chosen
-is one, a new gap is played instead in a share {{LEARNING_SETTINGS.varyLetters}} of the rounds, unless
-it would start more than {{LEARNING_SETTINGS.nearMask}} under your target. This does not apply to scripts
-without spaces.
+One round moves a new mask far, often out of your range: it then serves learners of another level. So each
+sentence gathers masks of many difficulties.
 
 A new gap is not stored before you answer. It is sent with your answer, checked by the server,
 and stored only if the round is **rated**: its first rating is the outcome of that round. A gap
 you find only after showing the translation is a draw, which says nothing about it: it is not
 stored at all. A gap you contest after the correction is stored as **failed**, so it is never
-drawn again.
+drawn again. A sentence whose document already holds {{LEARNING_SETTINGS.maxMasks}} masks gets no new one.
 
-When no new gap can be drawn (a very short sentence, or a document already holding
-{{LEARNING_SETTINGS.maxMasks}} masks), the closest playable mask is played, however far.
+Until 2026-12-23, half of a settled learner's rounds were spent measuring masks, and a stored one-letter gap
+was often replaced by a new one. The order above replaces both.
 
 ## Contesting an exercise
 
@@ -226,33 +212,26 @@ playing is exactly what contests are for.
 
 The server looks for a sentence in this order, and stops at the first it finds:
 
-1. **You are being measured:** a sentence holding a proven mask near your target; then one holding
-   a trial mask near it; then a fresh sentence.
-2. **You are measuring:** a sentence holding a trial mask near your target; then a fresh sentence.
-   With probability {{LEARNING_SETTINGS.freshShare}}, the fresh sentence comes first, so that new
-   masks keep being made.
-3. **Nothing near and nothing fresh:** any other sentence, played with a new gap.
+1. **A sentence with a relevant mask**: the one whose mask was played most; chance decides between equals.
+2. **A sentence where a new gap can be made in your range.** First, at random, one that holds no mask in your
+   range (rejected ones do not count); when each holds some, one of those with the fewest. The goal is to
+   get as many relevant masks as possible out of every sentence.
+3. **The closest**, when no sentence has anything in your range: 50 sentences near your target are compared,
+   and the one with the closest gap is given.
 
-The last {{LEARNING_SETTINGS.recentWindow}} sentences you were given in a language are left out,
-unless nothing else remains: then the one you saw longest ago comes back.
+In step 2, a sentence that is too easy or too hard to give a gap in your range is passed over, so the choice
+is random only among the others. Taken at random whatever their difficulty, sentences would leave a
+beginner with 49 % of right answers.
+
+A sentence you were given is left out for {{LEARNING_SETTINGS.recentWindow}} rounds, or for half as many rounds
+as the language has sentences when that is fewer: 30 for a corpus of 60. If nothing else can be played, the one
+you saw longest ago comes back.
 
 When you [practise the finished lessons of a course](/docs/courses#practising-finished-lessons), the
 same order applies, among the sentences of those lessons only. A sentence then comes back once all
 the others have been given.
 
-A **fresh** sentence is a current sentence of a certified corpus that has no exercise document
-yet. Sentences whose new gaps would start near your target come first, with some randomness.
-
-Among up to 300 sentences found by their masks, one is drawn at random, each weighted by a bell
-curve of width {{DRAW.largeurCloche}} points around the target (first moved, if needed, inside the
-range of the ratings found):
-
-```
-weight = exp(−d² / 2)        d = (mask rating − target) / {{DRAW.largeurCloche}}
-```
-
-When both you and the mask are uncertain (both RD above {{DRAW.rdIncertainExercice}}), the weight
-is further multiplied by `clamp((200 − your RD) / 100, 0.05, 1)`.
+The sentences are the current ones of the certified corpora.
 
 ## How long it takes to find your level
 
@@ -262,10 +241,10 @@ there, 40 learners each, in a language that has proven masks at every level:
 
 | True level | Success over the first 10 rounds | Stays between 65 % and 85 % from about | Success after round 100 |
 |---|---|---|---|
-| 200 | 66 % | the first rounds | 71 % |
-| 500 | 83 % | the first rounds | 80 % |
-| 900 | 95 % | round 10 | 80 % |
-| 1300 | 100 % | round 20 | 83 % |
+| 200 | 70 % | the first rounds | 73 % |
+| 500 | 81 % | the first rounds | 75 % |
+| 900 | 92 % | the first rounds | 74 % |
+| 1300 | 99 % | round 10 | 74 % |
 
 This needs masks at the learner's level. In a language nobody has played yet, whose corpus gives
 no difficulties, all new gaps start low: a strong learner keeps succeeding almost every time until

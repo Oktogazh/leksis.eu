@@ -2,7 +2,7 @@
 // rendered by `DocsPage`. Settings are not copied into the prose: a `{{NAME.path}}` placeholder
 // is replaced by the value the code actually runs with, so the docs cannot drift from it.
 
-import { GLICKO2, GLICKO2_VERSION, REGLAGES_TIRAGE } from "@leksis/glicko";
+import { GLICKO2, GLICKO2_VERSION } from "@leksis/glicko";
 import { COURSE_FORMAT_VERSION, COURSE_LIMITS, LEARNING_SETTINGS, LISTENED_SHARE } from "@leksis/types";
 import philosophy from "./philosophy.md?raw";
 import courses from "./courses.md?raw";
@@ -23,7 +23,6 @@ const SETTINGS: Record<string, unknown> = {
   GLICKO2,
   GLICKO2_VERSION,
   LEARNING_SETTINGS,
-  DRAW: REGLAGES_TIRAGE,
   COURSE: { ...COURSE_LIMITS, formatVersion: COURSE_FORMAT_VERSION, listenedPercent: Math.round(LISTENED_SHARE * 100) },
 };
 

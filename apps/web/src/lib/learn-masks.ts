@@ -3,7 +3,7 @@
 // proposal refused there is simply skipped. Positions are Unicode grapheme-cluster indices.
 
 // Gaps drawn on the fly (ADR-0022 §14, docs "How a gap is made"): the front draws a random gap
-// in the item's text with the rules shared with the server (`newGap` / `checkGap` in
+// in the item's text with the rules shared with the server (`chooseGap` / `checkGap` in
 // packages/types), and the server checks it again before storing it. Positions are Unicode
 // grapheme-cluster indices.
 

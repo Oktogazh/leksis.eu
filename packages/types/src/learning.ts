@@ -75,7 +75,7 @@ export interface ExerciseDoc {
   /** The item's text when the exercise was created (segment keys are content-addressed). */
   text: string;
   masks: Mask[];
-  /** Mean rating of the playable (non-failed) masks; null when none. Drives the next-item draw. */
+  /** Mean rating of the playable (non-failed) masks; null when none. */
   rating: number | null;
   /** Mean RD of the playable masks; null when none. */
   rd: number | null;
@@ -218,20 +218,12 @@ export const LEARNING_SETTINGS = {
   failMinRounds: 6,
   /** At most this many masks per exercise document. */
   maxMasks: 40,
-  /** Remembered recent exercises per language (excluded from the draw). */
+  /** A sentence is not given again within this many rounds, or half the language's sentences if that is fewer. */
   recentWindow: 80,
-  /**
-   * Who measures whom (docs: "Which gap you play"). A learner is settled once their RD is at
-   * most `settledRd` and their mean score over the last `successWindow` rated rounds is within
-   * `successBand` of the target (`targetSuccess()`).
-   */
-  settledRd: 100,
+  /** Rounds during which a mask a learner has played is not relevant for them (longer than `recentWindow`, for small corpora). */
+  maskWindow: 200,
+  /** Scores of a learner's last rated rounds that are kept: the weight of a round reads them. */
   successWindow: 20,
-  successBand: 0.1,
-  /** Share of a settled learner's rounds spent on masks still being measured… */
-  calibrateShare: 0.5,
-  /** …and, of those, the share that opens a fresh item even when a trial mask is near. */
-  freshShare: 0.3,
   /**
    * A level taken up from the learner's account is a claim, since they can edit their record: its RD
    * is raised to how far it moves this session's level, at most this, so that a wrong one is soon
@@ -244,14 +236,8 @@ export const LEARNING_SETTINGS = {
    */
   confirmPoints: 20,
   confirmRounds: 20,
-  /** A stored mask is played only when its rating is at most this far from the learner's target. */
+  /** The range played: gaps at most this far from the learner's target. */
   nearMask: 70,
-  /** Random gaps drawn, one of which is played. */
-  gapTries: 40,
-  /** A drawn gap is e times less likely for every so many points it starts above the learner's target. */
-  gapBias: 120,
-  /** Share of the rounds on a stored one-letter gap that play a new gap of the sentence instead. */
-  varyLetters: 0.5,
   /** A correct answer (not a draw) earns the right to contest one exercise; at most this many banked. */
   maxContests: 3,
   /** The draw aims this far under the learner's rating: 76 % of right answers. Points are counted from the real rating. */
@@ -314,9 +300,6 @@ export interface RatingHistoryResponse {
 /** At most this many points in a rating history: about one per pixel of a phone's chart. */
 export const HISTORY_POINTS = 300;
 
-/** What a round is for: to measure the learner on known masks, or masks through a settled learner. */
-export type RoundAim = "measure" | "calibrate";
-
 /** The item the front builds a round on. */
 export interface LearnItem {
   kind: ItemKind;
@@ -345,8 +328,8 @@ export interface NextItemResponse {
   /** A translation of the item, in the first language asked for that has one. */
   hint: { language: string; text: string } | null;
   learner: { rating: Rating; plays: number };
-  /** What the round is for: it decides which of the item's masks is played (`chooseMask`). */
-  aim: RoundAim;
+  /** The masks of the item this learner played lately: they are not relevant for them (`chooseGap`). */
+  lately: string[];
 }
 
 /** POST /learn/exercises body: create (or extend) the item's exercise document. */
