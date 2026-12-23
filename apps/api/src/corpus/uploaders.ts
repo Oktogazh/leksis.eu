@@ -5,6 +5,7 @@
 // certified for normal play.
 
 import { resolveTxt } from "node:dns/promises";
+import { publicFetch } from "../account/identity";
 
 export const DEFAULT_CORPUS_UPLOADERS = "alankersaudy.bsky.social,pds:https://pds.leksis.eu";
 
@@ -55,7 +56,7 @@ async function handleToDid(handle: string, fetchFn: Fetch): Promise<string | nul
     // fall through to the HTTPS method
   }
   try {
-    const r = await fetchFn(`https://${handle}/.well-known/atproto-did`);
+    const r = await fetchFn(`https://${handle}/.well-known/atproto-did`, { redirect: "follow" });
     if (r.ok) {
       const v = (await r.text()).trim();
       if (v.startsWith("did:")) return v;
@@ -79,7 +80,7 @@ async function didDocument(did: string, fetchFn: Fetch): Promise<DidDoc> {
   if (did.startsWith("did:plc:")) url = `https://plc.directory/${did}`;
   else if (did.startsWith("did:web:")) url = `https://${did.slice("did:web:".length)}/.well-known/did.json`;
   else throw new Error(`unsupported DID method: ${did}`);
-  const r = await fetchFn(url);
+  const r = await fetchFn(url, { redirect: "error" });
   if (!r.ok) throw new (r.status === 404 || r.status === 410 ? UnknownAccount : Error)(`${url}: HTTP ${r.status}`);
   return (await r.json()) as DidDoc;
 }
@@ -88,7 +89,7 @@ async function didDocument(did: string, fetchFn: Fetch): Promise<DidDoc> {
  * Resolve a handle or DID to a verified identity. Fails closed: an unresolvable handle, or a
  * handle the DID document does not claim, throws rather than degrading to "allowed".
  */
-export async function resolveUploader(handleOrDid: string, fetchFn: Fetch = fetch): Promise<UploaderIdentity> {
+export async function resolveUploader(handleOrDid: string, fetchFn: Fetch = publicFetch): Promise<UploaderIdentity> {
   const input = handleOrDid.trim().toLowerCase().replace(/^@/, "");
   const did = input.startsWith("did:") ? input : await handleToDid(input, fetchFn);
   if (!did) throw new Error(`cannot resolve handle ${input}`);
@@ -110,7 +111,7 @@ export class Uploaders {
   private known = new Map<string, { may: boolean; until: number }>();
 
   constructor(
-    private resolve: (did: string) => Promise<UploaderIdentity> = (did) => resolveUploader(did, (url, init) => fetch(url, { ...init, signal: AbortSignal.timeout(5_000) })),
+    private resolve: (did: string) => Promise<UploaderIdentity> = (did) => resolveUploader(did),
     private list: () => AllowList = parseAllowList,
   ) {}
 

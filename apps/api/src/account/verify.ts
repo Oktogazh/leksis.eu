@@ -8,9 +8,10 @@
 // A token is never logged: errors say what was wrong with it, not what it was.
 
 import { createHash } from "node:crypto";
-import { DidNotFoundError, DidResolver, MemoryCache } from "@atproto/identity";
+import { DidNotFoundError } from "@atproto/identity";
 import { AuthRequiredError, verifyJwt } from "@atproto/xrpc-server";
 import { LEKSIS_SERVICE_DID, type AccountMethod } from "@leksis/types";
+import { AccountKeys } from "./identity";
 
 const MINUTE = 60_000;
 /** A PDS gives a token one minute by default. One that lives much longer is not ours. */
@@ -31,11 +32,10 @@ export interface DidKeys {
   resolveAtprotoKey(did: string, forceRefresh?: boolean): Promise<string>;
 }
 
-/** DID documents from the public directory, kept for ten minutes to an hour. */
 function publicKeys(): DidKeys {
   // For a stand-in PDS in development (scripts/stand-in-pds.mjs). Never read in production.
   const dev = process.env.NODE_ENV === "production" ? undefined : process.env.DEV_PLC_URL;
-  return new DidResolver({ ...(dev ? { plcUrl: dev } : {}), didCache: new MemoryCache(10 * MINUTE, 60 * MINUTE) });
+  return new AccountKeys({ plcUrl: dev });
 }
 
 export class AccountVerifier {

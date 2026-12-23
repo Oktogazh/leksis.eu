@@ -4,6 +4,12 @@ All notable changes to Leksis. Each section is one loop — a unit of work, not 
 unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
+## Bounds on identity lookups
+
+- **The size, the time and the number of the lookups that read an account's public identity are bounded**, and only the signing key
+  is kept. The accounts of the public directory are counted apart from those published on a site of their own.
+- The check of who may add plugins reads identities the same way, from public addresses only.
+
 ## Sentences from a recording
 
 - **In the editor of a lesson with a recording, the author marks where a sentence starts and ends**, writes what is said and its

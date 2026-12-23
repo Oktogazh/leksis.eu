@@ -3,9 +3,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { P256Keypair, Secp256k1Keypair, type Keypair } from "@atproto/crypto";
-import { DidResolver } from "@atproto/identity";
 import { createServiceJwt } from "@atproto/xrpc-server";
 import { ACCOUNT_METHODS, LEKSIS_SERVICE_DID } from "@leksis/types";
+import { AccountKeys } from "./identity";
 import { AccountError, AccountVerifier } from "./verify";
 
 const ALICE = "did:plc:aaaaaaaaaaaaaaaaaaaaaaaa";
@@ -32,7 +32,7 @@ const directory = (async (url: URL | string) => {
     service: [],
   });
 }) as typeof fetch;
-const verifier = () => new AccountVerifier(new DidResolver({ fetch: directory }));
+const verifier = () => new AccountVerifier(new AccountKeys({ fetch: directory }));
 
 const now = () => Math.floor(Date.now() / 1000);
 type Claims = Partial<Parameters<typeof createServiceJwt>[0]>;

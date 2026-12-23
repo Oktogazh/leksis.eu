@@ -25,7 +25,8 @@ browser proves nothing: anyone can send any.
 2. **Verified with the maintained packages** (`@atproto/xrpc-server`, `@atproto/identity`), in one
    place, `apps/api/src/account/verify.ts`: audience, method, expiry, and the signature against the key
    of the account's DID document. Added on top: only a plain account DID, five minutes of life at most,
-   and **one use per token**.
+   and **one use per token**. Identity lookups have a bounded size, time and number
+   (`apps/api/src/account/identity.ts`).
 3. **The audience is `did:web:leksis.eu`** and each route has its own method
    (`ACCOUNT_METHODS`). Nothing has to be published for this: a PDS signs for any audience, and only
    our API reads it as its own name. No setting is needed on the server.
