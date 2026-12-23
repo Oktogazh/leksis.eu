@@ -569,3 +569,17 @@ in the build.
    says so, and the correction opens all the same.
 7. **A course's practice keeps a sentence whose gaps were all rejected** (default): it left as soon as its only gap was,
    which nothing says of the sentence. Only an excluded one leaves.
+
+## Amendment — 2026-12-23: choosing a language
+
+Ordered by Alan Kersaudy on 2026-12-23 (`docs/plan/night/QUEUE-2026-12-23.md`, item D8; drawing 2A, with the plus on
+the left). Points marked (default) were taken in the build.
+
+1. **The dictionary's `LanguageSearchBar` lists the languages to practise and those of the hint**, all of them, by
+   code. A language is found by its name in itself, its name in the interface language, or its code.
+2. **To practise another one, the list takes the place of the exercise**; the plus is a cross meanwhile. The round
+   is kept, letters typed included, unless another language is chosen.
+3. **The hint's list opens under the sentence, which stays in view** (default), with "No hint" first and without the
+   language studied. As before, a choice applies from the next round.
+4. **Escape closes a list and gives the focus back to its button.** On a computer the search field has the focus on
+   opening; on a touch screen it waits for a tap, since the keyboard would cover the list (default).

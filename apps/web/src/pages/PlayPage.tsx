@@ -4,10 +4,10 @@ import type { PlayableLanguage } from "@leksis/types";
 import { useSession } from "../auth/SessionProvider";
 import { evenLetters, GapText } from "../components/GapText";
 import { LanguageBar } from "../components/LanguageBar";
+import { LanguageChooser } from "../components/LanguageChooser";
 import { Link } from "../components/Link";
 import { PracticeNotice, PracticeStreak } from "../components/Practice";
 import { AskWhichIsBetter, Report } from "../components/Report";
-import { QuietSelect } from "../components/QuietSelect";
 import { VirtualKeyboard } from "../components/VirtualKeyboard";
 import {
   answer,
@@ -75,6 +75,14 @@ export function PlayPage({ course }: { course: string | null }) {
   const [contests, setContests] = useState(() => localState().contests);
   const input = useRef<HTMLInputElement>(null);
   const nextButton = useRef<HTMLButtonElement>(null);
+  /** The list of languages open: to practise another one, or for the hint. */
+  const [picking, setPicking] = useState<"study" | "hint" | null>(null);
+  const plus = useRef<HTMLButtonElement>(null);
+  const hintButton = useRef<HTMLButtonElement>(null);
+  const closePicker = useCallback(() => {
+    (picking === "hint" ? hintButton : plus).current?.focus({ preventScroll: true });
+    setPicking(null);
+  }, [picking]);
   const { ratings, me, hint: chosenHint, keyboard: keyboardOn, ownKeyboards } = useSyncExternalStore(onLocalChange, localState);
   // Never more letters than the gap has slots. While a text is being composed (an IME, a dead key,
   // every word on Android) it is left alone: writing in the field then loses or doubles letters.
@@ -132,6 +140,7 @@ export function PlayPage({ course }: { course: string | null }) {
 
   // Choosing a language leaves the course: its exercises are in the language it teaches.
   const choose = (language: string) => {
+    if (picking) closePicker();
     if (!course) return setStudy(language);
     setPreference({ study: language });
     navigateTo(playPath());
@@ -163,6 +172,7 @@ export function PlayPage({ course }: { course: string | null }) {
     // A newer load (language changed meanwhile) wins over a slower older one.
     const id = ++loadId.current;
     setPhase("loading");
+    setPicking((p) => (p === "hint" ? null : p));
     setValue("");
     setComposing(false);
     setHintShown(false);
@@ -286,15 +296,25 @@ export function PlayPage({ course }: { course: string | null }) {
   const before = result?.server?.learner.before.r;
   const after = result?.server?.learner.after.r;
   const points = before === undefined || after === undefined ? 0 : Math.round(after) - Math.round(before);
+  const chooseHint = (language: string) => {
+    setPreference({ hint: language });
+    closePicker();
+  };
   const hintElsewhere = round?.hint && round.hint.language !== hint ? round.hint.language : null;
 
   return (
     <main id="main-content" className="mx-auto w-full max-w-5xl flex-1 px-4 py-3 sm:px-6 sm:py-6">
       <h1 className="sr-only">{t("nav.play")}</h1>
-      <LanguageBar current={study} onSelect={choose} others={languages.map((l) => l.language)} />
+      <LanguageBar current={study} onSelect={choose} picker={{ open: picking === "study", onToggle: () => (picking === "study" ? closePicker() : setPicking("study")), button: plus }} />
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
         <div className="min-w-0 space-y-4">
-        <section className="space-y-4 rounded-2xl border bg-surface p-4 sm:p-5" aria-live="polite">
+        {picking === "study" && (
+          <section className="rounded-2xl border bg-surface p-4 sm:p-5" aria-label={t("learn.addLanguage")}>
+            <LanguageChooser tags={[...(study ? [study] : []), ...languages.map((l) => l.language)]} button={plus} onSelect={choose} onClose={closePicker} />
+          </section>
+        )}
+        {/* Kept as it is under the list of languages: closing it goes back to the same round. */}
+        <section hidden={picking === "study"} className="space-y-4 rounded-2xl border bg-surface p-4 sm:p-5" aria-live="polite">
           {phase === "loading" && <p className="py-8 text-content-muted">{t("learn.loading")}</p>}
           {phase === "empty" && <p className="py-8 text-content-muted">{navigator.onLine === false ? t("learn.offlineEmpty") : t("learn.nothing")}</p>}
           {phase === "closed" && course && (
@@ -410,22 +430,30 @@ export function PlayPage({ course }: { course: string | null }) {
                   )}
                   {hint && (!round.hint || (hintElsewhere && round.hintLanguage === hint)) && <span>{t("learn.hintUnavailable")}</span>}
                   {((!hintShown && round.hint) || (hint && !round.hint)) && <span aria-hidden>·</span>}
-                  <QuietSelect
-                    label={t("learn.hintIn")}
-                    value={hint}
-                    onChange={(hint) => setPreference({ hint })}
-                    options={[
-                      { value: "", label: t("learn.noHintLanguage") },
-                      ...[...(hint && !languages.some((l) => l.language === hint) ? [hint] : []), ...languages.map((l) => l.language).filter((l) => l !== study)].map((l) => ({
-                        value: l,
-                        label: `${name(l)} · ${l}`,
-                      })),
-                    ]}
-                    className="rounded hover:text-content"
+                  <button
+                    ref={hintButton}
+                    type="button"
+                    onClick={() => (picking === "hint" ? closePicker() : setPicking("hint"))}
+                    aria-label={`${t("learn.hintIn")}: ${hint ? name(hint) : t("learn.noHintLanguage")}`}
+                    title={t("learn.hintIn")}
+                    aria-expanded={picking === "hint"}
+                    className="rounded hover:text-content focus:outline-none focus-visible:ring-2"
                   >
-                    {hint ? name(hint) : t("learn.noHintLanguage")} <span className="text-xs">▾</span>
-                  </QuietSelect>
+                    {hint ? name(hint) : t("learn.noHintLanguage")} <span className="text-xs">{picking === "hint" ? "▴" : "▾"}</span>
+                  </button>
                 </div>
+              )}
+              {answering && picking === "hint" && (
+                <LanguageChooser
+                  tags={[...(hint ? [hint] : []), ...languages.map((l) => l.language)].filter((l) => l !== study)}
+                  button={hintButton}
+                  onSelect={chooseHint}
+                  onClose={closePicker}
+                >
+                  <button type="button" aria-pressed={hint === ""} onClick={() => chooseHint("")} className="w-full rounded-lg border px-3 py-2 text-left text-sm text-content hover:border-primary hover:bg-surface-muted">
+                    {t("learn.noHintLanguage")}
+                  </button>
+                </LanguageChooser>
               )}
               {phase === "almost" && <p className="font-medium text-warning">{t("learn.almost")}</p>}
               {phase === "done" && result && (

@@ -86,6 +86,8 @@ const mask = {
   id: "word-part:17-21", kind: "word-part", start: 17, end: 21, answers: ["oant"], rating: rating(100),
   plays: 3, correct: 2, draws: 0, relevance: 1, state: "proven", createdAt: "2026-12-01T00:00:00Z",
 };
+// Not by code, and one no browser has a name for.
+const PLAYABLE = ["uk", "bs", "fr", "bo", "br", "qtq", "bn"];
 let played: Record<string, unknown> = {};
 const BRETON = { language: "br", text: SENTENCE, mask };
 const UKRAINIAN = { language: "uk", text: "Я люблю тебе.", mask: { ...mask, id: "word-part:4-7", start: 4, end: 7, answers: ["юбл"] } };
@@ -97,7 +99,7 @@ let said: { reason: string; keep?: boolean }[] = [];
 let read: URLSearchParams[] = [];
 let refuse = false;
 const answers = (path: string, body: string | undefined): unknown => {
-  if (path === "/corpora/languages") return { languages: ["br", "fr", "uk"].map((language) => ({ language, segments: 60 })) };
+  if (path === "/corpora/languages") return { languages: PLAYABLE.map((language) => ({ language, segments: 60 })) };
   if (path === "/learn/sessions") return { learner: "l1", secret: "s1" };
   if (path === "/learn/me") return { learner: "l1", did: null, known: [], hidden: [], languages: played, courses: {} };
   if (path.startsWith("/learn/next"))
@@ -251,10 +253,8 @@ for (const language of ["en", "fr"] as const) {
     assert.deepEqual([...main.children].slice(0, 2).map((e) => e.tagName), ["H1", "NAV"]);
     assert.equal(main.children[0]!.className, "sr-only");
     const bar = main.children[1]!;
-    const plus = bar.querySelector("select")!;
-    assert.ok(bar.firstElementChild!.contains(plus), "the plus is on the left");
-    assert.equal(plus.getAttribute("aria-label"), said.plus);
-    assert.deepEqual([...plus.options].map((o) => o.value), ["br", "fr", "uk"]);
+    const plus = bar.firstElementChild!;
+    assert.deepEqual([plus.tagName, plus.textContent, plus.getAttribute("aria-label")], ["BUTTON", "+", said.plus], "the plus is on the left");
     // Never played yet, and there with its level all the same.
     assert.match(bar.querySelector("li")!.textContent!, /300$/);
     const sentence = $("form")!.firstElementChild!;
@@ -406,6 +406,103 @@ test("a wrong translation leaves the gap in play; a refused reason can be sent a
   assert.ok(report());
 });
 
+// ---- choosing a language ---------------------------------------------------------------------
+
+const plus = () => $("main nav > button")!;
+const hintIn = () => $("form button[title]")!;
+const search = () => $<HTMLInputElement>("#language-search");
+const rows = () => [...search()!.parentElement!.querySelectorAll<HTMLButtonElement>("li button")];
+const codeOf = (b: Element) => b.lastElementChild!.textContent!;
+const find = (value: string) =>
+  page.act(async () => {
+    Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, "value")!.set!.call(search()!, value);
+    search()!.dispatchEvent(new dom.window.Event("input", { bubbles: true }));
+  });
+const focused = () => dom.window.document.activeElement;
+const exercise = () => $("form")!.closest("section")!;
+
+for (const language of ["en", "fr"] as const) {
+  test(`${language}: every language by its code, Breton between bo and bs, and found by typing its name`, async () => {
+    await open(language);
+    await click(plus());
+    assert.deepEqual(rows().map(codeOf), ["bn", "bo", "br", "bs", "fr", "qtq", "uk"]);
+    assert.match(rows()[2]!.textContent!, language === "fr" ? /^Brezhoneg · breton/ : /^Brezhoneg · Breton/);
+    assert.equal(rows()[4]!.textContent, language === "fr" ? "Françaisfr" : "Français · Frenchfr", "one name when both are the same");
+    for (const [typed, found] of [["breton", ["br"]], ["BREZH", ["br"]], ["qtq", ["qtq"]], ["nosuch", null]] as const) {
+      await find(typed);
+      if (found) assert.deepEqual(rows().map(codeOf), found, typed);
+      else assert.ok(text().includes(language === "fr" ? french["languageSearch.empty"]! : "No language matches."));
+    }
+  });
+
+  test(`${language}: the hint's language, from the same list, without the language studied`, async () => {
+    dom.window.localStorage.clear();
+    await open(language);
+    await click(hintIn());
+    assert.equal(hintIn().getAttribute("aria-expanded"), "true");
+    assert.deepEqual(rows().map(codeOf).filter((c) => c !== "en"), ["bn", "bo", "bs", "fr", "qtq", "uk"]);
+    assert.ok(!exercise().hidden, "the sentence stays in view");
+    await find("ukrain");
+    await click(rows()[0]!);
+    assert.ok(!search());
+    assert.ok(focused() === hintIn());
+    assert.match(hintIn().textContent!, /^Українська/);
+    await click(hintIn());
+    const none = language === "fr" ? french["learn.noHintLanguage"]! : "No hint";
+    await click(named(none)!);
+    assert.ok(hintIn().textContent!.startsWith(none));
+    assert.ok(!search());
+  });
+}
+
+test("the plus becomes a cross; it and Escape close the list, back on it and on the same round", async () => {
+  await open("en");
+  await type("oa");
+  for (const close of [escape, () => click(plus())]) {
+    await click(plus());
+    assert.deepEqual([plus().textContent, plus().getAttribute("aria-expanded")], ["×", "true"]);
+    assert.ok(focused() === search(), "ready to type");
+    assert.ok(exercise().hidden, "in place of the exercise");
+    await close();
+    assert.ok(!search());
+    assert.ok(focused() === plus());
+    assert.equal(plus().textContent, "+");
+    assert.ok(!exercise().hidden);
+    assert.equal(field().value, "oa");
+  }
+  await click(hintIn());
+  await escape();
+  assert.ok(!search());
+  assert.ok(focused() === hintIn());
+  // One list at a time.
+  await click(hintIn());
+  await click(plus());
+  assert.equal(dom.window.document.querySelectorAll("#language-search").length, 1);
+  await escape();
+  assert.ok(focused() === plus());
+});
+
+test("Enter in the hint's search sends no answer; on a phone the list opens without the keyboard", async () => {
+  await open("en");
+  await type("oant");
+  await click(hintIn());
+  const e = new dom.window.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+  await page.act(async () => void search()!.dispatchEvent(e));
+  assert.ok(e.defaultPrevented);
+  assert.equal(sent.length, 0);
+  await click(buttons()[0]!);
+  assert.ok(!search(), "closed by the answer");
+  await click(buttons()[0]!);
+  assert.ok(!search(), "and at the next round");
+
+  device(IPHONE);
+  await open("en");
+  await click(plus());
+  assert.ok(focused() !== search());
+  await escape();
+  assert.ok(!search());
+});
+
 test("the languages practised are chips with their levels; the plus plays another one", async () => {
   played = {
     fr: { rating: rating(977), plays: 9, lastPlayedAt: "2026-12-20T00:00:00Z" },
@@ -414,12 +511,8 @@ test("the languages practised are chips with their levels; the plus plays anothe
   await open("en");
   const chips = () => [...$("main nav")!.querySelectorAll("li")].map((li) => li.textContent!.replace(/^.*?(\d*)$/, "$1"));
   assert.deepEqual(chips(), ["300", "977"]);
-  const plus = $<HTMLSelectElement>("main nav select")!;
-  await page.act(async () => {
-    plus.value = "uk";
-    plus.dispatchEvent(new dom.window.Event("change", { bubbles: true }));
-  });
-  await wait();
+  await click(plus());
+  await click(rows().find((b) => codeOf(b) === "uk")!);
   assert.equal($("main nav [aria-pressed=true]")!.querySelector("bdi")!.lang, "uk");
   assert.equal(chips().length, 3);
 });

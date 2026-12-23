@@ -5,6 +5,14 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
 
+## Choosing a language (not released yet)
+
+- **The plus and the hint's language open the dictionary's language search**, instead of the device's own list:
+  every language by its code, found by its name in itself or in the interface language, or by its code.
+- The plus is a cross while the list is open, in place of the exercise; the hint's list opens under the
+  sentence, with "No hint" first. Escape closes either, back on its button and on the same round.
+- ADR-0022, amendment "choosing a language".
+
 ## Saying what is wrong (not released yet)
 
 - **"Something wrong with this exercise?"**, a full line after a right or a wrong answer, replaces "Do you contest

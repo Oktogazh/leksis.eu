@@ -26,7 +26,8 @@ function rank(name: string, q: string): number | null {
 }
 
 const readers = new Map<string, Intl.DisplayNames | null>();
-function nameIn(locale: string, tag: string): string | undefined {
+/** A language's name in `locale`, when the browser has one. */
+export function nameIn(locale: string, tag: string): string | undefined {
   let reader = readers.get(locale);
   if (reader === undefined) {
     reader = Intl.DisplayNames.supportedLocalesOf([locale]).length ? new Intl.DisplayNames([locale], { type: "language", fallback: "none" }) : null;
