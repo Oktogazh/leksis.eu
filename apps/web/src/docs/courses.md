@@ -87,6 +87,10 @@ device. Say yes, and your levels, courses,
 finished lessons and practice days follow you to your other devices. Say no, and nothing is written
 there. You can change your mind on the [progress page](/progress).
 
+All your finished lessons are kept, up to {{COURSE.lessons}} for each course. The server of your account
+limits the size of a record: with thousands of finished lessons, it could refuse the latest changes.
+They then stay in your browser, and the progress page says so.
+
 **What is saved on your account is public**, as everything on an AT Protocol account is. Anyone could
 see:
 

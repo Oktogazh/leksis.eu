@@ -1511,3 +1511,6 @@
 {"address":1662,"text":"Les réglages d’un exercice","from":"en","sourceHash":"e7c30f7028","state":"to-verify"}
 {"address":1663,"text":"Extensions : créer, charger, vendre","from":"en","sourceHash":"e5e1bf25f7","state":"to-verify"}
 {"address":1664,"text":"Créer un cours","from":"en","sourceHash":"aa122824fc","state":"to-verify"}
+{"address":1665,"text":"Vos jours de pratique sont enregistrés sur votre compte. Vos niveaux, vos cours et vos leçons terminées sont devenus trop longs pour son serveur : les derniers changements restent dans ce navigateur seulement.","from":"en","sourceHash":"2f226996d3","state":"to-verify"}
+{"address":1666,"text":"Une leçon supprimée portait ce nom. Des liens et les progrès des apprenants s’en servent encore : choisissez-en un autre.","from":"en","sourceHash":"46bfdcf654","state":"to-verify"}
+{"address":1667,"text":"Vous avez retiré la leçon de ce nom et n’avez pas publié depuis : l’ajouter fait revenir cette leçon.","from":"en","sourceHash":"57cde5e653","state":"to-verify"}

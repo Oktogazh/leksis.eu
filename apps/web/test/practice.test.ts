@@ -28,6 +28,8 @@ class FakePds {
   /** The progress record, apart from the days. */
   progress: { cid: string; value: LeksisProgressRecord } | null = null;
   progressPuts = 0;
+  /** Bytes of JSON one request may hold: 1,000,000 since May 2026, 153,600 before. */
+  limit = 1_000_000;
   trouble: (op: Op) => Trouble = () => undefined;
   private n = 0;
 
@@ -68,6 +70,8 @@ class FakePds {
         if (collection === LEKSIS_PROGRESS_COLLECTION) {
           const t = this.trouble("putProgress");
           if (t === "down") fail(t);
+          const request = JSON.stringify({ repo: "did:a", collection, rkey, record, swapRecord });
+          if (Buffer.byteLength(request) > this.limit) throw Object.assign(failure("PayloadTooLarge"), { status: 413 });
           if ((this.progress?.cid ?? null) !== swapRecord) throw failure("InvalidSwap");
           this.progressPuts++;
           this.progress = { cid: `c${++this.n}`, value: record as unknown as LeksisProgressRecord };
@@ -406,4 +410,42 @@ test("a record that cannot be read is left as it is, and the days are still save
   P.noteRound();
   await connectAll();
   assert.deepEqual([pds.progress.cid, pds.rounds()], ["x", 1]);
+});
+
+/** Courses all finished; a lesson takes about 70 bytes. */
+const finished = (courses: number, lessons = 1000): LearnerProgress => ({
+  ...played("a", 3),
+  courses: Array.from({ length: courses }, (_, c) => ({
+    plugin: `course-${c}`, added: true, changedAt: "2026-12-20T10:00:00.000Z",
+    lessons: Array.from({ length: lessons }, (_, i) => ({ lesson: String(i + 1), listened: false, doneAt: "2026-12-20T10:00:00.000Z" })),
+  })),
+});
+const lessonsSaved = () => pds.progress?.value.courses.reduce((sum, c) => sum + c.lessons.length, 0);
+
+test("an account near the size limit: all is saved, and taken up again", async () => {
+  mine = finished(14);
+  elsewhere(finished(14, 500));
+  await connectAll();
+  const size = JSON.stringify(pds.progress!.value).length;
+  assert.ok(size > 970_000 && size < 1_000_000, String(size));
+  assert.deepEqual([lessonsSaved(), P.practiceView().progressTooLarge], [14_000, false]);
+  mine = played("a", 3);
+  await P.syncPractice();
+  assert.ok(sameProgress(mine, pds.progress!.value));
+  assert.equal(pds.progressPuts, 1);
+});
+
+test("beyond the size limit: the record stays whole, the days are saved, the page says so, until it fits", async () => {
+  pds.limit = 150 * 1024;
+  elsewhere(finished(2));
+  const before = pds.progress;
+  mine = finished(3);
+  P.noteRound();
+  await connectAll();
+  assert.equal(pds.progress, before, "neither cut nor replaced");
+  assert.deepEqual([pds.rounds(), P.practiceView().progressTooLarge, P.practiceView().failed], [1, true, false]);
+  assert.equal(mine.courses.length, 3, "the learner session has it all");
+  pds.limit = 1_000_000;
+  await P.syncPractice();
+  assert.deepEqual([lessonsSaved(), P.practiceView().progressTooLarge], [3000, false]);
 });

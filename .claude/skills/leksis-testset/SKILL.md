@@ -497,9 +497,9 @@ never a real account; a restart of it changes its keys, so restart the API too.
 | K-04 | practising finished lessons | only their sentences, all before any comes back; the three refusals |
 | K-05 | practice days | the grid, its two levels, the streak, at 375 px too |
 | K-06 | consent | **no public record before the learner agrees, nor after a refusal** |
-| K-07 | two devices, and removal | levels and rounds add up; after a removal no device writes back without asking |
+| K-07 | two devices, and removal | levels and rounds add up; after a removal no device writes back without asking. A course of 1,000 lessons, and an account near its server's size limit, are automated (`practice.test.ts`, `progress.test.ts`) |
 | K-08 | who may edit | nobody but the plugin's owner, checked by the server |
-| K-09 | the course editor | drafts seen by the owner only, the check, publication, imports kept off |
+| K-09 | the course editor | drafts seen by the owner only, the check, publication, imports kept off; a deleted lesson's name refused to a new one, one taken out since the last publication brought back (automated with `EDITOR_TEST_DB`, and `lesson-list.test.ts`) |
 | K-10 | dictionary search by address | one call, no "Add …" before an answer, a failed search run again |
 | K-11 | the app in French | from the interface corpus in the database |
 | K-12 | the deploy's imports | on the previous release's data, twice |

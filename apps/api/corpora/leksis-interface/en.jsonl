@@ -1627,3 +1627,6 @@
 {"address":1662,"text":"The settings that build an exercise","label":"docs.titles.exercise-settings"}
 {"address":1663,"text":"Plugins: building, loading, selling","label":"docs.titles.plugins"}
 {"address":1664,"text":"Building a course","label":"docs.titles.building-a-course"}
+{"address":1665,"text":"Your practice days are saved on your account. Your levels, courses and finished lessons have become too long for its server: the latest changes are kept in this browser only.","label":"practice.place.tooLarge"}
+{"address":1666,"text":"A deleted lesson had this name. Links and learners’ progress still use it: choose another.","label":"editor.lessonIdRetired"}
+{"address":1667,"text":"You removed the lesson with this name and have not published since: adding it brings that lesson back.","label":"editor.lessonIdRemoved"}

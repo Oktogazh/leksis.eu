@@ -274,7 +274,15 @@ function Editor({
         </form>
       </section>
 
-      <LessonList plugin={plugin} order={fields.lessons} known={known} titleOf={titleOf} onChange={(lessons) => change({ lessons })} />
+      <LessonList
+        plugin={plugin}
+        order={fields.lessons}
+        known={known}
+        titleOf={titleOf}
+        removed={view.removed ?? []}
+        retired={view.retired ?? []}
+        onChange={(lessons) => change({ lessons })}
+      />
 
       <section className="flex flex-wrap items-center gap-3 border-t pt-4">
         <button type="button" onClick={() => void download()} className={SECONDARY}>

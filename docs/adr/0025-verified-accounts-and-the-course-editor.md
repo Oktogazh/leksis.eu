@@ -60,6 +60,19 @@ browser proves nothing: anyone can send any.
 Left for later: the learners' view, creating sentences from moments of a recording, restoring an earlier
 version, starting a course in the app, and several teachers for one plugin.
 
+## Amendment — 2026-12-23: a deleted lesson's name
+
+Item E4 of `docs/plan/night/QUEUE-2026-12-23.md`. The editor offered the number after the highest one in the course, so
+a new lesson could take the name of a deleted one, with its links and its learners' "done".
+
+- **A name once published is retired when a publication takes its lesson out.** It is read from `lessons`, which never
+  loses one, so lessons deleted before this change count.
+- **Refused in three places**: the field for the name, the save (400), and the check before publication
+  (`retired-lesson`), for a draft that already held one.
+- **Until the publication, the lesson taken out can come back**, as it was, by adding its name again; the page says so.
+  The number offered passes over it. A name that was never published is free again after a publication or a discard.
+- The importer is not concerned: a teacher's folder may bring a lesson back under its own `id`.
+
 ## Consequences
 
 - Discarding removes the drafts for good: they were never published, so there is no version to keep.

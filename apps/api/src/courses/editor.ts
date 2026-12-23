@@ -42,6 +42,8 @@ import {
   hasChanges,
   publishedFields,
   publishedLesson,
+  removedLessons,
+  retiredLessons,
   type CourseState,
 } from "./working-copy";
 
@@ -79,6 +81,7 @@ async function readState(query: Query, plugin: string, did: string, lesson: stri
       corpora: p.corpora,
       lessons: (FOR ref IN c.lessons FILTER ${lesson} == null OR ref.id == ${lesson}
         LET l = DOCUMENT("lessons", ref.key) FILTER l != null RETURN l),
+      used: (FOR l IN lessons FILTER l.plugin == ${plugin} RETURN DISTINCT l.lesson),
       drafts: (FOR d IN courseDrafts FILTER d.plugin == ${plugin}
         FILTER ${lesson} == null OR d.kind == "course" OR d.lesson.id == ${lesson} SORT d._key RETURN d)
     }`);
@@ -106,6 +109,8 @@ const refuse = (issues: CourseIssue[]) => {
   if (issues.length) throw new EditorError(400, issues.slice(0, 3).map((i) => `${i.at}: ${i.message}`).join("; "));
 };
 
+const retiredMessage = (id: string) => `"${id}" was the name of a lesson deleted earlier: remove this lesson, then add it under another name`;
+
 const same = (a: unknown, b: unknown) => contentTag(a) === contentTag(b);
 
 /** Keep a draft, or drop it when it says what is already published. */
@@ -126,6 +131,9 @@ export async function saveFields(db: Database, plugin: string, did: string, { fi
       throw new EditorError(409, "the course was changed elsewhere", { current: { fields: now, tag: contentTag(now) } } satisfies Omit<FieldsConflict, "error">);
     }
     const { lessons, ...course } = fields;
+    const [before, retired] = [new Set(now.lessons), new Set(retiredLessons(s))];
+    const taken = lessons.find((id) => retired.has(id) && !before.has(id));
+    if (taken !== undefined) throw new EditorError(400, retiredMessage(taken));
     const doc: CourseDraftDoc = {
       _key: plugin, plugin, kind: "course", course, lessons,
       baseRevision: s.course.revision, updatedBy: did, updatedAt: new Date().toISOString(),
@@ -159,12 +167,15 @@ async function judge(db: Database, s: State): Promise<{ course: CourseContent; c
   const course = assembleCourse(s);
   const report = checkCourse(course, courseRenderer(), await practiceCorpora(db, course));
   const kept = new Set(course.lessons.map((l) => l.id));
+  // One added before `saveFields` refused it.
+  const retired: CourseIssue[] = retiredLessons(s).filter((id) => kept.has(id))
+    .map((id) => ({ severity: "error", code: "retired-lesson", at: `lesson ${id}`, message: retiredMessage(id) }));
   return {
     course,
     check: {
       tag: contentTag(course),
       changed: hasChanges(s),
-      issues: report.issues,
+      issues: [...retired, ...report.issues],
       removed: report.texts.flatMap((t) => (t.removed.length ? [{ lesson: t.lesson, language: t.language, items: t.removed }] : [])),
       withdrawn: s.course.lessons.map((l) => l.id).filter((id) => !kept.has(id)),
     },
@@ -216,6 +227,8 @@ export function editorView(plugin: string, s: State): CourseEditorView {
         changed: !s.lessons.some((x) => x.lesson === id) || !same(l, publishedLesson(s, id)),
       };
     }),
+    removed: removedLessons(s),
+    retired: retiredLessons(s),
     changed: hasChanges(s),
   };
 }

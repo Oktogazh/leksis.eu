@@ -430,7 +430,8 @@ account.
 
 Correct and extend it in the app, as described below. Learners see the new version and keep their
 progress. Earlier versions are kept, but no longer shown. If you take a lesson out, links to it stop
-working.
+working, and the editor gives its short name to no other lesson: learners who finished the first would
+be shown the second as done.
 
 Leave `visibility` on `public` in the manifest of your sentences. The lessons of a private plugin
 can be opened by you only.
@@ -441,7 +442,8 @@ Log in with the account that owns the plugin, open its page in [Plugins](/plugin
 the course**. Nobody else has this button, and Leksis checks your account at every request.
 
 - **The course**: its title, its description, its languages, its rhythm, and the order of the lessons.
-  The title is also the name of the plugin. You can add a lesson or take one out.
+  The title is also the name of the plugin. You can add a lesson or take one out. Until you publish,
+  adding a lesson with the same short name brings back the one you took out.
 - **The text of a lesson** is written on one side and shown on the other as learners will see it.
   What is [removed](#what-is-removed-from-a-text) is listed under it.
 - **The recording**: paste its link and choose **Test and use**. Leksis plays the file and reads its

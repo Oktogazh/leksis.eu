@@ -236,7 +236,7 @@ function Grid({ days, weeks, today }: { days: PracticeDays; weeks: string[][]; t
 /** Where the days are kept, and how to change it. */
 function Place({ onDone }: { onDone: () => void }) {
   const { t } = useTranslation();
-  const { place, failed, saved, progress, progressSaved } = usePractice();
+  const { place, failed, saved, progress, progressSaved, progressTooLarge } = usePractice();
   const { requestLogin } = useLoginPrompt();
   const [step, setStep] = useState<"idle" | "confirm" | "removing" | "error">("idle");
   if (place === "ask" || place === "loading") return null;
@@ -281,7 +281,7 @@ function Place({ onDone }: { onDone: () => void }) {
   return (
     <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm text-content-muted">
       <p>
-        {t(place === "agreed" ? (failed ? "practice.place.failed" : progress === "agreed" ? "practice.place.agreed" : "practice.place.daysOnly") : place === "refused" ? "practice.place.refused" : "practice.place.browser")}
+        {t(place === "agreed" ? (failed ? "practice.place.failed" : progress === "agreed" ? (progressTooLarge ? "practice.place.tooLarge" : "practice.place.agreed") : "practice.place.daysOnly") : place === "refused" ? "practice.place.refused" : "practice.place.browser")}
         {place === "refused" && saved > 0 && ` ${t("practice.place.stillSaved", { count: saved })}`}
       </p>
       {place === "browser" && (

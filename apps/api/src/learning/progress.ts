@@ -110,10 +110,12 @@ export function takeUp(l: LearnerDoc, part: string, claim: LearnerProgress, clos
     const mine = own.courses.find((c) => c.plugin === m.plugin);
     const lessons: [string, LessonProgress][] = [];
     for (const d of m.lessons) {
-      const k = mine?.lessons.find((x) => x.lesson === d.lesson);
-      if (k && k.doneAt === d.doneAt && k.listened === d.listened) continue;
+      // Compared with the session itself: `own` leaves out what goes beyond a record's limit.
       const st = ownEntry(known?.lessons, d.lesson);
-      lessons.push([d.lesson, { openedAt: st?.openedAt ?? d.doneAt, listened: d.listened, doneAt: d.doneAt, played: d.listened ? [] : (st?.played ?? []) }]);
+      const listened = d.listened || st?.listened === true;
+      const doneAt = st?.doneAt && st.doneAt < d.doneAt ? st.doneAt : d.doneAt;
+      if (st && st.doneAt === doneAt && st.listened === listened) continue;
+      lessons.push([d.lesson, { openedAt: st?.openedAt ?? doneAt, listened, doneAt, played: listened ? [] : (st?.played ?? []) }]);
     }
     const placed = m.added !== !!known?.addedAt || m.changedAt !== mine?.changedAt;
     if (!lessons.length && !placed) continue;

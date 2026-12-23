@@ -5,6 +5,17 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
 
+## Deleted lessons, long courses (not released yet)
+
+- **In the editor, a new lesson never takes the name of a deleted one**, whenever it was deleted: the number offered
+  passes over it, and the server refuses it. A lesson taken out since the last publication can still come back.
+- **Saved progress holds 1,000 finished lessons per course** instead of 500, as many as a course may have. A record with
+  more than 500 could not be read again. Existing records are unchanged; a page left open since v0.36.0 leaves a longer
+  one untouched until it is reloaded.
+- **When an account's server refuses the progress for its size**, the progress page says so, instead of "saved".
+  Nothing is cut.
+- ADR-0024 and ADR-0025, amendments of 23 December. Interface corpus 1.24.0.
+
 ## Names, counts and titles (not released yet)
 
 - **A language has the same name in every browser**: in itself where known, else in the interface language, else in

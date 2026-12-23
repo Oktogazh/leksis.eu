@@ -6,14 +6,18 @@
 // what was saved before. Rounds are counted per device ("parts"), each device raising only its own
 // count, so the copy that knows more rounds of every device is the later one.
 
-import { COURSE_ID_RE, LESSON_ID_RE } from "./course.js";
+import { COURSE_ID_RE, COURSE_LIMITS, LESSON_ID_RE } from "./course.js";
 import { isValidLanguageTag, normalizeLanguageTag } from "./bcp47.js";
 
 export const LEKSIS_PROGRESS_COLLECTION = "eu.leksis.progress";
 export const LEKSIS_PROGRESS_RKEY = "self";
 
-/** Limits of a record, as in the lexicon. */
-export const PROGRESS_LIMITS = { languages: 1000, parts: 100, hidden: 1000, courses: 100, lessons: 500, rating: 4000, rounds: 10_000_000 } as const;
+/**
+ * Limits of a record, as in the lexicon. `lessons` was 500 up to v0.36.0, which cannot read a record
+ * with more: a page left open since then leaves it untouched, and still saves the practice days.
+ * An account's server has its own limit, in bytes (ADR-0024, amendment).
+ */
+export const PROGRESS_LIMITS = { languages: 1000, parts: 100, hidden: 1000, courses: 100, lessons: COURSE_LIMITS.lessons, rating: 4000, rounds: 10_000_000 } as const;
 
 /** Names a device in the public record: drawn at random for that alone, it gives access to nothing. */
 export const PROGRESS_PART_RE = /^p[0-9a-f]{16}$/;
@@ -184,6 +188,18 @@ function mergeCourse(a: ProgressCourse, b: ProgressCourse): ProgressCourse {
 }
 
 /**
+ * In a fixed order. Lessons taken out of a course stay finished, so there can be more than a course
+ * has: those finished first are then left out, since a record beyond the limit could not be read.
+ */
+function inLimit(lessons: readonly ProgressLesson[]): ProgressLesson[] {
+  const kept = [...lessons];
+  if (kept.length > PROGRESS_LIMITS.lessons) {
+    kept.sort((l, m) => (l.doneAt === m.doneAt ? (l.lesson < m.lesson ? -1 : 1) : l.doneAt > m.doneAt ? -1 : 1)).length = PROGRESS_LIMITS.lessons;
+  }
+  return kept.sort((l, m) => (l.lesson < m.lesson ? -1 : 1));
+}
+
+/**
  * Two copies of a learner's progress, put together. `mergeProgress(a, b)` equals
  * `mergeProgress(b, a)`, and merging again changes nothing. The result is in a fixed order.
  */
@@ -197,7 +213,7 @@ export function mergeProgress(a: LearnerProgress, b: LearnerProgress): LearnerPr
     const at = played.get(x.language) ?? "";
     return x.hidden && at > x.changedAt ? { language: x.language, hidden: false, changedAt: at } : x;
   });
-  const courses = join(a.courses, b.courses, (x) => x.plugin, mergeCourse).map((c) => ({ ...c, lessons: join(c.lessons, [], (l) => l.lesson, (l) => l) }));
+  const courses = join(a.courses, b.courses, (x) => x.plugin, mergeCourse).map((c) => ({ ...c, lessons: inLimit(c.lessons) }));
   return { languages, hidden, courses };
 }
 

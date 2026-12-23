@@ -128,6 +128,8 @@ let session: { agent: Agent; did: string; exchange: ExchangeProgress | null } | 
 /** The PDS was read since this account connected: only then is it known whether to ask. */
 let known = false;
 let failed = false;
+/** The account's server refused the progress record for its size. */
+let tooLarge = false;
 
 // ---- what the pages show -----------------------------------------------------------------------
 
@@ -145,6 +147,8 @@ export interface PracticeView {
   progress: "browser" | "ask" | "agreed" | "refused";
   /** They are known to be on the account's PDS. */
   progressSaved: boolean;
+  /** Its latest changes are not: the record is larger than the account's server accepts. */
+  progressTooLarge: boolean;
 }
 
 let snapshot: PracticeView | null = null;
@@ -160,7 +164,7 @@ export function practiceView(): PracticeView {
   const progress = place === "agreed" ? (account?.progress ?? (known ? "ask" : "browser")) : place === "refused" ? "refused" : "browser";
   snapshot = {
     days, place, failed: failed && unsaved, unsaved, saved: Object.keys(account?.saved ?? {}).length,
-    progress, progressSaved: account?.progressSaved === true,
+    progress, progressSaved: account?.progressSaved === true, progressTooLarge: tooLarge,
   };
   return snapshot;
 }
@@ -193,6 +197,7 @@ export function connectPractice(agent: Agent | null, did: string | null, exchang
   session = agent && did ? { agent, did, exchange } : null;
   known = false;
   failed = false;
+  tooLarge = false;
   if (session && did) {
     update((s) => {
       s.last = did;
@@ -447,15 +452,25 @@ async function saveProgress(agent: Agent, did: string, exchange: ExchangeProgres
     // Never overwritten with the little that was understood of it. "Remove from my account" clears it.
     if (!theirs) throw new Error("the progress record cannot be read");
     const merged = mergeProgress(theirs, await exchange(did, found && theirs));
-    if (!agreed() || isEmptyProgress(merged) || (found && sameProgress(merged, theirs))) return;
+    if (!agreed()) return;
+    if (isEmptyProgress(merged) || (found && sameProgress(merged, theirs))) {
+      tooLarge = false;
+      return;
+    }
     const record: LeksisProgressRecord = { $type: LEKSIS_PROGRESS_COLLECTION, ...merged, createdAt: new Date().toISOString() };
     try {
       await agent.com.atproto.repo.putRecord({
         repo: did, collection: LEKSIS_PROGRESS_COLLECTION, rkey: LEKSIS_PROGRESS_RKEY, record: { ...record }, swapRecord: found?.cid ?? null,
       });
+      tooLarge = false;
       update((s) => void (accountOf(s, did).progressSaved = true));
       return;
     } catch (err) {
+      if ((err as { status?: unknown } | null)?.status === 413) {
+        // Nothing is cut to make it fit: the record stays as it was, and the learner session has it all.
+        tooLarge = connected();
+        return;
+      }
       if (errorName(err) !== "InvalidSwap") throw err;
       // Another device wrote in between: put together with what it wrote.
       found = await readProgress(agent, did);

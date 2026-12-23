@@ -47,6 +47,13 @@ export interface CourseEditorView {
   tag: ContentTag;
   /** In the order of `fields.lessons`. */
   lessons: EditorLessonSummary[];
+  /**
+   * Taken out since the last publication: adding one again brings the same lesson back, as it was.
+   * Absent from an API older than this page.
+   */
+  removed?: string[];
+  /** Ids of lessons deleted by an earlier publication: never given to another lesson. */
+  retired?: string[];
   /** Anything unpublished. */
   changed: boolean;
 }

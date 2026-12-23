@@ -110,6 +110,7 @@ export type CourseIssueCode =
   | "missing-text"
   | "missing-title"
   | "unknown-lesson"
+  | "retired-lesson"
   | "time-without-media"
   | "time-beyond-end"
   | "unknown-anchor"

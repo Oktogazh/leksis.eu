@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 import { Secp256k1Keypair } from "@atproto/crypto";
 import { createServiceJwt } from "@atproto/xrpc-server";
 import { ACCOUNT_METHODS, courseDirectory, LEKSIS_SERVICE_DID, type AccountMethod, type CourseContent, type CourseDoc, type CourseEditorView, type EditorLesson, type LessonContent } from "@leksis/types";
-import { Database } from "arangojs";
+import { aql, Database } from "arangojs";
 import { Hono } from "hono";
 import { AccountVerifier } from "../account/verify";
 import { loadCorpusDir } from "../corpus/format";
@@ -25,7 +25,7 @@ import { loadCourseDir } from "./load";
 import { planCourse, publishCourse } from "./publish";
 import { courseRoutes } from "./routes";
 import { ensureCourseCollections } from "./schema";
-import { assembleCourse, contentTag, currentFields, draftFieldsIssues, draftLessonIssues, hasChanges, publishedFields, publishedLesson, type CourseState } from "./working-copy";
+import { assembleCourse, contentTag, currentFields, draftFieldsIssues, draftLessonIssues, hasChanges, publishedFields, publishedLesson, removedLessons, retiredLessons, type CourseState } from "./working-copy";
 
 const fixtures = join(dirname(fileURLToPath(import.meta.url)), "../../../../scripts/fixtures");
 const { course } = (await loadCourseDir(join(fixtures, "courses/lxc-learning"))) as { course: CourseContent };
@@ -34,7 +34,7 @@ const OTHER = "did:plc:bbbbbbbbbbbbbbbbbbbbbbbb";
 
 function stateOf(c: CourseContent): CourseState {
   const plan = planCourse(c, { by: OWNER, source: "import", now: "2026-12-23T00:00:00.000Z" });
-  return { course: { _key: c.plugin, ...plan.revision, revision: 1 }, lessons: plan.lessons, drafts: [] };
+  return { course: { _key: c.plugin, ...plan.revision, revision: 1 }, lessons: plan.lessons, drafts: [], used: plan.lessons.map((l) => l.lesson) };
 }
 const draft = { plugin: "lxc-learning", baseRevision: 1, updatedBy: OWNER, updatedAt: "" };
 
@@ -60,6 +60,20 @@ test("drafts go over what is published; a new lesson is empty; the version is ra
   s.drafts = s.drafts.slice(2);
   s.course = { ...s.course, lessons: s.course.lessons.slice(0, 2) } as CourseDoc;
   assert.equal(hasChanges(s), false, "a draft of a lesson that is not in the course");
+});
+
+test("a lesson taken out comes back until the publication; then its name is retired", () => {
+  const s = stateOf(course);
+  const course1 = { ...publishedFields(s.course), lessons: undefined };
+  assert.deepEqual([removedLessons(s), retiredLessons(s)], [[], []]);
+  s.drafts = [
+    { ...draft, _key: "lxc-learning", kind: "course", course: course1, lessons: ["1", "2"] },
+    { ...draft, _key: "lxc-learning.4", kind: "lesson", lesson: { id: "4", title: { en: "Never published" }, text: {} } },
+  ];
+  assert.deepEqual([removedLessons(s), retiredLessons(s)], [["3", "4"], []]);
+  s.course = { ...s.course, lessons: s.course.lessons.slice(0, 2) };
+  s.drafts = [];
+  assert.deepEqual([removedLessons(s), retiredLessons(s)], [[], ["3"]]);
 });
 
 test("a draft may be empty, never misshapen", () => {
@@ -233,5 +247,49 @@ test("the routes: owner only, conflicts, publication, imports kept off", { skip:
     assert.equal((await call(OWNER, M.editorDiscard, "POST", `${base}/discard`, { tag: contentTag(exported) })).status, 200);
     assert.equal((await view()).changed, false);
     assert.equal((await call(OWNER, M.editorLesson, "GET", `${base}/lessons/4`)).status, 404);
+  });
+
+  await t.test("a deleted lesson's name is never given to another, from any tab", async () => {
+    const put = (v: CourseEditorView, lessons: string[]) => call(OWNER, M.editorSaveCourse, "PUT", base, { fields: { ...v.fields, lessons }, from: v.tag });
+    const publish = async () => {
+      const check = (await call(OWNER, M.editorCheck, "GET", `${base}/check`)).body as unknown as { tag: string; issues: { code: string; severity: string }[] };
+      return { ...(await call(OWNER, M.editorPublish, "POST", `${base}/publish`, { tag: check.tag })), errors: check.issues.filter((i) => i.severity === "error").map((i) => i.code) };
+    };
+    const open = await view();
+    assert.deepEqual([open.fields.lessons, open.removed, open.retired], [["3", "2", "1"], [], []]);
+    // Taken out by mistake: the same lesson comes back.
+    const three = await lesson("3");
+    assert.equal((await put(open, ["2", "1"])).status, 200);
+    let v = await view();
+    assert.deepEqual([v.removed, v.retired], [["3"], []]);
+    assert.equal((await put(v, ["2", "1", "3"])).status, 200);
+    assert.deepEqual(await lesson("3"), three);
+    v = await view();
+    assert.equal((await put(v, ["2", "1"])).status, 200);
+    assert.equal((await publish()).status, 200);
+    v = await view();
+    assert.deepEqual([v.removed, v.retired], [[], ["3"]]);
+
+    const refused = await put(v, ["2", "1", "3"]);
+    assert.equal(refused.status, 400);
+    assert.match((refused.body as { error: string }).error, /deleted earlier/);
+    // A tab open since before: told of the change, then refused when it insists.
+    assert.equal((await put(open, ["3", "2", "1", "5"])).status, 409);
+    assert.equal((await put({ ...open, tag: v.tag }, ["3", "2", "1", "5"])).status, 400);
+    assert.deepEqual((await view()).fields.lessons, ["2", "1"]);
+    // Two tabs adding a lesson at once: the second is told.
+    assert.deepEqual((await Promise.all([put(v, ["2", "1", "4"]), put(v, ["2", "1", "5"])])).map((r) => r.status).sort(), [200, 409]);
+
+    // A draft from before this rule already holds the name: it can be saved, never published.
+    v = await view();
+    await db.query(aql`FOR d IN courseDrafts FILTER d._key == "lxc-learning" UPDATE d WITH { lessons: ["2", "1", "3"] } IN courseDrafts`);
+    await save("3", { id: "3", title: { en: "Another", fr: "Autre" }, text: { en: "Text", fr: "Texte" } }, (await lesson("3")).tag);
+    v = await view();
+    assert.equal((await put({ ...v, fields: { ...v.fields, title: { en: "Still saved", fr: "Encore" } } }, ["2", "1", "3"])).status, 200);
+    const stopped = await publish();
+    assert.deepEqual([stopped.status, stopped.errors], [422, ["retired-lesson"]]);
+    v = await view();
+    assert.equal((await put(v, ["2", "1"])).status, 200);
+    assert.equal((await publish()).status, 200);
   });
 });

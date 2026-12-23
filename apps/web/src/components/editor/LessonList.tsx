@@ -7,12 +7,17 @@ import { Confirm, Field, FIELD, SECONDARY } from "./parts";
 
 const BADGE = "shrink-0 rounded bg-primary/10 px-1.5 py-0.5 text-xs text-primary";
 
+/** The number after the highest one ever used. */
+const nextLessonId = (used: readonly string[]): string => String(used.reduce((max, l) => (/^\d{1,9}$/.test(l) ? Math.max(max, Number(l)) : max), 0) + 1);
+
 /** The lessons in course order: moved by dragging or with the arrows, added, removed. */
 export function LessonList({
   plugin,
   order,
   known,
   titleOf,
+  removed,
+  retired,
   onChange,
 }: {
   plugin: string;
@@ -20,6 +25,10 @@ export function LessonList({
   /** What the server says of each; a lesson just added is not there yet. */
   known: ReadonlyMap<string, EditorLessonSummary>;
   titleOf: (lesson: string) => string;
+  /** Taken out since the last publication: added again, they are the same lessons. */
+  removed: readonly string[];
+  /** Deleted by an earlier publication: their names are not given again. */
+  retired: readonly string[];
   onChange: (order: string[]) => void;
 }) {
   const { t } = useTranslation();
@@ -35,9 +44,17 @@ export function LessonList({
     setSaid(t("editor.moved", { lesson: titleOf(id), n: to + 1 }));
   };
 
-  const suggested = String(Math.max(0, ...order.map((l) => (/^\d{1,9}$/.test(l) ? Number(l) : 0))) + 1);
+  // The server's lists are read again after each save: until then, `known` has a lesson just taken out.
+  const taken = [...removed, ...known.keys()].filter((l) => !order.includes(l));
+  const suggested = nextLessonId([...order, ...taken, ...retired]);
   const id = newId ?? suggested;
-  const problem = order.includes(id) ? t("editor.lessonIdTaken") : LESSON_ID_RE.test(id) ? "" : t("editor.lessonIdInvalid");
+  const problem = order.includes(id)
+    ? t("editor.lessonIdTaken")
+    : retired.includes(id)
+      ? t("editor.lessonIdRetired")
+      : LESSON_ID_RE.test(id)
+        ? ""
+        : t("editor.lessonIdInvalid");
 
   return (
     <section>
@@ -107,7 +124,7 @@ export function LessonList({
           setNewId(null);
         }}
       >
-        <Field label={t("editor.lessonId")} note={problem || t("editor.lessonIdNote")}>
+        <Field label={t("editor.lessonId")} note={problem || t(taken.includes(id) ? "editor.lessonIdRemoved" : "editor.lessonIdNote")}>
           {(fieldId, noteId) => (
             <input
               id={fieldId}

@@ -80,9 +80,9 @@
         "changedAt": { "type": "string", "format": "datetime", "description": "When it was added or removed." },
         "lessons": {
           "type": "array",
-          "maxLength": 500,
+          "maxLength": 1000,
           "items": { "type": "ref", "ref": "#lesson" },
-          "description": "The lessons finished, each listed once."
+          "description": "The lessons finished, each listed once: as many as a course may have, the latest ones if there are more."
         }
       }
     },

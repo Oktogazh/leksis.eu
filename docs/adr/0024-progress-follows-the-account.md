@@ -93,3 +93,20 @@ browser, though, can read and write its own account's PDS.
   connect takes them, and after logging out they belong to the last account.
 - If accounts are verified one day, a session could be attached to one, and this record would become a
   copy instead of the way across.
+
+## Amendment — 2026-12-23: as many lessons as a course may have
+
+Item E4 of `docs/plan/night/QUEUE-2026-12-23.md`. A course may have 1,000 lessons; the record held 500, and nothing
+stopped a 501st from being written. That record could then not be read again, so the progress stopped following.
+
+1. **The limit is the course's own** (`COURSE_LIMITS.lessons`), in the lexicon too. No field changes, and every record
+   already saved stays valid. The lexicon is not published yet: once it is, a limit can no longer be raised.
+2. **Lessons taken out of a course stay finished**, so a learner may have finished more than 1,000. The record then
+   keeps the 1,000 finished last; the learner session keeps all.
+3. **A page left open since v0.36.0** cannot read a record with more than 500 lessons in one course. It leaves it as it
+   is (decision 13), still saves the practice days, and goes on after a reload.
+4. **The size of a record is limited by the account's server**, not by the protocol, whose guide recommends 1 MiB at
+   most. Bluesky's PDS accepts requests of 1,000,000 bytes since May 2026, and 153,600 before. A finished lesson
+   takes 70 to 100 bytes: 1,000 fit everywhere, about 10,000 on a recent server.
+5. **Beyond that, nothing is cut**: the server refuses (413), the record stays as it was, the practice days are
+   saved, and the progress page says that the latest changes are in this browser only. It is tried again at each save.

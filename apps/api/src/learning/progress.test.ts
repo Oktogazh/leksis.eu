@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
-  LEARNING_SETTINGS, LEKSIS_PROGRESS_COLLECTION, mergeProgress, NO_PROGRESS, parseProgress, sameProgress,
+  COURSE_LIMITS, LEARNING_SETTINGS, LEKSIS_PROGRESS_COLLECTION, mergeProgress, NO_PROGRESS, parseProgress, PROGRESS_LIMITS, sameProgress,
   type LearnerDoc, type LearnerProgress, type ProgressLanguage,
 } from "@leksis/types";
 import { newPart, progressOf, takeUp } from "./progress";
@@ -200,9 +200,57 @@ test("anything else than progress is refused, whole", () => {
   ]) assert.equal(parseProgress(bad), null);
 });
 
+/** `n` lessons finished, a minute apart, with names of `width` characters. */
+const finished = (n: number, width = 1): LearnerProgress => ({
+  ...NO_PROGRESS,
+  courses: [{ plugin: "fluens", added: true, changedAt: T(1), lessons: Array.from({ length: n }, (_, i) => ({ lesson: String(i + 1).padStart(width, "0"), listened: false, doneAt: new Date(Date.UTC(2026, 0, 1, 0, i)).toISOString() })) }],
+});
+
+test("every lesson of the longest course follows the account, one finished by hand at a time", () => {
+  assert.equal(PROGRESS_LIMITS.lessons, COURSE_LIMITS.lessons);
+  const [phone, desktop] = [new Device(), new Device()];
+  const all = finished(COURSE_LIMITS.lessons, 32);
+  let record = phone.sync({ ...all, courses: [{ ...all.courses[0]!, lessons: all.courses[0]!.lessons.slice(0, 500) }] });
+  for (const { lesson } of all.courses[0]!.lessons.slice(500)) phone.finish("fluens", lesson, 5);
+  record = phone.sync(record);
+  assert.equal(record.courses[0]!.lessons.length, 1000);
+  assert.deepEqual(parseProgress(JSON.parse(JSON.stringify(record))), record, "readable once saved");
+  assert.ok(sameProgress(desktop.sync(record), record));
+  assert.equal(Object.keys(desktop.doc.courses!.fluens!.lessons).length, 1000);
+  // Most of what a server accepted in one request until May 2026 (150 kB).
+  assert.ok(JSON.stringify(record).length < 110_000, String(JSON.stringify(record).length));
+});
+
+test("more lessons finished than a course may have: the record stays readable, the session keeps all", () => {
+  const phone = new Device();
+  for (const { lesson, doneAt } of finished(1003).courses[0]!.lessons) {
+    phone.doc = patched(phone.doc, { courses: { fluens: { lastLesson: null, lastOpenedAt: null, addedAt: T(1), changedAt: T(1), lessons: { [lesson]: { openedAt: doneAt, listened: false, doneAt, played: [] } } } } });
+  }
+  const record = phone.sync(NO_PROGRESS);
+  assert.ok(parseProgress(record));
+  const kept = new Set(record.courses[0]!.lessons.map((l) => l.lesson));
+  assert.deepEqual([kept.size, kept.has("3"), kept.has("4"), kept.has("1003")], [1000, false, true, true], "the first ones finished are left out");
+  assert.equal(Object.keys(phone.doc.courses!.fluens!.lessons).length, 1003);
+  assert.ok(sameProgress(phone.sync(record), record), "nothing to write again");
+  assert.deepEqual(takeUp(phone.doc, phone.part, record), {});
+  // Another device finished one of those left out, later: this session keeps its own date.
+  const other = new Device();
+  other.sync(record);
+  other.finish("fluens", "1", 9);
+  const next = other.sync(record);
+  const again = phone.sync(next);
+  assert.equal(phone.doc.courses!.fluens!.lessons["1"]!.doneAt, "2026-01-01T00:00:00.000Z");
+  assert.ok(sameProgress(phone.sync(again), again) && sameProgress(other.sync(again), again), "both settle");
+});
+
 test("the lexicon says the same as the record", async () => {
   const lexicon = JSON.parse(await readFile(join(import.meta.dirname, "../../../../lexicons/eu.leksis.progress.json"), "utf-8"));
   assert.equal(lexicon.id, LEKSIS_PROGRESS_COLLECTION);
+  const { languages: l, hidden: h, courses: c } = lexicon.defs.main.record.properties;
+  assert.deepEqual(
+    [l.maxLength, h.maxLength, c.maxLength, lexicon.defs.course.properties.lessons.maxLength, lexicon.defs.language.properties.parts.maxLength],
+    [PROGRESS_LIMITS.languages, PROGRESS_LIMITS.hidden, PROGRESS_LIMITS.courses, PROGRESS_LIMITS.lessons, PROGRESS_LIMITS.parts],
+  );
   const a = new Device();
   a.play("br", 3, 212, 2);
   a.hide("uk", 2);

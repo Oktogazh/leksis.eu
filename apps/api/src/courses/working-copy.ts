@@ -21,6 +21,8 @@ export interface CourseState {
   /** The published lessons. */
   lessons: LessonDoc[];
   drafts: CourseDraftDoc[];
+  /** Ids of every lesson ever published here: `lessons` never loses one. */
+  used: string[];
 }
 
 export const contentTag = (content: unknown): ContentTag => createHash("sha256").update(canonical(content)).digest("hex").slice(0, 32);
@@ -53,6 +55,22 @@ export function currentLesson(s: Pick<CourseState, "lessons" | "drafts">, id: st
 
 const written = (texts: Localized | undefined): Localized =>
   Object.fromEntries(Object.entries(texts ?? {}).filter(([, text]) => text.trim() !== ""));
+
+/**
+ * Lessons deleted by an earlier publication. Links, and learners who finished them, still name them:
+ * their ids go to no other lesson.
+ */
+export function retiredLessons(s: Pick<CourseState, "course" | "used">): string[] {
+  const published = new Set(s.course.lessons.map((l) => l.id));
+  return s.used.filter((id) => !published.has(id));
+}
+
+/** Lessons taken out of the working copy only: they come back as they were. */
+export function removedLessons(s: Pick<CourseState, "course" | "drafts" | "used">): string[] {
+  const now = new Set([...currentFields(s).lessons, ...retiredLessons(s)]);
+  const known = [...s.course.lessons.map((l) => l.id), ...s.drafts.flatMap((d) => (d.kind === "lesson" ? [d.lesson.id] : []))];
+  return [...new Set(known)].filter((id) => !now.has(id));
+}
 
 /** A field left empty in the editor is a field left out. */
 export function assembleCourse(s: CourseState): CourseContent {
