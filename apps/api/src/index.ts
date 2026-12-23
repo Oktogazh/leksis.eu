@@ -26,6 +26,7 @@ import { interfaceRoutes } from "./corpus/interface";
 import { courseRoutes } from "./courses/routes";
 import { editorRoutes } from "./courses/editor";
 import { AccountVerifier } from "./account/verify";
+import { ensureCourseCollections } from "./courses/schema";
 import { ensureLearningCollections } from "./learning/schema";
 import { getEntry, resolveEntryKeys, searchEntries } from "./entries";
 import { getEntryRelations, getTranslations } from "./relations";
@@ -333,5 +334,7 @@ serve({ fetch: app.fetch, port }, (info) => {
   // only guards startup so a firehose problem cannot take down HTTP.
   startJetstream().catch((err) => console.error("jetstream: failed to start:", err));
   // Idempotent; db:init does the same on deploy. A failure here only logs.
+  // The store reads `courses`: on the first deploy with courses it must not wait for db:init's rebuilds.
   ensureLearningCollections(db).catch((err) => console.error("learning: collections not ensured:", err));
+  ensureCourseCollections(db).catch((err) => console.error("courses: collections not ensured:", err));
 });

@@ -113,6 +113,13 @@ async function main() {
     }
   }
 
+  // The learning collections (ADR-0022): corpora are imported off-protocol by
+  // `npm run import-corpus`, which ensures the same collections itself. Before the
+  // rebuilds below: the API already serves pages that read them.
+  await ensureCorpusCollections(db, (m) => console.log(m));
+  await ensureCourseCollections(db, (m) => console.log(m));
+  await ensureLearningCollections(db, (m) => console.log(m));
+
   // Adopting existing collections, so this runs after they are created.
   for (const { name, edge, vertices } of namedGraphs) {
     const graph = db.graph(name);
@@ -551,12 +558,6 @@ async function main() {
     `rebuilt generated forms: cleared ${forms.cleared} entry version(s), ` +
       `re-expanded ${forms.expanded} across ${forms.languages} language(s) with paradigms`,
   );
-
-  // The learning collections (ADR-0022): corpora are imported off-protocol by
-  // `npm run import-corpus`, which ensures the same collections itself.
-  await ensureCorpusCollections(db, (m) => console.log(m));
-  await ensureCourseCollections(db, (m) => console.log(m));
-  await ensureLearningCollections(db, (m) => console.log(m));
 
   console.log("database init complete.");
 }
