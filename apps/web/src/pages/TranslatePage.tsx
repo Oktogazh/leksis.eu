@@ -270,6 +270,10 @@ export function TranslatePage({ corpus, language }: { corpus: string; language: 
     el.style.height = "auto";
     el.style.height = `${el.scrollHeight + 2}px`;
   }, [value, phase, choosing]);
+  // Settled, the versions give way to the field: the button that had the focus is gone with them.
+  useEffect(() => {
+    if (!choosing && document.activeElement === document.body && !touch()) field.current?.focus({ preventScroll: true });
+  }, [choosing]);
 
   function type(text: string) {
     // One sentence, one line: a pasted line break is a space.

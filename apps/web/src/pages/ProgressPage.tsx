@@ -116,7 +116,7 @@ export function ProgressPage({ language: open }: { language: string | null }) {
 
       {rows.length > 0 && (
         <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <figure className="relative rounded-2xl border bg-surface p-2 sm:p-4">
+          <figure className="relative min-w-0 rounded-2xl border bg-surface p-2 sm:p-4">
             <div ref={chart} className="mx-auto w-full max-w-lg">
             {layout && (
             <svg viewBox={`0 ${layout.top} ${width} ${layout.height}`} width={width} height={layout.height} role="img" aria-label={t("progress.chartLabel", { max })} className="block">
