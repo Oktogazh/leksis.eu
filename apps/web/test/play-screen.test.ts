@@ -100,6 +100,8 @@ let read: URLSearchParams[] = [];
 let refuse = false;
 /** Somebody else rejected the gap on the screen: the API refuses every answer on it. */
 let gone = false;
+/** Too many people answer the same exercise at once: the API asks for the answer again. */
+let crowded = false;
 /** The sentence has no gap yet: the page draws one, which the API refuses when `gone`. */
 let bare = false;
 const answers = (path: string, body: string | undefined): unknown => {
@@ -164,6 +166,7 @@ before(async () => {
   for (const [k, value] of Object.entries(globals)) Object.defineProperty(globalThis, k, { value, configurable: true });
   globalThis.fetch = (async (url: string, init?: RequestInit) => {
     const path = url.replace(/^\/api/, "");
+    if (crowded && path === "/learn/attempts") return new Response(JSON.stringify({ error: "exercise is busy, try again" }), { status: 503 });
     if (gone && path === "/learn/attempts") return new Response(JSON.stringify({ error: "mask has failed and is no longer played" }), { status: 409 });
     const body = answers(path, init?.body as string | undefined);
     return new Response(JSON.stringify(body ?? { error: "not in this test" }), { status: body ? 200 : 404 });
@@ -198,7 +201,7 @@ beforeEach(() => {
   said = [];
   read = [];
   refuse = false;
-  gone = false;
+  gone = crowded = false;
   bare = false;
   played = {};
   drawn = BRETON;
@@ -444,6 +447,16 @@ test("a stored gap rejected by somebody else meanwhile: the verdict shows, no er
     await click(buttons()[0]!);
     assert.deepEqual(buttons().map((b) => b.textContent), ["Skip"], "another exercise");
   }
+});
+
+test("an exercise too busy to take the answer: the verdict shows, and the answer is sent with Next", async () => {
+  crowded = true;
+  await answered("oant");
+  assert.ok(text().includes("Right!"));
+  assert.equal(sent.length, 0);
+  crowded = false;
+  await click(buttons()[0]!);
+  assert.deepEqual(sent.map((a) => a.answer), ["oant"], "once, not lost");
 });
 
 for (const language of ["en", "fr"] as const) {
