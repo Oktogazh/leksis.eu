@@ -4,7 +4,9 @@ All notable changes to Leksis. Each section is one loop — a unit of work, not 
 unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
-## Fixes from the logged-in check
+*The section below is v0.37.1, released on 23 December 2026.*
+
+## Fixes from the logged-in check (v0.37.1)
 
 - **The Progress page follows a phone that is turned**: from landscape to portrait, or in a window made narrower, the drawing
   of the languages kept its former width and the page scrolled sideways.
