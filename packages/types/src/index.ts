@@ -51,6 +51,7 @@ export type Session =
   | { state: "connected"; did: string; handle: string };
 export * from "./learning.js";
 export * from "./segmentation.js";
+export * from "./spelling.js";
 export * from "./selection.js";
 export * from "./course.js";
 export * from "./practice.js";

@@ -19,9 +19,9 @@ export interface ItemRef {
  * The shape of a gap (§14), read off its position since 2026-12-21 (`checkGap` in
  * segmentation.ts): a gap is drawn at random inside one word and always leaves at least one of
  * its letters visible. Positions are Unicode grapheme-cluster indices, `end` exclusive.
- *  - `word-minus-first`: the word after its first grapheme (the whole word is accepted too);
- *  - `word-part`: any other run of two or more graphemes of the word;
- *  - `letter`: one grapheme — the only shape in a script written without spaces.
+ *  - `word-minus-first`: the word after its first letter (the whole word is accepted too);
+ *  - `word-part`: any other run of two or more letters of the word;
+ *  - `letter`: one letter (one or more graphemes, as Breton c'h) — the only shape in a script written without spaces.
  */
 export type MaskKind = "word-minus-first" | "word-part" | "letter";
 

@@ -374,7 +374,10 @@ export function LearnPage({ course }: { course: string | null }) {
               <p lang={round.item.language} className="font-serif text-2xl leading-relaxed text-content">
                 {parts.before}
                 {/* The masked word is one unit that never breaks across lines: its visible letters,
-                    then one slot per hidden letter, framed so where the word starts and ends is plain. */}
+                    then one slot per hidden character, framed so where the word starts and ends is
+                    plain. What is written against it, an "l'" or a comma, stays on its line. */}
+                <span className="whitespace-nowrap">
+                {parts.against.before}
                 <span className={`inline-flex items-baseline whitespace-nowrap ${parts.framed ? "rounded-md bg-primary/5 px-1 ring-1 ring-primary/30" : ""}`}>
                   {parts.wordBefore}
                   {answering ? (
@@ -403,6 +406,8 @@ export function LearnPage({ course }: { course: string | null }) {
                     </>
                   )}
                   {parts.wordAfter}
+                </span>
+                {parts.against.after}
                 </span>
                 {parts.after}
               </p>

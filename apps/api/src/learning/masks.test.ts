@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { randomGap, wordRuns, type Mask } from "@leksis/types";
-import { checkProposal, maskId, nextState, reseedUnplayed, scoreAnswer, summarize } from "./masks";
+import { chooseGap, gapStart, graphemes, randomGap, wordRuns, type Mask } from "@leksis/types";
+import { checkProposal, fitsRules, maskId, nextState, reseedUnplayed, scoreAnswer, summarize } from "./masks";
 
 const text = "Мама мила раму.";
 
@@ -13,6 +13,64 @@ test("word runs are cut by spaces and punctuation, and know whether the script s
   assert.equal(ja[0]!.spaced, false);
   assert.equal(wordRuns("แมวกินปลา", "th")[0]!.spaced, false);
   assert.equal(wordRuns("학교에 갑니다", "ko")[0]!.spaced, true);
+});
+
+/** The words of a text, as the exercises cut it. */
+const words = (t: string, l: string) => wordRuns(t, l).map((r) => graphemes(t).slice(r.start, r.end).join(""));
+
+test("an apostrophe is part of its word, except after a word its language elides", () => {
+  const cases: [string, string, string[]][] = [
+    ["br", "C'hoant", ["C'hoant"]],
+    ["br", "ac'hanout", ["ac'hanout"]],
+    ["br", "N'eo ket sec'h.", ["N", "eo", "ket", "sec'h"]],
+    ["fr", "l'eau", ["l", "eau"]],
+    ["fr", "D'accord", ["D", "accord"]],
+    ["fr", "jusqu'aujourd'hui", ["jusqu", "aujourd'hui"]],
+    ["fr-ca", "l'eau", ["l", "eau"]],
+    ["en", "don't", ["don't"]],
+    ["uk", "п'ять", ["п'ять"]],
+    ["uk", "м'яч", ["м'яч"]],
+    ["cy", "i'r", ["i'r"]],
+    ["it", "dell'acqua, un po' di", ["dell", "acqua", "un", "po", "di"]],
+  ];
+  for (const [l, t, expected] of cases) {
+    assert.deepEqual(words(t, l), expected, `${l} ${t}`);
+    assert.deepEqual(words(t.replaceAll("'", "’"), l), expected.map((w) => w.replaceAll("'", "’")), `${l} ${t}, curly`);
+  }
+  assert.deepEqual(words("'Mont a ran' 'mat'", "br"), ["Mont", "a", "ran", "mat"], "quotation marks");
+  assert.equal(wordRuns("他说'你好'吧", "zh").length, 3, "quotation marks in a script without spaces");
+});
+
+test("a gap never cuts c'h, may hide it whole as one letter, and never starts or ends on an apostrophe", () => {
+  const t = "Sec’h eo.";
+  assert.deepEqual(checkProposal(t, "br", { kind: "word-part", start: 1, end: 5 }), { ok: false, reason: "this gap is a word-minus-first, not a word-part" });
+  assert.deepEqual(checkProposal(t, "br", { kind: "letter", start: 2, end: 5 }), { ok: true, answers: ["c’h"] });
+  assert.equal(gapStart(t, "br", { start: 2, end: 5 }, null), 0, "it starts as one letter");
+  for (const [start, end] of [[2, 3], [2, 4], [3, 4], [3, 5], [4, 5], [1, 3], [0, 4]] as const) assert.equal(fitsRules(t, "br", { start, end }), false, `${start}-${end}`);
+  assert.equal(fitsRules("chom", "br", { start: 0, end: 1 }), false, "ch is one letter too");
+  assert.equal(fitsRules("chat", "fr", { start: 0, end: 1 }), true, "but two in French");
+  assert.equal(fitsRules("п'ять", "uk", { start: 0, end: 1 }), true);
+  assert.equal(fitsRules("п'ять", "uk", { start: 0, end: 3 }), true, "across the apostrophe");
+  assert.equal(fitsRules("п'ять", "uk", { start: 0, end: 2 }), false);
+  assert.deepEqual(checkProposal("п'ять", "uk", { kind: "word-minus-first", start: 2, end: 5 }), { ok: true, answers: ["ять", "п'ять"] });
+  for (const [x, l] of [["C'hoant am eus d'ober ur c’hafe", "br"], ["Aujourd'hui, l'eau", "fr"], ["п'ять м’ячів", "uk"]] as const) {
+    for (let i = 0; i < 400; i++) assert.ok(checkProposal(x, l, randomGap(x, l)!).ok);
+  }
+});
+
+test("an answer may be typed with either apostrophe", () => {
+  for (const [stored, typed] of [["c'h", "c’h"], ["c’h", "C'H"]] as const)
+    assert.equal(scoreAnswer(m({ kind: "letter", answers: [stored] }), typed, "br", 1, false).verdict, "correct");
+});
+
+test("a stored gap the rule no longer allows is not played, and no place is drawn twice", () => {
+  const item = { text: "c'hoant", language: "br" };
+  const failed = m({ id: "word-minus-first:3-7", start: 3, end: 7, state: "failed" });
+  const cut = m({ id: "letter:2-3", kind: "letter", start: 2, end: 3, rating: { r: 0, rd: 100, vol: 0.06 }, state: "proven" });
+  for (let i = 0; i < 200; i++) {
+    const pick = chooseGap(item, [failed, cut], 0, "measure")!;
+    assert.ok("gap" in pick && !(pick.gap.start === 3 && pick.gap.end === 7));
+  }
 });
 
 test("grapheme clusters count as one: combining accent", () => {

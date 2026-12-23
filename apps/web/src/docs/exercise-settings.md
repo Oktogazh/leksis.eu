@@ -11,12 +11,19 @@ draw settings in `packages/glicko`.
 
 Positions are counted in **grapheme clusters**: what a reader sees as one character, even when
 Unicode needs several code points for it (an accented letter, an emoji, a Devanagari syllable).
-Later, a language will be able to declare its own alphabet, for example Breton counting `c'h`
-as one letter; until then, the grapheme is the unit everywhere.
+A **letter** is one of them, except where a language writes one letter with several characters:
+Breton counts `ch` and `c'h` as one letter each. Such a letter is hidden whole or not at all.
 
 A **word** is what the text itself shows: a run of letters between spaces and punctuation. So
-`l'auteur` is two words (`l` and `auteur`) and `peut-être` two words too. A word holding a digit
-is never masked (numbers are not language).
+`peut-être` is two words. A word holding a digit is never masked (numbers are not language).
+
+An **apostrophe between two letters is part of its word**, whichever of `'` and `’` is written:
+Breton `c'hoant`, Ukrainian `п'ять`, English `don't`, French `aujourd'hui`. The exception is a word
+shortened before the next one: French `l'eau` is two words (`l` and `eau`), Breton `n'eo` too.
+Nothing in a text tells the two apart, so each language has a list of its shortened words, and of
+its letters of several characters (`packages/types/src/spelling.ts`). A language without a list keeps
+its apostrophes inside the words. A gap never starts or ends on an apostrophe that is not part of a
+letter, and answers accept `'` and `’` alike.
 
 Some scripts write no space between their words: Japanese, Chinese, Thai, Khmer, Burmese… There,
 punctuation only separates clauses, and nothing in the text says where a word starts or ends.
@@ -60,9 +67,9 @@ and never drawn again. Your browser draws the gap; the server checks it with the
 
 - In a script with spaces, the masked word is drawn as **one framed unit** that never breaks
   across two lines: its visible letters and the gap stay together, and the frame shows where the
-  word begins and ends.
-- The gap shows **exactly one dash per missing letter**, and accepts no more letters than it has
-  dashes.
+  word begins and ends. What is written against the word, like `l'` or a comma, stays on its line.
+- The gap shows **exactly one dash per missing character**, and accepts no more than it has dashes:
+  a hidden Breton `c'h` shows three, one for each key to type.
 - In a script without spaces, the gap (one character) is shown without a frame, since no word
   boundary is known there.
 

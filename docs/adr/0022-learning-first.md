@@ -360,3 +360,23 @@ instead of 49), since they are no longer beaten by a level that is far too low.
 Known limits: in a language where every gap is new, levels vary more in the first rounds (a true level of
 200 stands between 0 and 610 after ten), and a true level of 500 settles near 670 instead of 545: its gaps
 start at most at 400, so most of its rounds are won.
+
+## Amendment — 2026-12-23: apostrophes, and letters of several characters
+
+After a defect seen on leksis.eu: "C'hoant" was played as "C'" and "hoant". Amends point 1 of the amendment
+of 2026-12-21 and carries out the `alphabet` of decision 14. The rule is a default taken in the build.
+
+1. **An apostrophe between two letters belongs to its word**, as the platform's word segmentation has it,
+   **except after a word the language elides** (French `l'eau`, Breton `n'eo`: two words).
+2. **The elided words are data** (`packages/types/src/spelling.ts`), because no general rule separates them:
+   ICU keeps "l'eau", "aujourd'hui", "c'hoant" and "п'ять" whole in every language; cutting them all is
+   the defect; and neither the letters around the apostrophe ("l'eau", "п'ять") nor the language records say
+   more. Languages without data keep the apostrophe inside the word, which suits the many low-resource
+   languages where it is a letter or part of one (Guarani, Aymara, Uzbek, Hausa). Lists beyond br, fr and it
+   were read off FLORES and wait for a speaker.
+3. **A language may have letters of several characters** (Breton `ch`, `c'h`), in the same data. Such a
+   letter counts as one for the length and the start of a gap, and is hidden whole or not at all. Positions
+   stay grapheme indices, so nothing stored changes. The gap shows one dash per character to type.
+4. **Stored gaps the rule no longer allows are not played** (`fitsRules`); nothing is rewritten.
+
+Known limit: a word shortened on the right (Welsh `mae'r`) counts as one word with the one before it.

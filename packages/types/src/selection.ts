@@ -3,7 +3,7 @@
 // it) and the simulation in apps/api/src/learning/levels.test.ts.
 
 import { LEARNING_SETTINGS, type Mask, type MaskProposal, type Rating, type RoundAim } from "./learning.js";
-import { checkGap, gapDrawer, type WordRun } from "./segmentation.js";
+import { checkGap, gapDrawer } from "./segmentation.js";
 
 /** The difficulty at which a learner rated `r` succeeds with probability `targetSuccess`. */
 export function learnerTarget(r: number): number {
@@ -19,20 +19,20 @@ export function gapStarts(itemDifficulty: number | null | undefined): { low: num
 }
 
 /**
- * Starting difficulty of a gap [start, end) in its word: the easiest start for one hidden letter,
- * then harder with the share of the word's other letters that is hidden too. In a script without
- * spaces a gap is one character, so it takes the easiest start.
+ * Starting difficulty of a gap hiding `hidden` of its word's `letters`: the easiest start for one
+ * hidden letter, then harder with the share of the word's other letters that is hidden too. In a
+ * script without spaces a gap is one character, so it takes the easiest start.
  */
-function startIn(run: WordRun, start: number, end: number, itemDifficulty: number | null | undefined): number {
+function startIn({ hidden, letters }: { hidden: number; letters: number }, itemDifficulty: number | null | undefined): number {
   const { low, high } = gapStarts(itemDifficulty);
-  const hidden = run.spaced ? (end - start - 1) / (run.end - run.start - 1) : 0;
-  return Math.round(low + (high - low) * hidden);
+  const share = letters > 1 ? (hidden - 1) / (letters - 1) : 0;
+  return Math.round(low + (high - low) * share);
 }
 
 /** Starting difficulty of a gap in a text; null when the rules do not allow that gap. */
 export function gapStart(text: string, language: string, gap: { start: number; end: number }, itemDifficulty: number | null | undefined): number | null {
   const c = checkGap(text, language, gap.start, gap.end);
-  return c.ok ? startIn(c.run, gap.start, gap.end, itemDifficulty) : null;
+  return c.ok ? startIn(c, itemDifficulty) : null;
 }
 
 /**
@@ -78,10 +78,10 @@ export function chooseMask<M extends Pick<Mask, "state" | "rating">>(
 
 /**
  * A new random gap for a learner aiming at `target`, among those the exercise does not hold yet
- * (a failed one is never re-drawn). Word, length and place are random (`gapDrawer`), and every
- * length stays possible at every level. Only the odds lean towards the shorter gaps while the
- * learner is a beginner: a gap that starts `gapBias` points above the target is e times less
- * likely, an easier one is never held back. Null when nothing can be drawn.
+ * (`taken`, by place: `start-end`; a failed one is never re-drawn). Word, length and place are
+ * random (`gapDrawer`), and every length stays possible at every level. Only the odds lean towards
+ * the shorter gaps while the learner is a beginner: a gap that starts `gapBias` points above the
+ * target is e times less likely, an easier one is never held back. Null when nothing can be drawn.
  */
 export function newGap(
   text: string,
@@ -96,11 +96,11 @@ export function newGap(
   let picked: MaskProposal | null = null;
   let best = -Infinity;
   for (let tries = 0; tries < LEARNING_SETTINGS.gapTries; tries++) {
-    const { gap, run } = draw(rng);
-    if (taken.has(`${gap.kind}:${gap.start}-${gap.end}`)) continue;
+    const { gap, ...share } = draw(rng);
+    if (taken.has(`${gap.start}-${gap.end}`)) continue;
     // One of the draws, by weight: the highest log-weight plus Gumbel noise. Only the difference
     // between two gaps counts, so this holds however far above the target the whole sentence is.
-    const above = Math.max(0, startIn(run, gap.start, gap.end, itemDifficulty) - target);
+    const above = Math.max(0, startIn(share, itemDifficulty) - target);
     const score = -above / LEARNING_SETTINGS.gapBias - Math.log(-Math.log(rng() || Number.MIN_VALUE));
     if (score > best) [picked, best] = [gap, score];
   }
@@ -126,7 +126,7 @@ export function chooseGap<M extends Pick<Mask, "id" | "state" | "rating" | "star
   const stored = chooseMask(live, target, aim);
   const vary = stored !== null && hidesOneLetter(text, language, stored) && rng() < LEARNING_SETTINGS.varyLetters;
   if ((!stored || vary) && live.length < LEARNING_SETTINGS.maxMasks) {
-    const gap = newGap(text, language, new Set(masks.map((m) => m.id)), target, difficulty, rng);
+    const gap = newGap(text, language, new Set(masks.map((m) => `${m.start}-${m.end}`)), target, difficulty, rng);
     if (gap && (!stored || gapStart(text, language, gap, difficulty)! >= target - LEARNING_SETTINGS.nearMask)) return { gap };
   }
   if (stored) return { mask: stored };
@@ -138,5 +138,5 @@ export function chooseGap<M extends Pick<Mask, "id" | "state" | "rating" | "star
 /** One letter of a word; a script without spaces has no other gap, so it never counts there. */
 function hidesOneLetter(text: string, language: string, m: { start: number; end: number }): boolean {
   const c = checkGap(text, language, m.start, m.end);
-  return c.ok && c.run.spaced && m.end - m.start === 1;
+  return c.ok && c.run.spaced && c.hidden === 1;
 }

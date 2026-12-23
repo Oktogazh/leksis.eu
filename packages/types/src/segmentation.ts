@@ -8,8 +8,13 @@
 // language's own word segmenter (ICU). An alphabetic script glues the two copies into one word
 // ("auteurauteur"), a script segmented by dictionary splits them ("大学|大学"), so the test holds
 // for any language and any script, including those nobody listed.
+//
+// An apostrophe between two letters is part of the word, as the platform's word segmentation has it,
+// except after a word the language elides (French "l'eau"). No text says which is which, so those
+// words are data (spelling.ts), as are the letters written with several characters (Breton c'h).
 
 import type { MaskKind } from "./learning.js";
+import { spellingOf } from "./spelling.js";
 
 const graphemeSegmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 
@@ -32,6 +37,7 @@ export interface WordRun {
 
 const LETTERISH = /[\p{L}\p{M}\p{N}]/u;
 const DIGIT = /\p{N}/u;
+const APOSTROPHE = /^['’]$/;
 
 const wordSegmenters = new Map<string, Intl.Segmenter>();
 function wordSegmenter(language: string): Intl.Segmenter {
@@ -56,9 +62,30 @@ function splitsInside(run: string, language: string): boolean {
   return false;
 }
 
+/** The apostrophes of the text that stand inside a word, as grapheme indices. */
+function innerApostrophes(text: string, g: readonly string[], language: string): Set<number> {
+  const inner = new Set<number>();
+  if (!/['’]/.test(text)) return inner;
+  const cuts = new Set([...wordSegmenter(language).segment(text)].map((w) => w.index));
+  const { elided = [] } = spellingOf(language);
+  let start = 0; // of the word being read
+  let at = 0; // the same place in the text, in code units
+  g.forEach((c, i) => {
+    if (APOSTROPHE.test(c)) {
+      const before = g.slice(start, i).join("").normalize("NFC").toLowerCase();
+      const joined = !cuts.has(at) && !cuts.has(at + c.length) && LETTERISH.test(g[i - 1] ?? "") && LETTERISH.test(g[i + 1] ?? "");
+      if (joined && !elided.includes(before)) inner.add(i);
+      else start = i + 1;
+    } else if (!LETTERISH.test(c)) start = i + 1;
+    at += c.length;
+  });
+  return inner;
+}
+
 /** The runs of letters (and digits) of the text, each marked spaced or not. */
 export function wordRuns(text: string, language: string): WordRun[] {
   const g = graphemes(text);
+  const inner = innerApostrophes(text, g, language);
   const out: WordRun[] = [];
   let i = 0;
   while (i < g.length) {
@@ -67,7 +94,7 @@ export function wordRuns(text: string, language: string): WordRun[] {
       continue;
     }
     let j = i;
-    while (j < g.length && LETTERISH.test(g[j]!)) j++;
+    while (j < g.length && (LETTERISH.test(g[j]!) || inner.has(j))) j++;
     const run = g.slice(i, j).join("");
     out.push({ start: i, end: j, spaced: !splitsInside(run, language) });
     i = j;
@@ -75,14 +102,37 @@ export function wordRuns(text: string, language: string): WordRun[] {
   return out;
 }
 
+/** A letter of a word, as grapheme indices [start, end). */
+interface Letter {
+  start: number;
+  end: number;
+}
+
+/**
+ * The letters of a word: its graphemes, those its language writes with several characters taken
+ * whole. An apostrophe that belongs to no letter is not one, so a gap never starts or ends on it.
+ */
+function lettersOf(g: readonly string[], run: WordRun, language: string): Letter[] {
+  const long = (spellingOf(language).letters ?? []).map((l) => ({ l, size: graphemes(l).length })).sort((a, b) => b.size - a.size);
+  const out: Letter[] = [];
+  for (let i = run.start; i < run.end; ) {
+    const size = long.find(({ l, size }) => i + size <= run.end && g.slice(i, i + size).join("").replace(/[’ʼ]/g, "'").toLowerCase() === l)?.size ?? 1;
+    if (size > 1 || !APOSTROPHE.test(g[i]!)) out.push({ start: i, end: i + size });
+    i += size;
+  }
+  return out;
+}
+
 export type GapCheck =
-  | { ok: true; kind: MaskKind; answers: string[]; run: WordRun }
+  /** `hidden` of the word's `letters` are in the gap. */
+  | { ok: true; kind: MaskKind; answers: string[]; run: WordRun; hidden: number; letters: number }
   | { ok: false; reason: string };
 
 /**
  * Whether a gap [start, end) is allowed in the text, and what it is:
  *  - in a spaced run: one to all-but-one of the word's letters, anywhere in it, so at least one
- *    letter of the word stays visible; no word holding a digit (numbers are not language);
+ *    letter of the word stays visible, and no letter is cut (Breton c'h is hidden whole or not at
+ *    all); no word holding a digit (numbers are not language);
  *  - in a run without spaces: exactly one character, never a digit.
  * The kind is read off the shape: one letter (`letter`), the word after its first letter
  * (`word-minus-first`, which also accepts the whole word), or any other part (`word-part`).
@@ -94,30 +144,35 @@ export function checkGap(text: string, language: string, start: number, end: num
   const run = wordRuns(text, language).find((r) => r.start <= start && end <= r.end);
   if (!run) return { ok: false, reason: "range is not inside one word" };
   const hidden = g.slice(start, end).join("");
-  const length = end - start;
   if (!run.spaced) {
-    if (length !== 1) return { ok: false, reason: "a script written without spaces hides one character" };
+    if (end - start !== 1) return { ok: false, reason: "a script written without spaces hides one character" };
     if (DIGIT.test(hidden)) return { ok: false, reason: "digits are never hidden" };
-    return { ok: true, kind: "letter", answers: [hidden], run };
+    return { ok: true, kind: "letter", answers: [hidden], run, hidden: 1, letters: 1 };
   }
   const word = g.slice(run.start, run.end).join("");
   if (DIGIT.test(word)) return { ok: false, reason: "a word holding a digit is never masked" };
-  if (run.end - run.start < 2) return { ok: false, reason: "word too short to mask" };
-  if (length >= run.end - run.start) return { ok: false, reason: "at least one letter of the word stays visible" };
-  const kind = gapKind(run, start, end);
-  return { ok: true, kind, answers: kind === "word-minus-first" ? [hidden, word] : [hidden], run };
+  const letters = lettersOf(g, run, language);
+  if (letters.length < 2) return { ok: false, reason: "word too short to mask" };
+  const first = letters.findIndex((l) => l.start === start);
+  const last = letters.findIndex((l) => l.end === end);
+  if (first < 0 || last < 0) return { ok: false, reason: "a gap hides whole letters" };
+  const count = last - first + 1;
+  if (count >= letters.length) return { ok: false, reason: "at least one letter of the word stays visible" };
+  const kind = gapKind(letters, first, count);
+  return { ok: true, kind, answers: kind === "word-minus-first" ? [hidden, word] : [hidden], run, hidden: count, letters: letters.length };
 }
 
-/** The kind of an allowed gap, read off its shape. */
-function gapKind(run: WordRun, start: number, end: number): MaskKind {
-  if (run.spaced && start === run.start + 1 && end === run.end) return "word-minus-first";
-  return end - start === 1 ? "letter" : "word-part";
+/** The kind of an allowed gap in a word, read off its shape. */
+function gapKind(letters: readonly Letter[], first: number, count: number): MaskKind {
+  if (first === 1 && count === letters.length - 1) return "word-minus-first";
+  return count === 1 ? "letter" : "word-part";
 }
 
-/** A gap with the run of letters it sits in. */
+/** A gap, and how many of its word's letters it hides. */
 export interface DrawnGap {
   gap: { kind: MaskKind; start: number; end: number };
-  run: WordRun;
+  hidden: number;
+  letters: number;
 }
 
 /**
@@ -128,21 +183,24 @@ export interface DrawnGap {
  */
 export function gapDrawer(text: string, language: string): ((rng: () => number) => DrawnGap) | null {
   const g = graphemes(text);
-  const units: WordRun[] = [];
+  /** The letters of each maskable word; one character alone in a script without spaces. */
+  const units: Letter[][] = [];
   for (const r of wordRuns(text, language)) {
     if (r.spaced) {
-      if (r.end - r.start >= 2 && !DIGIT.test(g.slice(r.start, r.end).join(""))) units.push(r);
+      const letters = lettersOf(g, r, language);
+      if (letters.length >= 2 && !DIGIT.test(g.slice(r.start, r.end).join(""))) units.push(letters);
     } else {
-      for (let k = r.start; k < r.end; k++) if (!DIGIT.test(g[k]!)) units.push({ start: k, end: k + 1, spaced: false });
+      for (let k = r.start; k < r.end; k++) if (!DIGIT.test(g[k]!)) units.push([{ start: k, end: k + 1 }]);
     }
   }
   if (!units.length) return null;
   return (rng) => {
-    const run = units[Math.floor(rng() * units.length)]!;
-    const len = run.end - run.start;
-    const count = run.spaced ? 1 + Math.floor(rng() * (len - 1)) : 1;
-    const start = run.start + Math.floor(rng() * (len - count + 1));
-    return { gap: { kind: gapKind(run, start, start + count), start, end: start + count }, run };
+    const unit = units[Math.floor(rng() * units.length)]!;
+    const letters = unit.length;
+    const hidden = letters > 1 ? 1 + Math.floor(rng() * (letters - 1)) : 1;
+    const first = Math.floor(rng() * (letters - hidden + 1));
+    const [start, end] = [unit[first]!.start, unit[first + hidden - 1]!.end];
+    return { gap: { kind: letters > 1 ? gapKind(unit, first, hidden) : "letter", start, end }, hidden, letters };
   };
 }
 

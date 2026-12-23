@@ -5,6 +5,13 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
 
+## Defects seen on leksis.eu after v0.35.0 (unreleased)
+
+- **Breton `c'h` is one letter, and an apostrophe no longer cuts a word**: "C'hoant", "п'ять" and
+  "aujourd'hui" are played whole, "l'eau" stays two words. Which words a language shortens, and its letters
+  of several characters, are data (`packages/types/src/spelling.ts`). The word with the gap, and what is
+  written against it, stay on one line.
+
 ## Translating, correcting and voting (unreleased)
 
 The [translation plan](docs/plan/2026-12-23-translation-interface.md)
