@@ -5,6 +5,15 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
 
+## Typed text like the sentence (not released yet)
+
+- **The letters typed in a gap are written like the sentence**, same font and size, each over its dash; one dash
+  stays for each place left. Arabic and N'Ko letters join each other and the word around the gap.
+- The word's visible letters are no longer bold, only coloured, like the typed ones. The frame is a clearer blue.
+- A word longer than a line now breaks instead of going past the edge; a sentence with a gap of more than 20
+  letters is written smaller on a phone.
+- ADR-0022, amendment "typed text like the sentence".
+
 ## Phone keyboard first (not released yet)
 
 - **On a touch screen, the phone's own keyboard comes first** and ours stays closed. A tap anywhere on the

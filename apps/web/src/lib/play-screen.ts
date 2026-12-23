@@ -12,11 +12,11 @@ export const WIDE = /[\u1100-\u115F\u2E80-\u303E\u3041-\u33FF\u3400-\u4DBF\u4E00
 
 /**
  * On a phone a long sentence is written smaller, so that it and its button stay above the
- * keyboard. Every size stays at 18 px or more: under 16, iOS zooms into the field.
+ * keyboard; so is one whose gap is long, to hold on one line of a 375 px screen. Every size stays at 18 px or more: under 16, iOS zooms into the field.
  */
-export function sentenceSize(text: string): string {
+export function sentenceSize(text: string, slots = 0): string {
   const columns = graphemes(text).reduce((n, g) => n + (WIDE.test(g) ? 2 : 1), 0);
-  if (columns > 130) return "text-lg leading-normal sm:text-2xl sm:leading-relaxed";
+  if (columns > 130 || slots > 20) return "text-lg leading-normal sm:text-2xl sm:leading-relaxed";
   if (columns > 70) return "text-xl leading-normal sm:text-2xl sm:leading-relaxed";
   return "text-2xl leading-relaxed";
 }

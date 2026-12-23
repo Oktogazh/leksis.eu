@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type FormEvent, type MouseEvent } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { LEARNING_SETTINGS, type ContestReason, type ContestResponse, type PlayableLanguage } from "@leksis/types";
 import { useSession } from "../auth/SessionProvider";
 import { AskWhichIsBetter, Improve } from "../components/Improve";
+import { evenLetters, GapText } from "../components/GapText";
 import { LanguageBar } from "../components/LanguageBar";
 import { Link } from "../components/Link";
 import { PracticeNotice, PracticeStreak } from "../components/Practice";
@@ -28,6 +29,7 @@ import { useLanguageName } from "../lib/language-names";
 import { noteRound } from "../lib/practice";
 import { textDirection } from "../lib/language-search";
 import { foreignLetters } from "../lib/alphabet";
+import { joinAt, ZWJ } from "../lib/gap-text";
 import { graphemes, splitAtMaskWord } from "../lib/learn-masks";
 import { roundAction, sentenceSize, WIDE } from "../lib/play-screen";
 import { playPath, navigateTo, pluginPath } from "../lib/routes";
@@ -38,29 +40,6 @@ type Phase = "loading" | "answer" | "almost" | "done" | "empty" | "error" | "clo
 
 function initialStudy(): string | null {
   return new URLSearchParams(window.location.search).get("study") ?? localState().study;
-}
-
-/**
- * The input of a gap: exactly one dash per hidden grapheme, in a monospace face so each letter
- * lands on its dash. Each slot is 1.5ch (1ch letter + 0.5ch spacing); the dash under it is 1ch.
- * The dashes are drawn in the content box only, and a few px of right padding hold the caret,
- * so no partial dash ever shows and the field never scrolls (it accepts no more than the slots).
- */
-function slotStyle(slots: number, wide: boolean): CSSProperties {
-  // A wide glyph (East Asian Width W/F: ideographs, kana, Hangul) takes 1ic, not 1ch.
-  const glyph = wide ? "1ic" : "1ch";
-  const span = `calc(${slots} * (${glyph} + 0.5ch))`;
-  return {
-    width: `calc(${span} + 4px)`,
-    paddingLeft: "0.25ch",
-    paddingRight: "calc(4px - 0.25ch)",
-    letterSpacing: "0.5ch",
-    backgroundImage: `repeating-linear-gradient(90deg, currentColor 0 ${glyph}, transparent ${glyph} calc(${glyph} + 0.5ch))`,
-    backgroundSize: `${span} 2px`,
-    backgroundRepeat: "no-repeat",
-    backgroundOrigin: "content-box",
-    backgroundPosition: "0 100%",
-  };
 }
 
 /**
@@ -367,7 +346,9 @@ export function PlayPage({ course }: { course: string | null }) {
   const missed = phase === "done" && result?.verdict === "wrong" && given.trim() && given.trim() !== "?";
   const answering = phase === "answer" || phase === "almost";
   const foreign = answering && parts ? foreignLetters(value, parts.hidden, composing) : [];
-  const wordLetters = answering ? "font-semibold text-primary" : undefined;
+  const wordLetters = answering ? "text-primary-hover" : undefined;
+  const joinBefore = parts !== null && joinAt(parts.wordBefore, parts.hidden);
+  const joinAfter = parts !== null && joinAt(parts.hidden, parts.wordAfter);
   // Chosen by hand, or else the language of the hint this round has.
   const hint = chosenHint ?? round?.hint?.language ?? hints[0] ?? "";
   const before = result?.server?.learner.before.r;
@@ -403,18 +384,20 @@ export function PlayPage({ course }: { course: string | null }) {
 
           {round && parts && (phase === "answer" || phase === "almost" || phase === "done") && (
             <form onSubmit={onSubmit} className="space-y-3">
-              <p lang={round.item.language} dir={textDirection(round.item.language)} onClick={onSentenceTap} className={`font-serif text-content ${sentenceSize(round.item.text)}`}>
+              <p lang={round.item.language} dir={textDirection(round.item.language)} onClick={onSentenceTap} className={`font-serif text-content ${sentenceSize(round.item.text, parts.slots)}`}>
                 {parts.before}
-                {/* The masked word is one unit that never breaks across lines: its visible letters,
-                    then one slot per hidden character, framed so where the word starts and ends is
-                    plain. What is written against it, an "l'" or a comma, stays on its line. The word's
-                    letters stand out: a lone "l" beside a parenthesis must not read as one more sign. */}
-                <span className="whitespace-nowrap">
+                {/* The masked word is one unit: it goes whole to the next line, and breaks only when
+                    longer than a line. Its visible letters, then one dash per hidden character, framed
+                    so where the word starts and ends is plain. What is written against it, an "l'" or a
+                    comma, stays with it. The word is coloured: a lone "l" beside a parenthesis must not
+                    read as one more sign. */}
+                <span className="inline-block max-w-full [overflow-wrap:anywhere]">
                 {parts.against.before}
-                <span className={`inline-flex items-baseline whitespace-nowrap ${parts.framed ? "mx-0.5 rounded-md bg-primary/5 px-1 ring-1 ring-primary/30" : ""}`}>
-                  <span className={wordLetters}>{parts.wordBefore}</span>
+                <span className={parts.framed ? "mx-0.5 rounded-md bg-primary/10 box-decoration-clone px-1 ring-1 ring-primary/40" : ""}>
+                  <span className={wordLetters}>{parts.wordBefore}{joinBefore && ZWJ}</span>
                   {answering ? (
-                    <>
+                    <span className="relative inline-block max-w-full text-primary-hover">
+                      <GapText typed={value} slots={parts.slots} wide={WIDE.test(parts.hidden)} joinBefore={joinBefore} joinAfter={joinAfter} />
                       <input
                         ref={input}
                         value={value}
@@ -432,19 +415,19 @@ export function PlayPage({ course }: { course: string | null }) {
                         autoCorrect="off"
                         spellCheck={false}
                         aria-label={`${t("learn.answer")} (${t("learn.slots", { count: parts.slots })})`}
-                        style={slotStyle(parts.slots, WIDE.test(parts.hidden))}
-                        className="mx-px inline-block bg-transparent font-mono text-content focus:outline-none"
+                        style={evenLetters(value)}
+                        className="absolute inset-0 h-full w-full bg-transparent p-0 text-transparent caret-content selection:bg-primary/20 selection:text-transparent focus:outline-none"
                       />
-                    </>
+                    </span>
                   ) : (
                     <>
                     {missed && <del className="mr-0.5 rounded bg-danger/10 px-0.5 text-content-muted decoration-danger">{given.trim()}</del>}
                     <mark className={`rounded px-0.5 ${result?.verdict === "correct" ? "bg-primary/20 text-content" : "bg-danger/20 text-content"}`}>
-                      {result?.solution ?? parts.hidden}
+                      {joinBefore && ZWJ}{result?.solution ?? parts.hidden}{joinAfter && ZWJ}
                     </mark>
                     </>
                   )}
-                  <span className={wordLetters}>{parts.wordAfter}</span>
+                  <span className={wordLetters}>{joinAfter && ZWJ}{parts.wordAfter}</span>
                 </span>
                 {parts.against.after}
                 </span>

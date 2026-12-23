@@ -70,12 +70,14 @@ and never drawn again. Your browser draws the gap; the server checks it with the
 
 **A gap never leaves you guessing where its word starts or ends, or how long it is.**
 
-- In a script with spaces, the masked word is drawn as **one framed unit** that never breaks
-  across two lines: its visible letters and the gap stay together, and the frame shows where the
+- In a script with spaces, the masked word is drawn as **one framed unit**, which goes whole
+  to the next line and breaks only when it is longer than a line: its visible letters and the gap stay together, and the frame shows where the
   word begins and ends. What is written against the word, like `l'` or a comma, stays on its line.
-  Its visible letters are bold and coloured, so that a lone `l` is not taken for a parenthesis.
+  Its visible letters are coloured, so that a lone `l` is not taken for a parenthesis.
 - The gap shows **exactly one dash per missing character**, and accepts no more than it has dashes:
   a hidden Breton `c'h` shows three, one for each key to type.
+- What you type is written **like the rest of the sentence**, same font and same size, over its dashes.
+  Letters that join, as in Arabic, join each other and the word around them.
 - In a script without spaces, the gap (one character) is shown without a frame, since no word
   boundary is known there.
 

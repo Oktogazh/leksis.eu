@@ -526,3 +526,21 @@ screens only, the virtual keyboard shown at once (§14). Points marked (default)
    one a gap hides; in alphabets often typed in Latin letters first, a text is judged once composed.
 4. **The page never writes in the field while a text is being composed.** Android composes every word: its text is
    cut to the number of places when the composition ends, and when the answer is sent. No key code is read.
+
+## Amendment — 2026-12-23: typed text like the sentence
+
+Ordered by Alan Kersaudy on 2026-12-23 (`docs/plan/night/QUEUE-2026-12-23.md`, item D6; drawings 1A to 1C). It
+replaces the bold of point 5 of "gaps that hide letters only". Points marked (default) were taken in the build.
+
+1. **The letters typed have the sentence's font and size**, over one dash each, and one dash stays for each place
+   left. The dashes under typed letters take the width of the letters, so the gap may grow or shrink a little
+   while typing (default: equal places need a fixed-width font).
+2. **The page draws the gap; the field above it is transparent** and keeps the caret, the selection and the
+   keyboard's events. An input alone cannot put dashes under letters of unequal widths, nor join its letters to
+   those outside it. The two may differ by a few pixels in Arabic, where only the drawing is joined to the word.
+3. **Letters that join stay one text**, over as many equal dashes. Zero-width joiners, in the drawing only, give
+   the letters on both sides of the gap the shape they have in the word (Arabic and N'Ko).
+4. **The word's visible letters are coloured, no longer bold** (default): a lone "l" still differs from a
+   parenthesis by its colour and its frame.
+5. **A word longer than a line breaks** (default); a gap of more than 20 letters is written at 18 px on a phone, the
+   size of the longest sentences (default).

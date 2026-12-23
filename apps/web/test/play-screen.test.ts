@@ -8,6 +8,7 @@ import { JSDOM } from "jsdom";
 import { build } from "vite";
 import { foreignLetters } from "../src/lib/alphabet";
 import { phoneSystem } from "../src/lib/device";
+import { gapPlaces, joinAt, joinsLetters } from "../src/lib/gap-text";
 import { roundAction, sentenceSize } from "../src/lib/play-screen";
 
 test("Check once every place is filled, Skip until then", () => {
@@ -25,6 +26,27 @@ test("a long sentence is written smaller on a phone, never under 16 px", () => {
   assert.match(sentenceSize("a".repeat(100)), /^text-xl /);
   assert.match(sentenceSize("a".repeat(200)), /^text-lg /);
   assert.match(sentenceSize("日".repeat(50)), /^text-xl /, "a wide glyph counts for two");
+  assert.match(sentenceSize("Bremañ em eus c'hoant deskiñ.", 21), /^text-lg /, "a long gap holds on one line");
+});
+
+test("letters typed and places left always add up to the places of the gap", () => {
+  assert.deepEqual(gapPlaces("", 4), { letters: [], left: 4 });
+  assert.deepEqual(gapPlaces("oa", 4), { letters: ["o", "a"], left: 2 });
+  assert.deepEqual(gapPlaces("e\u0301", 2), { letters: ["e\u0301"], left: 1 });
+  assert.deepEqual(gapPlaces("при", 3), { letters: ["п", "р", "и"], left: 0 });
+  assert.deepEqual(gapPlaces("kan", 1).left, 0, "a text being composed may be longer than the gap");
+});
+
+test("Arabic letters join across the edges of the gap where the word joins them", () => {
+  assert.ok(joinAt("ك", "ت"));
+  assert.ok(joinAt("بَ", "ت"), "a vowel mark changes nothing");
+  assert.ok(joinAt("ك", "ا"));
+  assert.ok(!joinAt("ا", "ب"), "alef joins nothing after it");
+  assert.ok(!joinAt("د", "ر"));
+  assert.ok(!joinAt("ي", "ء"), "hamza joins nothing");
+  assert.ok(!joinAt("", "ب"));
+  assert.ok(!joinAt("a", "b"));
+  assert.ok(joinsLetters("كت") && !joinsLetters("при") && !joinsLetters("日"));
 });
 
 test("letters of another alphabet than the hidden ones", () => {
@@ -67,6 +89,8 @@ const mask = {
 let played: Record<string, unknown> = {};
 const BRETON = { language: "br", text: SENTENCE, mask };
 const UKRAINIAN = { language: "uk", text: "Я люблю тебе.", mask: { ...mask, id: "word-part:4-7", start: 4, end: 7, answers: ["юбл"] } };
+const ARABIC = { language: "ar", text: "هذا كتاب جديد.", mask: { ...mask, id: "word-part:5-7", start: 5, end: 7, answers: ["تا"] } };
+const JAPANESE = { language: "ja", text: "本を読む。", mask: { ...mask, id: "letter:2-3", kind: "letter", start: 2, end: 3, answers: ["読"] } };
 let drawn: typeof BRETON = BRETON;
 let sent: { answer: string; try: number }[] = [];
 const answers = (path: string, body: string | undefined): unknown => {
@@ -401,4 +425,44 @@ test("a tap on the sentence, or on Next, gives the focus within the tap", async 
   assert.ok(held, "the phone's keyboard opens within the tap");
   await wait();
   assert.equal(dom.window.document.activeElement, field(), "then the gap has it");
+});
+
+// ---- the gap -------------------------------------------------------------------------------
+// What it holds, not how it looks: fonts, joined shapes and line breaks need a browser.
+
+const gap = () => ({
+  letters: [...dom.window.document.querySelectorAll("[data-gap] [data-letters]")].map((e) => [e.textContent, e.getAttribute("data-letters")]),
+  left: dom.window.document.querySelectorAll("[data-gap] [data-place]").length,
+});
+
+test("Latin, Cyrillic, Japanese: each letter typed takes one dash, one stays for each place left", async () => {
+  await open("en");
+  assert.deepEqual(gap(), { letters: [], left: 4 });
+  await type("oa");
+  assert.deepEqual(gap(), { letters: [["o", "1"], ["a", "1"]], left: 2 });
+  assert.ok(!/font-(mono|semibold)/.test($("form p[lang=br]")!.innerHTML), "the sentence's own font and weight");
+  assert.ok($("[data-gap]")!.closest("[aria-hidden]"), "a screen reader reads the field, not its drawing");
+
+  drawn = UKRAINIAN;
+  await open("en");
+  await type("юб");
+  assert.deepEqual(gap(), { letters: [["ю", "1"], ["б", "1"]], left: 1 });
+
+  drawn = JAPANESE;
+  await open("en");
+  assert.deepEqual(gap(), { letters: [], left: 1 });
+  await type("読");
+  assert.deepEqual(gap(), { letters: [["読", "1"]], left: 0 });
+});
+
+test("Arabic: the letters typed stay one text, joined to the word, over as many dashes", async () => {
+  drawn = ARABIC;
+  await open("en");
+  assert.equal(field().dir, "rtl");
+  assert.deepEqual(gap(), { letters: [], left: 2 });
+  await type("ت");
+  assert.deepEqual(gap(), { letters: [["\u200Dت", "1"]], left: 1 });
+  await type("تا");
+  assert.deepEqual(gap(), { letters: [["\u200Dتا", "2"]], left: 0 });
+  assert.equal(field().value, "تا", "what is sent holds no joiner");
 });
