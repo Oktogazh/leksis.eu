@@ -4,6 +4,19 @@ All notable changes to Leksis. Each section is one loop — a unit of work, not 
 unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
+## Starting a course in the app
+
+- **"Start a course", in Plugins**: a title, the language taught, the languages of the texts, an address. The editor opens on an
+  empty course. Until now, a course existed only once loaded from files.
+- **Nobody else sees it, not even its name, until it is published.** Until then its owner can delete it, which frees its
+  address. A published course stays.
+- **Only the accounts already allowed to add plugins can start one**, checked by the server.
+- An address that is taken, reserved, or was ever used by another course is refused, also when two people ask at once. An account may
+  have 5 unpublished courses and 20 in all, and the unpublished texts of a course have a maximum size.
+- A course works without sentences. Started at the address of one's own plugin that has some, it can use them; loaded later under
+  the same name by the same account, they join it. Another account's files cannot take the address.
+- Interface corpus 1.29.0; ADR-0025, amendment "starting a course".
+
 ## Going back to an earlier version of a course
 
 - **"See every version"**, in the course editor, lists every publication: number, date, what changed. Each can be looked at as

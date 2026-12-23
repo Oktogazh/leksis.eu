@@ -66,6 +66,9 @@ async function handleToDid(handle: string, fetchFn: Fetch): Promise<string | nul
   return null;
 }
 
+/** The public directory answered: there is no such account. */
+export class UnknownAccount extends Error {}
+
 interface DidDoc {
   alsoKnownAs?: string[];
   service?: { id: string; type: string; serviceEndpoint: string }[];
@@ -77,7 +80,7 @@ async function didDocument(did: string, fetchFn: Fetch): Promise<DidDoc> {
   else if (did.startsWith("did:web:")) url = `https://${did.slice("did:web:".length)}/.well-known/did.json`;
   else throw new Error(`unsupported DID method: ${did}`);
   const r = await fetchFn(url);
-  if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
+  if (!r.ok) throw new (r.status === 404 || r.status === 410 ? UnknownAccount : Error)(`${url}: HTTP ${r.status}`);
   return (await r.json()) as DidDoc;
 }
 
@@ -98,4 +101,32 @@ export async function resolveUploader(handleOrDid: string, fetchFn: Fetch = fetc
   if (handle && input.startsWith("did:") && (await handleToDid(handle, fetchFn)) !== did) handle = null;
   const pds = doc.service?.find((s) => s.id.endsWith("#atproto_pds"))?.serviceEndpoint ?? null;
   return { did, handle, pds };
+}
+
+const REMEMBER_MS = 10 * 60_000;
+
+/** The same rule for what is uploaded in the app: whether an account, already verified, is on the list. */
+export class Uploaders {
+  private known = new Map<string, { may: boolean; until: number }>();
+
+  constructor(
+    private resolve: (did: string) => Promise<UploaderIdentity> = (did) => resolveUploader(did, (url, init) => fetch(url, { ...init, signal: AbortSignal.timeout(5_000) })),
+    private list: () => AllowList = parseAllowList,
+  ) {}
+
+  /** Throws when it cannot be known now. */
+  async may(did: string): Promise<boolean> {
+    const now = Date.now();
+    for (const [k, v] of this.known) if (v.until <= now) this.known.delete(k);
+    const known = this.known.get(did);
+    if (known) return known.may;
+    const id = await this.resolve(did).catch((err: unknown) => {
+      if (err instanceof UnknownAccount) return null;
+      throw err;
+    });
+    const may = id !== null && allowedBecause(id, this.list()) !== null;
+    // A handle that could not be verified may be one of the list, on a bad day.
+    if (may || id?.handle) this.known.set(did, { may, until: now + REMEMBER_MS });
+    return may;
+  }
 }

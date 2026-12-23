@@ -51,7 +51,16 @@ const VERSIONS = {
 };
 let versions = VERSIONS;
 let restored: { status: number; body: unknown } = { status: 200, body: { changed: true } };
+/** A course started in the app and never published. */
+const DRAFT = { ...VIEW, plugin: "p2", pluginTitle: "Cours neuf", published: null, fields: { ...FIELDS, title: { fr: "Cours neuf" }, lessons: [] }, lessons: [], tag: "n1" };
+let own: { mayStart: boolean; unpublished: unknown[] } = { mayStart: true, unpublished: [] };
+let started: { status: number; body: unknown } = { status: 201, body: { plugin: "p2" } };
 function answer(path: string): unknown {
+  if (path === "/editor") return own;
+  if (path === "/editor/p2") return DRAFT;
+  if (path === "/editor/p2/check") return { tag: "n2", version: "1.0.0", issues: [], removed: [] };
+  if (path === "/editor/p2/delete") return {};
+  if (path === "/editor/p2/versions") return { pluginTitle: "Cours neuf", changed: true, tag: "n2", versions: [] };
   if (path === `/editor/${PLUGIN}/versions`) return versions;
   if (path.endsWith("?revision=2")) return answer(path.slice(0, -"?revision=2".length));
   if (path === `/editor/${PLUGIN}/preview`) return COURSE;
@@ -98,6 +107,7 @@ before(async () => {
     asked.push({ method: init?.method ?? "GET", path, ...(init?.body ? { body: JSON.parse(init.body as string) } : {}) });
     if (refused && path.startsWith("/editor/")) return new Response(JSON.stringify({ error: refused.error }), { status: refused.status });
     if (path === `/editor/${PLUGIN}/restore`) return new Response(JSON.stringify(restored.body), { status: restored.status });
+    if (path === "/editor" && init?.method === "POST") return new Response(JSON.stringify(started.body), { status: started.status });
     const body = answer(path);
     return new Response(JSON.stringify(body ?? { error: "not in this test" }), { status: body ? 200 : 404 });
   }) as typeof fetch;
@@ -129,6 +139,8 @@ beforeEach(() => {
   asked = [];
   refused = null;
   versions = VERSIONS;
+  own = { mayStart: true, unpublished: [] };
+  started = { status: 201, body: { plugin: "p2" } };
   restored = { status: 200, body: { changed: true } };
   session(OWNER);
 });
@@ -310,5 +322,92 @@ for (const language of ["en", "fr"] as const) {
       assert.ok(!/1\.0\.|brouillon|Bremañ/.test(main()), page);
       assert.ok(main().includes(say(language, "editor.notOwner")), page);
     }
+  });
+
+  test(`${language}: starting a course: from Plugins to an empty draft, refused addresses, and deleted`, async () => {
+    const text = (key: string, values: Record<string, unknown> = {}) => say(language, `start.${key}`).replace(/{{(\w+)}}/g, (_, k: string) => String(values[k]));
+    const type = (i: number, value: string) => page.act(async () => {
+      const input = doc().querySelectorAll<HTMLInputElement>("main form input")[i]!;
+      Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, "value")!.set!.call(input, value);
+      input.dispatchEvent(new dom.window.Event("input", { bubbles: true }));
+    });
+    const address = () => doc().querySelectorAll<HTMLInputElement>("main form input")[3]!.value;
+    const button = () => doc().querySelector<HTMLButtonElement>("main form button[type=submit]")!;
+    const send = async () => {
+      await page.act(async () => void doc().querySelector("main form")!.dispatchEvent(new dom.window.Event("submit", { bubbles: true, cancelable: true })));
+      await wait();
+    };
+    const sent = () => asked.filter((a) => a.path === "/editor" && a.method === "POST").map((a) => a.body);
+
+    await open("/plugins", language);
+    assert.ok(main().includes(text("ownNone")));
+    await follow(text("title"), "main");
+    assert.equal(at(), "/new-course");
+    assert.ok(button().disabled);
+    await type(0, "Kentelioù nevez");
+    assert.equal(address(), "kenteliou-nevez");
+    await type(1, "qtr");
+    assert.ok(!button().disabled);
+    await type(3, "Pas bon");
+    assert.ok(button().disabled && main().includes(text("addressInvalid")));
+    await type(3, "p2");
+    await type(0, "Cours neuf");
+    assert.equal(address(), "p2", "an address chosen by hand stays");
+
+    started = { status: 409, body: { error: "this address is taken" } };
+    await send();
+    const said = () => doc().querySelector("main [role=alert]")?.textContent ?? null;
+    assert.equal(said()!.trim(), text("error", { message: say(language, "serverErrors.known.addressTaken") }));
+    started = { status: 409, body: { error: "you already have a course at this address", own: true } };
+    await send();
+    assert.equal(doc().querySelector("main [role=alert] a")!.getAttribute("href"), "/plugins/p2/edit");
+    await type(3, "p2");
+    started = { status: 201, body: { plugin: "p2" } };
+    // A language written and not added is meant all the same.
+    await type(2, "br");
+    await send();
+    assert.deepEqual(sent().at(-1), { plugin: "p2", title: "Cours neuf", teaches: "qtr", textLanguages: [language, "br"] });
+
+    assert.equal(at(), "/plugins/p2/edit");
+    assert.ok(main().includes(text("never")));
+    const links = [...doc().querySelectorAll("main a")].map((a) => a.getAttribute("href"));
+    assert.ok(links.includes("/plugins") && !links.includes("/plugins/p2") && !links.includes("/plugins/p2/versions"), links.join(" "));
+    assert.ok(!main().includes(say(language, "editor.discard")));
+    dom.window.localStorage.setItem("leksis.editor.v1|did:plc:owner|p2/1|x", "{}");
+    dom.window.localStorage.setItem("leksis.editor.v1|did:plc:owner|p20|x", "{}");
+    await follow(text("delete"), "main");
+    assert.ok(!asked.some((a) => a.path === "/editor/p2/delete"), "asked first");
+    await follow(text("delete"), "main [role=alertdialog]");
+    assert.deepEqual(asked.filter((a) => a.path === "/editor/p2/delete").map((a) => a.body), [{ tag: "n2" }]);
+    assert.equal(at(), "/plugins");
+    assert.deepEqual(Object.keys(dom.window.localStorage).filter((k) => k.startsWith("leksis.editor.v1|did:plc:owner|p2")), ["leksis.editor.v1|did:plc:owner|p20|x"]);
+    dom.window.localStorage.removeItem("leksis.editor.v1|did:plc:owner|p20|x");
+
+    await open("/plugins/p2/versions", language);
+    assert.ok(main().includes(say(language, "versions.none")));
+  });
+
+  test(`${language}: starting a course: who sees what`, async () => {
+    const text = (key: string) => say(language, `start.${key}`);
+    own = { mayStart: false, unpublished: [] };
+    await open("/plugins", language);
+    assert.ok(!main().includes(text("own")));
+    await open("/new-course", language);
+    assert.ok(main().includes(text("notAllowed")));
+    assert.equal(doc().querySelector("main form"), null);
+    // Taken off the list since: what was started is still there to finish or delete.
+    own = { mayStart: false, unpublished: [{ plugin: "p2", title: { fr: "Cours neuf" }, teaches: "br", textLanguages: ["fr"] }] };
+    await open("/plugins", language);
+    assert.ok(main().includes("Cours neuf"));
+    assert.ok(!main().includes(text("title")));
+    await follow(text("continue"), "main");
+    assert.equal(at(), "/plugins/p2/edit");
+    asked = [];
+    session(NOBODY);
+    await open("/plugins", language);
+    assert.ok(!main().includes(text("own")));
+    await open("/new-course", language);
+    assert.ok(main().includes(text("logIn")));
+    assert.deepEqual(asked.filter((a) => a.path.startsWith("/editor")), []);
   });
 }

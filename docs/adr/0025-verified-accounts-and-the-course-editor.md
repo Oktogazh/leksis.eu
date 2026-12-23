@@ -57,8 +57,8 @@ browser proves nothing: anyone can send any.
 12. **The link to a recording is tested in the browser, never fetched by the API**, which would otherwise
     request any address somebody types.
 
-Left for later: creating sentences from moments of a recording, starting a course in the app, and several
-teachers for one plugin.
+Left for later: creating sentences from moments of a recording, starting a course in the app (done, see the
+amendment below), and several teachers for one plugin.
 
 ## Amendment — 2026-12-23: a deleted lesson's name
 
@@ -108,6 +108,29 @@ date, what changed since the one before. Each opens in the learners' view (`/ver
 - **Not in a version**: the file of a recording (only its link), and the corpus. A sentence gone from the corpus stops the
   publication, by the usual check. If two lessons had the same name before it was reserved, the version's takes the address.
 - Publishing a version brought back makes the app's copy the reference, as any publication from the editor (ADR-0023 §12).
+
+## Amendment — 2026-12-23: starting a course
+
+Item E6 of `docs/plan/night/QUEUE-2026-12-23.md`. From Plugins, a title, the language taught, the languages of the texts and an
+address open the editor on an empty draft (`/new-course`, `POST /editor`).
+
+- **Who may: the accounts that may upload (ADR-0022 §10)**, by the same setting, `CORPUS_UPLOADERS`, asked of the public directory
+  and remembered ten minutes. It is asked again at the first publication, which certifies the plugin like everything these accounts
+  upload. If the directory does not answer, the answer is "try again" (503), not a refusal. Whether to open this to every
+  account is left to Alan.
+- **An unpublished course is its drafts, and nothing else.** The course's draft names its `owner`; no `plugins` or `courses`
+  document exists before the first publication, so no public route can show it, and anybody else is told it does not exist (404).
+- **An address is refused** when it has a course, a draft, a lesson or a revision, past ones included; when its plugin or a corpus
+  of that name is another account's; and when it is `leksis` or starts with `leksis-`. It is taken in one transaction, exclusive on
+  drafts and plugins, so two requests at once make one course.
+- **One's own plugin without a course may receive one**, and its sentences with it. Without a corpus, a course has lessons and no
+  practice; `import-corpus` by the same account adds one later, under the same name.
+- **Importers keep off**: a course in files meets the draft and is not published, as before; a corpus of another account at that
+  address is refused, and nothing of it is written.
+- **Deleting is for a course never published**, and frees its address. It names the draft it saw by its tag, like discarding, which
+  is refused here: it would delete the course. A published course cannot be deleted.
+- **Limits** (`COURSE_LIMITS`), chosen by default: 5 unpublished courses, 20 courses per account, 20 million characters of
+  drafts per course. A text made shorter is always saved.
 
 ## Consequences
 

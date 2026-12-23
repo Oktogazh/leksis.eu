@@ -15,11 +15,14 @@ import {
   type FieldsConflict,
   type LessonConflict,
   type LessonContent,
+  type OwnCoursesResponse,
   type RestoreVersionResponse,
   type SaveResponse,
+  type StartCourseRequest,
+  type StartCourseResponse,
 } from "@leksis/types";
 import { asAccount } from "./account";
-import { settled, type DraftSource, type Stored } from "./draft-sync";
+import { forgetKept, settled, type DraftSource, type Stored } from "./draft-sync";
 
 const base = (plugin: string) => `/editor/${encodeURIComponent(plugin)}`;
 const lessonBase = (plugin: string, lesson: string) => `${base(plugin)}/lessons/${encodeURIComponent(lesson)}`;
@@ -37,6 +40,17 @@ export const checkWorkingCopy = (agent: Agent, plugin: string) => asAccount<Cour
 export const publishWorkingCopy = (agent: Agent, plugin: string, tag: string) =>
   asAccount<CoursePublishResponse>(agent, M.editorPublish, "POST", `${base(plugin)}/publish`, { tag });
 export const discardChanges = (agent: Agent, plugin: string, tag: string) => asAccount<object>(agent, M.editorDiscard, "POST", `${base(plugin)}/discard`, { tag });
+
+export async function fetchOwnCourses(agent: Agent): Promise<OwnCoursesResponse> {
+  await settled();
+  return asAccount<OwnCoursesResponse>(agent, M.editorOwnCourses, "GET", "/editor");
+}
+export const startCourse = (agent: Agent, course: StartCourseRequest) => asAccount<StartCourseResponse>(agent, M.editorStart, "POST", "/editor", course);
+/** Only a course never published. What this browser kept of it goes too: another may take its address. */
+export async function deleteCourse(agent: Agent, did: string, plugin: string, tag: string): Promise<void> {
+  await asAccount<object>(agent, M.editorDelete, "POST", `${base(plugin)}/delete`, { tag });
+  forgetKept(fieldsKey(did, plugin), `${fieldsKey(did, plugin)}/`);
+}
 
 export async function fetchVersions(agent: Agent, plugin: string): Promise<CourseVersionsResponse> {
   await settled();

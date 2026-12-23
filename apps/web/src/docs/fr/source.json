@@ -2,7 +2,7 @@
   "state": "to-verify",
   "pages": {
     "building-a-course": {
-      "# Building a course": "48747fd238",
+      "# Building a course": "970d726410",
       "## What you prepare": "0e22cf5a26",
       "## The sentences": "4fc7acd829",
       "## The course file": "020f43535a",
@@ -18,7 +18,8 @@
       "## Rhythm": "9839397dee",
       "## Checking your course": "1f0222784a",
       "## After publication": "1cde54cb1f",
-      "## Editing in the app": "ff0fcec7cc"
+      "## Starting a course in the app": "3a8461e509",
+      "## Editing in the app": "0af2e9c9f0"
     },
     "corpus-format": {
       "# The corpus format": "1bec3bfcdf",
@@ -65,7 +66,7 @@
     "plugins": {
       "# Plugins: building, loading, selling": "e638f27751",
       "## Building a plugin": "f96bb3258f",
-      "## Loading a plugin": "18f557307b",
+      "## Loading a plugin": "dafeaaf2e4",
       "## Public and private plugins": "6123245b4f",
       "## Translating a corpus": "b3dc78f2b3",
       "## Selling a plugin (later)": "ed199a0bde"

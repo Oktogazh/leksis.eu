@@ -133,7 +133,7 @@ function Editor({
     const { practice, ...rest } = lesson;
     const course = {
       plugin,
-      version: view.published.version,
+      version: view.published?.version ?? "1.0.0",
       teaches: view.fields.teaches,
       textLanguages: [],
       lessons: view.lessons.map((l) =>
@@ -192,7 +192,7 @@ function Editor({
           {place >= 0 && <span>{t("editor.lessonTitle", { n: place + 1, total: view!.fields.lessons.length })}</span>}
           {previous && <Link href={editPath(plugin, previous)} className="text-primary hover:underline">{t("editor.previous")}</Link>}
           {next && <Link href={editPath(plugin, next)} className="text-primary hover:underline">{t("editor.next")}</Link>}
-          <Link href={lessonPath(plugin, lesson.id)} className="text-primary hover:underline">{t("editor.seePublished")}</Link>
+          {view?.published && <Link href={lessonPath(plugin, lesson.id)} className="text-primary hover:underline">{t("editor.seePublished")}</Link>}
         </div>
         <h1 className="text-3xl font-semibold tracking-tight text-content" lang={language}>
           {title}

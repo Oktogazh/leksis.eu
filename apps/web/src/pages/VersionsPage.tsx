@@ -110,7 +110,8 @@ export function VersionsPage({ plugin }: { plugin: string }) {
               </div>
             )}
           </div>
-          <ol className="divide-y overflow-hidden rounded-2xl border bg-surface">
+          {!view.versions.length && <p className="text-content">{t("versions.none")}</p>}
+          <ol hidden={!view.versions.length} className="divide-y overflow-hidden rounded-2xl border bg-surface">
             {view.versions.map((v, i) => (
               <li key={v.revision} className="space-y-2 px-4 py-3">
                 <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">

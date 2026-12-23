@@ -11,6 +11,7 @@ const INDEXES: { collection: string; name: string; fields: string[] }[] = [
   { collection: "lessons", name: "idx_lesson_plugin", fields: ["plugin", "lesson", "current"] },
   { collection: "courseRevisions", name: "idx_revision_plugin", fields: ["plugin", "revision"] },
   { collection: "courseDrafts", name: "idx_draft_plugin", fields: ["plugin"] },
+  { collection: "courseDrafts", name: "idx_draft_owner", fields: ["owner"] },
   { collection: "courses", name: "idx_course_teaches", fields: ["teaches"] },
 ];
 

@@ -1766,3 +1766,34 @@
 {"address":1801,"text":"version not found","label":"serverErrors.known.versionNotFound"}
 {"address":1802,"text":"a lesson of this version is missing","label":"serverErrors.known.versionBroken"}
 {"address":1803,"text":"{{version}} (publication {{n}})","label":"versions.numbered"}
+{"address":1804,"text":"This course has not been published yet, so it has no version.","label":"versions.none"}
+{"address":1805,"text":"Start a course","label":"start.title"}
+{"address":1806,"text":"Give its title, its languages and its address. The editor then opens on an empty course that nobody else sees until you publish it.","label":"start.intro"}
+{"address":1807,"text":"Log in to start a course.","label":"start.logIn"}
+{"address":1808,"text":"Your account cannot start a course yet. For now, only the accounts allowed to add plugins to Leksis can.","label":"start.notAllowed"}
+{"address":1809,"text":"Languages of the texts","label":"start.texts"}
+{"address":1810,"text":"Those you will write the lessons in, the main one first. You can add others later.","label":"start.textsNote"}
+{"address":1811,"text":"Address","label":"start.address"}
+{"address":1812,"text":"It cannot be changed later. Lowercase letters without accents, digits and hyphens. If you already have a plugin with sentences and no course, give its address: the course can then use them.","label":"start.addressNote"}
+{"address":1813,"text":"Only lowercase letters without accents, digits and hyphens, 64 at most. It cannot start with a hyphen.","label":"start.addressInvalid"}
+{"address":1814,"text":"Start the course","label":"start.submit"}
+{"address":1815,"text":"Starting…","label":"start.starting"}
+{"address":1816,"text":"Not started: {{message}}.","label":"start.error"}
+{"address":1817,"text":"Open it","label":"start.openOwn"}
+{"address":1818,"text":"Your courses","label":"start.own"}
+{"address":1819,"text":"Write a course here: nobody else sees it until you publish it.","label":"start.ownNone"}
+{"address":1820,"text":"Not published yet: only you can see them.","label":"start.ownNote"}
+{"address":1821,"text":"Continue","label":"start.continue"}
+{"address":1822,"text":"This course has never been published.","label":"start.never"}
+{"address":1823,"text":"Delete this course","label":"start.delete"}
+{"address":1824,"text":"Delete this course and everything written in it? It was never published, so nothing of it will be left. This cannot be undone.","label":"start.deleteConfirm"}
+{"address":1825,"text":"Could not delete the course: {{message}}","label":"start.deleteError"}
+{"address":1826,"text":"this address is taken","label":"serverErrors.known.addressTaken"}
+{"address":1827,"text":"you already have a course at this address","label":"serverErrors.known.ownAddress"}
+{"address":1828,"text":"you have too many unpublished courses: publish or delete one first","label":"serverErrors.known.tooManyUnpublished"}
+{"address":1829,"text":"you have as many courses as an account may have","label":"serverErrors.known.tooManyCourses"}
+{"address":1830,"text":"this account cannot start a course","label":"serverErrors.known.mayNotStart"}
+{"address":1831,"text":"the unpublished texts of this course are too long","label":"serverErrors.known.draftTooLong"}
+{"address":1832,"text":"a published course cannot be deleted","label":"serverErrors.known.publishedStays"}
+{"address":1833,"text":"this course was never published","label":"serverErrors.known.neverPublished"}
+{"address":1834,"text":"a course needs a title and a language for its texts","label":"serverErrors.known.startIncomplete"}

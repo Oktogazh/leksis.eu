@@ -2,19 +2,19 @@
 
 A **course** is an ordered list of lessons that teaches one language. A lesson is a text. It may
 also have a recording, and a list of sentences to practise. This page explains how to write one.
-No programming is needed. A course starts as a folder of files, written in any text editor; once
-Leksis has it, you correct and extend it [in the app](#editing-in-the-app).
+No programming is needed. You write a course [in the app](#starting-a-course-in-the-app), or as a folder
+of files, in any text editor; once Leksis has it, you correct and extend it [in the app](#editing-in-the-app).
 
 You may write any method you like. Leksis provides the same things to every course: the lesson
 page, the player, the link between a phrase and the moment it is heard, practice on the lessons
 already finished, and a page that shows the next lesson to take. What the learner sees is described in
 [Learning with a course](/docs/courses).
 
-**How a course is published today.** The project loads it the first time, with a command called the
-*importer*. **Leksis does not take courses from other teachers yet**, so there is nowhere to send
-yours for now. You can already write it, and check it yourself as described
-[below](#checking-your-course). The first version may be short: one lesson is enough, and the rest can
-be written in the app once the course is loaded. New sentences are still loaded as files.
+**Who can publish today.** Only the accounts [allowed to add plugins](/docs/plugins). They start a
+course in the app, or the project loads their folder with a command called the *importer*.
+**Leksis does not take courses from other teachers yet**, so there is nowhere to send yours for now.
+You can already write it as files, and check it yourself as described [below](#checking-your-course).
+The first version may be short: one lesson is enough. New sentences are still loaded as files.
 
 ## What you prepare
 
@@ -436,6 +436,27 @@ be shown the second as done.
 Leave `visibility` on `public` in the manifest of your sentences. The lessons of a private plugin
 can be opened by you only.
 
+## Starting a course in the app
+
+If your account is allowed to, [Plugins](/plugins) shows **Your courses** once you are logged in. Choose
+**Start a course** and give:
+
+- **its title**, which you can change later;
+- **the language taught**, and **the languages of its texts**, the main one first;
+- **its address**: lowercase letters without accents, digits and hyphens. It cannot be changed later, and
+  one that was ever used by another course is refused.
+
+The editor opens on an empty course. **Nobody else sees it, not even its name, until you publish it.** To
+publish, it needs at least one lesson, with a title and a text. Until then you find it again in **Your
+courses**, and **Delete this course** removes it for good and frees its address. A published course can no
+longer be deleted.
+
+A new course has no sentences to practise: its lessons are read and heard all the same. If you already
+have a plugin with sentences and no course, start the course at its address: it can then use them.
+Otherwise, sentences can be loaded later under the same name.
+
+An account may have {{COURSE.unpublished}} unpublished courses at once, and {{COURSE.perOwner}} in all.
+
 ## Editing in the app
 
 Log in with the account that owns the plugin, open its page in [Plugins](/plugins), and choose **Edit
@@ -476,4 +497,4 @@ changed. You can look at each as your learners had it, and **bring it back**:
 Once you have edited a course in the app, the copy in Leksis is the reference: sending the folder
 again no longer changes it.
 
-Two things are not possible yet: starting a course in the app, and adding sentences there.
+One thing is not possible yet: adding sentences in the app.

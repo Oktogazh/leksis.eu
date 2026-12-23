@@ -21,7 +21,7 @@ import type { CorpusManifest } from "@leksis/types";
 import { FLORES_TO_BCP47 } from "../corpus/flores-codes";
 import { FLORES_ADAPTER, loadFlores } from "../corpus/flores";
 import { loadCorpusDir, manifestErrors, validateCorpus, type LoadedCorpus } from "../corpus/format";
-import { keyIndex, planLanguage, writeCorpus } from "../corpus/import";
+import { AddressHeld, keyIndex, planLanguage, writeCorpus } from "../corpus/import";
 import { allowedBecause, parseAllowList, resolveUploader } from "../corpus/uploaders";
 
 /** Hosts the importer writes to without --allow-remote: this machine, or the compose stack's internal service. */
@@ -112,7 +112,7 @@ const db = new Database({
   databaseName: dbName,
   auth: { username: process.env.ARANGO_USER ?? "root", password: process.env.ARANGO_PASSWORD ?? "" },
 });
-const result = await writeCorpus(db, corpus, ctx, (m) => console.log(m));
+const result = await writeCorpus(db, corpus, ctx, (m) => console.log(m)).catch((e: Error) => (e instanceof AddressHeld ? fail(e.message) : Promise.reject(e)));
 console.log(
   `done: ${result.segmentsCreated} segments created, ${result.segmentsArchived} archived; ` +
     `${result.edgesCreated} translations created, ${result.edgesArchived} archived; ${result.editions} editions written; ` +

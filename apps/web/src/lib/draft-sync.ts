@@ -83,6 +83,15 @@ function keptKeys(key: string): string[] {
 /** Of the documents `keys`, those with text in this browser that the server does not have. */
 export const unsaved = (keys: string[]): string[] => keys.filter((k) => keptKeys(k).length > 0);
 
+/** Give up what this browser holds of the document `key`, and of those whose key starts with `under`. */
+export function forgetKept(key: string, under: string): void {
+  try {
+    for (const k of Object.keys(localStorage)) if (k.startsWith(`${PREFIX}|${key}|`) || k.startsWith(`${PREFIX}|${under}`)) localStorage.removeItem(k);
+  } catch {
+    // No storage.
+  }
+}
+
 export class DraftSync<T> {
   state: DraftState<T> = { status: "loading", content: null, other: null, message: "", error: null, code: 0 };
   private listeners = new Set<() => void>();

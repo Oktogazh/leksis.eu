@@ -32,6 +32,12 @@ export interface CourseState {
 
 export const contentTag = (content: unknown): ContentTag => createHash("sha256").update(canonical(content)).digest("hex").slice(0, 32);
 
+/** What is published of a course started in the app and never published: nothing. Its drafts say the rest. */
+export const neverPublished = (plugin: string, by: string): CourseDoc => ({
+  _key: plugin, plugin, revision: 0, version: "0.0.0", teaches: "", textLanguages: [], title: null, description: null, rhythm: null,
+  lessons: [], source: "app", publishedBy: by, publishedAt: "",
+});
+
 export const publishedFields = (c: CourseRevision): CourseFields => ({
   teaches: c.teaches,
   textLanguages: c.textLanguages,
@@ -85,7 +91,7 @@ export function assembleCourse(s: CourseState): CourseContent {
   const [major, minor, patch] = s.course.version.split(".");
   return {
     plugin: s.course.plugin,
-    version: hasChanges(s) ? `${major}.${minor}.${Number(patch) + 1}` : s.course.version,
+    version: s.course.revision === 0 ? "1.0.0" : hasChanges(s) ? `${major}.${minor}.${Number(patch) + 1}` : s.course.version,
     ...fields,
     ...(Object.keys(written(title)).length ? { title: written(title) } : {}),
     ...(Object.keys(written(description)).length ? { description: written(description) } : {}),

@@ -3,8 +3,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { LearnerView } from "@leksis/types";
 import { addedCourses, chooseCourse, coursePlace } from "../src/lib/course-place";
+import { addressFrom } from "../src/lib/course-address";
 import { currentEntry, mainEntries } from "../src/lib/menu";
-import { editPath, learnLanguagePath, learnPath, lessonPath, normalizeLegacyRoutes, playPath, pluginPath, previewPath, sectionFromLocation, storePath, versionsPath } from "../src/lib/routes";
+import { editPath, learnLanguagePath, learnPath, lessonPath, normalizeLegacyRoutes, playPath, pluginPath, previewPath, sectionFromLocation, startCoursePath, storePath, versionsPath } from "../src/lib/routes";
 
 function sectionOf(address: string) {
   const url = new URL(address, "https://leksis.test");
@@ -38,12 +39,23 @@ test("the addresses, old and new, and the entry each belongs to", () => {
   assert.deepEqual(sectionOf(previewPath("br-fluens", "lesson", "kentel-1", 12, 3)), { ...preview("lesson", "kentel-1"), revision: 3 });
   assert.equal(entry(versionsPath("br-fluens"), ["br-fluens"]), "store");
   assert.equal(entry(storePath()), "store");
+  // Starting a course is not under /plugins, where every name may be a plugin's.
+  assert.deepEqual(sectionOf(startCoursePath()), { kind: "start" });
+  assert.equal(entry(startCoursePath()), "store");
+  assert.equal(entry("/plugins/new-course"), "store");
   assert.equal(entry("/plugins/br-fluens"), "store");
   assert.equal(entry("/corpus/flores200"), "store");
   assert.equal(entry("/dictionary/entry/x"), "dictionary");
   assert.equal(entry(lessonPath("br-fluens", "kentel-1"), ["br-fluens"]), "learn");
   assert.equal(entry(lessonPath("br-fluens", "kentel-1")), "store");
   assert.equal(entry("/learn", ["br-fluens"]), "learn");
+});
+
+test("an address made from a title", () => {
+  for (const [title, address] of [
+    ["Pep tra a zo mat!", "pep-tra-a-zo-mat"], ["  L’été, déjà ?  ", "lete-deja"], ["Kentelioù c'hoant", "kenteliou-choant"], ["Українська", ""], ["-- 3 --", "3"],
+    [`${"a".repeat(63)} b`, "a".repeat(63)],
+  ]) assert.equal(addressFrom(title!), address);
 });
 
 test("Plugins was the Store: its old addresses open the same page, at the new address", () => {

@@ -24,6 +24,10 @@ export const ACCOUNT_METHODS = {
   editorExport: "eu.leksis.editor.exportCourse",
   editorVersions: "eu.leksis.editor.getVersions",
   editorRestore: "eu.leksis.editor.restoreVersion",
+  /** GET and POST /editor, POST /editor/:plugin/delete: courses not published yet, for whoever started them. */
+  editorOwnCourses: "eu.leksis.editor.getOwnCourses",
+  editorStart: "eu.leksis.editor.startCourse",
+  editorDelete: "eu.leksis.editor.deleteCourse",
   /** PUT /corpora/:corpus/languages/:tag, for anyone on an open corpus. */
   addCorpusLanguage: "eu.leksis.corpus.addLanguage",
   /** PUT /corpora/:corpus/closed and POST /corpora/:corpus/sentences/:address/settle: its owner alone. */

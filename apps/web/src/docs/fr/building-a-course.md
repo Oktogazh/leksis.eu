@@ -2,18 +2,19 @@
 
 Un **cours** est une liste ordonnée de leçons qui enseigne une langue. Une leçon est un texte. Elle peut aussi avoir un
 enregistrement, et une liste de phrases à pratiquer. Cette page explique comment en écrire un. Il n’y a pas besoin de savoir
-programmer. Un cours est d’abord un dossier de fichiers, écrits dans n’importe quel éditeur de texte ; une fois qu’il est dans
-Leksis, vous le corrigez et le complétez [dans l’application](#editing-in-the-app).
+programmer. Vous écrivez un cours [dans l’application](#starting-a-course-in-the-app), ou dans un dossier de fichiers, avec
+n’importe quel éditeur de texte ; une fois qu’il est dans Leksis, vous le corrigez et le complétez
+[dans l’application](#editing-in-the-app).
 
 Vous pouvez écrire la méthode de votre choix. Leksis fournit la même chose à tous les cours : la page de la leçon, le lecteur,
 le lien entre une expression et le moment où on l’entend, la pratique des leçons déjà terminées, et une page qui montre la
 prochaine leçon à suivre. Ce que voient les apprenants est décrit dans [Apprendre avec un cours](/docs/courses).
 
-**Comment un cours est publié aujourd’hui.** Le projet le charge la première fois, avec une commande appelée *importeur*.
+**Qui peut publier aujourd’hui.** Seulement les comptes [autorisés à ajouter des extensions](/docs/plugins). Ils commencent un
+cours dans l’application, ou bien le projet charge leur dossier avec une commande appelée *importeur*.
 **Leksis n’accepte pas encore les cours d’autres enseignants** : il n’y a donc nulle part où envoyer le vôtre pour l’instant.
-Vous pouvez déjà l’écrire, et le vérifier vous-même comme expliqué [plus bas](#checking-your-course). La première version peut
-être courte : une leçon suffit, et le reste peut s’écrire dans l’application une fois le cours chargé. Les nouvelles phrases,
-elles, sont encore chargées sous forme de fichiers.
+Vous pouvez déjà l’écrire sous forme de fichiers, et le vérifier vous-même comme expliqué [plus bas](#checking-your-course). La
+première version peut être courte : une leçon suffit. Les nouvelles phrases, elles, sont encore chargées sous forme de fichiers.
 
 ## Ce que vous préparez
 
@@ -421,6 +422,26 @@ l’éditeur ne donne son nom court à aucune autre : les personnes qui ont ter
 
 Laissez `visibility` sur `public` dans le manifeste de vos phrases. Vous seul pouvez ouvrir les leçons d’une extension privée.
 
+## Commencer un cours dans l’application
+
+Si votre compte y est autorisé, [Extensions](/plugins) affiche **Vos cours** une fois que vous êtes connecté. Choisissez
+**Commencer un cours** et donnez :
+
+- **son titre**, que vous pourrez changer ;
+- **la langue enseignée**, et **les langues de ses textes**, la principale en premier ;
+- **son adresse** : des lettres minuscules sans accent, des chiffres et des traits d’union. Elle ne pourra plus changer, et une adresse
+  qu’un autre cours a déjà utilisée est refusée.
+
+L’éditeur s’ouvre sur un cours vide. **Personne d’autre ne le voit, pas même son nom, tant que vous ne l’avez pas publié.** Pour être publié,
+il lui faut au moins une leçon, avec un titre et un texte. En attendant, vous le retrouvez dans **Vos cours**, et **Supprimer ce cours**
+l’efface définitivement et libère son adresse. Un cours publié ne peut plus être supprimé.
+
+Un nouveau cours n’a pas de phrases à pratiquer : ses leçons se lisent et s’écoutent quand même. Si vous avez déjà une extension avec des
+phrases et sans cours, commencez le cours à son adresse : il pourra les utiliser. Sinon, des phrases peuvent être chargées plus tard sous le
+même nom.
+
+Un compte peut avoir {{COURSE.unpublished}} cours non publiés à la fois, et {{COURSE.perOwner}} en tout.
+
 ## Modifier dans l’application
 
 Connectez-vous avec le compte propriétaire de l’extension, ouvrez sa page dans [Extensions](/plugins) et choisissez **Modifier le cours**.
@@ -458,4 +479,4 @@ pouvez regarder chacune comme l’avaient vos apprenants, et la **faire revenir*
 
 Une fois un cours modifié dans l’application, c’est la copie de Leksis qui fait référence : envoyer à nouveau le dossier ne la change plus.
 
-Deux choses ne sont pas encore possibles : commencer un cours dans l’application, et y ajouter des phrases.
+Une chose n’est pas encore possible : ajouter des phrases dans l’application.

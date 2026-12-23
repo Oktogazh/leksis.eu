@@ -62,15 +62,15 @@ export function Confirm({ label, question, name, onConfirm }: { label: string; q
 }
 
 /** What was not loaded, and why; null when the draft is there. */
-export function NotOpened({ state, onRetry }: { state: DraftState<unknown>; onRetry: () => void }) {
+export function NotOpened({ state, onRetry, logIn }: { state: DraftState<unknown>; onRetry: () => void; logIn?: string }) {
   const { t } = useTranslation();
   const { status, agent } = useSession();
   const { requestLogin } = useLoginPrompt();
   if (status !== "connected" || !agent) {
     return (
       <div className="mt-4 space-y-3 text-content">
-        <p>{t("editor.logIn")}</p>
-        <button type="button" onClick={() => requestLogin(t("editor.logIn"))} className={PRIMARY}>
+        <p>{logIn ?? t("editor.logIn")}</p>
+        <button type="button" onClick={() => requestLogin(logIn ?? t("editor.logIn"))} className={PRIMARY}>
           {t("auth.logIn")}
         </button>
       </div>

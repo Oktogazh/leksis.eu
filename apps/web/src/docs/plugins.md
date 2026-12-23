@@ -61,7 +61,8 @@ npm run import-course -- courses/breton-first-steps --uploader your.handle
   Alan's account and the accounts hosted on Leksis's own server, `pds.leksis.eu`. Anyone else
   is refused, even for the dry run of a corpus, and resolution fails closed. The dry run of a course
   needs no account, and checks the corpora it is given too. A course is published only by the owner
-  of its plugin: the account that first loaded it.
+  of its plugin: the account that first loaded it. The same accounts, and no others, may
+  [start a course in the app](/docs/building-a-course#starting-a-course-in-the-app).
 - **Certification.** Everything an allowed account loads is **certified**: normal play draws
   from it. Certification is what lets a corpus rate learners.
 - **Patches.** To correct or extend a corpus, change its files, bump `version`, and import

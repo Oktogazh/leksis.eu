@@ -15,7 +15,7 @@ export interface PublishContext {
   source: CourseSource;
   now: string;
   /**
-   * From the editor: the state it judged. The publication is refused when the course or a draft
+   * From the editor: the state it judged, `revision` 0 when nothing was published. The publication is refused when the course or a draft
    * changed since, and it takes the drafts with it.
    */
   editing?: { revision: number; drafts: { _key: string; _rev: string }[] };
@@ -111,7 +111,7 @@ export async function publishCourse(db: Database, c: CourseContent, ctx: Publish
       if (drafts.length) return await stop({ status: "kept", reason: "draft" });
     }
     if (ctx.editing) {
-      const same = before?.revision === ctx.editing.revision && canonical(drafts) === canonical(ctx.editing.drafts);
+      const same = (before?.revision ?? 0) === ctx.editing.revision && canonical(drafts) === canonical(ctx.editing.drafts);
       if (!same) return await stop({ status: "changed" });
     }
     if (owner === null) {

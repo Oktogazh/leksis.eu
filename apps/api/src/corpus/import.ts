@@ -25,6 +25,7 @@ import type { Filed } from "../contributions/consensus";
 import type { LoadedCorpus } from "./format";
 import { editionKey, segmentKey, textHash, translationKey } from "./keys";
 import { ensureCorpusCollections } from "./schema";
+import { ensureCourseCollections } from "../courses/schema";
 
 export interface ImportContext {
   ownerDID: string;
@@ -237,6 +238,9 @@ async function syncDifficulties(db: Database, segments: SegmentDoc[]): Promise<{
   return { changed, reseeded };
 }
 
+/** Somebody started a course in the app at the address of this plugin. */
+export class AddressHeld extends Error {}
+
 /** Write a validated corpus. The caller has validated it and checked the uploader. */
 export async function writeCorpus(
   db: Database,
@@ -245,12 +249,16 @@ export async function writeCorpus(
   log: (m: string) => void = () => undefined,
 ): Promise<ImportResult> {
   await ensureCorpusCollections(db, log);
+  await ensureCourseCollections(db);
   const m = c.manifest;
   const { plugin, corpus } = planCorpus(c, ctx);
 
   // Plugin: created once; later imports add the corpus and refresh the display fields,
   // keeping the original owner and creation date, and a title written in the course editor.
-  await db.query(aql`
+  // An address where somebody else started a course in the app, still unpublished, is theirs.
+  const written = await db.query(aql`
+    LET started = DOCUMENT("courseDrafts", ${plugin._key}).owner
+    FILTER started == null OR started == ${plugin.ownerDID} OR DOCUMENT("plugins", ${plugin._key}) != null
     UPSERT { _key: ${plugin._key} }
     INSERT ${plugin}
     UPDATE {
@@ -258,7 +266,9 @@ export async function writeCorpus(
       price: ${plugin.price}, certified: ${plugin.certified}, updatedAt: ${plugin.updatedAt},
       corpora: UNION_DISTINCT(OLD.corpora, ${plugin.corpora})
     }
-    IN plugins`);
+    IN plugins
+    RETURN 1`);
+  if (!(await written.all()).length) throw new AddressHeld(`plugin ${plugin._key}: another account started a course at this address and has not published it. Nothing was written: choose another plugin id`);
   // Whether it is closed is its owner's to say, and languages added in the app stay.
   await retried(() => db.query(aql`
     LET old = DOCUMENT("corpora", ${corpus._key})

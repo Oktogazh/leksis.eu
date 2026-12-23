@@ -16,6 +16,7 @@ export function currentEntry(section: Section, added: readonly string[]): MenuEn
       return added.length ? "learn" : "store";
     case "lesson":
       return added.includes(section.plugin) ? "learn" : "store";
+    case "start":
     case "plugin":
     case "edit":
     case "preview":

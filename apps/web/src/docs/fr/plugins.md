@@ -60,7 +60,8 @@ npm run import-course -- courses/breton-first-steps --uploader your.handle
   l’instant, ce sont le compte d’Alan et ceux hébergés sur le serveur de Leksis, `pds.leksis.eu`. Tout autre compte
   est refusé, même pour l’essai à blanc d’un corpus, et si la vérification échoue, la réponse est non. L’essai à blanc
   d’un cours ne demande aucun compte, et vérifie aussi les corpus qu’on lui donne. Un cours n’est publié que par le
-  propriétaire de son extension : le compte qui l’a chargée le premier.
+  propriétaire de son extension : le compte qui l’a chargée le premier. Les mêmes comptes, et aucun autre, peuvent
+  [commencer un cours dans l’application](/docs/building-a-course#starting-a-course-in-the-app).
 - **La certification.** Tout ce que charge un compte autorisé est **certifié** : les exercices ordinaires y puisent.
   C’est la certification qui permet à un corpus de mesurer des niveaux.
 - **Les corrections.** Pour corriger ou étendre un corpus, modifiez ses fichiers, augmentez `version` et importez à

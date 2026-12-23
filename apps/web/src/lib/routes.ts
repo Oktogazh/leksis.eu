@@ -31,6 +31,8 @@ export type Section =
   /** The lessons of the courses added: this one's, or else those in this language. */
   | { kind: "learn"; course: string | null; language: string | null }
   | { kind: "store" }
+  /** Starting a course. Not under /plugins, where every name may be a plugin's. */
+  | { kind: "start" }
   /** `language`: the one whose rating history is open. */
   | { kind: "progress"; language: string | null }
   | { kind: "plugin"; key: string }
@@ -67,6 +69,7 @@ export function sectionFromLocation(): Section {
     const query = new URLSearchParams(window.location.search);
     return { kind: "learn", course: query.get("course"), language: query.get("language") };
   }
+  if (head === "new-course" && segments.length === 1) return { kind: "start" };
   if (plugins && segments.length === 1) return { kind: "store" };
   if (head === "progress" && segments.length === 1) {
     return { kind: "progress", language: new URLSearchParams(window.location.search).get("language") };
@@ -96,6 +99,7 @@ export function sectionFromLocation(): Section {
 }
 
 export const storePath = (): string => "/plugins";
+export const startCoursePath = (): string => "/new-course";
 export const progressPath = (language?: string | null): string =>
   language ? `/progress?language=${encodeURIComponent(language)}` : "/progress";
 export const pluginPath = (key: string): string => `/plugins/${encodeURIComponent(key)}`;

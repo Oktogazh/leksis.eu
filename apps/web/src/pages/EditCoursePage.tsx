@@ -11,10 +11,10 @@ import { Link } from "../components/Link";
 import { pickLanguage, pickText, withText } from "../lib/course-client";
 import { dataText, errorText } from "../lib/data-texts";
 import type { DraftState, DraftSync } from "../lib/draft-sync";
-import { checkWorkingCopy, discardChanges, exportCourse, fetchEditorView, fieldsSource } from "../lib/editor-client";
+import { checkWorkingCopy, deleteCourse, discardChanges, exportCourse, fetchEditorView, fieldsSource } from "../lib/editor-client";
 import { useLanguageName } from "../lib/language-names";
 import { placeKey, useEditorPlace } from "../lib/editor-place";
-import { editPath, navigateTo, pluginPath, previewPath, versionsPath } from "../lib/routes";
+import { editPath, navigateTo, pluginPath, previewPath, storePath, versionsPath } from "../lib/routes";
 import { usePageTitle } from "../lib/page-title";
 
 /** The editor of a plugin's course, for its owner: its fields, its lessons, publication. */
@@ -29,8 +29,9 @@ export function EditCoursePage({ plugin }: { plugin: string }) {
 
   return (
     <main id="main-content" className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 sm:px-6">
-      <Link href={pluginPath(plugin)} className="text-sm text-primary hover:underline">
-        {t("editor.back", { course: view ? dataText(view.pluginTitle) : plugin })}
+      {/* A course never published has no page yet. */}
+      <Link href={view && !view.published ? storePath() : pluginPath(plugin)} className="text-sm text-primary hover:underline">
+        {view && !view.published ? t("store.back") : t("editor.back", { course: view ? dataText(view.pluginTitle) : plugin })}
       </Link>
       {sync && view && state.content ? (
         <Editor plugin={plugin} view={view} sync={sync} state={state} fields={state.content} onView={setView} />
@@ -118,6 +119,18 @@ function Editor({
       setError(t("editor.discardError", { message: errorText(err) }));
     }
   };
+  const remove = async () => {
+    setError("");
+    try {
+      await sync.flush();
+      await deleteCourse(agent!, did!, plugin, (await checkWorkingCopy(agent!, plugin)).tag);
+      navigateTo(storePath());
+      window.scrollTo(0, 0);
+    } catch (err) {
+      setError(t("start.deleteError", { message: errorText(err) }));
+      window.scrollTo(0, 0);
+    }
+  };
   const download = async () => {
     setError("");
     try {
@@ -134,11 +147,15 @@ function Editor({
       <header className="space-y-3">
         <h1 className="text-3xl font-semibold tracking-tight text-content">{t("editor.title")}</h1>
         <p className="text-sm text-content-muted">
-          {t("editor.published", { version: view.published.version, date: new Date(view.published.publishedAt).toLocaleDateString(i18n.language, { dateStyle: "long" }) })}{" "}
+          {view.published
+            ? t("editor.published", { version: view.published.version, date: new Date(view.published.publishedAt).toLocaleDateString(i18n.language, { dateStyle: "long" }) })
+            : t("start.never")}{" "}
           {t("editor.draftNote")}{" "}
-          <Link href={versionsPath(plugin)} onFollow={() => leave(language)} className="text-primary hover:underline">
-            {t("versions.open")}
-          </Link>
+          {view.published && (
+            <Link href={versionsPath(plugin)} onFollow={() => leave(language)} className="text-primary hover:underline">
+              {t("versions.open")}
+            </Link>
+          )}
         </p>
         <div className="flex flex-wrap items-center gap-2">
           {!publishing && (
@@ -298,7 +315,8 @@ function Editor({
           {t("editor.export")}
         </button>
         <p className="min-w-0 flex-1 basis-60 text-sm text-content-muted">{t("editor.exportNote")}</p>
-        {view.changed && (
+        {!view.published && <Confirm label={t("start.delete")} question={t("start.deleteConfirm")} onConfirm={() => void remove()} />}
+        {view.published && view.changed && (
           <Confirm label={t("editor.discard")} question={t("editor.discardConfirm", { version: view.published.version })} onConfirm={() => void discard()} />
         )}
       </section>

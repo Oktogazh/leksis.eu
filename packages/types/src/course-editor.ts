@@ -41,7 +41,8 @@ export interface EditorLessonSummary {
 export interface CourseEditorView {
   plugin: string;
   pluginTitle: string;
-  published: { revision: number; version: string; publishedAt: string; source: CourseSource };
+  /** Null for a course started in the app and never published. */
+  published: { revision: number; version: string; publishedAt: string; source: CourseSource } | null;
   fields: CourseFields;
   /** Of `fields`. */
   tag: ContentTag;
@@ -56,6 +57,32 @@ export interface CourseEditorView {
   retired?: string[];
   /** Anything unpublished. */
   changed: boolean;
+}
+
+/** GET /editor: what the account may start, and what it started and never published. */
+export interface OwnCoursesResponse {
+  /** Whether the account is one of those allowed to upload (ADR-0022 §10). */
+  mayStart: boolean;
+  /** The last one changed first. */
+  unpublished: { plugin: string; title: Localized; teaches: string; textLanguages: string[] }[];
+}
+/** POST /editor: an empty draft, that nobody else sees. */
+export interface StartCourseRequest {
+  /** Its address, for good. */
+  plugin: string;
+  /** In the first of `textLanguages`. */
+  title: string;
+  teaches: string;
+  textLanguages: string[];
+}
+export interface StartCourseResponse {
+  plugin: string;
+}
+/** 409 to a start. */
+export interface StartRefused {
+  error: string;
+  /** The course at this address is the caller's own. */
+  own?: true;
 }
 
 /** GET /editor/:plugin/lessons/:lesson. Titles and texts may be empty in a draft. */
@@ -104,7 +131,7 @@ export interface CourseCheckResponse {
   withdrawn: string[];
 }
 
-/** POST /editor/:plugin/publish and /discard */
+/** POST /editor/:plugin/publish, /discard and /delete (only a course never published) */
 export interface WorkingCopyRequest {
   tag: ContentTag;
 }

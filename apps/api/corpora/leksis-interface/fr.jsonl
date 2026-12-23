@@ -1650,3 +1650,34 @@
 {"address":1801,"text":"version introuvable","from":"en","sourceHash":"69c47e86f0","state":"to-verify"}
 {"address":1802,"text":"il manque une leçon à cette version","from":"en","sourceHash":"6fc74ca376","state":"to-verify"}
 {"address":1803,"text":"{{version}} (publication {{n}})","from":"en","sourceHash":"e15d626b86","state":"to-verify"}
+{"address":1804,"text":"Ce cours n’a pas encore été publié : il n’a aucune version.","from":"en","sourceHash":"c90cb091dc","state":"to-verify"}
+{"address":1805,"text":"Commencer un cours","from":"en","sourceHash":"0711c16275","state":"to-verify"}
+{"address":1806,"text":"Donnez son titre, ses langues et son adresse. L’éditeur s’ouvre ensuite sur un cours vide, que personne d’autre ne voit tant que vous ne l’avez pas publié.","from":"en","sourceHash":"faf99b2afa","state":"to-verify"}
+{"address":1807,"text":"Connectez-vous pour commencer un cours.","from":"en","sourceHash":"529ea7eaeb","state":"to-verify"}
+{"address":1808,"text":"Votre compte ne peut pas encore commencer un cours. Pour l’instant, seuls les comptes autorisés à ajouter des extensions à Leksis le peuvent.","from":"en","sourceHash":"16b5858180","state":"to-verify"}
+{"address":1809,"text":"Langues des textes","from":"en","sourceHash":"cbf37efe89","state":"to-verify"}
+{"address":1810,"text":"Celles dans lesquelles vous écrirez les leçons, la principale en premier. Vous pourrez en ajouter plus tard.","from":"en","sourceHash":"083b099922","state":"to-verify"}
+{"address":1811,"text":"Adresse","from":"en","sourceHash":"56ef8f2095","state":"to-verify"}
+{"address":1812,"text":"Elle ne pourra plus changer. Des lettres minuscules sans accent, des chiffres et des traits d’union. Si vous avez déjà une extension avec des phrases et sans cours, donnez son adresse : le cours pourra les utiliser.","from":"en","sourceHash":"5517c8c63e","state":"to-verify"}
+{"address":1813,"text":"Seulement des lettres minuscules sans accent, des chiffres et des traits d’union, 64 au plus. Elle ne commence pas par un trait d’union.","from":"en","sourceHash":"b8345a70cd","state":"to-verify"}
+{"address":1814,"text":"Commencer le cours","from":"en","sourceHash":"a602723d45","state":"to-verify"}
+{"address":1815,"text":"Création…","from":"en","sourceHash":"bbe5fc3b9e","state":"to-verify"}
+{"address":1816,"text":"Le cours n’a pas été créé : {{message}}.","from":"en","sourceHash":"93b69a447f","state":"to-verify"}
+{"address":1817,"text":"L’ouvrir","from":"en","sourceHash":"acfe1b4061","state":"to-verify"}
+{"address":1818,"text":"Vos cours","from":"en","sourceHash":"e7767d318d","state":"to-verify"}
+{"address":1819,"text":"Écrivez un cours ici : personne d’autre ne le voit tant que vous ne l’avez pas publié.","from":"en","sourceHash":"48dae2410e","state":"to-verify"}
+{"address":1820,"text":"Pas encore publiés : vous seul les voyez.","from":"en","sourceHash":"c8d3da7c4e","state":"to-verify"}
+{"address":1821,"text":"Continuer","from":"en","sourceHash":"31fbef1625","state":"to-verify"}
+{"address":1822,"text":"Ce cours n’a jamais été publié.","from":"en","sourceHash":"a5fb63cfcb","state":"to-verify"}
+{"address":1823,"text":"Supprimer ce cours","from":"en","sourceHash":"fc9a0292cc","state":"to-verify"}
+{"address":1824,"text":"Supprimer ce cours et tout ce qui y est écrit ? Il n’a jamais été publié : il n’en restera rien. C’est définitif.","from":"en","sourceHash":"2c4c0ab1e1","state":"to-verify"}
+{"address":1825,"text":"Impossible de supprimer le cours : {{message}}","from":"en","sourceHash":"ecd810b6d7","state":"to-verify"}
+{"address":1826,"text":"cette adresse est prise","from":"en","sourceHash":"21791c0301","state":"to-verify"}
+{"address":1827,"text":"vous avez déjà un cours à cette adresse","from":"en","sourceHash":"6d3cd2942f","state":"to-verify"}
+{"address":1828,"text":"vous avez trop de cours non publiés : publiez-en ou supprimez-en un d’abord","from":"en","sourceHash":"fb1bcd7f8c","state":"to-verify"}
+{"address":1829,"text":"vous avez autant de cours qu’un compte peut en avoir","from":"en","sourceHash":"4b7c63f847","state":"to-verify"}
+{"address":1830,"text":"ce compte ne peut pas commencer de cours","from":"en","sourceHash":"3ebbba408b","state":"to-verify"}
+{"address":1831,"text":"les textes non publiés de ce cours sont trop longs","from":"en","sourceHash":"5020003736","state":"to-verify"}
+{"address":1832,"text":"un cours publié ne peut pas être supprimé","from":"en","sourceHash":"b765df60aa","state":"to-verify"}
+{"address":1833,"text":"ce cours n’a jamais été publié","from":"en","sourceHash":"0192f86efc","state":"to-verify"}
+{"address":1834,"text":"un cours a besoin d’un titre et d’une langue pour ses textes","from":"en","sourceHash":"d4b9081751","state":"to-verify"}

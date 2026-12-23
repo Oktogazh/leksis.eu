@@ -80,33 +80,37 @@ export function PluginPage({ pluginKey }: { pluginKey: string }) {
               </div>
             )}
 
-            <h2 className="pt-4 text-xl font-semibold text-content">{t("store.corpora")}</h2>
-            <div className="overflow-x-auto rounded-2xl border bg-surface">
-              <table className="w-full text-sm">
-                <thead className="text-left text-xs text-content-muted">
-                  <tr>
-                    <th className="px-4 py-2">{t("store.corpus")}</th>
-                    <th className="px-4 py-2">{t("store.addresses")}</th>
-                    <th className="px-4 py-2">{t("store.languages")}</th>
-                    <th className="px-4 py-2">{t("store.sourceLanguage")}</th>
-                    <th className="px-4 py-2">{t("store.version")}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {plugin.corpora.map((c) => (
-                    <tr key={c.key} className="border-t">
-                      <td className="px-4 py-2">
-                        {plugin.visibility === "private" ? dataText(c.title) : <Link href={corpusPath(c.key)} className="text-primary hover:underline">{dataText(c.title)}</Link>}
-                      </td>
-                      <td className="px-4 py-2 font-mono">{n(c.addresses)}</td>
-                      <td className="px-4 py-2 font-mono">{n(c.languages.length)}</td>
-                      <td className="px-4 py-2">{name(c.sourceLanguage)} · {c.sourceLanguage}</td>
-                      <td className="px-4 py-2 font-mono">{c.version}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            {plugin.corpora.length > 0 && (
+              <>
+                <h2 className="pt-4 text-xl font-semibold text-content">{t("store.corpora")}</h2>
+                <div className="overflow-x-auto rounded-2xl border bg-surface">
+                  <table className="w-full text-sm">
+                    <thead className="text-left text-xs text-content-muted">
+                      <tr>
+                        <th className="px-4 py-2">{t("store.corpus")}</th>
+                        <th className="px-4 py-2">{t("store.addresses")}</th>
+                        <th className="px-4 py-2">{t("store.languages")}</th>
+                        <th className="px-4 py-2">{t("store.sourceLanguage")}</th>
+                        <th className="px-4 py-2">{t("store.version")}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {plugin.corpora.map((c) => (
+                        <tr key={c.key} className="border-t">
+                          <td className="px-4 py-2">
+                            {plugin.visibility === "private" ? dataText(c.title) : <Link href={corpusPath(c.key)} className="text-primary hover:underline">{dataText(c.title)}</Link>}
+                          </td>
+                          <td className="px-4 py-2 font-mono">{n(c.addresses)}</td>
+                          <td className="px-4 py-2 font-mono">{n(c.languages.length)}</td>
+                          <td className="px-4 py-2">{name(c.sourceLanguage)} · {c.sourceLanguage}</td>
+                          <td className="px-4 py-2 font-mono">{c.version}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            )}
           </div>
           <aside className="space-y-4">
             <div className="rounded-2xl border bg-surface p-4">

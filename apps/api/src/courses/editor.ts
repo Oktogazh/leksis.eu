@@ -1,5 +1,6 @@
 // `/editor/*` (ADR-0025): the only routes that read or write `courseDrafts`. Every one of them
-// verifies the account, then compares it with the plugin's owner, before anything else is read.
+// verifies the account, then compares it with the plugin's owner, before anything else is read. Of a
+// course started here and never published, the draft names the owner, and nobody else learns of it.
 
 import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
@@ -9,6 +10,7 @@ import {
   ACCOUNT_METHODS,
   COURSE_ID_RE,
   LESSON_ID_RE,
+  RESERVED_ID_RE,
   courseIssue,
   COURSE_LIMITS,
   LEARNING_SETTINGS,
@@ -27,6 +29,7 @@ import {
   type FieldsConflict,
   type LessonConflict,
   type LessonContent,
+  type OwnCoursesResponse,
   type PreviewExerciseRequest,
   type RefusedContent,
   type RestoreVersionRequest,
@@ -34,12 +37,16 @@ import {
   type SaveFieldsRequest,
   type SaveLessonRequest,
   type SaveResponse,
+  type StartCourseRequest,
+  type StartCourseResponse,
+  type StartRefused,
   type WorkingCopyRequest,
 } from "@leksis/types";
 import { AccountError, type AccountVerifier } from "../account/verify";
+import { Uploaders } from "../corpus/uploaders";
 import { clientIp, languageParam, Limiter } from "../learning/routes";
 import { LearnError, LearningService } from "../learning/service";
-import { practiceCorpora, publishCourse } from "./publish";
+import { practiceCorpora, publishCourse, titleFor } from "./publish";
 import { lessonView } from "./read";
 import { courseRenderer } from "./renderer";
 import {
@@ -51,6 +58,7 @@ import {
   draftLessonIssues,
   draftsOf,
   hasChanges,
+  neverPublished,
   previewCourse,
   publishedFields,
   publishedLesson,
@@ -65,7 +73,7 @@ const MAX_BODY = 4 * 1024 * 1024;
 
 export class EditorError extends Error {
   constructor(
-    public status: 400 | 403 | 404 | 409 | 422,
+    public status: 400 | 403 | 404 | 409 | 413 | 422 | 503,
     message: string,
     /** Sent with the message. */
     public data: object = {},
@@ -76,35 +84,43 @@ export class EditorError extends Error {
 
 type Query = <T>(q: ReturnType<typeof aql>) => Promise<T[]>;
 type Draft = CourseDraftDoc & { _rev: string };
-type State = Omit<CourseState, "drafts"> & { drafts: Draft[]; pluginTitle: string; corpora: string[] };
+/** `named`: the plugin exists, and has a title of its own. */
+type State = Omit<CourseState, "drafts"> & { drafts: Draft[]; named: boolean; pluginTitle: string; corpora: string[] };
 
 const direct = (db: Database): Query => async <T>(q: ReturnType<typeof aql>) => (await db.query(q)).all() as Promise<T[]>;
 
 /** The course and its drafts, for its owner. `lesson`: only that lesson's text. */
 async function readState(query: Query, plugin: string, did: string, lesson: string | null = null): Promise<State> {
-  const [owner] = await query<string>(aql`LET p = DOCUMENT("plugins", ${plugin}) FILTER p != null RETURN p.ownerDID`);
-  if (owner === undefined) throw new EditorError(404, "plugin not found");
-  if (owner !== did) throw new EditorError(403, "only the owner of this plugin can edit it");
-  const [state] = await query<State>(aql`
-    LET c = DOCUMENT("courses", ${plugin}) FILTER c != null
+  const [of] = await query<{ owner: string | null; course: boolean; starter: string | null }>(aql`
+    RETURN { owner: DOCUMENT("plugins", ${plugin}).ownerDID, course: DOCUMENT("courses", ${plugin}) != null, starter: DOCUMENT("courseDrafts", ${plugin}).owner }`);
+  const { owner, course, starter } = of!;
+  if (course || starter !== did || (owner !== null && owner !== did)) {
+    if (owner === null) throw new EditorError(404, "plugin not found");
+    if (owner !== did) throw new EditorError(403, "only the owner of this plugin can edit it");
+    if (!course) throw new EditorError(404, "this plugin has no course");
+  }
+  const [found] = await query<Omit<State, "course" | "pluginTitle"> & { course: State["course"] | null; pluginTitle: string | null }>(aql`
+    LET c = DOCUMENT("courses", ${plugin})
     LET p = DOCUMENT("plugins", ${plugin})
     RETURN {
       course: c,
+      named: p != null,
       pluginTitle: p.title,
-      corpora: p.corpora,
-      lessons: (FOR ref IN c.lessons FILTER ${lesson} == null OR ref.id == ${lesson}
+      corpora: p.corpora || [],
+      lessons: (FOR ref IN c.lessons || [] FILTER ${lesson} == null OR ref.id == ${lesson}
         LET l = DOCUMENT("lessons", ref.key) FILTER l != null RETURN l),
       used: (FOR l IN lessons FILTER l.plugin == ${plugin} RETURN DISTINCT l.lesson),
       drafts: (FOR d IN courseDrafts FILTER d.plugin == ${plugin}
         FILTER ${lesson} == null OR d.kind == "course" OR d.restored == true OR d.lesson.id == ${lesson} SORT d._key RETURN d)
     }`);
-  if (!state) throw new EditorError(404, "this plugin has no course");
-  return state;
+  const state = { ...found!, course: found!.course ?? neverPublished(plugin, did) };
+  return { ...state, pluginTitle: state.pluginTitle ?? (titleFor(currentFields(state)) || plugin) };
 }
 
 /** One change of the drafts at a time, and none while a publication runs. */
-async function change<T>(db: Database, f: (query: Query) => Promise<T>): Promise<T> {
-  const trx = await db.beginTransaction({ exclusive: ["courseDrafts"], read: ["plugins", "courses", "lessons", "courseRevisions"] });
+async function change<T>(db: Database, f: (query: Query) => Promise<T>, exclusive = ["courseDrafts"]): Promise<T> {
+  const read = ["plugins", "courses", "lessons", "courseRevisions"].filter((c) => !exclusive.includes(c));
+  const trx = await db.beginTransaction({ exclusive, read });
   try {
     const result = await f(async <R>(q: ReturnType<typeof aql>) => {
       const cursor = await trx.step(() => db.query(q));
@@ -129,8 +145,14 @@ const same = (a: unknown, b: unknown) => contentTag(a) === contentTag(b);
 
 /** Keep a draft, or drop it when it says what is already published. */
 async function writeDraft(query: Query, doc: CourseDraftDoc, asPublished: boolean): Promise<void> {
-  if (asPublished) await query(aql`FOR d IN courseDrafts FILTER d._key == ${doc._key} REMOVE d IN courseDrafts`);
-  else await query(aql`UPSERT { _key: ${doc._key} } INSERT ${doc} REPLACE ${doc} IN courseDrafts`);
+  if (asPublished) return void (await query(aql`FOR d IN courseDrafts FILTER d._key == ${doc._key} REMOVE d IN courseDrafts`));
+  // So that one course cannot fill the database. A text made shorter is always taken.
+  const [size] = await query<{ before: number; others: number }>(aql`
+    LET sizes = (FOR d IN courseDrafts FILTER d.plugin == ${doc.plugin} RETURN { own: d._key == ${doc._key}, n: LENGTH(JSON_STRINGIFY(d.lesson || d.course)) })
+    RETURN { before: SUM(sizes[* FILTER CURRENT.own].n), others: SUM(sizes[* FILTER !CURRENT.own].n) }`);
+  const now = JSON.stringify(doc.kind === "lesson" ? doc.lesson : doc.course).length;
+  if (now > size!.before && now + size!.others > COURSE_LIMITS.drafts) throw new EditorError(413, "the unpublished texts of this course are too long");
+  await query(aql`UPSERT { _key: ${doc._key} } INSERT ${doc} REPLACE ${doc} IN courseDrafts`);
 }
 
 export async function saveFields(db: Database, plugin: string, did: string, { fields, from }: SaveFieldsRequest): Promise<SaveResponse> {
@@ -152,7 +174,7 @@ export async function saveFields(db: Database, plugin: string, did: string, { fi
       throw new EditorError(400, issue.message, { issues: [issue] } satisfies RefusedContent);
     }
     const doc: CourseDraftDoc = {
-      _key: plugin, plugin, kind: "course", course, lessons,
+      _key: plugin, plugin, kind: "course", course, lessons, ...(s.course.revision === 0 ? { owner: did } : {}),
       baseRevision: s.course.revision, updatedBy: did, updatedAt: new Date().toISOString(),
     };
     await writeDraft(query, doc, same(fields, publishedFields(s.course)));
@@ -187,6 +209,8 @@ async function judge(db: Database, s: State): Promise<{ course: CourseContent; c
   const kept = new Set(course.lessons.map((l) => l.id));
   // One added before `saveFields` refused it.
   const taken = retiredLessons(s).filter((id) => kept.has(id)).map(retired);
+  // The first publication names the plugin.
+  if (!s.named && !titleFor(course)) taken.push(courseIssue("error", "missing-title", "title", "notWritten"));
   return {
     course,
     check: {
@@ -217,12 +241,62 @@ export async function publishWorkingCopy(db: Database, plugin: string, did: stri
   return { revision: result.revision, version: course.version };
 }
 
-async function discard(db: Database, plugin: string, did: string, tag: string): Promise<void> {
+/** Give up every draft. `whole`: of a course never published, which goes with them; its address is then free. */
+async function discard(db: Database, plugin: string, did: string, tag: string, whole: boolean): Promise<void> {
   await change(db, async (query) => {
     const s = await readState(query, plugin, did);
+    if ((s.course.revision === 0) !== whole) throw new EditorError(409, whole ? "a published course cannot be deleted" : "this course was never published");
     if (contentTag(assembleCourse(s)) !== tag) throw new EditorError(409, "the course changed since it was checked");
     await query(aql`FOR d IN courseDrafts FILTER d.plugin == ${plugin} REMOVE d IN courseDrafts`);
   });
+}
+
+/** What an account started and never published. */
+async function unpublished(db: Database, did: string): Promise<OwnCoursesResponse["unpublished"]> {
+  return direct(db)(aql`
+    FOR d IN courseDrafts FILTER d.owner == ${did} SORT d.updatedAt DESC
+      RETURN { plugin: d.plugin, title: d.course.title || {}, teaches: d.course.teaches, textLanguages: d.course.textLanguages }`);
+}
+
+/**
+ * A new course: an empty draft at an address nobody else can then take. No plugin is written before
+ * the first publication, so no public route can show it. Whether the account may is asked before.
+ */
+export async function startCourse(db: Database, did: string, b: Partial<StartCourseRequest>): Promise<StartCourseResponse> {
+  const { plugin, title, teaches, textLanguages } = b;
+  if (typeof plugin !== "string" || !COURSE_ID_RE.test(plugin)) throw new EditorError(400, "invalid plugin key");
+  const main: unknown = Array.isArray(textLanguages) ? textLanguages[0] : undefined;
+  if (typeof title !== "string" || !title.trim() || typeof main !== "string") throw new EditorError(400, "a course needs a title and a language for its texts");
+  const course = { teaches, textLanguages, title: { [main]: title.trim() } } as Omit<CourseFields, "lessons">;
+  refuse(draftFieldsIssues({ ...course, lessons: [] }));
+  // `plugins` too: an import must not create it meanwhile.
+  return change(db, async (query) => {
+    const [at] = await query<{ owner: string | null; course: boolean; starter: string | null; used: boolean; corpusOwner: string | null; unpublished: number; published: number }>(aql`
+      RETURN {
+        owner: DOCUMENT("plugins", ${plugin}).ownerDID,
+        course: DOCUMENT("courses", ${plugin}) != null,
+        starter: DOCUMENT("courseDrafts", ${plugin}).owner,
+        used: LENGTH(FOR d IN courseDrafts FILTER d.plugin == ${plugin} LIMIT 1 RETURN 1) > 0
+          OR LENGTH(FOR l IN lessons FILTER l.plugin == ${plugin} LIMIT 1 RETURN 1) > 0
+          OR LENGTH(FOR r IN courseRevisions FILTER r.plugin == ${plugin} LIMIT 1 RETURN 1) > 0,
+        corpusOwner: FIRST(FOR p IN plugins FILTER ${plugin} IN p.corpora RETURN p.ownerDID),
+        unpublished: LENGTH(FOR d IN courseDrafts FILTER d.owner == ${did} RETURN 1),
+        published: LENGTH(FOR p IN plugins FILTER p.ownerDID == ${did} AND DOCUMENT("courses", p._key) != null RETURN 1)
+      }`);
+    const { owner, starter, corpusOwner } = at!;
+    if (at!.course ? owner === did : starter === did) throw new EditorError(409, "you already have a course at this address", { own: true } satisfies Omit<StartRefused, "error">);
+    // One's own plugin without a course may receive one: its sentences are then there to practise.
+    const others = (x: string | null) => x !== null && x !== did;
+    if (RESERVED_ID_RE.test(plugin) || at!.course || at!.used || others(owner) || others(corpusOwner)) throw new EditorError(409, "this address is taken");
+    if (at!.unpublished >= COURSE_LIMITS.unpublished) throw new EditorError(409, "you have too many unpublished courses: publish or delete one first");
+    if (at!.unpublished + at!.published >= COURSE_LIMITS.perOwner) throw new EditorError(409, "you have as many courses as an account may have");
+    const doc: CourseDraftDoc = {
+      _key: plugin, plugin, kind: "course", course, lessons: [], owner: did,
+      baseRevision: 0, updatedBy: did, updatedAt: new Date().toISOString(),
+    };
+    await query(aql`INSERT ${doc} INTO courseDrafts`);
+    return { plugin };
+  }, ["courseDrafts", "plugins"]);
 }
 
 /** A publication of the past, as a course without drafts. Whose it is was checked by `readState`. */
@@ -270,7 +344,7 @@ export function editorView(plugin: string, s: State): CourseEditorView {
   return {
     plugin,
     pluginTitle: s.pluginTitle,
-    published: { revision: s.course.revision, version: s.course.version, publishedAt: s.course.publishedAt, source: s.course.source },
+    published: s.course.revision === 0 ? null : { revision: s.course.revision, version: s.course.version, publishedAt: s.course.publishedAt, source: s.course.source },
     fields,
     tag: contentTag(fields),
     lessons: fields.lessons.map((id) => {
@@ -303,7 +377,7 @@ async function sentences(db: Database, s: State): Promise<EditorSentencesRespons
   return { language, corpora };
 }
 
-export function editorRoutes(db: Database, accounts: AccountVerifier): Hono {
+export function editorRoutes(db: Database, accounts: AccountVerifier, uploaders = new Uploaders()): Hono {
   const app = new Hono();
   // Before the token is looked at: checking one may ask another server for a key.
   const requests = new Limiter(4_000);
@@ -341,6 +415,26 @@ export function editorRoutes(db: Database, accounts: AccountVerifier): Hono {
   };
   const text = (v: unknown): string => (typeof v === "string" ? v : "");
 
+  /** Whether an account is on the list of those that may upload (ADR-0022 §10). */
+  const mayStart = (did: string): Promise<boolean> =>
+    uploaders.may(did).catch(() => {
+      throw new EditorError(503, "the account's identity cannot be read now, try again");
+    });
+  const onlyUploaders = async (did: string) => {
+    if (!(await mayStart(did))) throw new EditorError(403, "this account cannot start a course");
+  };
+
+  app.get("/", async (c) => {
+    requests.check(clientIp(c));
+    const did = await accounts.verify(c.req.header("authorization"), ACCOUNT_METHODS.editorOwnCourses);
+    return c.json({ mayStart: await mayStart(did), unpublished: await unpublished(db, did) } satisfies OwnCoursesResponse);
+  });
+  app.post("/", async (c) => {
+    requests.check(clientIp(c));
+    const did = await accounts.verify(c.req.header("authorization"), ACCOUNT_METHODS.editorStart);
+    await onlyUploaders(did);
+    return c.json(await startCourse(db, did, await body<StartCourseRequest>(c)), 201);
+  });
   app.get("/:plugin", async (c) => {
     const { plugin, did } = await caller(c, ACCOUNT_METHODS.editorCourse);
     return c.json(editorView(plugin, await readState(direct(db), plugin, did)));
@@ -414,11 +508,18 @@ export function editorRoutes(db: Database, accounts: AccountVerifier): Hono {
   });
   app.post("/:plugin/publish", async (c) => {
     const { plugin, did } = await caller(c, ACCOUNT_METHODS.editorPublish);
+    // The first publication makes a plugin, certified as everything these accounts upload.
+    if ((await readState(direct(db), plugin, did, "")).course.revision === 0) await onlyUploaders(did);
     return c.json(await publishWorkingCopy(db, plugin, did, text((await body<WorkingCopyRequest>(c)).tag)));
   });
   app.post("/:plugin/discard", async (c) => {
     const { plugin, did } = await caller(c, ACCOUNT_METHODS.editorDiscard);
-    await discard(db, plugin, did, text((await body<WorkingCopyRequest>(c)).tag));
+    await discard(db, plugin, did, text((await body<WorkingCopyRequest>(c)).tag), false);
+    return c.json({});
+  });
+  app.post("/:plugin/delete", async (c) => {
+    const { plugin, did } = await caller(c, ACCOUNT_METHODS.editorDelete);
+    await discard(db, plugin, did, text((await body<WorkingCopyRequest>(c)).tag), true);
     return c.json({});
   });
   app.get("/:plugin/versions", async (c) => {

@@ -12,12 +12,13 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { Secp256k1Keypair } from "@atproto/crypto";
 import { createServiceJwt } from "@atproto/xrpc-server";
-import { ACCOUNT_METHODS, courseDirectory, LEKSIS_SERVICE_DID, type AccountMethod, type CourseContent, type CourseDoc, type CourseEditorView, type CourseRevision, type CourseVersionsResponse, type EditorLesson, type LessonContent, type NextItemResponse, type RefusedContent } from "@leksis/types";
+import { ACCOUNT_METHODS, courseDirectory, LEKSIS_SERVICE_DID, type AccountMethod, COURSE_LIMITS, type CourseCheckResponse, type CourseContent, type CourseDoc, type CourseFields, type CourseEditorView, type CourseRevision, type CourseVersionsResponse, type EditorLesson, type LessonContent, type NextItemResponse, type OwnCoursesResponse, type RefusedContent } from "@leksis/types";
 import { aql, Database } from "arangojs";
 import { Hono } from "hono";
 import { AccountVerifier } from "../account/verify";
+import { UnknownAccount, Uploaders, type UploaderIdentity } from "../corpus/uploaders";
 import { loadCorpusDir } from "../corpus/format";
-import { writeCorpus } from "../corpus/import";
+import { AddressHeld, writeCorpus } from "../corpus/import";
 import { corpusRoutes } from "../corpus/routes";
 import { ensureLearningCollections } from "../learning/schema";
 import { editorRoutes } from "./editor";
@@ -27,12 +28,14 @@ import { saveLessonProgress } from "./progress";
 import { practicePool } from "./read";
 import { courseRoutes } from "./routes";
 import { ensureCourseCollections } from "./schema";
-import { assembleCourse, contentTag, currentFields, draftFieldsIssues, draftLessonIssues, draftsOf, hasChanges, publishedFields, publishedLesson, removedLessons, retiredLessons, versionChanges, type CourseState } from "./working-copy";
+import { assembleCourse, contentTag, currentFields, draftFieldsIssues, draftLessonIssues, draftsOf, hasChanges, neverPublished, publishedFields, publishedLesson, removedLessons, retiredLessons, versionChanges, type CourseState } from "./working-copy";
 
 const fixtures = join(dirname(fileURLToPath(import.meta.url)), "../../../../scripts/fixtures");
 const { course } = (await loadCourseDir(join(fixtures, "courses/lxc-learning"))) as { course: CourseContent };
 const OWNER = "did:plc:aaaaaaaaaaaaaaaaaaaaaaaa";
 const OTHER = "did:plc:bbbbbbbbbbbbbbbbbbbbbbbb";
+/** Not on the list of those who may upload. */
+const STRANGER = "did:plc:cccccccccccccccccccccccc";
 
 function stateOf(c: CourseContent): CourseState {
   const plan = planCourse(c, { by: OWNER, source: "import", now: "2026-12-23T00:00:00.000Z" });
@@ -120,6 +123,33 @@ test("a draft may be empty, never misshapen", () => {
     { ...fields, textLanguages: [] }, { ...fields, plugin2: "x" }, { ...fields, rhythm: { every: "hour" } }]) assert.notDeepEqual(draftFieldsIssues(v), [], JSON.stringify(v));
 });
 
+test("a course never published: its drafts are all of it, and it is published as 1.0.0", () => {
+  const s: CourseState = { course: neverPublished("qtr-new", OWNER), lessons: [], used: [], drafts: [
+    { ...draft, plugin: "qtr-new", _key: "qtr-new", kind: "course", owner: OWNER, course: { teaches: "qtr", textLanguages: ["en"], title: { en: "New" } }, lessons: [] },
+  ] };
+  assert.deepEqual(assembleCourse(s), { plugin: "qtr-new", version: "1.0.0", teaches: "qtr", textLanguages: ["en"], title: { en: "New" }, lessons: [] });
+  assert.deepEqual([hasChanges(s), removedLessons(s), retiredLessons(s)], [true, [], []]);
+});
+
+test("who may upload: remembered when known, asked again when not, an error is not a refusal", async () => {
+  let asked = 0;
+  let answer: () => UploaderIdentity = () => { throw new Error("down"); };
+  const u = new Uploaders(async () => { asked++; return answer(); });
+  await assert.rejects(u.may(OWNER), /down/);
+  answer = () => { throw new UnknownAccount(); };
+  assert.equal(await u.may(OWNER), false);
+  answer = () => ({ did: OWNER, handle: null, pds: "https://bsky.network" });
+  assert.equal(await u.may(OWNER), false, "its handle could not be verified");
+  answer = () => ({ did: OWNER, handle: "alankersaudy.bsky.social", pds: "https://bsky.network" });
+  assert.equal(await u.may(OWNER), true);
+  assert.equal(await u.may(OWNER), true);
+  assert.equal(asked, 4);
+  answer = () => ({ did: OTHER, handle: "someone.test", pds: "https://bsky.network" });
+  assert.equal(await u.may(OTHER), false);
+  assert.equal(await u.may(OTHER), false);
+  assert.equal(asked, 5);
+});
+
 test("the exported directory is read back as the same course", async () => {
   const dir = await mkdtemp(join(tmpdir(), "leksis-export-"));
   try {
@@ -151,10 +181,15 @@ test("the routes: owner only, conflicts, publication, imports kept off", { skip:
   await importCorpus();
   assert.equal((await importCourse()).status, "published");
 
-  const keys = new Map([[OWNER, await Secp256k1Keypair.create()], [OTHER, await Secp256k1Keypair.create()]]);
+  const keys = new Map([[OWNER, await Secp256k1Keypair.create()], [OTHER, await Secp256k1Keypair.create()], [STRANGER, await Secp256k1Keypair.create()]]);
   const accounts = new AccountVerifier({ resolveAtprotoKey: async (did) => keys.get(did)!.did() });
+  const hosts = new Map([[OWNER, "https://pds.leksis.eu"], [OTHER, "https://pds.leksis.eu"], [STRANGER, "https://elsewhere.test"]]);
+  const identify = async (did: string): Promise<UploaderIdentity> => {
+    if (!hosts.has(did)) throw new Error("the directory is down");
+    return { did, handle: null, pds: hosts.get(did)! };
+  };
   const app = new Hono();
-  app.route("/editor", editorRoutes(db, accounts));
+  app.route("/editor", editorRoutes(db, accounts, new Uploaders(identify)));
   app.route("/courses", courseRoutes(db, accounts));
   app.route("/corpora", corpusRoutes(db));
   const call = async (as: string | null, method: AccountMethod, verb: string, path: string, body?: unknown) => {
@@ -302,7 +337,7 @@ test("the routes: owner only, conflicts, publication, imports kept off", { skip:
 
     const after = await view();
     assert.equal(after.changed, false);
-    assert.equal(after.published.source, "app");
+    assert.equal(after.published?.source, "app");
     const seen = (await (await app.request("/courses/lxc-learning")).json()) as { title: unknown; pluginTitle: string; lessons: { id: string }[] };
     assert.deepEqual([seen.title, seen.pluginTitle, seen.lessons.map((x) => x.id)], [{ en: "Title from the app" }, "Title from the app", ["3", "2", "1"]]);
   });
@@ -467,5 +502,142 @@ test("the routes: owner only, conflicts, publication, imports kept off", { skip:
     assert.equal((await call(OWNER, M.editorDiscard, "POST", `${base}/discard`, { tag: list.tag })).status, 200);
     v = await view();
     assert.deepEqual([v.changed, v.fields.lessons, v.retired], [false, ["1", "2", "3"], []]);
+  });
+
+  await t.test("starting a course: who may, which address, nobody else sees it, deleted or published", async () => {
+    const START = { plugin: "qtr-first", title: " First steps ", teaches: "qtr", textLanguages: ["en", "fr"] };
+    const start = (b: unknown = START, as: string | null = OWNER) => call(as, M.editorStart, "POST", "/editor", b);
+    const own = async (as = OWNER) => (await call(as, M.editorOwnCourses, "GET", "/editor")).body as OwnCoursesResponse;
+    const at = "/editor/qtr-first";
+    const open = async (as = OWNER, path = at) => (await call(as, M.editorCourse, "GET", path)).body as CourseEditorView;
+    const check = async (path = at) => (await call(OWNER, M.editorCheck, "GET", `${path}/check`)).body as CourseCheckResponse;
+    const remove = (tag: string, as = OWNER, path = at) => call(as, M.editorDelete, "POST", `${path}/delete`, { tag });
+    const put = async (fields: Partial<CourseFields>) => {
+      const v = await open();
+      return call(OWNER, M.editorSaveCourse, "PUT", at, { fields: { ...v.fields, ...fields }, from: v.tag });
+    };
+    const publicly = async () => Promise.all(["/corpora/plugins", "/corpora/plugins/qtr-first", "/courses/qtr-first", "/courses/qtr-first/lessons/1"].map(async (p) => (await app.request(p)).text()));
+    const count = async () => (await (await db.query(aql`RETURN LENGTH(courseDrafts)`)).next()) as number;
+
+    // Who.
+    const before = await publicly();
+    assert.equal((await start(START, null)).status, 401);
+    assert.equal((await start(START, STRANGER)).status, 403);
+    assert.deepEqual([(await own(STRANGER)).mayStart, (await own()).mayStart], [false, true]);
+    hosts.delete(OTHER);
+    assert.equal((await start(START, OTHER)).status, 503, "not known is not refused");
+    hosts.set(OTHER, "https://pds.leksis.eu");
+    // What.
+    for (const b of [{}, { ...START, plugin: "A b" }, { ...START, plugin: "" }, { ...START, plugin: 3 }, { ...START, title: " " }, { ...START, title: "x".repeat(301) },
+      { ...START, teaches: "Breton!" }, { ...START, teaches: undefined }, { ...START, textLanguages: [] }, { ...START, textLanguages: ["en", "en"] }, { ...START, textLanguages: "en" }]) {
+      assert.equal((await start(b)).status, 400, JSON.stringify(b).slice(0, 90));
+    }
+    for (const plugin of ["leksis", "leksis-qtr"]) assert.equal((await start({ ...START, plugin })).status, 409);
+    assert.deepEqual((await start({ ...START, plugin: "lxc-learning" })).body, { error: "you already have a course at this address", own: true });
+    assert.deepEqual((await start({ ...START, plugin: "lxc-learning" }, OTHER)).body, { error: "this address is taken" });
+    assert.equal(await count(), 0);
+
+    // Two accounts, then two tabs, at once: one course.
+    const race = await Promise.all([start(), start(START, OTHER)]);
+    assert.deepEqual(race.map((r) => r.status).sort(), [201, 409]);
+    if (race[0]!.status !== 201) {
+      const { tag } = (await call(OTHER, M.editorCheck, "GET", `${at}/check`)).body as CourseCheckResponse;
+      assert.equal((await remove(tag, OTHER)).status, 200);
+      assert.equal((await start()).status, 201);
+    }
+    assert.deepEqual((await start()).body, { error: "you already have a course at this address", own: true });
+    assert.deepEqual((await start(START, OTHER)).body, { error: "this address is taken" });
+
+    // Nobody else learns of it.
+    let v = await open();
+    assert.deepEqual([v.published, v.pluginTitle, v.changed, v.fields], [null, "First steps", true, { teaches: "qtr", textLanguages: ["en", "fr"], title: { en: "First steps" }, lessons: [] }]);
+    for (const [method, verb, path] of all) {
+      const body = verb === "GET" ? undefined : { fields: v.fields, from: v.tag, tag: "x", revision: 1, lesson: { id: "1", title: {}, text: {} } };
+      assert.equal((await call(OTHER, method, verb, path.replace("lxc-learning", "qtr-first"), body)).status, 404, `${verb} ${path}`);
+    }
+    assert.equal((await remove("x", OTHER)).status, 404);
+    assert.deepEqual([(await own()).unpublished.map((c) => c.plugin), (await own(OTHER)).unpublished], [["qtr-first"], []]);
+
+    // No version, no sentence, an empty course that cannot be published, one without a title either.
+    assert.deepEqual(((await call(OWNER, M.editorVersions, "GET", `${at}/versions`)).body as CourseVersionsResponse).versions, []);
+    assert.equal((await call(OWNER, M.editorRestore, "POST", `${at}/restore`, { revision: 1, tag: (await check()).tag })).status, 404);
+    assert.deepEqual((await call(OWNER, M.editorSentences, "GET", `${at}/sentences`)).body, { language: "qtr", corpora: [] });
+    assert.deepEqual(((await call(OWNER, M.editorPreview, "GET", `${at}/preview`)).body as { lessons: unknown[]; pluginTitle: string }).lessons, []);
+    const publish = (tag: string) => call(OWNER, M.editorPublish, "POST", `${at}/publish`, { tag });
+    let c = await check();
+    assert.deepEqual(c.issues.map((i) => [i.severity, i.at, i.id]), [["error", "lessons", "lessons"]]);
+    assert.equal((await publish(c.tag)).status, 422);
+    assert.equal((await put({ title: { en: "" } })).status, 200);
+    assert.ok((await check()).issues.some((i) => i.at === "title" && i.severity === "error"));
+    assert.equal((await open()).pluginTitle, "qtr-first");
+    assert.equal((await put({ title: { en: "First steps" }, lessons: ["1"] })).status, 200);
+    const l = (await call(OWNER, M.editorLesson, "GET", `${at}/lessons/1`)).body as EditorLesson;
+    const write = (text: string, from: string) => call(OWNER, M.editorSaveLesson, "PUT", `${at}/lessons/1`, { lesson: { id: "1", title: { en: "One" }, text: { en: text } }, from });
+    const saved = (await write("Hello", l.tag)).body as { tag: string };
+    assert.deepEqual(await publicly(), before, "nothing public, at any time");
+
+    // Importers of the same name keep off, unless the plugin is the same person's.
+    const named = { ...corpus!, manifest: { ...corpus!.manifest, id: "qtr-first", plugin: { ...corpus!.manifest.plugin, id: "qtr-first" } } };
+    await assert.rejects(writeCorpus(db, named, { ownerDID: OTHER, certified: true, now }), AddressHeld);
+    assert.deepEqual(await publishCourse(db, { ...course, plugin: "qtr-first" }, { by: OTHER, source: "import", now }), { status: "kept", reason: "draft" });
+    assert.deepEqual(await publicly(), before);
+
+    // Its unpublished texts have a limit; shortening is always allowed.
+    await db.query(aql`INSERT { _key: "qtr-first.big", plugin: "qtr-first", kind: "lesson", lesson: { id: "big", text: (FOR i IN 1..20 RETURN REPEAT("x", ${COURSE_LIMITS.drafts / 20})) } } INTO courseDrafts`);
+    assert.equal((await write("Hello again", saved.tag)).status, 413);
+    assert.equal((await write("Hi", saved.tag)).status, 200);
+    await db.query(aql`REMOVE "qtr-first.big" IN courseDrafts`);
+
+    // Deleted while never published: nothing is left, and the address is free.
+    c = await check();
+    assert.equal((await call(OWNER, M.editorDiscard, "POST", `${at}/discard`, { tag: c.tag })).status, 409);
+    assert.equal((await remove("old")).status, 409);
+    assert.equal((await remove(c.tag)).status, 200);
+    assert.equal(await count(), 0);
+    assert.equal((await call(OWNER, M.editorCourse, "GET", at)).status, 404);
+
+    // How many.
+    for (let i = 0; i < COURSE_LIMITS.unpublished; i++) assert.equal((await start({ ...START, plugin: `qtr-${i}` })).status, 201);
+    assert.match(((await start()).body as { error: string }).error, /too many unpublished/);
+    assert.equal((await remove((await check("/editor/qtr-0")).tag, OWNER, "/editor/qtr-0")).status, 200);
+
+    // Published: the plugin appears, certified, and the course is an ordinary one.
+    assert.equal((await start()).status, 201);
+    await put({ lessons: ["1"] });
+    await write("Hello", l.tag);
+    c = await check();
+    hosts.set(OWNER, "https://elsewhere.test");
+    const later = new Hono().route("/editor", editorRoutes(db, accounts, new Uploaders(identify)));
+    const token = await createServiceJwt({ iss: OWNER, aud: LEKSIS_SERVICE_DID, lxm: M.editorPublish, keypair: keys.get(OWNER)! } as Parameters<typeof createServiceJwt>[0]);
+    assert.equal((await later.request(`${at}/publish`, { method: "POST", headers: { authorization: `Bearer ${token}` }, body: JSON.stringify({ tag: c.tag }) })).status, 403, "no longer on the list");
+    hosts.set(OWNER, "https://pds.leksis.eu");
+    assert.deepEqual((await publish(c.tag)).body, { revision: 1, version: "1.0.0" });
+    v = await open();
+    assert.deepEqual([v.published?.revision, v.changed, v.pluginTitle], [1, false, "First steps"]);
+    const shown = (await (await app.request("/corpora/plugins/qtr-first")).json()) as { ownerDID: string; certified: boolean; course: unknown; corpora: unknown[] };
+    assert.deepEqual([shown.ownerDID, shown.certified, shown.course, shown.corpora], [OWNER, true, { teaches: "qtr", lessons: 1 }, []]);
+    assert.equal((await app.request("/courses/qtr-first/lessons/1")).status, 200);
+    assert.equal((await remove((await check()).tag)).status, 409, "what was published stays");
+    assert.equal((await call(OTHER, M.editorCourse, "GET", at)).status, 403);
+    assert.ok(!(await own()).unpublished.some((x) => x.plugin === "qtr-first"));
+    // Its owner's sentences arrive later, under the same name.
+    await writeCorpus(db, named, { ownerDID: OWNER, certified: true, now });
+    assert.equal((await open()).pluginTitle, "First steps");
+
+    // A plugin of one's own that has no course may receive one, and stays public meanwhile.
+    const bare = { ...corpus!, manifest: { ...corpus!.manifest, id: "qtr-corpus", plugin: { ...corpus!.manifest.plugin, id: "qtr-corpus", title: "Sentences" } } };
+    await writeCorpus(db, bare, { ownerDID: OWNER, certified: true, now });
+    assert.equal((await start({ ...START, plugin: "qtr-corpus" }, OTHER)).status, 409);
+    assert.equal((await start({ ...START, plugin: "qtr-corpus", teaches: "qtp" })).status, 201);
+    const mine = (await call(OWNER, M.editorSentences, "GET", "/editor/qtr-corpus/sentences")).body as { corpora: { sentences: unknown[] }[] };
+    assert.equal(mine.corpora[0]!.sentences.length, 10);
+    assert.equal((await call(OTHER, M.editorCourse, "GET", "/editor/qtr-corpus")).status, 403);
+    assert.equal(((await (await app.request("/corpora/plugins/qtr-corpus")).json()) as { course: unknown }).course, null);
+    assert.equal((await remove((await check("/editor/qtr-corpus")).tag, OWNER, "/editor/qtr-corpus")).status, 200);
+    assert.equal((await app.request("/corpora/plugins/qtr-corpus")).status, 200, "the plugin stays");
+    // An address whose course is gone from the database was used all the same.
+    await db.query(aql`REMOVE "qtr-first" IN courses`);
+    await db.query(aql`REMOVE "qtr-first" IN plugins`);
+    assert.deepEqual((await start({ ...START }, OTHER)).body, { error: "this address is taken" });
   });
 });

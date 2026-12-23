@@ -198,10 +198,18 @@ export const COURSE_LIMITS = {
   title: 300,
   /** Characters of one Markdown text. */
   text: 200_000,
+  /** Courses one account may have started and not published. */
+  unpublished: 5,
+  /** Courses one account may have, once it starts one in the app. */
+  perOwner: 20,
+  /** Characters of all the unpublished texts of one course. */
+  drafts: 20_000_000,
 } as const;
 
 /** Also a corpus and plugin id. Contains no dot: the database keys are joined with dots. */
 export const COURSE_ID_RE = /^[a-z0-9][a-z0-9-]{0,63}$/;
+/** Addresses kept for the project's own plugins: nobody starts a course there. */
+export const RESERVED_ID_RE = /^leksis(-|$)/;
 export const LESSON_ID_RE = /^[a-z0-9][a-z0-9-]{0,31}$/;
 const VERSION_RE = /^\d+\.\d+\.\d+$/;
 const MEDIA_TYPE_RE = /^(audio|video)\/[a-z0-9][a-z0-9.+-]*$/;
@@ -524,6 +532,8 @@ export type CourseDraftDoc = {
       course: Partial<Omit<CourseContent, "plugin" | "lessons">>;
       /** Lesson ids in order. */
       lessons: string[];
+      /** Of a course never published: who started it. It has no plugin yet to say so. */
+      owner?: string;
     }
   | {
       /** `{plugin}.{lesson}` */
