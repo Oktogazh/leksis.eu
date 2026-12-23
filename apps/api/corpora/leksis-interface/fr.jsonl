@@ -1503,3 +1503,11 @@
 {"address":1654,"text":"Corriger la traduction","from":"en","sourceHash":"1e2d60dfc4","state":"to-verify"}
 {"address":1655,"text":"Votre correction est enregistrée, merci.","from":"en","sourceHash":"9bd10954f8","state":"to-verify"}
 {"address":1656,"text":"L’envoi n’a pas abouti : {{message}}","from":"en","sourceHash":"026b68201f","state":"to-verify"}
+{"address":1657,"text":"De {{least}} à {{most}} phrases, selon la langue. Choisissez la vôtre et traduisez.","from":"en","sourceHash":"ea4ba53292","state":"to-verify"}
+{"address":1658,"text":"Philosophie","from":"en","sourceHash":"7f3d81eb08","state":"to-verify"}
+{"address":1659,"text":"Apprendre avec un cours","from":"en","sourceHash":"ee086d3e0a","state":"to-verify"}
+{"address":1660,"text":"Le calcul du niveau","from":"en","sourceHash":"b1a54edc1b","state":"to-verify"}
+{"address":1661,"text":"Le format des corpus","from":"en","sourceHash":"3eb14a3a81","state":"to-verify"}
+{"address":1662,"text":"Les réglages d’un exercice","from":"en","sourceHash":"e7c30f7028","state":"to-verify"}
+{"address":1663,"text":"Extensions : créer, charger, vendre","from":"en","sourceHash":"e5e1bf25f7","state":"to-verify"}
+{"address":1664,"text":"Créer un cours","from":"en","sourceHash":"aa122824fc","state":"to-verify"}

@@ -6,6 +6,8 @@ import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { JSDOM } from "jsdom";
 import { build } from "vite";
+import { corpusPath, editPath } from "../src/lib/routes";
+import { namesAsInChrome } from "./chrome-names";
 
 const web = fileURLToPath(new URL("..", import.meta.url));
 const outDir = `${web}node_modules/.plugins-page-test`;
@@ -30,7 +32,17 @@ const PLUGIN = {
   corpora: [{ key: "br-fluens", title: "Frazennoù", summary: "", licence: null, version: "1.0.0", addresses: 10, sourceLanguage: "br", languages: ["br", "fr"], certified: true }],
 };
 let down = false;
-const answers: Record<string, unknown> = { "/corpora/plugins": { plugins: [PLUGIN] }, "/corpora/plugins/br-fluens": PLUGIN };
+const counts = (translated: number, toVerify: number, toTranslate = 0) => ({ translated, toVerify, toTranslate, disputed: 0 });
+/** The app's own corpus, as leksis.eu has it: withdrawn sentences and plural forms make three numbers. */
+const INTERFACE = {
+  corpus: { key: "leksis-interface", title: "Leksis interface", summary: "", licence: null, citation: "", version: "1.16.0", addresses: 1610, sourceLanguage: "en", languages: ["en", "fr"], purpose: "reference", closed: false },
+  plugin: { key: "leksis-interface", title: "Leksis interface", ownerDID: "did:plc:x", visibility: "public", price: null },
+  editions: [{ language: "en", counts: counts(1444, 0), completion: 100 }, { language: "fr", counts: counts(1, 1482), completion: 0.1 }], browsable: true,
+};
+const FLORES = { ...INTERFACE, corpus: { ...INTERFACE.corpus, key: "flores200", addresses: 2010 }, editions: ["en", "ace"].map((language) => ({ language, counts: counts(2009, 0), completion: 100 })) };
+const answers: Record<string, unknown> = {
+  "/corpora/leksis-interface": INTERFACE, "/corpora/flores200": FLORES,
+  "/corpora/plugins": { plugins: [PLUGIN] }, "/corpora/plugins/br-fluens": PLUGIN };
 
 type Page = {
   App: unknown;
@@ -137,3 +149,55 @@ test("an old address left in the browser's history still opens its page", async 
   await wait();
   assert.equal(main().querySelector("h1")!.textContent, PLUGIN.title);
 });
+
+const digits = (s: string) => s.replace(/(\d)[\s,\u00a0\u202f](?=\d)/g, "$1");
+
+for (const language of ["en", "fr"] as const) {
+  test(`${language}: the corpus's page and its French table count the same sentences`, async () => {
+    await load(corpusPath("leksis-interface"), language);
+    const overview = digits(main().textContent!);
+    assert.match(overview, language === "fr" ? /De 1444 à 1483 phrases, selon la langue/ : /1444 to 1483 sentences, depending on the language/);
+    assert.doesNotMatch(overview, /1610/);
+    await load(corpusPath("leksis-interface", "fr"), language);
+    assert.match(digits(main().textContent!), /1483/);
+    await load(corpusPath("flores200"), language);
+    assert.match(digits(main().textContent!), language === "fr" ? /2009 phrases, les mêmes/ : /2009 sentences, the same/);
+  });
+
+  test(`${language}: with Chrome's names, a language to add shows its name, also when typed by its code`, async () => {
+    const restore = namesAsInChrome();
+    try {
+      await load(corpusPath("leksis-interface"), language);
+      for (const [typed, shown] of [
+        ["ace", language === "fr" ? "Aceh ace" : "Acehnese ace"],
+        ["kw", language === "fr" ? "Kernewek cornique kw" : "Kernewek Cornish kw"],
+        ["cornique", "Kernewek cornique kw"],
+      ] as const) {
+        const field = main().querySelector<HTMLInputElement>("input[type=search]")!;
+        await page.act(async () => {
+          Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, "value")!.set!.call(field, typed);
+          field.dispatchEvent(new dom.window.Event("input", { bubbles: true }));
+        });
+        for (let i = 0; i < 6; i++) await wait();
+        assert.ok([...main().querySelectorAll("li p")].some((p) => p.textContent === shown), `${typed}: ${main().querySelector("li p")?.textContent}`);
+      }
+    } finally {
+      restore();
+    }
+  });
+
+  test(`${language}: the browser's titles of the docs and of the editor, for a visitor`, async () => {
+    const said = (key: string) => (language === "fr" ? french[key]! : english.find((l) => l.label === key)!.text);
+    const docs = new URL("../src/docs/", import.meta.url);
+    for (const file of readdirSync(docs).filter((f) => f.endsWith(".md"))) {
+      const slug = file.slice(0, -3);
+      await load(`/docs/${slug}`, language);
+      assert.equal(dom.window.document.title, `${said(`docs.titles.${slug}`)} · ${said("nav.docs")} · Leksis`);
+      if (language === "en") assert.equal(readFileSync(new URL(file, docs), "utf-8").split("\n")[0], `# ${said(`docs.titles.${slug}`)}`);
+    }
+    for (const address of [editPath("br-fluens"), editPath("br-fluens", "1")]) {
+      await load(address, language);
+      assert.equal(dom.window.document.title, `${said("editor.title")} · Leksis`, address);
+    }
+  });
+}

@@ -9,7 +9,7 @@ import { TranslationsStatus } from "../components/TranslationsStatus";
 import { setClosed } from "../lib/corpus-client";
 import { useLanguageName } from "../lib/language-names";
 import { fetchCorpus, HttpError } from "../lib/learn-client";
-import { licenceName, progressOf } from "../lib/own-languages";
+import { licenceName, progressOf, sentenceRange } from "../lib/own-languages";
 import { corpusPath, pluginPath, storePath, translatePath } from "../lib/routes";
 import { usePageTitle } from "../lib/page-title";
 
@@ -55,15 +55,17 @@ export function CorpusPage({ corpusKey, language }: { corpusKey: string; languag
 }
 
 function Overview({ view, onClosed }: { view: CorpusViewResponse; onClosed: (closed: boolean) => void }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { corpus } = view;
+  const { least, most } = sentenceRange(view.editions);
+  const n = (x: number) => x.toLocaleString(i18n.language);
   const licence = corpus.licence && licenceName(corpus.licence);
   const { did } = useSession();
   const isOwner = did !== null && did === view.plugin.ownerDID;
   return (
     <>
       <h1 className="mt-2 text-3xl font-semibold tracking-tight text-content">{corpus.title}</h1>
-      <p className="mt-1 text-content-muted">{t("corpusView.lede", { count: corpus.addresses })}</p>
+      <p className="mt-1 text-content-muted">{least === most ? t("corpusView.lede", { count: most }) : t("corpusView.ledeRange", { least: n(least), most: n(most) })}</p>
       {!view.browsable && <p className="mt-4 rounded-lg bg-surface-muted p-3 text-sm text-content">{t("corpusView.private")}</p>}
       {view.browsable && corpus.closed && !isOwner && <p className="mt-4 rounded-lg bg-surface-muted p-3 text-sm text-content">{t("translating.refused.closed")}</p>}
       <div className="mt-4">

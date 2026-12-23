@@ -5,6 +5,19 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
 
+## Names, counts and titles (not released yet)
+
+- **A language has the same name in every browser**: in itself where known, else in the interface language, else in
+  English, from our own tables (Unicode CLDR, twelve added by hand). Chrome named about one in four of the languages
+  one can add. Where a language is added, the name in the interface language now shows beside the one in itself.
+  Download: 9 kB more with the app, 9 kB for French when a name needs it (about 5 kB each, compressed).
+- **A gap the server refuses** no longer claims "found with the translation" nor offers a report that cannot be sent;
+  the sentence and the translation can still be corrected. Gaps kept for offline play by an older version, which the
+  server would refuse, are passed over.
+- **A corpus's page counts the sentences its tables count**: "1,444 to 1,483 sentences, depending on the language"
+  for the app's own texts, instead of the 1,610 addresses, withdrawn ones included.
+- **The browser's title** of the docs is in the interface language, and the editor has one for a visitor.
+
 ## The Store becomes Plugins (not released yet)
 
 - **No text says "store" any more**, nor "boutique" in French: interface, docs pages, glossary.

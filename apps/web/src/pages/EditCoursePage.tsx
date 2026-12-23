@@ -22,6 +22,8 @@ export function EditCoursePage({ plugin }: { plugin: string }) {
   const [view, setView] = useState<CourseEditorView | null>(null);
   const make = useMemo(() => (agent && did ? () => fieldsSource(agent, did, plugin, setView) : null), [agent, did, plugin]);
   const { sync, state } = useDraft<CourseFields>(make);
+  // Once open, the editor names itself.
+  usePageTitle(sync && view && state.content ? null : t("editor.title"));
 
   return (
     <main id="main-content" className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 sm:px-6">

@@ -50,14 +50,15 @@ export function Report({ round, result, given, contests, onCorrecting, onDone }:
   const texts = textsOf(round);
   const attempt = result.server?.attempt ?? null;
   const lost = result.verdict === "wrong";
-  const reasons: ContestReason[] = [
+  const reasons = [
     // Only letters can fit; a right answer is the one expected.
-    ...(lost && /\p{L}/u.test(given) ? ["alternative" as const] : []),
+    ...(lost && /\p{L}/u.test(given) ? ["alternative"] : []),
     "sentence",
-    ...(texts.translation ? ["translation" as const] : []),
+    ...(texts.translation ? ["translation"] : []),
     "guess",
     "misplaced",
-  ];
+    // A gap the server refused is out of play already: only its texts can still be corrected.
+  ].filter((r): r is ContestReason => !result.refused || (origin !== null && isCorrectable(r as ContestReason)));
 
   async function choose(reason: ContestReason) {
     setChoosing(false);
@@ -81,6 +82,7 @@ export function Report({ round, result, given, contests, onCorrecting, onDone }:
 
   const correct = done && isCorrectable(done.reason) && origin ? done.reason : null;
   const correctLabel = (which: Correctable) => t(which === "sentence" ? "learn.report.correctSentence" : "learn.report.correctTranslation");
+  if (!reasons.length) return null;
   return (
     <>
       {done ? (
@@ -124,7 +126,7 @@ export function Report({ round, result, given, contests, onCorrecting, onDone }:
               </li>
             ))}
           </ul>
-          {!attempt ? (
+          {result.refused ? null : !attempt ? (
             <p className="border-t pt-3 text-sm text-content-muted">{t("learn.report.offline")}</p>
           ) : (
             lost && <p className="border-t pt-3 text-sm text-content-muted">{contests > 0 ? `${t("learn.report.pointsBack")} ${t("learn.contestLeft", { count: contests })}` : t("learn.report.pointsStay")}</p>

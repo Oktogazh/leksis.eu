@@ -602,3 +602,13 @@ An independent review before the release found the points below. Points marked (
    first gave a gap that hid only the apostrophe. In FLORES, 236 sentences hold one (Samoan 202, Assamese 11,
    Uzbek 9, Kanuri 6, Guarani 5, Scottish Gaelic 3); the cuts of all the others are unchanged. Whether the glottal
    stop is a letter in Guarani, Hausa and Samoan stays open.
+
+## Amendment — 2026-12-23: names of languages
+
+The app names a language from tables of its own, never from the browser (`apps/web/src/lib/language-names.ts`):
+Chrome has no name for about 490 of the 641 languages one can add, and browsers differ. In order: the endonym on the
+language's record, its name in itself (CLDR), its name in the interface language, its name in English, its tag.
+English comes with the app; another language of the interface is a file downloaded when needed (French today), and
+one without a table gets English. `scripts/build-language-names.mjs` writes the tables. CLDR's licence, Unicode
+License v3, asks for its notice: `apps/web/public/unicode-license.txt`. The search still looks through the browser's
+names as well, to find a language by its name in others; it never shows one as the language's name.

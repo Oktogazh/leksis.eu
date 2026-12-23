@@ -1,6 +1,6 @@
 // Names, in 9 languages (en, fr, es, pt, it, de, nl, ru, ar), of the languages Chrome has no name for: about three in four of
 // language-list.ts, most of them small. Loaded only when someone searches (language-search.ts).
-// Made from Node's Intl.DisplayNames, CLDR 49.0.
+// Made from Node's Intl.DisplayNames, CLDR 49.0. Unicode License v3 (public/unicode-license.txt).
 const DATA = `
 aa:Afar|afar|афарский|الأفارية
 ab:Abkhazian|abkhaze|abjasio|abcázio|abcaso|Abchasisch|Abchazisch|абхазский|الأبخازية

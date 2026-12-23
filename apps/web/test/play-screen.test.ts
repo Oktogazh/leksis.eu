@@ -100,6 +100,8 @@ let read: URLSearchParams[] = [];
 let refuse = false;
 /** Somebody else rejected the gap on the screen: the API refuses every answer on it. */
 let gone = false;
+/** The sentence has no gap yet: the page draws one, which the API refuses when `gone`. */
+let bare = false;
 const answers = (path: string, body: string | undefined): unknown => {
   if (path === "/corpora/languages") return { languages: PLAYABLE.map((language) => ({ language, segments: 60 })) };
   if (path === "/learn/sessions") return { learner: "l1", secret: "s1" };
@@ -107,7 +109,7 @@ const answers = (path: string, body: string | undefined): unknown => {
   if (path.startsWith("/learn/next"))
     return {
       item: { kind: "segment", key: "k1", language: drawn.language, text: drawn.text, origin: { corpus: "br-fluens", address: 1 }, difficulty: null },
-      exercise: { text: drawn.text, masks: [drawn.mask] }, hint: { language: "fr", text: "Maintenant j’ai envie d’apprendre." },
+      exercise: { text: drawn.text, masks: bare ? [] : [drawn.mask] }, hint: { language: "fr", text: "Maintenant j’ai envie d’apprendre." },
       learner: { rating: rating(300), plays: 0 }, lately: [],
     };
   if (path === "/learn/attempts") {
@@ -197,6 +199,7 @@ beforeEach(() => {
   read = [];
   refuse = false;
   gone = false;
+  bare = false;
   played = {};
   drawn = BRETON;
   device(null);
@@ -441,6 +444,23 @@ test("a stored gap rejected by somebody else meanwhile: the verdict shows, no er
     assert.deepEqual(buttons().map((b) => b.textContent), ["Skip"], "another exercise");
   }
 });
+
+for (const language of ["en", "fr"] as const) {
+  test(`${language}: a new gap the server refuses: its verdict, no message, nothing to report on the gap, and Next goes on`, async () => {
+    bare = gone = true;
+    await open(language);
+    const said = SAID[language];
+    await click(buttons()[0]!); // Skip
+    assert.ok(text().includes(said.wrong));
+    for (const t of ["no longer played", language === "fr" ? french["learn.newGapNotStored"]! : "New gap, not kept"]) assert.ok(!text().includes(t), t);
+    await click([...dom.window.document.querySelectorAll<HTMLButtonElement>("form button")].find((b) => b.textContent!.includes(said.report))!);
+    assert.equal(reasons().length, 2, "the sentence and the translation can still be corrected");
+    assert.ok(reasons().every((b) => !b.disabled));
+    await escape();
+    await click(buttons()[0]!);
+    assert.deepEqual(buttons().map((b) => b.textContent), [said.skip]);
+  });
+}
 
 // ---- choosing a language ---------------------------------------------------------------------
 

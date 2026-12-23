@@ -52,6 +52,8 @@ export function EditLessonPage({ plugin, lessonId }: { plugin: string; lessonId:
     [agent, did, plugin, lessonId],
   );
   const { sync, state } = useDraft<LessonContent>(make);
+  // Once open, the editor names itself.
+  usePageTitle(sync && state.content ? null : t("editor.title"));
 
   useEffect(() => {
     if (!agent) return;

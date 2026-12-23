@@ -1,10 +1,11 @@
-// Finding a language by its name in any language, or by its code (translation plan §4). The browser's
-// own names are searched, with those it lacks (language-more-names.ts). A name in itself, in the reader's
+// Finding a language by its name in any language, or by its code (translation plan §4). The
+// app's own names are searched (language-names.ts), with others in nine languages (language-more-names.ts)
+// and those the browser has. A name in itself, in the reader's
 // languages or in English is found at once; the browser's other languages are read only when those give nothing.
 
 import { isContributionLanguage, normalizeLanguageTag } from "@leksis/types";
 import i18n from "i18next";
-import { languageName } from "./language-names";
+import { languageName, loadLanguageNames, translatedName } from "./language-names";
 import { KNOWN_LANGUAGES } from "./language-list";
 
 export interface FoundLanguage {
@@ -26,8 +27,8 @@ function rank(name: string, q: string): number | null {
 }
 
 const readers = new Map<string, Intl.DisplayNames | null>();
-/** A language's name in `locale`, when the browser has one. */
-export function nameIn(locale: string, tag: string): string | undefined {
+/** A language's name in `locale`, when this browser has one: to search, never to show. */
+function nameIn(locale: string, tag: string): string | undefined {
   let reader = readers.get(locale);
   if (reader === undefined) {
     reader = Intl.DisplayNames.supportedLocalesOf([locale]).length ? new Intl.DisplayNames([locale], { type: "language", fallback: "none" }) : null;
@@ -63,10 +64,13 @@ export async function findLanguages(query: string, corpus: readonly string[], li
 
   const near = [...new Set([i18n.language || "en", ...navigator.languages.map((l) => l.split("-")[0]!), "en"])];
   // Not reached: the browser's own names still do.
+  await loadLanguageNames();
   const more = await import("./language-more-names").then((m) => m.MORE_NAMES, () => null);
   for (const tag of tags) {
     note(tag, languageName(tag), 0);
     note(tag, KNOWN_LANGUAGES.get(tag), 0);
+    note(tag, translatedName(tag), 1);
+    note(tag, translatedName(tag, "en"), 1);
     for (const name of more?.get(tag) ?? []) note(tag, name, 1);
     for (const locale of near) note(tag, nameIn(locale, tag), 1);
   }

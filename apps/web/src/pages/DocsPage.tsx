@@ -41,7 +41,7 @@ export function DocsPage({ page }: { page: string | null }) {
   const current = page === null ? DOC_PAGES[0]! : DOC_PAGES.find((p) => p.slug === page);
   const html = useMemo(() => (current ? (marked.parse(current.markdown) as string) : ""), [current]);
 
-  usePageTitle(current?.title, t("nav.docs"));
+  usePageTitle(current && t(`docs.titles.${current.slug}`), t("nav.docs"));
   useEffect(() => {
     const hash = decodeURIComponent(window.location.hash.slice(1));
     const target = hash ? document.getElementById(hash) : null;

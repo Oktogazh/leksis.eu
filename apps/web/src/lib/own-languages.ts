@@ -32,6 +32,15 @@ export function progressOf(e: EditionSummary): { done: number; total: number; sh
   return { done, total, share: total ? Math.min(done / total, done < total ? 0.999 : 1) : 1 };
 }
 
+/**
+ * How many sentences a corpus has: the fewest and the most a language needs. They differ where some are
+ * left out for some languages (plural forms). Not the corpus's `addresses`, which count withdrawn ones too.
+ */
+export function sentenceRange(editions: readonly EditionSummary[]): { least: number; most: number } {
+  const totals = editions.map((e) => progressOf(e).total);
+  return totals.length ? { least: Math.min(...totals), most: Math.max(...totals) } : { least: 0, most: 0 };
+}
+
 /** `CC-BY-SA-4.0` as people know it, with its page. */
 export function licenceName(licence: string): { name: string; url: string | null } {
   const m = /^CC-((?:BY|NC|SA|ND)(?:-(?:NC|SA|ND))*)-(\d\.\d)$/.exec(licence);

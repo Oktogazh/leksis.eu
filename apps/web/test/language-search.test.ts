@@ -28,6 +28,10 @@ test("the languages Chrome has no name for are found as well", async () => {
   }
 });
 
+test("a language only we name is found in French and in English", async () => {
+  for (const q of ["arabe mésopotamien", "Mesopotamian"]) assert.equal((await findLanguages(q, [...CORPUS, "acm"]))[0]?.tag, "acm", q);
+});
+
 test("a code without a name can be added; a word that is no code finds nothing", async () => {
   assert.deepEqual(await findLanguages("zzg", CORPUS), [{ tag: "zzg", match: null }]);
   assert.deepEqual(await findLanguages("nosuchlanguage", CORPUS), []);

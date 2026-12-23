@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { CorpusViewResponse, EditionSummary } from "@leksis/types";
 import { useSession } from "../auth/SessionProvider";
 import { addLanguage } from "../lib/corpus-client";
-import { useLanguageName } from "../lib/language-names";
+import { translatedName, useLanguageName } from "../lib/language-names";
 import { findLanguages, type FoundLanguage } from "../lib/language-search";
 import { HttpError } from "../lib/learn-client";
 import { progressOf, useOwnLanguages } from "../lib/own-languages";
@@ -84,12 +84,14 @@ export function LanguagePicker({ view }: { view: CorpusViewResponse }) {
     const p = e && progressOf(e);
     const isSource = tag === corpus.sourceLanguage;
     const label = name(tag);
+    // The name that was found, else the one in the interface language: a name in itself says nothing to many.
+    const other = match && match.toLowerCase() !== label.toLowerCase() ? match : translatedName(tag, i18n.language);
     return (
       <li key={tag} className="flex items-center gap-3 py-2.5">
         <div className="min-w-0 flex-1">
           <p className="break-words text-content">
             <bdi className="font-medium">{label}</bdi>{" "}
-            {match && match.toLowerCase() !== label.toLowerCase() && <bdi className="text-sm text-content-muted">{match} </bdi>}
+            {other && other.toLowerCase() !== label.toLowerCase() && <bdi className="text-sm text-content-muted">{other} </bdi>}
             <span className="text-xs text-content-subtle">{tag}</span>
           </p>
           {e && p && !isSource && (

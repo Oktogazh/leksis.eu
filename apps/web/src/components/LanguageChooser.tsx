@@ -2,15 +2,14 @@ import { useEffect, useRef, type ReactNode, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import type { LanguageView } from "@leksis/types";
 import { touchScreen } from "../lib/device";
-import { useLanguageName } from "../lib/language-names";
-import { nameIn } from "../lib/language-search";
+import { translatedName, useLanguageName } from "../lib/language-names";
 import { LanguageSearchBar } from "./LanguageSearchBar";
 
 /** Rows for `LanguageSearchBar`, by code: each language named in itself, then in `locale` when that says more. */
 export function languageRows(tags: readonly string[], locale: string, name: (tag: string) => string): LanguageView[] {
   return [...new Set(tags)].sort((a, b) => (a < b ? -1 : 1)).map((tag) => {
     const endonym = name(tag);
-    const translated = nameIn(locale, tag);
+    const translated = translatedName(tag, locale);
     return { tag, endonym, ...(translated && translated.toLowerCase() !== endonym.toLowerCase() && { name: translated }) };
   });
 }

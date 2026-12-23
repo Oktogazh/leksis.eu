@@ -534,7 +534,7 @@ export function PlayPage({ course }: { course: string | null }) {
               <h2 className="text-sm font-semibold text-content">{t("learn.exerciseTitle")}</h2>
               <p className="mt-1 text-xs text-content-muted">{t("learn.exerciseNote")}</p>
               <ul className="mt-2 space-y-1 text-xs">
-                {round.isNew && !round.masks.some((m) => m.id === round.mask.id) && (
+                {round.isNew && result?.server && !round.masks.some((m) => m.id === round.mask.id) && (
                   <li className="text-content-muted">{t("learn.newGapNotStored")}</li>
                 )}
                 {round.masks.map((m) => (

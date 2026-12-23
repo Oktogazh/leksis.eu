@@ -16,7 +16,7 @@ import { fetchSentence, fetchSentences } from "../lib/corpus-client";
 import { useLanguageName } from "../lib/language-names";
 import { textDirection } from "../lib/language-search";
 import { fetchCorpus, HttpError } from "../lib/learn-client";
-import { progressOf } from "../lib/own-languages";
+import { progressOf, sentenceRange } from "../lib/own-languages";
 import { corpusPath, translatePath } from "../lib/routes";
 import { oneLine, whyNot } from "../lib/segment-check";
 import { draft, keepDraft, loginAsked, loginDropped, onTranslationsChange, ownText, placeOf, saveTranslation, stopAt, stoppedAt, translations } from "../lib/translations";
@@ -382,7 +382,7 @@ export function TranslatePage({ corpus, language }: { corpus: string; language: 
       () => undefined,
     );
   }, [arrived, corpus]);
-  const total = edition ? progressOf(edition).total : (absent ?? view?.corpus.addresses ?? 0);
+  const total = edition ? progressOf(edition).total : (absent ?? (view ? sentenceRange(view.editions).least : 0));
   const done = Math.min(total, (edition ? progressOf(edition).done : 0) + new Set([...fresh, ...waitingHere]).size);
   const { before, goal } = step(done, total);
   const reached = fresh.size > 0 && done === before;

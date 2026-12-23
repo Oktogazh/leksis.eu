@@ -4,6 +4,7 @@
 
 import { GLICKO2, GLICKO2_VERSION } from "@leksis/glicko";
 import { COURSE_FORMAT_VERSION, COURSE_LIMITS, LEARNING_SETTINGS, LISTENED_SHARE } from "@leksis/types";
+import type en from "../i18n/locales/en.json";
 import philosophy from "./philosophy.md?raw";
 import courses from "./courses.md?raw";
 import rating from "./rating.md?raw";
@@ -13,7 +14,8 @@ import plugins from "./plugins.md?raw";
 import buildingACourse from "./building-a-course.md?raw";
 
 export interface DocPage {
-  slug: string;
+  /** Its address, and the key of its title in the interface's language (`docs.titles`). */
+  slug: keyof (typeof en)["docs"]["titles"];
   title: string;
   markdown: string;
 }
@@ -37,7 +39,7 @@ export function fillSettings(markdown: string): string {
   });
 }
 
-const page = (slug: string, source: string): DocPage => {
+const page = (slug: DocPage["slug"], source: string): DocPage => {
   const markdown = fillSettings(source);
   const title = /^# (.+)$/m.exec(markdown)?.[1]?.trim() ?? slug;
   return { slug, title, markdown };

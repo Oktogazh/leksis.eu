@@ -1619,3 +1619,11 @@
 {"address":1654,"text":"Correct the translation","label":"learn.report.correctTranslation"}
 {"address":1655,"text":"Your correction is saved, thank you.","label":"learn.report.saved"}
 {"address":1656,"text":"This could not be sent: {{message}}","label":"learn.report.error"}
+{"address":1657,"text":"{{least}} to {{most}} sentences, depending on the language. Choose yours and translate.","label":"corpusView.ledeRange"}
+{"address":1658,"text":"Philosophy","label":"docs.titles.philosophy"}
+{"address":1659,"text":"Learning with a course","label":"docs.titles.courses"}
+{"address":1660,"text":"The rating algorithm","label":"docs.titles.rating"}
+{"address":1661,"text":"The corpus format","label":"docs.titles.corpus-format"}
+{"address":1662,"text":"The settings that build an exercise","label":"docs.titles.exercise-settings"}
+{"address":1663,"text":"Plugins: building, loading, selling","label":"docs.titles.plugins"}
+{"address":1664,"text":"Building a course","label":"docs.titles.building-a-course"}

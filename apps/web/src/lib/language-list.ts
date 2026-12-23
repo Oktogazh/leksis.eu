@@ -1,7 +1,8 @@
 // The languages offered by name when one is added to a corpus: every language the Unicode CLDR has a
 // name for (version 49.0), with its name in itself when known. Browsers cannot list the languages they
 // know, and few of them know a small language's own name. Any other language is added by its code.
-// Made from Node's Intl.DisplayNames over all the codes of two and three letters.
+// Made from Node's Intl.DisplayNames over all the codes of two and three letters. Unicode License v3
+// (public/unicode-license.txt). Their names in the interface's language: language-names-*.ts.
 const DATA = `
 aa,ab,ace,ach,ada,ady,ae,aeb,af:Afrikaans,afh,agq:Aghem,ain,ak:Akan,akk,akz,ale,aln,alt,am:አማርኛ,an,ang,ann,anp,apw,ar:العربية,arc,arn,aro,arp,arq,
 ars:اللهجة النجدية,arw,ary,arz,as:অসমীয়া,asa:Kipare,ase,ast:asturianu,atj,av,avk,awa,ay,az:azərbaycan,ba:башҡорт,bal,ban,bar,bas:Ɓàsàa,bax,bbc,bbj,
@@ -39,3 +40,13 @@ yi:ייִדיש,yo:Èdè Yorùbá,yrl:nheẽgatu,yue:粵語,za:Vahcuengh,zap,zbl
 export const KNOWN_LANGUAGES: ReadonlyMap<string, string> = new Map(
   DATA.split(",").map((e) => [e.split(":")[0]!.trim(), e.split(":")[1] ?? ""] as const),
 );
+
+/** Names in themselves of the other tags our corpora use, from CLDR as well. Not offered as languages to add. */
+export const VARIANT_NAMES: ReadonlyMap<string, string> = new Map([
+  ["ar-latn", "العربية (اللاتينية)"],
+  ["fa-af", "دری"],
+  ["ks-deva", "कॉशुर (देवनागरी)"],
+  ["tl", "Filipino"],
+  ["zh-hans", "简体中文"],
+  ["zh-hant", "繁體中文"],
+]);

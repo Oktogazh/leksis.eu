@@ -1148,6 +1148,7 @@
     "citation": "Citation",
     "lede_one": "{{count}} sentence, the same in every language. Choose yours and translate.",
     "lede_other": "{{count}} sentences, the same in every language. Choose yours and translate.",
+    "ledeRange": "{{least}} to {{most}} sentences, depending on the language. Choose yours and translate.",
     "languages": "Languages",
     "addLanguage": "Add a language",
     "find": "Type the name of a language",
@@ -1166,7 +1167,16 @@
     "label": "Docs sections",
     "inEnglish": "These pages are in English.",
     "notFound": "There is no docs page called “{{page}}”.",
-    "backToFirst": "Open the first page"
+    "backToFirst": "Open the first page",
+    "titles": {
+      "philosophy": "Philosophy",
+      "courses": "Learning with a course",
+      "rating": "The rating algorithm",
+      "corpus-format": "The corpus format",
+      "exercise-settings": "The settings that build an exercise",
+      "plugins": "Plugins: building, loading, selling",
+      "building-a-course": "Building a course"
+    }
   },
   "progress": {
     "title": "Your progress",

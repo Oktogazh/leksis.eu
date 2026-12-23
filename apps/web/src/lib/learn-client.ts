@@ -10,6 +10,7 @@
 
 import { comparer } from "@leksis/glicko";
 import {
+  checkGap,
   chooseGap,
   LEARNER_SESSION_HEADER,
   learnerTarget,
@@ -314,6 +315,10 @@ async function fetchRound({ language, course }: RoundSource, hints: readonly str
   }
 }
 
+/** Whether a round kept ahead can still be played: not for long, nor with a gap today's rules refuse. */
+const playable = (r: Round): boolean =>
+  Date.now() - r.receivedAt < RESERVE_MAX_AGE_MS && checkGap(r.item.text, r.item.language, r.mask.start, r.mask.end).ok;
+
 /** The next round: from the server when online, from the reserve otherwise. Null when nothing is left. */
 export async function nextRound(source: RoundSource, hints: readonly string[]): Promise<Round | null> {
   const { language } = source;
@@ -330,7 +335,7 @@ export async function nextRound(source: RoundSource, hints: readonly string[]): 
       if (!unreachable(err)) throw err;
     }
   }
-  const reserve = (S.reserve[key] ?? []).filter((r) => Date.now() - r.receivedAt < RESERVE_MAX_AGE_MS);
+  const reserve = (S.reserve[key] ?? []).filter(playable);
   const round = reserve.shift() ?? null;
   S = { ...S, reserve: { ...S.reserve, [key]: reserve } };
   save();
@@ -348,7 +353,7 @@ export async function fillReserve(source: RoundSource, hints: readonly string[])
   if (filling || !online()) return;
   filling = true;
   try {
-    const kept = (S.reserve[key] ?? []).filter((r) => Date.now() - r.receivedAt < RESERVE_MAX_AGE_MS && r.hintLanguage === hint);
+    const kept = (S.reserve[key] ?? []).filter((r) => playable(r) && r.hintLanguage === hint);
     const fresh: Round[] = [];
     while (kept.length + fresh.length < RESERVE_SIZE) {
       const round = await fetchRound(source, hints).catch(() => null);
@@ -357,7 +362,7 @@ export async function fillReserve(source: RoundSource, hints: readonly string[])
       fresh.push(round);
     }
     // Re-read the reserve: a round may have been taken from it while we were fetching.
-    const now = (S.reserve[key] ?? []).filter((r) => Date.now() - r.receivedAt < RESERVE_MAX_AGE_MS && r.hintLanguage === hint);
+    const now = (S.reserve[key] ?? []).filter((r) => playable(r) && r.hintLanguage === hint);
     S = { ...S, reserve: { ...S.reserve, [key]: [...now, ...fresh].slice(0, RESERVE_SIZE) } };
     save();
   } finally {
@@ -368,8 +373,10 @@ export async function fillReserve(source: RoundSource, hints: readonly string[])
 export interface AnswerResult {
   verdict: AttemptVerdict;
   solution: string | null;
-  /** The server's answer, or null when the attempt waits in the offline queue. */
+  /** The server's answer, or null when the attempt waits in the offline queue or was refused. */
   server: AttemptResponse | null;
+  /** The server no longer takes this gap: nothing is kept of the round, and the gap is not played again. */
+  refused?: true;
 }
 
 /** The server's scoring (apps/api/src/learning/masks.ts), for a verdict shown offline. */
@@ -447,7 +454,7 @@ export async function answer(round: Round, text: string, attempt: 1 | 2, hintSho
     // verdict locally instead of losing it. Nothing is rated or stored.
     if (err instanceof HttpError && (err.status === 400 || err.status === 404 || err.status === 409)) {
       const verdict = localVerdict(round, text, attempt, hintShown);
-      return { verdict, solution: verdict === "almost" ? null : (round.mask.answers[0] ?? null), server: null };
+      return { verdict, solution: verdict === "almost" ? null : (round.mask.answers[0] ?? null), server: null, refused: true };
     }
     throw err;
   }
