@@ -7,6 +7,7 @@ import { Link } from "../components/Link";
 import { fetchPlugin, HttpError } from "../lib/learn-client";
 import { useLanguageName } from "../lib/language-names";
 import { corpusPath, learnPath, storePath } from "../lib/routes";
+import { usePageTitle } from "../lib/page-title";
 import { PluginBadges, pluginLanguages } from "./StorePage";
 
 /** A plugin of the store: its course if it has one, its corpora, certification and licence if any. */
@@ -25,6 +26,7 @@ export function PluginPage({ pluginKey }: { pluginKey: string }) {
       .catch((err: Error) => setError(err instanceof HttpError && err.status === 404 ? t("store.notFound") : err.message));
   }, [pluginKey, t]);
 
+  usePageTitle(plugin?.title, t("nav.store"));
   const n = (x: number) => x.toLocaleString(i18n.language);
   const langs = plugin ? pluginLanguages(plugin) : [];
   const licences = [...new Set((plugin?.corpora ?? []).flatMap((c) => c.licence ?? []))];

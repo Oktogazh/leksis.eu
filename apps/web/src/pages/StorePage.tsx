@@ -7,6 +7,7 @@ import { fetchPlugins } from "../lib/learn-client";
 import { useLanguageName } from "../lib/language-names";
 import { useOwnLanguages } from "../lib/own-languages";
 import { corpusPath, navigateTo, pluginPath } from "../lib/routes";
+import { usePageTitle } from "../lib/page-title";
 
 export function pluginLanguages(p: PluginSummary): string[] {
   return [...new Set(p.corpora.flatMap((c) => c.languages))];
@@ -88,6 +89,7 @@ function TranslateSection({ plugins }: { plugins: PluginSummary[] }) {
 /** The corpus store (ADR-0022 §9): plugin cards with filters, like a plugin library. */
 export function StorePage() {
   const { t, i18n } = useTranslation();
+  usePageTitle(t("nav.store"));
   const name = useLanguageName();
   const [plugins, setPlugins] = useState<PluginSummary[] | null>(null);
   const [error, setError] = useState("");

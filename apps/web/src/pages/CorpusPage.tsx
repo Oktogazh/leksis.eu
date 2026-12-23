@@ -10,6 +10,7 @@ import { useLanguageName } from "../lib/language-names";
 import { fetchCorpus, HttpError } from "../lib/learn-client";
 import { licenceName, progressOf } from "../lib/own-languages";
 import { corpusPath, pluginPath, translatePath } from "../lib/routes";
+import { usePageTitle } from "../lib/page-title";
 
 /**
  * A corpus (translation plan §4): its languages, each with its progress and the way to translate it, and
@@ -31,6 +32,9 @@ export function CorpusPage({ corpusKey, language }: { corpusKey: string; languag
       stale = true;
     };
   }, [corpusKey, t]);
+
+  const name = useLanguageName();
+  usePageTitle(view && language ? name(normalizeLanguageTag(language)) : null, view?.corpus.title, t("nav.store"));
 
   // A plugin that is only this corpus has nothing to go back to: the Store then.
   const back = !view ? null : language ? { href: corpusPath(corpusKey), title: view.corpus.title } : view.plugin.title === view.corpus.title ? { href: "/store", title: t("nav.store") } : { href: pluginPath(view.plugin.key), title: view.plugin.title };

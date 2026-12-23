@@ -17,6 +17,7 @@ import {
   type RepoRecord,
   type RepoRecords,
 } from "../lib/pds-repo";
+import { usePageTitle } from "../lib/page-title";
 
 interface UserPageProps {
   /** The AT identifier from /user/<id>: a DID, or a handle to resolve. */
@@ -150,6 +151,7 @@ export function UserPage({
   // handle, so a PDS hiccup does not blank out one's own name.
   const handle = actor?.handle ?? (isOwn ? sessionHandle : null);
   const name = actor?.displayName ?? handle ?? actor?.did ?? id;
+  usePageTitle(name, t("nav.dictionary"));
   // Tags the profile lists that Leksis knows about keep their name; one that
   // was removed, or that no record has registered, still shows as its tag
   // rather than vanishing from the user's own declaration.

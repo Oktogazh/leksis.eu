@@ -6,6 +6,7 @@ import { SourceEditorDialog } from "../components/SourceEditorDialog";
 import { fetchCurrentSourceRecord } from "../lib/api";
 import { fetchSource, forgetSource, type ResolvedSource } from "../lib/source-record";
 import { navigateTo, userPath } from "../lib/routes";
+import { usePageTitle } from "../lib/page-title";
 
 const SYNC_POLL_MS = 3_000;
 const SYNC_POLL_MAX_TRIES = 20; // ~60s of PDS → Jetstream → ArangoDB latency
@@ -89,6 +90,7 @@ export function SourcePage({ oclc, languages, onOpenLanguage }: SourcePageProps)
   }, [syncing, oclc]);
 
   const record = resolved?.record ?? null;
+  usePageTitle(record && (record.citation.short || record.title), t("nav.dictionary"));
   const languageName = (tag: string) => {
     return endonymIn(languages, tag);
   };

@@ -27,6 +27,7 @@ import { noteRound } from "../lib/practice";
 import { graphemes, splitAtMaskWord } from "../lib/learn-masks";
 import { learnPath, navigateTo, pluginPath, storePath } from "../lib/routes";
 import { useVirtualKeyboard } from "../lib/virtual-keyboard";
+import { usePageTitle } from "../lib/page-title";
 
 type Phase = "loading" | "answer" | "almost" | "done" | "empty" | "error" | "closed";
 
@@ -305,6 +306,7 @@ export function LearnPage({ course }: { course: string | null }) {
   // One level for the whole page, the language bar included: never the one a round began with.
   const rating = study ? ratings[study] : undefined;
   const name = useLanguageName();
+  usePageTitle(course && ofCourse ? courseTitle(ofCourse, i18n.language) : study && name(study), t("nav.learn"));
   const parts = round ? splitAtMaskWord(round.item.text, round.item.language, round.mask) : null;
   slotsRef.current = parts?.slots ?? 0;
   const missed = phase === "done" && result?.verdict === "wrong" && given.trim() && given.trim() !== "?";

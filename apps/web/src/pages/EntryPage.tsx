@@ -45,6 +45,7 @@ import { fetchEntryRecord } from "../lib/atproto-record";
 import { fetchLanguageGrammar } from "../lib/language-grammar";
 import { fetchParadigms, paradigmsReaching, type ResolvedParadigm } from "../lib/paradigms";
 import { forgetSource } from "../lib/source-record";
+import { usePageTitle } from "../lib/page-title";
 
 /**
  * A stable empty list for an entry that writes out no form of its own. A fresh
@@ -502,6 +503,8 @@ export function EntryPage({
     }
     return { wholeEntry: whole, senseExtras: extras };
   }, [relations, record, view, languages, onOpenEntry, did, t]);
+
+  usePageTitle(state === "deleted" ? t("entry.deletedTitle") : record?.orthography[0], t("nav.dictionary"));
 
   return (
     <div className="mt-6 flex flex-col">

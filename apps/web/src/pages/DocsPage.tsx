@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Marked } from "marked";
 import { DOC_PAGES } from "../docs";
 import { docsPath, navigateTo } from "../lib/routes";
+import { usePageTitle } from "../lib/page-title";
 
 /** Heading anchors, so a page can link to `#the-life-of-a-mask`. */
 export const headingId = (text: string): string =>
@@ -40,8 +41,8 @@ export function DocsPage({ page }: { page: string | null }) {
   const current = page === null ? DOC_PAGES[0]! : DOC_PAGES.find((p) => p.slug === page);
   const html = useMemo(() => (current ? (marked.parse(current.markdown) as string) : ""), [current]);
 
+  usePageTitle(current?.title, t("nav.docs"));
   useEffect(() => {
-    document.title = current ? `${current.title} · Leksis docs` : "Leksis docs";
     const hash = decodeURIComponent(window.location.hash.slice(1));
     const target = hash ? document.getElementById(hash) : null;
     if (target) target.scrollIntoView();

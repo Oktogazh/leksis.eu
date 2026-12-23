@@ -21,6 +21,7 @@ import type { DraftState, DraftSync } from "../lib/draft-sync";
 import { fetchEditorView, fetchSentences, lessonSource } from "../lib/editor-client";
 import { docsPath, editPath, lessonPath, navigateTo } from "../lib/routes";
 import { roundSecond, setTimecode } from "../lib/timecode-edit";
+import { usePageTitle } from "../lib/page-title";
 
 const APPLE = /Mac|iPhone|iPad/.test(navigator.platform);
 const KEY = APPLE ? "⌘ Enter" : "Ctrl Enter";
@@ -117,12 +118,7 @@ function Editor({
   const place = view ? view.fields.lessons.indexOf(lesson.id) : -1;
   const [previous, next] = place < 0 ? [] : [view!.fields.lessons[place - 1], view!.fields.lessons[place + 1]];
   const title = pickText(lesson.title, i18n.language, languages) || t("editor.noTitle", { id: lesson.id });
-  useEffect(() => {
-    document.title = t("editor.docTitle", { course: title });
-    return () => {
-      document.title = "Leksis";
-    };
-  }, [title, t]);
+  usePageTitle(t("editor.docTitle", { course: title }));
 
   /** The course's own rules, on what is written now: dead links, moments after the end… */
   const issues = useMemo(() => {

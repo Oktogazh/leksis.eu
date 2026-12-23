@@ -10,6 +10,7 @@ import { Link } from "../components/Link";
 import { HttpError, localState, onLocalChange } from "../lib/learn-client";
 import { noteLesson, progressChanged } from "../lib/practice";
 import { learnPath, lessonPath, pluginPath } from "../lib/routes";
+import { usePageTitle } from "../lib/page-title";
 
 /** While playing: how often what was heard is kept in the browser, and sent. */
 const KEEP_EVERY_MS = 3_000;
@@ -156,12 +157,7 @@ function Lesson({ lesson, asOwner }: { lesson: LessonView; asOwner: boolean }) {
     };
   }, [plugin, lesson.id, duration, send]);
 
-  useEffect(() => {
-    document.title = `${title} · ${ofCourse}`;
-    return () => {
-      document.title = "Leksis";
-    };
-  }, [title, ofCourse]);
+  usePageTitle(title, ofCourse);
 
   // The address: a second of the recording, or a place in the text. It plays only when a click led
   // here; an address opened from elsewhere waits for the learner.

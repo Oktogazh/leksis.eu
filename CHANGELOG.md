@@ -14,6 +14,7 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 - **The hint speaks the reader's language**: the interface's first, then those the person knows, then the
   browser's, then any there is (`hintElse` on `GET /learn/next`). A choice made by hand wins and is kept; when
   it has no translation, the page offers another in one tap. In a course, its lessons' language stays first.
+- **The browser's title follows the page everywhere**, in the interface language. It no longer stays "Leksis docs".
 
 ## Translating, correcting and voting (unreleased)
 

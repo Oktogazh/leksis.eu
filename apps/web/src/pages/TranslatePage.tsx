@@ -18,6 +18,7 @@ import { fetchCorpus, HttpError } from "../lib/learn-client";
 import { licenceName, progressOf } from "../lib/own-languages";
 import { corpusPath, translatePath } from "../lib/routes";
 import { draft, keepDraft, loginAsked, onTranslationsChange, ownText, placeOf, saveTranslation, stopAt, stoppedAt, translations, wasTold } from "../lib/translations";
+import { usePageTitle } from "../lib/page-title";
 
 /** Sentences fetched ahead, so that the next one shows at once. */
 const AHEAD = 20;
@@ -361,6 +362,7 @@ export function TranslatePage({ corpus, language }: { corpus: string; language: 
   const licence = view?.corpus.licence ? licenceName(view.corpus.licence) : null;
   const savedText = saved && ownText(corpus, language, saved.address);
   const title = t("translating.title", { language: name(language) });
+  usePageTitle(title, view?.corpus.title);
 
   return (
     <main id="main-content" className="mx-auto w-full max-w-2xl flex-1 px-4 py-4 sm:px-6 sm:py-6">

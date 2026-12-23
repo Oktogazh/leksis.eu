@@ -29,6 +29,7 @@ import { fetchLanguageRecord } from "../lib/atproto-record";
 import { draftFromRecord } from "../lib/grammar-draft";
 import { forgetLanguageGrammar } from "../lib/language-grammar";
 import { navigateTo, sourcePath } from "../lib/routes";
+import { usePageTitle } from "../lib/page-title";
 
 const SYNC_POLL_MS = 3_000;
 const SYNC_POLL_MAX_TRIES = 20; // ~60s of PDS → Jetstream → ArangoDB latency
@@ -259,6 +260,7 @@ export function LanguagePage({ tag, languages, onOpenEntry }: LanguagePageProps)
   }
 
   const languageName = language !== null ? endonym(language) : endonymIn([], tag);
+  usePageTitle(languageName, t("nav.dictionary"));
   /**
    * Everything withheld from results and awaiting repair. The counts are the
    * true total; `parkedRelations` is the capped queue, so the two differ

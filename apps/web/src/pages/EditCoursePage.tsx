@@ -13,6 +13,7 @@ import type { DraftState, DraftSync } from "../lib/draft-sync";
 import { checkWorkingCopy, discardChanges, exportCourse, fetchEditorView, fieldsSource } from "../lib/editor-client";
 import { useLanguageName } from "../lib/language-names";
 import { editPath, navigateTo, pluginPath } from "../lib/routes";
+import { usePageTitle } from "../lib/page-title";
 
 /** The editor of a plugin's course, for its owner: its fields, its lessons, publication. */
 export function EditCoursePage({ plugin }: { plugin: string }) {
@@ -86,12 +87,7 @@ function Editor({
     [known, i18n.language, languages, t],
   );
   const title = pickText(fields.title ?? {}, i18n.language, languages) || view.pluginTitle;
-  useEffect(() => {
-    document.title = t("editor.docTitle", { course: title });
-    return () => {
-      document.title = "Leksis";
-    };
-  }, [title, t]);
+  usePageTitle(t("editor.docTitle", { course: title }));
 
   const description = fields.description?.[language] ?? "";
   const text = useCourseText(description, plugin);

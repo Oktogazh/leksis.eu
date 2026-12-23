@@ -8,6 +8,7 @@ import { fetchMe, localState, onLocalChange, playedLanguages, setHidden } from "
 import { layoutRadar, LINE_HEIGHT, radarAngle } from "../lib/radar-layout";
 import { navigateTo, progressPath } from "../lib/routes";
 import { useWidth } from "../lib/use-width";
+import { usePageTitle } from "../lib/page-title";
 
 interface Row {
   language: string;
@@ -83,6 +84,7 @@ export function ProgressPage({ language: open }: { language: string | null }) {
   }
 
   const name = useLanguageName();
+  usePageTitle(open && name(open), t("nav.progress"));
   const [chart, width] = useWidth();
   const layout = useMemo(
     () => (width > 0 && rows.length > 0 ? layoutRadar(rows.map((x) => name(x.language)), width, textMeasurer()) : null),

@@ -38,6 +38,7 @@ import {
   SEARCH_KINDS,
   type SearchKind,
 } from "../lib/search-kind";
+import { usePageTitle } from "../lib/page-title";
 
 const SYNC_POLL_MS = 3_000;
 const SYNC_POLL_MAX_TRIES = 20; // ~60s of PDS → Jetstream → ArangoDB latency
@@ -394,6 +395,8 @@ export function HomePage() {
    * anything.
    */
   const reading = route.kind !== "search";
+  // An entry, a language, a person or a source gives its own.
+  usePageTitle(reading ? null : t("nav.dictionary"));
 
   // A CONNECTED user with no profile record yet is onboarded here, inside the
   // homepage: the search surface is replaced by the onboarding flow until the
