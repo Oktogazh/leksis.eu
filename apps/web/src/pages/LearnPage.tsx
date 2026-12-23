@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { LEARNING_SETTINGS, type ContestReason, type ContestResponse, type PlayableLanguage, type Rating } from "@leksis/types";
+import { LEARNING_SETTINGS, type ContestReason, type ContestResponse, type PlayableLanguage } from "@leksis/types";
 import { CourseBanner } from "../components/CourseBanner";
 import { LanguageBar } from "../components/LanguageBar";
 import { Link } from "../components/Link";
@@ -80,14 +80,12 @@ function ContestPanel({
   result,
   typed,
   contests,
-  onContested,
 }: {
   round: Round;
   result: AnswerResult;
   /** The learner's last answer holds letters: it may fit the sentence too. */
   typed: boolean;
   contests: number;
-  onContested: (rating: Rating) => void;
 }) {
   const { t } = useTranslation();
   const [done, setDone] = useState<(ContestResponse & { reason: ContestReason }) | null>(null);
@@ -102,7 +100,6 @@ function ContestPanel({
     try {
       const res = await contest(attempt, reason, round.item.language);
       setDone({ ...res, reason });
-      onContested(res.learner);
     } catch (err) {
       setError(t("learn.contestError", { message: err instanceof Error ? err.message : String(err) }));
     } finally {
@@ -158,7 +155,6 @@ export function LearnPage({ course }: { course: string | null }) {
   const [result, setResult] = useState<AnswerResult | null>(null);
   /** What the learner submitted last, shown beside the correction. */
   const [given, setGiven] = useState("");
-  const [restored, setRestored] = useState<Rating | null>(null);
   const [busy, setBusy] = useState(false);
   const [queued, setQueued] = useState(() => localState().queue.length);
   const [contests, setContests] = useState(() => localState().contests);
@@ -224,7 +220,6 @@ export function LearnPage({ course }: { course: string | null }) {
     setHintShown(false);
     setResult(null);
     setGiven("");
-    setRestored(null);
     try {
       // The server draws from the lessons it knows are finished.
       if (course) await syncLessons();
@@ -297,7 +292,9 @@ export function LearnPage({ course }: { course: string | null }) {
     else void submit(value);
   }
 
-  const rating = restored ?? result?.server?.learner.after ?? (round?.item.language === study ? round?.learner : undefined) ?? (study ? localState().ratings[study] : undefined);
+  // One level for the whole page, the language bar included: never the one a round began with.
+  const { ratings } = useSyncExternalStore(onLocalChange, localState);
+  const rating = study ? ratings[study] : undefined;
   const name = useLanguageName();
   const parts = round ? splitAtMaskWord(round.item.text, round.item.language, round.mask) : null;
   slotsRef.current = parts?.slots ?? 0;
@@ -463,7 +460,7 @@ export function LearnPage({ course }: { course: string | null }) {
                 <p className="text-xs text-content-subtle">{t("learn.origin", { corpus: round.item.origin.corpus, address: round.item.origin.address })}</p>
               )}
               {phase === "done" && result?.verdict === "wrong" && (
-                <ContestPanel round={round} result={result} typed={/\p{L}/u.test(given)} contests={contests} onContested={setRestored} />
+                <ContestPanel round={round} result={result} typed={/\p{L}/u.test(given)} contests={contests} />
               )}
               {round.offline && <p className="text-xs text-content-subtle">{t("learn.offlineRound")}</p>}
 

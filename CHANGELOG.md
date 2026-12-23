@@ -139,6 +139,10 @@ that teaches.
   - A new gap starts by the share of its word that it hides (`gapSpan`, `ungraded`), not by its kind;
     `maskStart`, `maskOffset` and `newGapAbove` are gone. Gaps already played keep their rating.
   - Half of the rounds on a stored one-letter gap play a new gap of the sentence instead (`varyLetters`).
+- **The level no longer jumps back at the start of a round.** The page showed the level the finished
+  round had begun with until the next one arrived. The round, the language bar and `/progress` now share one
+  level, and an answer of the server that left before a round was rated cannot bring an older one back.
+  Answers given offline update it as soon as they are sent (`apps/web/test/levels.test.ts`).
 
 ## Before Christmas: levels, contests, languages (unreleased)
 

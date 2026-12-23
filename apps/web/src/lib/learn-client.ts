@@ -42,7 +42,7 @@ import { provisionalMask } from "./learn-masks";
 
 export { HttpError, OfflineError };
 
-const BASE = (import.meta.env.VITE_API_URL ?? "/api").replace(/\/$/, "");
+const BASE = (import.meta.env?.VITE_API_URL ?? "/api").replace(/\/$/, "");
 const STORAGE_KEY = "leksis.learn.v1";
 const RESERVE_SIZE = 3;
 const RESERVE_MAX_AGE_MS = 23 * 3600e3;
@@ -67,6 +67,8 @@ export interface Round {
 
 interface QueuedAttempt extends AttemptRequest {
   queuedAt: string;
+  /** The language played. Absent from answers kept before 2026-12-23. */
+  language?: string;
 }
 
 interface LocalState {
@@ -74,7 +76,7 @@ interface LocalState {
   learner: string | null;
   queue: QueuedAttempt[];
   reserve: Record<string, Round[]>;
-  /** Last known rating per studied language, shown offline. */
+  /** The latest known level per studied language: the one every page shows (`moved`, `takeLearner`). */
   ratings: Record<string, Rating>;
   /** The learner as the server last gave them, brought up to date by each answer. */
   me: LearnerView | null;
@@ -183,6 +185,52 @@ export async function http<T>(method: string, path: string, body?: unknown): Pro
   }
 }
 
+// ---- levels --------------------------------------------------------------------------------
+
+// The server's answers can cross on a slow network. One that left before a round was rated, and
+// arrives after, holds an older level: it must not be shown over the newer one.
+let rating = 0;
+let ratingChanges = 0;
+/** Run a call that moves a level, `S` included. */
+async function ratingCall<T>(f: () => Promise<T>): Promise<T> {
+  rating++;
+  ratingChanges++;
+  try {
+    return await f();
+  } finally {
+    rating--;
+    ratingChanges++;
+  }
+}
+/** Call it before a read: it then tells whether the levels read are still the latest. */
+function levelReader(): () => boolean {
+  const at = rating ? null : ratingChanges;
+  return () => at === ratingChanges;
+}
+
+/** A round or a contest moved a level. */
+function moved(language: string, r: Rating, played: boolean): void {
+  const me = S.me ?? { learner: S.learner ?? "", did: null, known: [], languages: {} };
+  const before = me.languages[language];
+  const plays = (before?.plays ?? 0) + (played ? 1 : 0);
+  const lastPlayedAt = played ? new Date().toISOString() : (before?.lastPlayedAt ?? null);
+  S = {
+    ...S,
+    ratings: { ...S.ratings, [language]: r },
+    // Reading a level is not playing: a language never played stays out of the learner's list.
+    me: played || before ? { ...me, languages: { ...me.languages, [language]: { rating: r, plays, lastPlayedAt } } } : S.me,
+  };
+}
+
+/** Keep a view of the learner the server gave; the levels in it only if they are the latest. */
+function takeLearner(me: LearnerView, latest: boolean): LearnerView {
+  if (!latest) me = { ...me, languages: { ...me.languages, ...S.me?.languages } };
+  const ratings = latest ? Object.fromEntries(Object.entries(me.languages).map(([language, v]) => [language, v.rating])) : {};
+  S = { ...S, me, ratings: { ...S.ratings, ...ratings } };
+  save();
+  return me;
+}
+
 // ---- offline queue ---------------------------------------------------------------------
 
 let syncing: Promise<void> | null = null;
@@ -190,10 +238,13 @@ export function synchronize(): Promise<void> {
   if (syncing || !S.queue.length || !online()) return syncing ?? Promise.resolve();
   syncing = (async () => {
     while (S.queue.length) {
-      const { queuedAt: _q, ...attempt } = S.queue[0]!;
+      const { queuedAt: _q, language, ...attempt } = S.queue[0]!;
       void _q;
       try {
-        await http<AttemptResponse>("POST", "/learn/attempts", attempt);
+        await ratingCall(async () => {
+          const res = await http<AttemptResponse>("POST", "/learn/attempts", attempt);
+          if (language) moved(language, res.learner.after, res.score !== null);
+        });
       } catch (err) {
         if (err instanceof OfflineError) break;
         if (err instanceof HttpError && (err.status === 429 || err.status >= 500)) break;
@@ -260,8 +311,9 @@ export async function nextRound(source: RoundSource, hint: string | null): Promi
   await synchronize();
   if (online()) {
     try {
+      const latest = levelReader();
       const round = await fetchRound(source, hint);
-      S = { ...S, ratings: { ...S.ratings, [language]: round.learner } };
+      if (latest()) moved(language, round.learner, false);
       save();
       return round;
     } catch (err) {
@@ -277,15 +329,6 @@ export async function nextRound(source: RoundSource, hint: string | null): Promi
 
 /** The kept view with a language shown again: answering in it does that on the server too. */
 const unhidden = (me: LearnerView, language: string): LearnerView => ({ ...me, hidden: (me.hidden ?? []).filter((l) => l !== language) });
-
-/** The kept view of the learner after a round or a contest moved a rating. */
-function rated(language: string, rating: Rating, played: boolean): LearnerView {
-  const me = S.me ?? { learner: S.learner ?? "", did: null, known: [], languages: {} };
-  const before = me.languages[language];
-  const plays = (before?.plays ?? 0) + (played ? 1 : 0);
-  const lastPlayedAt = played ? new Date().toISOString() : (before?.lastPlayedAt ?? null);
-  return { ...me, languages: { ...me.languages, [language]: { rating, plays, lastPlayedAt } } };
-}
 
 let filling = false;
 /** Keep a few rounds ahead for offline play. Called after a round is over. */
@@ -340,10 +383,13 @@ function earned(verdict: AttemptVerdict, hintShown: boolean): number {
 /** Contest a lost round (it needs the server's attempt key, so it is online only). Spends one contest. */
 export async function contest(attempt: string, reason: ContestReason, language: string): Promise<ContestResponse> {
   if (S.contests < 1) throw new HttpError(403, "no contest left");
-  const res = await http<ContestResponse>("POST", `/learn/attempts/${encodeURIComponent(attempt)}/contest`, { reason });
-  S = { ...S, contests: S.contests - 1, ratings: { ...S.ratings, [language]: res.learner }, me: rated(language, res.learner, false) };
-  save();
-  return res;
+  return ratingCall(async () => {
+    const res = await http<ContestResponse>("POST", `/learn/attempts/${encodeURIComponent(attempt)}/contest`, { reason });
+    moved(language, res.learner, false);
+    S = { ...S, contests: S.contests - 1 };
+    save();
+    return res;
+  });
 }
 
 export async function answer(round: Round, text: string, attempt: 1 | 2, hintShown: boolean): Promise<AnswerResult> {
@@ -359,7 +405,7 @@ export async function answer(round: Round, text: string, attempt: 1 | 2, hintSho
     playedAt: new Date().toISOString(),
   };
   const queue = (): AnswerResult => {
-    S = { ...S, queue: [...S.queue, { ...body, queuedAt: new Date().toISOString() }] };
+    S = { ...S, queue: [...S.queue, { ...body, language: round.item.language, queuedAt: new Date().toISOString() }] };
     save();
     const verdict = localVerdict(round, text, attempt, hintShown);
     S = { ...S, contests: earned(verdict, hintShown) };
@@ -367,18 +413,17 @@ export async function answer(round: Round, text: string, attempt: 1 | 2, hintSho
     return { verdict, solution: verdict === "almost" ? null : (round.mask.answers[0] ?? null), server: null };
   };
   if (round.offline || !online()) return queue();
+  // Rounds played offline first, in the order they were played.
+  await synchronize();
   try {
-    const res = await http<AttemptResponse>("POST", "/learn/attempts", body);
-    const language = round.item.language;
-    const me = res.score !== null ? rated(language, res.learner.after, true) : S.me;
-    S = {
-      ...S,
-      ratings: { ...S.ratings, [language]: res.learner.after },
-      contests: earned(res.verdict, hintShown),
-      me: me && unhidden(me, language),
-    };
-    save();
-    return { verdict: res.verdict, solution: res.solution, server: res };
+    return await ratingCall(async () => {
+      const res = await http<AttemptResponse>("POST", "/learn/attempts", body);
+      const language = round.item.language;
+      moved(language, res.learner.after, res.score !== null);
+      S = { ...S, contests: earned(res.verdict, hintShown), me: S.me && unhidden(S.me, language) };
+      save();
+      return { verdict: res.verdict, solution: res.solution, server: res };
+    });
   } catch (err) {
     if (unreachable(err)) return queue();
     // A new gap the server refused (its word segmentation disagrees with this browser's, or the
@@ -395,12 +440,11 @@ export async function answer(round: Round, text: string, attempt: 1 | 2, hintSho
 /** The learner's rating in every language played (GET /learn/me). */
 export async function fetchMe(): Promise<LearnerView> {
   const before = courseWrites;
+  const latest = levelReader();
   let me = await http<LearnerView>("GET", "/learn/me");
   // A course was added, removed or put away meanwhile: this answer may be older than that.
   if (courseWrites !== before) me = { ...me, courses: S.me?.courses ?? me.courses };
-  S = { ...S, me };
-  save();
-  return me;
+  return takeLearner(me, latest());
 }
 
 /**
@@ -411,10 +455,9 @@ export async function exchangeProgress(did: string, progress: LearnerProgress | 
   await synchronize();
   if (learnerOwner() !== did) throw new Error("this browser holds another learner's session");
   const before = courseWrites;
+  const latest = levelReader();
   const res = await http<ProgressResponse>("PUT", "/learn/me/progress", { progress } satisfies ProgressRequest);
-  const ratings = Object.fromEntries(Object.entries(res.me.languages).map(([language, v]) => [language, v.rating]));
-  S = { ...S, me: courseWrites === before ? res.me : { ...res.me, courses: S.me?.courses ?? res.me.courses }, ratings: { ...S.ratings, ...ratings } };
-  save();
+  takeLearner(courseWrites === before ? res.me : { ...res.me, courses: S.me?.courses ?? res.me.courses }, latest());
   return res.progress;
 }
 
@@ -427,20 +470,19 @@ export async function updateCourse(plugin: string, change: LearnerCourseRequest,
     S = { ...S, me: { ...S.me, courses: { ...S.me.courses, [plugin]: { ...course, dismissedOn: change.dismissedOn ?? course.dismissedOn } } } };
     save();
   }
+  const latest = levelReader();
   const me = await http<LearnerView>("PUT", `/learn/me/courses/${encodeURIComponent(plugin)}`, change);
   courseWrites++;
-  S = { ...S, me };
-  save();
+  takeLearner(me, latest());
 }
 
 /** Hide a language from the progress page and the language bar, or show it again. */
 export async function setHidden(language: string, hidden: boolean): Promise<LearnerView> {
   // The server's own list, since another tab may have changed it.
   const others = ((await fetchMe()).hidden ?? []).filter((l) => l !== language);
+  const latest = levelReader();
   const me = await http<LearnerView>("PUT", "/learn/me", { hidden: hidden ? [...others, language] : others });
-  S = { ...S, me };
-  save();
-  return me;
+  return takeLearner(me, latest());
 }
 
 /** The languages with at least one rated round, without the hidden ones unless asked for. */
