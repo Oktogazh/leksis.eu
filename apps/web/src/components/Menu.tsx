@@ -105,9 +105,11 @@ export function MenuColumn({ section }: { section: Section }) {
 export function MenuButton({ section }: { section: Section }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
   return (
     <>
       <button
+        ref={button}
         type="button"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
@@ -119,7 +121,12 @@ export function MenuButton({ section }: { section: Section }) {
           <path d="M4 6h16M4 12h16M4 18h16" />
         </svg>
       </button>
-      {open && <MenuDrawer section={section} onClosed={() => setOpen(false)} />}
+      {open && <MenuDrawer section={section} onClosed={() => {
+        setOpen(false);
+        // Safari's own dialog gives the focus back to nothing: a click did not give it to the button.
+        const here = document.activeElement;
+        if (!here || here === document.body || here.closest("dialog")) button.current?.focus({ preventScroll: true });
+      }} />}
     </>
   );
 }

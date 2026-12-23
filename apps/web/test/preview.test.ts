@@ -224,6 +224,15 @@ for (const language of ["en", "fr"] as const) {
     assert.ok(main().includes(say(language, "course.closed.noLessonDone")), main());
   });
 
+  test(`${language}: the focus is not lost when a course is removed, then added`, async () => {
+    await open(`/plugins/${PLUGIN}/preview`, language);
+    const focused = () => doc().activeElement!.textContent;
+    await follow(say(language, "course.remove"), "main");
+    assert.equal(focused(), say(language, "course.add"));
+    await follow(say(language, "course.add"), "main");
+    assert.equal(focused(), say(language, "course.start").replace("{{n}}", "1"));
+  });
+
   test(`${language}: from a lesson of the editor and back, at the same place`, async () => {
     await open(`/plugins/${PLUGIN}/edit/1`, language);
     await follow("English", "main");
@@ -339,17 +348,22 @@ for (const language of ["en", "fr"] as const) {
         await follow(say(language, "editor.test"), "main form");
         assert.equal(doc().querySelector("audio")!.getAttribute("src"), "https://media.test/b.mp3");
         assert.equal(main().includes(warning), !!sentences?.length);
-        // Marked on the new recording, a sentence needs no second hearing.
-        if (!sentences?.length) {
-          const audio = doc().querySelector("audio")!;
-          let second = 1;
-          Object.defineProperties(audio, { readyState: { value: 4 }, duration: { value: 60 }, currentTime: { get: () => second }, played: { value: { length: 0 } } });
-          await page.act(async () => void audio.dispatchEvent(new dom.window.Event("loadedmetadata")));
-          await follow(say(language, "editor.fromRecording.start"), "main");
-          second = 3;
-          await follow(say(language, "editor.fromRecording.end"), "main");
+        // Marked on the new recording, a sentence needs no second hearing, unlike those marked before.
+        const audio = doc().querySelector("audio")!;
+        let second = 3;
+        Object.defineProperties(audio, { readyState: { value: 4 }, duration: { value: 60 }, currentTime: { get: () => second }, played: { value: { length: 0 } } });
+        await page.act(async () => void audio.dispatchEvent(new dom.window.Event("loadedmetadata")));
+        await follow(say(language, "editor.fromRecording.start"), "main");
+        second = 5;
+        await follow(say(language, "editor.fromRecording.end"), "main");
+        const old = sentences?.length ?? 0;
+        assert.equal(doc().querySelectorAll("[data-sentence]").length, old + 1);
+        assert.equal(main().includes(warning), old > 0);
+        if (old) {
+          await follow(say(language, "editor.remove"), "main [data-sentence=a]");
+          await follow(say(language, "editor.remove"), "main [data-sentence=a] [role=alertdialog]");
           assert.equal(doc().querySelectorAll("[data-sentence]").length, 1);
-          assert.ok(!main().includes(warning));
+          assert.ok(!main().includes(warning), "no sentence of the former recording is left");
         }
         // Saved: nothing is left in this browser for the next one.
         await page.act(() => new Promise((ok) => setTimeout(ok, 1500)));

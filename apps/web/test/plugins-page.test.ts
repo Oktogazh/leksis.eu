@@ -128,6 +128,20 @@ for (const [language, title] of [["en", "Plugins"], ["fr", "Extensions"]] as con
     }
   });
 
+  test(`${language}: the menu closed, the focus is on its button, also when the click did not give it, as in Safari`, async () => {
+    await load("/plugins", language);
+    const { document, Event, MouseEvent, HTMLDialogElement } = dom.window;
+    // jsdom has the element, not its methods.
+    HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+    HTMLDialogElement.prototype.close = function () { this.open = false; this.dispatchEvent(new Event("close")); };
+    const button = document.querySelector<HTMLElement>("header button[aria-haspopup=dialog]")!;
+    await page.act(async () => void button.dispatchEvent(new MouseEvent("click", { bubbles: true })));
+    assert.ok(document.activeElement === document.body);
+    await page.act(async () => document.querySelector("dialog")!.close());
+    assert.ok(!document.querySelector("dialog"));
+    assert.ok(document.activeElement === button);
+  });
+
   test(`${language}: the error when the plugins do not load`, async () => {
     down = true;
     try {

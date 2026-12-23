@@ -120,8 +120,8 @@ function Editor({
   const latest = useRef(lesson);
   latest.current = lesson;
   const marked = useRef(media?.url);
-  /** Another file took the place of the one the sentences were marked on. */
-  const [replaced, setReplaced] = useState(false);
+  /** Sentences marked on a file that another one replaced since: only these are to be heard again. */
+  const [shifted, setShifted] = useState<ReadonlySet<string>>(new Set());
   const stopped = useRef<() => void>(() => undefined);
 
   const player = useRef<LessonPlayerHandle>(null);
@@ -236,7 +236,7 @@ function Editor({
           onChange={(m) => {
             const { media: _before, ...rest } = latest.current;
             void _before;
-            if (m && marked.current && m.url !== marked.current && latest.current.sentences?.length) setReplaced(true);
+            if (m && marked.current && m.url !== marked.current) setShifted(new Set(latest.current.sentences?.map((s) => s.id)));
             if (m) marked.current = m.url;
             sync.change(m ? { ...rest, media: m } : rest);
           }}
@@ -322,7 +322,7 @@ function Editor({
             stopped={stopped}
             links={text.links}
             corpora={sentences?.corpora ?? []}
-            replaced={replaced}
+            replaced={!!lesson.sentences?.some((s) => shifted.has(s.id))}
             own={written}
             onChange={(all) => {
               const { sentences: _before, ...rest } = lesson;

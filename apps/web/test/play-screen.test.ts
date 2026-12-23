@@ -337,6 +337,16 @@ for (const language of ["en", "fr"] as const) {
   });
 }
 
+test("in Safari, where a click gives the focus to no button, it still goes back to what opened the window", async () => {
+  await answered("oant");
+  (dom.window.document.activeElement as HTMLElement).blur();
+  await click(report()!);
+  assert.ok(dialog()!.contains(dom.window.document.activeElement));
+  await escape();
+  assert.ok(!dialog());
+  assert.ok(dom.window.document.activeElement === report());
+});
+
 test("Escape closes the reasons and both corrections, and leaves the round as it was", async () => {
   await answered("oant");
   report()!.focus();

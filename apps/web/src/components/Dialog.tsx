@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
+import { opener } from "../lib/focus-return";
 
 /**
  * A window over the page, from the bottom of the screen on a phone. Escape, the × and a click beside it
@@ -12,7 +13,7 @@ export function Dialog({ title, onClose, children }: { title: string; onClose: (
   const heading = useId();
 
   useEffect(() => {
-    const before = document.activeElement as HTMLElement | null;
+    const before = opener();
     box.current?.focus({ preventScroll: true });
     const { overflow } = document.body.style;
     document.body.style.overflow = "hidden";

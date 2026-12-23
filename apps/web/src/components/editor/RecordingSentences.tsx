@@ -78,6 +78,7 @@ export function RecordingSentences({
   /** Of the text shown: its moments may become sentences. */
   links: readonly LessonLink[];
   corpora: EditorSentencesResponse["corpora"];
+  /** One of them was marked on a recording that another one replaced since. */
   replaced: boolean;
   /** Ids of the sentences of this lesson, those just taken out included. */
   own: ReadonlySet<string>;
@@ -167,7 +168,7 @@ export function RecordingSentences({
         <h2 ref={heading} tabIndex={-1} className="text-xl font-semibold text-content">{t("editor.fromRecording.title")}</h2>
         <p className="mt-1 text-sm text-content-muted">{t("editor.fromRecording.note")}</p>
       </div>
-      {replaced && sentences.length > 0 && (
+      {replaced && (
         <p role="status" className="text-sm text-warning">
           {t("editor.fromRecording.replaced")}
         </p>

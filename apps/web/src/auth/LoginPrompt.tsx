@@ -10,6 +10,7 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { SignInForm } from "../components/SignInForm";
+import { opener } from "../lib/focus-return";
 
 /*
  * "You need an account for that" — asked, not enforced by absence (ADR-0017).
@@ -50,7 +51,7 @@ export function LoginPromptProvider({ children }: { children: ReactNode }) {
 
   const requestLogin = useCallback((why?: string, onDismiss?: () => void) => {
     dismissed.current = onDismiss;
-    returnFocusTo.current = document.activeElement as HTMLElement | null;
+    returnFocusTo.current = opener();
     // "" is a legitimate reason (the generic prompt); null is the closed state,
     // so the empty string must not collapse into it.
     setReason(why ?? "");

@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { nextLesson, ownEntry, type CourseView, type LessonSummary } from "@leksis/types";
 import { courseMinutes, courseTitle, pickLanguage, pickText } from "../lib/course-client";
@@ -12,9 +12,9 @@ const PRIMARY = "rounded-lg bg-primary px-4 py-2 font-medium text-primary-fg hov
 const SECONDARY = "rounded-lg border px-4 py-2 text-content hover:border-primary";
 
 /** Add the course to Learn. The same button on the plugin page and after a lesson. */
-export function AddCourseButton({ plugin, teaches }: { plugin: string; teaches: string }) {
+export function AddCourseButton({ plugin, teaches, onAdded }: { plugin: string; teaches: string; onAdded?: () => void }) {
   const { t } = useTranslation();
-  const { busy, error, set } = useAdding(plugin, teaches);
+  const { busy, error, set } = useAdding(plugin, teaches, onAdded);
   return (
     <>
       <button type="button" disabled={busy} onClick={() => void set(true)} className={PRIMARY}>
@@ -25,8 +25,8 @@ export function AddCourseButton({ plugin, teaches }: { plugin: string; teaches: 
   );
 }
 
-/** Adding a course also makes its language the one studied; removing it leaves that as it is. */
-function useAdding(plugin: string, teaches: string) {
+/** Adding a course also makes its language the one studied; removing it leaves that as it is. `onSet`: once done. */
+function useAdding(plugin: string, teaches: string, onSet?: () => void) {
   const { setCourseAdded, setPreference } = useLearner();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -36,6 +36,7 @@ function useAdding(plugin: string, teaches: string) {
     try {
       await setCourseAdded(plugin, added);
       if (added) setPreference({ study: teaches });
+      onSet?.();
     } catch (err) {
       setError(errorText(err));
     } finally {
@@ -77,7 +78,14 @@ function Course({ course, isPrivate, isOwner }: { course: CourseView; isPrivate:
   const { plugin, lessons, rhythm, textLanguages } = course;
   const { me } = useSyncExternalStore(onLocalChange, localState);
   const state = courseState(plugin, me);
-  const { busy, error, set } = useAdding(plugin, course.teaches);
+  // The button pressed is gone: the keyboard goes on from the first of those that took its place.
+  const buttons = useRef<HTMLDivElement>(null);
+  const [moved, setMoved] = useState(0);
+  const onSet = () => setMoved((n) => n + 1);
+  useEffect(() => {
+    if (moved) buttons.current?.querySelector<HTMLElement>("a, button")?.focus();
+  }, [moved]);
+  const { busy, error, set } = useAdding(plugin, course.teaches, onSet);
 
   const language = course.description ? pickLanguage(course.description, i18n.language, textLanguages) : undefined;
   const text = useCourseText(language ? (course.description?.[language] ?? "") : "", plugin);
@@ -104,7 +112,7 @@ function Course({ course, isPrivate, isOwner }: { course: CourseView; isPrivate:
       {isPrivate ? (
         <p className="text-sm text-content-muted">{t(isOwner ? "course.privateOwner" : "lesson.private")}</p>
       ) : (
-        <div className="rounded-2xl border bg-surface p-4">
+        <div ref={buttons} className="rounded-2xl border bg-surface p-4">
           {state.added ? (
             <>
               <div className="flex flex-wrap items-center gap-2">
@@ -129,7 +137,7 @@ function Course({ course, isPrivate, isOwner }: { course: CourseView; isPrivate:
             </>
           ) : (
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <AddCourseButton plugin={plugin} teaches={course.teaches} />
+              <AddCourseButton plugin={plugin} teaches={course.teaches} onAdded={onSet} />
               <p className="min-w-0 flex-1 basis-60 text-sm text-content-muted">
                 {t("course.addNote")} {done.length > 0 && t("course.kept", { count: done.length })}
               </p>

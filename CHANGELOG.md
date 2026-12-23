@@ -4,6 +4,12 @@ All notable changes to Leksis. Each section is one loop — a unit of work, not 
 unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
+## Fixes from the checks never run before
+
+- **In Safari, closing a window or the menu gives the focus back** to the button that opened it, instead of losing it.
+- **Adding or removing a course keeps the keyboard's place**, on the button that took over.
+- **"Hear each sentence again" goes away** once no sentence of the former recording is left in the lesson.
+
 *The 5 sections below are v0.38.0, released on 23 December 2026.*
 
 ## Fixes from the review (v0.38.0)
