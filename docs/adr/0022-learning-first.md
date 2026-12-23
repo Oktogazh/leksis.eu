@@ -1,6 +1,6 @@
 # ADR-0022 — Learning first: one app, one database, corpora as plugins
 
-- **Status:** **Accepted** on 2026-12-20; built (v0.31.0); **amended 2026-12-21 and 2026-12-22** (below),
+- **Status:** **Accepted** on 2026-12-20; built (v0.31.0); **amended 2026-12-21, 2026-12-22 and 2026-12-23** (below),
   and by [ADR-0023](0023-courses.md) (decisions 9 and 18: courses, practice on the PDS) and
   [ADR-0024](0024-progress-follows-the-account.md) (decision 18: levels on the PDS too).
 - **Date:** 2026-12-20
@@ -300,3 +300,24 @@ Decided by Alan Kersaudy on 2026-12-22, after the first items of the night.
    can run on every deploy. A mask with at least one rated round keeps its rating.
 3. **Answering an exercise in a hidden language shows it again**, on the progress page and in the
    language bar. This replaces the first default of the amendment above.
+
+## Amendment — 2026-12-23: gaps of every length at every level
+
+Decided by Alan Kersaudy on 2026-12-23: "I thought we agreed on setting the number of gaps and their
+position in the word randomly (potentially hiding the beginning of a word too), that is not what you
+did, I thing the randomness could be biased a little to favor shorter gaps in the lower ranks". Point 2
+of the amendment of 2026-12-21 stands; replaces point 4 of "levels, and who measures whom", which left
+only single letters below a level of about 316, and the mask starts of its point 1.
+
+1. **No drawn gap is rejected.** Word, number of letters and place are random at every level. A gap is
+   only less likely the higher it starts above the learner's target: e times less for every `gapBias`
+   (120) points. An easier gap is never held back, so the draw is uniform from a level of about 550.
+2. **A new gap starts by how much of its word it hides**, not by its kind: from 200 under the
+   sentence's difficulty for one letter, up with the share of the other letters hidden, over `gapSpan`
+   (400). A sentence its corpus does not grade counts as 200 (`ungraded`). Played masks keep their
+   rating; an import moves the unplayed ones of graded corpora to the new start.
+3. **Stored letters do not shut the others out**: when the stored mask chosen hides one letter of a
+   word, half of the rounds (`varyLetters`) play a new gap of the sentence instead, unless it would be
+   too easy for the learner.
+
+Cost, accepted: a true beginner succeeds 65 to 70 % of the time instead of 70 to 80 %.

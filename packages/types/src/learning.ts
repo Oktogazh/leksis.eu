@@ -202,10 +202,13 @@ export interface LearnerDoc {
 
 /** Tunable thresholds of the mask life cycle and the draw, shown by the docs. */
 export const LEARNING_SETTINGS = {
-  /** Starting rating of a new mask by kind, when the item gives no difficulty. */
-  maskStart: { letter: 0, "word-part": 200, "word-minus-first": 300 } as Record<MaskKind, number>,
-  /** Offset of each kind from an item's own difficulty, when it has one. */
-  maskOffset: { letter: -200, "word-part": 0, "word-minus-first": 100 } as Record<MaskKind, number>,
+  /** The difficulty of a sentence its corpus does not grade. */
+  ungraded: 200,
+  /**
+   * New gaps of a sentence start over this many points, centred on its difficulty: the lowest for
+   * one hidden letter, higher with the share of the word that is hidden.
+   */
+  gapSpan: 400,
   /** A trial mask becomes proven after this many rated rounds… */
   provenPlays: 5,
   /** …and once its RD is at most this. */
@@ -243,10 +246,12 @@ export const LEARNING_SETTINGS = {
   confirmRounds: 20,
   /** A stored mask is played only when its rating is at most this far from the learner's target. */
   nearMask: 150,
-  /** Random gaps drawn at most in search of one that starts near the learner's target. */
+  /** Random gaps drawn, one of which is played. */
   gapTries: 40,
-  /** …which may start at most this far above that target: a new gap should not begin with a failure. */
-  newGapAbove: 75,
+  /** A drawn gap is e times less likely for every so many points it starts above the learner's target. */
+  gapBias: 120,
+  /** Share of the rounds on a stored one-letter gap that play a new gap of the sentence instead. */
+  varyLetters: 0.5,
   /** A correct answer (not a draw) earns the right to contest one exercise; at most this many banked. */
   maxContests: 3,
   /** Target success rate: the draw aims at rating − 400·log10(p / (1 − p)). */

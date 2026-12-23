@@ -23,10 +23,6 @@ export function provisionalMask(text: string, language: string, p: MaskProposal)
   };
 }
 
-/** False for a stored mask the current rule no longer allows (made under an older rule): never played. */
-export const maskFitsRules = (text: string, language: string, m: Pick<Mask, "start" | "end">): boolean =>
-  checkGap(text, language, m.start, m.end).ok;
-
 /** The text around a mask, cut at the masked word so that word is drawn as one unbreakable unit. */
 export interface MaskedParts {
   /** Text before the masked word. */

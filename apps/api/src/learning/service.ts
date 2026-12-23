@@ -19,7 +19,8 @@ import {
   isValidLanguageTag,
   learnerTarget,
   LEARNING_SETTINGS,
-  maskStart,
+  gapStart,
+  gapStarts,
   normalizeLanguageTag,
   ownEntry,
   parseProgress,
@@ -286,17 +287,16 @@ export class LearningService {
 
   /** A sentence with no exercise yet, preferring those whose new gaps would start near the target. */
   private async drawFresh(st: LearnerLanguage, language: string, target: number, pool: Pool): Promise<Drawn | null> {
-    const { maskStart: start, maskOffset: offset } = LEARNING_SETTINGS;
-    const [startLow, startHigh] = [Math.min(...Object.values(start)), Math.max(...Object.values(start))];
-    const [offsetLow, offsetHigh] = [Math.min(...Object.values(offset)), Math.max(...Object.values(offset))];
+    const ungraded = LEARNING_SETTINGS.ungraded;
+    const { low, high } = gapStarts(0);
     const corpora = await this.certifiedCorpora();
     const cursor = await this.db.query(aql`
       FOR s IN segments
         FILTER s.language == ${language} AND s.current == true AND s.origin.corpus IN ${corpora}
         FILTER ${pool} == null OR (CONCAT("s:", s._key) IN ${pool} AND CONCAT("s:", s._key) NOT IN ${st.recent})
         FILTER DOCUMENT("exercises", CONCAT("s:", s._key)) == null
-        LET low = s.difficulty == null ? ${startLow} : s.difficulty + ${offsetLow}
-        LET high = s.difficulty == null ? ${startHigh} : s.difficulty + ${offsetHigh}
+        LET low = NOT_NULL(s.difficulty, ${ungraded}) + ${low}
+        LET high = NOT_NULL(s.difficulty, ${ungraded}) + ${high}
         SORT MAX([0, low - ${target}, ${target} - high]) + RAND() * 300
         LIMIT 1
         RETURN { kind: "segment", key: s._key, language: s.language, text: s.text, difficulty: s.difficulty,
@@ -343,7 +343,7 @@ export class LearningService {
   /**
    * The next sentence (docs "Which gap you play"). `measure`: a proven mask near the target,
    * else a trial one, else a fresh sentence. `calibrate` (a settled learner): a trial mask or a
-   * fresh sentence. The browser then picks the gap with the same rules (`chooseMask`, `newGap`).
+   * fresh sentence. The browser then picks the gap with the same rules (`chooseGap`).
    * With `course`, among the sentences of the lessons done in it (ADR-0023 §5).
    */
   async next(l: LearnerDoc, language: string, hintLanguage: string | undefined, course?: string, rng: () => number = Math.random): Promise<NextItemResponse | null> {
@@ -420,7 +420,7 @@ export class LearningService {
         continue;
       }
       const m: Mask = {
-        ...p, id, answers: check.answers, rating: newMaskRating(maskStart(p.kind, item.difficulty)),
+        ...p, id, answers: check.answers, rating: newMaskRating(gapStart(item.text, item.language, p, item.difficulty)!),
         plays: 0, correct: 0, draws: 0, relevance: 0, state: "trial", createdAt: now(),
       };
       present.set(id, m);
@@ -525,7 +525,7 @@ export class LearningService {
           const live = (ex?.masks ?? []).filter((m) => fitsRules(ex!.text, source.language, m)).length;
           if (live >= LEARNING_SETTINGS.maxMasks) throw new LearnError(409, "exercise is full");
           mask = {
-            ...proposal, id, answers: check.answers, rating: newMaskRating(maskStart(proposal.kind, source.difficulty)),
+            ...proposal, id, answers: check.answers, rating: newMaskRating(gapStart(ex?.text ?? source.text, source.language, proposal, source.difficulty)!),
             plays: 0, correct: 0, draws: 0, relevance: 0, state: "trial", createdAt: now(),
           };
           created = true;

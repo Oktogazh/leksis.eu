@@ -34,6 +34,9 @@ Decided 2026-12-21. A new gap is drawn **at random**, in three steps:
 2. a random **number of letters** to hide, from one to all but one of the word's letters;
 3. a random **start**, so that the hidden letters fit in the word.
 
+Every length and every place is possible at every level. While your level is low the draw only leans
+towards the shorter gaps (see [Which gap you play](#which-gap-you-play)).
+
 So **at least one letter of the word always stays visible**, and the gap may sit at the start,
 in the middle or at the end of the word. Long words are not preferred over short ones. In a run
 without spaces, a gap is always **exactly one character**.
@@ -73,20 +76,32 @@ is translated, never its sentences, which would give the answers away.
 
 ## Starting difficulty
 
-A new mask starts with RD {{GLICKO2.rdNew}} and a difficulty that depends on its kind:
+A new mask starts with RD {{GLICKO2.rdNew}} and a difficulty that follows **how much of its word it
+hides**:
 
-| Kind | Without an item difficulty | Offset from the item's difficulty |
-|---|---|---|
-| `letter` | {{LEARNING_SETTINGS.maskStart.letter}} | {{LEARNING_SETTINGS.maskOffset.letter}} |
-| `word-part` | {{LEARNING_SETTINGS.maskStart.word-part}} | {{LEARNING_SETTINGS.maskOffset.word-part}} |
-| `word-minus-first` | {{LEARNING_SETTINGS.maskStart.word-minus-first}} | {{LEARNING_SETTINGS.maskOffset.word-minus-first}} |
+```
+start = D + {{LEARNING_SETTINGS.gapSpan}} · ( (h − 1) / (L − 1) − ½ )
+```
 
-A corpus line may give a starting `difficulty` (see [the corpus format](/docs/corpus-format));
-the mask then starts at that difficulty plus its kind's offset. After that, play decides: see
-[the rating algorithm](/docs/rating).
+where *h* is the number of hidden letters, *L* the number of letters of the word, and *D* the
+sentence's difficulty: the one its corpus gives (`difficulty`, see
+[the corpus format](/docs/corpus-format)), or {{LEARNING_SETTINGS.ungraded}} when it gives none. One
+hidden letter starts {{LEARNING_SETTINGS.gapSpan}} / 2 points under the sentence, and the start rises
+as fewer letters are left to help. In a sentence without a difficulty:
 
-These starts moved down with the new learner's rating on 2026-12-22 (they were 800, 1000 and
-1100). Ratings that already existed, of learners and of masks, were not changed.
+| Hidden | Start |
+|---|---|
+| one letter | 0 |
+| two letters of eight | 57 |
+| two letters of four | 133 |
+| four letters of five | 300 |
+| seven letters of eight | 343 |
+
+In a script without spaces, where a gap is one character, it starts like one letter. After that, play
+decides: see [the rating algorithm](/docs/rating).
+
+Until 2026-12-23 the start depended on the gap's kind alone (0, 200 or 300; before 2026-12-22, 800,
+1000 or 1100). Masks already played kept their rating.
 
 ## The life of a mask
 
@@ -141,12 +156,29 @@ Your rating is **settled** when both are true:
 
 If you suddenly succeed or fail much more than that, you are measured again.
 
-**When a new gap is drawn**, your browser draws random gaps (see *How a gap is made*) the
-document does not hold yet, up to {{LEARNING_SETTINGS.gapTries}} of them, and keeps the first one
-that would start at most {{LEARNING_SETTINGS.newGapAbove}} points above your target and at most
-{{LEARNING_SETTINGS.nearMask}} below it. If none does, it keeps one that starts easier, or the
-easiest one drawn when all are too hard. So a beginner is given single letters, and parts of
-words come as the rating rises.
+**When a new gap is drawn**, your browser draws {{LEARNING_SETTINGS.gapTries}} random gaps (see *How a
+gap is made*), leaves out those the document already holds, and plays one of the others. Those that
+start at or under your target all have the same chance; above it, a gap is *e* (about 2.7) times less
+likely for every {{LEARNING_SETTINGS.gapBias}} points:
+
+```
+weight = exp( −max(0, start − target) / {{LEARNING_SETTINGS.gapBias}} )
+```
+
+So a beginner mostly meets short gaps, but longer ones and first letters come from the first rounds;
+from a level of about 550 the draw is purely random. On ordinary French sentences without a
+difficulty:
+
+| Level | 1 letter | 2 | 3 | 4 or more | holding the first letter |
+|---|---|---|---|---|---|
+| 200 | 69 % | 17 % | 8 % | 6 % | 31 % |
+| 400 | 42 % | 24 % | 16 % | 18 % | 33 % |
+| 800 and above | 38 % | 21 % | 15 % | 26 % | 34 % |
+
+Most stored masks hide a single letter. So that they do not shut the others out, when the mask chosen
+is one, a new gap is played instead in a share {{LEARNING_SETTINGS.varyLetters}} of the rounds, unless
+it would start more than {{LEARNING_SETTINGS.nearMask}} under your target. This does not apply to scripts
+without spaces.
 
 A new gap is not stored before you answer. It is sent with your answer, checked by the server,
 and stored only if the round is **rated**: its first rating is the outcome of that round. A gap

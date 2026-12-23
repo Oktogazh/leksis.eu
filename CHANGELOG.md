@@ -132,6 +132,13 @@ that teaches.
   only of languages that use them. A translation line names the English text it was made from
   (`sourceHash`): when that one changes, the translation goes back to "to verify".
 - The test suite fails when the interface corpus and `en.json` differ, or when French lacks a text.
+- **Gaps of every length, anywhere in the word, at every level** (ADR-0022, amendment of 2026-12-23).
+  Below a level of about 316 only single letters were served. Now no drawn gap is rejected: shorter ones
+  are only more likely for a beginner (`gapBias`), until the draw is purely random. At level 200, 31 % of new
+  gaps hide more than one letter and 31 % hold the first letter of the word.
+  - A new gap starts by the share of its word that it hides (`gapSpan`, `ungraded`), not by its kind;
+    `maskStart`, `maskOffset` and `newGapAbove` are gone. Gaps already played keep their rating.
+  - Half of the rounds on a stored one-letter gap play a new gap of the sentence instead (`varyLetters`).
 
 ## Before Christmas: levels, contests, languages (unreleased)
 

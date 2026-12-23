@@ -212,7 +212,7 @@ async function syncDifficulties(db: Database, segments: SegmentDoc[]): Promise<{
     // Learners may be playing meanwhile: written only if unchanged since it was read.
     for (let i = 0; ; i++) {
       const ex = (await exercises.document(`s:${s._key}`, { graceful: true })) as (ExerciseDoc & { _rev: string }) | null;
-      const masks = ex && !ex.excluded && reseedUnplayed(ex.masks, s.difficulty!);
+      const masks = ex && !ex.excluded && reseedUnplayed(ex.text, ex.language, ex.masks, s.difficulty!);
       if (!ex || !masks) break;
       try {
         await exercises.update(ex._key, { masks, ...summarize(masks) }, { ifMatch: ex._rev, mergeObjects: false });

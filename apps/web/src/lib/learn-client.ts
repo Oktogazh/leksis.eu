@@ -10,12 +10,11 @@
 
 import { comparer } from "@leksis/glicko";
 import {
-  chooseMask,
+  chooseGap,
   ownEntry,
   LEARNER_SESSION_HEADER,
   learnerTarget,
   LEARNING_SETTINGS,
-  newGap,
   type AttemptRequest,
   type AttemptResponse,
   type AttemptVerdict,
@@ -39,7 +38,7 @@ import {
 } from "@leksis/types";
 import { HttpError, OfflineError } from "./http-error";
 import { learnerKey, learnerOwner, setLearnerOwner } from "./learner-owner";
-import { maskFitsRules, provisionalMask } from "./learn-masks";
+import { provisionalMask } from "./learn-masks";
 
 export { HttpError, OfflineError };
 
@@ -221,23 +220,11 @@ function prepare(next: NextItemResponse, hintLanguage: string | null): Round {
   const key = `${item.kind === "segment" ? "s" : "e"}:${item.key}`;
   const text = exercise?.text ?? item.text;
   const masks = exercise?.masks ?? [];
-  const fits = (m: Mask) => maskFitsRules(text, item.language, m);
-  // Masks made under an older rule are never played, so they do not hold a place either.
-  const live = masks.filter(fits).length;
   const target = learnerTarget(next.learner.rating.r);
   // An API older than this page (a deploy in progress) sends no aim: play known masks.
-  let mask = chooseMask(masks, target, next.aim ?? "measure", fits);
-  let isNew = false;
-  if (!mask) {
-    const gap = live < LEARNING_SETTINGS.maxMasks ? newGap(text, item.language, new Set(masks.map((m) => m.id)), target, item.difficulty) : null;
-    mask = gap && provisionalMask(text, item.language, gap);
-    isNew = !!mask;
-  }
-  // No new gap could be drawn (a short or full item): the closest playable mask, however far.
-  if (!mask) {
-    const live = masks.filter((m) => m.state !== "failed" && fits(m));
-    mask = live.sort((a, b) => Math.abs(a.rating.r - target) - Math.abs(b.rating.r - target))[0] ?? null;
-  }
+  const pick = chooseGap({ text, language: item.language, difficulty: item.difficulty }, masks, target, next.aim ?? "measure");
+  const isNew = !!pick && "gap" in pick;
+  const mask = pick && ("gap" in pick ? provisionalMask(text, item.language, pick.gap) : pick.mask);
   if (!mask) throw new HttpError(404, "no playable gap on this item");
   return { item, hint: next.hint, key, masks, mask, isNew, learner: next.learner.rating, receivedAt: Date.now(), hintLanguage };
 }

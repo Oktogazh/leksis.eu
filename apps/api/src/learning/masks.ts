@@ -4,9 +4,9 @@
 import { comparer } from "@leksis/glicko";
 import {
   checkGap,
+  gapStart,
   LEARNING_SETTINGS,
   MASK_KINDS,
-  maskStart,
   type AttemptVerdict,
   type Mask,
   type MaskKind,
@@ -72,14 +72,15 @@ export function nextState(m: Pick<Mask, "state" | "plays" | "draws" | "relevance
 
 /**
  * The masks with those nobody has played moved to the start their sentence's difficulty now gives;
- * null when none moves. A played mask keeps its rating: answers have moved it.
+ * null when none moves. A played mask keeps its rating: answers have moved it. So does one an older
+ * rule made, never played any more.
  */
-export function reseedUnplayed(masks: Mask[], difficulty: number): Mask[] | null {
+export function reseedUnplayed(text: string, language: string, masks: Mask[], difficulty: number): Mask[] | null {
   let moved = false;
   const out = masks.map((m) => {
-    if (m.plays > 0 || m.state === "failed" || !isMaskKind(m.kind)) return m;
-    const r = maskStart(m.kind, difficulty);
-    if (m.rating.r === r) return m;
+    if (m.plays > 0 || m.state === "failed") return m;
+    const r = gapStart(text, language, m, difficulty);
+    if (r === null || m.rating.r === r) return m;
     moved = true;
     return { ...m, rating: { ...m.rating, r } };
   });

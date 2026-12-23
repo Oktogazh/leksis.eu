@@ -104,23 +104,31 @@ export function checkGap(text: string, language: string, start: number, end: num
   if (DIGIT.test(word)) return { ok: false, reason: "a word holding a digit is never masked" };
   if (run.end - run.start < 2) return { ok: false, reason: "word too short to mask" };
   if (length >= run.end - run.start) return { ok: false, reason: "at least one letter of the word stays visible" };
-  if (start === run.start + 1 && end === run.end) return { ok: true, kind: "word-minus-first", answers: [hidden, word], run };
-  return { ok: true, kind: length === 1 ? "letter" : "word-part", answers: [hidden], run };
+  const kind = gapKind(run, start, end);
+  return { ok: true, kind, answers: kind === "word-minus-first" ? [hidden, word] : [hidden], run };
+}
+
+/** The kind of an allowed gap, read off its shape. */
+function gapKind(run: WordRun, start: number, end: number): MaskKind {
+  if (run.spaced && start === run.start + 1 && end === run.end) return "word-minus-first";
+  return end - start === 1 ? "letter" : "word-part";
+}
+
+/** A gap with the run of letters it sits in. */
+export interface DrawnGap {
+  gap: { kind: MaskKind; start: number; end: number };
+  run: WordRun;
 }
 
 /**
- * A random gap, as the docs describe it: a random word, then a random number of hidden letters
- * (one to all but one), then a random start. In a run without spaces every character is a
+ * Random gaps of a text, as the docs describe them: a random word, then a random number of hidden
+ * letters (one to all but one), then a random start. In a run without spaces every character is a
  * candidate, so a sentence's chance of each character does not depend on its punctuation.
  * Null when the text holds nothing maskable.
  */
-export function randomGap(
-  text: string,
-  language: string,
-  rng: () => number = Math.random,
-): { kind: MaskKind; start: number; end: number } | null {
+export function gapDrawer(text: string, language: string): ((rng: () => number) => DrawnGap) | null {
   const g = graphemes(text);
-  const units: { start: number; end: number; spaced: boolean }[] = [];
+  const units: WordRun[] = [];
   for (const r of wordRuns(text, language)) {
     if (r.spaced) {
       if (r.end - r.start >= 2 && !DIGIT.test(g.slice(r.start, r.end).join(""))) units.push(r);
@@ -129,10 +137,15 @@ export function randomGap(
     }
   }
   if (!units.length) return null;
-  const u = units[Math.floor(rng() * units.length)]!;
-  const len = u.end - u.start;
-  const count = u.spaced ? 1 + Math.floor(rng() * (len - 1)) : 1;
-  const start = u.start + Math.floor(rng() * (len - count + 1));
-  const check = checkGap(text, language, start, start + count);
-  return check.ok ? { kind: check.kind, start, end: start + count } : null;
+  return (rng) => {
+    const run = units[Math.floor(rng() * units.length)]!;
+    const len = run.end - run.start;
+    const count = run.spaced ? 1 + Math.floor(rng() * (len - 1)) : 1;
+    const start = run.start + Math.floor(rng() * (len - count + 1));
+    return { gap: { kind: gapKind(run, start, start + count), start, end: start + count }, run };
+  };
 }
+
+/** One random gap of a text, every length and place alike (`newGap` favours the shorter ones). */
+export const randomGap = (text: string, language: string, rng: () => number = Math.random): DrawnGap["gap"] | null =>
+  gapDrawer(text, language)?.(rng).gap ?? null;
