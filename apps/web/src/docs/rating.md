@@ -27,7 +27,8 @@ before the round, so the order of the updates does not matter.
 | A new mask | its starting difficulty | {{GLICKO2.rdNew}} | {{GLICKO2.volNew}} |
 
 A learner has one rating per **studied** language, whatever language the hint is shown in.
-Until 2026-12-22 a new learner started at 1000; whoever already had a rating kept it.
+A new learner started at 1000 until 2026-12-22, then at 200 until 2026-12-23; whoever already had a
+rating kept it.
 
 ## How a round is scored
 
@@ -114,11 +115,22 @@ c = clamp( {{GLICKO2.certaintyMin}} + (1 − {{GLICKO2.certaintyMin}}) · ({{GLI
 that is {{GLICKO2.certaintyMin}} for a mask at RD {{GLICKO2.rdMax}} (never played), rising in a straight
 line to 1 once its RD is {{GLICKO2.rdCertain}} or less.
 
+**Once your level is known, a new mask counts for much more.** Its starting difficulty follows from what
+it hides, so it is a better guess than an RD of {{GLICKO2.rdMax}} says. In your update (E, v and *c*), the
+mask's RD is therefore read as at most
+
+```
+{{GLICKO2.rdMaskSeen}} + ({{GLICKO2.rdMax}} − {{GLICKO2.rdMaskSeen}}) · u        u = clamp( (RD − {{GLICKO2.runRd.0}}) / ({{GLICKO2.runRd.1}} − {{GLICKO2.runRd.0}}), 0, 1 )      RD being yours
+```
+
+With your RD at {{GLICKO2.runRd.0}} or less, a mask nobody has played weighs 0.8. The mask's own update keeps
+its real RD, so a mask that starts far too low leaves your range at the first miss: it cannot cost you twice.
+
 **Several answers that agree.** One answer on an unknown mask proves little, but several in a row do.
 So while your own level is uncertain, your last {{GLICKO2.runLength}} answers can raise the weight:
 
 ```
-run = u · e        u = clamp( (RD − {{GLICKO2.runRd.0}}) / ({{GLICKO2.runRd.1}} − {{GLICKO2.runRd.0}}), 0, 1 )      RD being yours
+run = u · e        u as above
 
 for a win:   e = right answers in a row, this one included, at most {{GLICKO2.runLength}},  / {{GLICKO2.runLength}}
 for a miss:  e = clamp( (misses among the last {{GLICKO2.runLength}} answers, this one included, − 1) / 2, 0, 1 )
@@ -153,7 +165,10 @@ After the update, `r ← max({{GLICKO2.learnerFloor}}, r)` for the learner. Mask
 
 After weighting, RD is kept between a floor and {{GLICKO2.rdMax}}: the floor is
 {{GLICKO2.rdMinLearner}} for a learner and {{GLICKO2.rdMinMask}} for a mask. The floor keeps a
-rating able to move: a deviation that shrank to nothing would freeze it.
+rating able to move: a deviation that shrank to nothing would freeze it. The learner's is high enough
+that, once your level is settled, a usual win is worth 8 points or more: about 8 on a new mask and 11 on
+a known one, for 24 and 33 lost on a miss. The price is a level that wavers more, by about ±65 to ±85
+around the true one.
 
 ## Time away
 
@@ -194,17 +209,26 @@ while, and do not measure new masks.
 
 ## Worked rounds
 
-A new learner (r 200, RD 350, σ 0.06) plays a mask whose difficulty is also 200. The expected
+A new learner (r 300, RD 350, σ 0.06) plays a mask whose difficulty is also 300. The expected
 score is 0.5 either way.
 
 | Mask | Result | Answers before | *w* | Learner after | Mask after |
 |---|---|---|---|---|---|
-| new (RD 350) | won | none | 0.2 | r 232.5, RD 340.5 | r 37.7, RD 290.3 |
-| new (RD 350) | won | four right in a row | 1 | r 362.3, RD 350 | r 37.7, RD 290.3 |
-| new (RD 350) | lost | none | 0.1 | r 183.8, RD 344.0 | r 362.3, RD 290.3 |
-| new (RD 350) | lost | one miss, one right | 0.5 | r 118.8, RD 320.2 | r 362.3, RD 290.3 |
-| proven (RD 80) | won | none | 1 | r 375.0, RD 270.4 | r 187.8, RD 79.7 |
-| proven (RD 80) | lost | none | 1 | r 25.0, RD 250.5 | r 212.2, RD 79.7 |
+| new (RD 350) | won | none | 0.2 | r 332.5, RD 340.5 | r 137.7, RD 290.3 |
+| new (RD 350) | won | four right in a row | 1 | r 462.3, RD 350 | r 137.7, RD 290.3 |
+| new (RD 350) | lost | none | 0.1 | r 283.8, RD 344.0 | r 462.3, RD 290.3 |
+| new (RD 350) | lost | one miss, one right | 0.5 | r 218.8, RD 320.2 | r 462.3, RD 290.3 |
+| proven (RD 80) | won | none | 1 | r 475.0, RD 270.4 | r 287.8, RD 79.7 |
+| proven (RD 80) | lost | none | 1 | r 125.0, RD 250.5 | r 312.2, RD 79.7 |
+
+A settled learner (r 700, RD {{GLICKO2.rdMinLearner}}) plays a mask rated 500, which is what they are given:
+
+| Mask | Result | *w* | Learner after | Mask after |
+|---|---|---|---|---|
+| new (RD 350) | won | 0.8 | r 708.6 | r 400.9, RD 268.4 |
+| new (RD 350) | lost | 0.8 | r 675.5 | r 799.8, RD 268.4 |
+| proven (RD 80) | won | 1 | r 710.8 | r 491.4, RD 79.2 |
+| proven (RD 80) | lost | 1 | r 667.1 | r 526.1, RD 79.2 |
 
 Meanwhile the new mask moves a long way: it is the one still being measured.
 

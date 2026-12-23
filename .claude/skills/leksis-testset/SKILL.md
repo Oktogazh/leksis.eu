@@ -473,7 +473,7 @@ importer (ADR-0022 §3), so this fixture follows different rules from everything
 | C-17 | hiding a language | off the radar, the table and the bar, still in the Studying list, shown again with its rating, by "Show" or by answering an exercise in it; `PUT /learn/me` normalizes and refuses malformed tags |
 | C-18 | a rating over time | curve, band and table from `GET /learn/me/history`; a contested round leaves the curve |
 | C-19 | names on the radar | twelve or more languages: none cut, none overlapping, at 1024 px and 375 px; an unnamed language shows its tag |
-| C-20 | levels | a new learner starts at 200 with aim `measure`; seven right answers in a row in a language nobody has played take them past 500, and the level shown never steps back at the start of a round; the simulations and the contest rules are automated (`npm test`) |
+| C-20 | levels | a new learner starts at 300 with aim `measure`; seven right answers in a row in a language nobody has played take them past 600, a settled win is worth 8 points or more, and the level shown never steps back at the start of a round; the simulations and the contest rules are automated (`npm test`) |
 | C-21 | gap variety | a new learner's rounds on ungraded sentences include gaps of two letters and more and gaps at the start of a word, although most stored masks hide one letter; the shares by level are automated (`levels.test.ts`) |
 | C-22 | apostrophes, letters of several characters | "C'hoant" and "aujourd'hui" are one word, "l'eau" two; Breton `c'h` is never cut and counts as one letter; the framed word stays on one line |
 | C-23 | the hint's language | the choice made by hand, else the course's, the interface's, those known, the browser's, any other; one tap offers another when there is none |

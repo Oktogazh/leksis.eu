@@ -223,7 +223,7 @@ export const LEARNING_SETTINGS = {
   /**
    * Who measures whom (docs: "Which gap you play"). A learner is settled once their RD is at
    * most `settledRd` and their mean score over the last `successWindow` rated rounds is within
-   * `successBand` of `targetSuccess`.
+   * `successBand` of the target (`targetSuccess()`).
    */
   settledRd: 100,
   successWindow: 20,
@@ -245,7 +245,7 @@ export const LEARNING_SETTINGS = {
   confirmPoints: 20,
   confirmRounds: 20,
   /** A stored mask is played only when its rating is at most this far from the learner's target. */
-  nearMask: 150,
+  nearMask: 70,
   /** Random gaps drawn, one of which is played. */
   gapTries: 40,
   /** A drawn gap is e times less likely for every so many points it starts above the learner's target. */
@@ -254,8 +254,8 @@ export const LEARNING_SETTINGS = {
   varyLetters: 0.5,
   /** A correct answer (not a draw) earns the right to contest one exercise; at most this many banked. */
   maxContests: 3,
-  /** Target success rate: the draw aims at rating − 400·log10(p / (1 − p)). */
-  targetSuccess: 0.75,
+  /** The draw aims this far under the learner's rating: 76 % of right answers. Points are counted from the real rating. */
+  targetOffset: 200,
 } as const;
 
 /** Header carrying the anonymous learner's secret. */

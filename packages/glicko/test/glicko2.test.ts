@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  period2, update2, playRound2, certainty, learnerWeight, expected2, rdAfterAbsence2, newLearnerRating, newMaskRating, GLICKO2, GLICKO2_VERSION,
+  period2, update2, playRound2, certainty, learnerWeight, seenRd, expected2, rdAfterAbsence2, newLearnerRating, newMaskRating, GLICKO2, GLICKO2_VERSION,
 } from "../src/index.js";
 
 const near = (a: number, b: number, tol: number, msg?: string) =>
@@ -48,8 +48,8 @@ test("a miss on an uncertain mask costs the learner less than on a certain one",
   const lossU = learner.r - uncertain.learner.after.r;
   const lossC = learner.r - certain.learner.after.r;
   assert.ok(lossU > 0 && lossC > 0);
-  assert.ok(lossU < lossC / 3, `uncertain ${lossU} vs certain ${lossC}`);
-  assert.ok(uncertain.learner.weight < 0.2);
+  assert.ok(lossU < 0.8 * lossC, `uncertain ${lossU} vs certain ${lossC}`);
+  assert.ok(uncertain.learner.weight < 0.85);
   assert.equal(certain.learner.weight, 1);
 });
 
@@ -90,8 +90,8 @@ const wins = (n: number) => Array<number>(n).fill(1);
 test("right answers in a row carry an uncertain learner far, even on masks nobody has played", () => {
   let learner = newLearnerRating();
   const levels = Array.from({ length: 10 }, (_, i) => (learner = playRound2(learner, newMaskRating(100), 1, wins(i)).learner.after).r);
-  assert.ok(levels[0]! < 250, `one lucky win: ${levels[0]}`);
-  assert.ok(levels[6]! > 500, `seven: ${levels[6]}`);
+  assert.ok(levels[0]! < GLICKO2.learnerRating + 50, `one lucky win: ${levels[0]}`);
+  assert.ok(levels[6]! > GLICKO2.learnerRating + 300, `seven: ${levels[6]}`);
   assert.ok(learner.rd > 250, "the level stays uncertain as long as nothing shows where it stops");
   // Alan, 2026-12-23: 7 wins under 1.1.0, then this version.
   const alan = playRound2({ r: 270, rd: 320, vol: 0.06 }, newMaskRating(100), 1, wins(7)).learner.after;
@@ -104,11 +104,20 @@ test("one miss on an unknown mask costs little, several of the last five cost mu
   assert.ok(cost([0, 1]) > 3 * cost([1, 1]) && cost([0, 1, 0]) > cost([0, 1]));
 });
 
-test("a settled learner's rounds weigh as before, whatever the last answers", () => {
+test("a settled learner's rounds weigh the mask's certainty alone, whatever the last answers", () => {
   const settled = { r: 600, rd: 90, vol: 0.06 };
   for (const rd of [350, 200, 60]) for (const [score, recent] of [[1, wins(9)], [0, [0, 0, 0]]] as const) {
-    assert.deepEqual(learnerWeight(settled, { r: 400, rd, vol: 0.06 }, score, recent), { weight: certainty(rd), run: 0 });
+    assert.deepEqual(learnerWeight(settled, { r: 400, rd, vol: 0.06 }, score, recent), { weight: certainty(Math.min(rd, GLICKO2.rdMaskSeen)), run: 0 });
   }
+});
+
+test("a new mask counts for little against an uncertain learner, for much against a settled one", () => {
+  assert.equal(seenRd(300, 350), 350);
+  assert.equal(seenRd(100, 350), GLICKO2.rdMaskSeen);
+  assert.equal(seenRd(100, 60), 60, "a known mask is read as it is");
+  assert.ok(seenRd(200, 350) > seenRd(150, 350));
+  const win = playRound2({ r: 700, rd: GLICKO2.rdMinLearner, vol: 0.06 }, newMaskRating(500), 1);
+  assert.ok(win.learner.after.r - 700 >= 8, `${win.learner.after.r}`);
 });
 
 test("wins on masks far below prove nothing: the level stops", () => {

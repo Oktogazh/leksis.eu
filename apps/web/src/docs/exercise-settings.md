@@ -135,15 +135,16 @@ is created by the first rated round played on its sentence.
 
 ## Which gap you play
 
-Decided 2026-12-22. Every round aims at your **target**, the difficulty where you would succeed
-with probability p = {{LEARNING_SETTINGS.targetSuccess}}:
+Decided 2026-12-22. Every round aims at your **target**, a difficulty under your rating:
 
 ```
-target = r − 400 · log₁₀(p / (1 − p))        with p = {{LEARNING_SETTINGS.targetSuccess}}
+target = r − {{LEARNING_SETTINGS.targetOffset}}
 ```
 
-that is, about 191 points below your rating. A stored mask is played only when its rating is
-within **±{{LEARNING_SETTINGS.nearMask}}** of that target.
+A stored mask is played only when its rating is within **±{{LEARNING_SETTINGS.nearMask}}** of that target.
+You find such gaps about 76 % of the time: 68 % at the hard end, 83 % at the easy one. The lowered level only
+serves to choose the gap: what a round is worth is computed from your real rating. (Before 2026-12-23, the
+target was 191 points under, ±150.)
 
 **Who measures whom.** A round between a learner and a mask can only tell something new about one
 of them if the other is already known. So the choice depends on how well *you* are known:
@@ -159,7 +160,7 @@ Your rating is **settled** when both are true:
 
 - your RD is {{LEARNING_SETTINGS.settledRd}} or less;
 - your mean score over your last {{LEARNING_SETTINGS.successWindow}} rated rounds is within
-  ±{{LEARNING_SETTINGS.successBand}} of {{LEARNING_SETTINGS.targetSuccess}}.
+  ±{{LEARNING_SETTINGS.successBand}} of the 76 % expected.
 
 If you suddenly succeed or fail much more than that, you are measured again.
 
@@ -178,8 +179,8 @@ difficulty:
 
 | Level | 1 letter | 2 | 3 | 4 or more | holding the first letter |
 |---|---|---|---|---|---|
-| 200 | 69 % | 17 % | 8 % | 6 % | 31 % |
-| 400 | 42 % | 24 % | 16 % | 18 % | 33 % |
+| 200 | 71 % | 16 % | 7 % | 6 % | 32 % |
+| 400 | 43 % | 24 % | 16 % | 17 % | 33 % |
 | 800 and above | 38 % | 21 % | 15 % | 26 % | 34 % |
 
 Most stored masks hide a single letter. So that they do not shut the others out, when the mask chosen
@@ -259,12 +260,12 @@ Everyone starts at {{GLICKO2.learnerRating}}: it is better to begin by succeedin
 the tests (`apps/api/src/learning/levels.test.ts`) plays learners of several true levels from
 there, 40 learners each, in a language that has proven masks at every level:
 
-| True level | Success over the first 10 rounds | Stays between 70 % and 80 % from about | Success after round 100 |
+| True level | Success over the first 10 rounds | Stays between 65 % and 85 % from about | Success after round 100 |
 |---|---|---|---|
-| 200 | 71 % | the first rounds | 73 % |
-| 500 | 85 % | the first 10 rounds | 75 % |
-| 900 | 98 % | round 40 | 74 % |
-| 1300 | 100 % | round 100 | 79 % |
+| 200 | 66 % | the first rounds | 71 % |
+| 500 | 83 % | the first rounds | 80 % |
+| 900 | 95 % | round 10 | 80 % |
+| 1300 | 100 % | round 20 | 83 % |
 
 This needs masks at the learner's level. In a language nobody has played yet, whose corpus gives
 no difficulties, all new gaps start low: a strong learner keeps succeeding almost every time until

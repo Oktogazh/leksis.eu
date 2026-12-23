@@ -5,6 +5,18 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
 
+## Level rules (not released yet)
+
+- **A new learner starts at 300** (was 200). Existing levels are kept.
+- **Gaps are chosen 200 points under the level, ±70** (`targetOffset`, `nearMask`; were 191 and ±150), for about
+  76 % of right answers. Points are computed from the real level.
+- **A settled win is worth 8 points or more**, on a new gap (+8, −24) as on a known one (+11, −33): a learner's
+  RD stops falling at 90 (was 60), and a gap nobody has played weighs 80 % for a settled learner, not 10 %
+  (`rdMaskSeen`). Levels waver more: about ±65 where many gaps are known, instead of ±55.
+- A run of right answers counts in full from an RD of 250 (was 300), so a fluent player climbs faster.
+- Algorithm `glicko2-weighted-1.3.0`; no stored rating is rewritten. Simulation with mostly new gaps:
+  `apps/api/src/learning/mix.test.ts`. ADR-0022, amendment "level rules".
+
 *The two sections below are v0.36.0, live since 23 December 2026.*
 
 ## Defects seen on leksis.eu after v0.35.0 (v0.36.0)

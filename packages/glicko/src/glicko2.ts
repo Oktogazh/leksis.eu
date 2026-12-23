@@ -7,7 +7,7 @@
  *  1. **Weighting.** The learner's update is scaled by w, `learnerWeight`:
  *       x ← x + w × (x' − x)   for x in {r, RD, σ}
  *     It is the mask's certainty ∈ [certaintyMin, 1], so that one miss on a mask whose rating is
- *     still uncertain costs little, raised while the learner is uncertain too and their last
+ *     still uncertain costs less (a settled learner takes no mask to be very uncertain, `seenRd`), raised while the learner is uncertain too and their last
  *     answers all say the same: right answers in a row, or several misses among the last few.
  *     A win on a mask far below the learner proves nothing and weighs nothing. The mask's own
  *     update is not weighted.
@@ -18,7 +18,7 @@
  */
 
 /** Written into every attempt; any change to the formulas or settings bumps it. */
-export const GLICKO2_VERSION = "glicko2-weighted-1.2.0";
+export const GLICKO2_VERSION = "glicko2-weighted-1.3.0";
 
 export const GLICKO2 = {
   /** Glicko-2 scale factor between the rating scale and the internal μ/φ scale. */
@@ -29,21 +29,28 @@ export const GLICKO2 = {
   tau: 0.5,
   /** Convergence tolerance of the volatility iteration. */
   epsilon: 1e-6,
-  /** A new learner or mask. A learner starts low (200 since 1.1.0, was 1000): better to begin by succeeding. */
-  learnerRating: 200,
+  /** A new learner or mask. A learner starts low (300 since 1.3.0, 200 before, once 1000): better to begin by succeeding. */
+  learnerRating: 300,
   rdNew: 350,
   volNew: 0.06,
   rdMax: 350,
-  rdMinLearner: 60,
+  /** High enough that a usual win of a settled learner is worth 8 points or more, whatever the mask (60 before 1.3.0). */
+  rdMinLearner: 90,
   rdMinMask: 40,
   /** A mask at or below this RD counts as fully certain (weight 1). */
   rdCertain: 80,
   /** Weight of a round against a brand-new mask (RD = rdMax). */
   certaintyMin: 0.1,
+  /**
+   * A settled learner's update takes no mask to be less certain than this: a new gap's start follows from
+   * what it hides, so it is a better guess than its own RD (350) says. That RD stays the mask's, and is
+   * what counts for a learner who is uncertain too (`runRd`).
+   */
+  rdMaskSeen: 140,
   /** The learner's last rated answers, this one included, that may raise the weight of a round. */
   runLength: 5,
   /** …not at all for a learner whose RD is at most the first, fully from the second. */
-  runRd: [100, 300],
+  runRd: [100, 250],
   /** A win on a mask this far below the learner starts to weigh less, and from the second, nothing. */
   farBelow: [500, 700],
   /** Learner rating floor (ADR-0022 §19). */
@@ -145,6 +152,11 @@ export function certainty(rd: number, s: Glicko2Settings = GLICKO2): number {
 /** How far x is from a to b, in [0, 1]. */
 const ramp = (x: number, [a, b]: readonly [number, number]): number => Math.min(1, Math.max(0, (x - a) / (b - a)));
 
+/** The mask's RD as the learner's update reads it: at most `rdMaskSeen` once they are settled. */
+export function seenRd(learnerRd: number, maskRd: number, s: Glicko2Settings = GLICKO2): number {
+  return Math.min(maskRd, s.rdMaskSeen + (s.rdMax - s.rdMaskSeen) * ramp(learnerRd, s.runRd));
+}
+
 /**
  * The weight of a round for the learner, and `run`, the part of it their last answers alone give.
  * `recent`: their scores in the rated rounds before this one, oldest first.
@@ -170,7 +182,7 @@ export function learnerWeight(
   if (score === 0) evidence = ramp(last.filter((x) => x === 0).length, [1, 3]);
   const worth = score === 1 ? 1 - ramp(learner.r - mask.r, s.farBelow) : 1;
   const run = ramp(learner.rd, s.runRd) * evidence * worth;
-  return { weight: Math.max(certainty(mask.rd, s) * worth, run), run };
+  return { weight: Math.max(certainty(seenRd(learner.rd, mask.rd, s), s) * worth, run), run };
 }
 
 export interface Update2 {
@@ -226,8 +238,9 @@ export function playRound2(
 ): Round2 {
   if (!(score === 0 || score === 0.5 || score === 1)) throw new Error(`invalid score: ${score}`);
   const { weight, run } = learnerWeight(learner, mask, score, recent, s);
+  const seen = { ...mask, rd: seenRd(learner.rd, mask.rd, s) };
   return {
-    learner: update2(learner, mask, score, { weight, keepRd: score === 1 ? run : 0, rdMin: s.rdMinLearner, floor: s.learnerFloor }, s),
+    learner: update2(learner, seen, score, { weight, keepRd: score === 1 ? run : 0, rdMin: s.rdMinLearner, floor: s.learnerFloor }, s),
     mask: update2(mask, learner, 1 - score, { rdMin: s.rdMinMask }, s),
     version: GLICKO2_VERSION,
   };

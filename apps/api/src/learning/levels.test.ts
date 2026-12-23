@@ -48,7 +48,7 @@ test("a learner calibrates new masks only once settled and succeeding near the t
 });
 
 test("measure prefers a known mask, even farther than a trial one; calibrate only takes trial masks", () => {
-  const masks = [mask(500, "trial", 300, 0), mask(600, "proven", 60, 1), mask(500, "failed", 60, 2)];
+  const masks = [mask(500, "trial", 300, 0), mask(560, "proven", 60, 1), mask(500, "failed", 60, 2)];
   assert.equal(chooseMask(masks, 500, "measure")?.id, masks[1]!.id);
   assert.equal(chooseMask(masks, 500, "calibrate")?.id, masks[0]!.id);
   assert.equal(chooseMask([masks[0]!], 500, "measure")?.id, masks[0]!.id, "no known mask near: the trial one");
@@ -168,7 +168,7 @@ function play(level: number, items: SimItem[], rounds: number, rng: () => number
         const m = chooseMask(it.masks.filter((x) => x.state === state), target, state === "proven" ? "measure" : "calibrate");
         return m ? [{ id: it.id, type: "segment", score: m.rating.r, rd: m.rating.rd, it }] : [];
       });
-      return cand.length ? (choisir({ x: rating.r, rd: rating.rd, vues: recent }, cand, () => "segment", rng)?.it ?? null) : null;
+      return cand.length ? (choisir({ x: rating.r, rd: rating.rd, vues: recent }, cand, () => "segment", rng, target)?.it ?? null) : null;
     };
     const fresh = () => {
       let best: SimItem | null = null;
@@ -216,9 +216,9 @@ function play(level: number, items: SimItem[], rounds: number, rng: () => number
 const RUNS = Number(process.env.SIM_RUNS ?? 20);
 const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 
-test("simulation: from 200, success settles at 65 to 85 % for learners of several true levels", (t) => {
+test("simulation: from the start, success settles at 65 to 85 % for learners of several true levels", (t) => {
   const ROUNDS = 200;
-  // Rounds before success stays in the band: the farther the true level is from 200, the longer
+  // Rounds before success stays in the band: the farther the true level is from the start, the longer
   // the climb. The limits hold the measured figures with a small margin. The band starts at 65 %,
   // under the 70 aimed at: what it costs a beginner to meet gaps of every length,
   // and ends at 85: a stronger learner now also meets short new gaps.

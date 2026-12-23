@@ -276,7 +276,7 @@ export class LearningService {
       ...c, type: "segment", score: c.near[0]!.rating.r, rd: c.near[0]!.rating.rd,
     }));
     while (candidates.length) {
-      const pick = choisir({ x: st.rating.r, rd: st.rating.rd, vues: st.recent }, candidates, () => "segment", rng);
+      const pick = choisir({ x: st.rating.r, rd: st.rating.rd, vues: st.recent }, candidates, () => "segment", rng, target);
       if (!pick) return null;
       // Masks made under an older rule are never played; an item may have left the corpora.
       const drawn = pick.near.some((m) => fitsRules(pick.text, language, m)) ? await this.drawn(pick.id) : null;

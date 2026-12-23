@@ -5,11 +5,11 @@
 import { LEARNING_SETTINGS, type Mask, type MaskProposal, type Rating, type RoundAim } from "./learning.js";
 import { checkGap, gapDrawer } from "./segmentation.js";
 
-/** The difficulty at which a learner rated `r` succeeds with probability `targetSuccess`. */
-export function learnerTarget(r: number): number {
-  const p = LEARNING_SETTINGS.targetSuccess;
-  return r - 400 * Math.log10(p / (1 - p));
-}
+/** The difficulty of the gaps for a learner rated `r`. Only the choice uses it: points are counted from `r`. */
+export const learnerTarget = (r: number): number => r - LEARNING_SETTINGS.targetOffset;
+
+/** The share of right answers expected at that difficulty: 76 % for 200 points. */
+export const targetSuccess = (): number => 1 / (1 + 10 ** (-LEARNING_SETTINGS.targetOffset / 400));
 
 /** The easiest and hardest starts of a new gap in an item: its difficulty, half the span either way. */
 export function gapStarts(itemDifficulty: number | null | undefined): { low: number; high: number } {
@@ -46,7 +46,7 @@ export function canCalibrate(rating: Rating, outcomes: readonly number[] | undef
   if (rating.rd > S.settledRd || !outcomes || outcomes.length < S.successWindow) return false;
   const last = outcomes.slice(-S.successWindow);
   const success = last.reduce((a, b) => a + b, 0) / last.length;
-  return Math.abs(success - S.targetSuccess) <= S.successBand + 1e-9;
+  return Math.abs(success - targetSuccess()) <= S.successBand + 1e-9;
 }
 
 /** What the next round is for: a settled learner calibrates masks in `calibrateShare` of rounds. */

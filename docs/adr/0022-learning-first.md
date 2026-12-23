@@ -380,3 +380,44 @@ of 2026-12-21 and carries out the `alphabet` of decision 14. The rule is a defau
 4. **Stored gaps the rule no longer allows are not played** (`fitsRules`); nothing is rewritten.
 
 Known limit: a word shortened on the right (Welsh `mae'r`) counts as one word with the one before it.
+
+## Amendment — 2026-12-23: level rules
+
+Ordered by Alan Kersaudy on 2026-12-23 (`docs/plan/night/QUEUE-2026-12-23.md`, item D1): start at about 300,
+gaps 200 under the level, "larger K" whose fall stops, a usual win of a settled learner worth 8 points or
+more. Amends decision 19 and "levels, and who measures whom". The way to reach them is a default taken in
+the build. Algorithm `glicko2-weighted-1.3.0`; no stored rating is rewritten.
+
+1. **A new learner starts at 300.** Existing levels are kept.
+2. **The target is the level minus 200** (`targetOffset`), and a mask is near within ±70 (`nearMask`). Only
+   the choice uses it: points are computed from the real level.
+3. **The learner's RD floor is 90** (was 60). The order said about 80, which gives 8.6 on a known mask but
+   only 6.4 on a new one, and most masks will be new.
+4. **A settled learner reads a mask's RD as at most 140** (`rdMaskSeen`), in the expected score and in the
+   weight, which goes from 0.1 to 0.8 for a new mask. Raising the weight alone was tried: with the real RD of
+   350 a new mask is expected to be missed too often, so levels creep up and success falls to 70 %. The rule
+   comes in gradually as the learner's RD goes from 250 to 100, so first rounds are as before. One bad mask
+   costs 24 points, less than a miss on a known one (33), and its own rating jumps out of the range at once.
+5. **Runs of answers count in full from an RD of 250** (`runRd`, was 300): with a range of ±70 a fluent player
+   meets no harder gap by luck any more, and climbed more slowly among known masks without this.
+
+Simulated with the choice of sentences ordered the same day and not built yet (a mask in range, else a new
+one), 60 players per case, after round 100 (`mix.test.ts`):
+
+| World | New masks | Success | Win | Loss | Usual error |
+|---|---|---|---|---|---|
+| alone, no mask yet | 45 to 51 % | 73 to 75 % | +8.3 | −24 to −25 | ±79 to ±84 |
+| alone, 200 known masks | 36 to 42 % | 74 to 75 % | +9.1 | −27 | ±63 to ±74 |
+| alone, 800 known masks | 1 % | 75 % | +10.8 | −32 | ±66 to ±68 |
+| 12 players, no mask yet | 21 to 30 % | 73 to 76 % | +8.3 | −24 to −25 | ±63 to ±90 |
+
+A fluent player (true level 1800), after 7, 10, 20 and 50 rounds, before and after:
+
+| World | v0.36.0 | Now |
+|---|---|---|
+| no mask yet | 611, 838, 1555, 1948 | 762, 1032, 1761, 1880 |
+| no mask yet, sentences not graded | 587, 694, 835, 933 | 731, 884, 1020, 1057 |
+| 800 known masks | 626, 783, 1197, 1548 | 772, 925, 1275, 1615 |
+
+What the choice of sentences must respect: a new gap has to be drawn within the range, on a sentence that has
+one there. On a sentence taken at random whatever its difficulty, a true level of 200 succeeds 49 % of the time.
