@@ -5,9 +5,9 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
 
-## Courses (unreleased)
+## Courses, progress on the account, the app in French (unreleased)
 
-After v0.34.0. The second part of the [Christmas plan](docs/plan/2026-12-22-christmas.md): a plugin
+Prepared as **v0.35.0**, not tagged yet. The second part of the [Christmas plan](docs/plan/2026-12-22-christmas.md): a plugin
 that teaches.
 
 - **The course contract** ([ADR-0023](docs/adr/0023-courses.md)). A plugin may carry a course: lessons
@@ -62,7 +62,8 @@ that teaches.
   sideways on a phone.
 - **The Breton course**, `apps/api/courses/fluens`: the first 9 lessons, those Alan has reviewed, with
   their recordings, and their 60 sentences in the corpus `br-fluens` (starting difficulty from 0, rising
-  with the lesson). The French hints are drafts, marked `to-verify`. Not in the deploy import yet.
+  with the lesson). The French hints are drafts, marked `to-verify`. The deploy imports the corpus,
+  then the course, after the other corpora.
   Its title, and its plugin's, is **"Le breton en 3 mois"**.
 - **A corpus may have no licence** (`licence` is optional in the manifest, null in the API), and the
   app then shows none. The Breton sentences carry none; the recordings stay under CC BY-NC-SA 4.0.
@@ -143,6 +144,13 @@ that teaches.
   round had begun with until the next one arrived. The round, the language bar and `/progress` now share one
   level, and an answer of the server that left before a round was rated cannot bring an older one back.
   Answers given offline update it as soon as they are sent (`apps/web/test/levels.test.ts`).
+- **The deploy** imports `br-fluens`, then the course `fluens`. The store answers as soon as the new API
+  starts, before `db:init` has run.
+- **Practice days done after logging out belong to the last account**, as levels do: the next person to
+  log in on the same browser no longer takes them. A device that finds saved days gone asks again before
+  writing anything, even when there was no progress record.
+- **Testset** rows K-01 to K-12 (courses, practice days, consent, two devices, editor, search, French,
+  deploy imports), and C-21 (gap lengths).
 - **A fluent player climbs much faster** (ADR-0022, second amendment of 2026-12-23; algorithm
   `glicko2-weighted-1.2.0`). In a language nobody has played, a right answer counted for a tenth. Now, while
   the level is uncertain, right answers in a row count more and more: about 590 after seven instead of 275.
@@ -150,9 +158,9 @@ that teaches.
   the level count for nothing, so it stops when a corpus has nothing harder. Stored ratings are untouched, and
   settled learners' rounds weigh as before.
 
-## Before Christmas: levels, contests, languages (unreleased)
+## Before Christmas: levels, contests, languages
 
-Prepared as **v0.34.0**, not tagged yet. The first slices of the
+Released as **v0.34.0** (2026-12-22). The first slices of the
 [Christmas plan](docs/plan/2026-12-22-christmas.md).
 
 - **Levels** (ADR-0022, amendment of 2026-12-22). A new learner starts at **200** (was 1000), a new

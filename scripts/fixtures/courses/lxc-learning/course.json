@@ -16,7 +16,7 @@
         "kind": "file",
         "url": "https://interactive-examples.mdn.mozilla.net/media/cc0-audio/t-rex-roar.mp3",
         "type": "audio/mpeg",
-        "duration": 2.4
+        "duration": 2.07
       },
       "practice": { "corpus": "lxc-learning", "addresses": [1, 2, 3] }
     },

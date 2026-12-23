@@ -57,5 +57,7 @@ jobs:
             docker compose exec -T api npm run import-corpus -- corpora/uk-learning --uploader alankersaudy.bsky.social
             docker compose exec -T api npm run import-corpus -- corpora/leksis-interface --uploader alankersaudy.bsky.social
             docker compose exec -T api npm run import-corpus -- corpora/flores200 --uploader alankersaudy.bsky.social --source /opt/corpora/flores200_dataset.tar.gz
+            docker compose exec -T api npm run import-corpus -- corpora/br-fluens --uploader alankersaudy.bsky.social
+            docker compose exec -T api npm run import-course -- courses/fluens --uploader alankersaudy.bsky.social --skip-media
         env:
           GITHUB_REF_NAME: ${{ github.ref_name }}

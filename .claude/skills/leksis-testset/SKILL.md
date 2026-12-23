@@ -435,7 +435,7 @@ importer (ADR-0022 §3), so this fixture follows different rules from everything
 - It lives in the repo, in the corpus directory format, at
   **`scripts/fixtures/corpora/lxc-learning/`** — outside `apps/api`, so the api image never
   carries it, and absent from the deploy's import list (`ci.yml` imports `uk-learning`,
-  `leksis-interface` and `flores200` only). **It must never be imported on a production deploy.**
+  `leksis-interface`, `flores200`, `br-fluens` and the course `fluens` only). **It must never be imported on a production deploy.**
 - It is imported into the **local** database only (the importer refuses a non-local host),
   with the dev test account as uploader — resolution only, nothing is written to its PDS:
   `npm run import-corpus -- ../../scripts/fixtures/corpora/lxc-learning --uploader testaccount.leksis.eu`
@@ -466,7 +466,7 @@ importer (ADR-0022 §3), so this fixture follows different rules from everything
 | C-14 | contest | after a miss, "Unfit for learning" is always shown and "My answer fits this sentence too" only if letters were typed; both are disabled with none banked. Either fails the mask and stores its `reason` (`unfit`, `alternative`) on the attempt. The first unfit gap of a sentence leaves the sentence in play; a second, different one writes an `itemExclusions` document and nulls the exercise's rating; an `alternative` contest never counts towards that. The rating returns to its value before the round and one contest is spent |
 | C-15 | gap rules | `POST /learn/attempts` with a new gap (`item` + `proposal`): a `word-part` at a word's start is accepted, one hiding a whole word or whose kind does not match its shape is refused; answered after the translation (a draw), a new gap is not stored (`stored: false`) |
 | C-10 | no hint available | addresses without a qtq line say so, and `/learn/next` returns `hint: null` |
-| C-11 | docs | all five `/docs` pages render with their numbers filled; an unknown slug has its own page |
+| C-11 | docs | all seven `/docs` pages render with their numbers filled; an unknown slug has its own page |
 | C-12 | idempotent import | a re-import writes nothing; a changed `difficulty` reaches the segment and its unplayed masks once, never a played one |
 | C-13 | kept off production | not in the deploy's import list, not in the api image |
 | C-16 | the language bar | rounds in several languages: named in themselves, rated, most recent first, one click to switch; wraps on desktop, one sideways-scrolling row at 375 px with no page overflow |
@@ -475,6 +475,28 @@ importer (ADR-0022 §3), so this fixture follows different rules from everything
 | C-19 | names on the radar | twelve or more languages: none cut, none overlapping, at 1024 px and 375 px; an unnamed language shows its tag |
 | C-20 | levels | a new learner starts at 200 with aim `measure`; seven right answers in a row in a language nobody has played take them past 500, and the level shown never steps back at the start of a round; the simulations and the contest rules are automated (`npm test`) |
 | C-21 | gap variety | a new learner's rounds on ungraded sentences include gaps of two letters and more and gaps at the start of a word, although most stored masks hide one letter; the shares by level are automated (`levels.test.ts`) |
+
+**Courses, progress on the account, search, French** (ADR-0023 to 0025). Same rules. The course fixture
+is `scripts/fixtures/courses/lxc-learning`, imported after the corpus:
+`npm run import-course -- ../../scripts/fixtures/courses/lxc-learning --uploader testaccount.leksis.eu`.
+K-09 publishes from the app, and imports then leave the course alone: run it on a scratch database, or
+clear the course's documents by hand. Signed-in rows use `scripts/stand-in-pds.mjs` (its header says how),
+never a real account; a restart of it changes its keys, so restart the API too.
+
+| # | Covers | Fixture requirement |
+|---|---|---|
+| K-01 | a course on its plugin's page | lessons, rhythm, adding, removing without losing progress |
+| K-02 | the lesson page | sanitised text, timecodes, lesson links, heard in full, a lesson without a recording |
+| K-03 | the lesson due | on the home page for those who added the course, by rhythm, put away for the day |
+| K-04 | practising finished lessons | only their sentences, all before any comes back; the three refusals |
+| K-05 | practice days | the grid, its two levels, the streak, at 375 px too |
+| K-06 | consent | **no public record before the learner agrees, nor after a refusal** |
+| K-07 | two devices, and removal | levels and rounds add up; after a removal no device writes back without asking |
+| K-08 | who may edit | nobody but the plugin's owner, checked by the server |
+| K-09 | the course editor | drafts seen by the owner only, the check, publication, imports kept off |
+| K-10 | dictionary search by address | one call, no "Add …" before an answer, a failed search run again |
+| K-11 | the app in French | from the interface corpus in the database |
+| K-12 | the deploy's imports | on the previous release's data, twice |
 
 **Verified 2026-12-20** (night item 8): every row passed in the browser against a local API,
 except C-10 and C-12, checked with curl and the importer.

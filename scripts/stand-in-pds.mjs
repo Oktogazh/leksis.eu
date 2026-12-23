@@ -13,7 +13,7 @@
 //
 // --owner gives the first account the DID of a plugin's owner in the local database.
 
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { createServer } from "node:http";
 import { parseArgs } from "node:util";
 import { Secp256k1Keypair } from "@atproto/crypto";
@@ -45,13 +45,19 @@ class Refusal extends Error {
   }
 }
 let revision = 0;
+/** Not the hash of the record, but well formed: `@atproto/api` refuses an answer whose cid is not. */
+function newCid() {
+  const bytes = Buffer.concat([Buffer.from([1, 0x71, 0x12, 32]), createHash("sha256").update(`${process.pid}/${++revision}`).digest()]);
+  const bits = [...bytes].map((b) => b.toString(2).padStart(8, "0")).join("");
+  return "b" + bits.match(/.{1,5}/g).map((g) => "abcdefghijklmnopqrstuvwxyz234567"[parseInt(g.padEnd(5, "0"), 2)]).join("");
+}
 
 async function answer(method, q, body, me) {
   const mine = () => me ?? (() => { throw new Refusal(401, "AuthMissing"); })();
   const repo = (id) => accounts.find((a) => a.did === id || a.handle === id) ?? (() => { throw new Refusal(400, "RepoNotFound"); })();
   const uri = (a, key) => `at://${a.did}/${key}`;
   const put = (a, key, value) => {
-    const cid = `standin${++revision}`;
+    const cid = newCid();
     a.records.set(key, { cid, value });
     return { uri: uri(a, key), cid };
   };
@@ -93,6 +99,10 @@ async function answer(method, q, body, me) {
     }
     case "com.atproto.repo.deleteRecord":
       mine().records.delete(`${body.collection}/${body.rkey}`);
+      return {};
+    case "com.atproto.repo.applyWrites":
+      if (body.writes.some((w) => w.$type !== "com.atproto.repo.applyWrites#delete")) throw new Refusal(501, "MethodNotImplemented", "deletions only");
+      for (const w of body.writes) mine().records.delete(`${w.collection}/${w.rkey}`);
       return {};
     default:
       throw new Refusal(501, "MethodNotImplemented");

@@ -115,8 +115,10 @@ npm run import-corpus -- corpora/flores200 --uploader alankersaudy.bsky.social \
 
 Paths are relative to `apps/api`. The whole corpus is validated before anything is written.
 
-**On the server.** The deploy job (`.github/workflows/ci.yml`) runs both imports inside the
-`api` container after `db:init`, on every tag; re-running an unchanged corpus writes nothing.
+**On the server.** The deploy job (`.github/workflows/ci.yml`) imports every corpus of this directory,
+then the Breton course, inside the `api` container after `db:init`, on every tag; re-running an
+unchanged one writes nothing. The new version is already serving by then, so a failed import turns the
+deploy red without stopping the site; the imports after it do not run.
 The api image carries the FLORES archive at `/opt/corpora/flores200_dataset.tar.gz`, fetched
 and sha256-checked at build time (`apps/api/Dockerfile`), so git never holds the sentences.
 
