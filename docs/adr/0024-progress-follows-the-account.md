@@ -75,7 +75,9 @@ browser, though, can read and write its own account's PDS.
 11. **A record already there means that its owner agreed** on another device: a new device does not
     ask.
 12. **"Remove from my account" deletes the progress record with the days.** Each device keeps what it
-    has. Another device that finds the record gone writes nothing back, and asks again.
+    has. Another device that finds the record gone writes nothing back, and asks again. With no progress
+    record, a saved day that is gone says the same; days left by a removal cut short are not taken as
+    an agreement.
 13. **A record that cannot be understood is never overwritten.** The practice days are still saved.
 
 ### As for `eu.leksis.practice`
@@ -87,7 +89,7 @@ browser, though, can read and write its own account's PDS.
 
 - Rounds that confirm a level after changing device do not measure gaps: a few each time.
 - Beyond 100 devices for one language, those that played least are forgotten from the count.
-- Practice days done logged out still join the first account that agrees (ADR-0023), while rounds done
-  logged out belong to the last account's session.
+- Practice days done logged out follow the same rule as levels (decision 5): the first account to
+  connect takes them, and after logging out they belong to the last account.
 - If accounts are verified one day, a session could be attached to one, and this record would become a
   copy instead of the way across.

@@ -61,6 +61,11 @@ interface Account {
   progress?: "agreed" | "refused";
   /** The progress record was on the PDS when last looked at. */
   progressSaved?: boolean;
+  /**
+   * Its records were removed from another device, and the learner has not been asked again since. Days
+   * still there (a removal cut short, or under way) then say nothing about what they agreed to.
+   */
+  removed?: true;
   /** The days on its PDS, as last read or written. */
   saved: Record<string, PracticeDay>;
   sending?: Sending;
@@ -69,7 +74,11 @@ interface Account {
 }
 
 interface Store {
-  /** Days, or parts of days, that only this browser has: by account, "" for those done logged out. */
+  /**
+   * Days, or parts of days, that only this browser has: by account, "" as long as none ever connected.
+   * As for the learner session (learner-owner.ts), the first account to connect takes those, and what is
+   * done after logging out belongs to the last account.
+   */
   unsaved: Record<string, Record<string, PracticeDay>>;
   accounts: Record<string, Account>;
   /** The account last connected here: logged out, its grid still shows. */
@@ -166,7 +175,7 @@ export function onPracticeChange(f: () => void): () => void {
 function note(part: PracticeDay): void {
   const date = practiceDate(new Date());
   update((s) => {
-    const days = (s.unsaved[session?.did ?? ""] ??= {});
+    const days = (s.unsaved[session?.did ?? s.last ?? ""] ??= {});
     days[date] = addPractice(days[date], part);
   });
   saveSoon();
@@ -184,8 +193,14 @@ export function connectPractice(agent: Agent | null, did: string | null, exchang
   session = agent && did ? { agent, did, exchange } : null;
   known = false;
   failed = false;
-  if (session) update((s) => void (s.last = did));
-  else changed();
+  if (session && did) {
+    update((s) => {
+      s.last = did;
+      if (!s.unsaved[""]) return;
+      s.unsaved[did] = mergePracticeDays(s.unsaved[did], s.unsaved[""]);
+      delete s.unsaved[""];
+    });
+  } else changed();
   void syncPractice();
 }
 
@@ -193,7 +208,11 @@ export function connectPractice(agent: Agent | null, did: string | null, exchang
 export function choosePractice(choice: "agreed" | "refused"): void {
   if (!session) return;
   const { did } = session;
-  update((s) => void Object.assign(accountOf(s, did), { choice, progress: choice }));
+  update((s) => {
+    const account = accountOf(s, did);
+    Object.assign(account, { choice, progress: choice });
+    delete account.removed;
+  });
   if (choice === "agreed") void syncPractice();
 }
 
@@ -236,8 +255,8 @@ export function syncPractice(reread = true): Promise<void> {
         // Before anything is written: the records may have been removed from another device, the days
         // with them.
         const found = exchange && (await readProgress(agent, did));
-        const gone = !!exchange && !found && read().accounts[did]?.progressSaved === true;
-        if (reread || !known || gone) await readDays(agent, did);
+        // Without a progress record, only the days can tell.
+        if (reread || !known || !found) await readDays(agent, did, !found);
         if (!connected()) return;
         if (exchange) noteProgress(did, found);
         known = true;
@@ -256,7 +275,8 @@ export function syncPractice(reread = true): Promise<void> {
   return run;
 }
 
-async function readDays(agent: Agent, did: string): Promise<void> {
+/** `alone`: the account has no progress record, so a saved day that is gone means everything was removed. */
+async function readDays(agent: Agent, did: string, alone = false): Promise<void> {
   const saved: Record<string, PracticeDay> = {};
   let cursor: string | undefined;
   for (let page = 0; page < MAX_PAGES; page++) {
@@ -271,11 +291,21 @@ async function readDays(agent: Agent, did: string): Promise<void> {
   readAt = Date.now();
   update((s) => {
     const account = accountOf(s, did);
+    const gone = Object.keys(account.saved).some((date) => !saved[date] && !account.leaving?.[date]);
+    if (alone && gone) removedElsewhere(account);
     account.saved = saved;
     comeBack(s, did);
     // Records are there: this learner has already agreed, on another device.
-    if (!account.choice && Object.keys(saved).length) account.choice = "agreed";
+    if (!account.choice && !account.removed && Object.keys(saved).length) account.choice = "agreed";
   });
+}
+
+/** Removed from another device: nothing goes back without asking again. */
+function removedElsewhere(account: Account): void {
+  if (account.choice !== "agreed") return;
+  delete account.choice;
+  delete account.progress;
+  account.removed = true;
 }
 
 /** The days being withdrawn that are no longer on the PDS belong to this browser again. */
@@ -289,11 +319,6 @@ function comeBack(s: Store, did: string): void {
 async function saveDays(agent: Agent, did: string, connected: () => boolean): Promise<void> {
   const agreed = () => connected() && read().accounts[did]?.choice === "agreed";
   if (!agreed()) return;
-  // What was done logged out now belongs to this account.
-  update((s) => {
-    s.unsaved[did] = mergePracticeDays(s.unsaved[did], s.unsaved[""]);
-    delete s.unsaved[""];
-  });
   const s = read();
   // An attempt cut short is settled first, whatever its day.
   const dates = new Set([...(s.accounts[did]?.sending ? [s.accounts[did].sending.date] : []), ...Object.keys(s.unsaved[did] ?? {}).sort()]);
@@ -405,13 +430,10 @@ function noteProgress(did: string, found: FoundProgress | null): void {
     const account = accountOf(s, did);
     if (found) {
       // The record is there: this learner has already agreed, to it and to the days, on another device.
+      delete account.removed;
       account.choice ??= "agreed";
       if (account.choice === "agreed") account.progress ??= "agreed";
-    } else if (account.progressSaved && account.progress === "agreed") {
-      // Removed from another device: nothing goes back without asking again.
-      delete account.progress;
-      if (!Object.keys(account.saved).length) delete account.choice;
-    }
+    } else if (account.progressSaved) removedElsewhere(account);
     account.progressSaved = found !== null;
   });
 }

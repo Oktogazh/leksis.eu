@@ -214,6 +214,31 @@ test("logged out the grid still shows; its new days join the account, never anot
   assert.deepEqual([pds.rounds(), shown(), P.practiceView().place], [0, 0, "ask"]);
 });
 
+test("what is done after logging out never goes to someone else who connects", async () => {
+  pds.elsewhere(today, 2);
+  await connect();
+  P.connectPractice(null, null);
+  for (let i = 0; i < 5; i++) P.noteRound();
+  const first = pds;
+  pds = new FakePds();
+  pds.elsewhere(today, 1);
+  await connect("did:b");
+  assert.deepEqual([pds.rounds(), shown(), P.practiceView().place], [1, 1, "agreed"]);
+  pds = first;
+  await connect();
+  assert.deepEqual([pds.rounds(), shown()], [7, 7]);
+});
+
+test("the days of a browser nobody had connected go to the first account, even one that refuses", async () => {
+  P.noteRound();
+  await connect();
+  P.choosePractice("refused");
+  pds = new FakePds();
+  pds.elsewhere(today, 1);
+  await connect("did:b");
+  assert.deepEqual([pds.rounds(), shown()], [1, 1]);
+});
+
 for (const trouble of [undefined, "lost", "down"] as const)
   test(`withdrawing brings every day back to the browser, even if a deletion ends "${trouble}"`, async () => {
     for (let i = 0; i < 130; i++) pds.elsewhere(shiftPracticeDate(today, -i), i);
@@ -337,6 +362,42 @@ test("removed from the account: nothing goes back without asking, here or on ano
   await P.syncPractice(false);
   await P.syncPractice();
   assert.deepEqual([pds.progress, P.practiceView().place], [null, "ask"]);
+});
+
+test("days alone, removed from another device: nothing goes back without asking", async () => {
+  mine = NO_PROGRESS;
+  P.noteLesson("fluens", "1", false);
+  await connectAll();
+  P.choosePractice("agreed");
+  await P.syncPractice();
+  assert.deepEqual([pds.records.size, pds.progress], [1, null]);
+  pds.records.clear();
+  P.noteRound();
+  await P.syncPractice(false);
+  await P.syncPractice();
+  assert.deepEqual([pds.records.size, P.practiceView().place], [0, "ask"]);
+  P.choosePractice("agreed");
+  await P.syncPractice();
+  assert.deepEqual([pds.rounds(), P.practiceView().place], [1, "agreed"]);
+});
+
+test("a removal under way, or cut short, on another device: nothing is written, and the days left do not count as agreement", async () => {
+  mine = played("a", 3);
+  pds.elsewhere(shiftPracticeDate(today, -1), 4);
+  elsewhere(played("b", 40));
+  await connectAll();
+  // The other device has deleted the progress record, not the days yet.
+  pds.progress = null;
+  P.noteRound();
+  const puts = pds.puts;
+  await P.syncPractice(false);
+  P.noteRound();
+  await P.syncPractice();
+  assert.deepEqual([pds.puts - puts, pds.progress, P.practiceView().place], [0, null, "ask"]);
+  // Agreed to again on the other device.
+  elsewhere(played("b", 41));
+  await P.syncPractice();
+  assert.equal(P.practiceView().place, "agreed");
 });
 
 test("a record that cannot be read is left as it is, and the days are still saved", async () => {

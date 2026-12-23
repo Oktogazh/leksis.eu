@@ -104,7 +104,8 @@ the end, and without running anything of theirs in the app.
   progress page.
 - **Rounds are added, never replaced.** The browser holds only the part of a day not saved yet, and
   writes on condition that the record has not changed since it was read (`swapRecord`). Days done
-  logged out join the first account that agrees in that browser.
+  logged out join the first account to connect in that browser, then the last one connected, as
+  its levels do (ADR-0024); that account still has to agree before they are published.
 - **An exercise counts when its verdict is final**, "I don't know" included. A lesson already finished
   fills its square again when its recording is heard in full in one sitting.
 - **A streak is not broken by a day that is not over.** At zero, the home page shows nothing.
