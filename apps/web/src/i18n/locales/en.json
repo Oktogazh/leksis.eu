@@ -980,6 +980,7 @@
     "hintIn": "Hint in",
     "noHintLanguage": "No hint",
     "showHint": "Show the translation",
+    "showHintIn": "Show the translation in: {{language}}",
     "hintUnavailable": "No translation in this language yet.",
     "hintCost": "Answering after seeing the translation counts as a draw: nothing moves.",
     "answer": "Your answer",

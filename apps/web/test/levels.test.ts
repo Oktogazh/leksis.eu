@@ -41,7 +41,7 @@ C.onLocalChange(() => {
   const now = `${ratings.fr?.r ?? "-"}/${me?.languages.fr?.rating.r ?? "-"}`;
   if (shown[shown.length - 1] !== now) shown.push(now);
 });
-const play = async () => C.answer((await C.nextRound({ language: "fr" }, null))!, "x", 1, false);
+const play = async () => C.answer((await C.nextRound({ language: "fr" }, []))!, "x", 1, false);
 /** Start `call`, let its answer leave the server, run `meanwhile`, then let the answer arrive. */
 async function crossed(path: string, call: () => Promise<unknown>, meanwhile: () => Promise<unknown>) {
   let release = () => {};
@@ -66,12 +66,12 @@ beforeEach(async () => {
 test("two quick rounds: the level only goes up", async () => {
   await play();
   await play();
-  await C.nextRound({ language: "fr" }, null);
+  await C.nextRound({ language: "fr" }, []);
   assert.deepEqual(shown, ["200/200", "300/300", "400/400"]);
 });
 
 test("a view of the learner read before a round and received after it does not bring the old level back", async () => {
-  const round = (await C.nextRound({ language: "fr" }, null))!;
+  const round = (await C.nextRound({ language: "fr" }, []))!;
   await crossed("/learn/me", () => C.fetchMe(), () => C.answer(round, "x", 1, false));
   assert.deepEqual(shown, ["200/200", "300/300"]);
   await C.fetchMe();
@@ -79,16 +79,16 @@ test("a view of the learner read before a round and received after it does not b
 });
 
 test("nor does a round asked for before the answer of another was in (language switched and back)", async () => {
-  const round = (await C.nextRound({ language: "fr" }, null))!;
-  await crossed("/learn/next", () => C.nextRound({ language: "fr" }, null), () => C.answer(round, "x", 1, false));
+  const round = (await C.nextRound({ language: "fr" }, []))!;
+  await crossed("/learn/next", () => C.nextRound({ language: "fr" }, []), () => C.answer(round, "x", 1, false));
   assert.equal(shown[shown.length - 1], "300/300");
   assert.ok(shown.indexOf("200/200", shown.indexOf("300/300")) === -1, shown.join(" "));
 });
 
 test("answers given offline bring the level up to date once sent, everywhere", async () => {
-  await C.fillReserve({ language: "fr" }, null);
+  await C.fillReserve({ language: "fr" }, []);
   network.onLine = false;
-  const round = (await C.nextRound({ language: "fr" }, null))!;
+  const round = (await C.nextRound({ language: "fr" }, []))!;
   await C.answer(round, "x", 1, false);
   assert.equal(C.localState().ratings.fr!.r, 200);
   network.onLine = true;

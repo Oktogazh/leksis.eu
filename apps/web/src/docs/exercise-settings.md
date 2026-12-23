@@ -275,10 +275,12 @@ the sentences of private plugins (see [plugins](/docs/plugins)).
 
 ## The hint
 
-If you name a language you already know, the server looks for a translation of the sentence
-into it by following translation links between sentences, at most two steps away (through the
-corpus's source language, for example). Showing it is always allowed. A gap you then find is a
-draw: neither your rating nor the mask's moves. A gap you miss even with it is an ordinary
+The translation is shown in the first of these languages that has one: the one you chose under "Hint
+in", which is remembered; inside a course, the one its lessons are written in; the language of the
+interface; those you say you know; those of your browser; then any other. When your choice has none for
+a sentence, the page says so and offers the other one. The server finds a translation by following
+translation links between sentences, at most two steps away (through the corpus's source language, for
+example). Showing it is always allowed. A gap you then find is a draw: neither your rating nor the mask's moves. A gap you miss even with it is an ordinary
 loss. Either way the mask's relevance changes (see above).
 
 ## Your rating, the virtual keyboard, playing offline

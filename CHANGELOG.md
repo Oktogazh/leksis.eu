@@ -11,6 +11,9 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
   "aujourd'hui" are played whole, "l'eau" stays two words. Which words a language shortens, and its letters
   of several characters, are data (`packages/types/src/spelling.ts`). The word with the gap, and what is
   written against it, stay on one line.
+- **The hint speaks the reader's language**: the interface's first, then those the person knows, then the
+  browser's, then any there is (`hintElse` on `GET /learn/next`). A choice made by hand wins and is kept; when
+  it has no translation, the page offers another in one tap. In a course, its lessons' language stays first.
 
 ## Translating, correcting and voting (unreleased)
 

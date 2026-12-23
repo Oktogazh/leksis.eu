@@ -330,7 +330,10 @@ export interface LearnItem {
 }
 
 /**
- * GET /learn/next?language=&hint=&course=
+ * GET /learn/next?language=&hint=&hintElse=&course=
+ *
+ * `hint`: the language wanted for the translation. `hintElse`: others separated by commas, taken in
+ * their order when the sentence has none in it, then any language there is; without it, `hint` or none.
  *
  * With `course`, the sentences of the lessons done in that course only. 403: the learner has not
  * added it; 409: no lesson done yet; 404: the lessons done have no sentence left to play.
@@ -339,7 +342,7 @@ export interface NextItemResponse {
   item: LearnItem;
   /** The exercise document, or null when the item has none yet (the front creates it). */
   exercise: ExerciseDoc | null;
-  /** A translation of the item into the hint language, when one exists. */
+  /** A translation of the item, in the first language asked for that has one. */
   hint: { language: string; text: string } | null;
   learner: { rating: Rating; plays: number };
   /** What the round is for: it decides which of the item's masks is played (`chooseMask`). */

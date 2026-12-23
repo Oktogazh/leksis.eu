@@ -234,20 +234,25 @@ export class LearningService {
     return { kind: "entry", key: ref.key, language: e.language, text: e.text, origin: null };
   }
 
-  /** A translation of a segment into the hint language: one or two `translations` hops, either way. */
-  private async hint(item: LearnItem, hintLanguage: string | undefined): Promise<NextItemResponse["hint"]> {
-    if (!hintLanguage || hintLanguage === item.language || item.kind !== "segment") return null;
+  /**
+   * A translation of a segment: one or two `translations` hops, either way. Into the language given;
+   * with a list, into its first language that has one, otherwise into any, the nearest first.
+   */
+  private async hint(item: LearnItem, wanted: string | string[] | undefined): Promise<NextItemResponse["hint"]> {
+    if (!wanted || wanted === item.language || item.kind !== "segment") return null;
+    const any = Array.isArray(wanted);
+    const order = any ? wanted : [wanted];
     const cursor = await this.db.query(aql`
       FOR v, e, p IN 1..2 ANY ${"segments/" + item.key} translations
-        PRUNE v.language == ${hintLanguage}
         OPTIONS { uniqueVertices: "path" }
-        FILTER v.language == ${hintLanguage} AND v.current == true
+        FILTER v.language != ${item.language} AND v.current == true
+        LET rank = POSITION(${order}, v.language, true)
+        FILTER ${any} OR rank >= 0
         FILTER p.edges[*].current ALL == true
-        SORT LENGTH(p.edges), SUM(p.edges[*].preference) DESC
+        SORT rank < 0, rank, LENGTH(p.edges), SUM(p.edges[*].preference) DESC, v.language
         LIMIT 1
-        RETURN v.text`);
-    const text = (await cursor.next()) as string | undefined;
-    return text ? { language: hintLanguage, text } : null;
+        RETURN { language: v.language, text: v.text }`);
+    return ((await cursor.next()) as NonNullable<NextItemResponse["hint"]> | undefined) ?? null;
   }
 
   // ---------------------------------------------------------------- next item
@@ -349,7 +354,7 @@ export class LearningService {
    * fresh sentence. The browser then picks the gap with the same rules (`chooseGap`).
    * With `course`, among the sentences of the lessons done in it (ADR-0023 §5).
    */
-  async next(l: LearnerDoc, language: string, hintLanguage: string | undefined, course?: string, rng: () => number = Math.random): Promise<NextItemResponse | null> {
+  async next(l: LearnerDoc, language: string, hintLanguage: string | string[] | undefined, course?: string, rng: () => number = Math.random): Promise<NextItemResponse | null> {
     const st = this.languageState(l, language);
     const pool = course === undefined ? null : await this.coursePool(l, course, language);
     if (pool?.length === 0) return null;

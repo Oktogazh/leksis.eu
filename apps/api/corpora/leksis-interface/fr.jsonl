@@ -1389,3 +1389,4 @@
 {"address":1510,"text":"{{count}} de textes sont gardés dans ce navigateur : connectez-vous pour les publier.","from":"en","sourceHash":"956d3820b3","state":"to-verify"}
 {"address":1514,"text":"{{count}} de textes ont été écrits sur ce navigateur sans compte.","from":"en","sourceHash":"b4534efdcf","state":"to-verify"}
 {"address":1518,"text":"{{count}} de phrases restent à traduire.","from":"en","sourceHash":"c8c93c76b1","state":"to-verify"}
+{"address":1519,"text":"Voir la traduction en : {{language}}","from":"en","sourceHash":"a57bcddff8","state":"to-verify"}

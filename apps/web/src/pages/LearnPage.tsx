@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { LEARNING_SETTINGS, type ContestReason, type ContestResponse, type PlayableLanguage } from "@leksis/types";
+import { useSession } from "../auth/SessionProvider";
 import { CourseBanner } from "../components/CourseBanner";
 import { LanguageBar } from "../components/LanguageBar";
 import { Link } from "../components/Link";
@@ -20,6 +21,7 @@ import {
   type Round,
 } from "../lib/learn-client";
 import { courseTitle, fetchCourse, knownCourse, syncLessons } from "../lib/course-client";
+import { hintLanguages } from "../lib/hint-language";
 import { useLanguageName } from "../lib/language-names";
 import { noteRound } from "../lib/practice";
 import { graphemes, splitAtMaskWord } from "../lib/learn-masks";
@@ -30,12 +32,6 @@ type Phase = "loading" | "answer" | "almost" | "done" | "empty" | "error" | "clo
 
 function initialStudy(): string | null {
   return new URLSearchParams(window.location.search).get("study") ?? localState().study;
-}
-
-function initialHint(): string | null {
-  const stored = localState().hint;
-  if (stored !== null) return stored;
-  return (navigator.language || "en").split("-")[0] ?? "en";
 }
 
 /**
@@ -144,7 +140,9 @@ export function LearnPage({ course }: { course: string | null }) {
   const { t, i18n } = useTranslation();
   const [languages, setLanguages] = useState<PlayableLanguage[]>([]);
   const [study, setStudy] = useState<string | null>(initialStudy);
-  const [hint, setHint] = useState<string | null>(initialHint);
+  const { profile } = useSession();
+  /** The language the lessons of the course are written in. */
+  const [lessons, setLessons] = useState<string | null>(null);
   const [round, setRound] = useState<Round | null>(null);
   const [phase, setPhase] = useState<Phase>("loading");
   const [error, setError] = useState("");
@@ -207,9 +205,18 @@ export function LearnPage({ course }: { course: string | null }) {
     navigateTo(learnPath());
   };
 
-  // The hint language applies from the next round: changing it mid-round keeps the round.
-  const hintRef = useRef(hint);
-  hintRef.current = hint;
+  const { ratings, me, hint: chosenHint } = useSyncExternalStore(onLocalChange, localState);
+  const hints = hintLanguages({
+    study,
+    chosen: chosenHint,
+    lessons,
+    shown: i18n.language,
+    known: [...(me?.known ?? []), ...(profile?.languages ?? [])],
+    browser: navigator.languages,
+  });
+  // They apply from the next round: changing the language mid-round keeps the round.
+  const hintsRef = useRef(hints);
+  hintsRef.current = hints;
   const loadId = useRef(0);
   const load = useCallback(async () => {
     if (!study) return;
@@ -223,13 +230,16 @@ export function LearnPage({ course }: { course: string | null }) {
     try {
       // The server draws from the lessons it knows are finished.
       if (course) await syncLessons();
-      // No hint language chosen yet: the one the lessons are written in.
-      if (course && localState().hint === null) {
+      if (course) {
         const own = (await fetchCourse(course).catch(() => undefined))?.textLanguages[0];
         if (id !== loadId.current) return;
-        if (own) setHint((hintRef.current = own));
+        if (own && own !== study) {
+          setLessons(own);
+          // Shown at the next render; this round is asked for before it.
+          if (localState().hint === null) hintsRef.current = [own, ...hintsRef.current.filter((l) => l !== own)];
+        }
       }
-      const r = await nextRound({ language: study, course }, hintRef.current);
+      const r = await nextRound({ language: study, course }, hintsRef.current);
       if (id !== loadId.current) return;
       setRound(r);
       setPhase(r ? "answer" : "empty");
@@ -274,7 +284,7 @@ export function LearnPage({ course }: { course: string | null }) {
         requestAnimationFrame(() => input.current?.focus({ preventScroll: true }));
       } else {
         setPhase("done");
-        if (study) void fillReserve({ language: study, course }, hintRef.current);
+        if (study) void fillReserve({ language: study, course }, hintsRef.current);
         requestAnimationFrame(() => nextButton.current?.focus({ preventScroll: true }));
       }
     } catch (err) {
@@ -293,13 +303,15 @@ export function LearnPage({ course }: { course: string | null }) {
   }
 
   // One level for the whole page, the language bar included: never the one a round began with.
-  const { ratings } = useSyncExternalStore(onLocalChange, localState);
   const rating = study ? ratings[study] : undefined;
   const name = useLanguageName();
   const parts = round ? splitAtMaskWord(round.item.text, round.item.language, round.mask) : null;
   slotsRef.current = parts?.slots ?? 0;
   const missed = phase === "done" && result?.verdict === "wrong" && given.trim() && given.trim() !== "?";
   const answering = phase === "answer" || phase === "almost";
+  // Chosen by hand, or else the language of the hint this round has.
+  const hint = chosenHint ?? round?.hint?.language ?? hints[0] ?? "";
+  const hintElsewhere = round?.hint && round.hint.language !== hint ? round.hint.language : null;
 
   return (
     <main id="main-content" className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6">
@@ -416,12 +428,8 @@ export function LearnPage({ course }: { course: string | null }) {
                 <label className="flex flex-col gap-1 text-xs text-content-muted">
                   {t("learn.hintIn")}
                   <select
-                    value={hint ?? ""}
-                    onChange={(e) => {
-                      const v = e.target.value || null;
-                      setHint(v);
-                      setPreference({ hint: v ?? "" });
-                    }}
+                    value={hint}
+                    onChange={(e) => setPreference({ hint: e.target.value })}
                     className="rounded-lg border bg-surface px-2 py-1.5 text-sm text-content"
                   >
                     <option value="">{t("learn.noHintLanguage")}</option>
@@ -437,10 +445,12 @@ export function LearnPage({ course }: { course: string | null }) {
                 </label>
                 {answering && !hintShown && round.hint && (
                   <button type="button" onClick={() => setHintShown(true)} className="rounded-lg border px-3 py-1.5 text-sm text-content hover:border-primary">
-                    {t("learn.showHint")}
+                    {hintElsewhere ? t("learn.showHintIn", { language: name(hintElsewhere) }) : t("learn.showHint")}
                   </button>
                 )}
-                {answering && !round.hint && hint && <span className="text-xs text-content-subtle">{t("learn.hintUnavailable")}</span>}
+                {answering && hint && (!round.hint || (hintElsewhere && round.hintLanguage === hint)) && (
+                  <span className="text-xs text-content-subtle">{t("learn.hintUnavailable")}</span>
+                )}
               </div>
               {(hintShown || phase === "done") && round.hint && (
                 <div className="rounded-lg bg-surface-muted px-4 py-3">

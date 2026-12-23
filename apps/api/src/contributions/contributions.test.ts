@@ -114,7 +114,7 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
   const service = new LearningService(db);
   const learner = await service.learnerFromSecret((await service.createLearner()).secret);
   /** The hint of the one sentence a language has. */
-  const hint = async (language: string, hintLanguage: string) => (await service.next(learner, language, hintLanguage))?.hint?.text ?? null;
+  const hint = async (language: string, hintLanguage: string | string[]) => (await service.next(learner, language, hintLanguage))?.hint?.text ?? null;
   /** All that is computed, to compare two ways of getting there. */
   const everything = async () => {
     const q = async (x: ReturnType<typeof aql>) => (await db.query(x)).all();
@@ -164,6 +164,9 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
     assert.deepEqual((await edition("gv")).counts, { translated: 0, toVerify: 1, toTranslate: 3 });
     assert.equal(await hint("gv", "en"), "One dog.", "also in a language it was not made from");
     assert.equal(await hint("gv", "fr"), "Un chien.");
+    assert.equal(await hint("gv", "cy"), null, "that language only");
+    assert.equal(await hint("gv", ["cy", "en", "fr"]), "One dog.", "the first of the list that has one");
+    assert.notEqual(await hint("gv", ["cy"]), null, "otherwise any");
     const [seg] = await (await db.query(aql`FOR s IN segments FILTER s.language == "gv" RETURN s`)).all();
     assert.deepEqual([seg.author, seg.origin], [ANA, { corpus: "inv", address: 1, label: "x 1", record: first }]);
   });

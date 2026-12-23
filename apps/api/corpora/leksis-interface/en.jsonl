@@ -1505,3 +1505,4 @@
 {"address":1516,"text":"{{count}} sentences are still to translate.","label":"translating.left_two","tags":["plural:two"]}
 {"address":1517,"text":"{{count}} sentences are still to translate.","label":"translating.left_few","tags":["plural:few"]}
 {"address":1518,"text":"{{count}} sentences are still to translate.","label":"translating.left_many","tags":["plural:many"]}
+{"address":1519,"text":"Show the translation in: {{language}}","label":"learn.showHintIn"}

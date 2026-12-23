@@ -62,6 +62,7 @@ export interface Round {
   /** Drawn from the offline reserve. */
   offline?: boolean;
   receivedAt: number;
+  /** The language wanted for the hint, which may be in another. */
   hintLanguage: string | null;
 }
 
@@ -81,6 +82,7 @@ interface LocalState {
   /** The learner as the server last gave them, brought up to date by each answer. */
   me: LearnerView | null;
   study: string | null;
+  /** The hint's language chosen by hand; "" for none, null when nothing was chosen. */
   hint: string | null;
   keyboard: boolean;
   /** Contests earned by correct answers and not spent yet (docs: "Contesting an exercise"). */
@@ -288,10 +290,15 @@ export interface RoundSource {
 /** The key of the offline reserve: a course keeps its own. No language tag holds a slash. */
 const reserveKey = ({ language, course }: RoundSource) => (course ? `${language}/${course}` : language);
 
-async function fetchRound({ language, course }: RoundSource, hint: string | null): Promise<Round> {
+/** `hints`: the languages of the translation, the first wanted most (`hintLanguages`). */
+async function fetchRound({ language, course }: RoundSource, hints: readonly string[]): Promise<Round> {
   const q = new URLSearchParams({ language });
   if (course) q.set("course", course);
-  if (hint && hint !== language) q.set("hint", hint);
+  const [hint = null, ...others] = hints;
+  if (hint) {
+    q.set("hint", hint);
+    q.set("hintElse", others.join(","));
+  }
   // An item too short to mask is skipped: try a few draws.
   for (let i = 0; ; i++) {
     const next = await http<NextItemResponse>("GET", `/learn/next?${q}`);
@@ -305,14 +312,14 @@ async function fetchRound({ language, course }: RoundSource, hint: string | null
 }
 
 /** The next round: from the server when online, from the reserve otherwise. Null when nothing is left. */
-export async function nextRound(source: RoundSource, hint: string | null): Promise<Round | null> {
+export async function nextRound(source: RoundSource, hints: readonly string[]): Promise<Round | null> {
   const { language } = source;
   const key = reserveKey(source);
   await synchronize();
   if (online()) {
     try {
       const latest = levelReader();
-      const round = await fetchRound(source, hint);
+      const round = await fetchRound(source, hints);
       if (latest()) moved(language, round.learner, false);
       save();
       return round;
@@ -332,7 +339,8 @@ const unhidden = (me: LearnerView, language: string): LearnerView => ({ ...me, h
 
 let filling = false;
 /** Keep a few rounds ahead for offline play. Called after a round is over. */
-export async function fillReserve(source: RoundSource, hint: string | null): Promise<void> {
+export async function fillReserve(source: RoundSource, hints: readonly string[]): Promise<void> {
+  const hint = hints[0] ?? null;
   const key = reserveKey(source);
   if (filling || !online()) return;
   filling = true;
@@ -340,7 +348,7 @@ export async function fillReserve(source: RoundSource, hint: string | null): Pro
     const kept = (S.reserve[key] ?? []).filter((r) => Date.now() - r.receivedAt < RESERVE_MAX_AGE_MS && r.hintLanguage === hint);
     const fresh: Round[] = [];
     while (kept.length + fresh.length < RESERVE_SIZE) {
-      const round = await fetchRound(source, hint).catch(() => null);
+      const round = await fetchRound(source, hints).catch(() => null);
       if (!round) break;
       if ([...kept, ...fresh].some((r) => r.key === round.key)) break;
       fresh.push(round);
