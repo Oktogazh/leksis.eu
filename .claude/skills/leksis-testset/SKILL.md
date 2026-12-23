@@ -555,9 +555,21 @@ C-20, C-22, C-24, K-02, K-05, K-10 to K-12 run again. **Not run again for this g
 C-19, C-23's offer of another language, K-01's removal, K-03, K-04's order, K-06, K-07, K-09; C-02, C-05,
 C-10, C-21 and K-08 seen in part only. No real account, no real phone, no Safari, no Firefox.
 
+**Verified 2026-12-23** (v0.37.0, **after its release**, by Alan's decision): against the local API, the dev web app and the
+stand-in accounts, logged out and in, English and French, 375 px and computer size. Every C, K and T row passed in the
+browser or with scripts, except the following. **Not run**: K-12, T-13, T-14 (each needs a second database, the last two also
+the built images). **Automated only**: C-21, T-12, C-14's exclusion by two learners, the 403 of C-04. **In part**: C-26 (no
+phone's keyboard), C-25 (no keyboard open), C-06 (at 375 px the list was not searched by typing), K-10 (the network failure was
+simulated in the page), T-01 (on `lxc-learning`, not FLORES), T-11 (the refusal only). Two faults found and fixed after the
+release: see the CHANGELOG section "Fixes from the logged-in check". No real account, no real phone, no Safari, no Firefox.
+
 **C-14 uses the fixture up.** Each run where two learners report a gap of the same sentence removes one of the ten qtp
 sentences from play in the local database, for good. Play it once per gate; when few are left, the
 qtp documents of `exercises`, `itemExclusions` and `attempts` must be cleared by hand.
+
+**Clearing translations of the fixture by hand** takes more than its `contributions` and `sentenceVersions`: the rows of
+`editions` keep `contributed: true`, and the next proposal then replaces the corpus's text at once, as if it were the first
+one. Remove that mark, restore `segments` and `translations`, then import the corpus again.
 
 ---
 
