@@ -132,7 +132,8 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
   await t.test("adding a language: any account on an open corpus, the owner alone on a closed one", async () => {
     const M = ACCOUNT_METHODS.addCorpusLanguage;
     assert.equal(await call(null, M, "PUT", "/corpora/inv/languages/gv"), 401);
-    assert.equal((await app.request("/corpora/inv/sentences?language=gv")).status, 404);
+    const before = await get<SentencesResponse>("/corpora/inv/sentences?language=gv&filter=to-translate&limit=1");
+    assert.deepEqual([before.added, before.total, before.sentences[0]!.text], [false, 4, null], "everything is to translate in a language not there yet");
     assert.equal(await call(ANA, M, "PUT", "/corpora/inv/languages/GV"), 201);
     assert.equal(await call(BOB, M, "PUT", "/corpora/inv/languages/gv"), 200, "already there");
     for (const bad of ["breton", "und", "g", "x".repeat(40)]) assert.equal(await call(ANA, M, "PUT", `/corpora/inv/languages/${bad}`), 400, bad);
@@ -317,7 +318,7 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
     assert.deepEqual([(await status(late)).reason, await text("gv", 4)], ["closed", null]);
     const elsewhere = await write(ANA, "kw", "Peswar ki.", en[3]);
     assert.equal((await status(elsewhere)).reason, "closed");
-    assert.equal((await app.request("/corpora/inv/sentences?language=kw")).status, 404, "nor a new language");
+    assert.equal((await get<SentencesResponse>("/corpora/inv/sentences?language=kw")).added, false, "nor a new language");
     assert.equal(await call(ANA, M.addCorpusLanguage, "PUT", "/corpora/inv/languages/cy"), 403);
     assert.equal((await get<CorpusViewResponse>("/corpora/inv")).corpus.closed, true);
     await load(invented());

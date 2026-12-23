@@ -272,9 +272,6 @@ export interface CorpusViewResponse {
   corpus: Omit<CorpusDoc, "_key" | "closures"> & { key: string; closed: boolean };
   plugin: { key: string; title: string; ownerDID: string; visibility: PluginVisibility; price: number | null };
   editions: EditionSummary[];
-  /**
-   * Kept for the store's wording. No corpus's sentences are served any more, public or private:
-   * browsing them let a learner read the answers (field report 2026-12-21).
-   */
+  /** Whether its sentences can be read and translated: those of a private plugin cannot. */
   browsable: boolean;
 }

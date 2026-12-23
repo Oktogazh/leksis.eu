@@ -233,6 +233,8 @@ export interface SentencesResponse {
   corpus: string;
   language: string;
   from: string;
+  /** False: the corpus does not have this language yet, so all its sentences are to translate. */
+  added: boolean;
   /** How many match the filter in all. */
   total: number;
   sentences: SentenceRow[];

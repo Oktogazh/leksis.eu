@@ -11,13 +11,22 @@
 //   VITE_DEV_PDS=http://127.0.0.1:2583 VITE_DEV_HANDLE=owner VITE_DEV_PASSWORD=none \
 //     LEKSIS_API=http://127.0.0.1:8080 npm run dev -w @leksis/web
 //
+// It is also a stand-in firehose: an API started with JETSTREAM_URL=ws://127.0.0.1:2583/subscribe
+// hears of each record 1.5 s after it was written. To try what goes wrong:
+//
+//   curl 'http://127.0.0.1:2583/control?slow=3000'      each answer takes 3 s
+//   curl 'http://127.0.0.1:2583/control?down=1'         no answer at all
+//   curl 'http://127.0.0.1:2583/control?expired=1'      sessions are over, until the next login
+//   curl 'http://127.0.0.1:2583/control?firehose=60000' the firehose is a minute late
+//
 // --owner gives the first account the DID of a plugin's owner in the local database.
 
 import { createHash, randomBytes } from "node:crypto";
 import { createServer } from "node:http";
-import { parseArgs } from "node:util";
+import { isDeepStrictEqual, parseArgs } from "node:util";
 import { Secp256k1Keypair } from "@atproto/crypto";
 import { createServiceJwt } from "@atproto/xrpc-server";
+import { WebSocketServer } from "ws";
 
 const PORT = 2583;
 const ORIGIN = `http://127.0.0.1:${PORT}`;
@@ -44,6 +53,17 @@ class Refusal extends Error {
     Object.assign(this, { status, error });
   }
 }
+const control = { slow: 0, down: 0, expired: 0, firehose: 1500 };
+const listeners = new WebSocketServer({ noServer: true });
+/** As Jetstream says it. */
+function announce(a, operation, key, more = {}) {
+  const [collection, rkey] = key.split("/");
+  setTimeout(() => {
+    const event = JSON.stringify({ did: a.did, time_us: Date.now() * 1000, kind: "commit", commit: { operation, collection, rkey, ...more } });
+    for (const c of listeners.clients) c.send(event);
+  }, control.firehose);
+}
+
 let revision = 0;
 /** Not the hash of the record, but well formed: `@atproto/api` refuses an answer whose cid is not. */
 function newCid() {
@@ -57,14 +77,20 @@ async function answer(method, q, body, me) {
   const repo = (id) => accounts.find((a) => a.did === id || a.handle === id) ?? (() => { throw new Refusal(400, "RepoNotFound"); })();
   const uri = (a, key) => `at://${a.did}/${key}`;
   const put = (a, key, value) => {
+    const old = a.records.get(key);
+    // The same record again is not a new version, as on a real PDS.
+    if (old && isDeepStrictEqual(old.value, value)) return { uri: uri(a, key), cid: old.cid };
     const cid = newCid();
     a.records.set(key, { cid, value });
+    announce(a, old ? "update" : "create", key, { record: value, cid });
     return { uri: uri(a, key), cid };
   };
+  const remove = (a, key) => a.records.delete(key) && announce(a, "delete", key);
   switch (method) {
     case "com.atproto.server.createSession": {
       const a = accounts.find((x) => x.name === body.identifier || x.handle === body.identifier || x.did === body.identifier);
       if (!a) throw new Refusal(401, "AuthenticationRequired");
+      control.expired = 0;
       return session(a);
     }
     case "com.atproto.server.getSession":
@@ -98,18 +124,18 @@ async function answer(method, q, body, me) {
       return put(mine(), key, body.record);
     }
     case "com.atproto.repo.deleteRecord":
-      mine().records.delete(`${body.collection}/${body.rkey}`);
+      remove(mine(), `${body.collection}/${body.rkey}`);
       return {};
     case "com.atproto.repo.applyWrites":
       if (body.writes.some((w) => w.$type !== "com.atproto.repo.applyWrites#delete")) throw new Refusal(501, "MethodNotImplemented", "deletions only");
-      for (const w of body.writes) mine().records.delete(`${w.collection}/${w.rkey}`);
+      for (const w of body.writes) remove(mine(), `${w.collection}/${w.rkey}`);
       return {};
     default:
       throw new Refusal(501, "MethodNotImplemented");
   }
 }
 
-createServer(async (req, res) => {
+const server = createServer(async (req, res) => {
   const url = new URL(req.url, ORIGIN);
   const send = (status, json) => {
     res.writeHead(status, { "content-type": "application/json", "access-control-allow-origin": "*", "access-control-allow-headers": "*, authorization", "access-control-allow-methods": "*" });
@@ -118,6 +144,12 @@ createServer(async (req, res) => {
   if (req.method === "OPTIONS") return send(204);
   try {
     const path = decodeURIComponent(url.pathname);
+    if (path === "/control") {
+      for (const [k, v] of url.searchParams) if (k in control) control[k] = Number(v);
+      return send(200, control);
+    }
+    if (control.down) return req.socket.destroy();
+    if (control.slow) await new Promise((r) => setTimeout(r, control.slow));
     if (path.startsWith("/did:")) {
       const a = accounts.find((x) => x.did === path.slice(1));
       return a ? send(200, didDoc(a)) : send(404, {});
@@ -126,8 +158,11 @@ createServer(async (req, res) => {
     let text = "";
     for await (const chunk of req) text += chunk;
     const me = accounts.find((a) => req.headers.authorization === `Bearer ${a.session}`);
+    if (control.expired && req.headers.authorization) throw new Refusal(400, "ExpiredToken", "the session is over");
     send(200, await answer(path.slice("/xrpc/".length), url.searchParams, text ? JSON.parse(text) : {}, me));
   } catch (err) {
     send(err.status ?? 500, { error: err.error ?? "InternalServerError", message: err.message });
   }
-}).listen(PORT, "127.0.0.1", () => console.log(`stand-in PDS on ${ORIGIN}: ${accounts.map((a) => `${a.name} = ${a.did}`).join(", ")}`));
+});
+server.on("upgrade", (req, socket, head) => listeners.handleUpgrade(req, socket, head, () => undefined));
+server.listen(PORT, "127.0.0.1", () => console.log(`stand-in PDS on ${ORIGIN}: ${accounts.map((a) => `${a.name} = ${a.did}`).join(", ")}`));

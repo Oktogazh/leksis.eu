@@ -62,6 +62,8 @@ past would count as the first one.
 `PUT /corpora/:corpus/languages/:tag` writes an empty edition and nothing on the account (*default*). Any
 account may, on an open corpus; on a closed one, its owner. An account may have five languages still empty.
 A sentence received for a language not added yet adds it, which is what a rebuild needs.
+Until then the API answers for that language with every sentence still to translate (`added: false`), so
+nobody waits for the addition, or logs in, before their first sentence.
 
 ### 5. How soon it shows
 

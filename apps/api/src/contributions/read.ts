@@ -25,7 +25,11 @@ export interface OpenCorpus {
   sourceLanguage: string;
 }
 
-/** The lines of a corpus in a language and in the one read, in order, for the addresses it needs. */
+/**
+ * The lines of a corpus in a language and in the one read, in order, for the addresses it needs. A
+ * language the corpus does not have yet has them all to translate: its first sentence can be written
+ * before anybody logs in, and it adds the language.
+ */
 async function lines(db: Database, corpus: OpenCorpus, language: string, from: string) {
   const query = direct(db);
   const [sentences, found] = await Promise.all([
@@ -36,12 +40,13 @@ async function lines(db: Database, corpus: OpenCorpus, language: string, from: s
   const rowsOf = (tag: string) => found.find((f) => f.key === editionKey(corpus.key, tag))?.rows ?? null;
   const target = rowsOf(language);
   const read = from === corpus.sourceLanguage ? null : rowsOf(from);
-  return target && sentences.filter((s) => neededIn(language, s.tags ?? undefined)).map((s) => {
+  const list = sentences.filter((s) => neededIn(language, s.tags ?? undefined)).map((s) => {
     const other = read?.[s.address]?.segment;
-    return { address: s.address, label: s.label, row: target[s.address], source: other ? { language: from, segment: other } : { language: corpus.sourceLanguage, segment: s.segment } };
+    return { address: s.address, label: s.label, row: target?.[s.address], source: other ? { language: from, segment: other } : { language: corpus.sourceLanguage, segment: s.segment } };
   });
+  return { list, added: target !== null };
 }
-type Line = NonNullable<Awaited<ReturnType<typeof lines>>>[number];
+type Line = Awaited<ReturnType<typeof lines>>["list"][number];
 
 async function withTexts(db: Database, list: Line[]): Promise<SentenceRow[]> {
   const keys = [...new Set(list.flatMap((l) => [l.source.segment, ...(l.row ? [l.row.segment] : [])]))];
@@ -61,29 +66,28 @@ async function withTexts(db: Database, list: Line[]): Promise<SentenceRow[]> {
 const passes = (filter: SentenceFilter, row: EditionRow | undefined): boolean =>
   filter === "all" || (filter === "disputed" ? row?.disputed === true : (row?.state ?? "to-translate") === filter);
 
-/** One page of a corpus in a language; null when the corpus does not have that language. */
+/** One page of a corpus in a language. */
 export async function getSentences(
   db: Database, corpus: OpenCorpus, language: string, from: string, filter: SentenceFilter, after: number, limit: number,
-): Promise<SentencesResponse | null> {
-  const all = await lines(db, corpus, language, from);
-  if (!all) return null;
+): Promise<SentencesResponse> {
+  const { list: all, added } = await lines(db, corpus, language, from);
   const matching = all.filter((l) => passes(filter, l.row));
   const rest = matching.filter((l) => l.address > after);
   const page = rest.slice(0, limit);
   return {
-    corpus: corpus.key, language, from, total: matching.length,
+    corpus: corpus.key, language, from, added, total: matching.length,
     sentences: await withTexts(db, page),
     next: rest.length > page.length ? page.at(-1)!.address : null,
   };
 }
 
-/** One sentence with everything about it; null when the corpus does not have it in that language. */
+/** One sentence with everything about it; null when the corpus has none there for that language. */
 export async function getSentence(
   db: Database, corpus: OpenCorpus, language: string, address: number, from: string, others: string[],
 ): Promise<SentenceResponse | null> {
-  const all = await lines(db, corpus, language, from);
-  const at = all?.findIndex((l) => l.address === address) ?? -1;
-  if (!all || at < 0) return null;
+  const { list: all } = await lines(db, corpus, language, from);
+  const at = all.findIndex((l) => l.address === address);
+  if (at < 0) return null;
   const query = direct(db);
   const [rows, [doc], imported, elsewhere] = await Promise.all([
     withTexts(db, all.slice(Math.max(0, at - 2), at + 3)),

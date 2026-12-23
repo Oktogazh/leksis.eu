@@ -107,7 +107,6 @@ export function contributionRoutes(db: Database, accounts: AccountVerifier): Hon
       db, corpus, tag(c.req.query("language"), "language"), tag(c.req.query("from") ?? corpus.sourceLanguage, "from"), filter as SentenceFilter,
       whole(c.req.query("after"), "after", 0, 0, Number.MAX_SAFE_INTEGER), whole(c.req.query("limit"), "limit", 50, 1, 200),
     );
-    if (!res) throw new RouteError(404, "this corpus does not have this language");
     return c.json(res);
   });
 
@@ -118,7 +117,7 @@ export function contributionRoutes(db: Database, accounts: AccountVerifier): Hon
       db, corpus, tag(c.req.query("language"), "language"), whole(c.req.param("address"), "address", 0, 1, Number.MAX_SAFE_INTEGER),
       tag(c.req.query("from") ?? corpus.sourceLanguage, "from"), others,
     );
-    if (!res) throw new RouteError(404, "this corpus does not have this sentence in this language");
+    if (!res) throw new RouteError(404, "this corpus has no such sentence for this language");
     return c.json(res);
   });
 
