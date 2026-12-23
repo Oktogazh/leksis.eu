@@ -35,6 +35,12 @@ export function gapStart(text: string, language: string, gap: { start: number; e
   return c.ok ? startIn(c, itemDifficulty) : null;
 }
 
+/** How much a new gap prefers longer words, for a learner aiming at `target` (`pickGap`). */
+export function longerWords(target: number): number {
+  const { from, step, most } = LEARNING_SETTINGS.longWords;
+  return Math.min(most, Math.max(0, (target + LEARNING_SETTINGS.targetOffset - from) / step));
+}
+
 /** Whether a difficulty is in the range played: `nearMask` points around the target. */
 export const inRange = (r: number, target: number): boolean => Math.abs(r - target) <= LEARNING_SETTINGS.nearMask;
 
@@ -51,7 +57,8 @@ export type ChosenGap<M> = { far: number } & ({ mask: M } | { gap: MaskProposal 
  * The gap a learner aiming at `target` plays in a sentence. `lately`: the ids of the masks they
  * played lately in it, which are not relevant for them.
  *  1. A relevant mask, in the range and never rejected: the most played, whose difficulty is best known.
- *  2. A new gap in the range, at a place no mask of the sentence ever had. Word, length and place are random.
+ *  2. A new gap in the range, at a place no mask of the sentence ever had. Word, length and place are
+ *     random; longer words are likelier as the level rises.
  *  3. Nothing in the range: the closest of both. A mask played lately comes back only when nothing else is left.
  * Null when the sentence has nothing to play.
  */
@@ -78,7 +85,7 @@ export function chooseGap<M extends StoredMask>(
   const start = (d: DrawnGap) => far(startIn(d, difficulty));
   const words = fitting.length >= LEARNING_SETTINGS.maxMasks ? [] : gapsByWord(text, language).map((w) =>
     w.filter(({ gap }) => !taken.has(`${gap.start}-${gap.end}`) && !unstored.has(`${gap.kind}:${gap.start}-${gap.end}`)));
-  const within = (most: number) => pickGap(words.map((w) => w.filter((d) => start(d) <= most)), rng);
+  const within = (most: number) => pickGap(words.map((w) => w.filter((d) => start(d) <= most)), rng, longerWords(target));
   let drawn = within(LEARNING_SETTINGS.nearMask);
   if (!drawn) {
     const nearest = words.flat().reduce((least, d) => Math.min(least, start(d)), Infinity);

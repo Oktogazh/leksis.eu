@@ -1,7 +1,3 @@
-// On-the-fly masks (ADR-0022 §14): the front derives the exercises from the item's text. The
-// server validates every proposal with the same rules (apps/api/src/learning/masks.ts), so a
-// proposal refused there is simply skipped. Positions are Unicode grapheme-cluster indices.
-
 // Gaps drawn on the fly (ADR-0022 §14, docs "How a gap is made"): the front draws a random gap
 // in the item's text with the rules shared with the server (`chooseGap` / `checkGap` in
 // packages/types), and the server checks it again before storing it. Positions are Unicode
@@ -46,18 +42,18 @@ export interface MaskedParts {
 }
 
 /** Cut the split around the word that contains the hidden run. */
-export function splitAtMaskWord(
-  text: string,
-  language: string,
-  mask: Pick<MaskProposal, "start" | "end"> & { answers?: string[] },
-): MaskedParts {
-  const p = splitAtMask(text, mask);
-  const slots = graphemes(p.hidden).length;
-  // The unit is the run between spaces and punctuation that holds the gap (the rule's own word).
+export function splitAtMaskWord(text: string, language: string, mask: Pick<MaskProposal, "start" | "end">): MaskedParts {
   const g = graphemes(text);
-  const local = g.slice(mask.start, mask.end).join("") === p.hidden;
-  const run = local ? wordRuns(text, language).find((r) => r.start <= mask.start && mask.end <= r.end) : undefined;
-  if (!run || !run.spaced) return { against: { before: "", after: "" }, before: p.before, wordBefore: "", hidden: p.hidden, wordAfter: "", after: p.after, slots, framed: false };
+  const hidden = g.slice(mask.start, mask.end).join("");
+  const slots = mask.end - mask.start;
+  // The unit is the rule's own word.
+  const run = wordRuns(text, language).find((r) => r.start <= mask.start && mask.end <= r.end);
+  if (!run?.spaced) {
+    return {
+      before: g.slice(0, mask.start).join(""), against: { before: "", after: "" }, wordBefore: "", hidden,
+      wordAfter: "", after: g.slice(mask.end).join(""), slots, framed: false,
+    };
+  }
   const { start: ws, end: we } = run;
   // A line may still break at a space or a hyphen.
   const before = /[^\s\p{Pd}/]*$/u.exec(g.slice(0, ws).join(""))!;
@@ -67,31 +63,10 @@ export function splitAtMaskWord(
     before: before.input.slice(0, before.index),
     against: { before: before[0], after: againstAfter },
     wordBefore: g.slice(ws, mask.start).join(""),
-    hidden: p.hidden,
+    hidden,
     wordAfter: g.slice(mask.end, we).join(""),
     after: after.slice(againstAfter.length),
     slots,
     framed: true,
   };
-}
-
-/**
- * The text split around a mask, for display. Positions are the server's grapheme indices; the
- * browser's ICU may segment differently (Indic conjuncts, Thai words), so when the local split
- * does not hide the server's answer, the answer's occurrence nearest the local position is used.
- */
-export function splitAtMask(
-  text: string,
-  mask: Pick<MaskProposal, "start" | "end"> & { answers?: string[] },
-): { before: string; hidden: string; after: string } {
-  const g = graphemes(text);
-  const local = { before: g.slice(0, mask.start).join(""), hidden: g.slice(mask.start, mask.end).join(""), after: g.slice(mask.end).join("") };
-  const expected = mask.answers?.[0];
-  if (!expected || local.hidden === expected) return local;
-  let best = -1;
-  for (let at = text.indexOf(expected); at !== -1; at = text.indexOf(expected, at + 1)) {
-    if (best === -1 || Math.abs(at - local.before.length) < Math.abs(best - local.before.length)) best = at;
-  }
-  if (best === -1) return local;
-  return { before: text.slice(0, best), hidden: expected, after: text.slice(best + expected.length) };
 }

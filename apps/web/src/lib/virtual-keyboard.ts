@@ -6,6 +6,7 @@
 // own keyboard (or its IME, for scripts written without spaces such as Japanese and Chinese).
 
 import { useCallback, useState, type RefObject } from "react";
+import { graphemes } from "@leksis/types";
 
 export type KeyboardLayout = string[][];
 
@@ -46,7 +47,7 @@ export function useVirtualKeyboard(
       let head = el.value.slice(0, a);
       if (text === null) {
         // Delete one grapheme before the caret (or the selection).
-        if (a === b) head = [...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(head)].slice(0, -1).map((s) => s.segment).join("");
+        if (a === b) head = graphemes(head).slice(0, -1).join("");
       } else head += text;
       const value = head + el.value.slice(b);
       setValue(value);

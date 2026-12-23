@@ -7,9 +7,7 @@
  * Distance de Levenshtein 1 (en graphèmes, mot de 3 graphèmes ou plus) : « presque », seconde chance.
  */
 
-const seg: Intl.Segmenter | null = typeof Intl !== "undefined" && "Segmenter" in Intl ? new Intl.Segmenter() : null;
-
-export const graphemes = (s: string): string[] => (seg ? [...seg.segment(s)].map((x) => x.segment) : [...s]);
+import { graphemes } from "@leksis/types";
 
 const LAT_CYR: Record<string, string> = { a: "а", c: "с", e: "е", i: "і", o: "о", p: "р", x: "х", y: "у", k: "к", m: "м", t: "т", b: "в", h: "н", "ï": "ї" };
 const CYR_LAT: Record<string, string> = { "а": "a", "с": "c", "е": "e", "і": "i", "о": "o", "р": "p", "х": "x", "у": "y", "к": "k" };

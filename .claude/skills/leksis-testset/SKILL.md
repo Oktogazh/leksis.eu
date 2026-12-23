@@ -475,7 +475,7 @@ importer (ADR-0022 §3), so this fixture follows different rules from everything
 | C-19 | names on the radar | twelve or more languages: none cut, none overlapping, at 1024 px and 375 px; an unnamed language shows its tag |
 | C-20 | levels | a new learner starts at 300; seven right answers in a row in a language nobody has played take them past 600, a settled win is worth 8 points or more, and the level shown never steps back at the start of a round; the simulations and the contest rules are automated (`npm test`) |
 | C-21 | gap variety | a new learner's rounds on ungraded sentences hide two or three letters mostly, some at the start of a word; the shares by level are automated (`levels.test.ts`). A contested gap never comes back, no sentence returns within half the corpus (at most 80 rounds): automated through the routes with `ROUNDS_TEST_DB` (`rounds.test.ts`) |
-| C-22 | apostrophes, letters of several characters | "C'hoant" and "aujourd'hui" are one word, "l'eau" two; Breton `c'h` is never cut and counts as one letter; the framed word stays on one line |
+| C-22 | apostrophes, letters of several characters | words are cut at every non-letter: "aujourd'hui", "п'ять" and "l'eau" are two words, "C'hoant" one; Breton `c'h` is never cut and counts as one letter; the framed word stays on one line, its visible letters bold and coloured |
 | C-23 | the hint's language | the choice made by hand, else the course's, the interface's, those known, the browser's, any other; one tap offers another when there is none |
 | C-24 | the browser's title | follows the page and the interface language, also after leaving the docs |
 

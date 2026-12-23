@@ -305,7 +305,7 @@ async function fetchRound({ language, course }: RoundSource, hints: readonly str
     try {
       return prepare(next, hint);
     } catch (err) {
-      // 404: nothing maskable; 400: every proposal refused by the server's own segmentation.
+      // 404: nothing maskable; 400: every proposal refused by the server.
       if (i >= 3 || !(err instanceof HttpError) || (err.status !== 404 && err.status !== 400)) throw err;
     }
   }
@@ -434,8 +434,8 @@ export async function answer(round: Round, text: string, attempt: 1 | 2, hintSho
     });
   } catch (err) {
     if (unreachable(err)) return queue();
-    // A new gap the server refused (its word segmentation disagrees with this browser's, or the
-    // exercise filled up meanwhile): the round was still played, so show its verdict locally
+    // A new gap the server refused (this page is older than its rules, or the exercise
+    // filled up meanwhile): the round was still played, so show its verdict locally
     // instead of losing it. Nothing is rated or stored.
     if (round.isNew && err instanceof HttpError && (err.status === 400 || err.status === 409)) {
       const verdict = localVerdict(round, text, attempt, hintShown);

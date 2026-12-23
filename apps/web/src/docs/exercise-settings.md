@@ -13,31 +13,31 @@ Unicode needs several code points for it (an accented letter, an emoji, a Devana
 A **letter** is one of them, except where a language writes one letter with several characters:
 Breton counts `ch` and `c'h` as one letter each. Such a letter is hidden whole or not at all.
 
-A **word** is what the text itself shows: a run of letters between spaces and punctuation. So
-`peut-être` is two words. A word holding a digit is never masked (numbers are not language).
+A **word** is what the text itself shows: it is cut at **every character that is not a letter**,
+spaces, hyphens, parentheses and apostrophes alike. So `peut-être` is two words, and so are French
+`l'eau` and Ukrainian `п'ять`. A gap never hides anything but letters. A word holding a digit is
+never masked (numbers are not language).
 
-An **apostrophe between two letters is part of its word**, whichever of `'` and `’` is written:
-Breton `c'hoant`, Ukrainian `п'ять`, English `don't`, French `aujourd'hui`. The exception is a word
-shortened before the next one: French `l'eau` is two words (`l` and `eau`), Breton `n'eo` too.
-Nothing in a text tells the two apart, so each language has a list of its shortened words, and of
-its letters of several characters (`packages/types/src/spelling.ts`). A language without a list keeps
-its apostrophes inside the words. A gap never starts or ends on an apostrophe that is not part of a
-letter, and answers accept `'` and `’` alike.
+One apostrophe does not cut: that of a **letter written with several characters**, such as Breton
+`c'h` or Uzbek `o'`, whichever of `'` and `’` is typed. No text shows those letters, so each
+language has a list of its own (`packages/types/src/spelling.ts`).
 
-Some scripts write no space between their words: Japanese, Chinese, Thai, Khmer, Burmese… There,
-punctuation only separates clauses, and nothing in the text says where a word starts or ends.
-Which runs are like that is not a list of languages: the run is written twice in a row and given
-to the language's own word segmentation (the Unicode library every browser and the server use).
-An alphabetic script glues the two copies into one word ("auteurauteur"); a script that is
-segmented with a dictionary cuts them apart ("大学|大学"). The test works for any language and
-any script, including ones nobody thought of.
+Some scripts write no space between their words: Japanese, Chinese, Thai, Lao, Khmer, Burmese…
+There, punctuation only separates clauses, and nothing in the text says where a word starts or ends.
+Those scripts are listed. A word of another script among them (`NASA` in a Japanese sentence) is a
+word like any other.
+
+**The cuts are the same everywhere.** Browsers have a tool of their own to cut texts, but its answer
+changes from one to the next and with their version. Leksis uses its own rules instead, in the
+browser and on the server, down to what counts as one character (an accent goes with its letter, and
+joined consonants of Hindi count as one).
 
 ## How a gap is made
 
 A new gap is drawn **at random**, among those whose starting difficulty is in your range (see
 [Which gap you play](#which-gap-you-play)), in three steps:
 
-1. a random **word** of the sentence (in a run without spaces, a random character instead);
+1. a random **word** of the sentence (in a script without spaces, a random character instead);
 2. a random **number of letters** to hide, from one to all but one of the word's letters;
 3. a random **start**, so that the hidden letters fit in the word.
 
@@ -45,8 +45,13 @@ A step only offers what leads to a gap in the range. Every place in a word is po
 number of letters hidden follows your level.
 
 So **at least one letter of the word always stays visible**, and the gap may sit at the start,
-in the middle or at the end of the word. Long words are not preferred over short ones. In a run
-without spaces, a gap is always **exactly one character**.
+in the middle or at the end of the word. In a script without spaces, a gap is always **exactly one
+character**.
+
+**The higher your level, the likelier a long word.** Up to {{LEARNING_SETTINGS.longWords.from}}, all words
+have the same chance. Above, a word's chance grows as its number of letters to the power *p*, where *p*
+gains 1 every {{LEARNING_SETTINGS.longWords.step}} points, up to {{LEARNING_SETTINGS.longWords.most}}: at
+level 900, a word of ten letters is twice as likely as one of five; at 1500, four times.
 
 The gap's kind is read off its shape:
 
@@ -68,6 +73,7 @@ and never drawn again. Your browser draws the gap; the server checks it with the
 - In a script with spaces, the masked word is drawn as **one framed unit** that never breaks
   across two lines: its visible letters and the gap stay together, and the frame shows where the
   word begins and ends. What is written against the word, like `l'` or a comma, stays on its line.
+  Its visible letters are bold and coloured, so that a lone `l` is not taken for a parenthesis.
 - The gap shows **exactly one dash per missing character**, and accepts no more than it has dashes:
   a hidden Breton `c'h` shows three, one for each key to type.
 - In a script without spaces, the gap (one character) is shown without a frame, since no word

@@ -459,3 +459,34 @@ A fluent player (true level 1800) reaches 765, 1036, 1791 and 1873 after 7, 10, 
 yet; 733, 885, 1020 and 1057 where sentences are not graded; 764, 920, 1303 and 1646 among 800 known masks.
 In a corpus of 60 sentences played by eight learners who reject one lost gap in five, relevant masks per
 sentence go from 0 to 0.4, 0.9, 1.1 and 1.2 every 100 rounds (`draw.test.ts`).
+
+## Amendment — 2026-12-23: gaps hide letters only, cut by rules of our own
+
+Ordered by Alan Kersaudy on 2026-12-23 (`docs/plan/night/QUEUE-2026-12-23.md`, item D3). Replaces points 1 and 2
+of "apostrophes, and letters of several characters", and the ICU test and "no preference for long words" of the
+amendment of 2026-12-21. Points marked (default) were taken in the build.
+
+1. **A word is cut at every character that is not a letter**, apostrophes included: "п'ять", "don't" and
+   "aujourd'hui" are two words each. The only apostrophe kept is inside a letter of several characters: Breton
+   `c'h`, and Uzbek `o'` and `g'` (default: without them most Uzbek words would be cut). The lists of elided
+   words are gone. Digits still belong to the word they touch, which is then never masked.
+2. **`Intl.Segmenter` no longer decides any cut of an exercise.** Its answer depends on the Unicode version of
+   the platform: Node 22 (production) and Node 26 already disagree on Bengali, Hindi and Malayalam sentences of
+   FLORES. `graphemes` (`packages/types/src/graphemes.ts`) applies the grapheme cluster rules of Unicode 17,
+   which production used until now, so stored positions keep their meaning: same result on the 410,000
+   sentences of FLORES. The comparison of answers and the on-screen keyboard use it too.
+3. **The scripts without spaces are a list** (`UNSPACED`), not a question to ICU, and a run is cut where such a
+   script meets another (default): "NASAの" is a word and a clause. A lone Han character is now playable.
+4. **Longer words are likelier as the level rises** (`longWords`): a word's weight is its number of letters to
+   the power 0 at level 300, 1 at 900, 2 at 1500 and above (default).
+5. **The word's visible letters are bold and coloured** while the gap is open, and its frame no longer touches
+   what surrounds it. Alan saw "(longueur)" fully hidden. No rule, old or new, allows that gap in any browser;
+   the likely cause is the gap that leaves only "l", which read as part of the parenthesis.
+6. **Stored gaps the new rules refuse stay stored and are never given.**
+
+Same cuts and same gaps (142,637,691) on every sentence of the four shipped corpora in Node 22, Node 26, Chrome
+159, Firefox 162 and the WebKit of macOS 26.7. Known limits: a glottal stop written with an apostrophe (Guarani,
+Hausa, Samoan) cuts its word until its language's letters are listed; Tibetan syllables count as words.
+
+Simulated again (`mix.test.ts`, 60 players per case): a settled win is worth +8.1 to +9.5, success 72.5 to 76 %, and a
+fluent player reaches 766, 1035, 1767 and 1861 after 7, 10, 20 and 50 rounds with no mask yet.

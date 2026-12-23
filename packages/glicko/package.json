@@ -11,5 +11,8 @@
     "typecheck": "tsc --noEmit -p .",
     "test": "node --import tsx --test test/*.test.ts",
     "lint": "eslint src"
+  },
+  "dependencies": {
+    "@leksis/types": "*"
   }
 }

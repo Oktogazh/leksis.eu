@@ -4,7 +4,7 @@ import {
   jouer, majCote, esperance, esperanceElo, surpriseBits, entropieBits, rdApresAbsence, suivreEcart, difficulteIdeale,
   REGLAGES, VERSION_ALGORITHME,
   departPhrase, departMotSeul, departApprenant, arrondi5, rngGraine, NIVEAUX,
-  comparer, graphemes, norm,
+  comparer, norm,
   decidePremierEssai, decideSecondEssai, decideAbandon,
   choisir,
 } from "../src/index.js";
@@ -117,7 +117,6 @@ test("comparaison : homoglyphes, apostrophes, première lettre, presque", () => 
   assert.equal(comparer("ходів", ["ходив"], "uk").presque, true);
   assert.equal(comparer("a", ["a"], "fr", true).juste, true);
   assert.equal(comparer("b", ["a"], "fr", true).presque, false); // pas de « presque » en mode lettres
-  assert.equal(graphemes("மி").length, 1);
   assert.equal(norm("  Ґанок! ", "uk"), "ганок");
 });
 

@@ -242,6 +242,11 @@ export const LEARNING_SETTINGS = {
   maxContests: 3,
   /** The draw aims this far under the learner's rating: 76 % of right answers. Points are counted from the real rating. */
   targetOffset: 200,
+  /**
+   * New gaps prefer longer words as the level rises: not at all up to `from`, then a word's chance grows as
+   * its number of letters to a power that gains 1 every `step` points, up to `most`.
+   */
+  longWords: { from: 300, step: 600, most: 2 },
 } as const;
 
 /** Header carrying the anonymous learner's secret. */

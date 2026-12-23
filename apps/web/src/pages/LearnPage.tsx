@@ -324,6 +324,7 @@ export function LearnPage({ course }: { course: string | null }) {
   slotsRef.current = parts?.slots ?? 0;
   const missed = phase === "done" && result?.verdict === "wrong" && given.trim() && given.trim() !== "?";
   const answering = phase === "answer" || phase === "almost";
+  const wordLetters = answering ? "font-semibold text-primary" : undefined;
   // Chosen by hand, or else the language of the hint this round has.
   const hint = chosenHint ?? round?.hint?.language ?? hints[0] ?? "";
   const hintElsewhere = round?.hint && round.hint.language !== hint ? round.hint.language : null;
@@ -402,11 +403,12 @@ export function LearnPage({ course }: { course: string | null }) {
                 {parts.before}
                 {/* The masked word is one unit that never breaks across lines: its visible letters,
                     then one slot per hidden character, framed so where the word starts and ends is
-                    plain. What is written against it, an "l'" or a comma, stays on its line. */}
+                    plain. What is written against it, an "l'" or a comma, stays on its line. The word's
+                    letters stand out: a lone "l" beside a parenthesis must not read as one more sign. */}
                 <span className="whitespace-nowrap">
                 {parts.against.before}
-                <span className={`inline-flex items-baseline whitespace-nowrap ${parts.framed ? "rounded-md bg-primary/5 px-1 ring-1 ring-primary/30" : ""}`}>
-                  {parts.wordBefore}
+                <span className={`inline-flex items-baseline whitespace-nowrap ${parts.framed ? "mx-0.5 rounded-md bg-primary/5 px-1 ring-1 ring-primary/30" : ""}`}>
+                  <span className={wordLetters}>{parts.wordBefore}</span>
                   {answering ? (
                     <>
                       <input
@@ -432,7 +434,7 @@ export function LearnPage({ course }: { course: string | null }) {
                     </mark>
                     </>
                   )}
-                  {parts.wordAfter}
+                  <span className={wordLetters}>{parts.wordAfter}</span>
                 </span>
                 {parts.against.after}
                 </span>

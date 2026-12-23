@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chooseGap, gapStart, graphemes, randomGap, wordRuns, type Mask } from "@leksis/types";
+import { readdirSync, readFileSync } from "node:fs";
+import { chooseGap, gapsByWord, gapStart, graphemes, learnerTarget, pickGap, randomGap, wordRuns, type Mask } from "@leksis/types";
 import { checkProposal, fitsRules, maskId, nextState, reseedUnplayed, scoreAnswer, summarize } from "./masks";
 
 const text = "Мама мила раму.";
@@ -18,19 +19,20 @@ test("word runs are cut by spaces and punctuation, and know whether the script s
 /** The words of a text, as the exercises cut it. */
 const words = (t: string, l: string) => wordRuns(t, l).map((r) => graphemes(t).slice(r.start, r.end).join(""));
 
-test("an apostrophe is part of its word, except after a word its language elides", () => {
+test("a word is cut at every character that is not a letter, apostrophes included, except within a letter", () => {
   const cases: [string, string, string[]][] = [
     ["br", "C'hoant", ["C'hoant"]],
     ["br", "ac'hanout", ["ac'hanout"]],
     ["br", "N'eo ket sec'h.", ["N", "eo", "ket", "sec'h"]],
     ["fr", "l'eau", ["l", "eau"]],
     ["fr", "D'accord", ["D", "accord"]],
-    ["fr", "jusqu'aujourd'hui", ["jusqu", "aujourd'hui"]],
+    ["fr", "jusqu'aujourd'hui", ["jusqu", "aujourd", "hui"]],
     ["fr-ca", "l'eau", ["l", "eau"]],
-    ["en", "don't", ["don't"]],
-    ["uk", "п'ять", ["п'ять"]],
-    ["uk", "м'яч", ["м'яч"]],
-    ["cy", "i'r", ["i'r"]],
+    ["en", "don't", ["don", "t"]],
+    ["uk", "п'ять", ["п", "ять"]],
+    ["uz", "bo'lib", ["bo'lib"]],
+    ["ca", "col·lecció", ["col", "lecció"]],
+    ["fr", "la durée (longueur) des", ["la", "durée", "longueur", "des"]],
     ["it", "dell'acqua, un po' di", ["dell", "acqua", "un", "po", "di"]],
   ];
   for (const [l, t, expected] of cases) {
@@ -49,10 +51,8 @@ test("a gap never cuts c'h, may hide it whole as one letter, and never starts or
   for (const [start, end] of [[2, 3], [2, 4], [3, 4], [3, 5], [4, 5], [1, 3], [0, 4]] as const) assert.equal(fitsRules(t, "br", { start, end }), false, `${start}-${end}`);
   assert.equal(fitsRules("chom", "br", { start: 0, end: 1 }), false, "ch is one letter too");
   assert.equal(fitsRules("chat", "fr", { start: 0, end: 1 }), true, "but two in French");
-  assert.equal(fitsRules("п'ять", "uk", { start: 0, end: 1 }), true);
-  assert.equal(fitsRules("п'ять", "uk", { start: 0, end: 3 }), true, "across the apostrophe");
-  assert.equal(fitsRules("п'ять", "uk", { start: 0, end: 2 }), false);
-  assert.deepEqual(checkProposal("п'ять", "uk", { kind: "word-minus-first", start: 2, end: 5 }), { ok: true, answers: ["ять", "п'ять"] });
+  for (const [start, end] of [[0, 1], [0, 2], [0, 3], [2, 5]] as const) assert.equal(fitsRules("п'ять", "uk", { start, end }), false, `п'ять ${start}-${end}`);
+  assert.deepEqual(checkProposal("п'ять", "uk", { kind: "word-minus-first", start: 3, end: 5 }), { ok: true, answers: ["ть", "ять"] });
   for (const [x, l] of [["C'hoant am eus d'ober ur c’hafe", "br"], ["Aujourd'hui, l'eau", "fr"], ["п'ять м’ячів", "uk"]] as const) {
     for (let i = 0; i < 400; i++) assert.ok(checkProposal(x, l, randomGap(x, l)!).ok);
   }
@@ -76,6 +76,78 @@ test("a stored gap the rule no longer allows is not played, and no place is draw
 test("grapheme clusters count as one: combining accent", () => {
   const t = "cafe\u0301 noir";
   assert.deepEqual(checkProposal(t, "fr", { kind: "letter", start: 3, end: 4 }), { ok: true, answers: ["e\u0301"] });
+});
+
+test("the characters of a text are the same whatever the platform", () => {
+  const cases: [string, string[]][] = [
+    ["क्षत्रिय", ["क्ष", "त्रि", "य"]],
+    ["ថ្ងៃនេះ", ["ថ្ងៃ", "នេះ"]],
+    ["က္ကာ", ["က္က", "ာ"]],
+    ["마각", ["마", "각"]],
+    ["น้ำ", ["น้ำ"]],
+    ["👩🏽‍🚀🇫🇷\r\n.", ["👩🏽‍🚀", "🇫🇷", "\r\n", "."]],
+    ["می\u200Cشود", ["م", "ی\u200C", "ش", "و", "د"]],
+  ];
+  for (const [t, expected] of cases) assert.deepEqual(graphemes(t), expected, t);
+  const { Segmenter } = Intl;
+  try {
+    Reflect.set(Intl, "Segmenter", undefined);
+    assert.deepEqual(words("C'hoant 私は", "br"), ["C'hoant", "私は"]);
+  } finally {
+    Reflect.set(Intl, "Segmenter", Segmenter);
+  }
+});
+
+test("a script with spaces and one without are cut apart, digits go with what they touch", () => {
+  const cut = (t: string) => wordRuns(t, "ja").map((r) => [graphemes(t).slice(r.start, r.end).join(""), r.spaced]);
+  assert.deepEqual(cut("NASAの5月G7は"), [["NASA", true], ["の5月", false], ["G7", true], ["は", false]]);
+  assert.deepEqual(cut("Tシャツ"), [["T", true], ["シャツ", false]]);
+  assert.equal(fitsRules("Tシャツ", "ja", { start: 0, end: 1 }), false, "a whole word");
+});
+
+test("every gap of the shipped corpora hides letters only, and never a whole word in a script with spaces", () => {
+  const corpora = new URL("../../corpora/", import.meta.url);
+  let gaps = 0;
+  for (const corpus of ["uk-learning", "br-fluens", "leksis-interface"]) {
+    for (const file of readdirSync(new URL(`${corpus}/`, corpora)).filter((f) => f.endsWith(".jsonl"))) {
+      const language = file.replace(".jsonl", "");
+      for (const line of readFileSync(new URL(`${corpus}/${file}`, corpora), "utf8").trim().split("\n")) {
+        const { text: t } = JSON.parse(line) as { text: string };
+        const g = graphemes(t);
+        const runs = wordRuns(t, language);
+        for (const { gap } of gapsByWord(t, language).flat()) {
+          gaps++;
+          const hidden = g.slice(gap.start, gap.end).join("");
+          assert.match(language === "br" ? hidden.replace(/c['’]h/gi, "ch") : hidden, /^[\p{L}\p{M}]+$/u, t);
+          const run = runs.find((r) => r.start <= gap.start && gap.end <= r.end)!;
+          const left = g.slice(run.start, gap.start).join("") + g.slice(gap.end, run.end).join("");
+          assert.ok(!run.spaced || /\p{L}/u.test(left), `${hidden} | ${t}`);
+        }
+      }
+    }
+  }
+  assert.ok(gaps > 10_000, `${gaps}`);
+});
+
+test("longer words are likelier as the level rises", (t) => {
+  const item = { text: "Un chat traverse la merveilleuse campagne", language: "fr", difficulty: null };
+  const mean = (level: number) => {
+    let [seed, letters] = [1, 0];
+    const rng = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+    for (let i = 0; i < 4000; i++) {
+      const pick = chooseGap({ ...item, difficulty: level - 200 }, [], learnerTarget(level), [], rng)!;
+      assert.ok("gap" in pick);
+      const run = wordRuns(item.text, "fr").find((r) => r.start <= pick.gap.start && pick.gap.end <= r.end)!;
+      letters += run.end - run.start;
+    }
+    return letters / 4000;
+  };
+  const means = [300, 900, 1500].map(mean);
+  t.diagnostic(`mean length of the word at levels 300, 900 and 1500: ${means.map((x) => x.toFixed(1)).join(", ")}`);
+  assert.ok(means[0]! + 0.5 < means[1]! && means[1]! + 0.5 < means[2]!, `${means}`);
+  const two = gapsByWord("la merveilleuse", "fr");
+  assert.equal(pickGap(two, () => 0.2, 0)!.letters, 2);
+  assert.equal(pickGap(two, () => 0.2, 2)!.letters, 12);
 });
 
 test("a gap may sit anywhere in its word but leaves one letter visible", () => {

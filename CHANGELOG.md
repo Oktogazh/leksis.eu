@@ -17,6 +17,16 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 - Algorithm `glicko2-weighted-1.3.0`; no stored rating is rewritten. Simulation with mostly new gaps:
   `apps/api/src/learning/mix.test.ts`. ADR-0022, amendment "level rules".
 
+## Gaps (not released yet)
+
+- **A gap hides letters only.** Words are cut at every character that is not a letter, apostrophes included:
+  "п'ять" and "aujourd'hui" are two words. The apostrophe stays inside a letter: Breton `c'h`, Uzbek `o'`, `g'`.
+- **The same cuts in every browser and on the server**, by rules of our own (`packages/types/src/graphemes.ts`,
+  `segmentation.ts`) instead of the platform's `Intl.Segmenter`. Checked on every sentence of the shipped corpora.
+- **Longer words are likelier as the level rises** (`longWords`).
+- **The visible letters of the word stand out** (bold, coloured): in "(l_______)", the `l` read as a parenthesis.
+- Stored gaps the new rules refuse are kept and never given. ADR-0022, amendment "gaps hide letters only".
+
 ## Choosing the sentence (not released yet)
 
 - **A relevant gap comes first**: within ±70 of the target, never rejected by anyone, not played by this
