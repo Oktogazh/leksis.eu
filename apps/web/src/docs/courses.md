@@ -2,18 +2,23 @@
 
 A **course** is a series of lessons written by a teacher: a text to read, often a recording to hear,
 and sentences to practise. You need no account to follow one. Courses are listed first in the
-[store](/store).
+[Plugins](/store).
 
 ## Adding a course
 
-Open a course in the store and press **Add this course**. Three things follow:
+Open a course in Plugins and press **Add this course**. Three things follow:
 
-- its next lesson is announced at the top of the [home page](/);
+- **Learn** appears in the menu and at the top of the screen, next to **Play**, with the lessons and the
+  one to take next;
 - you can practise the sentences of the lessons you finish;
-- its language becomes the one you study on the home page.
+- its language becomes the one you play in.
 
-You can also read its lessons without adding it. **Remove course** takes it off the home page. The
-lessons you finished stay counted, and you find them again if you add it back.
+You can also read its lessons without adding it. **Remove course**, on the course's
+page, takes it off [Learn](/learn). The lessons you finished stay counted, and you find them again if you
+add it back.
+
+With several courses, Learn opens on the one whose lesson you opened last, and a list lets you switch.
+Your courses are also at the top of Plugins, under **My library**.
 
 Every lesson is open from the start. Take them in any order, as many a day as you like.
 
@@ -27,32 +32,31 @@ A lesson is **finished** in one of two ways:
 
 - you have heard {{COURSE.listenedPercent}} % of its recording. What counts is what was really
   played, in one sitting or several: jumping to the end does not count;
-- you press **I have finished**.
+- you press **I have finished**, which takes you straight to Play, with the sentences of the lessons you
+  finished.
 
-## The lesson due
+## The lesson to take next
 
-The banner at the top of the home page shows the next lesson of a course you added. When it shows
-depends on the rhythm its teacher recommends:
+Learn shows it first, with the day it is recommended for. That day depends on the rhythm the teacher
+recommends:
 
-| Rhythm | The next lesson is announced |
+| Rhythm | The next lesson is recommended |
 |---|---|
 | One lesson a day | the day after the last lesson you finished |
 | One lesson a week | seven days after it |
 | At your own pace | at once |
 
-- Before your first finished lesson, the banner shows at once.
+- Before your first finished lesson, it is for today.
 - The next lesson is the first one not finished after the last one you finished. If you start at
   lesson 5, lesson 6 comes next; the lessons you skipped come at the end.
-- Missing days do not add up: one lesson is announced, never a pile of them.
-- **Not today** puts the banner away until tomorrow.
-- If you added several courses, only a course in the language you are studying is announced.
-- When every lesson is finished, there is no banner.
+- Missing days do not add up: one lesson is shown, never a pile of them.
+- You need not wait for that day: every lesson can be opened at any time.
 
 Days are those of your device, in your time zone.
 
 ## Practising finished lessons
 
-**Practise finished lessons**, on the page of the course, gives you exercises made only from the
+**Practise finished lessons**, in Learn and on the page of the course, gives you exercises made only from the
 sentences of the lessons you finished. They are the same exercises as everywhere else, and they move
 [your rating](/docs/rating) in the same way. When there are few sentences, all of them come round
 before any comes back.

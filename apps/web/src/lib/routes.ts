@@ -17,17 +17,19 @@ export type Route =
 
 /**
  * The dictionary lives under /dictionary since the learning-first plan (ADR-0022): the site
- * root is Learn. Resource paths moved with it (`/dictionary/entry/<key>`…); the old root paths
+ * root is Play. Resource paths moved with it (`/dictionary/entry/<key>`…); the old root paths
  * are rewritten by `normalizeLegacyRoutes`, so links shared before keep working.
  */
 export const DICTIONARY_BASE = "/dictionary";
 
 const DICTIONARY_RESOURCES = new Set(["entry", "language", "user", "source"]);
 
-/** The app's top-level sections. Learn is the home; the dictionary is out of the main navigation. */
+/** The app's top-level sections. Play is the home. */
 export type Section =
   /** `course`: practise only the lessons done in that course. */
-  | { kind: "learn"; course: string | null }
+  | { kind: "play"; course: string | null }
+  /** The lessons of the courses added: this one's, or else those in this language. */
+  | { kind: "learn"; course: string | null; language: string | null }
   | { kind: "store" }
   /** `language`: the one whose rating history is open. */
   | { kind: "progress"; language: string | null }
@@ -49,6 +51,10 @@ export function sectionFromLocation(): Section {
   const [head, second] = segments;
   if (head === "dictionary") return { kind: "dictionary" };
   if (head === "docs" && segments.length <= 2) return { kind: "docs", page: second ? decodeURIComponent(second) : null };
+  if (head === "learn" && segments.length === 1) {
+    const query = new URLSearchParams(window.location.search);
+    return { kind: "learn", course: query.get("course"), language: query.get("language") };
+  }
   if (head === "store" && segments.length === 1) return { kind: "store" };
   if (head === "progress" && segments.length === 1) {
     return { kind: "progress", language: new URLSearchParams(window.location.search).get("language") };
@@ -66,7 +72,7 @@ export function sectionFromLocation(): Section {
   if (head === "corpus" && segments.length === 2) {
     return { kind: "corpus", key: decodeURIComponent(second!), language: new URLSearchParams(window.location.search).get("l") };
   }
-  return { kind: "learn", course: new URLSearchParams(window.location.search).get("course") };
+  return { kind: "play", course: new URLSearchParams(window.location.search).get("course") };
 }
 
 export const storePath = (): string => "/store";
@@ -85,7 +91,9 @@ export const translatePath = (corpus: string, language: string, address?: number
   return `/corpus/${encodeURIComponent(corpus)}/translate/${encodeURIComponent(language)}${query ? `?${query}` : ""}`;
 };
 export const docsPath = (page?: string | null): string => (page ? `/docs/${encodeURIComponent(page)}` : "/docs");
-export const learnPath = (language?: string | null, course?: string | null): string =>
+export const learnPath = (course?: string | null): string => (course ? `/learn?course=${encodeURIComponent(course)}` : "/learn");
+export const learnLanguagePath = (language: string): string => `/learn?language=${encodeURIComponent(language)}`;
+export const playPath = (language?: string | null, course?: string | null): string =>
   language ? `/?study=${encodeURIComponent(language)}${course ? `&course=${encodeURIComponent(course)}` : ""}` : "/";
 
 /** Parse the current pathname under /dictionary; unknown paths land on the search surface. */

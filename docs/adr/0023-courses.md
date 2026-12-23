@@ -124,3 +124,23 @@ the end, and without running anything of theirs in the app.
   records" leaves them. They are removed from the progress page, which brings them back into the
   browser.
 - A paid lesson would be withheld by the server; that belongs to the payment work.
+
+## Amendment — 2026-12-23: Learn, Play and the side menu
+
+Ordered by Alan Kersaudy on 2026-12-23 (`docs/plan/night/QUEUE-2026-12-23.md`, item D9; drawings
+`mockups-2026-12-23/4-side-menu-*.png`, 3A and 3D). Points marked (default) were taken in the build.
+
+1. **A side menu replaces the tabs**: Learn, Play, Progress, Plugins, Docs, then Dictionary and the interface
+   language; the theme follows (default). On a phone the account is in the menu; from 640 px it stays in the
+   header (default). From 1280 px the menu is always open beside the page (default).
+2. **Learn is the lessons, at `/learn`; Play is the exercises, at `/`.** Links to `/?study=` and `/store/…` keep
+   working. Learn and the switch show only to people who added a course.
+3. **The banner on the home page is replaced by Learn** (point 3 of the decision): the lesson to take next,
+   with the day its rhythm recommends. `dismissedOn` stays in the contract and is no longer set.
+4. **Learn opens on the course whose lesson was opened last.** A chosen language shows its course, or says there
+   is none; with several courses a list switches (default).
+5. **Finishing a lesson by hand leads to Play**, on the finished lessons of the course, or on the language at
+   large if the course is not added or the lesson has no sentence (default). Hearing a recording to its end
+   finishes the lesson without leaving it, since the learner may still be reading: a button leads to Play
+   (default).
+6. **"My library" is the courses added** (default): no other plugin can be added.

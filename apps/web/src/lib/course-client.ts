@@ -9,7 +9,6 @@ import {
   listenedInFull,
   mergePlayed,
   ownEntry,
-  practiceDate,
   type CourseView,
   type LearnerView,
   type LessonProgress,
@@ -172,7 +171,6 @@ if (typeof window !== "undefined") window.addEventListener("online", () => void 
 
 export interface CourseState {
   added: boolean;
-  dismissedOn: string | null;
   lastLesson: string | null;
   lastOpenedAt: string | null;
   /** Lesson id → when it was over, here or on another device. */
@@ -191,7 +189,6 @@ export function courseState(plugin: string, me: LearnerView | null): CourseState
   for (const [key, p] of Object.entries(readAll())) if (key.startsWith(`${plugin}/`)) note(key.slice(plugin.length + 1), p.doneAt);
   return {
     added: !!saved?.addedAt,
-    dismissedOn: saved?.dismissedOn ?? null,
     lastLesson: saved?.lastLesson ?? null,
     lastOpenedAt: saved?.lastOpenedAt ?? null,
     done,
@@ -200,12 +197,6 @@ export function courseState(plugin: string, me: LearnerView | null): CourseState
 
 /** Add the course to the learner's own, or remove it; their progress is kept either way. */
 export const setCourseAdded = (plugin: string, added: boolean): Promise<void> => updateCourse(plugin, { added });
-
-/** No banner for this course until tomorrow, on this learner's other devices too. */
-export function dismissBanner(plugin: string): void {
-  // Put away at once; if it cannot be sent, it stays so in this browser until the server answers.
-  updateCourse(plugin, { dismissedOn: practiceDate(new Date()) }, true).catch(() => undefined);
-}
 
 /** `texts` with this one in `tag`; an erased text is a language without one, not an empty text. */
 export function withText(texts: Record<string, string> | undefined, tag: string, text: string): Record<string, string> {

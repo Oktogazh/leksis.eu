@@ -55,7 +55,7 @@ export interface CourseProgress {
   addedAt?: string | null;
   /** When the learner last added or removed it. Absent for a change made before 2026-12-23. */
   changedAt?: string;
-  /** The learner's own day (`practiceDate`) for which they put the home banner away. */
+  /** The learner's own day (`practiceDate`) for which they put the home banner away. No longer set by the app, which has none since 2026-12-23. */
   dismissedOn?: string | null;
   lastLesson: string | null;
   lastOpenedAt: string | null;

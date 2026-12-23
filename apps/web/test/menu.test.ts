@@ -1,0 +1,73 @@
+// The side menu and the lessons: what is shown to whom, and where a learner is in a course.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import type { LearnerView } from "@leksis/types";
+import { addedCourses, chooseCourse, coursePlace } from "../src/lib/course-place";
+import { currentEntry, mainEntries } from "../src/lib/menu";
+import { learnLanguagePath, learnPath, lessonPath, playPath, sectionFromLocation, storePath } from "../src/lib/routes";
+
+function sectionOf(address: string) {
+  const url = new URL(address, "https://leksis.test");
+  Object.defineProperty(globalThis, "window", { value: { location: { pathname: url.pathname, search: url.search } }, configurable: true });
+  return sectionFromLocation();
+}
+
+test("Learn is in the menu only with a plugin that has lessons", () => {
+  assert.deepEqual(mainEntries(true), ["learn", "play", "progress", "store", "docs"]);
+  assert.deepEqual(mainEntries(false), ["play", "progress", "store", "docs"]);
+});
+
+test("the addresses, old and new, and the entry each belongs to", () => {
+  const entry = (address: string, added: string[] = []) => currentEntry(sectionOf(address), added);
+  assert.deepEqual(sectionOf("/"), { kind: "play", course: null });
+  assert.deepEqual(sectionOf("/?study=br&course=br-fluens"), { kind: "play", course: "br-fluens" });
+  assert.deepEqual(sectionOf(playPath("br", "br-fluens")), { kind: "play", course: "br-fluens" });
+  assert.deepEqual(sectionOf(learnPath()), { kind: "learn", course: null, language: null });
+  assert.deepEqual(sectionOf(learnPath("br-fluens")), { kind: "learn", course: "br-fluens", language: null });
+  assert.deepEqual(sectionOf(learnLanguagePath("br")), { kind: "learn", course: null, language: "br" });
+  assert.equal(entry(storePath()), "store");
+  assert.equal(entry("/store/br-fluens"), "store");
+  assert.equal(entry("/corpus/flores200"), "store");
+  assert.equal(entry("/dictionary/entry/x"), "dictionary");
+  assert.equal(entry(lessonPath("br-fluens", "kentel-1"), ["br-fluens"]), "learn");
+  assert.equal(entry(lessonPath("br-fluens", "kentel-1")), "store");
+  assert.equal(entry("/learn", ["br-fluens"]), "learn");
+});
+
+const added = (addedAt: string | null, lastOpenedAt: string | null) => ({ addedAt, lastOpenedAt, dismissedOn: null, lastLesson: null, lessons: {} });
+
+test("Learn shows the course last opened, and lets one switch", () => {
+  const me = { courses: {
+    old: added("2026-12-01T00:00:00Z", "2026-12-10T00:00:00Z"),
+    removed: added(null, "2026-12-23T00:00:00Z"),
+    recent: added("2026-12-02T00:00:00Z", "2026-12-20T00:00:00Z"),
+    unopened: added("2026-12-22T00:00:00Z", null),
+  } } as unknown as LearnerView;
+  const mine = addedCourses(me);
+  assert.deepEqual(mine, ["recent", "old", "unopened"]);
+  assert.deepEqual(addedCourses(null), []);
+  const teaches = (plugin: string) => ({ recent: "br", old: "uk" })[plugin];
+  assert.equal(chooseCourse(mine, { course: null, language: null }, teaches), "recent");
+  assert.equal(chooseCourse(mine, { course: "unopened", language: null }, teaches), "unopened");
+  assert.equal(chooseCourse(mine, { course: "removed", language: null }, teaches), "recent");
+  assert.equal(chooseCourse(mine, { course: null, language: "uk" }, teaches), "old");
+  assert.equal(chooseCourse(mine, { course: null, language: "fr" }, teaches), null);
+  assert.equal(chooseCourse([], { course: null, language: null }, teaches), null);
+});
+
+test("the next lesson, and when it is recommended", () => {
+  const lessons = ["a", "b", "c"].map((id) => ({ id, title: { en: id }, duration: null, sentences: 0 }));
+  const daily = { lessons, rhythm: { every: "day" as const } };
+  const today = new Date(2026, 11, 23, 12);
+  const at = (day: number) => new Date(2026, 11, day, 10).toISOString();
+  const place = (done: Record<string, string>, course: Parameters<typeof coursePlace>[0] = daily) => {
+    const { finished, next } = coursePlace(course, done, today);
+    return [finished, next && next.lesson.id, next && next.n, next && next.days];
+  };
+  assert.deepEqual(place({}), [0, "a", 1, 0]);
+  assert.deepEqual(place({ a: at(22) }), [1, "b", 2, 0]);
+  assert.deepEqual(place({ a: at(23) }), [1, "b", 2, 1]);
+  assert.deepEqual(place({ a: at(21) }, { lessons, rhythm: { every: "week" } }), [1, "b", 2, 5]);
+  assert.deepEqual(place({ a: at(23) }, { lessons, rhythm: null }), [1, "b", 2, 0]);
+  assert.deepEqual(place({ a: at(20), b: at(21), c: at(22), withdrawn: at(23) }), [3, null, null, null]);
+});

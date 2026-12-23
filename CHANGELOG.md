@@ -5,6 +5,18 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
 
+## Side menu, Learn and Play (not released yet)
+
+- **A side menu replaces the tabs**: Learn, Play, Progress, Plugins, Docs, then the dictionary, the interface
+  language, the theme and, on a phone, the account. A button at the top left opens it; from 1280 px it stays
+  open beside the page.
+- **Learn is the page of lessons** (`/learn`): the next lesson and its day, the others, the course last opened
+  first. The exercises are **Play**, still at `/`. Learn and the Learn / Play switch of the header show only
+  to people who added a course. The banner on the home page is gone, with "Not today".
+- **"I have finished" leads straight to Play**, on the lessons finished.
+- **"My library"**, the courses added, opens the Store, now titled Plugins (its address is unchanged).
+- ADR-0023, amendment "Learn, Play and the side menu".
+
 ## Level rules (not released yet)
 
 - **A new learner starts at 300** (was 200). Existing levels are kept.

@@ -4,9 +4,11 @@ import { useSession } from "./auth/SessionProvider";
 import { LoginPromptProvider } from "./auth/LoginPrompt";
 import { Header } from "./components/Header";
 import { Footer } from "./components/Footer";
+import { MenuColumn } from "./components/Menu";
 import { LoadingScreen } from "./components/LoadingScreen";
 import { HomePage } from "./pages/HomePage";
 import { LearnPage } from "./pages/LearnPage";
+import { PlayPage } from "./pages/PlayPage";
 import { StorePage } from "./pages/StorePage";
 import { ProgressPage } from "./pages/ProgressPage";
 import { PluginPage } from "./pages/PluginPage";
@@ -42,8 +44,8 @@ import { sectionFromLocation, type Section } from "./lib/routes";
  * PDS, so having no session is not a permission check that could be bypassed —
  * there is simply no repository to write to.
  *
- * Since the learning-first plan (ADR-0022) the root is Learn; the dictionary (`HomePage`)
- * lives under /dictionary, out of the main navigation, unchanged otherwise.
+ * Since the learning-first plan (ADR-0022) the root is Play; the dictionary (`HomePage`)
+ * lives under /dictionary, unchanged otherwise.
  */
 function useSection(): Section {
   const [section, setSection] = useState<Section>(sectionFromLocation);
@@ -57,8 +59,10 @@ function useSection(): Section {
 
 function SectionPage({ section }: { section: Section }) {
   switch (section.kind) {
+    case "play":
+      return <PlayPage key={section.course ?? ""} course={section.course} />;
     case "learn":
-      return <LearnPage key={section.course ?? ""} course={section.course} />;
+      return <LearnPage course={section.course} language={section.language} />;
     case "store":
       return <StorePage />;
     case "progress":
@@ -141,8 +145,13 @@ export default function App() {
           {t("common.skipToContent")}
         </a>
         <Header section={section} />
-        <SectionPage section={section} />
-        <Footer />
+        <div className="flex flex-1">
+          <MenuColumn section={section} />
+          <div className="flex min-w-0 flex-1 flex-col">
+            <SectionPage section={section} />
+            <Footer />
+          </div>
+        </div>
       </div>
     </LoginPromptProvider>
   );

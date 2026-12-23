@@ -7,7 +7,7 @@ Leksis has it, you correct and extend it [in the app](#editing-in-the-app).
 
 You may write any method you like. Leksis provides the same things to every course: the lesson
 page, the player, the link between a phrase and the moment it is heard, practice on the lessons
-already finished, and a reminder on the home page. What the learner sees is described in
+already finished, and a page that shows the next lesson to take. What the learner sees is described in
 [Learning with a course](/docs/courses).
 
 **How a course is published today.** The project loads it the first time, with a command called the

@@ -9,7 +9,7 @@ import { courseState, courseTitle, fetchLesson, lessonProgress, pickLanguage, pi
 import { Link } from "../components/Link";
 import { HttpError, localState, onLocalChange } from "../lib/learn-client";
 import { noteLesson, progressChanged } from "../lib/practice";
-import { learnPath, lessonPath, pluginPath } from "../lib/routes";
+import { learnPath, lessonPath, navigateTo, playPath, pluginPath } from "../lib/routes";
 import { usePageTitle } from "../lib/page-title";
 
 /** While playing: how often what was heard is kept in the browser, and sent. */
@@ -176,17 +176,21 @@ function Lesson({ lesson, asOwner }: { lesson: LessonView; asOwner: boolean }) {
     return () => window.removeEventListener("popstate", onAddress);
   }, []);
 
+  // A finished lesson leads to Play: its sentences and those of the lessons before it, or the language
+  // at large when the course is not added or the lesson has none.
+  const play = playPath(course.teaches, added && lesson.practice?.addresses.length ? plugin : null);
   const finish = () => {
-    setProgress(recordLesson(plugin, lesson.id, { finished: true }, duration));
+    recordLesson(plugin, lesson.id, { finished: true }, duration);
     send();
     progressChanged();
+    navigateTo(play);
   };
 
   const days = progress.doneAt ? daysToNextLesson(progress.doneAt, course.rhythm?.every ?? "free") : 0;
 
   return (
     <>
-      <Link href={pluginPath(plugin)} className="text-sm text-primary hover:underline">
+      <Link href={added ? learnPath(plugin) : pluginPath(plugin)} className="text-sm text-primary hover:underline">
         {t("lesson.back", { course: ofCourse })}
       </Link>
       <p className="mt-5 text-sm text-content-muted">{t("lesson.position", { n: lesson.position, total: course.lessons })}</p>
@@ -231,16 +235,11 @@ function Lesson({ lesson, asOwner }: { lesson: LessonView; asOwner: boolean }) {
                     : t("lesson.nextInDays", { days })}
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-              {added ? (
-                <Link href={learnPath(course.teaches, plugin)} className="rounded-lg bg-primary px-4 py-2 font-medium text-primary-fg hover:bg-primary-hover">
-                  {t("course.practise")}
-                </Link>
-              ) : (
-                !asOwner && <>
-                  <AddCourseButton plugin={plugin} teaches={course.teaches} />
-                  <p className="min-w-0 flex-1 basis-60 text-sm text-content-muted">{t("course.addNote")}</p>
-                </>
-              )}
+              {!added && !asOwner && <AddCourseButton plugin={plugin} teaches={course.teaches} />}
+              <Link href={play} className={added || asOwner ? "rounded-lg bg-primary px-4 py-2 font-medium text-primary-fg hover:bg-primary-hover" : "rounded-lg border px-4 py-2 text-content hover:border-primary"}>
+                {t("nav.play")}
+              </Link>
+              {!added && !asOwner && <p className="min-w-0 flex-1 basis-60 text-sm text-content-muted">{t("course.addNote")}</p>}
             </div>
           </>
         ) : (

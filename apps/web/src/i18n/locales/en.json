@@ -970,11 +970,17 @@
   "nav": {
     "label": "Main",
     "learn": "Learn",
-    "store": "Store",
-    "dictionary": "The dictionary",
-    "dictionaryNote": "The dictionary is a sub-project: kept, out of the main navigation.",
+    "store": "Plugins",
+    "dictionary": "Dictionary",
+    "dictionaryNote": "The dictionary is a sub-project of Leksis.",
     "docs": "Docs",
-    "progress": "Progress"
+    "progress": "Progress",
+    "play": "Play",
+    "menu": "Menu",
+    "openMenu": "Open the menu",
+    "closeMenu": "Close the menu",
+    "interface": "Interface: {{language}}",
+    "switch": "Learn or play"
   },
   "learn": {
     "title": "Fill the gap",
@@ -1051,7 +1057,7 @@
     "courses": "Rather follow lessons? See the courses"
   },
   "store": {
-    "title": "Courses and corpora",
+    "title": "Plugins",
     "lede": "A course teaches with lessons, recordings and sentences to practise. A corpus supplies sentences to everyone's exercises. A teacher's plugin may be private and paid: its sentences still turn up at random in normal play.",
     "language": "Language",
     "allLanguages": "All languages",
@@ -1072,7 +1078,7 @@
     "stats": "{{languages}} languages · {{addresses}} addresses",
     "priceValue": "€{{price}}",
     "priceNote": "Prices are displayed only: no payment exists yet.",
-    "back": "← Store",
+    "back": "← Plugins",
     "play": "Play this plugin",
     "corpora": "Corpora in this plugin",
     "corpus": "Corpus",
@@ -1096,7 +1102,9 @@
     "interface": "The app itself",
     "interfaceNote": "The texts of Leksis: buttons, titles, explanations.",
     "interfaceShare": "The texts of Leksis: {{share}}% in {{language}}.",
-    "notYetIn": "Not yet in: {{language}}."
+    "notYetIn": "Not yet in: {{language}}.",
+    "library": "My library",
+    "all": "All plugins"
   },
   "corpusView": {
     "back": "← {{plugin}}",
@@ -1247,16 +1255,12 @@
     "finishNote": "Hearing the whole recording, in one go or several, finishes the lesson too."
   },
   "course": {
-    "bannerLabel": "Lesson due",
-    "bannerLead": "Your next lesson",
-    "openLesson": "Open the lesson",
-    "notToday": "Not today",
     "minutes_one": "{{count}} min",
     "minutes_other": "{{count}} min",
     "sentences_one": "{{count}} sentence",
     "sentences_other": "{{count}} sentences",
     "add": "Add this course",
-    "addNote": "Your next lesson will then be announced on the home page, and you can practise the sentences of the lessons you finish.",
+    "addNote": "Learn will then show your next lesson, and you can practise the sentences of the lessons you finish.",
     "kept_one": "The lesson you finished is still counted.",
     "kept_other": "The {{count}} lessons you finished are still counted.",
     "remove": "Remove course",
@@ -1285,7 +1289,16 @@
     "see": "See the course",
     "loadError": "Could not load the course: {{message}}",
     "saveError": "Could not save this change: {{message}}",
-    "privateOwner": "This plugin is private: its lessons open for you only."
+    "privateOwner": "This plugin is private: its lessons open for you only.",
+    "today": "Today: lesson {{n}}",
+    "tomorrow": "Tomorrow: lesson {{n}}",
+    "inDays": "In {{days}} days: lesson {{n}}",
+    "open": "Open",
+    "finished": "finished",
+    "yours": "Your courses",
+    "none": "You have no lessons yet. Add a course in Plugins: its lessons will be here.",
+    "noneIn": "You have no lessons in this language yet: {{language}}.",
+    "isNext": "Lesson {{n}} is next"
   },
   "editor": {
     "open": "Edit the course",

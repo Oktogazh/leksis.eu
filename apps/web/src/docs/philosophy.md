@@ -71,8 +71,8 @@ people who have proven their level counting for more. Leksis does not split its 
 
 ## The dictionary
 
-The dictionary Leksis started as is kept, under [/dictionary](/dictionary), out of the main
-navigation while learning comes first. Its entries are records their authors publish on their
+The dictionary Leksis started as is kept, under [/dictionary](/dictionary), and comes after
+learning in the menu. Its entries are records their authors publish on their
 own [AT Protocol](https://atproto.com) server, so a contribution belongs to its author, not to
 Leksis. Dictionary entries will become exercises too: a headword can be hidden like a word in a
 sentence.

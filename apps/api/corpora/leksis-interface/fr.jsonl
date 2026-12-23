@@ -850,9 +850,9 @@
 {"address":851,"text":"Ces tableaux n’ont pas pu être chargés pour être modifiés. Réessayez dans un instant.","from":"en","sourceHash":"a78f38cdfd","state":"to-verify"}
 {"address":852,"text":"Navigation principale","from":"en","sourceHash":"eb814be3ca","state":"to-verify"}
 {"address":853,"text":"Apprendre","from":"en","sourceHash":"ce78afd0e6","state":"to-verify"}
-{"address":854,"text":"Boutique","from":"en","sourceHash":"ee7da936b5","state":"to-verify"}
-{"address":855,"text":"Le dictionnaire","from":"en","sourceHash":"52d42a1f09","state":"to-verify"}
-{"address":856,"text":"Le dictionnaire est un projet annexe : conservé, hors de la navigation principale.","from":"en","sourceHash":"6abdb759e8","state":"to-verify"}
+{"address":854,"text":"Extensions","from":"en","sourceHash":"9514b7ff48","state":"to-verify"}
+{"address":855,"text":"Dictionnaire","from":"en","sourceHash":"f12e2c9be9","state":"to-verify"}
+{"address":856,"text":"Le dictionnaire est un projet annexe de Leksis.","from":"en","sourceHash":"76c639199b","state":"to-verify"}
 {"address":857,"text":"Docs","from":"en","sourceHash":"7af023c430","state":"to-verify"}
 {"address":858,"text":"Complétez le mot","from":"en","sourceHash":"1d4ff030eb","state":"to-verify"}
 {"address":859,"text":"Les phrases sont tirées au hasard de tous les corpus certifiés de la langue que vous étudiez. En jouant, vous apprenez et vous mesurez la difficulté des trous.","from":"en","sourceHash":"f037f34ca1","state":"to-verify"}
@@ -911,7 +911,7 @@
 {"address":914,"text":"Contestation enregistrée : ce trou ne sera plus joué. Votre niveau revient à {{rating}}.","from":"en","sourceHash":"0efdfb9b83","state":"to-verify"}
 {"address":915,"text":"Contestation enregistrée : un deuxième trou de cette phrase est jugé inadapté, la phrase quitte donc les exercices. Votre niveau revient à {{rating}}.","from":"en","sourceHash":"31a86c4d70","state":"to-verify"}
 {"address":916,"text":"La contestation n’a pas pu être enregistrée : {{message}}","from":"en","sourceHash":"621ee0bb1d","state":"to-verify"}
-{"address":917,"text":"Cours et corpus","from":"en","sourceHash":"195ec5f77d","state":"to-verify"}
+{"address":917,"text":"Extensions","from":"en","sourceHash":"9514b7ff48","state":"to-verify"}
 {"address":918,"text":"Un cours enseigne avec des leçons, des enregistrements et des phrases à pratiquer. Un corpus fournit des phrases aux exercices de tous. L’extension d’un enseignant peut être privée et payante : ses phrases apparaissent quand même au hasard dans les exercices.","from":"en","sourceHash":"d619ebb010","state":"to-verify"}
 {"address":919,"text":"Langue","from":"en","sourceHash":"a4fe65264e","state":"to-verify"}
 {"address":920,"text":"Toutes les langues","from":"en","sourceHash":"acce3d0e30","state":"to-verify"}
@@ -932,7 +932,7 @@
 {"address":935,"text":"{{languages}} langues · {{addresses}} adresses","from":"en","sourceHash":"837c67661f","state":"to-verify"}
 {"address":936,"text":"{{price}} €","from":"en","sourceHash":"9f54369818","state":"to-verify"}
 {"address":937,"text":"Les prix sont affichés à titre indicatif : aucun paiement n’existe encore.","from":"en","sourceHash":"2a320c411f","state":"to-verify"}
-{"address":938,"text":"← Boutique","from":"en","sourceHash":"1a2f299f8a","state":"to-verify"}
+{"address":938,"text":"← Extensions","from":"en","sourceHash":"afa73876e8","state":"to-verify"}
 {"address":939,"text":"Jouer avec cette extension","from":"en","sourceHash":"6458f750bc","state":"to-verify"}
 {"address":941,"text":"Corpus de cette extension","from":"en","sourceHash":"756af592de","state":"to-verify"}
 {"address":942,"text":"Corpus","from":"en","sourceHash":"6dd398e40c","state":"to-verify"}
@@ -1075,16 +1075,12 @@
 {"address":1086,"text":"Leçon précédente","from":"en","sourceHash":"45dbb9e887","state":"to-verify"}
 {"address":1087,"text":"Leçon suivante","from":"en","sourceHash":"d0ae2a13d8","state":"to-verify"}
 {"address":1088,"text":"Écouter tout l’enregistrement, en une ou plusieurs fois, termine aussi la leçon.","from":"en","sourceHash":"60d911be0d","state":"to-verify"}
-{"address":1089,"text":"Leçon du jour","from":"en","sourceHash":"f1bb0d7d53","state":"to-verify"}
-{"address":1090,"text":"Votre prochaine leçon","from":"en","sourceHash":"630ca39ea6","state":"to-verify"}
-{"address":1091,"text":"Ouvrir la leçon","from":"en","sourceHash":"c66cb920eb","state":"to-verify"}
-{"address":1092,"text":"Pas aujourd’hui","from":"en","sourceHash":"e54eb51617","state":"to-verify"}
 {"address":1093,"text":"{{count}} min","from":"en","sourceHash":"70ff3490c5","state":"to-verify"}
 {"address":1094,"text":"{{count}} min","from":"en","sourceHash":"70ff3490c5","state":"to-verify"}
 {"address":1095,"text":"{{count}} phrase","from":"en","sourceHash":"d896b7fced","state":"to-verify"}
 {"address":1096,"text":"{{count}} phrases","from":"en","sourceHash":"074f33381b","state":"to-verify"}
 {"address":1097,"text":"Ajouter ce cours","from":"en","sourceHash":"8229e593c4","state":"to-verify"}
-{"address":1098,"text":"Votre prochaine leçon sera alors annoncée sur la page d’accueil, et vous pourrez pratiquer les phrases des leçons terminées.","from":"en","sourceHash":"3b3360c76c","state":"to-verify"}
+{"address":1098,"text":"La page Apprendre affichera alors votre prochaine leçon, et vous pourrez pratiquer les phrases des leçons terminées.","from":"en","sourceHash":"913ed9b04d","state":"to-verify"}
 {"address":1099,"text":"Votre leçon terminée ({{count}}) compte toujours.","from":"en","sourceHash":"2ca7f13f5d","state":"to-verify"}
 {"address":1100,"text":"Vos {{count}} leçons terminées comptent toujours.","from":"en","sourceHash":"fb05d978d0","state":"to-verify"}
 {"address":1101,"text":"Retirer le cours","from":"en","sourceHash":"74e604daff","state":"to-verify"}
@@ -1481,3 +1477,20 @@
 {"address":1608,"text":"Cela n’a pas été accepté : {{message}}","from":"en","sourceHash":"6d5dde8123","state":"to-verify"}
 {"address":1609,"text":"Non affiché aux autres : vous avez écrit beaucoup de commentaires en peu de temps. Supprimez celui-ci et réécrivez-le plus tard.","from":"en","sourceHash":"01cb33df8a","state":"to-verify"}
 {"address":1610,"text":"Leksis n’a pas accepté ce commentaire.","from":"en","sourceHash":"cdb06a45d1","state":"to-verify"}
+{"address":1611,"text":"Jouer","from":"en","sourceHash":"436e61016e","state":"to-verify"}
+{"address":1612,"text":"Menu","from":"en","sourceHash":"99af6606ff","state":"to-verify"}
+{"address":1613,"text":"Ouvrir le menu","from":"en","sourceHash":"fc798c613b","state":"to-verify"}
+{"address":1614,"text":"Fermer le menu","from":"en","sourceHash":"d992820f3c","state":"to-verify"}
+{"address":1615,"text":"Interface : {{language}}","from":"en","sourceHash":"e4cc44c655","state":"to-verify"}
+{"address":1616,"text":"Apprendre ou jouer","from":"en","sourceHash":"7322621ef0","state":"to-verify"}
+{"address":1617,"text":"Ma bibliothèque","from":"en","sourceHash":"fbc3b89e6a","state":"to-verify"}
+{"address":1618,"text":"Toutes les extensions","from":"en","sourceHash":"4e69f8251c","state":"to-verify"}
+{"address":1619,"text":"Aujourd’hui : leçon {{n}}","from":"en","sourceHash":"118c369ad0","state":"to-verify"}
+{"address":1620,"text":"Demain : leçon {{n}}","from":"en","sourceHash":"0d587bd472","state":"to-verify"}
+{"address":1621,"text":"Dans {{days}} jours : leçon {{n}}","from":"en","sourceHash":"e1b4f7b1f8","state":"to-verify"}
+{"address":1622,"text":"Ouvrir","from":"en","sourceHash":"ed077f3d81","state":"to-verify"}
+{"address":1623,"text":"terminée","from":"en","sourceHash":"05343e9845","state":"to-verify"}
+{"address":1624,"text":"Vos cours","from":"en","sourceHash":"e7767d318d","state":"to-verify"}
+{"address":1625,"text":"Vous n’avez pas encore de leçons. Ajoutez un cours dans Extensions : ses leçons seront ici.","from":"en","sourceHash":"31c412fa30","state":"to-verify"}
+{"address":1626,"text":"Vous n’avez pas encore de leçons dans cette langue : {{language}}.","from":"en","sourceHash":"c25f76c19c","state":"to-verify"}
+{"address":1627,"text":"Prochaine leçon : {{n}}","from":"en","sourceHash":"2daafb070c","state":"to-verify"}

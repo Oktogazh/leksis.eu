@@ -490,7 +490,7 @@ never a real account; a restart of it changes its keys, so restart the API too.
 |---|---|---|
 | K-01 | a course on its plugin's page | lessons, rhythm, adding, removing without losing progress |
 | K-02 | the lesson page | sanitised text, timecodes, lesson links, heard in full, a lesson without a recording |
-| K-03 | the lesson due | on the home page for those who added the course, by rhythm, put away for the day |
+| K-03 | Learn and the lesson to take next | `/learn`, in the menu and the switch only for those who added a course; the day by rhythm; the course last opened first, a list to switch; "I have finished" leads to Play |
 | K-04 | practising finished lessons | only their sentences, all before any comes back; the three refusals |
 | K-05 | practice days | the grid, its two levels, the streak, at 375 px too |
 | K-06 | consent | **no public record before the learner agrees, nor after a refusal** |
@@ -500,6 +500,8 @@ never a real account; a restart of it changes its keys, so restart the API too.
 | K-10 | dictionary search by address | one call, no "Add …" before an answer, a failed search run again |
 | K-11 | the app in French | from the interface corpus in the database |
 | K-12 | the deploy's imports | on the previous release's data, twice |
+| K-13 | the side menu | with and without a course, logged in or not, at 375 px, 1024 px and 1280 px (always open), in English and French; Escape, a click beside it and "back" close it, Tab stays inside, the focus goes back to its button |
+| K-14 | My library | at the top of `/store`, only for those who added a course; opens the course in Learn |
 
 **Translating, choosing, commenting** (ADR-0026). On a scratch database holding `flores200`, `leksis-interface`,
 `uk-learning` and the two fixtures, **never on production, and never a language somebody is waiting to add himself**.

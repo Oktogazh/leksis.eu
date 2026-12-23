@@ -11,7 +11,6 @@
 import { comparer } from "@leksis/glicko";
 import {
   chooseGap,
-  ownEntry,
   LEARNER_SESSION_HEADER,
   learnerTarget,
   LEARNING_SETTINGS,
@@ -470,14 +469,9 @@ export async function exchangeProgress(did: string, progress: LearnerProgress | 
 }
 
 let courseWrites = 0;
-/** Change a course of the learner. `atOnce`: the kept view shows it before the server has answered. */
-export async function updateCourse(plugin: string, change: LearnerCourseRequest, atOnce = false): Promise<void> {
+/** Change a course of the learner. */
+export async function updateCourse(plugin: string, change: LearnerCourseRequest): Promise<void> {
   courseWrites++;
-  const course = ownEntry(S.me?.courses, plugin);
-  if (atOnce && S.me && course) {
-    S = { ...S, me: { ...S.me, courses: { ...S.me.courses, [plugin]: { ...course, dismissedOn: change.dismissedOn ?? course.dismissedOn } } } };
-    save();
-  }
   const latest = levelReader();
   const me = await http<LearnerView>("PUT", `/learn/me/courses/${encodeURIComponent(plugin)}`, change);
   courseWrites++;

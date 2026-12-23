@@ -3,11 +3,14 @@ import { useTranslation } from "react-i18next";
 import { INTERFACE_CORPUS, type PluginSummary } from "@leksis/types";
 import { Link } from "../components/Link";
 import { knownInterfaceLanguages, subscribeInterface } from "../i18n";
-import { fetchPlugins } from "../lib/learn-client";
+import { courseState, courseTitle, pickLanguage } from "../lib/course-client";
+import { coursePlace } from "../lib/course-place";
+import { fetchPlugins, localState, onLocalChange } from "../lib/learn-client";
 import { useLanguageName } from "../lib/language-names";
 import { useOwnLanguages } from "../lib/own-languages";
-import { corpusPath, navigateTo, pluginPath } from "../lib/routes";
+import { corpusPath, learnPath, navigateTo, pluginPath } from "../lib/routes";
 import { usePageTitle } from "../lib/page-title";
+import { useCourses } from "../lib/use-courses";
 
 export function pluginLanguages(p: PluginSummary): string[] {
   return [...new Set(p.corpora.flatMap((c) => c.languages))];
@@ -86,7 +89,41 @@ function TranslateSection({ plugins }: { plugins: PluginSummary[] }) {
   );
 }
 
-/** The corpus store (ADR-0022 §9): plugin cards with filters, like a plugin library. */
+/** What this person added, first on the page. Their courses, the only plugins one can add. */
+function MyLibrary() {
+  const { t, i18n } = useTranslation();
+  const { me } = useSyncExternalStore(onLocalChange, localState);
+  const courses = useCourses().filter((c) => c.course);
+  if (!courses.length) return null;
+  return (
+    <section aria-labelledby="library" className="mt-4">
+      <h2 id="library" className="text-xl font-semibold text-content">{t("store.library")}</h2>
+      <ul className="mt-2 space-y-2">
+        {courses.map(({ plugin, course }) => {
+          const { finished, next } = coursePlace(course!, courseState(plugin, me).done);
+          return (
+            <li key={plugin} className="flex items-center gap-4 rounded-2xl border border-primary/40 bg-primary/10 px-4 py-3">
+              <div className="min-w-0 flex-1">
+                <h3 className="font-medium text-content" lang={course!.title ? pickLanguage(course!.title, i18n.language, course!.textLanguages) : undefined}>
+                  {courseTitle(course!, i18n.language)}
+                </h3>
+                <p className="text-sm text-content-muted">
+                  {next && `${t("course.isNext", { n: next.n })} · `}
+                  {t("course.progress", { done: finished, total: course!.lessons.length })}
+                </p>
+              </div>
+              <Link href={learnPath(plugin)} className="shrink-0 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-fg hover:bg-primary-hover">
+                {t("course.open")}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+/** The plugins (ADR-0022 §9): one's own first, then all of them as cards with filters. */
 export function StorePage() {
   const { t, i18n } = useTranslation();
   usePageTitle(t("nav.store"));
@@ -129,11 +166,14 @@ export function StorePage() {
   return (
     <main id="main-content" className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6">
       <h1 className="text-3xl font-semibold tracking-tight text-content">{t("store.title")}</h1>
-      <p className="mt-1 max-w-3xl text-sm text-content-muted">{t("store.lede")}</p>
+      <MyLibrary />
 
       {plugins && <TranslateSection plugins={plugins} />}
 
-      <div className="mt-5 flex flex-wrap items-end gap-3 rounded-2xl border bg-surface p-4">
+      <h2 className="mt-6 text-xl font-semibold text-content">{t("store.all")}</h2>
+      <p className="mt-1 max-w-3xl text-sm text-content-muted">{t("store.lede")}</p>
+
+      <div className="mt-3 flex flex-wrap items-end gap-3 rounded-2xl border bg-surface p-4">
         <label className={field}>
           {t("store.language")}
           <select value={language} onChange={(e) => setLanguage(e.target.value)} className={control}>
@@ -193,7 +233,7 @@ export function StorePage() {
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-lg font-semibold text-primary-fg" aria-hidden>
                   {p.title.slice(0, 1)}
                 </span>
-                <h2 className="text-lg font-semibold text-content">{p.title}</h2>
+                <h3 className="text-lg font-semibold text-content">{p.title}</h3>
               </div>
               <p className="flex-1 text-sm text-content-muted">{p.summary}</p>
               <p className="text-xs text-content-subtle">

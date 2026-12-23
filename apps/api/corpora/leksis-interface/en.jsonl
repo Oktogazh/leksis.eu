@@ -850,9 +850,9 @@
 {"address":851,"text":"These tables could not be loaded for editing. Try again shortly.","label":"paradigmEditor.errors.loadFailed"}
 {"address":852,"text":"Main","label":"nav.label"}
 {"address":853,"text":"Learn","label":"nav.learn"}
-{"address":854,"text":"Store","label":"nav.store"}
-{"address":855,"text":"The dictionary","label":"nav.dictionary"}
-{"address":856,"text":"The dictionary is a sub-project: kept, out of the main navigation.","label":"nav.dictionaryNote"}
+{"address":854,"text":"Plugins","label":"nav.store"}
+{"address":855,"text":"Dictionary","label":"nav.dictionary"}
+{"address":856,"text":"The dictionary is a sub-project of Leksis.","label":"nav.dictionaryNote"}
 {"address":857,"text":"Docs","label":"nav.docs"}
 {"address":858,"text":"Fill the gap","label":"learn.title"}
 {"address":859,"text":"Items come at random from every certified corpus in the language you study. Playing teaches you and rates the masks at once.","label":"learn.lede"}
@@ -911,7 +911,7 @@
 {"address":914,"text":"Contest saved: this gap will not be played again. Your rating is back to {{rating}}.","label":"learn.contestedMask"}
 {"address":915,"text":"Contest saved: a second gap of this sentence was found unfit, so the sentence leaves the exercises. Your rating is back to {{rating}}.","label":"learn.contestedItem"}
 {"address":916,"text":"Could not save the contest: {{message}}","label":"learn.contestError"}
-{"address":917,"text":"Courses and corpora","label":"store.title"}
+{"address":917,"text":"Plugins","label":"store.title"}
 {"address":918,"text":"A course teaches with lessons, recordings and sentences to practise. A corpus supplies sentences to everyone's exercises. A teacher's plugin may be private and paid: its sentences still turn up at random in normal play.","label":"store.lede"}
 {"address":919,"text":"Language","label":"store.language"}
 {"address":920,"text":"All languages","label":"store.allLanguages"}
@@ -932,7 +932,7 @@
 {"address":935,"text":"{{languages}} languages · {{addresses}} addresses","label":"store.stats"}
 {"address":936,"text":"€{{price}}","label":"store.priceValue"}
 {"address":937,"text":"Prices are displayed only: no payment exists yet.","label":"store.priceNote"}
-{"address":938,"text":"← Store","label":"store.back"}
+{"address":938,"text":"← Plugins","label":"store.back"}
 {"address":939,"text":"Play this plugin","label":"store.play"}
 {"address":941,"text":"Corpora in this plugin","label":"store.corpora"}
 {"address":942,"text":"Corpus","label":"store.corpus"}
@@ -1075,16 +1075,12 @@
 {"address":1086,"text":"Previous lesson","label":"lesson.previous"}
 {"address":1087,"text":"Next lesson","label":"lesson.next"}
 {"address":1088,"text":"Hearing the whole recording, in one go or several, finishes the lesson too.","label":"lesson.finishNote"}
-{"address":1089,"text":"Lesson due","label":"course.bannerLabel"}
-{"address":1090,"text":"Your next lesson","label":"course.bannerLead"}
-{"address":1091,"text":"Open the lesson","label":"course.openLesson"}
-{"address":1092,"text":"Not today","label":"course.notToday"}
 {"address":1093,"text":"{{count}} min","label":"course.minutes_one"}
 {"address":1094,"text":"{{count}} min","label":"course.minutes_other"}
 {"address":1095,"text":"{{count}} sentence","label":"course.sentences_one"}
 {"address":1096,"text":"{{count}} sentences","label":"course.sentences_other"}
 {"address":1097,"text":"Add this course","label":"course.add"}
-{"address":1098,"text":"Your next lesson will then be announced on the home page, and you can practise the sentences of the lessons you finish.","label":"course.addNote"}
+{"address":1098,"text":"Learn will then show your next lesson, and you can practise the sentences of the lessons you finish.","label":"course.addNote"}
 {"address":1099,"text":"The lesson you finished is still counted.","label":"course.kept_one"}
 {"address":1100,"text":"The {{count}} lessons you finished are still counted.","label":"course.kept_other"}
 {"address":1101,"text":"Remove course","label":"course.remove"}
@@ -1597,3 +1593,20 @@
 {"address":1608,"text":"This was not accepted: {{message}}","label":"comments.failed"}
 {"address":1609,"text":"Not shown to others: you wrote many comments in a short time. Delete this one, and write it again later.","label":"comments.refused.too-many"}
 {"address":1610,"text":"Leksis did not accept this comment.","label":"comments.refused.other"}
+{"address":1611,"text":"Play","label":"nav.play"}
+{"address":1612,"text":"Menu","label":"nav.menu"}
+{"address":1613,"text":"Open the menu","label":"nav.openMenu"}
+{"address":1614,"text":"Close the menu","label":"nav.closeMenu"}
+{"address":1615,"text":"Interface: {{language}}","label":"nav.interface"}
+{"address":1616,"text":"Learn or play","label":"nav.switch"}
+{"address":1617,"text":"My library","label":"store.library"}
+{"address":1618,"text":"All plugins","label":"store.all"}
+{"address":1619,"text":"Today: lesson {{n}}","label":"course.today"}
+{"address":1620,"text":"Tomorrow: lesson {{n}}","label":"course.tomorrow"}
+{"address":1621,"text":"In {{days}} days: lesson {{n}}","label":"course.inDays"}
+{"address":1622,"text":"Open","label":"course.open"}
+{"address":1623,"text":"finished","label":"course.finished"}
+{"address":1624,"text":"Your courses","label":"course.yours"}
+{"address":1625,"text":"You have no lessons yet. Add a course in Plugins: its lessons will be here.","label":"course.none"}
+{"address":1626,"text":"You have no lessons in this language yet: {{language}}.","label":"course.noneIn"}
+{"address":1627,"text":"Lesson {{n}} is next","label":"course.isNext"}

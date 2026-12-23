@@ -4,6 +4,7 @@ import { INTERFACE_LISTED_FROM, INTERFACE_SOURCE, type InterfaceLanguage } from 
 import { useSession } from "../auth/SessionProvider";
 import { chooseInterfaceLanguage, knownInterfaceLanguages, subscribeInterface } from "../i18n";
 import { useLanguageName } from "../lib/language-names";
+import { MENU_ROW } from "../lib/menu";
 
 /** The languages the corpus really has, named in themselves, with their completion when partial. */
 function useOffered(): (InterfaceLanguage & { label: string })[] {
@@ -16,10 +17,10 @@ function useOffered(): (InterfaceLanguage & { label: string })[] {
 }
 
 /**
- * The interface language, in the header: one tap, logged in or not. The choice goes where this
+ * The interface language, in the menu: one tap, logged in or not. The choice goes where this
  * person's settings are: their profile if they have one, this browser otherwise.
  */
-export function InterfaceLanguageSelect() {
+export function InterfaceLanguageRow() {
   const { t, i18n } = useTranslation();
   const { status, profile, saveProfile } = useSession();
   const offered = useOffered();
@@ -37,22 +38,19 @@ export function InterfaceLanguageSelect() {
     }
   }
 
+  const current = offered.find((l) => l.tag === i18n.language)?.label ?? i18n.language;
   return (
-    <div className="relative">
-      <div className="relative flex h-9 items-center gap-1 rounded-lg border px-2 text-content-muted focus-within:ring-2 hover:bg-surface-muted hover:text-content">
-        <svg aria-hidden="true" viewBox="0 0 24 24" className="h-[18px] w-[18px] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8">
-          <circle cx="12" cy="12" r="9" />
-          <path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z" />
-        </svg>
-        <span aria-hidden="true" className="text-xs font-medium uppercase">{i18n.language}</span>
-        {/* The device's own list of choices, laid over the button. */}
+    <>
+      <div className={`${MENU_ROW} text-content focus-within:ring-2 hover:bg-surface-muted`}>
+        <span aria-hidden="true">{t("nav.interface", { language: current })}</span>
+        <span aria-hidden="true" className="ml-auto text-xs text-content-subtle">▾</span>
+        {/* The device's own list of choices, laid over the row. */}
         <select
           value={i18n.language}
           onChange={(e) => void choose(e.target.value)}
           // Until the profile is read, its language would replace the choice.
           disabled={status === "connected" && profile === undefined}
           aria-label={t("profile.interfaceLabel")}
-          title={t("profile.interfaceLabel")}
           className="absolute inset-0 w-full cursor-pointer opacity-0"
         >
           {offered.map((l) => (
@@ -62,12 +60,8 @@ export function InterfaceLanguageSelect() {
           ))}
         </select>
       </div>
-      {error && (
-        <p role="alert" className="absolute right-0 top-full z-40 mt-1 w-56 rounded-lg border bg-surface px-3 py-2 text-xs text-danger shadow-lg">
-          {error}
-        </p>
-      )}
-    </div>
+      {error && <p role="alert" className="px-2.5 py-1 text-xs text-danger">{error}</p>}
+    </>
   );
 }
 

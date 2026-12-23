@@ -3,14 +3,14 @@ import { useTranslation } from "react-i18next";
 import { nextLesson, ownEntry, type CourseView, type LessonSummary } from "@leksis/types";
 import { courseMinutes, courseState, courseTitle, fetchCourse, pickLanguage, pickText, setCourseAdded } from "../lib/course-client";
 import { fetchMe, localState, onLocalChange, setPreference } from "../lib/learn-client";
-import { editPath, learnPath, lessonPath } from "../lib/routes";
+import { editPath, playPath, lessonPath } from "../lib/routes";
 import { LessonText, useCourseText } from "./LessonText";
 import { Link } from "./Link";
 
 const PRIMARY = "rounded-lg bg-primary px-4 py-2 font-medium text-primary-fg hover:bg-primary-hover disabled:opacity-50";
 const SECONDARY = "rounded-lg border px-4 py-2 text-content hover:border-primary";
 
-/** Add the course to the home page. The same button on the plugin page and after a lesson. */
+/** Add the course to Learn. The same button on the plugin page and after a lesson. */
 export function AddCourseButton({ plugin, teaches }: { plugin: string; teaches: string }) {
   const { t } = useTranslation();
   const { busy, error, set } = useAdding(plugin, teaches);
@@ -110,7 +110,7 @@ function Course({ course, isPrivate, isOwner }: { course: CourseView; isPrivate:
                   </Link>
                 )}
                 {done.length > 0 && (
-                  <Link href={learnPath(course.teaches, plugin)} className={next ? SECONDARY : PRIMARY}>
+                  <Link href={playPath(course.teaches, plugin)} className={next ? SECONDARY : PRIMARY}>
                     {t("course.practise")}
                   </Link>
                 )}

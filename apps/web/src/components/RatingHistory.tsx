@@ -4,7 +4,7 @@ import type { RatingHistoryResponse, RatingPoint } from "@leksis/types";
 import { useLanguageName } from "../lib/language-names";
 import { fetchHistory, localState, onLocalChange } from "../lib/learn-client";
 import { ratingScale, timeTicks } from "../lib/history-axes";
-import { learnPath, navigateTo } from "../lib/routes";
+import { playPath, navigateTo } from "../lib/routes";
 import { useWidth } from "../lib/use-width";
 
 const HEIGHT = 240;
@@ -57,7 +57,7 @@ export function RatingHistory({ language, onClose }: { language: string; onClose
           )}
         </div>
         <div className="flex gap-2">
-          <button type="button" onClick={() => navigateTo(learnPath(language))} className="rounded-lg bg-primary px-3 py-1.5 text-sm font-medium text-primary-fg hover:bg-primary-hover">
+          <button type="button" onClick={() => navigateTo(playPath(language))} className="rounded-lg bg-primary px-3 py-1.5 text-sm font-medium text-primary-fg hover:bg-primary-hover">
             {t("progress.practise")}
           </button>
           <button type="button" onClick={onClose} className="rounded-lg border px-3 py-1.5 text-sm text-content hover:border-primary">
