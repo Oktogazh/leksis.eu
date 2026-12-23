@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { parseSegmentRecord, parseVoteRecord, SEGMENT_MAX_BYTES, SEGMENT_MAX_GRAPHEMES, segmentRecord, segmentTextProblem, voteRecord } from "@leksis/types";
+import { COMMENT_MAX_BYTES, COMMENT_MAX_GRAPHEMES, commentRecord, parseCommentRecord, parseSegmentRecord, parseVoteRecord, SEGMENT_MAX_BYTES, SEGMENT_MAX_GRAPHEMES, segmentRecord, segmentTextProblem, voteRecord } from "@leksis/types";
 
 const renders = { corpus: "flores200", address: 12, language: "en", text: "Hello.", url: "https://example.org", label: "dev 12" };
 
@@ -40,6 +40,19 @@ test("malformed and hostile records are not records", () => {
   assert.equal(parseVoteRecord({ ...voteRecord({ language: "br", renders, preferred: "A" }), over: "A" }), null);
 });
 
+test("comments: several lines, plain text, nothing else", () => {
+  const c = commentRecord({ text: " One <b>line</b>\r\n\n \n\nhttps://example.org\tx ", language: "GV", about: renders });
+  assert.equal(c.text, "One <b>line</b>\n\nhttps://example.org x");
+  assert.deepEqual(parseCommentRecord(c), { ...c, about: { corpus: "flores200", address: 12, language: "en", text: "Hello." } });
+  assert.equal(parseCommentRecord({ ...c, text: "a\n\n\n\nb " })?.text, "a\n\nb");
+  assert.ok(parseCommentRecord({ ...c, text: "x".repeat(COMMENT_MAX_GRAPHEMES) }));
+  for (const over of [
+    { text: "x".repeat(COMMENT_MAX_GRAPHEMES + 1) }, { text: "e" + "\u0301".repeat(COMMENT_MAX_BYTES) }, { text: "\n" }, { text: "\u200b" }, { text: "a\u202eb" }, { text: "a\u0000" },
+    { text: 3 }, { text: ["a"] }, { language: "manx" }, { about: null }, { about: { ...renders, corpus: "a.b" } }, { about: { ...renders, address: -1 } }, { createdAt: "now" }, { $type: "eu.leksis.segment" },
+  ]) assert.equal(parseCommentRecord({ ...c, ...over }), null, JSON.stringify(over).slice(0, 80));
+  assert.deepEqual([parseSegmentRecord(c), parseVoteRecord(c)], [null, null]);
+});
+
 test("the lexicons say the same as the code", async () => {
   type Limits = { maxLength?: number; maxGraphemes?: number };
   for (const [name, fields] of [["segment", ["text", "replaces"]], ["vote", ["preferred", "over"]]] as const) {
@@ -49,4 +62,6 @@ test("the lexicons say the same as the code", async () => {
       assert.deepEqual([maxLength, maxGraphemes], [SEGMENT_MAX_BYTES, SEGMENT_MAX_GRAPHEMES], `${name}.${f}`);
     }
   }
+  const comment = JSON.parse(await readFile(new URL("../../../../lexicons/eu.leksis.comment.json", import.meta.url), "utf8")) as { defs: { main: { record: { properties: Record<string, Limits> } } } };
+  assert.deepEqual([comment.defs.main.record.properties.text!.maxLength, comment.defs.main.record.properties.text!.maxGraphemes], [COMMENT_MAX_BYTES, COMMENT_MAX_GRAPHEMES]);
 });

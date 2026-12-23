@@ -1,7 +1,7 @@
 # ADR-0026 — One kind of segment, kept by its author
 
 - **Status:** **Accepted** on 2026-12-23. Built: the records, the choice of the version shown, the
-  reading routes, and the screens to translate and to choose.
+  reading routes, the screens to translate and to choose, and comments.
 - **Date:** 2026-12-23
 - **Deciders:** Alan Kersaudy (`docs/plan/2026-12-23-translation-interface.md`, validated on 23 December).
   What is marked *default* was chosen in the build.
@@ -87,8 +87,8 @@ record at once from the PDS was left out: it would make the API request addresse
 - **`db:init` works everything out again** from the stored records, so changing a rule needs no migration.
 - **After losing the database:** `db:init`, the imports, then `npm run contributions:rebuild`, which asks a relay
   for the accounts that hold these records and reads them from each PDS.
-- **Not on any PDS:** the owner's choices, the closings, and languages still empty. Only the database has
-  them.
+- **Not on any PDS:** the owner's choices, the closings, the comments they hid, and languages still
+  empty. Only the database has them.
 
 ### 7. What is kept
 
@@ -96,6 +96,20 @@ record at once from the PDS was left out: it would make the API request addresse
 versions, history) and `standings`. A deleted record leaves only its address and the date, so that an
 older event does not bring it back. Its text is no longer served, but its archived segment stays, as the
 exercises played on it refer to it.
+
+### 8. Comments
+
+- **`eu.leksis.comment`**: plain text (1,000 characters, line breaks kept), the language discussed, and the sentence it is
+  `about`, named as in the other records. No replies, no markup, and an address in it is not a link.
+- **Kept apart**, in `comments`: nothing is computed from them, they add no language, and imports and `db:init`
+  do not touch them. `contributions:rebuild` reads them again with the rest.
+- **The owner of the corpus can hide a comment**, through the account check. It is then served to the owner
+  alone, not even to its author, and stays hidden if its author edits it, or deletes it and writes it again under
+  the same key. The record itself is on its author's PDS, where anyone can read it: Leksis shows another
+  person's comments under their sentence only, not in the list of what they published.
+- **20 comments per account within ten minutes** (*default*), counted at indexing by the time of the records. The
+  next ones are refused, and their author is told.
+- A closed corpus still takes comments (*default*): they change no text.
 
 ## Consequences
 
@@ -105,6 +119,7 @@ exercises played on it refer to it.
   person's version, the owner's choice, and closing.
 - With several accounts, one person can agree with themselves. Weights limit it only once others have settled
   disputes. Accepted for now, as in the design note (§4.1).
+- After losing the database, the comments the owner had hidden come back with the others, to hide again.
 - After a rebuild, records carry the time they give themselves, so someone could then pass for the first.
 - A correction of a source used by 204 languages takes 0.7 s, during which other records wait.
 - A vote is weighed against every disputed sentence of its language: to be revisited at tens of thousands.

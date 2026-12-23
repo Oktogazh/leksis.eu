@@ -3,6 +3,7 @@
 
 import { aql, type Database } from "arangojs";
 import {
+  LEKSIS_COMMENT_COLLECTION,
   neededIn,
   type ContributionDoc,
   type ContributionRefusal,
@@ -16,6 +17,7 @@ import {
   type SentenceVersion,
 } from "@leksis/types";
 import { editionKey } from "../corpus/keys";
+import { commentStatuses } from "./comments";
 import { contributionKey, corpusSentences, direct, foresee, isClosed, sentenceKey, type CorpusInfo, type SentenceDoc } from "./settle";
 
 type Rows = Record<string, EditionRow>;
@@ -123,12 +125,15 @@ export async function getSentence(
 
 /** What became of these records, for the app that wrote them. */
 export async function getContributions(db: Database, uris: string[]): Promise<ContributionStatus[]> {
+  const comments = await commentStatuses(db, uris.filter((uri) => uri.split("/")[3] === LEKSIS_COMMENT_COLLECTION));
   const found = await direct(db)<{ uri: string; cid: string | null; removed: boolean; text: string | null; refused: ContributionRefusal | null; versions: SentenceVersion[] }>(aql`
     FOR c IN contributions FILTER c._key IN ${uris.map(contributionKey)}
       LET v = c.sentence == null ? null : DOCUMENT("sentenceVersions", c.sentence)
       RETURN { uri: c.uri, cid: c.cid, removed: c.removed == true, text: c.record.text, refused: c.refused || v.refused[c._key], versions: v.versions || [] }`);
   const by = new Map(found.map((f) => [f.uri as ContributionDoc["uri"], f]));
   return uris.map((uri): ContributionStatus => {
+    const comment = comments.get(uri);
+    if (comment) return comment;
     const f = by.get(uri);
     if (!f) return { uri, state: "unknown" };
     const cid = f.cid !== null && { cid: f.cid };

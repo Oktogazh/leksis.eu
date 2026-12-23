@@ -8,8 +8,8 @@ import { test } from "node:test";
 import { Secp256k1Keypair } from "@atproto/crypto";
 import { createServiceJwt } from "@atproto/xrpc-server";
 import {
-  ACCOUNT_METHODS, choiceOf, LEKSIS_SEGMENT_COLLECTION, LEKSIS_SERVICE_DID, LEKSIS_VOTE_COLLECTION, openVotes, segmentRecord, voteKey, voteRecord, votesFor,
-  type AccountMethod, type ContributionsResponse, type CorpusLine, type CorpusManifest, type CorpusViewResponse, type EditionDoc, type InterfaceResponse,
+  ACCOUNT_METHODS, choiceOf, commentRecord, LEKSIS_COMMENT_COLLECTION, LEKSIS_SEGMENT_COLLECTION, LEKSIS_SERVICE_DID, LEKSIS_VOTE_COLLECTION, openVotes, segmentRecord, voteKey, voteRecord, votesFor,
+  type AccountMethod, type CommentsResponse, type ContributionsResponse, type CorpusLine, type CorpusManifest, type CorpusViewResponse, type EditionDoc, type InterfaceResponse,
   type SentenceResponse, type SentencesResponse, type SentenceRef,
 } from "@leksis/types";
 import { aql, Database } from "arangojs";
@@ -22,6 +22,7 @@ import { corpusRoutes } from "../corpus/routes";
 import { ensureCourseCollections } from "../courses/schema";
 import { ensureLearningCollections } from "../learning/schema";
 import { LearningService } from "../learning/service";
+import { COMMENTS_PER_WINDOW } from "./comments";
 import { ingestContribution, type ContributionEvent } from "./ingest";
 import { rebuildAccount } from "./rebuild";
 import { contributionRoutes } from "./routes";
@@ -370,6 +371,74 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
     assert.equal((await status(its)).version, "current");
     await new Promise((r) => setTimeout(r, 20));
     assert.equal(await call(OWNER, M.closeCorpus, "PUT", "/corpora/inv/closed", { closed: false }), 200);
+  });
+
+  await t.test("comments: read by all, withdrawn by their author, hidden by the owner of the corpus", async () => {
+    const M = ACCOUNT_METHODS;
+    const say = async (who: string, body: string, about = en[0], language = "gv", uri = `at://${who}/${LEKSIS_COMMENT_COLLECTION}/c${n}`) => {
+      await send({ did: who, uri, record: commentRecord({ text: body, language, about, at: new Date(clock) }) });
+      return uri;
+    };
+    const path = (address = 1, language = "gv") => `/corpora/inv/sentences/${address}/comments?language=${language}`;
+    const texts = async (address?: number, language?: string) => (await get<CommentsResponse>(path(address, language))).comments.map((c) => c.text);
+    const byOwner = async () => {
+      const token = await createServiceJwt({ iss: OWNER, aud: LEKSIS_SERVICE_DID, lxm: M.getComments, keypair: keys.get(OWNER)! } as Parameters<typeof createServiceJwt>[0]);
+      return (await (await app.request(path(), { headers: { authorization: `Bearer ${token}` } })).json()) as CommentsResponse;
+    };
+    const hide = (who: string | null, uri: string, hidden: unknown = true, corpus = "inv") => call(who, M.hideComment, "PUT", `/corpora/${corpus}/comments/hidden`, { uri, hidden });
+    const before = await everything();
+
+    const one = await say(ANA, "Moddey or madra?");
+    const two = await say(BOB, "<img src=x onerror=alert(1)>\nhttps://example.org");
+    await say(BOB, "Elsewhere.", en[1]);
+    await say(BOB, "Another language.", en[0], "cy");
+    assert.deepEqual(await texts(), ["Moddey or madra?", "<img src=x onerror=alert(1)>\nhttps://example.org"]);
+    assert.deepEqual([await texts(2), await texts(1, "cy"), await texts(3)], [["Elsewhere."], ["Another language."], []]);
+    assert.equal((await status(one)).state, "indexed");
+    assert.equal(await everything(), before, "a comment changes no text, no standing, and adds no language");
+
+    for (const [bad, reason] of [[await say(ANA, "Nowhere.", ref("inv", 77, "en", "x")), "unknown-sentence"], [await say(ANA, "Nowhere.", ref("no", 1, "en", "x")), "unknown-sentence"]] as const) assert.equal((await status(bad)).reason, reason);
+    const hostile = `at://${ANA}/${LEKSIS_COMMENT_COLLECTION}/h`;
+    assert.equal(await send({ did: ANA, uri: hostile, record: { ...commentRecord({ text: "x", language: "gv", about: en[0] }), text: "x".repeat(50_000) } }), "invalid");
+    // One kind of record under the name of another.
+    assert.equal(await send({ did: ANA, uri: `at://${ANA}/${LEKSIS_SEGMENT_COLLECTION}/h`, record: commentRecord({ text: "x", language: "gv", about: en[0] }) }), "invalid");
+
+    // Hidden: gone for all but the owner, whatever the author does with the record.
+    assert.deepEqual([await hide(null, one), await hide(ANA, one), await hide(BOB, one), await hide(OWNER, one, "yes"), await hide(OWNER, one, true, "leksis-interface"), await hide(OWNER, `${one}x`)], [401, 403, 403, 400, 404, 404]);
+    assert.equal((await texts()).length, 2);
+    assert.equal(await hide(OWNER, one), 200);
+    assert.deepEqual([(await texts()).length, (await get<CommentsResponse>(path())).total], [1, 1]);
+    assert.equal(await call(ANA, M.getComments, "GET", path()), 403);
+    assert.deepEqual((await byOwner()).comments.map((c) => c.hidden === true), [true, false]);
+    assert.ok(!JSON.stringify([await sentence("gv", 1), await status(one)]).includes("madra"));
+    await say(ANA, "Moddey or madra, again?", en[0], "gv", one);
+    await remove(one);
+    await say(ANA, "Moddey or madra, still?", en[0], "gv", one);
+    assert.equal((await texts()).length, 1);
+    assert.equal(await hide(OWNER, one, false), 200);
+    assert.deepEqual((await texts())[0], "Moddey or madra, still?", "at its first place");
+    await hide(OWNER, one);
+
+    // An import, db:init, and an old event leave them alone; a rebuild reads them again.
+    const kept = async () => canonical(await (await db.query(aql`FOR c IN comments SORT c._key RETURN UNSET(c, "_rev")`)).all());
+    const all = await kept();
+    await load(invented());
+    await settleCorpus(db, "inv");
+    for (const e of events) if (e.uri.includes(LEKSIS_COMMENT_COLLECTION)) await ingestContribution(db, e);
+    assert.equal(await kept(), all);
+
+    await remove(two);
+    assert.deepEqual([await texts(), (await status(two)).state], [[], "removed"]);
+
+    // Too many at once: the first ones are kept, and the account can write again later.
+    clock += 3_600_000;
+    const many: string[] = [];
+    for (let i = 0; i < COMMENTS_PER_WINDOW + 3; i++) many.push(await say(BOB, `Again ${i}`, en[2]));
+    assert.equal((await texts(3)).length, COMMENTS_PER_WINDOW);
+    assert.equal((await status(many.at(-1)!)).reason, "too-many");
+    assert.equal((await status(await say(ANA, "Mine.", en[2]))).state, "indexed");
+    clock += 3_600_000;
+    assert.equal((await status(await say(BOB, "Later.", en[2]))).state, "indexed");
   });
 
   await t.test("worked out again, received in another order, or read from the PDSs: the same", async () => {

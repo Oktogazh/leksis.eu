@@ -1,5 +1,5 @@
 // Building contributions again from the PDSs, after losing the database: ask a relay which accounts
-// hold the two kinds of records, read them from each account's PDS, and index them like any other.
+// hold these kinds of records, read them from each account's PDS, and index them like any other.
 // Import the corpora first. What the firehose knew and a PDS does not is when a record was
 // announced: here the time it gives itself is believed, so this is a repair, not a routine.
 

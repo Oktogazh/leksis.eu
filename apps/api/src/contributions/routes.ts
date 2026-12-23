@@ -15,12 +15,14 @@ import {
   SENTENCE_FILTERS,
   type AccountMethod,
   type ContributionsResponse,
+  type HideCommentRequest,
   type SentenceFilter,
   type SettleRequest,
 } from "@leksis/types";
 import { AccountError, type AccountVerifier } from "../account/verify";
 import { clientIp, Limiter } from "../learning/routes";
 import { LearnError } from "../learning/service";
+import { getComments, hideComment } from "./comments";
 import { getContributions, getSentence, getSentences } from "./read";
 import { change, corpusInfo, corpusSentences, direct, isClosed, openEdition, rule, sentenceKey, type CorpusInfo, type SentenceDoc } from "./settle";
 
@@ -121,6 +123,24 @@ export function contributionRoutes(db: Database, accounts: AccountVerifier): Hon
     );
     if (!res) throw new RouteError(404, "this corpus has no such sentence for this language");
     return c.json(res);
+  });
+
+  // The comments on a sentence. A hidden one is served to the corpus's owner alone, who says so with a token.
+  app.get("/:corpus/sentences/:address/comments", async (c) => {
+    const corpus = await readable(c);
+    const place = { corpus: corpus.key, language: tag(c.req.query("language"), "language"), address: whole(c.req.param("address"), "address", 0, 1, Number.MAX_SAFE_INTEGER) };
+    const asOwner = c.req.header("authorization") !== undefined;
+    if (asOwner) await owned(c, ACCOUNT_METHODS.getComments);
+    c.header("Cache-Control", "no-store");
+    return c.json(await getComments(db, place, asOwner));
+  });
+
+  app.put("/:corpus/comments/hidden", small, async (c) => {
+    const { did, corpus } = await owned(c, ACCOUNT_METHODS.hideComment);
+    const { uri, hidden } = await body<HideCommentRequest>(c);
+    if (typeof uri !== "string" || typeof hidden !== "boolean") throw new RouteError(400, "send uri, and hidden: true or false");
+    if (!(await hideComment(db, corpus.key, uri, hidden, did))) throw new RouteError(404, "no such comment in this corpus");
+    return c.json({ hidden });
   });
 
   // Add a language. It writes an empty edition and nothing on the account: the first sentence is what

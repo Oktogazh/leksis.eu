@@ -1,7 +1,7 @@
 // What people write about a corpus, on their own PDS (ADR-0026): a sentence (`eu.leksis.segment`:
 // a translation, or a correction when it is in the sentence's own language) and a preference between
-// two versions (`eu.leksis.vote`). Shared by the browser, which writes them, and the API, which
-// indexes them. Lexicons: lexicons/eu.leksis.segment.json and eu.leksis.vote.json.
+// two versions (`eu.leksis.vote`), and comments on a sentence (`eu.leksis.comment`). Shared by the browser, which writes them, and the API, which
+// indexes them. Lexicons: lexicons/eu.leksis.{segment,vote,comment}.json.
 //
 // A version is named by its text, never by a link: a vote then says by itself what was preferred to
 // what, and a text changed after a vote does not keep it.
@@ -11,10 +11,13 @@ import type { EditionState } from "./corpus.js";
 
 export const LEKSIS_SEGMENT_COLLECTION = "eu.leksis.segment";
 export const LEKSIS_VOTE_COLLECTION = "eu.leksis.vote";
+export const LEKSIS_COMMENT_COLLECTION = "eu.leksis.comment";
 
 /** Longest text, as in the lexicon. The longest sentence of FLORES has 597 characters. */
 export const SEGMENT_MAX_GRAPHEMES = 2000;
 export const SEGMENT_MAX_BYTES = 20_000;
+export const COMMENT_MAX_GRAPHEMES = 1000;
+export const COMMENT_MAX_BYTES = 10_000;
 
 /** The sentence a text renders: its place in a corpus, and the text that was read there. */
 export interface SentenceRef {
@@ -53,6 +56,16 @@ export interface LeksisVoteRecord {
   createdAt: string;
 }
 
+/** What someone says about a sentence and its versions in one language. Plain text, never interpreted. */
+export interface LeksisCommentRecord {
+  $type: typeof LEKSIS_COMMENT_COLLECTION;
+  text: string;
+  /** The language discussed. */
+  language: string;
+  about: SentenceRef;
+  createdAt: string;
+}
+
 // ---- checking -----------------------------------------------------------------------------------
 
 /** Why a text cannot be a segment. */
@@ -62,10 +75,10 @@ export type SegmentTextProblem = "empty" | "too-long" | "not-one-line" | "forbid
 export const cleanSegmentText = (text: string): string => text.normalize("NFC").trim();
 
 const graphemes = new Intl.Segmenter("und", { granularity: "grapheme" });
-const tooLong = (text: string): boolean => {
-  if (text.length <= SEGMENT_MAX_GRAPHEMES) return false;
-  if (text.length > SEGMENT_MAX_BYTES || new TextEncoder().encode(text).length > SEGMENT_MAX_BYTES) return true;
-  return [...graphemes.segment(text)].length > SEGMENT_MAX_GRAPHEMES;
+const tooLong = (text: string, maxGraphemes = SEGMENT_MAX_GRAPHEMES, maxBytes = SEGMENT_MAX_BYTES): boolean => {
+  if (text.length <= maxGraphemes) return false;
+  if (text.length > maxBytes || new TextEncoder().encode(text).length > maxBytes) return true;
+  return [...graphemes.segment(text)].length > maxGraphemes;
 };
 
 /** Check a text someone wrote. Null when it can be stored. */
@@ -76,6 +89,16 @@ export function segmentTextProblem(text: string): SegmentTextProblem | null {
   if (/[\p{Cc}\p{Cs}\p{Co}\p{Cn}\u202A-\u202E\u2066-\u2069]/u.test(text)) return "forbidden-characters";
   if (!/[^\p{Z}\p{Cf}\p{M}]/u.test(text)) return "empty";
   return null;
+}
+
+/** A typed comment as it is stored: one empty line at most between two others. */
+export const cleanCommentText = (text: string): string => text.normalize("NFC").replace(/\r\n?|[\u2028\u2029]/g, "\n").replaceAll("\t", " ").replace(/\n\s*\n/g, "\n\n").trim();
+
+/** Check a cleaned comment. Null when it can be stored. */
+export function commentTextProblem(text: string): Exclude<SegmentTextProblem, "not-one-line"> | null {
+  if (tooLong(text, COMMENT_MAX_GRAPHEMES, COMMENT_MAX_BYTES)) return "too-long";
+  // Its lines are looked at as one: only the line break is allowed besides what a sentence may hold.
+  return segmentTextProblem(text.replaceAll("\n", " ")) as Exclude<SegmentTextProblem, "not-one-line"> | null;
 }
 
 const CORPUS_ID_RE = /^[a-z0-9][a-z0-9-]{0,63}$/;
@@ -124,6 +147,18 @@ export function parseVoteRecord(v: unknown): LeksisVoteRecord | null {
   return { $type: LEKSIS_VOTE_COLLECTION, language: lang, renders, preferred, ...(over !== undefined && { over }), createdAt };
 }
 
+export function parseCommentRecord(v: unknown): LeksisCommentRecord | null {
+  if (typeof v !== "object" || v === null) return null;
+  const r = v as Record<string, unknown>;
+  const [lang, about, createdAt] = [language(r.language), parseRef(r.about), date(r.createdAt)];
+  if (r.$type !== LEKSIS_COMMENT_COLLECTION || !lang || !about || !createdAt) return null;
+  if (typeof r.text !== "string" || r.text.length > COMMENT_MAX_BYTES) return null;
+  // Another app may leave more empty lines than ours does.
+  const text = cleanCommentText(r.text);
+  if (commentTextProblem(text)) return null;
+  return { $type: LEKSIS_COMMENT_COLLECTION, text, language: lang, about, createdAt };
+}
+
 // ---- writing -----------------------------------------------------------------------------------
 
 /** The record of a translation or correction. Check the text with `segmentTextProblem` first. */
@@ -145,6 +180,17 @@ export function voteRecord(r: { language: string; renders: SentenceRef; preferre
     renders: r.renders,
     preferred: r.preferred,
     ...(r.over ? { over: r.over } : {}),
+    createdAt: (r.at ?? new Date()).toISOString(),
+  };
+}
+
+/** The record of a comment. Check the text with `commentTextProblem` first. */
+export function commentRecord(r: { text: string; language: string; about: SentenceRef; at?: Date }): LeksisCommentRecord {
+  return {
+    $type: LEKSIS_COMMENT_COLLECTION,
+    text: cleanCommentText(r.text),
+    language: normalizeLanguageTag(r.language),
+    about: r.about,
     createdAt: (r.at ?? new Date()).toISOString(),
   };
 }
@@ -231,6 +277,27 @@ export interface ContributionDoc {
   record?: LeksisSegmentRecord | LeksisVoteRecord;
 }
 
+/** `comments` document: the copy of one comment. */
+export interface CommentDoc {
+  _key: string;
+  uri: string;
+  did: string;
+  /** Milliseconds: when the network announced this version of the record. */
+  at: number;
+  /** Milliseconds: when its first version arrived. Comments are shown in this order. */
+  first?: number;
+  cid?: string;
+  /** Gone from its author's PDS, or refused: nothing of it is kept but its address. */
+  removed?: true;
+  refused?: ContributionRefusal;
+  corpus?: string;
+  /** `{corpus}.{language}.{address}`. */
+  sentence?: string;
+  text?: string;
+  /** The corpus's owner hid it. Kept whatever its author does to the record. */
+  hidden?: { by: string; at: string } | null;
+}
+
 /** Why a record that is well formed has no effect. */
 export type ContributionRefusal =
   | "invalid"
@@ -241,6 +308,8 @@ export type ContributionRefusal =
   | "placeholders"
   /** English texts of the interface are written in the app's code. */
   | "source-in-code"
+  /** A comment, after many others by the same account in a short time. */
+  | "too-many"
   | "own-version"
   | "unknown-version";
 
@@ -359,4 +428,30 @@ export interface SettleRequest {
   language: string;
   /** The version to show, among the present ones. */
   text: string;
+}
+
+/** One comment on a sentence, as served. */
+export interface CommentView {
+  uri: string;
+  author: string;
+  text: string;
+  createdAt: string;
+  /** Said to the corpus's owner alone: nobody else is served a hidden comment. */
+  hidden?: true;
+}
+
+/**
+ * GET /corpora/:corpus/sentences/:address/comments?language= : oldest first, the latest
+ * `COMMENTS_LIMIT` when there are more. With the account token of the corpus's owner, the hidden ones too.
+ */
+export interface CommentsResponse {
+  comments: CommentView[];
+  total: number;
+}
+export const COMMENTS_LIMIT = 200;
+
+/** PUT /corpora/:corpus/comments/hidden, for the corpus's owner. */
+export interface HideCommentRequest {
+  uri: string;
+  hidden: boolean;
 }

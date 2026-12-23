@@ -1,4 +1,4 @@
-// Read the translations, corrections and votes again from their authors' PDSs (ADR-0026), after the
+// Read the translations, corrections, votes and comments again from their authors' PDSs (ADR-0026), after the
 // database was lost, or for one account whose records the firehose missed:
 //
 //   npm run contributions:rebuild -- [--did <did>] [--relay <url>] [--allow-remote]

@@ -1,0 +1,39 @@
+{
+  "lexicon": 1,
+  "id": "eu.leksis.comment",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "A comment on a sentence of a corpus in one language: a doubt, a reason, a question about its versions. Plain text: no markup, and addresses in it are not links. There are no replies; comments are read one after the other. The owner of the corpus can hide a comment in Leksis, which does not touch the record. Deleting the record withdraws the comment.",
+      "key": "tid",
+      "record": {
+        "type": "object",
+        "required": ["text", "language", "about", "createdAt"],
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10000,
+            "maxGraphemes": 1000,
+            "description": "What is said. Line breaks are kept."
+          },
+          "language": {
+            "type": "string",
+            "maxLength": 35,
+            "description": "BCP 47 tag of the language discussed, in lowercase: not necessarily the one the comment is written in."
+          },
+          "about": {
+            "type": "ref",
+            "ref": "eu.leksis.segment#sentence",
+            "description": "The sentence discussed, as the author read it."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "datetime",
+            "description": "Client-declared creation time."
+          }
+        }
+      }
+    }
+  }
+}
