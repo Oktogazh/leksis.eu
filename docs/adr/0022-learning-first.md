@@ -490,3 +490,21 @@ Hausa, Samoan) cuts its word until its language's letters are listed; Tibetan sy
 
 Simulated again (`mix.test.ts`, 60 players per case): a settled win is worth +8.1 to +9.5, success 72.5 to 76 %, and a
 fluent player reaches 766, 1035, 1767 and 1861 after 7, 10, 20 and 50 rounds with no mask yet.
+
+## Amendment — 2026-12-23: the compact play screen
+
+Ordered by Alan Kersaudy on 2026-12-23 (`docs/plan/night/QUEUE-2026-12-23.md`, item D4; drawings 1A, 2B and
+`4-side-menu-play.png` of `mockups-2026-12-23/`). Points marked (default) were taken in the build.
+
+1. **Play shows the languages, the sentence, its button and the translation line**, in that order. The title,
+   the instructions, the link to the courses and the "Studying" selector are gone; a heading stays for screen
+   readers (default). The days in a row, the notice about saving on the account and the line about the course
+   practised are below the exercise (default).
+2. **One button, right after the sentence**: Skip until every place is filled, then Check, then Next. Skip gives
+   the answer and drops the letters typed (default: too few letters cannot be the answer). Enter checks a filled
+   gap and never skips (default).
+3. **A plus on the left of the languages opens the others.** The current language is always in the row, played
+   or not (default).
+4. **The points of the round show beside the verdict**, as in drawing 2B.
+5. **On a phone, a sentence over 70 characters is written at 20 px, over 130 at 18 px**, instead of 24 (default).
+   In a language written from right to left the sentence, its gap and its button follow that direction (default).

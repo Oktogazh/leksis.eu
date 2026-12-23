@@ -854,9 +854,6 @@
 {"address":855,"text":"Dictionnaire","from":"en","sourceHash":"f12e2c9be9","state":"to-verify"}
 {"address":856,"text":"Le dictionnaire est un projet annexe de Leksis.","from":"en","sourceHash":"76c639199b","state":"to-verify"}
 {"address":857,"text":"Docs","from":"en","sourceHash":"7af023c430","state":"to-verify"}
-{"address":858,"text":"Complétez le mot","from":"en","sourceHash":"1d4ff030eb","state":"to-verify"}
-{"address":859,"text":"Les phrases sont tirées au hasard de tous les corpus certifiés de la langue que vous étudiez. En jouant, vous apprenez et vous mesurez la difficulté des trous.","from":"en","sourceHash":"f037f34ca1","state":"to-verify"}
-{"address":860,"text":"J’étudie","from":"en","sourceHash":"cb80208204","state":"to-verify"}
 {"address":861,"text":"Aide en","from":"en","sourceHash":"bb49a5de9b","state":"to-verify"}
 {"address":862,"text":"Sans aide","from":"en","sourceHash":"70f5ee480a","state":"to-verify"}
 {"address":863,"text":"Voir la traduction","from":"en","sourceHash":"d7e58f523e","state":"to-verify"}
@@ -866,7 +863,7 @@
 {"address":867,"text":"Tapez les lettres manquantes","from":"en","sourceHash":"33aa3fee0d","state":"to-verify"}
 {"address":868,"text":"Vérifier","from":"en","sourceHash":"9d60841e0a","state":"to-verify"}
 {"address":869,"text":"Suivant","from":"en","sourceHash":"1ff57a29d7","state":"to-verify"}
-{"address":870,"text":"Je ne sais pas","from":"en","sourceHash":"807a4f302e","state":"to-verify"}
+{"address":870,"text":"Passer","from":"en","sourceHash":"28d03596d2","state":"to-verify"}
 {"address":871,"text":"Tirage d’une phrase…","from":"en","sourceHash":"cf0953bc6b","state":"to-verify"}
 {"address":872,"text":"Rien à jouer dans cette langue pour l’instant.","from":"en","sourceHash":"758ac89120","state":"to-verify"}
 {"address":873,"text":"L’exercice n’a pas pu être chargé : {{message}}","from":"en","sourceHash":"4e303152fc","state":"to-verify"}
@@ -998,7 +995,6 @@
 {"address":1009,"text":"Absentes de cette page et de la barre des langues jusqu’à ce que vous les pratiquiez à nouveau. Leurs niveaux sont conservés.","from":"en","sourceHash":"bbcd3fc7e9","state":"to-verify"}
 {"address":1010,"text":"Toutes les langues que vous pratiquez sont masquées.","from":"en","sourceHash":"60f1c2c6a0","state":"to-verify"}
 {"address":1011,"text":"Recherche dans le dictionnaire…","from":"en","sourceHash":"146cb7edd1","state":"to-verify"}
-{"address":1012,"text":"Vous préférez des leçons ? Voir les cours","from":"en","sourceHash":"124a489e99","state":"to-verify"}
 {"address":1013,"text":"Cours · {{count}} leçon","from":"en","sourceHash":"f24303dd70","state":"to-verify"}
 {"address":1014,"text":"Cours · {{count}} leçons","from":"en","sourceHash":"0b05433085","state":"to-verify"}
 {"address":1015,"text":"Vos niveaux","from":"en","sourceHash":"39e3edaa8d","state":"to-verify"}
@@ -1494,3 +1490,4 @@
 {"address":1625,"text":"Vous n’avez pas encore de leçons. Ajoutez un cours dans Extensions : ses leçons seront ici.","from":"en","sourceHash":"31c412fa30","state":"to-verify"}
 {"address":1626,"text":"Vous n’avez pas encore de leçons dans cette langue : {{language}}.","from":"en","sourceHash":"c25f76c19c","state":"to-verify"}
 {"address":1627,"text":"Prochaine leçon : {{n}}","from":"en","sourceHash":"2daafb070c","state":"to-verify"}
+{"address":1628,"text":"Pratiquer une autre langue","from":"en","sourceHash":"7a3f1b866d","state":"to-verify"}

@@ -6,6 +6,7 @@ import { AskWhichIsBetter, Improve } from "../components/Improve";
 import { LanguageBar } from "../components/LanguageBar";
 import { Link } from "../components/Link";
 import { PracticeNotice, PracticeStreak } from "../components/Practice";
+import { QuietSelect } from "../components/QuietSelect";
 import { VirtualKeyboard } from "../components/VirtualKeyboard";
 import {
   answer,
@@ -24,8 +25,10 @@ import { courseTitle, fetchCourse, knownCourse, syncLessons } from "../lib/cours
 import { hintLanguages } from "../lib/hint-language";
 import { useLanguageName } from "../lib/language-names";
 import { noteRound } from "../lib/practice";
+import { textDirection } from "../lib/language-search";
 import { graphemes, splitAtMaskWord } from "../lib/learn-masks";
-import { playPath, navigateTo, pluginPath, storePath } from "../lib/routes";
+import { roundAction, sentenceSize, WIDE } from "../lib/play-screen";
+import { playPath, navigateTo, pluginPath } from "../lib/routes";
 import { useVirtualKeyboard } from "../lib/virtual-keyboard";
 import { usePageTitle } from "../lib/page-title";
 
@@ -34,14 +37,6 @@ type Phase = "loading" | "answer" | "almost" | "done" | "empty" | "error" | "clo
 function initialStudy(): string | null {
   return new URLSearchParams(window.location.search).get("study") ?? localState().study;
 }
-
-/**
- * Play, the home (ADR-0022): the cloze play screen ported from apps/elo-web. One item at a
- * time, drawn by the server near the learner's rating; the mask is chosen here, on the fly,
- * from the item's exercise document (or proposed and added to it).
- */
-/** East Asian Width W/F ranges: glyphs a monospace face draws two columns wide. */
-const WIDE = /[\u1100-\u115F\u2E80-\u303E\u3041-\u33FF\u3400-\u4DBF\u4E00-\u9FFF\uA000-\uA4CF\uAC00-\uD7A3\uF900-\uFAFF\uFE30-\uFE4F\uFF00-\uFF60\uFFE0-\uFFE6\u{20000}-\u{3FFFD}]/u;
 
 /**
  * The input of a gap: exactly one dash per hidden grapheme, in a monospace face so each letter
@@ -133,10 +128,18 @@ function ContestPanel({
   );
 }
 
+const ROUND_BUTTON = "ms-1 inline-block rounded-lg border px-3.5 py-1.5 align-middle font-sans text-sm font-medium leading-5 disabled:opacity-50";
+
 /** Why a course gives no exercise, by the status of GET /learn/next. */
 const CLOSED: Record<number, "notAdded" | "noLessonDone" | "noSentence"> = { 403: "notAdded", 409: "noLessonDone", 404: "noSentence" };
 
-/** `course`: practise only the sentences of the lessons done in that course (plugin plan §4). */
+/**
+ * Play, the home (ADR-0022): one sentence at a time, drawn by the server near the learner's level;
+ * the gap is chosen here, among the stored ones or a new one. On a phone the sentence and its one
+ * button come first, above the keyboard; the rest is below.
+ *
+ * `course`: practise only the sentences of the lessons done in that course (plugin plan §4).
+ */
 export function PlayPage({ course }: { course: string | null }) {
   const { t, i18n } = useTranslation();
   const [languages, setLanguages] = useState<PlayableLanguage[]>([]);
@@ -315,7 +318,12 @@ export function PlayPage({ course }: { course: string | null }) {
   function onSubmit(e: FormEvent) {
     e.preventDefault();
     if (phase === "done") void load();
-    else void submit(value);
+    else check();
+  }
+
+  /** Enter, on any keyboard: it checks a filled gap, and never skips. */
+  function check() {
+    if (action === "check") void submit(value);
   }
 
   // One level for the whole page, the language bar included: never the one a round began with.
@@ -324,61 +332,24 @@ export function PlayPage({ course }: { course: string | null }) {
   usePageTitle(course && ofCourse ? courseTitle(ofCourse, i18n.language) : study && name(study), t("nav.play"));
   const parts = round ? splitAtMaskWord(round.item.text, round.item.language, round.mask) : null;
   slotsRef.current = parts?.slots ?? 0;
+  const action = roundAction(value, slotsRef.current);
   const missed = phase === "done" && result?.verdict === "wrong" && given.trim() && given.trim() !== "?";
   const answering = phase === "answer" || phase === "almost";
   const wordLetters = answering ? "font-semibold text-primary" : undefined;
   // Chosen by hand, or else the language of the hint this round has.
   const hint = chosenHint ?? round?.hint?.language ?? hints[0] ?? "";
+  const before = result?.server?.learner.before.r;
+  const after = result?.server?.learner.after.r;
+  const points = before === undefined || after === undefined ? 0 : Math.round(after) - Math.round(before);
   const hintElsewhere = round?.hint && round.hint.language !== hint ? round.hint.language : null;
 
   return (
-    <main id="main-content" className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6">
-      <PracticeNotice />
-      <PracticeStreak />
-      <LanguageBar current={study} onSelect={choose} />
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
-        <div className="max-w-2xl">
-          <h1 className="text-3xl font-semibold tracking-tight text-content">{t("learn.title")}</h1>
-          <p className="mt-1 text-sm text-content-muted">{t("learn.lede")}</p>
-          <p className="mt-1 text-sm">
-            <Link href={storePath()} className="text-primary hover:underline">
-              {t("learn.courses")}
-            </Link>
-          </p>
-        </div>
-        <label className="flex flex-col gap-1 text-sm text-content-muted">
-          {t("learn.studying")}
-          <select
-            value={study ?? ""}
-            onChange={(e) => choose(e.target.value)}
-            className="rounded-lg border bg-surface px-3 py-2 text-content"
-          >
-            {study && !languages.some((l) => l.language === study) && <option value={study}>{name(study)} · {study}</option>}
-            {languages.map((l) => (
-              <option key={l.language} value={l.language}>
-                {name(l.language)} · {l.language}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-
-      {course && (
-        <p className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm text-content-muted">
-          <span>
-            {t("course.practising")}{" "}
-            <Link href={pluginPath(course)} className="font-medium text-content hover:text-primary hover:underline">
-              {ofCourse ? courseTitle(ofCourse, i18n.language) : course}
-            </Link>
-          </span>
-          <Link href={playPath()} className="text-primary hover:underline">
-            {t("course.leave")}
-          </Link>
-        </p>
-      )}
-
+    <main id="main-content" className="mx-auto w-full max-w-5xl flex-1 px-4 py-3 sm:px-6 sm:py-6">
+      <h1 className="sr-only">{t("nav.play")}</h1>
+      <LanguageBar current={study} onSelect={choose} others={languages.map((l) => l.language)} />
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
-        <section className="space-y-4 rounded-2xl border bg-surface p-5" aria-live="polite">
+        <div className="min-w-0 space-y-4">
+        <section className="space-y-4 rounded-2xl border bg-surface p-4 sm:p-5" aria-live="polite">
           {phase === "loading" && <p className="py-8 text-content-muted">{t("learn.loading")}</p>}
           {phase === "empty" && <p className="py-8 text-content-muted">{navigator.onLine === false ? t("learn.offlineEmpty") : t("learn.nothing")}</p>}
           {phase === "closed" && course && (
@@ -399,8 +370,8 @@ export function PlayPage({ course }: { course: string | null }) {
           )}
 
           {round && parts && (phase === "answer" || phase === "almost" || phase === "done") && (
-            <form onSubmit={onSubmit} className="space-y-4">
-              <p lang={round.item.language} className="font-serif text-2xl leading-relaxed text-content">
+            <form onSubmit={onSubmit} className="space-y-3">
+              <p lang={round.item.language} dir={textDirection(round.item.language)} className={`font-serif text-content ${sentenceSize(round.item.text)}`}>
                 {parts.before}
                 {/* The masked word is one unit that never breaks across lines: its visible letters,
                     then one slot per hidden character, framed so where the word starts and ends is
@@ -424,7 +395,7 @@ export function PlayPage({ course }: { course: string | null }) {
                         spellCheck={false}
                         aria-label={`${t("learn.answer")} (${t("learn.slots", { count: parts.slots })})`}
                         style={slotStyle(parts.slots, WIDE.test(parts.hidden))}
-                        className="mx-px inline-block bg-transparent font-mono text-2xl text-content focus:outline-none"
+                        className="mx-px inline-block bg-transparent font-mono text-content focus:outline-none"
                       />
                     </>
                   ) : (
@@ -439,44 +410,50 @@ export function PlayPage({ course }: { course: string | null }) {
                 </span>
                 {parts.against.after}
                 </span>
-                {parts.after}
-              </p>
-
-              <div className="flex flex-wrap items-end gap-3">
-                <label className="flex flex-col gap-1 text-xs text-content-muted">
-                  {t("learn.hintIn")}
-                  <select
-                    value={hint}
-                    onChange={(e) => setPreference({ hint: e.target.value })}
-                    className="rounded-lg border bg-surface px-2 py-1.5 text-sm text-content"
-                  >
-                    <option value="">{t("learn.noHintLanguage")}</option>
-                    {hint && !languages.some((l) => l.language === hint) && <option value={hint}>{name(hint)} · {hint}</option>}
-                    {languages
-                      .filter((l) => l.language !== study)
-                      .map((l) => (
-                        <option key={l.language} value={l.language}>
-                          {name(l.language)} · {l.language}
-                        </option>
-                      ))}
-                  </select>
-                </label>
-                {answering && !hintShown && round.hint && (
-                  <button type="button" onClick={() => setHintShown(true)} className="rounded-lg border px-3 py-1.5 text-sm text-content hover:border-primary">
-                    {hintElsewhere ? t("learn.showHintIn", { language: name(hintElsewhere) }) : t("learn.showHint")}
+                {parts.after}{" "}
+                {/* One button, right after the sentence. A key each: the one clicked is gone, not
+                    turned into the next one under the finger. */}
+                {!answering ? (
+                  <button key="next" ref={nextButton} type="submit" lang={i18n.language} className={`${ROUND_BUTTON} border-primary bg-primary text-primary-fg hover:bg-primary-hover`}>
+                    {t("learn.next")}
+                  </button>
+                ) : action === "check" ? (
+                  <button key="check" type="submit" disabled={busy} lang={i18n.language} className={`${ROUND_BUTTON} border-primary bg-primary text-primary-fg hover:bg-primary-hover`}>
+                    {t("learn.check")}
+                  </button>
+                ) : (
+                  <button key="skip" type="button" disabled={busy} lang={i18n.language} onClick={() => void submit("?")} className={`${ROUND_BUTTON} bg-surface text-content hover:border-primary`}>
+                    {t("learn.skip")}
                   </button>
                 )}
-                {answering && hint && (!round.hint || (hintElsewhere && round.hintLanguage === hint)) && (
-                  <span className="text-xs text-content-subtle">{t("learn.hintUnavailable")}</span>
-                )}
-              </div>
-              {(hintShown || phase === "done") && round.hint && (
-                <div className="rounded-lg bg-surface-muted px-4 py-3">
-                  <p lang={round.hint.language} className="font-serif text-lg text-content">{round.hint.text}</p>
-                  {hintShown && answering && <p className="mt-1 text-xs text-content-subtle">{t("learn.hintCost")}</p>}
+              </p>
+
+              {answering && (
+                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm text-content-muted">
+                  {!hintShown && round.hint && (
+                    <button type="button" onClick={() => setHintShown(true)} className="text-primary hover:underline">
+                      {hintElsewhere ? t("learn.showHintIn", { language: name(hintElsewhere) }) : t("learn.showHint")}
+                    </button>
+                  )}
+                  {hint && (!round.hint || (hintElsewhere && round.hintLanguage === hint)) && <span>{t("learn.hintUnavailable")}</span>}
+                  {((!hintShown && round.hint) || (hint && !round.hint)) && <span aria-hidden>·</span>}
+                  <QuietSelect
+                    label={t("learn.hintIn")}
+                    value={hint}
+                    onChange={(hint) => setPreference({ hint })}
+                    options={[
+                      { value: "", label: t("learn.noHintLanguage") },
+                      ...[...(hint && !languages.some((l) => l.language === hint) ? [hint] : []), ...languages.map((l) => l.language).filter((l) => l !== study)].map((l) => ({
+                        value: l,
+                        label: `${name(l)} · ${l}`,
+                      })),
+                    ]}
+                    className="rounded hover:text-content"
+                  >
+                    {hint ? name(hint) : t("learn.noHintLanguage")} <span className="text-xs">▾</span>
+                  </QuietSelect>
                 </div>
               )}
-
               {phase === "almost" && <p className="font-medium text-warning">{t("learn.almost")}</p>}
               {phase === "done" && result && (
                 <p className={result.verdict === "correct" ? "font-medium text-primary" : "font-medium text-danger"}>
@@ -487,7 +464,14 @@ export function PlayPage({ course }: { course: string | null }) {
                     : missed
                       ? <>{t("learn.wrong")} {t("learn.youWrote")} <del className="decoration-danger" lang={round.item.language}>{given.trim()}</del>, {t("learn.answerWas")} <strong lang={round.item.language}>{result.solution ?? parts.hidden}</strong>.</>
                       : <>{t("learn.wrong")} {t("learn.theAnswerWas")} <strong lang={round.item.language}>{result.solution ?? parts.hidden}</strong>.</>}
+                  {points !== 0 && <> {new Intl.NumberFormat(i18n.language, { signDisplay: "always" }).format(points)}</>}
                 </p>
+              )}
+              {(hintShown || phase === "done") && round.hint && (
+                <div>
+                  <p lang={round.hint.language} dir={textDirection(round.hint.language)} className="text-content-muted">{round.hint.text}</p>
+                  {hintShown && answering && <p className="mt-1 text-xs text-content-subtle">{t("learn.hintCost")}</p>}
+                </div>
               )}
               {phase === "done" && round.item.origin && (
                 <p className="text-xs text-content-subtle">{t("learn.origin", { corpus: round.item.origin.corpus, address: round.item.origin.address })}</p>
@@ -497,28 +481,16 @@ export function PlayPage({ course }: { course: string | null }) {
               )}
               {round.offline && <p className="text-xs text-content-subtle">{t("learn.offlineRound")}</p>}
 
-              <div className="flex flex-wrap gap-2">
-                {answering ? (
-                  <>
-                    <button type="submit" disabled={busy || !value.trim()} className="rounded-lg bg-primary px-5 py-2 font-medium text-primary-fg hover:bg-primary-hover disabled:opacity-50">
-                      {t("learn.check")}
-                    </button>
-                    <button type="button" disabled={busy} onClick={() => void submit(value.trim() || "?")} className="rounded-lg border px-4 py-2 text-content hover:border-primary">
-                      {t("learn.skip")}
-                    </button>
-                  </>
-                ) : (
-                  <button ref={nextButton} type="submit" className="rounded-lg bg-primary px-5 py-2 font-medium text-primary-fg hover:bg-primary-hover">
-                    {t("learn.next")}
-                  </button>
-                )}
-                {phase === "done" && <Improve key={round.receivedAt} round={round} onOpen={prepareNext} />}
-                {answering && keyboard.layout && !keyboard.shown && (
-                  <button type="button" onClick={() => keyboard.setShown(true)} className="ml-auto rounded-lg border px-3 py-2 text-sm text-content-muted">
-                    ⌨ {t("learn.keyboardShow")}
-                  </button>
-                )}
-              </div>
+              {phase === "done" && (
+                <div className="flex">
+                  <Improve key={round.receivedAt} round={round} onOpen={prepareNext} />
+                </div>
+              )}
+              {answering && keyboard.layout && !keyboard.shown && (
+                <button type="button" onClick={() => keyboard.setShown(true)} className="rounded-lg border px-3 py-1.5 text-sm text-content-muted">
+                  ⌨ {t("learn.keyboardShow")}
+                </button>
+              )}
 
               {phase === "done" && <AskWhichIsBetter key={round.receivedAt} round={round} />}
               {answering && keyboard.shown && keyboard.layout && (
@@ -527,7 +499,7 @@ export function PlayPage({ course }: { course: string | null }) {
                   language={round.item.language}
                   onKey={keyboard.insert}
                   onBackspace={keyboard.backspace}
-                  onEnter={() => void submit(value)}
+                  onEnter={check}
                   onHide={() => keyboard.setShown(false)}
                 />
               )}
@@ -535,6 +507,22 @@ export function PlayPage({ course }: { course: string | null }) {
             </form>
           )}
         </section>
+        {course && (
+          <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm text-content-muted">
+            <span>
+              {t("course.practising")}{" "}
+              <Link href={pluginPath(course)} className="font-medium text-content hover:text-primary hover:underline">
+                {ofCourse ? courseTitle(ofCourse, i18n.language) : course}
+              </Link>
+            </span>
+            <Link href={playPath()} className="text-primary hover:underline">
+              {t("course.leave")}
+            </Link>
+          </p>
+        )}
+        <PracticeStreak />
+        <PracticeNotice />
+        </div>
 
         <aside className="space-y-4">
           <div className="rounded-2xl border bg-surface p-4">

@@ -5,6 +5,17 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
 
+## Compact play screen (not released yet)
+
+- **The sentence comes first**: the title, the instructions, the link to the courses and the "Studying" selector
+  are gone from Play. The days in a row and the notice about saving are below the exercise.
+- **One button, right after the sentence**: Skip, then Check once every place is filled, then Next. Enter checks
+  and never skips. After an answer, the points won or lost show beside the verdict.
+- **A plus on the left of the languages practised** opens every playable language; the current one is always
+  among them, with its level.
+- The translation and its language take one line. On a phone, long sentences are written smaller.
+- ADR-0022, amendment "the compact play screen".
+
 ## Side menu, Learn and Play (not released yet)
 
 - **A side menu replaces the tabs**: Learn, Play, Progress, Plugins, Docs, then the dictionary, the interface

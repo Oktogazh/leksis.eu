@@ -854,9 +854,6 @@
 {"address":855,"text":"Dictionary","label":"nav.dictionary"}
 {"address":856,"text":"The dictionary is a sub-project of Leksis.","label":"nav.dictionaryNote"}
 {"address":857,"text":"Docs","label":"nav.docs"}
-{"address":858,"text":"Fill the gap","label":"learn.title"}
-{"address":859,"text":"Items come at random from every certified corpus in the language you study. Playing teaches you and rates the masks at once.","label":"learn.lede"}
-{"address":860,"text":"Studying","label":"learn.studying"}
 {"address":861,"text":"Hint in","label":"learn.hintIn"}
 {"address":862,"text":"No hint","label":"learn.noHintLanguage"}
 {"address":863,"text":"Show the translation","label":"learn.showHint"}
@@ -866,7 +863,7 @@
 {"address":867,"text":"Type the missing letters","label":"learn.placeholder"}
 {"address":868,"text":"Check","label":"learn.check"}
 {"address":869,"text":"Next","label":"learn.next"}
-{"address":870,"text":"I don't know","label":"learn.skip"}
+{"address":870,"text":"Skip","label":"learn.skip"}
 {"address":871,"text":"Drawing an item…","label":"learn.loading"}
 {"address":872,"text":"Nothing to play in this language yet.","label":"learn.nothing"}
 {"address":873,"text":"Could not load an item: {{message}}","label":"learn.error"}
@@ -998,7 +995,6 @@
 {"address":1009,"text":"Kept out of this page and of the language bar until you play them again. Their ratings are kept.","label":"progress.hiddenNote"}
 {"address":1010,"text":"Every language you play is hidden.","label":"progress.allHidden"}
 {"address":1011,"text":"Searching the dictionary…","label":"search.searching"}
-{"address":1012,"text":"Rather follow lessons? See the courses","label":"learn.courses"}
 {"address":1013,"text":"Course · {{count}} lesson","label":"store.course_one"}
 {"address":1014,"text":"Course · {{count}} lessons","label":"store.course_other"}
 {"address":1015,"text":"Your levels","label":"progress.levelsTitle"}
@@ -1610,3 +1606,4 @@
 {"address":1625,"text":"You have no lessons yet. Add a course in Plugins: its lessons will be here.","label":"course.none"}
 {"address":1626,"text":"You have no lessons in this language yet: {{language}}.","label":"course.noneIn"}
 {"address":1627,"text":"Lesson {{n}} is next","label":"course.isNext"}
+{"address":1628,"text":"Practise another language","label":"learn.addLanguage"}

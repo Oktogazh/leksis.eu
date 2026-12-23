@@ -448,7 +448,7 @@ importer (ADR-0022 §3), so this fixture follows different rules from everything
   pass writes only local learner/attempt documents.
 - **The expect lines are in `scripts/fixtures/corpora/lxc-learning/expect.json`** (the
   manifest of this fixture), one per row below. Learning reads need no session: drive
-  `/store`, `/store/lxc-learning`, `/corpus/lxc-learning`, `/` (Studying = qtp, hint = qtq)
+  `/store`, `/store/lxc-learning`, `/corpus/lxc-learning`, `/` (qtp chosen from the plus, hint = qtq)
   and `/docs` against a local API (`LEKSIS_API=http://127.0.0.1:8080`), since production
   carries no fixture.
 
@@ -459,7 +459,7 @@ importer (ADR-0022 §3), so this fixture follows different rules from everything
 | C-03 | edition progress | two editions with all three states (translated, to verify, to translate) |
 | C-04 | the corpus page | languages with their completion, summary and citation; **no sentence before a language is chosen**, then its table (`?l=`), readable by anyone (since ADR-0026). Those of a private plugin: 403 |
 | C-05 | partial edition | the **partial** hint edition's progress bar shows to-verify and to-translate shares |
-| C-06 | playable languages | both tags on `/corpora/languages` and in the Studying selector |
+| C-06 | playable languages | both tags on `/corpora/languages` and in the list the plus opens |
 | C-07 | play, correct answer | the masked word is one framed unit with exactly one dash per missing letter, no count beside it, and the field accepts no more letters than dashes; no kind or source chip before answering; a fresh item plays a **new gap**, stored by the rated round; the rating moves up with the certainty weight shown; the exercise document and the reference (corpus · address) appear only after answering; one contest is earned |
 | C-08 | the hint | a qtq translation reached through a `translations` edge; answering after it is a draw |
 | C-09 | play, a miss | the rating goes down (floor 0); the correction shows the learner's answer struck through beside the expected one |
@@ -469,8 +469,8 @@ importer (ADR-0022 §3), so this fixture follows different rules from everything
 | C-11 | docs | all seven `/docs` pages render with their numbers filled; an unknown slug has its own page |
 | C-12 | idempotent import | a re-import writes nothing; a changed `difficulty` reaches the segment and its unplayed masks once, never a played one |
 | C-13 | kept off production | not in the deploy's import list, not in the api image |
-| C-16 | the language bar | rounds in several languages: named in themselves, rated, most recent first, one click to switch; wraps on desktop, one sideways-scrolling row at 375 px with no page overflow |
-| C-17 | hiding a language | off the radar, the table and the bar, still in the Studying list, shown again with its rating, by "Show" or by answering an exercise in it; `PUT /learn/me` normalizes and refuses malformed tags |
+| C-16 | the language bar | rounds in several languages: named in themselves, rated, most recent first, one click to switch; wraps on desktop, one sideways-scrolling row at 375 px with no page overflow; on Play, the plus on its left and the current language always in it |
+| C-17 | hiding a language | off the radar, the table and the bar, still in the list the plus opens, shown again with its rating, by "Show" or by answering an exercise in it; `PUT /learn/me` normalizes and refuses malformed tags |
 | C-18 | a rating over time | curve, band and table from `GET /learn/me/history`; a contested round leaves the curve |
 | C-19 | names on the radar | twelve or more languages: none cut, none overlapping, at 1024 px and 375 px; an unnamed language shows its tag |
 | C-20 | levels | a new learner starts at 300; seven right answers in a row in a language nobody has played take them past 600, a settled win is worth 8 points or more, and the level shown never steps back at the start of a round; the simulations and the contest rules are automated (`npm test`) |
@@ -478,6 +478,7 @@ importer (ADR-0022 §3), so this fixture follows different rules from everything
 | C-22 | apostrophes, letters of several characters | words are cut at every non-letter: "aujourd'hui", "п'ять" and "l'eau" are two words, "C'hoant" one; Breton `c'h` is never cut and counts as one letter; the framed word stays on one line, its visible letters bold and coloured |
 | C-23 | the hint's language | the choice made by hand, else the course's, the interface's, those known, the browser's, any other; one tap offers another when there is none |
 | C-24 | the browser's title | follows the page and the interface language, also after leaving the docs |
+| C-25 | the compact play screen | at 375×667 with a keyboard open, the sentence and its button show without scrolling, in English and French, long sentences included; Skip until every place is filled, then Check, then Next, in the same place; the button's states and the order of the screen are automated (`play-screen.test.ts`) |
 
 **Courses, progress on the account, search, French** (ADR-0023 to 0025). Same rules. The course fixture
 is `scripts/fixtures/courses/lxc-learning`, imported after the corpus:

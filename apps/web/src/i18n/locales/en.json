@@ -983,10 +983,8 @@
     "switch": "Learn or play"
   },
   "learn": {
-    "title": "Fill the gap",
-    "lede": "Items come at random from every certified corpus in the language you study. Playing teaches you and rates the masks at once.",
     "barLabel": "Languages you practise",
-    "studying": "Studying",
+    "addLanguage": "Practise another language",
     "hintIn": "Hint in",
     "noHintLanguage": "No hint",
     "showHint": "Show the translation",
@@ -997,7 +995,7 @@
     "placeholder": "Type the missing letters",
     "check": "Check",
     "next": "Next",
-    "skip": "I don't know",
+    "skip": "Skip",
     "loading": "Drawing an item…",
     "nothing": "Nothing to play in this language yet.",
     "error": "Could not load an item: {{message}}",
@@ -1053,8 +1051,7 @@
     "newGapNotStored": "New gap, not kept: found with the translation, the round said nothing about it.",
     "contestAlternative": "My answer fits this sentence too",
     "contestedAlternative": "Contest saved: your answer is recorded as fitting too, and this gap will not be played again. Your rating is back to {{rating}}.",
-    "theAnswerWas": "The answer was",
-    "courses": "Rather follow lessons? See the courses"
+    "theAnswerWas": "The answer was"
   },
   "store": {
     "title": "Plugins",
