@@ -5,7 +5,9 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
 
-## Defects seen on leksis.eu after v0.35.0 (unreleased)
+*The two sections below are prepared as v0.36.0. The tag, not this file, says whether it is live.*
+
+## Defects seen on leksis.eu after v0.35.0 (v0.36.0)
 
 - **Breton `c'h` is one letter, and an apostrophe no longer cuts a word**: "C'hoant", "п'ять" and
   "aujourd'hui" are played whole, "l'eau" stays two words. Which words a language shortens, and its letters
@@ -16,7 +18,7 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
   it has no translation, the page offers another in one tap. In a course, its lessons' language stays first.
 - **The browser's title follows the page everywhere**, in the interface language. It no longer stays "Leksis docs".
 
-## Translating, correcting and voting (unreleased)
+## Translating, correcting and voting (v0.36.0)
 
 The [translation plan](docs/plan/2026-12-23-translation-interface.md)
 ([ADR-0026](docs/adr/0026-contributed-segments.md)).
@@ -65,8 +67,13 @@ The [translation plan](docs/plan/2026-12-23-translation-interface.md)
   `PUT /corpora/:corpus/closed` and `POST /corpora/:corpus/sentences/:address/settle`.
 - **New collections** `contributions`, `sentenceVersions`, `standings`, created by `db:init` and at the API's start.
 - A round on a sentence corrected meanwhile still counts, instead of an error.
+- **After an independent review**: an account can hold 50 records on one sentence and send 1,000 in ten minutes,
+  and its texts can add 20 languages a day; a vote alone adds none. The corpus of a private plugin takes only
+  its owner's texts. While the database does not answer, the consumer waits and keeps its place, so nothing
+  written meanwhile is missed. In the browser, a full storage no longer drops a text, and texts written logged
+  out no longer go to whoever logs in after the login prompt was closed.
 
-## Courses, progress on the account, the app in French (unreleased)
+## Courses, progress on the account, the app in French (v0.35.0)
 
 Prepared as **v0.35.0**, not tagged yet. The second part of the [Christmas plan](docs/plan/2026-12-22-christmas.md): a plugin
 that teaches.

@@ -457,7 +457,7 @@ importer (ADR-0022 §3), so this fixture follows different rules from everything
 | C-01 | store card and filters | a public plugin **with a display price**, so price and certified badges render and the Paid + language filters isolate it |
 | C-02 | plugin page | one corpus, its licence (no licence card when the corpus has none), version, source language and uploader DID |
 | C-03 | edition progress | two editions with all three states (translated, to verify, to translate) |
-| C-04 | no sentence on the viewer | the viewer shows editions, completion, summary and citation, **no sentence and no address** (since 2026-12-21), and `GET /corpora/:key/segments` is 404 |
+| C-04 | the corpus page | languages with their completion, summary and citation; **no sentence before a language is chosen**, then its table (`?l=`), readable by anyone (since ADR-0026). Those of a private plugin: 403 |
 | C-05 | partial edition | the **partial** hint edition's progress bar shows to-verify and to-translate shares |
 | C-06 | playable languages | both tags on `/corpora/languages` and in the Studying selector |
 | C-07 | play, correct answer | the masked word is one framed unit with exactly one dash per missing letter, no count beside it, and the field accepts no more letters than dashes; no kind or source chip before answering; a fresh item plays a **new gap**, stored by the rated round; the rating moves up with the certainty weight shown; the exercise document and the reference (corpus · address) appear only after answering; one contest is earned |
@@ -475,6 +475,9 @@ importer (ADR-0022 §3), so this fixture follows different rules from everything
 | C-19 | names on the radar | twelve or more languages: none cut, none overlapping, at 1024 px and 375 px; an unnamed language shows its tag |
 | C-20 | levels | a new learner starts at 200 with aim `measure`; seven right answers in a row in a language nobody has played take them past 500, and the level shown never steps back at the start of a round; the simulations and the contest rules are automated (`npm test`) |
 | C-21 | gap variety | a new learner's rounds on ungraded sentences include gaps of two letters and more and gaps at the start of a word, although most stored masks hide one letter; the shares by level are automated (`levels.test.ts`) |
+| C-22 | apostrophes, letters of several characters | "C'hoant" and "aujourd'hui" are one word, "l'eau" two; Breton `c'h` is never cut and counts as one letter; the framed word stays on one line |
+| C-23 | the hint's language | the choice made by hand, else the course's, the interface's, those known, the browser's, any other; one tap offers another when there is none |
+| C-24 | the browser's title | follows the page and the interface language, also after leaving the docs |
 
 **Courses, progress on the account, search, French** (ADR-0023 to 0025). Same rules. The course fixture
 is `scripts/fixtures/courses/lxc-learning`, imported after the corpus:
@@ -497,6 +500,28 @@ never a real account; a restart of it changes its keys, so restart the API too.
 | K-10 | dictionary search by address | one call, no "Add …" before an answer, a failed search run again |
 | K-11 | the app in French | from the interface corpus in the database |
 | K-12 | the deploy's imports | on the previous release's data, twice |
+
+**Translating, choosing, commenting** (ADR-0026). On a scratch database holding `flores200`, `leksis-interface`,
+`uk-learning` and the two fixtures, **never on production, and never a language somebody is waiting to add himself**.
+Records come from the three stand-in accounts, through the stand-in firehose. The API part of every row is
+automated: `CONTRIBUTIONS_TEST_DB=leksis_contributions_test`, see `contributions.test.ts`.
+
+| # | Covers | Fixture requirement |
+|---|---|---|
+| T-01 | the Store and adding a language | what can be translated comes first; a language found by its name in another language; added in one tap |
+| T-02 | the Translate screen | ten sentences from the keyboard, each stored once; the place, the draft and the language read are kept |
+| T-03 | logged out, offline, session over | nothing written without a login, nothing lost; the texts go with the login asked for there, and are only proposed to any other |
+| T-04 | one's own correction | replaces one's own text at once while nobody else voted on it |
+| T-05 | choosing between versions | a second version waits, one agreement shows it, the buttons say so before; changing and taking back a vote |
+| T-06 | "More" | neighbours, history, other languages, correcting the sentence read |
+| T-07 | the owner | settles and closes; nobody else can |
+| T-08 | comments | seen by all, deleted by their author, hidden by the owner of the corpus |
+| T-09 | the table | the four filters, for a visitor too, at 375 px |
+| T-10 | "Improve" after an exercise | opens over the game, which stays as it was |
+| T-11 | the interface | a text shows without a release; one that loses `{{count}}` is refused |
+| T-12 | hostile records | malformed, oversized, forged or too many: refused, and the next ones still arrive |
+| T-13 | imports on contributions | the deploy's sequence, twice, with contributions between and during: none lost, played gaps keep their rating |
+| T-14 | the database restarts | while people write: no text lost; an API started without it keeps its place in the firehose |
 
 **Verified 2026-12-20** (night item 8): every row passed in the browser against a local API,
 except C-10 and C-12, checked with curl and the importer.
