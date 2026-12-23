@@ -21,6 +21,7 @@ const INDEXES: { collection: string; name: string; fields: string[] }[] = [
   { collection: "editions", name: "idx_edition_language", fields: ["language"] },
   { collection: "editions", name: "idx_edition_added_by", fields: ["addedBy"] },
   { collection: "contributions", name: "idx_contribution_sentence", fields: ["sentence"] },
+  { collection: "contributions", name: "idx_contribution_author", fields: ["did", "at"] },
   { collection: "sentenceVersions", name: "idx_versions_language", fields: ["language", "weighed"] },
   { collection: "sentenceVersions", name: "idx_versions_corpus", fields: ["corpus", "language", "address"] },
   { collection: "standings", name: "idx_standing_language", fields: ["language"] },

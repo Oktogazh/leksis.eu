@@ -152,10 +152,17 @@ async function handleEvent(event: JetstreamCommitEvent): Promise<void> {
  */
 export async function startJetstream(): Promise<void> {
   let cursor: number | null = null;
-  try {
-    cursor = await loadCursor();
-  } catch (err) {
-    console.error("jetstream: could not load cursor, starting from now:", err);
+  // Starting from now would skip all that was written while the API was stopped.
+  for (;;) {
+    try {
+      cursor = await loadCursor();
+      break;
+    } catch (err) {
+      // 1203: a database db:init never saw has no place reached yet.
+      if ((err as { errorNum?: number }).errorNum === 1203) break;
+      console.error("jetstream: could not load cursor, trying again in 5 s:", err);
+      await new Promise((r) => setTimeout(r, 5_000));
+    }
   }
 
   let attempt = 0;

@@ -8,7 +8,7 @@ import { useLanguageName } from "../lib/language-names";
 import { textDirection } from "../lib/language-search";
 import { corpusPath } from "../lib/routes";
 import { oneLine, whyNot } from "../lib/segment-check";
-import { draft, keepDraft, loginAsked, onTranslationsChange, ownText, placeOf, saveTranslation, translations } from "../lib/translations";
+import { draft, keepDraft, loginAsked, loginDropped, onTranslationsChange, ownText, placeOf, saveTranslation, translations } from "../lib/translations";
 import { useSentence } from "../lib/use-sentence";
 import { PublicNotice } from "./PublicNotice";
 import { SentenceComments } from "./SentenceComments";
@@ -162,7 +162,7 @@ function Correction({ details, read, onSaved }: { details: SentenceResponse; rea
     onSaved();
     if (status === "disconnected") {
       loginAsked();
-      requestLogin(t("translating.loginReason"));
+      requestLogin(t("translating.loginReason"), loginDropped);
     }
   }
   return (

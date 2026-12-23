@@ -70,8 +70,7 @@ export function contributionRoutes(db: Database, accounts: AccountVerifier): Hon
   /** A corpus whose sentences may be read: not those of a private plugin (ADR-0022 §9). */
   const readable = async (c: Context): Promise<CorpusInfo> => {
     const found = await info(key(c));
-    const [visibility] = await direct(db)<string>(aql`RETURN DOCUMENT("plugins", DOCUMENT("corpora", ${found.key}).plugin).visibility`);
-    if (visibility === "private") throw new RouteError(403, "this corpus is private");
+    if (found.private) throw new RouteError(403, "this corpus is private");
     c.header("Cache-Control", "no-cache");
     return found;
   };
@@ -149,7 +148,7 @@ export function contributionRoutes(db: Database, accounts: AccountVerifier): Hon
     const did = await caller(c, ACCOUNT_METHODS.addCorpusLanguage);
     const corpus = await info(key(c));
     const language = tag(c.req.param("tag"), "language tag");
-    if (isClosed(corpus) && corpus.owner !== did) throw new RouteError(403, "this corpus is closed to changes");
+    if ((corpus.private || isClosed(corpus)) && corpus.owner !== did) throw new RouteError(403, "this corpus is closed to changes");
     const added = await change(db, async (query) => {
       const [state] = await query<{ there: boolean; empty: number }>(aql`
         RETURN {

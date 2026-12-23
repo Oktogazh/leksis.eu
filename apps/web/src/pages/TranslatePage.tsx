@@ -19,7 +19,7 @@ import { fetchCorpus, HttpError } from "../lib/learn-client";
 import { progressOf } from "../lib/own-languages";
 import { corpusPath, translatePath } from "../lib/routes";
 import { oneLine, whyNot } from "../lib/segment-check";
-import { draft, keepDraft, loginAsked, onTranslationsChange, ownText, placeOf, saveTranslation, stopAt, stoppedAt, translations } from "../lib/translations";
+import { draft, keepDraft, loginAsked, loginDropped, onTranslationsChange, ownText, placeOf, saveTranslation, stopAt, stoppedAt, translations } from "../lib/translations";
 import { usePageTitle } from "../lib/page-title";
 import { useSentence } from "../lib/use-sentence";
 
@@ -343,7 +343,7 @@ export function TranslatePage({ corpus, language }: { corpus: string; language: 
     if (status === "disconnected" && !asked.current) {
       asked.current = true;
       loginAsked();
-      requestLogin(t("translating.loginReason"));
+      requestLogin(t("translating.loginReason"), loginDropped);
     }
   }
 

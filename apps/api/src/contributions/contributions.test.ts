@@ -23,7 +23,7 @@ import { ensureCourseCollections } from "../courses/schema";
 import { ensureLearningCollections } from "../learning/schema";
 import { LearningService } from "../learning/service";
 import { COMMENTS_PER_WINDOW } from "./comments";
-import { ingestContribution, type ContributionEvent } from "./ingest";
+import { ingestContribution, ingestContributionEvent, LANGUAGES_PER_DAY, RECORDS_PER_SENTENCE, type ContributionEvent } from "./ingest";
 import { rebuildAccount } from "./rebuild";
 import { contributionRoutes } from "./routes";
 import { settleCorpus } from "./settle";
@@ -476,5 +476,77 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
     assert.equal(read, held.size);
     const shown = (x: string) => (JSON.parse(x) as [unknown, unknown, [string, string][]])[2];
     assert.deepEqual(shown(await everything()), shown(before));
+  });
+
+  await t.test("floods are cut short, and what others write is not", async () => {
+    clock += 86_400_000;
+    const uris: string[] = [];
+    for (let i = 0; i < RECORDS_PER_SENTENCE + 2; i++) uris.push(await write(CAT, "gv", `Flood ${i}`, en[3]));
+    assert.deepEqual([(await status(uris[RECORDS_PER_SENTENCE - 1]!)).state, (await status(uris.at(-1)!)).reason], ["indexed", "too-many"]);
+    assert.equal((await status(await write(BOB, "gv", "Kiare moddee.", en[3]))).state, "indexed");
+    await send({ did: CAT, uri: uris[0]!, record: segmentRecord({ text: "Flood, corrected", language: "gv", renders: en[3], at: new Date(clock) }) });
+    assert.equal((await status(uris[0]!)).state, "indexed", "one already there can still be corrected");
+    assert.ok((await sentence("gv", 4)).effects.length <= 10);
+
+    // A vote names a text: alone, it adds no language. It counts once the text is there.
+    clock += 2 * 86_400_000;
+    const early = await vote(BOB, "xcb", "Unn ki.", null, en[0]);
+    assert.equal((await sentence("xcb", 1)).text, null);
+    assert.ok(!(await get<CorpusViewResponse>("/corpora/inv")).editions.some((e) => e.language === "xcb"));
+    await write(ANA, "xcb", "Unn ki.", en[0]);
+    assert.equal((await sentence("xcb", 1)).state, "translated");
+    await remove(early);
+    assert.equal((await sentence("xcb", 1)).state, "to-verify");
+    await remove(await vote(BOB, "sco", "Ane dug.", null, en[0]));
+
+    clock += 2 * 86_400_000;
+    const tags = Array.from({ length: LANGUAGES_PER_DAY + 1 }, (_, i) => `q${"abcdefghijklmnopqrstuvwxyz"[i]}a`);
+    const added = [];
+    for (const tag of tags) added.push(await status(await write(CAT, tag, "x", en[0])));
+    assert.deepEqual([added.at(-2)!.state, added.at(-1)!.reason], ["indexed", "too-many"]);
+  });
+
+  await t.test("a private plugin: its owner alone writes there", async () => {
+    const set = (visibility: string) => db.query(aql`UPDATE "p-inv" WITH { visibility: ${visibility} } IN plugins`);
+    await set("private");
+    const [stranger, owner] = [await write(ANA, "gv", "Tree moddee.", en[2]), await write(OWNER, "gv", "Three moddee.", en[2])];
+    assert.deepEqual([(await status(stranger)).reason, (await status(owner)).state], ["closed", "indexed"]);
+    assert.equal(await call(ANA, ACCOUNT_METHODS.addCorpusLanguage, "PUT", "/corpora/inv/languages/ga"), 403);
+    await set("public");
+  });
+
+  await t.test("a server speaks for its own account only", async () => {
+    const forged = (async (url: string) => {
+      const collection = new URL(url).searchParams.get("collection")!;
+      const records = collection === LEKSIS_SEGMENT_COLLECTION ? [{ uri: `at://${ANA}/${collection}/forged`, cid: "x", value: segmentRecord({ text: "Forged", language: "gv", renders: en[0] }) }] : [];
+      return new Response(JSON.stringify({ records }));
+    }) as unknown as typeof fetch;
+    assert.deepEqual(await rebuildAccount(db, BOB, "https://pds.test", forged), { read: 1, refused: 1 });
+    assert.equal((await status(`at://${ANA}/${LEKSIS_SEGMENT_COLLECTION}/forged`)).state, "unknown");
+  });
+
+  await t.test("a database that starts again loses nothing, and one bad record does not hold the others", async () => {
+    let calls = 0;
+    const shaky = (failures: number, error: object, answers: boolean): Database => new Proxy(db, { get: (o, k) => {
+      if (k === "query" && !answers && calls < failures) return async () => { throw new Error("fetch failed"); };
+      if (k === "beginTransaction") return async (...a: Parameters<Database["beginTransaction"]>) => {
+        if (calls++ < failures) throw Object.assign(new Error("not now"), error);
+        return o.beginTransaction(...a);
+      };
+      const v = Reflect.get(o, k) as unknown;
+      return typeof v === "function" ? (v as (...a: unknown[]) => unknown).bind(o) : v;
+    } });
+    const event = (id: string): ContributionEvent => ({ did: BOB, uri: `at://${BOB}/${LEKSIS_SEGMENT_COLLECTION}/${id}`, cid: id, at: (clock += 86_400_000), record: segmentRecord({ text: `Text ${id}`, language: "gv", renders: en[1] }) });
+    const waits = [1, 1, 1];
+    const away = event("away");
+    await ingestContributionEvent(shaky(12, { errorNum: 1655 }, false), away, waits);
+    assert.equal((await status(away.uri)).state, "indexed", "however long it is away");
+    calls = 0;
+    const passing = event("passing");
+    await ingestContributionEvent(shaky(3, { errorNum: 1655 }, true), passing, waits);
+    assert.equal((await status(passing.uri)).state, "indexed");
+    calls = 0;
+    await assert.rejects(ingestContributionEvent(shaky(99, { errorNum: 1501 }, true), event("bad"), waits));
+    assert.equal(calls, 3);
   });
 });

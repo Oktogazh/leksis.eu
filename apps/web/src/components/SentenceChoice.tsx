@@ -7,7 +7,7 @@ import { choose, presentChoice, versionsToChoose, withdraw } from "../lib/choosi
 import { settleSentence } from "../lib/corpus-client";
 import { textDirection } from "../lib/language-search";
 import { difference, type Piece } from "../lib/text-diff";
-import { loginAsked } from "../lib/translations";
+import { loginAsked, loginDropped } from "../lib/translations";
 import type { SentenceState } from "../lib/use-sentence";
 import { SentenceAuthor } from "./SentenceAuthor";
 
@@ -56,7 +56,7 @@ export function SentenceChoice({ sentence, focus = false, onChosen }: { sentence
     if (status !== "disconnected" || asked) return;
     asked = true;
     loginAsked();
-    requestLogin(t("choosing.loginReason"));
+    requestLogin(t("choosing.loginReason"), loginDropped);
   };
   const prefer = (text: string) => {
     if (Date.now() - since.current < SETTLE_MS) return;

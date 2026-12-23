@@ -8,7 +8,12 @@ import { parseSegmentRecord, segmentRecord, type ContributionStatus, type Leksis
 const stored = new Map<string, string>();
 const tab = new Map<string, string>();
 const storage = (m: Map<string, string>) => ({ value: { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) } });
-Object.defineProperty(globalThis, "localStorage", storage(stored));
+let full = false;
+const local = storage(stored).value;
+Object.defineProperty(globalThis, "localStorage", { value: { ...local, setItem: (k: string, v: string) => {
+  if (full) throw new Error("QuotaExceededError");
+  local.setItem(k, v);
+} } });
 Object.defineProperty(globalThis, "sessionStorage", storage(tab));
 Object.defineProperty(globalThis, "navigator", { value: { languages: ["en"] }, configurable: true });
 console.warn = () => undefined; // Failures are provoked here.
@@ -109,6 +114,37 @@ test("logged out, texts wait: they go with the login asked for here, and are onl
   connect(ANA);
   await settle();
   assert.deepEqual([...pds.records.keys()].map((k) => k.split("/")[0]), [ANA]);
+});
+
+test("a login asked for here and given up no longer takes the texts", async () => {
+  for (const giveUp of [T.loginDropped, () => connect(null)]) {
+    say(1, "one");
+    T.loginAsked();
+    giveUp();
+    connect(BOB);
+    await settle();
+    assert.equal(pds.puts, 0);
+    assert.equal(T.translations().unclaimed.length, 1);
+    connect(null);
+  }
+});
+
+test("a full storage loses no text", async () => {
+  connect(ANA);
+  say(1, "one");
+  full = true;
+  try {
+    say(2, "two");
+    assert.equal(T.ownText("inv", "gv", 2)?.text, "two");
+    await settle();
+    assert.deepEqual(written(), ["one", "two"]);
+  } finally {
+    full = false;
+  }
+  say(3, "three");
+  await settle();
+  assert.match(stored.get("leksis.translations.v1")!, /three/);
+  assert.deepEqual(written(), ["one", "two", "three"], "none sent twice");
 });
 
 test("a login that is over keeps the texts for the same account", async () => {

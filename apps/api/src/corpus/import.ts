@@ -291,7 +291,7 @@ export async function writeCorpus(
       LET old = DOCUMENT("editions", ${plan.edition._key})
       LET kept = (FOR a IN ATTRIBUTES(old.rows || {}) FILTER old.rows[a].contributed == true RETURN a)
       INSERT MERGE(${plan.edition}, { rows: MERGE(${plan.edition.rows}, ZIP(kept, (FOR a IN kept RETURN old.rows[a]))) },
-        old.addedBy == null ? {} : { addedBy: old.addedBy })
+        old.addedBy == null ? {} : { addedBy: old.addedBy, addedAt: old.addedAt })
         INTO editions OPTIONS { overwriteMode: "replace" }`));
     result.editions++;
   }

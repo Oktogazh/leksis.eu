@@ -24,6 +24,7 @@ async function refusalOf(db: Database, p: Place, e: ContributionEvent, known: bo
   const info = await corpusInfo(query, p.corpus);
   const sentence = info && (await corpusSentences(db, query, p.corpus, info.sourceLanguage)).find((s) => s.address === p.address);
   if (!sentence || !neededIn(p.language, sentence.tags ?? undefined)) return "unknown-sentence";
+  if (info.private && info.owner !== e.did) return "closed";
   if (known) return null;
   // On both sides of the moment: reading an account again gives its latest records first. Deleted ones
   // count, those refused do not.

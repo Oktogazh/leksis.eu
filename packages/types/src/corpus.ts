@@ -175,6 +175,8 @@ export interface EditionDoc {
   completion: number;
   /** The account that added this language from the app. */
   addedBy?: string;
+  /** And when. */
+  addedAt?: string;
   updatedAt: string;
 }
 

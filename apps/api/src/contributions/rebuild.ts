@@ -9,9 +9,13 @@ import { CONTRIBUTION_COLLECTIONS, ingestContribution } from "./ingest";
 type Fetch = typeof fetch;
 export const DEFAULT_RELAY = "https://relay1.us-east.bsky.network";
 
+/** A server that always has a next page must not keep us for ever. */
+const MAX_PAGES = 10_000;
+
 async function pages<T>(url: string, params: Record<string, string>, pick: (body: Record<string, unknown>) => T[], fetchFn: Fetch): Promise<T[]> {
   const out: T[] = [];
-  for (let cursor: string | undefined; ; ) {
+  let cursor: string | undefined;
+  for (let page = 0; page < MAX_PAGES; page++) {
     const r = await fetchFn(`${url}?${new URLSearchParams({ ...params, ...(cursor ? { cursor } : {}) })}`, { signal: AbortSignal.timeout(30_000) });
     if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
     const body = (await r.json()) as Record<string, unknown>;
@@ -20,6 +24,7 @@ async function pages<T>(url: string, params: Record<string, string>, pick: (body
     if (typeof body.cursor !== "string" || body.cursor === cursor || !found.length) return out;
     cursor = body.cursor;
   }
+  throw new Error(`${url}: no end after ${MAX_PAGES} pages`);
 }
 
 export async function accountsWithContributions(relay = DEFAULT_RELAY, fetchFn: Fetch = fetch): Promise<string[]> {
@@ -42,6 +47,11 @@ export async function rebuildAccount(db: Database, did: string, pds: string, fet
     for (const { uri, cid, value } of records) {
       const at = Math.min(Date.now(), Date.parse(String(value?.createdAt)) || Date.now());
       read++;
+      // A server speaks for its own account only.
+      if (!uri.startsWith(`at://${did}/${collection}/`)) {
+        refused++;
+        continue;
+      }
       if (await ingestContribution(db, { did, uri, cid, at, record: value })) refused++;
     }
   }

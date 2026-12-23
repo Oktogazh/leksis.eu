@@ -31,9 +31,10 @@ interface LoginPromptValue {
   /**
    * Ask the reader to connect, saying why. `reason` is already-translated
    * prose, so the caller keeps its own copy rather than this module owning a
-   * catalogue of every action that might need an account.
+   * catalogue of every action that might need an account. `onDismiss`: they
+   * closed the prompt without logging in.
    */
-  requestLogin: (reason?: string) => void;
+  requestLogin: (reason?: string, onDismiss?: () => void) => void;
 }
 
 const LoginPromptContext = createContext<LoginPromptValue | null>(null);
@@ -45,7 +46,10 @@ export function LoginPromptProvider({ children }: { children: ReactNode }) {
   /** What had focus when the prompt opened, so it can be given back. */
   const returnFocusTo = useRef<HTMLElement | null>(null);
 
-  const requestLogin = useCallback((why?: string) => {
+  const dismissed = useRef<(() => void) | undefined>(undefined);
+
+  const requestLogin = useCallback((why?: string, onDismiss?: () => void) => {
+    dismissed.current = onDismiss;
     returnFocusTo.current = document.activeElement as HTMLElement | null;
     // "" is a legitimate reason (the generic prompt); null is the closed state,
     // so the empty string must not collapse into it.
@@ -54,6 +58,7 @@ export function LoginPromptProvider({ children }: { children: ReactNode }) {
 
   const close = useCallback(() => {
     setReason(null);
+    dismissed.current?.();
     // Back to the button that raised the prompt — a keyboard reader dismissing
     // a dialog and landing at the top of the document has lost their place.
     returnFocusTo.current?.focus();

@@ -105,12 +105,15 @@ export interface CorpusInfo {
   version: string;
   sourceLanguage: string;
   licence: string | null;
+  /** Of a private plugin: its owner alone writes there. */
+  private: boolean;
   closures: { from: string; to: string | null }[];
 }
 export async function corpusInfo(query: Query, corpus: string): Promise<CorpusInfo | null> {
   const [c] = await query<CorpusInfo>(aql`
     LET c = DOCUMENT("corpora", ${corpus}) FILTER c != null
-    RETURN { key: c._key, owner: DOCUMENT("plugins", c.plugin).ownerDID, version: c.version,
+    LET p = DOCUMENT("plugins", c.plugin)
+    RETURN { key: c._key, owner: p.ownerDID, private: p.visibility == "private", version: c.version,
       sourceLanguage: c.sourceLanguage, licence: c.licence, closures: c.closures || [] }`);
   return c ?? null;
 }
@@ -215,7 +218,8 @@ export async function foresee(db: Database, info: CorpusInfo, p: Place, source: 
     FOR s IN standings FILTER s._key IN ${people.map((d) => contributionKey(`${p.language}:${d}`))} RETURN [s.did, s.rating]`)));
   const now = replay([sentence!], known).outcomes.get(sentence!.key)!;
   const at = Math.max(Date.now(), ...sentence!.records.map((r) => r.at + 1), ...sentence!.rulings.map((r) => r.at + 1));
-  const effects = openVersions(now.versions).filter((v) => !v.authors.includes(did)).map(({ text }) => {
+  // Each is worked out anew, so only for the first ones: the current version, and those nearest to it.
+  const effects = openVersions(now.versions).slice(0, MAX_EFFECTS).filter((v) => !v.authors.includes(did)).map(({ text }) => {
     const chosen = votesFor(now.versions, text);
     const dropped = new Set([...openVotes(now.versions, mine), ...mine.filter((m) => chosen.some((c) => samePair(c, m)))].map((m) => m.uri));
     const records = [
@@ -227,6 +231,7 @@ export async function foresee(db: Database, info: CorpusInfo, p: Place, source: 
   });
   return { votes, effects };
 }
+const MAX_EFFECTS = 10;
 const samePair = (a: Pair, b: Pair) => [a.preferred, a.over ?? ""].sort().join("\n") === [b.preferred, b.over ?? ""].sort().join("\n");
 
 /** The texts shown now at some addresses of a corpus: `language:address` → the segment. */
@@ -357,11 +362,11 @@ export async function recount(db: Database, query: Query, corpus: string, langua
 }
 
 /** An edition for a language the corpus does not have yet. Empty: nothing is translated. */
-export async function openEdition(query: Query, corpus: string, language: string, addedBy: string, sentences: readonly SourceSentence[]): Promise<boolean> {
+export async function openEdition(query: Query, corpus: string, language: string, addedBy: string, sentences: readonly SourceSentence[], at = Date.now()): Promise<boolean> {
   const needed = sentences.filter((s) => neededIn(language, s.tags ?? undefined)).length;
   const doc = {
     _key: editionKey(corpus, language), corpus, language, rows: {},
-    counts: { translated: 0, toVerify: 0, toTranslate: needed }, completion: 0, addedBy, updatedAt: new Date().toISOString(),
+    counts: { translated: 0, toVerify: 0, toTranslate: needed }, completion: 0, addedBy, addedAt: iso(at), updatedAt: new Date().toISOString(),
   };
   const [created] = await query<boolean>(aql`
     FILTER DOCUMENT("editions", ${doc._key}) == null
@@ -479,8 +484,10 @@ export async function settle(db: Database, query: Query, language: string, place
   }
 }
 
-/** Start or keep the document of a sentence, then work it out again. */
+/** Start or keep the document of a sentence, then work it out again. Nothing to do in a language the corpus does not have. */
 export async function settleOne(db: Database, query: Query, place: Place): Promise<void> {
+  const [there] = await query<1>(aql`FOR e IN editions FILTER e._key == ${editionKey(place.corpus, place.language)} RETURN 1`);
+  if (!there) return;
   await openSentence(query, place);
   await settle(db, query, place.language, [place]);
 }

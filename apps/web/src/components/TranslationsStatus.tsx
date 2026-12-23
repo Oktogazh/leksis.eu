@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { useLoginPrompt } from "../auth/LoginPrompt";
 import { navigateTo, translatePath } from "../lib/routes";
-import { claimTranslations, dismiss, dismissVote, loginAsked, onTranslationsChange, send, translations, type Sent, type SentVote } from "../lib/translations";
+import { claimTranslations, dismiss, dismissVote, loginAsked, loginDropped, onTranslationsChange, send, translations, type Sent, type SentVote } from "../lib/translations";
 
 const REFUSALS = ["closed", "placeholders", "source-in-code", "unknown-sentence"] as const;
 
@@ -22,7 +22,7 @@ export function TranslationsStatus({ onOpen }: { onOpen?: (sent: Sent) => void }
   const box = "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl border border-warning/50 bg-warning/5 px-4 py-3 text-sm text-content";
   const login = () => {
     loginAsked();
-    requestLogin(t("translating.loginReason"));
+    requestLogin(t("translating.loginReason"), loginDropped);
   };
   const why = (x: Sent | SentVote) => {
     const known = REFUSALS.find((r) => r === x.reason);

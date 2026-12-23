@@ -68,7 +68,8 @@ for an account that never voted. It is a forecast: a vote arriving in between ca
 
 `PUT /corpora/:corpus/languages/:tag` writes an empty edition and nothing on the account (*default*). Any
 account may, on an open corpus; on a closed one, its owner. An account may have five languages still empty.
-A sentence received for a language not added yet adds it, which is what a rebuild needs.
+A sentence received for a language not added yet adds it, which is what a rebuild needs. A vote does not: it waits
+for the text it names. An account's sentences may add 20 languages within a day (*default*).
 Until then the API answers for that language with every sentence still to translate (`added: false`), so
 nobody waits for the addition, or logs in, before their first sentence.
 
@@ -79,6 +80,10 @@ Records are never sent to the API: they are written on the PDS and come by the f
 app shows the text at once, keeps it, and asks `GET /corpora/contributions?uri=…` what became of it. If the
 firehose is late, nothing is lost: the text is on the PDS and stays shown from the browser. Fetching the
 record at once from the PDS was left out: it would make the API request addresses chosen by others.
+
+**Limits** (*default*), as anyone can write such records: 50 per account on one sentence in one language, votes
+included, and 1,000 within ten minutes. The next ones are refused, and their author is told. The corpus of a private
+plugin takes only its owner's. While the database does not answer, the consumer waits and keeps its place.
 
 ### 6. Imports, `db:init`, rebuilding
 

@@ -308,7 +308,7 @@ export type ContributionRefusal =
   | "placeholders"
   /** English texts of the interface are written in the app's code. */
   | "source-in-code"
-  /** A comment, after many others by the same account in a short time. */
+  /** After too many others by the same account: in a short time, or on the same sentence. */
   | "too-many"
   | "own-version"
   | "unknown-version";

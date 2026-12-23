@@ -73,9 +73,12 @@ interface Store {
 
 const empty = (): Store => ({ outbox: [], votes: [], drafts: {}, places: {}, from: null, languages: [], told: [] });
 let memory = empty();
+/** The storage would not take the last change: `memory` is ahead of it. */
+let unsaved = false;
 
 /** Read from storage each time: another tab may have written since. */
 function read(): Store {
+  if (unsaved) return memory;
   try {
     const s = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null") as Partial<Store> | null;
     return s ? { ...empty(), ...s } : memory;
@@ -96,7 +99,9 @@ function update(change: (s: Store) => void): void {
   memory = s;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+    unsaved = false;
   } catch {
+    unsaved = true;
     // Storage full or unavailable: kept until the page is closed.
   }
   changed();
@@ -278,6 +283,15 @@ export function loginAsked(): void {
   }
 }
 
+/** They closed the prompt: whoever logs in later did not come for these texts. */
+export function loginDropped(): void {
+  try {
+    sessionStorage.removeItem(LOGIN_KEY);
+  } catch {
+    // As above.
+  }
+}
+
 /** Called when the connected account changes. `statuses` asks the API what became of records. */
 export function connectTranslations(agent: Agent | null, did: string | null, statuses: (uris: string[]) => Promise<ContributionStatus[]>): void {
   session = agent && did ? { agent, did } : null;
@@ -287,7 +301,8 @@ export function connectTranslations(agent: Agent | null, did: string | null, sta
   let asked = false;
   try {
     asked = sessionStorage.getItem(LOGIN_KEY) !== null;
-    if (session) sessionStorage.removeItem(LOGIN_KEY);
+    // Without a session too: they came back without having logged in.
+    sessionStorage.removeItem(LOGIN_KEY);
   } catch {
     // As above.
   }
