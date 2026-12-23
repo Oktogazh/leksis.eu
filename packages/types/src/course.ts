@@ -530,6 +530,8 @@ export type CourseDraftDoc = {
       _key: string;
       kind: "lesson";
       lesson: Partial<LessonContent> & { id: string };
+      /** Deleted by an earlier publication and brought back with a version: the same lesson, not a new one of its name. */
+      restored?: true;
     }
 );
 

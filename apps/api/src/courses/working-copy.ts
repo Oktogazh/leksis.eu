@@ -12,10 +12,12 @@ import {
   type CourseDraftDoc,
   type CourseFields,
   type CourseIssue,
+  type CourseRevision,
   type CourseView,
   type LessonContent,
   type LessonDoc,
   type Localized,
+  type VersionChanges,
 } from "@leksis/types";
 import { titleFor } from "./publish";
 
@@ -30,7 +32,7 @@ export interface CourseState {
 
 export const contentTag = (content: unknown): ContentTag => createHash("sha256").update(canonical(content)).digest("hex").slice(0, 32);
 
-export const publishedFields = (c: CourseDoc): CourseFields => ({
+export const publishedFields = (c: CourseRevision): CourseFields => ({
   teaches: c.teaches,
   textLanguages: c.textLanguages,
   ...(c.title ? { title: c.title } : {}),
@@ -59,13 +61,15 @@ export function currentLesson(s: Pick<CourseState, "lessons" | "drafts">, id: st
 const written = (texts: Localized | undefined): Localized =>
   Object.fromEntries(Object.entries(texts ?? {}).filter(([, text]) => text.trim() !== ""));
 
+const restored = (d: CourseDraftDoc): d is Extract<CourseDraftDoc, { kind: "lesson" }> => d.kind === "lesson" && d.restored === true;
+
 /**
  * Lessons deleted by an earlier publication. Links, and learners who finished them, still name them:
- * their ids go to no other lesson.
+ * their ids go to no other lesson. One that the draft brings back is that very lesson.
  */
-export function retiredLessons(s: Pick<CourseState, "course" | "used">): string[] {
-  const published = new Set(s.course.lessons.map((l) => l.id));
-  return s.used.filter((id) => !published.has(id));
+export function retiredLessons(s: Pick<CourseState, "course" | "drafts" | "used">): string[] {
+  const own = new Set([...s.course.lessons.map((l) => l.id), ...s.drafts.filter(restored).map((d) => d.lesson.id)]);
+  return s.used.filter((id) => !own.has(id));
 }
 
 /** Lessons taken out of the working copy only: they come back as they were. */
@@ -113,6 +117,38 @@ export const hasChanges = (s: CourseState): boolean => {
   const { lessons } = currentFields(s);
   return s.drafts.some((d) => d.kind === "course" || lessons.includes(d.lesson.id));
 };
+
+// ---- Versions -----------------------------------------------------------------------------
+
+const FIELDS = ["title", "description", "teaches", "textLanguages", "rhythm"] as const;
+
+export function versionChanges(before: CourseRevision, after: CourseRevision): VersionChanges {
+  const [old, now] = [new Map(before.lessons.map((l) => [l.id, l.key])), new Map(after.lessons.map((l) => [l.id, l.key]))];
+  const [kept, stayed] = [[...now.keys()].filter((id) => old.has(id)), [...old.keys()].filter((id) => now.has(id))];
+  return {
+    added: [...now.keys()].filter((id) => !old.has(id)),
+    removed: [...old.keys()].filter((id) => !now.has(id)),
+    changed: kept.filter((id) => old.get(id) !== now.get(id)),
+    moved: kept.some((id, i) => stayed[i] !== id),
+    fields: FIELDS.filter((f) => canonical(before[f]) !== canonical(after[f])),
+  };
+}
+
+/** The drafts that make the working copy say what `version` says: none for what is published already. */
+export function draftsOf(version: CourseState, s: CourseState, by: string, at: string): CourseDraftDoc[] {
+  const base = { plugin: s.course.plugin, baseRevision: s.course.revision, updatedBy: by, updatedAt: at };
+  const same = (a: unknown, b: unknown) => canonical(a) === canonical(b);
+  const { lessons, ...course } = publishedFields(version.course);
+  const published = new Set(s.course.lessons.map((l) => l.id));
+  return [
+    ...(same({ lessons, ...course }, publishedFields(s.course)) ? [] : [{ ...base, _key: base.plugin, kind: "course" as const, course, lessons }]),
+    ...lessons.flatMap((id): CourseDraftDoc[] => {
+      const lesson = publishedLesson(version, id);
+      if (published.has(id)) return same(lesson, publishedLesson(s, id)) ? [] : [{ ...base, _key: `${base.plugin}.${id}`, kind: "lesson", lesson }];
+      return [{ ...base, _key: `${base.plugin}.${id}`, kind: "lesson", lesson, restored: true }];
+    }),
+  ];
+}
 
 // ---- What may be saved --------------------------------------------------------------------
 

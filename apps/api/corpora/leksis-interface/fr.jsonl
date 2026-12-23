@@ -1617,3 +1617,36 @@
 {"address":1768,"text":"Certaines de vos modifications ne sont pas encore enregistrées : elles n’apparaissent pas ici.","from":"en","sourceHash":"718db14cab","state":"to-verify"}
 {"address":1769,"text":"Retour à l’éditeur","from":"en","sourceHash":"3ce903612c","state":"to-verify"}
 {"address":1770,"text":"Cette leçon mène à Jouer, avec n’importe quelle phrase dans cette langue ({{language}}) : elle n’a pas de phrases à elle, ou le cours n’est pas ajouté. Les exercices n’y dépendent pas de votre cours, donc l’aperçu s’arrête ici.","from":"en","sourceHash":"a83c1f2a78","state":"to-verify"}
+{"address":1771,"text":"Voir toutes les versions","from":"en","sourceHash":"e3b1ec057b","state":"to-verify"}
+{"address":1772,"text":"Versions du cours","from":"en","sourceHash":"3e2a4f6895","state":"to-verify"}
+{"address":1773,"text":"Chaque version que vous publiez est conservée. En faire revenir une la met dans votre brouillon : les apprenants n’en voient rien tant que vous ne l’avez pas vérifiée et publiée, comme une nouvelle version.","from":"en","sourceHash":"b6ef76a34c","state":"to-verify"}
+{"address":1774,"text":"Leksis conserve le lien de chaque enregistrement, pas son fichier. Si le fichier n’est plus en ligne, la leçon revient sans le son : regardez d’abord la version.","from":"en","sourceHash":"5b602c82b1","state":"to-verify"}
+{"address":1775,"text":"Version {{version}}","from":"en","sourceHash":"c6b6b4b589","state":"to-verify"}
+{"address":1776,"text":"Ce que voient les apprenants","from":"en","sourceHash":"ce950c1295","state":"to-verify"}
+{"address":1777,"text":"Première version","from":"en","sourceHash":"50ee9f0406","state":"to-verify"}
+{"address":1778,"text":"Leçons ajoutées : {{lessons}}","from":"en","sourceHash":"d554c2183d","state":"to-verify"}
+{"address":1779,"text":"Leçons retirées : {{lessons}}","from":"en","sourceHash":"4861058e6d","state":"to-verify"}
+{"address":1780,"text":"Leçons modifiées : {{lessons}}","from":"en","sourceHash":"9f426a1acf","state":"to-verify"}
+{"address":1781,"text":"{{lessons}} et {{n}} de plus","from":"en","sourceHash":"8d6b65fb30","state":"to-verify"}
+{"address":1782,"text":"Leçons dans un autre ordre","from":"en","sourceHash":"ff83888ccb","state":"to-verify"}
+{"address":1783,"text":"Le cours : {{fields}}","from":"en","sourceHash":"5ae2d9b7df","state":"to-verify"}
+{"address":1784,"text":"titre","from":"en","sourceHash":"aaf2320646","state":"to-verify"}
+{"address":1785,"text":"description","from":"en","sourceHash":"c9046f7a37","state":"to-verify"}
+{"address":1786,"text":"langue enseignée","from":"en","sourceHash":"aa6496d503","state":"to-verify"}
+{"address":1787,"text":"langues des textes","from":"en","sourceHash":"5698b6a4ab","state":"to-verify"}
+{"address":1788,"text":"rythme","from":"en","sourceHash":"add8bed82d","state":"to-verify"}
+{"address":1789,"text":"Même contenu que la version précédente","from":"en","sourceHash":"0b0abdda17","state":"to-verify"}
+{"address":1790,"text":"Regarder la version {{version}}","from":"en","sourceHash":"ac101a5680","state":"to-verify"}
+{"address":1791,"text":"Faire revenir","from":"en","sourceHash":"e31ab27a52","state":"to-verify"}
+{"address":1792,"text":"Faire revenir la version {{version}}","from":"en","sourceHash":"10e054d01a","state":"to-verify"}
+{"address":1793,"text":"Mettre la version {{version}} dans votre brouillon ? Rien ne change pour les apprenants avant que vous publiiez.","from":"en","sourceHash":"26a3c6a778","state":"to-verify"}
+{"address":1794,"text":"Vous avez des modifications non publiées. La version {{version}} les remplacerait, et elles seraient perdues pour de bon. Pour les garder, annulez, puis publiez-les ou exportez-les en fichiers.","from":"en","sourceHash":"69b01d4c29","state":"to-verify"}
+{"address":1795,"text":"La version {{version}} est maintenant votre brouillon. Relisez-la, puis vérifiez-la et publiez-la : d’ici là, rien ne change pour les apprenants.","from":"en","sourceHash":"6513000c59","state":"to-verify"}
+{"address":1796,"text":"La version {{version}} dit la même chose que ce qui est publié : votre brouillon ne contient aucune modification.","from":"en","sourceHash":"0e87885fe6","state":"to-verify"}
+{"address":1797,"text":"Impossible de la faire revenir : {{message}}.","from":"en","sourceHash":"8dd52d8b92","state":"to-verify"}
+{"address":1798,"text":"C’est la version {{version}}, telle que les apprenants l’ont vue. Vous seul voyez cette page, et rien de ce que vous y faites n’est gardé : ni progrès, ni niveau, ni exercice.","from":"en","sourceHash":"d1486baffd","state":"to-verify"}
+{"address":1799,"text":"Retour aux versions","from":"en","sourceHash":"ac87c1f24b","state":"to-verify"}
+{"address":1800,"text":"le cours a changé depuis que cette page a été lue","from":"en","sourceHash":"126da6dbda","state":"to-verify"}
+{"address":1801,"text":"version introuvable","from":"en","sourceHash":"69c47e86f0","state":"to-verify"}
+{"address":1802,"text":"il manque une leçon à cette version","from":"en","sourceHash":"6fc74ca376","state":"to-verify"}
+{"address":1803,"text":"{{version}} (publication {{n}})","from":"en","sourceHash":"e15d626b86","state":"to-verify"}

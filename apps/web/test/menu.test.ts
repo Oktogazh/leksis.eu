@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import type { LearnerView } from "@leksis/types";
 import { addedCourses, chooseCourse, coursePlace } from "../src/lib/course-place";
 import { currentEntry, mainEntries } from "../src/lib/menu";
-import { editPath, learnLanguagePath, learnPath, lessonPath, normalizeLegacyRoutes, playPath, pluginPath, previewPath, sectionFromLocation, storePath } from "../src/lib/routes";
+import { editPath, learnLanguagePath, learnPath, lessonPath, normalizeLegacyRoutes, playPath, pluginPath, previewPath, sectionFromLocation, storePath, versionsPath } from "../src/lib/routes";
 
 function sectionOf(address: string) {
   const url = new URL(address, "https://leksis.test");
@@ -30,6 +30,13 @@ test("the addresses, old and new, and the entry each belongs to", () => {
   for (const page of ["learn", "practice", "play"] as const) assert.deepEqual(sectionOf(previewPath("br-fluens", page)), preview(page));
   assert.deepEqual(sectionOf(previewPath("br-fluens", "lesson", "kentel-1", 12)), preview("lesson", "kentel-1"));
   assert.equal(entry(previewPath("br-fluens", "learn"), ["br-fluens"]), "store");
+  // The versions, and the same pages on one of them.
+  assert.deepEqual(sectionOf(versionsPath("br-fluens")), { kind: "versions", plugin: "br-fluens" });
+  assert.deepEqual(sectionOf("/plugins/br-fluens/versions/last"), { kind: "versions", plugin: "br-fluens" });
+  assert.deepEqual(sectionOf(previewPath("br-fluens", "course", null, null, 3)), { ...preview("course"), revision: 3 });
+  assert.deepEqual(sectionOf(previewPath("br-fluens", "practice", null, null, 12)), { ...preview("practice"), revision: 12 });
+  assert.deepEqual(sectionOf(previewPath("br-fluens", "lesson", "kentel-1", 12, 3)), { ...preview("lesson", "kentel-1"), revision: 3 });
+  assert.equal(entry(versionsPath("br-fluens"), ["br-fluens"]), "store");
   assert.equal(entry(storePath()), "store");
   assert.equal(entry("/plugins/br-fluens"), "store");
   assert.equal(entry("/corpus/flores200"), "store");

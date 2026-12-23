@@ -19,6 +19,7 @@ export function currentEntry(section: Section, added: readonly string[]): MenuEn
     case "plugin":
     case "edit":
     case "preview":
+    case "versions":
     case "corpus":
     case "translate":
       return "store";

@@ -20,6 +20,8 @@ import {
   type CourseFields,
   type CourseIssue,
   type CoursePublishResponse,
+  type CourseRevisionDoc,
+  type CourseVersionsResponse,
   type EditorLesson,
   type EditorSentencesResponse,
   type FieldsConflict,
@@ -27,6 +29,8 @@ import {
   type LessonContent,
   type PreviewExerciseRequest,
   type RefusedContent,
+  type RestoreVersionRequest,
+  type RestoreVersionResponse,
   type SaveFieldsRequest,
   type SaveLessonRequest,
   type SaveResponse,
@@ -45,12 +49,14 @@ import {
   currentLesson,
   draftFieldsIssues,
   draftLessonIssues,
+  draftsOf,
   hasChanges,
   previewCourse,
   publishedFields,
   publishedLesson,
   removedLessons,
   retiredLessons,
+  versionChanges,
   type CourseState,
 } from "./working-copy";
 
@@ -90,7 +96,7 @@ async function readState(query: Query, plugin: string, did: string, lesson: stri
         LET l = DOCUMENT("lessons", ref.key) FILTER l != null RETURN l),
       used: (FOR l IN lessons FILTER l.plugin == ${plugin} RETURN DISTINCT l.lesson),
       drafts: (FOR d IN courseDrafts FILTER d.plugin == ${plugin}
-        FILTER ${lesson} == null OR d.kind == "course" OR d.lesson.id == ${lesson} SORT d._key RETURN d)
+        FILTER ${lesson} == null OR d.kind == "course" OR d.restored == true OR d.lesson.id == ${lesson} SORT d._key RETURN d)
     }`);
   if (!state) throw new EditorError(404, "this plugin has no course");
   return state;
@@ -98,7 +104,7 @@ async function readState(query: Query, plugin: string, did: string, lesson: stri
 
 /** One change of the drafts at a time, and none while a publication runs. */
 async function change<T>(db: Database, f: (query: Query) => Promise<T>): Promise<T> {
-  const trx = await db.beginTransaction({ exclusive: ["courseDrafts"], read: ["plugins", "courses", "lessons"] });
+  const trx = await db.beginTransaction({ exclusive: ["courseDrafts"], read: ["plugins", "courses", "lessons", "courseRevisions"] });
   try {
     const result = await f(async <R>(q: ReturnType<typeof aql>) => {
       const cursor = await trx.step(() => db.query(q));
@@ -165,11 +171,12 @@ export async function saveLesson(db: Database, plugin: string, id: string, did: 
       throw new EditorError(409, "the lesson was changed elsewhere", { current: { lesson: now, tag: contentTag(now) } } satisfies Omit<LessonConflict, "error">);
     }
     if (!currentFields(s).lessons.includes(id)) throw new EditorError(404, "this lesson is no longer in the course");
+    const back = s.drafts.some((d) => d.kind === "lesson" && d.lesson.id === id && d.restored);
     const doc: CourseDraftDoc = {
-      _key: `${plugin}.${id}`, plugin, kind: "lesson", lesson,
+      _key: `${plugin}.${id}`, plugin, kind: "lesson", lesson, ...(back ? { restored: true } : {}),
       baseRevision: s.course.revision, updatedBy: did, updatedAt: new Date().toISOString(),
     };
-    await writeDraft(query, doc, same(lesson, publishedLesson(s, id)));
+    await writeDraft(query, doc, !back && same(lesson, publishedLesson(s, id)));
     return { tag };
   });
 }
@@ -215,6 +222,46 @@ async function discard(db: Database, plugin: string, did: string, tag: string): 
     const s = await readState(query, plugin, did);
     if (contentTag(assembleCourse(s)) !== tag) throw new EditorError(409, "the course changed since it was checked");
     await query(aql`FOR d IN courseDrafts FILTER d.plugin == ${plugin} REMOVE d IN courseDrafts`);
+  });
+}
+
+/** A publication of the past, as a course without drafts. Whose it is was checked by `readState`. */
+async function readVersion(query: Query, plugin: string, revision: number): Promise<CourseState> {
+  const [version] = await query<CourseState>(aql`
+    LET c = DOCUMENT("courseRevisions", ${`${plugin}.${revision}`}) FILTER c != null
+    RETURN { course: c, drafts: [], used: [],
+      lessons: (FOR ref IN c.lessons LET l = DOCUMENT("lessons", ref.key) FILTER l != null RETURN l) }`);
+  if (!version) throw new EditorError(404, "version not found");
+  // Texts are never deleted. If one were, the version must not come back with an empty lesson.
+  if (version.lessons.length !== version.course.lessons.length) throw new EditorError(409, "a lesson of this version is missing");
+  return version;
+}
+
+async function versions(db: Database, plugin: string, did: string): Promise<CourseVersionsResponse> {
+  const s = await readState(direct(db), plugin, did);
+  const all = await direct(db)<CourseRevisionDoc>(aql`FOR r IN courseRevisions FILTER r.plugin == ${plugin} SORT r.revision DESC RETURN r`);
+  return {
+    pluginTitle: s.pluginTitle,
+    versions: all.map((r, i) => ({
+      revision: r.revision,
+      version: r.version,
+      publishedAt: r.publishedAt,
+      changes: all[i + 1] ? versionChanges(all[i + 1]!, r) : null,
+    })),
+    changed: hasChanges(s),
+    tag: contentTag(assembleCourse(s)),
+  };
+}
+
+/** Put an earlier version in the draft. What is published, and every version, stays as it is. */
+async function restore(db: Database, plugin: string, did: string, { revision, tag }: RestoreVersionRequest): Promise<RestoreVersionResponse> {
+  return change(db, async (query) => {
+    const s = await readState(query, plugin, did);
+    if (contentTag(assembleCourse(s)) !== tag) throw new EditorError(409, "the course changed since this page was read");
+    const drafts = draftsOf(await readVersion(query, plugin, revision), s, did, new Date().toISOString());
+    await query(aql`FOR d IN courseDrafts FILTER d.plugin == ${plugin} REMOVE d IN courseDrafts`);
+    await query(aql`FOR d IN ${drafts} INSERT d INTO courseDrafts`);
+    return { changed: drafts.length > 0 };
   });
 }
 
@@ -317,27 +364,34 @@ export function editorRoutes(db: Database, accounts: AccountVerifier): Hono {
     const b = await body<SaveLessonRequest>(c);
     return c.json(await saveLesson(db, plugin, id, did, { lesson: b.lesson as LessonContent, from: text(b.from) }));
   });
-  // The learners' view: the working copy in the shape of the published course. Nothing is written.
-  const preview = async (plugin: string, did: string) => {
-    const s = await readState(direct(db), plugin, did);
-    const content = assembleCourse(s);
-    return { content, course: previewCourse(content, s.course.revision, s.pluginTitle) };
+  const revisionOf = (v: unknown): number => {
+    if (!Number.isSafeInteger(v) || (v as number) < 1) throw new EditorError(400, "invalid version");
+    return v as number;
+  };
+  // The learners' view: the working copy, or an earlier version, in the shape of the published course.
+  // Nothing is written.
+  const preview = async (c: Context, plugin: string, did: string) => {
+    const asked = c.req.query("revision");
+    const s = await readState(direct(db), plugin, did, asked === undefined ? null : "");
+    const shown = asked === undefined ? s : await readVersion(direct(db), plugin, revisionOf(Number(asked)));
+    const content = assembleCourse(shown);
+    return { content, course: previewCourse(content, shown.course.revision, s.pluginTitle) };
   };
   app.get("/:plugin/preview", async (c) => {
     const { plugin, did } = await caller(c, ACCOUNT_METHODS.editorPreview);
-    return c.json((await preview(plugin, did)).course);
+    return c.json((await preview(c, plugin, did)).course);
   });
   app.get("/:plugin/preview/lessons/:lesson", async (c) => {
     const { plugin, did } = await caller(c, ACCOUNT_METHODS.editorPreviewLesson);
     const id = lessonParam(c);
-    const { content, course } = await preview(plugin, did);
+    const { content, course } = await preview(c, plugin, did);
     const i = content.lessons.findIndex((l) => l.id === id);
     if (i < 0) throw new EditorError(404, "lesson not found");
     return c.json(lessonView(course, i, content.lessons[i]!));
   });
   app.post("/:plugin/preview/next", async (c) => {
     const { plugin, did } = await caller(c, ACCOUNT_METHODS.editorPreviewNext);
-    const { content } = await preview(plugin, did);
+    const { content } = await preview(c, plugin, did);
     const b = await body<PreviewExerciseRequest>(c);
     const list = (v: unknown, max: number): string[] => {
       if (!Array.isArray(v) || v.length > max || !v.every((x) => typeof x === "string" && x.length <= 254)) throw new EditorError(400, "invalid lesson");
@@ -366,6 +420,15 @@ export function editorRoutes(db: Database, accounts: AccountVerifier): Hono {
     const { plugin, did } = await caller(c, ACCOUNT_METHODS.editorDiscard);
     await discard(db, plugin, did, text((await body<WorkingCopyRequest>(c)).tag));
     return c.json({});
+  });
+  app.get("/:plugin/versions", async (c) => {
+    const { plugin, did } = await caller(c, ACCOUNT_METHODS.editorVersions);
+    return c.json(await versions(db, plugin, did));
+  });
+  app.post("/:plugin/restore", async (c) => {
+    const { plugin, did } = await caller(c, ACCOUNT_METHODS.editorRestore);
+    const b = await body<RestoreVersionRequest>(c);
+    return c.json(await restore(db, plugin, did, { revision: revisionOf(b.revision), tag: text(b.tag) }));
   });
   // The whole working copy: the browser makes the directory of it (`courseDirectory`).
   app.get("/:plugin/export", async (c) => {

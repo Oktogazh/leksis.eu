@@ -14,7 +14,7 @@ import type { DraftState, DraftSync } from "../lib/draft-sync";
 import { checkWorkingCopy, discardChanges, exportCourse, fetchEditorView, fieldsSource } from "../lib/editor-client";
 import { useLanguageName } from "../lib/language-names";
 import { placeKey, useEditorPlace } from "../lib/editor-place";
-import { editPath, navigateTo, pluginPath, previewPath } from "../lib/routes";
+import { editPath, navigateTo, pluginPath, previewPath, versionsPath } from "../lib/routes";
 import { usePageTitle } from "../lib/page-title";
 
 /** The editor of a plugin's course, for its owner: its fields, its lessons, publication. */
@@ -135,7 +135,10 @@ function Editor({
         <h1 className="text-3xl font-semibold tracking-tight text-content">{t("editor.title")}</h1>
         <p className="text-sm text-content-muted">
           {t("editor.published", { version: view.published.version, date: new Date(view.published.publishedAt).toLocaleDateString(i18n.language, { dateStyle: "long" }) })}{" "}
-          {t("editor.draftNote")}
+          {t("editor.draftNote")}{" "}
+          <Link href={versionsPath(plugin)} onFollow={() => leave(language)} className="text-primary hover:underline">
+            {t("versions.open")}
+          </Link>
         </p>
         <div className="flex flex-wrap items-center gap-2">
           {!publishing && (

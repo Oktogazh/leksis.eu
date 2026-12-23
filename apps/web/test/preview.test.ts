@@ -43,7 +43,17 @@ const VIEW = {
 
 let asked: { method: string; path: string; body?: unknown }[] = [];
 let refused: { status: number; error: string } | null = null;
+const NONE = { added: [], removed: [], changed: [], moved: false, fields: [] };
+const published = (revision: number, changes: unknown) => ({ revision, version: `1.0.${revision}`, publishedAt: "2026-12-01T10:00:00Z", changes });
+const VERSIONS = {
+  pluginTitle: "Cours publié", changed: false, tag: "w1",
+  versions: [published(3, { ...NONE, removed: ["2"], fields: ["title"] }), published(2, { ...NONE, changed: Array.from({ length: 15 }, (_, i) => `${i + 1}`), moved: true }), published(1, null)],
+};
+let versions = VERSIONS;
+let restored: { status: number; body: unknown } = { status: 200, body: { changed: true } };
 function answer(path: string): unknown {
+  if (path === `/editor/${PLUGIN}/versions`) return versions;
+  if (path.endsWith("?revision=2")) return answer(path.slice(0, -"?revision=2".length));
   if (path === `/editor/${PLUGIN}/preview`) return COURSE;
   if (path === `/editor/${PLUGIN}/preview/lessons/1`) return lessonView(0);
   if (path === `/editor/${PLUGIN}/preview/lessons/2`) return lessonView(1);
@@ -87,6 +97,7 @@ before(async () => {
     const path = url.replace(/^\/api/, "");
     asked.push({ method: init?.method ?? "GET", path, ...(init?.body ? { body: JSON.parse(init.body as string) } : {}) });
     if (refused && path.startsWith("/editor/")) return new Response(JSON.stringify({ error: refused.error }), { status: refused.status });
+    if (path === `/editor/${PLUGIN}/restore`) return new Response(JSON.stringify(restored.body), { status: restored.status });
     const body = answer(path);
     return new Response(JSON.stringify(body ?? { error: "not in this test" }), { status: body ? 200 : 404 });
   }) as typeof fetch;
@@ -117,6 +128,8 @@ after(async () => {
 beforeEach(() => {
   asked = [];
   refused = null;
+  versions = VERSIONS;
+  restored = { status: 200, body: { changed: true } };
   session(OWNER);
 });
 
@@ -235,5 +248,67 @@ for (const language of ["en", "fr"] as const) {
     await open(`/plugins/${PLUGIN}/preview`, language);
     assert.ok(!/brouillon/.test(doc().querySelector("#root")!.textContent!));
     assert.deepEqual(asked.filter((a) => a.path.startsWith("/editor")), []);
+  });
+
+  test(`${language}: the versions: what changed, one looked at, one brought back after a clear warning`, async () => {
+    const text = (key: string, values: Record<string, unknown> = {}) => say(language, `versions.${key}`).replace(/{{(\w+)}}/g, (_, k: string) => String(values[k]));
+    await open(`/plugins/${PLUGIN}/edit`, language);
+    await follow(text("open"), "main");
+    assert.equal(at(), `/plugins/${PLUGIN}/versions`);
+    const rows = () => [...doc().querySelectorAll("main ol > li")];
+    assert.equal(rows().length, 3);
+    for (const [i, said] of [
+      [0, [text("current"), text("removed", { lessons: "2" }), text("course", { fields: text("fields.title") })]],
+      [1, [text("changed", { lessons: text("andMore", { lessons: "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12", n: 3 }) }), text("moved")]],
+      [2, [text("first")]],
+    ] as const) for (const x of said) assert.ok(rows()[i]!.textContent!.includes(x), `${x} in ${rows()[i]!.textContent}`);
+    assert.equal(rows()[0]!.querySelector("button"), null, "what is published is not brought back");
+
+    // Looked at: the learners' pages, on that version throughout.
+    await follow(text("look", { version: "1.0.2" }), "main");
+    assert.equal(at(), `/plugins/${PLUGIN}/versions/2`);
+    assert.equal(doc().querySelector("[role=note]")!.textContent, text("note", { version: COURSE.version }));
+    await follow("Leçon brouillon", "main");
+    assert.equal(at(), `/plugins/${PLUGIN}/versions/2/lesson/1`);
+    assert.ok([...doc().querySelectorAll("main a")].every((a) => !a.getAttribute("href")!.startsWith("/plugins/") || a.getAttribute("href")!.startsWith(`/plugins/${PLUGIN}/versions/2`)));
+    await follow(say(language, "lesson.finish"), "main");
+    assert.equal(at(), `/plugins/${PLUGIN}/versions/2/practice`);
+    assert.ok(asked.filter((a) => a.path.includes("/preview")).every((a) => a.path.endsWith("?revision=2")), JSON.stringify(asked));
+    await follow(text("back"));
+    assert.equal(at(), `/plugins/${PLUGIN}/versions`);
+
+    // Brought back: asked first, and nothing sent on Cancel.
+    asked = [];
+    const sent = () => asked.filter((a) => a.path.endsWith("/restore")).map((a) => a.body);
+    await follow(text("restore"), "main ol > li:nth-child(3)");
+    assert.ok(rows()[2]!.textContent!.includes(text("confirm", { version: "1.0.1" })));
+    await follow(say(language, "editor.cancel"), "main");
+    assert.deepEqual(sent(), []);
+    // With unpublished changes the question says what is lost.
+    versions = { ...VERSIONS, changed: true, tag: "w2" };
+    await open(`/plugins/${PLUGIN}/versions`, language);
+    await follow(text("restore"), "main ol > li:nth-child(3)");
+    assert.ok(rows()[2]!.textContent!.includes(text("replace", { version: "1.0.1" })));
+    // Changed again since: refused, and asked anew.
+    restored = { status: 409, body: { error: "the course changed since this page was read" } };
+    versions = { ...versions, tag: "w3" };
+    await follow(text("restore"), "main [role=alertdialog]");
+    assert.deepEqual(sent(), [{ revision: 1, tag: "w2" }]);
+    assert.equal(doc().querySelector("main [role=alert]")!.textContent, text("error", { message: say(language, "serverErrors.known.changedSinceRead") }));
+    restored = { status: 200, body: { changed: true } };
+    await follow(text("restore"), "main ol > li:nth-child(3)");
+    await follow(text("restore"), "main [role=alertdialog]");
+    assert.deepEqual(sent()[1], { revision: 1, tag: "w3" });
+    const done = doc().querySelector("main [role=status]")!;
+    assert.ok(done.textContent!.includes(text("done", { version: "1.0.1" })));
+    assert.ok(done.parentElement === doc().activeElement, "the focus is on what was done");
+    assert.deepEqual([...done.querySelectorAll("a")].map((a) => a.getAttribute("href")), [`/plugins/${PLUGIN}/edit`, `/plugins/${PLUGIN}/preview`]);
+
+    refused = { status: 403, error: "only the owner of this plugin can edit it" };
+    for (const page of ["", "/2", "/2/lesson/1", "/2/practice"]) {
+      await open(`/plugins/${PLUGIN}/versions${page}`, language);
+      assert.ok(!/1\.0\.|brouillon|Bremañ/.test(main()), page);
+      assert.ok(main().includes(say(language, "editor.notOwner")), page);
+    }
   });
 }

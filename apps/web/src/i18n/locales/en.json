@@ -1351,6 +1351,40 @@
     "back": "Back to the editor",
     "play": "This lesson leads to Play, with any sentence in this language ({{language}}): it has no sentence of its own, or the course is not added. The exercises there do not depend on your course, so the preview stops here."
   },
+  "versions": {
+    "open": "See every version",
+    "title": "Versions of the course",
+    "intro": "Every version you publish is kept. Bringing one back puts it in your draft: learners see nothing of it until you check and publish it, as a new version.",
+    "recordings": "Leksis keeps the link to each recording, not its file. If the file is no longer online, that lesson comes back without its sound: look at the version first.",
+    "version": "Version {{version}}",
+    "numbered": "{{version}} (publication {{n}})",
+    "current": "What learners see now",
+    "first": "First version",
+    "added": "Lessons added: {{lessons}}",
+    "removed": "Lessons removed: {{lessons}}",
+    "changed": "Lessons changed: {{lessons}}",
+    "andMore": "{{lessons}} and {{n}} more",
+    "moved": "Lessons in another order",
+    "course": "The course: {{fields}}",
+    "fields": {
+      "title": "title",
+      "description": "description",
+      "teaches": "language taught",
+      "textLanguages": "languages of the texts",
+      "rhythm": "rhythm"
+    },
+    "same": "Same content as the version before",
+    "look": "Look at version {{version}}",
+    "restore": "Bring it back",
+    "restoreLabel": "Bring back version {{version}}",
+    "confirm": "Put version {{version}} in your draft? Learners see no change until you publish.",
+    "replace": "You have changes that are not published. Version {{version}} would replace them, and they would be lost for good. To keep them, cancel, then publish them or export them as files.",
+    "done": "Version {{version}} is now your draft. Read it over, then check and publish it: until then, learners see no change.",
+    "nothing": "Version {{version}} says the same as what is published: your draft holds no change.",
+    "error": "Could not bring it back: {{message}}.",
+    "note": "This is version {{version}}, as learners saw it. Only you can see this page, and nothing you do here is kept: no progress, no level, no exercise.",
+    "back": "Back to the versions"
+  },
   "editor": {
     "open": "Edit the course",
     "title": "Edit the course",
@@ -1768,7 +1802,10 @@
       "corpusOwner": "only the owner of this corpus can do this",
       "changedSince": "the course changed since it was checked",
       "nothingToPublish": "nothing to publish",
-      "courseErrors": "the course has errors"
+      "courseErrors": "the course has errors",
+      "changedSinceRead": "the course changed since this page was read",
+      "versionNotFound": "version not found",
+      "versionBroken": "a lesson of this version is missing"
     },
     "account": "your account could not be verified",
     "other": "the server answered with an error ({{status}})",

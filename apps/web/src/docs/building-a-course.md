@@ -463,8 +463,17 @@ another device, nothing is overwritten: you choose which one to keep.
 until you confirm. **Discard my changes** goes back to the published version. **Export as files** gives
 you the folder described on this page.
 
+**See every version** lists all you have published, sent as files or from the app: number, date, and what
+changed. You can look at each as your learners had it, and **bring it back**:
+
+- It takes the place of your draft. If you have unpublished changes, Leksis warns you first: they would be lost.
+- Learners see nothing until you check and publish it, like any change, under a new number. No version is
+  ever rewritten or deleted.
+- The lessons you had deleted since come back at the same address, still done for those who had finished them.
+- Leksis keeps the link to a recording, not its file: if the file is no longer online, the lesson has no sound.
+  Sentences stay those of today's corpus: the check tells you if one is missing.
+
 Once you have edited a course in the app, the copy in Leksis is the reference: sending the folder
 again no longer changes it.
 
-Three things are not possible yet: starting a course in the app, adding sentences there, and going back
-to an earlier version.
+Two things are not possible yet: starting a course in the app, and adding sentences there.

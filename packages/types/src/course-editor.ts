@@ -119,8 +119,46 @@ export interface EditorSentencesResponse {
   corpora: { key: string; title: string; sentences: { address: number; text: string }[] }[];
 }
 
+/** What readers would see differently in a version, compared with the one before it. */
+export interface VersionChanges {
+  /** Lesson ids. */
+  added: string[];
+  removed: string[];
+  changed: string[];
+  /** The lessons they share are in another order. */
+  moved: boolean;
+  fields: Exclude<keyof CourseFields, "lessons">[];
+}
+export interface CourseVersion {
+  revision: number;
+  version: string;
+  publishedAt: string;
+  /** Null for the first one. */
+  changes: VersionChanges | null;
+}
+
+/** GET /editor/:plugin/versions: every publication, the last one, which learners see, first. */
+export interface CourseVersionsResponse {
+  pluginTitle: string;
+  versions: CourseVersion[];
+  /** Anything unpublished: bringing a version back would replace it. */
+  changed: boolean;
+  /** Of the working copy as a whole. */
+  tag: ContentTag;
+}
+
+/** POST /editor/:plugin/restore: a version becomes the draft, in place of the working copy named by `tag`. */
+export interface RestoreVersionRequest extends WorkingCopyRequest {
+  revision: number;
+}
+export interface RestoreVersionResponse {
+  /** False when the version says the same as what is published. */
+  changed: boolean;
+}
+
 // The learners' view: GET /editor/:plugin/preview is a `CourseView` and GET
-// /editor/:plugin/preview/lessons/:lesson a `LessonView`, of the working copy as it would be published.
+// /editor/:plugin/preview/lessons/:lesson a `LessonView`, of the working copy as it would be published. With
+// `?revision=`, these and the exercises below are of that earlier version.
 
 /** POST /editor/:plugin/preview/next: an exercise (`NextItemResponse`) of the working copy, for someone new to it. */
 export interface PreviewExerciseRequest {

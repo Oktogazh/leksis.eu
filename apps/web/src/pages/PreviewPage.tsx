@@ -13,16 +13,17 @@ import { LearnerProvider, type Learner } from "../lib/learner";
 import { useLanguageName } from "../lib/language-names";
 import { usePageTitle } from "../lib/page-title";
 import { fetchPreview, previewLearner } from "../lib/preview-learner";
-import { editPath, type PreviewKind } from "../lib/routes";
+import { editPath, versionsPath, type PreviewKind } from "../lib/routes";
 import { LearnCourse } from "./LearnPage";
 import { LessonPage } from "./LessonPage";
 import { PlayPage } from "./PlayPage";
 
 /**
  * The learners' view of a course being edited, for its owner: the learners' own pages, on the draft, with
- * a learner whose progress is held by this page alone and forgotten with it.
+ * a learner whose progress is held by this page alone and forgotten with it. `revision`: the same, on a
+ * version published earlier.
  */
-export function PreviewPage({ plugin, page, lesson }: { plugin: string; page: PreviewKind; lesson: string | null }) {
+export function PreviewPage({ plugin, page, lesson, revision }: { plugin: string; page: PreviewKind; lesson: string | null; revision?: number }) {
   const { t } = useTranslation();
   const { agent, did } = useSession();
   const [open, setOpen] = useState<{ course: CourseView; learner: Learner } | null>(null);
@@ -35,13 +36,13 @@ export function PreviewPage({ plugin, page, lesson }: { plugin: string; page: Pr
     setError(null);
     if (!agent) return;
     let stale = false;
-    fetchPreview(agent, plugin)
-      .then((course) => !stale && setOpen({ course, learner: previewLearner(agent, course) }))
+    fetchPreview(agent, plugin, revision)
+      .then((course) => !stale && setOpen({ course, learner: previewLearner(agent, course, revision) }))
       .catch((err: Error) => !stale && setError(err));
     return () => {
       stale = true;
     };
-  }, [agent, plugin, attempt]);
+  }, [agent, plugin, revision, attempt]);
 
   if (!open || !did) {
     const state: DraftState<never> = {
@@ -49,8 +50,8 @@ export function PreviewPage({ plugin, page, lesson }: { plugin: string; page: Pr
     };
     return (
       <main id="main-content" className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 sm:px-6">
-        <Link href={editPath(plugin, lesson)} className="text-sm text-primary hover:underline">
-          {t("editor.back", { course: t("editor.title") })}
+        <Link href={revision === undefined ? editPath(plugin, lesson) : versionsPath(plugin)} className="text-sm text-primary hover:underline">
+          {t("editor.back", { course: t(revision === undefined ? "editor.title" : "versions.title") })}
         </Link>
         <NotOpened state={state} onRetry={() => setAttempt((n) => n + 1)} />
       </main>
@@ -58,21 +59,22 @@ export function PreviewPage({ plugin, page, lesson }: { plugin: string; page: Pr
   }
 
   const { course, learner } = open;
+  const name = revision === undefined ? t("preview.title") : t("versions.version", { version: course.version });
   // The exercises lead back to the lesson they came from.
   const edited = lesson ?? (page === "practice" || page === "play" ? learner.courseState(plugin, null).lastLesson : null);
-  const behind = unsaved([placeKey(did, plugin, null), ...course.lessons.map((l) => placeKey(did, plugin, l.id))]).length > 0;
+  const behind = revision === undefined && unsaved([placeKey(did, plugin, null), ...course.lessons.map((l) => placeKey(did, plugin, l.id))]).length > 0;
   return (
     <LearnerProvider value={learner}>
       <div role="note" className="border-b border-warning bg-surface px-4 py-2 text-sm text-content sm:px-6">
-        <p>{t("preview.note")}</p>
+        <p>{revision === undefined ? t("preview.note") : t("versions.note", { version: course.version })}</p>
         {behind && <p className="mt-1 text-warning">{t("preview.unsaved")}</p>}
       </div>
       <Page course={course} page={page} lesson={lesson} />
       {/* At the bottom: the player of a lesson holds the top. */}
-      <div role="region" aria-label={t("preview.title")} className="sticky bottom-0 z-20 flex items-center justify-between gap-3 border-t-2 border-warning bg-surface px-4 py-2 text-sm sm:px-6">
-        <span className="font-semibold text-content">{t("preview.title")}</span>
-        <Link href={editPath(plugin, edited)} className="shrink-0 rounded-lg border px-3 py-2 text-content hover:border-primary">
-          {t("preview.back")}
+      <div role="region" aria-label={name} className="sticky bottom-0 z-20 flex items-center justify-between gap-3 border-t-2 border-warning bg-surface px-4 py-2 text-sm sm:px-6">
+        <span className="font-semibold text-content">{name}</span>
+        <Link href={revision === undefined ? editPath(plugin, edited) : versionsPath(plugin)} className="shrink-0 rounded-lg border px-3 py-2 text-content hover:border-primary">
+          {t(revision === undefined ? "preview.back" : "versions.back")}
         </Link>
       </div>
     </LearnerProvider>

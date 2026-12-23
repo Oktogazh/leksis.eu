@@ -12,20 +12,22 @@ import { empty, HttpError, localState, localVerdict, roundFrom, type LocalState 
 import type { Learner } from "./learner";
 import { previewPath } from "./routes";
 
-const base = (plugin: string) => `/editor/${encodeURIComponent(plugin)}/preview`;
+/** `page`: "", a lesson or the next exercise, of the draft or of the version `revision`. */
+const address = (plugin: string, page: string, revision?: number) =>
+  `/editor/${encodeURIComponent(plugin)}/preview${page}${revision === undefined ? "" : `?revision=${revision}`}`;
 
 /** A draft may have no title yet: its lessons must still be told apart. */
 const named = <T extends Pick<LessonSummary, "id" | "title">>(l: T, language: string): T =>
   Object.keys(l.title).length ? l : { ...l, title: { [language]: i18n.t("editor.noTitle", { id: l.id }) } };
 
-/** The working copy as a published course. Whatever the editor just left was saving is waited for. */
-export async function fetchPreview(agent: Agent, plugin: string): Promise<CourseView> {
+/** The working copy, or an earlier version, as a published course. Whatever the editor just left was saving is waited for. */
+export async function fetchPreview(agent: Agent, plugin: string, revision?: number): Promise<CourseView> {
   await settled();
-  const course = await asAccount<CourseView>(agent, M.editorPreview, "GET", base(plugin));
+  const course = await asAccount<CourseView>(agent, M.editorPreview, "GET", address(plugin, "", revision));
   return { ...course, lessons: course.lessons.map((l) => named(l, course.textLanguages[0]!)) };
 }
 
-export function previewLearner(agent: Agent, course: CourseView): Learner {
+export function previewLearner(agent: Agent, course: CourseView, revision?: number): Learner {
   const { plugin, teaches } = course;
   const { keyboard, ownKeyboards } = localState();
   let state: LocalState = { ...empty(), study: teaches, keyboard, ownKeyboards };
@@ -42,10 +44,10 @@ export function previewLearner(agent: Agent, course: CourseView): Learner {
   return {
     preview: true,
     paths: {
-      pluginPath: () => previewPath(plugin),
-      learnPath: () => previewPath(plugin, "learn"),
-      lessonPath: (_plugin, lesson, second) => previewPath(plugin, "lesson", lesson, second),
-      playPath: (_language, ofCourse) => previewPath(plugin, ofCourse ? "practice" : "play"),
+      pluginPath: () => previewPath(plugin, "course", null, null, revision),
+      learnPath: () => previewPath(plugin, "learn", null, null, revision),
+      lessonPath: (_plugin, lesson, second) => previewPath(plugin, "lesson", lesson, second, revision),
+      playPath: (_language, ofCourse) => previewPath(plugin, ofCourse ? "practice" : "play", null, null, revision),
     },
     localState: () => state,
     onLocalChange: (f) => {
@@ -59,7 +61,7 @@ export function previewLearner(agent: Agent, course: CourseView): Learner {
     fetchCourse: async () => course,
     fetchLesson: async (_plugin, lesson) => {
       await settled();
-      const l = await asAccount<LessonView>(agent, M.editorPreviewLesson, "GET", `${base(plugin)}/lessons/${encodeURIComponent(lesson)}`);
+      const l = await asAccount<LessonView>(agent, M.editorPreviewLesson, "GET", address(plugin, `/lessons/${encodeURIComponent(lesson)}`, revision));
       const language = l.course.textLanguages[0]!;
       return { lesson: { ...named(l, language), previous: l.previous && named(l.previous, language), next: l.next && named(l.next, language) }, asOwner: false };
     },
@@ -90,7 +92,7 @@ export function previewLearner(agent: Agent, course: CourseView): Learner {
       if (!place.added) return Promise.reject(new HttpError(403, "add this course to practise its lessons"));
       if (!done.length) return Promise.reject(new HttpError(409, "no lesson of this course is finished yet"));
       return roundFrom(async () => {
-        const next = await asAccount<NextItemResponse>(agent, M.editorPreviewNext, "POST", `${base(plugin)}/next`, { lessons: done, seen, hints: hints.slice(0, 20) } satisfies PreviewExerciseRequest);
+        const next = await asAccount<NextItemResponse>(agent, M.editorPreviewNext, "POST", address(plugin, "/next", revision), { lessons: done, seen, hints: hints.slice(0, 20) } satisfies PreviewExerciseRequest);
         const key = `${next.item.kind === "segment" ? "s" : "e"}:${next.item.key}`;
         seen = [...seen.filter((k) => k !== key), key].slice(-LEARNING_SETTINGS.recentWindow);
         return next;

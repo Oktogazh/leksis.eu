@@ -57,8 +57,8 @@ browser proves nothing: anyone can send any.
 12. **The link to a recording is tested in the browser, never fetched by the API**, which would otherwise
     request any address somebody types.
 
-Left for later: creating sentences from moments of a recording, restoring an earlier
-version, starting a course in the app, and several teachers for one plugin.
+Left for later: creating sentences from moments of a recording, starting a course in the app, and several
+teachers for one plugin.
 
 ## Amendment — 2026-12-23: a deleted lesson's name
 
@@ -88,6 +88,26 @@ Item E6 of `docs/plan/night/QUEUE-2026-12-23.md`. The owner opens the draft as a
   browser, as offline.
 - **The way back** is the same page of the editor, at the same place, text language and selection.
 - Not shown: what surrounds a course on its plugin's page (summary, corpora), which a draft does not change.
+
+## Amendment — 2026-12-23: going back to an earlier version
+
+Item E6 of `docs/plan/night/QUEUE-2026-12-23.md`. The owner sees every publication at `/plugins/<plugin>/versions`: number,
+date, what changed since the one before. Each opens in the learners' view (`/versions/<n>`, `?revision=` on its routes).
+
+- **Bringing a version back fills the draft**, with what differs from the published course, and nothing else is written. It is
+  then checked and published as a new version: no revision or lesson text is rewritten or deleted.
+- **It replaces the whole draft, never unknowingly.** The page says so when there are unpublished changes, and the request
+  names the draft it saw by its tag: one changed since is not replaced (409). An editor open in another tab meets the
+  usual conflict at its next save.
+- **A deleted lesson comes back as the same lesson.** Its draft is marked `restored`, which only this route starts: its name is
+  then not retired, at the save or at the check. Address and learners' progress are kept, both going by that name. The mark
+  goes with the draft: without a publication, the name is retired again. A new lesson still cannot take it.
+- **Every version can come back, those published before this change included**: `courseRevisions` and `lessons` have held them
+  whole since the first course (ADR-0023), imports too. Several imports may share one number: the page then adds which
+  publication it was.
+- **Not in a version**: the file of a recording (only its link), and the corpus. A sentence gone from the corpus stops the
+  publication, by the usual check. If two lessons had the same name before it was reserved, the version's takes the address.
+- Publishing a version brought back makes the app's copy the reference, as any publication from the editor (ADR-0023 §12).
 
 ## Consequences
 

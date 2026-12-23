@@ -1733,3 +1733,36 @@
 {"address":1768,"text":"Some of your changes are not saved yet: they are not shown here.","label":"preview.unsaved"}
 {"address":1769,"text":"Back to the editor","label":"preview.back"}
 {"address":1770,"text":"This lesson leads to Play, with any sentence in this language ({{language}}): it has no sentence of its own, or the course is not added. The exercises there do not depend on your course, so the preview stops here.","label":"preview.play"}
+{"address":1771,"text":"See every version","label":"versions.open"}
+{"address":1772,"text":"Versions of the course","label":"versions.title"}
+{"address":1773,"text":"Every version you publish is kept. Bringing one back puts it in your draft: learners see nothing of it until you check and publish it, as a new version.","label":"versions.intro"}
+{"address":1774,"text":"Leksis keeps the link to each recording, not its file. If the file is no longer online, that lesson comes back without its sound: look at the version first.","label":"versions.recordings"}
+{"address":1775,"text":"Version {{version}}","label":"versions.version"}
+{"address":1776,"text":"What learners see now","label":"versions.current"}
+{"address":1777,"text":"First version","label":"versions.first"}
+{"address":1778,"text":"Lessons added: {{lessons}}","label":"versions.added"}
+{"address":1779,"text":"Lessons removed: {{lessons}}","label":"versions.removed"}
+{"address":1780,"text":"Lessons changed: {{lessons}}","label":"versions.changed"}
+{"address":1781,"text":"{{lessons}} and {{n}} more","label":"versions.andMore"}
+{"address":1782,"text":"Lessons in another order","label":"versions.moved"}
+{"address":1783,"text":"The course: {{fields}}","label":"versions.course"}
+{"address":1784,"text":"title","label":"versions.fields.title"}
+{"address":1785,"text":"description","label":"versions.fields.description"}
+{"address":1786,"text":"language taught","label":"versions.fields.teaches"}
+{"address":1787,"text":"languages of the texts","label":"versions.fields.textLanguages"}
+{"address":1788,"text":"rhythm","label":"versions.fields.rhythm"}
+{"address":1789,"text":"Same content as the version before","label":"versions.same"}
+{"address":1790,"text":"Look at version {{version}}","label":"versions.look"}
+{"address":1791,"text":"Bring it back","label":"versions.restore"}
+{"address":1792,"text":"Bring back version {{version}}","label":"versions.restoreLabel"}
+{"address":1793,"text":"Put version {{version}} in your draft? Learners see no change until you publish.","label":"versions.confirm"}
+{"address":1794,"text":"You have changes that are not published. Version {{version}} would replace them, and they would be lost for good. To keep them, cancel, then publish them or export them as files.","label":"versions.replace"}
+{"address":1795,"text":"Version {{version}} is now your draft. Read it over, then check and publish it: until then, learners see no change.","label":"versions.done"}
+{"address":1796,"text":"Version {{version}} says the same as what is published: your draft holds no change.","label":"versions.nothing"}
+{"address":1797,"text":"Could not bring it back: {{message}}.","label":"versions.error"}
+{"address":1798,"text":"This is version {{version}}, as learners saw it. Only you can see this page, and nothing you do here is kept: no progress, no level, no exercise.","label":"versions.note"}
+{"address":1799,"text":"Back to the versions","label":"versions.back"}
+{"address":1800,"text":"the course changed since this page was read","label":"serverErrors.known.changedSinceRead"}
+{"address":1801,"text":"version not found","label":"serverErrors.known.versionNotFound"}
+{"address":1802,"text":"a lesson of this version is missing","label":"serverErrors.known.versionBroken"}
+{"address":1803,"text":"{{version}} (publication {{n}})","label":"versions.numbered"}

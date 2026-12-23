@@ -446,7 +446,16 @@ vous choisissez lequel garder.
 **Vérifier et publier** lit le cours entier et liste ce qu’il faut corriger. Rien ne change pour les apprenants avant votre confirmation.
 **Abandonner mes modifications** revient à la version publiée. **Exporter en fichiers** vous donne le dossier décrit sur cette page.
 
+**Voir toutes les versions** liste tout ce que vous avez publié, en fichiers ou depuis l’application : numéro, date, et ce qui a changé. Vous
+pouvez regarder chacune comme l’avaient vos apprenants, et la **faire revenir** :
+
+- Elle prend la place de votre brouillon. Si vous avez des modifications non publiées, Leksis vous prévient d’abord : elles seraient perdues.
+- Les apprenants n’en voient rien tant que vous ne l’avez pas vérifiée et publiée, comme toute modification, sous un nouveau numéro. Aucune
+  version n’est jamais réécrite ni supprimée.
+- Les leçons que vous aviez supprimées depuis reviennent à la même adresse, toujours terminées pour les personnes qui les avaient finies.
+- Leksis conserve le lien d’un enregistrement, pas son fichier : si le fichier n’est plus en ligne, la leçon n’a pas de son. Les phrases
+  restent celles du corpus d’aujourd’hui : la vérification vous dit s’il en manque une.
+
 Une fois un cours modifié dans l’application, c’est la copie de Leksis qui fait référence : envoyer à nouveau le dossier ne la change plus.
 
-Trois choses ne sont pas encore possibles : commencer un cours dans l’application, y ajouter des phrases, et revenir à une version
-précédente.
+Deux choses ne sont pas encore possibles : commencer un cours dans l’application, et y ajouter des phrases.

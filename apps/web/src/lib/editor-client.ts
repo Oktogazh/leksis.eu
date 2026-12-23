@@ -9,11 +9,13 @@ import {
   type CourseEditorView,
   type CourseFields,
   type CoursePublishResponse,
+  type CourseVersionsResponse,
   type EditorLesson,
   type EditorSentencesResponse,
   type FieldsConflict,
   type LessonConflict,
   type LessonContent,
+  type RestoreVersionResponse,
   type SaveResponse,
 } from "@leksis/types";
 import { asAccount } from "./account";
@@ -35,6 +37,14 @@ export const checkWorkingCopy = (agent: Agent, plugin: string) => asAccount<Cour
 export const publishWorkingCopy = (agent: Agent, plugin: string, tag: string) =>
   asAccount<CoursePublishResponse>(agent, M.editorPublish, "POST", `${base(plugin)}/publish`, { tag });
 export const discardChanges = (agent: Agent, plugin: string, tag: string) => asAccount<object>(agent, M.editorDiscard, "POST", `${base(plugin)}/discard`, { tag });
+
+export async function fetchVersions(agent: Agent, plugin: string): Promise<CourseVersionsResponse> {
+  await settled();
+  return asAccount<CourseVersionsResponse>(agent, M.editorVersions, "GET", `${base(plugin)}/versions`);
+}
+/** `tag`: the draft that the version replaces, as `fetchVersions` named it. */
+export const restoreVersion = (agent: Agent, plugin: string, revision: number, tag: string) =>
+  asAccount<RestoreVersionResponse>(agent, M.editorRestore, "POST", `${base(plugin)}/restore`, { revision, tag });
 
 /** `onView`: the rest of what the server says of the course, each time the fields are read. */
 export const fieldsSource = (agent: Agent, did: string, plugin: string, onView: (v: CourseEditorView) => void): DraftSource<CourseFields> => ({

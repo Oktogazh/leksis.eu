@@ -4,6 +4,17 @@ All notable changes to Leksis. Each section is one loop — a unit of work, not 
 unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
+## Going back to an earlier version of a course
+
+- **"See every version"**, in the course editor, lists every publication: number, date, what changed. Each can be looked at as
+  its learners had it: lessons, recordings, exercises.
+- **"Bring it back" puts a version in the draft.** Learners see nothing until it is checked and published, as a new version;
+  none is ever rewritten or deleted. Unpublished changes are never replaced without a warning, nor if they changed since.
+- **A lesson deleted since comes back at its own address**, still done for those who had finished it. Its name stays refused
+  to a new lesson.
+- Works for every version published so far, files included. Leksis keeps the link to a recording, not its file.
+- Interface corpus 1.27.0; ADR-0025, amendment "going back to an earlier version".
+
 *The section below is v0.37.1, released on 23 December 2026.*
 
 ## Fixes from the logged-in check (v0.37.1)
