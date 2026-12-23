@@ -667,3 +667,19 @@ points too low. It was the same with a floor of 90.
 A fluent player (true level 1800) reaches 766, 1035, 1767 and 1861 after 7, 10, 20 and 50 rounds with no mask
 yet; 733, 885, 1020 and 1057 where sentences are not graded; 764, 920, 1305 and 1631 among 800 known masks:
 never slower than in v0.36.0 up to their true level.
+
+## Amendment — 2026-12-23: equations in the docs
+
+Ordered by Alan Kersaudy on 2026-12-23 (`docs/plan/night/QUEUE-2026-12-23.md`, item D10): "make sure that the documentation gives the
+proper equations using LaTeX syntax". No rule changes, and the algorithm keeps its version. Points marked (default) were taken in the build.
+
+1. **LaTeX in the Markdown source**, `$…$` in a line and a block of code named `math` on lines of its own (default): GitHub
+   draws both too. A `{{NAME.path}}` setting works inside; LaTeX's own double braces are left alone. In French, numbers take
+   a decimal comma in equations as in the text, and arguments are separated by semicolons.
+2. **KaTeX draws them in the browser** (default), version pinned in `apps/web/package.json`, with its styles and fonts, served by us.
+   It is a file of its own, downloaded only by a page that holds equations. When it cannot be had, the LaTeX shows. Its MIT
+   licence asks for its notice: `apps/web/public/katex-license.txt`.
+3. **The published equations are held against the code** (`apps/web/test/docs-equations.test.ts`). The test reads the LaTeX of the pages,
+   computes whole rounds with it, and compares with `playRound2`, `rdAfterAbsence2`, `takeUp`, `gapStart` and the rest; the
+   worked rounds are recomputed; French and English must hold the same equations. `test/latex.ts` reads only the LaTeX the
+   docs use: an equation with something new needs it added there.

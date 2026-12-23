@@ -2,6 +2,10 @@
 // need no sanitiser.
 
 import { Marked } from "marked";
+import { INLINE_MATH } from "./settings";
+
+/** From LaTeX to HTML; `display`: on lines of its own. */
+export type DrawEquation = (tex: string, display: boolean) => string;
 
 /** Heading anchors, so a page can link to `#the-life-of-a-mask`. */
 export const headingId = (text: string): string =>
@@ -12,10 +16,32 @@ export const headingId = (text: string): string =>
     .replace(/[^\p{L}\p{N}]+/gu, "-")
     .replace(/^-|-$/g, "");
 
+const escape = (s: string): string => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
+/** What shows when equations cannot be drawn: their LaTeX. */
+const asSource: DrawEquation = (tex, display) => (display ? `<pre><code>${escape(tex)}</code></pre>` : `<code>${escape(tex)}</code>`);
+/** `marked.parse` is synchronous: the one of the page being rendered. */
+let draw = asSource;
+
+const AT_START = new RegExp(`^${INLINE_MATH.source}`);
+
 const marked = new Marked({
   gfm: true,
   async: false,
+  extensions: [
+    {
+      name: "equation",
+      level: "inline",
+      start: (src) => src.indexOf("$"),
+      tokenizer(src) {
+        const m = AT_START.exec(src);
+        return m ? { type: "equation", raw: m[0], text: m[1]! } : undefined;
+      },
+      renderer: ({ text }) => draw(text as string, false),
+    },
+  ],
   renderer: {
+    // `false`: as marked writes it.
+    code: ({ lang, text }) => (lang === "math" ? `<div class="equation">${draw(text, true)}</div>\n` : false),
     heading({ tokens, depth }) {
       const html = this.parser.parseInline(tokens);
       return `<h${depth} id="${headingId(html)}">${html}</h${depth}>\n`;
@@ -33,9 +59,10 @@ const HEADING = /<h(\d) id="([^"]*)"/g;
 
 /**
  * `english`: the page this one translates. Its headings give the anchors, in order, so that a link to a
- * part of a page works in every language.
+ * part of a page works in every language. `equations`: how they are drawn, from `equations.ts`.
  */
-export function renderDoc(markdown: string, english?: string): string {
+export function renderDoc(markdown: string, english?: string, equations: DrawEquation = asSource): string {
+  draw = equations;
   const html = marked.parse(markdown) as string;
   if (english === undefined) return html;
   const ids = [...renderDoc(english).matchAll(HEADING)].map((m) => m[2]!);

@@ -48,9 +48,20 @@ Ainsi, **au moins une lettre du mot reste toujours visible**, et le trou peut se
 du mot. Dans une écriture sans espaces, un trou fait toujours **exactement un caractère**.
 
 **Plus votre niveau est haut, plus un mot long est probable.** Jusqu’à {{LEARNING_SETTINGS.longWords.from}}, tous les
-mots ont la même chance. Au-dessus, la chance d’un mot croît comme son nombre de lettres à la puissance *p*, où *p*
-gagne 1 tous les {{LEARNING_SETTINGS.longWords.step}} points, jusqu’à {{LEARNING_SETTINGS.longWords.most}} : au niveau
-900, un mot de dix lettres est deux fois plus probable qu’un mot de cinq ; à 1500, quatre fois.
+mots ont la même chance. Au-dessus, la chance d’un mot de $L$ lettres est proportionnelle ($\propto$) :
+
+```math
+\text{chance} \propto L^k
+```
+
+où $k$ gagne 1 tous les {{LEARNING_SETTINGS.longWords.step}} points de votre niveau $r$, jusqu’à
+{{LEARNING_SETTINGS.longWords.most}}. $\operatorname{borne}(x; 0; 2)$ est $x$ maintenu entre 0 et 2 :
+
+```math
+k = \operatorname{borne}\left(\frac{r - {{LEARNING_SETTINGS.longWords.from}}}{{{LEARNING_SETTINGS.longWords.step}}}; 0; {{LEARNING_SETTINGS.longWords.most}}\right)
+```
+
+Au niveau 900, un mot de dix lettres est deux fois plus probable qu’un mot de cinq ; à 1500, quatre fois.
 
 Le type du trou se lit à sa forme :
 
@@ -89,13 +100,13 @@ phrases, qui donneraient les réponses.
 
 ## La difficulté de départ
 
-Un nouveau trou part avec un RD de {{GLICKO2.rdNew}} et une difficulté qui dépend de **la part du mot qu’il cache** :
+Un nouveau trou part avec un $\mathrm{RD}$ (à quel point sa difficulté est incertaine) de {{GLICKO2.rdNew}} et une difficulté qui dépend de **la part du mot qu’il cache** :
 
-```
-départ = D + {{LEARNING_SETTINGS.gapSpan}} · ( (h − 1) / (L − 1) − ½ )
+```math
+r_\text{départ} = D + {{LEARNING_SETTINGS.gapSpan}} \cdot \left(\frac{h - 1}{L - 1} - \frac{1}{2}\right)
 ```
 
-où *h* est le nombre de lettres cachées, *L* le nombre de lettres du mot, et *D* la difficulté de la phrase : celle que
+arrondie à l’entier, où $h$ est le nombre de lettres cachées, $L$ le nombre de lettres du mot, et $D$ la difficulté de la phrase : celle que
 donne son corpus (`difficulty`, voir [le format des corpus](/docs/corpus-format)), ou
 {{LEARNING_SETTINGS.ungraded}} s’il n’en donne pas. Une seule lettre cachée part {{LEARNING_SETTINGS.gapSpan}} / 2 points
 sous la phrase, et le départ monte à mesure qu’il reste moins de lettres pour aider. Dans une phrase sans difficulté :
@@ -140,15 +151,30 @@ sur sa phrase.
 
 ## Quel trou vous jouez
 
-Chaque exercice vise votre **cible**, une difficulté inférieure à votre niveau :
+Chaque exercice vise votre **cible**, une difficulté inférieure à votre niveau $r$ :
 
-```
-cible = r − {{LEARNING_SETTINGS.targetOffset}}
+```math
+r_\text{cible} = r - {{LEARNING_SETTINGS.targetOffset}}
 ```
 
-Votre **zone** s’étend à ±{{LEARNING_SETTINGS.nearMask}} autour d’elle. Vous trouvez ces trous environ 76 % du temps : 68 %
-du côté difficile, 83 % du côté facile. Ce niveau abaissé ne sert qu’à choisir le trou : ce que vaut un exercice est
-calculé avec votre vrai niveau.
+Votre **zone** contient tous les trous dont la difficulté $r_\text{trou}$ est à {{LEARNING_SETTINGS.nearMask}} points d’elle au
+plus :
+
+```math
+\lvert r_\text{trou} - r_\text{cible} \rvert \le {{LEARNING_SETTINGS.nearMask}}
+```
+
+Entre deux valeurs bien connues, votre chance $P$ de trouver un trou est
+
+```math
+P = \frac{1}{1 + 10^{-(r - r_\text{trou}) / 400}}
+```
+
+soit 76 % sur la cible, 68 % du côté difficile de la zone et 83 % du côté facile. (C’est le
+[résultat attendu](/docs/rating#glicko-2-step-by-step) $E$ avec $g = 1$.)
+
+**Le niveau abaissé ne sert qu’à choisir le trou.** Ce que vaut un exercice est calculé avec votre vrai niveau $r$, jamais avec
+$r_\text{cible}$ : voir [les exemples chiffrés](/docs/rating#once-your-level-is-settled).
 
 Un trou déjà enregistré est **pertinent** pour vous quand :
 
@@ -170,8 +196,8 @@ La longueur d’un nouveau trou suit donc votre niveau. Sur des phrases françai
 |---|---|---|---|---|---|
 | 200 | 88 % | 12 % | 0 % | 0 % | 24 % |
 | 300 | 0 % | 66 % | 30 % | 4 % | 21 % |
-| 400 | 0 % | 21 % | 44 % | 35 % | 32 % |
-| 500 | 0 % | 0 % | 12 % | 88 % | 43 % |
+| 400 | 0 % | 19 % | 44 % | 37 % | 31 % |
+| 500 | 0 % | 0 % | 10 % | 90 % | 42 % |
 | 600 | 0 % | 0 % | 0 % | 100 % | 49 % |
 
 Un seul exercice déplace beaucoup un nouveau trou, souvent hors de votre zone : il sert alors à des personnes d’un autre

@@ -135,6 +135,13 @@
   .docs-prose pre code {
     @apply bg-transparent p-0;
   }
+  /* An equation (src/docs/equations.ts). `relative` keeps its text for screen readers inside the box. */
+  .docs-prose .equation {
+    @apply relative mb-4 overflow-x-auto overflow-y-hidden py-1;
+  }
+  .docs-prose .equation .katex-display {
+    @apply my-1;
+  }
   .docs-prose table {
     @apply block w-full overflow-x-auto border-collapse text-sm;
   }

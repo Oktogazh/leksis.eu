@@ -10,19 +10,20 @@ s’en écarter. La version actuelle de l’algorithme, inscrite dans chaque ré
 
 Chaque **personne** a, pour chaque langue qu’elle étudie, trois nombres :
 
-- une valeur *r* : son niveau (plus il est haut, mieux c’est) ;
-- un écart *RD* (*rating deviation*) : à quel point ce niveau est encore incertain (élevé veut dire « on ne
+- une valeur $r$ : son niveau (plus il est haut, mieux c’est) ;
+- un écart $\mathrm{RD}$ (*rating deviation*) : à quel point ce niveau est encore incertain (élevé veut dire « on ne
   sait pas encore ») ;
-- une volatilité *σ* : à quel point ses résultats sont irréguliers.
+- une volatilité $\sigma$ (sigma) : à quel point ses résultats sont irréguliers.
 
 Chaque **trou** (un seul trou dans une seule phrase, voir [les réglages](/docs/exercise-settings)) a les
-trois mêmes nombres : son *r* est sa difficulté.
+trois mêmes nombres : sa valeur, $r_\text{trou}$, est sa difficulté, et $\mathrm{RD}_\text{trou}$ dit à quel point cette
+difficulté est incertaine.
 
-Un **exercice** est une partie entre la personne et le trou. Le résultat *s* de la personne vaut 1 (gagné),
-½ (un demi-point) ou 0 (perdu) ; celui du trou est 1 − *s*. Les deux côtés sont mis à jour à partir de leurs
+Un **exercice** est une partie entre la personne et le trou. Le résultat $s$ de la personne vaut 1 (gagné),
+½ (un demi-point) ou 0 (perdu) ; celui du trou est $1 - s$. Les deux côtés sont mis à jour à partir de leurs
 valeurs d’avant l’exercice, l’ordre des calculs n’a donc pas d’importance.
 
-| Valeurs de départ | *r* | *RD* | *σ* |
+| Valeurs de départ | $r$ | $\mathrm{RD}$ | $\sigma$ |
 |---|---|---|---|
 | Une nouvelle personne, dans chaque langue étudiée | {{GLICKO2.learnerRating}} | {{GLICKO2.rdNew}} | {{GLICKO2.volNew}} |
 | Un nouveau trou | sa difficulté de départ | {{GLICKO2.rdNew}} | {{GLICKO2.volNew}} |
@@ -30,6 +31,11 @@ valeurs d’avant l’exercice, l’ordre des calculs n’a donc pas d’importa
 On a un niveau par langue **étudiée**, quelle que soit la langue de l’aide.
 On commençait à 1000 jusqu’au 22 décembre 2026, puis à 200 jusqu’au 23 décembre 2026 ; les niveaux qui
 existaient déjà ont été conservés.
+
+**C’est votre vrai niveau qui compte les points.** Les trous qu’on vous donne sont choisis environ
+{{LEARNING_SETTINGS.targetOffset}} points sous votre niveau, pour que vous en trouviez à peu près trois sur quatre (voir
+[Quel trou vous jouez](/docs/exercise-settings#which-gap-you-play)). Ce niveau abaissé ne sert qu’à choisir le trou. Partout
+sur cette page, $r$ est votre vrai niveau.
 
 ## Comment un exercice est noté
 
@@ -39,7 +45,7 @@ bords retirée ; pour les langues en cyrillique, les accents toniques sont ign
 lettre latine qui ressemble à une lettre cyrillique (tapée par erreur sur le mauvais clavier) compte comme
 elle (et l’inverse pour le français, le breton et l’anglais).
 
-| Ce qui s’est passé | Résultat *s* | Niveaux |
+| Ce qui s’est passé | Résultat $s$ | Niveaux |
 |---|---|---|
 | Juste du premier coup, sans afficher la traduction | 1 | mis à jour |
 | À une lettre près au premier essai (« presque ») : vous avez un deuxième essai | — | rien n’est encore compté |
@@ -59,133 +65,215 @@ trou manqué même avec la traduction compte +1 (il testait une vraie connaissan
 
 ## Glicko-2, étape par étape
 
-Ces valeurs sont d’abord ramenées à l’échelle interne de Glicko-2 :
+Cette partie calcule où un exercice mènerait une valeur s’il comptait entièrement. Elle sert deux fois par exercice : une
+fois pour vous, avec le trou comme adversaire, et une fois pour le trou, avec vous comme adversaire. Les nombres de
+l’adversaire portent un petit $j$ ; un prime, comme dans $r'$, désigne une valeur d’après l’exercice.
 
-```
-μ = (r − {{GLICKO2.centre}}) / {{GLICKO2.scale}}
-φ = RD / {{GLICKO2.scale}}
-```
+**Un changement d’échelle.** Les valeurs sont d’abord ramenées à l’échelle interne de Glicko-2, où $\mu$ (mu) représente le
+niveau et $\varphi$ (phi) l’écart :
 
-Pour un joueur (μ, φ, σ) contre un seul adversaire (μⱼ, φⱼ), avec le résultat *s*, sur une période :
-
-```
-g(φⱼ) = 1 / √(1 + 3·φⱼ² / π²)
-E     = 1 / (1 + exp(−g(φⱼ) · (μ − μⱼ)))       résultat attendu
-v     = 1 / (g(φⱼ)² · E · (1 − E))             variance estimée
-Δ     = v · g(φⱼ) · (s − E)                    progrès estimé
+```math
+\begin{aligned}
+\mu &= \frac{r - {{GLICKO2.centre}}}{{{GLICKO2.scale}}} & \varphi &= \frac{\mathrm{RD}}{{{GLICKO2.scale}}} \\[1.2em]
+\mu_j &= \frac{r_j - {{GLICKO2.centre}}}{{{GLICKO2.scale}}} & \varphi_j &= \frac{\mathrm{RD}_j}{{{GLICKO2.scale}}}
+\end{aligned}
 ```
 
-**Nouvelle volatilité.** Avec a = ln(σ²) et la constante du système τ = {{GLICKO2.tau}}, on cherche la racine
-de
+**À quel point on peut se fier à l’adversaire.** $g$ est proche de 1 quand la valeur de l’adversaire est bien connue, et plus
+petit quand elle ne l’est pas :
 
+```math
+g(\varphi_j) = \frac{1}{\sqrt{1 + 3\varphi_j^2 / \pi^2}}
 ```
-f(x) = eˣ·(Δ² − φ² − v − eˣ) / (2·(φ² + v + eˣ)²) − (x − a) / τ²
+
+**Le résultat attendu.** $E$ est la chance de gagner que donnent les deux valeurs, entre 0 et 1 : ½ entre égaux, plus quand le
+joueur est au-dessus de l’adversaire. Ici, $e \approx 2{,}718$ est la base des logarithmes naturels :
+
+```math
+E = \frac{1}{1 + e^{-g(\varphi_j) \cdot (\mu - \mu_j)}}
 ```
 
-par la méthode Illinois (fausse position), en partant de A = a et de B = ln(Δ² − φ² − v) quand
-Δ² > φ² + v, sinon de B = a − k·τ pour le plus petit k ≥ 1 tel que f(a − k·τ) ≥ 0 ; on s’arrête quand
-|B − A| ≤ ε = {{GLICKO2.epsilon}} (au plus 100 itérations). Alors σ′ = e^(A/2).
+**Ce que dit l’exercice.** La surprise est $s - E$ : une réussite attendue dit peu de chose, une erreur inattendue en dit
+beaucoup. Deux nombres l’accompagnent : $v$, qui dit combien peu un tel exercice peut nous apprendre (il est grand quand le
+résultat était presque certain), et $\Delta$ (delta), le changement que l’exercice suggérerait à lui seul :
 
-**Nouvel écart et nouveau niveau.**
-
+```math
+\begin{aligned}
+v &= \frac{1}{g(\varphi_j)^2 \cdot E \cdot (1 - E)} \\[0.6em]
+\Delta &= v \cdot g(\varphi_j) \cdot (s - E)
+\end{aligned}
 ```
-φ*  = √(φ² + σ′²)
-φ′  = 1 / √(1/φ*² + 1/v)
-μ′  = μ + φ′² · g(φⱼ) · (s − E)
-r′  = {{GLICKO2.scale}} · μ′ + {{GLICKO2.centre}}
-RD′ = {{GLICKO2.scale}} · φ′
+
+**Nouvelle volatilité.** C’est la seule valeur qu’aucune formule directe ne donne. Elle vient du nombre $x_0$ pour lequel cette
+fonction vaut zéro, où $\tau = {{GLICKO2.tau}}$ (tau) limite la vitesse à laquelle la volatilité peut changer :
+
+```math
+f(x) = \frac{e^x \cdot (\Delta^2 - \varphi^2 - v - e^x)}{2 \cdot (\varphi^2 + v + e^x)^2} - \frac{x - \ln(\sigma^2)}{{{GLICKO2.tau}}^2}
+```
+
+```math
+f(x_0) = 0 \qquad \sigma' = e^{x_0 / 2}
+```
+
+En pratique, $\sigma$ bouge à peine en un exercice. Le code trouve $x_0$ par la méthode Illinois (fausse position), qui resserre
+un intervalle $[A\,; B]$ autour de lui. Il part de $A = \ln(\sigma^2)$ et, quand $\Delta^2 > \varphi^2 + v$, de
+$B = \ln(\Delta^2 - \varphi^2 - v)$ ; sinon de $B = A - i\tau$, pour le premier $i = 1, 2, 3\dots$ tel que $f(B) \ge 0$.
+Il s’arrête quand $A$ et $B$ sont à moins de {{GLICKO2.epsilon}} l’un de l’autre, ou après 100 étapes.
+
+**Nouvel écart et nouveau niveau.** L’écart augmente d’abord un peu avec la volatilité ($\varphi^*$), puis diminue grâce à ce
+que l’exercice a appris. Le niveau bouge selon la surprise, et d’autant plus qu’il était mal connu :
+
+```math
+\begin{aligned}
+\varphi^* &= \sqrt{\varphi^2 + \sigma'^2} \\[0.4em]
+\varphi' &= \frac{1}{\sqrt{\dfrac{1}{(\varphi^*)^2} + \dfrac{1}{v}}} \\[0.4em]
+\mu' &= \mu + \varphi'^2 \cdot g(\varphi_j) \cdot (s - E)
+\end{aligned}
+```
+
+Puis retour à l’échelle habituelle :
+
+```math
+\begin{aligned}
+r' &= {{GLICKO2.scale}} \cdot \mu' + {{GLICKO2.centre}} \\
+\mathrm{RD}' &= {{GLICKO2.scale}} \cdot \varphi'
+\end{aligned}
 ```
 
 Jusqu’ici, c’est du Glicko-2 ordinaire, avec un exercice par période.
 
 ## Premier changement : le poids de l’exercice
 
-La difficulté d’un tout nouveau trou est une supposition : un seul exercice contre lui en dit peu sur vous.
-La mise à jour de la **personne** est donc multipliée par un poids *w* :
+La difficulté d’un tout nouveau trou est une supposition : un seul exercice contre lui en dit peu sur vous. **Votre** mise à
+jour est donc multipliée par un poids $w$, entre 0 et 1 : vous ne faites que cette part du chemin de $r$ à $r'$. La mise à
+jour du trou lui-même n’est jamais pondérée. Cette partie construit $w$, étape par étape.
 
-```
-x ← x + w · (x′ − x)        pour x dans { r, RD, σ }
-```
+Ci-dessous, $\operatorname{borne}(x; 0; 1)$ est $x$ maintenu entre 0 et 1 : c’est 0 quand $x$ est plus bas, 1 quand $x$ est plus
+haut. D’autres limites fonctionnent de la même façon.
 
-**La certitude du trou.** *w* est d’abord la certitude du trou, qui ne dépend que de son RD :
+**À quel point votre niveau est incertain.** $u$ va de 0, quand votre $\mathrm{RD}$ est de {{GLICKO2.runRd.0}} ou moins (votre
+niveau est établi), à 1, quand il est de {{GLICKO2.runRd.1}} ou plus (vous débutez ici) :
 
-```
-c = clamp( {{GLICKO2.certaintyMin}} + (1 − {{GLICKO2.certaintyMin}}) · ({{GLICKO2.rdMax}} − RD_trou) / ({{GLICKO2.rdMax}} − {{GLICKO2.rdCertain}}),  {{GLICKO2.certaintyMin}},  1 )
-```
-
-soit {{GLICKO2.certaintyMin}} pour un trou dont le RD est de {{GLICKO2.rdMax}} (jamais joué), puis une montée
-en ligne droite jusqu’à 1 quand son RD descend à {{GLICKO2.rdCertain}} ou moins. `clamp(x, a, b)` ramène x entre
-a et b.
-
-**Une fois votre niveau connu, un nouveau trou compte beaucoup plus.** Sa difficulté de départ découle de ce
-qu’il cache : c’est une meilleure supposition que ne le dit un RD de {{GLICKO2.rdMax}}. Dans votre mise à jour
-(E, v et *c*), le RD du trou est donc lu comme valant au plus
-
-```
-{{GLICKO2.rdMaskSeen}} + ({{GLICKO2.rdMax}} − {{GLICKO2.rdMaskSeen}}) · u        u = clamp( (RD − {{GLICKO2.runRd.0}}) / ({{GLICKO2.runRd.1}} − {{GLICKO2.runRd.0}}), 0, 1 )      où RD est le vôtre
+```math
+u = \operatorname{borne}\left(\frac{\mathrm{RD} - {{GLICKO2.runRd.0}}}{{{GLICKO2.runRd.1}} - {{GLICKO2.runRd.0}}}; 0; 1\right)
 ```
 
-Avec un RD de {{GLICKO2.runRd.0}} ou moins, un trou que personne n’a joué pèse 0,8. La mise à jour du trou
-lui-même garde son vrai RD : un trou qui part beaucoup trop bas sort donc de votre zone dès la première erreur,
-et ne peut pas vous coûter deux fois.
+**Comment votre mise à jour lit le trou.** La difficulté de départ d’un nouveau trou découle de ce qu’il cache : c’est une
+meilleure supposition que ne le dit un $\mathrm{RD}$ de {{GLICKO2.rdMax}}. Une fois votre niveau établi, votre mise à jour ne
+tient donc aucun trou pour moins certain qu’un $\mathrm{RD}$ de {{GLICKO2.rdMaskSeen}} :
 
-**Plusieurs réponses qui vont dans le même sens.** Une réponse sur un trou inconnu prouve peu, mais plusieurs
-de suite prouvent quelque chose. Tant que votre propre niveau est incertain, vos {{GLICKO2.runLength}} dernières
-réponses peuvent donc augmenter le poids :
-
-```
-série = u · e        u comme ci-dessus
-
-pour une réussite : e = bonnes réponses de suite, celle-ci comprise, au plus {{GLICKO2.runLength}},  / {{GLICKO2.runLength}}
-pour une erreur :   e = clamp( (erreurs parmi les {{GLICKO2.runLength}} dernières réponses, celle-ci comprise, − 1) / 2, 0, 1 )
-
-w = max(c, série)
+```math
+\mathrm{RD}_\text{lu} = \min\left(\mathrm{RD}_\text{trou};\ {{GLICKO2.rdMaskSeen}} + ({{GLICKO2.rdMax}} - {{GLICKO2.rdMaskSeen}}) \cdot u\right)
 ```
 
-Une première réussite, peut-être due à la chance, fait ainsi monter une nouvelle personne d’environ 35 points,
-et sept d’affilée la portent à plus de 500 ; une erreur sur un trou inconnu coûte peu, une deuxième peu après
-coûte davantage. Quand votre RD est de {{GLICKO2.runRd.0}} ou moins, *u* = 0 : vos exercices ne pèsent que la
-certitude du trou.
+Dans votre mise à jour, l’adversaire est donc
 
-Tant que les bonnes réponses se suivent, la part *série* de la baisse de RD est annulée : chaque réponse dit que votre niveau est plus haut, aucune ne dit où il s’arrête.
-
-**Les réussites qui ne prouvent rien.** Trouver un trou bien plus facile que votre niveau ne dit rien de
-celui-ci. Pour une réussite, *c* et *série* sont tous deux multipliés par
-
-```
-clamp( ({{GLICKO2.farBelow.1}} − (r − r_trou)) / ({{GLICKO2.farBelow.1}} − {{GLICKO2.farBelow.0}}), 0, 1 )
+```math
+r_j = r_\text{trou} \qquad \mathrm{RD}_j = \mathrm{RD}_\text{lu}
 ```
 
-Les réussites comptent donc entièrement jusqu’à {{GLICKO2.farBelow.0}} points au-dessus du trou, et plus du tout
-à partir de {{GLICKO2.farBelow.1}}. Dans une langue dont tous les trous sont faciles, le niveau d’une personne qui
-la parle couramment finit donc par s’arrêter.
+Dans celle du trou, l’adversaire est vous, avec vos vrais $r$ et $\mathrm{RD}$, et le trou garde son vrai $\mathrm{RD}$. Un trou
+qui part beaucoup trop bas sort donc de votre zone dès la première erreur : il ne peut pas vous coûter deux fois.
 
-La mise à jour du **trou** lui-même n’est jamais pondérée.
+**La certitude du trou.** $c$ vaut 1 pour un trou dont le $\mathrm{RD}$ est de {{GLICKO2.rdCertain}} ou moins, et descend en
+ligne droite jusqu’à {{GLICKO2.certaintyMin}} à {{GLICKO2.rdMax}} :
+
+```math
+c = \operatorname{borne}\left({{GLICKO2.certaintyMin}} + (1 - {{GLICKO2.certaintyMin}}) \cdot \frac{{{GLICKO2.rdMax}} - \mathrm{RD}_\text{lu}}{{{GLICKO2.rdMax}} - {{GLICKO2.rdCertain}}};\ {{GLICKO2.certaintyMin}};\ 1\right)
+```
+
+Un trou que personne n’a joué a ainsi $c = 0{,}1$ pour une nouvelle personne, et $c = 0{,}8$ pour une personne au niveau établi.
+
+**Les réussites qui ne prouvent rien.** Trouver un trou bien plus facile que votre niveau ne dit rien de celui-ci. $q$ est ce
+que prouve une réussite : 1 jusqu’à {{GLICKO2.farBelow.0}} points au-dessus du trou, 0 à partir de {{GLICKO2.farBelow.1}}. Une
+erreur ou un demi-point compte toujours entièrement :
+
+```math
+q = \begin{cases}
+\operatorname{borne}\left(\dfrac{{{GLICKO2.farBelow.1}} - (r - r_\text{trou})}{{{GLICKO2.farBelow.1}} - {{GLICKO2.farBelow.0}}}; 0; 1\right) & \text{si } s = 1 \\[0.8em]
+1 & \text{sinon}
+\end{cases}
+```
+
+Dans une langue dont tous les trous sont faciles, le niveau d’une personne qui la parle couramment finit donc par s’arrêter.
+
+**Plusieurs réponses qui vont dans le même sens.** Une réponse sur un trou inconnu prouve peu, mais plusieurs prouvent quelque
+chose. Soit $n$ le nombre de vos bonnes réponses de suite, celle-ci comprise, et $m$ le nombre de vos erreurs parmi vos
+{{GLICKO2.runLength}} dernières réponses, celle-ci comprise. $a$ dit à quel point elles s’accordent :
+
+```math
+a = \begin{cases}
+\min(n; {{GLICKO2.runLength}}) / {{GLICKO2.runLength}} & \text{si } s = 1 \\
+0 & \text{si } s = \frac{1}{2} \\
+\operatorname{borne}\left((m - 1) / 2; 0; 1\right) & \text{si } s = 0
+\end{cases}
+```
+
+Seuls les exercices qui comptent entrent ici, et un demi-point met fin à une suite de bonnes réponses.
+
+**Le poids.** Les réponses qui s’accordent donnent un bonus $b$, seulement tant que votre propre niveau est incertain, puisque
+$u$ vaut 0 une fois le niveau établi. Le poids est le plus grand des deux, la certitude du trou ou le bonus :
+
+```math
+b = u \cdot a \cdot q \qquad w = \max(c \cdot q;\ b)
+```
+
+**Vos nouvelles valeurs.** Chaque nombre fait la part $w$ du chemin. Tant que les bonnes réponses se suivent, $\mathrm{RD}$ garde
+la part $k$ de la baisse qu’il aurait eue : chaque réponse dit que votre niveau est plus haut, aucune ne dit où il s’arrête.
+
+```math
+k = \begin{cases} b & \text{si } s = 1 \\ 0 & \text{sinon} \end{cases}
+```
+
+```math
+\begin{aligned}
+r_\text{nouveau} &= r + w \cdot (r' - r) \\
+\mathrm{RD}_\text{nouveau} &= \mathrm{RD} + w \cdot (1 - k) \cdot (\mathrm{RD}' - \mathrm{RD}) \\
+\sigma_\text{nouveau} &= \sigma + w \cdot (\sigma' - \sigma)
+\end{aligned}
+```
+
+Deux limites, plus bas, s’appliquent ensuite à $r_\text{nouveau}$ et à $\mathrm{RD}_\text{nouveau}$.
+
+Par exemple, une nouvelle personne qui trouve un nouveau trou placé 200 points sous son niveau gagne environ 21 points ; sept
+de suite, sur des trous qui suivent son niveau, la mènent de {{GLICKO2.learnerRating}} à environ 750. Une première erreur sur
+un tel trou coûte environ 23 points, une deuxième juste après environ 116.
 
 ## Deuxième changement : un niveau ne descend jamais sous 0
 
-Après la mise à jour, `r ← max({{GLICKO2.learnerFloor}}, r)` pour la personne. Les trous n’ont pas de plancher.
+```math
+r_\text{après} = \max({{GLICKO2.learnerFloor}};\ r_\text{nouveau})
+```
+
+Les trous n’ont pas de plancher : leur nouvelle difficulté est simplement $r'$.
 
 ## Les limites de RD
 
-Une fois le poids appliqué, RD est maintenu entre un plancher et {{GLICKO2.rdMax}} : le plancher est de
-{{GLICKO2.rdMinLearner}} pour une personne et de {{GLICKO2.rdMinMask}} pour un trou. Grâce à lui, un niveau peut
-toujours bouger : un écart réduit à rien le figerait. Celui des personnes est assez élevé pour que, une fois votre niveau
-établi, une réussite ordinaire sur un trou connu vaille 8 points ou plus : environ 9, pour 26 perdus en cas
-d’erreur. Sur un nouveau trou, c’est environ 7, pour 20 perdus. Avec un plancher plus haut, chaque exercice
-vaudrait plus, mais les niveaux oscilleraient davantage : dans les simulations, le vôtre est d’ordinaire à
+Après l’exercice, $\mathrm{RD}$ est maintenu entre un plancher et {{GLICKO2.rdMax}}. Le plancher est de
+{{GLICKO2.rdMinLearner}} pour une personne, et de {{GLICKO2.rdMinMask}} pour un trou, dont la mise à jour n’est pas pondérée :
+
+```math
+\begin{aligned}
+\mathrm{RD}_\text{après} &= \operatorname{borne}(\mathrm{RD}_\text{nouveau};\ {{GLICKO2.rdMinLearner}};\ {{GLICKO2.rdMax}}) \\
+\mathrm{RD}_\text{trou, après} &= \operatorname{borne}(\mathrm{RD}';\ {{GLICKO2.rdMinMask}};\ {{GLICKO2.rdMax}})
+\end{aligned}
+```
+
+Grâce au plancher, un niveau peut toujours bouger : un écart réduit à rien le figerait. Celui des personnes décide de ce que
+vaut un exercice une fois votre niveau établi ([calculé plus bas](#once-your-level-is-settled)). Avec un plancher plus haut,
+chaque exercice vaudrait plus, mais les niveaux oscilleraient davantage : dans les simulations, le vôtre est d’ordinaire à
 environ ±57 du vrai.
 
 ## Le temps sans jouer
 
-Le RD d’une personne augmente tant qu’elle ne joue pas : c’est l’étape 6 de Glicko-2, appliquée une fois par
-jour d’absence (les fractions de jour comptent) :
+Le $\mathrm{RD}$ d’une personne augmente tant qu’elle ne joue pas : c’est l’étape 6 de Glicko-2, appliquée une fois par
+jour d’absence. Avec $t$ le nombre de jours depuis votre dernier exercice compté (les fractions de jour comptent) :
 
-```
-RD = min({{GLICKO2.rdMax}}, {{GLICKO2.scale}} · √(φ² + jours · σ²))
+```math
+\mathrm{RD}_\text{aujourd’hui} = \min\left({{GLICKO2.rdMax}};\ {{GLICKO2.scale}} \cdot \sqrt{\varphi^2 + t \cdot \sigma^2}\right)
 ```
 
-Ce calcul est fait à chaque lecture et n’est jamais enregistré. Quand vous revenez après une longue pause, votre
+Ce calcul est fait à chaque lecture, et l’exercice suivant part de là. Quand vous revenez après une longue pause, votre
 niveau bouge donc à nouveau plus vite, jusqu’à se stabiliser.
 
 ## Changer d’appareil
@@ -195,47 +283,83 @@ appareil peut reprendre votre niveau. Les exercices sont comptés appareil par a
 deux fois :
 
 - si un côté connaît tous les exercices de l’autre, c’est son niveau qui vaut ;
-- si chacun connaît des exercices que l’autre n’a pas, le niveau est la moyenne des deux, pondérée par ces
-  exercices.
+- si chacun connaît des exercices que l’autre n’a pas, $N_1$ d’un côté et $N_2$ de l’autre, le niveau est la moyenne des deux,
+  pondérée par ces exercices et arrondie, puisque la fiche ne contient que des nombres entiers. $\mathrm{RD}$ et $\sigma$ sont
+  moyennés de la même façon :
+
+```math
+r_\text{fiche} = \frac{N_1 \cdot r_1 + N_2 \cdot r_2}{N_1 + N_2}
+```
 
 La fiche est sur votre compte, vous pouvez donc la modifier. Un niveau repris de là est par conséquent une
-déclaration, à confirmer en jouant. Soit *m* l’écart entre ce niveau et celui que cet appareil avait
+déclaration, à confirmer en jouant. Soit $d$ l’écart entre ce niveau et $r_\text{ici}$, celui que cet appareil avait
 ({{GLICKO2.learnerRating}} si vous n’y avez jamais joué) :
 
-```
-RD        = max( RD de ce niveau,  min({{LEARNING_SETTINGS.takenUpRd}}, m) )
-exercices = min( {{LEARNING_SETTINGS.confirmRounds}},  ⌈m / {{LEARNING_SETTINGS.confirmPoints}}⌉ )
+```math
+d = \lvert r_\text{fiche} - r_\text{ici} \rvert
 ```
 
-Plus le niveau bouge, moins il est tenu pour certain : un niveau faux est ainsi vite corrigé. Pendant ce nombre
-d’*exercices* comptés, votre propre niveau bouge comme d’habitude, mais pas la difficulté des trous : tout le monde
+Plus le niveau bouge, moins il est tenu pour certain : un niveau faux est ainsi vite corrigé.
+
+```math
+\mathrm{RD}_\text{repris} = \max\left(\mathrm{RD}_\text{fiche};\ \min({{LEARNING_SETTINGS.takenUpRd}}; d)\right)
+```
+
+Et il doit être confirmé pendant $R$ exercices comptés, où $\lceil \; \rceil$ arrondit à l’entier supérieur. S’il restait
+davantage d’exercices à faire pour une déclaration précédente, c’est ce nombre plus grand qui vaut :
+
+```math
+R = \min\left({{LEARNING_SETTINGS.confirmRounds}};\ \left\lceil \frac{d}{{{LEARNING_SETTINGS.confirmPoints}}} \right\rceil\right)
+```
+
+Pendant ces exercices, votre propre niveau bouge comme d’habitude, mais pas la difficulté des trous : tout le monde
 les partage, et un niveau déclaré ne doit pas servir à les mesurer. Vos dernières réponses repartent aussi de rien.
 
 ## Exemples chiffrés
 
-Une nouvelle personne (r 300, RD 350, σ 0,06) joue un trou dont la difficulté est aussi de 300. Le résultat attendu
-est de 0,5 des deux côtés.
+Les tests jouent chaque exercice ci-dessous avec le code, et le recalculent avec les équations de cette page.
 
-| Trou | Résultat | Réponses d’avant | *w* | La personne après | Le trou après |
+### Tant que votre niveau est inconnu
+
+Une nouvelle personne ($r = 300$, $\mathrm{RD} = 350$, $\sigma = 0{,}06$) joue un trou dont la difficulté est aussi de 300. Le
+résultat attendu est de 0,5 des deux côtés.
+
+| Trou | Résultat | Réponses d’avant | $w$ | La personne après | Le trou après |
 |---|---|---|---|---|---|
-| nouveau (RD 350) | gagné | aucune | 0,2 | r 332,5, RD 340,5 | r 137,7, RD 290,3 |
-| nouveau (RD 350) | gagné | quatre justes de suite | 1 | r 462,3, RD 350 | r 137,7, RD 290,3 |
-| nouveau (RD 350) | perdu | aucune | 0,1 | r 283,8, RD 344,0 | r 462,3, RD 290,3 |
-| nouveau (RD 350) | perdu | une fausse, une juste | 0,5 | r 218,8, RD 320,2 | r 462,3, RD 290,3 |
-| éprouvé (RD 80) | gagné | aucune | 1 | r 475,0, RD 270,4 | r 287,8, RD 79,7 |
-| éprouvé (RD 80) | perdu | aucune | 1 | r 125,0, RD 250,5 | r 312,2, RD 79,7 |
+| nouveau (RD 350) | gagné | aucune | 0,2 | 332,5, RD 340,5 | 137,7, RD 290,3 |
+| nouveau (RD 350) | gagné | quatre justes de suite | 1 | 462,3, RD 350,0 | 137,7, RD 290,3 |
+| nouveau (RD 350) | perdu | aucune | 0,1 | 283,8, RD 344,0 | 462,3, RD 290,3 |
+| nouveau (RD 350) | perdu | une fausse, une juste | 0,5 | 218,8, RD 320,2 | 462,3, RD 290,3 |
+| connu (RD 80) | gagné | aucune | 1 | 475,0, RD 270,4 | 287,8, RD 79,7 |
+| connu (RD 80) | perdu | aucune | 1 | 125,0, RD 250,5 | 312,2, RD 79,7 |
 
-Une personne au niveau établi (r 700, RD {{GLICKO2.rdMinLearner}}) joue un trou de difficulté 500, comme ceux qu’on
-lui propose :
+### Une fois votre niveau établi
 
-| Trou | Résultat | *w* | La personne après | Le trou après |
+Une personne au niveau établi ($r = 700$, $\mathrm{RD} = {{GLICKO2.rdMinLearner}}$, $\sigma = 0{,}06$) joue un trou de difficulté
+500, celle qu’on lui propose. Ce que l’exercice vaut pour elle est
+
+```math
+r_\text{nouveau} - r = w \cdot {{GLICKO2.scale}} \cdot \varphi'^2 \cdot g(\varphi_j) \cdot (s - E)
+```
+
+Tout sauf $s - E$ est identique pour une réussite et pour une erreur :
+
+| Trou | $\mathrm{RD}_\text{lu}$ | $g(\varphi_j)$ | $E$ | $\varphi'$ | $w$ |
+|---|---|---|---|---|---|
+| connu (RD 80) | 80 | 0,969 | 0,753 | 0,456 | 1 |
+| nouveau (RD 350) | 140 | 0,914 | 0,741 | 0,457 | 0,8 |
+
+ce qui donne :
+
+| Trou | Gagné | Perdu | Le trou après une réussite | Le trou après une erreur |
 |---|---|---|---|---|
-| nouveau (RD 350) | gagné | 0,8 | r 706,9 | r 401,2, RD 267,8 |
-| nouveau (RD 350) | perdu | 0,8 | r 680,4 | r 801,4, RD 267,8 |
-| éprouvé (RD 80) | gagné | 1 | r 708,6 | r 491,4, RD 79,2 |
-| éprouvé (RD 80) | perdu | 1 | r 673,6 | r 526,4, RD 79,2 |
+| connu (RD 80) | **+8,6** (708,6) | **−26,4** (673,6) | 491,4, RD 79,2 | 526,4, RD 79,2 |
+| nouveau (RD 350) | **+6,9** (706,9) | **−19,6** (680,4) | 401,2, RD 267,8 | 801,4, RD 267,8 |
 
-Pendant ce temps, le nouveau trou bouge beaucoup : c’est lui que l’on est encore en train de mesurer.
+Une erreur coûte environ trois fois ce que rapporte une réussite parce qu’on s’attendait à une réussite environ trois fois sur
+quatre : à ce taux de réussite, les deux s’équilibrent et le niveau reste où il est. Un exercice sur un nouveau trou vaut moins,
+dans les deux sens, parce que la difficulté du trou est moins certaine. Pendant ce temps, le nouveau trou bouge beaucoup : c’est
+lui que l’on est encore en train de mesurer.
 
 ## Tout rejouer
 

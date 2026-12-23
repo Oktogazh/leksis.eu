@@ -5,6 +5,20 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
 
+## Equations in the docs (not released yet)
+
+- **The formulas of the docs are drawn as equations**, in English and French: how a round is scored and weighted, what an
+  absence or another device changes, where a gap starts, which one you play. Each symbol is explained where it first
+  appears. On a phone a long equation scrolls in its own box.
+- **What a round is worth once a level is settled** has its own part, with every step in figures: +8.6 or −26.4 on a known gap,
+  +6.9 or −19.6 on a new one (`/docs/rating#once-your-level-is-settled`).
+- **The tests compute with the published equations** and compare with the code, over 3,000 rounds; the worked examples too.
+- **Corrected in the text**: a new learner's first win on the gap they are really given brings about 21 points, not 35; seven in a
+  row lead to about 750; the gaps given at levels 400 and 500 are slightly longer than the table said.
+- KaTeX 0.19.1, with its fonts, is served by Leksis and downloaded only by the two pages that hold equations (about 86 kB
+  compressed, plus the fonts used). Its licence: `/katex-license.txt`.
+- ADR-0022, amendment "equations in the docs".
+
 ## The learners' view in the course editor (not released yet)
 
 - **"See as a learner"**, on the course and on each lesson of the editor, opens the learners' own pages with the draft in

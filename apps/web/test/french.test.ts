@@ -65,7 +65,7 @@ for (const slug of slugs) {
   });
 
   test(`${slug}: French typography`, () => {
-    const prose = inFrench(slug).replace(FENCE, "").replace(/`[^`\n]*`/g, "x").replace(/\]\([^)]*\)/g, "]");
+    const prose = inFrench(slug).replace(FENCE, "").replace(/\$[^$\n]+\$/g, "x").replace(/`[^`\n]*`/g, "x").replace(/\]\([^)]*\)/g, "]");
     assert.deepEqual(prose.match(/.{0,20}(?:'| [:;!?»%]|« ).{0,10}/g), null);
   });
 
@@ -213,8 +213,8 @@ async function load(address: string, language: string) {
 /** What one reads, names and examples of code aside. */
 function prose(el: Element): string {
   const copy = el.cloneNode(true) as Element;
-  // The language names of a list, and what is code.
-  copy.querySelectorAll("code, pre, select, bdi, [lang=en]").forEach((x) => x.replaceWith(" "));
+  // The language names of a list, what is code, and equations (docs-equations.test.ts reads their words).
+  copy.querySelectorAll("code, pre, select, bdi, [lang=en], .katex").forEach((x) => x.replaceWith(" "));
   copy.querySelectorAll("td, th, li, p, h1, h2, h3").forEach((x) => x.append(" "));
   return copy.textContent!;
 }
@@ -229,7 +229,8 @@ for (const slug of slugs) {
     assert.equal(article.lang, "fr");
     assert.equal(article.querySelector("h1")!.textContent, french[`docs.titles.${slug}`]);
     assert.deepEqual([...article.querySelectorAll("[id]")].map((x) => x.id), anchors);
-    assert.doesNotMatch(article.textContent!, /unknown setting|\{\{/);
+    // An equation carries its LaTeX, which has double braces of its own.
+    assert.doesNotMatch(article.textContent!, /unknown setting|\{\{[A-Z][A-Z0-9_]+[.}]/);
     assert.doesNotMatch(prose(article), /\*\*/, "bold that Markdown did not read");
     assert.equal(leftover(prose(main())), null);
     assert.ok(main().querySelector("nav")!.textContent!.includes(french["docs.draft"]!));
@@ -245,13 +246,15 @@ for (const slug of slugs) {
   });
 }
 
-test("numbers of the code in French prose, and as they are in formulas", async () => {
+test("equations are drawn, and the numbers of the code are French in them as in the prose", async () => {
   await load("/docs/rating", "fr");
   const article = main().querySelector("article")!;
   assert.ok([...article.querySelectorAll("td")].some((x) => x.textContent === "0,06"));
-  const formulas = [...article.querySelectorAll("pre")].map((x) => x.textContent).join("");
-  assert.match(formulas, /\d\.\d/);
-  assert.doesNotMatch(formulas, /\d,\d/);
+  assert.ok(article.querySelectorAll(".equation .katex-html").length > 20);
+  assert.equal(article.querySelector(".katex-error"), null);
+  const formulas = [...article.querySelectorAll(".katex-html")].map((x) => x.textContent).join(" ");
+  assert.match(formulas, /\d,\d/);
+  assert.doesNotMatch(formulas, /\d\.\d/);
 });
 
 test("a page without a translation shows in English, and says so", async () => {

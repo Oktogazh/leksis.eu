@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { DOC_PAGES, docPages, isTranslated, type DocPage } from "../docs";
-import { renderDoc } from "../docs/render";
+import { renderDoc, type DrawEquation } from "../docs/render";
+import { hasEquations } from "../docs/settings";
 import { docsPath, navigateTo } from "../lib/routes";
 import { usePageTitle } from "../lib/page-title";
 
@@ -26,15 +27,33 @@ export function DocsPage({ page }: { page: string | null }) {
   const slug = page ?? DOC_PAGES[0]!.slug;
   const exists = DOC_PAGES.some((p) => p.slug === slug);
   const current = pages?.find((p) => p.slug === slug);
-  const html = useMemo(() => (current ? renderDoc(current.markdown, current.english) : ""), [current]);
+  // What draws equations is downloaded by the pages that have some; without it, they show as LaTeX.
+  const [equations, setEquations] = useState<{ draw?: DrawEquation } | null>(null);
+  const waits = !!current && !equations && hasEquations(current.markdown);
+  useEffect(() => {
+    if (!waits) return;
+    let stale = false;
+    import("../docs/equations").then(
+      ({ drawEquation }) => !stale && setEquations({ draw: drawEquation }),
+      () => !stale && setEquations({}),
+    );
+    return () => {
+      stale = true;
+    };
+  }, [waits]);
+  const html = useMemo(
+    () => (current && !waits ? renderDoc(current.markdown, current.english, equations?.draw) : null),
+    [current, waits, equations],
+  );
 
   usePageTitle(exists ? t(`docs.titles.${slug as DocPage["slug"]}`) : null, t("nav.docs"));
   useEffect(() => {
+    if (html === null) return;
     const hash = decodeURIComponent(window.location.hash.slice(1));
     const target = hash ? document.getElementById(hash) : null;
     if (target) target.scrollIntoView();
     else window.scrollTo(0, 0);
-  }, [current]);
+  }, [html]);
 
   // In-app links inside the prose navigate without a reload; anchors and external links behave as usual.
   const onClick = (e: MouseEvent<HTMLElement>) => {
@@ -75,7 +94,7 @@ export function DocsPage({ page }: { page: string | null }) {
             })}
           </ul>
         </nav>
-        {current ? (
+        {current && html !== null ? (
           <article lang={current.language} className="docs-prose min-w-0" onClick={onClick} dangerouslySetInnerHTML={{ __html: html }} />
         ) : exists ? (
           <p className="text-content-muted">{t("common.loading")}</p>

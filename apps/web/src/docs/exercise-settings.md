@@ -49,9 +49,20 @@ in the middle or at the end of the word. In a script without spaces, a gap is al
 character**.
 
 **The higher your level, the likelier a long word.** Up to {{LEARNING_SETTINGS.longWords.from}}, all words
-have the same chance. Above, a word's chance grows as its number of letters to the power *p*, where *p*
-gains 1 every {{LEARNING_SETTINGS.longWords.step}} points, up to {{LEARNING_SETTINGS.longWords.most}}: at
-level 900, a word of ten letters is twice as likely as one of five; at 1500, four times.
+have the same chance. Above, the chance of a word of $L$ letters is proportional to ($\propto$)
+
+```math
+\text{chance} \propto L^k
+```
+
+where $k$ gains 1 every {{LEARNING_SETTINGS.longWords.step}} points of your level $r$, up to
+{{LEARNING_SETTINGS.longWords.most}}. $\operatorname{clamp}(x, 0, 2)$ is $x$ kept between 0 and 2:
+
+```math
+k = \operatorname{clamp}\left(\frac{r - {{LEARNING_SETTINGS.longWords.from}}}{{{LEARNING_SETTINGS.longWords.step}}}, 0, {{LEARNING_SETTINGS.longWords.most}}\right)
+```
+
+At level 900, a word of ten letters is twice as likely as one of five; at 1500, four times.
 
 The gap's kind is read off its shape:
 
@@ -91,14 +102,14 @@ is translated, never its sentences, which would give the answers away.
 
 ## Starting difficulty
 
-A new mask starts with RD {{GLICKO2.rdNew}} and a difficulty that follows **how much of its word it
+A new mask starts with an $\mathrm{RD}$ (how unsure its rating is) of {{GLICKO2.rdNew}} and a difficulty that follows **how much of its word it
 hides**:
 
-```
-start = D + {{LEARNING_SETTINGS.gapSpan}} · ( (h − 1) / (L − 1) − ½ )
+```math
+r_\text{start} = D + {{LEARNING_SETTINGS.gapSpan}} \cdot \left(\frac{h - 1}{L - 1} - \frac{1}{2}\right)
 ```
 
-where *h* is the number of hidden letters, *L* the number of letters of the word, and *D* the
+rounded to a whole number, where $h$ is the number of hidden letters, $L$ the number of letters of the word, and $D$ the
 sentence's difficulty: the one its corpus gives (`difficulty`, see
 [the corpus format](/docs/corpus-format)), or {{LEARNING_SETTINGS.ungraded}} when it gives none. One
 hidden letter starts {{LEARNING_SETTINGS.gapSpan}} / 2 points under the sentence, and the start rises
@@ -145,15 +156,29 @@ is created by the first rated round played on its sentence.
 
 ## Which gap you play
 
-Every round aims at your **target**, a difficulty under your rating:
+Every round aims at your **target**, a difficulty under your rating $r$:
 
-```
-target = r − {{LEARNING_SETTINGS.targetOffset}}
+```math
+r_\text{target} = r - {{LEARNING_SETTINGS.targetOffset}}
 ```
 
-Your **range** is ±{{LEARNING_SETTINGS.nearMask}} around it. You find such gaps about 76 % of the time: 68 % at
-the hard end, 83 % at the easy one. The lowered level only serves to choose the gap: what a round is worth is
-computed from your real rating.
+Your **range** is every gap whose difficulty $r_\text{mask}$ is at most {{LEARNING_SETTINGS.nearMask}} points from it:
+
+```math
+\lvert r_\text{mask} - r_\text{target} \rvert \le {{LEARNING_SETTINGS.nearMask}}
+```
+
+Between two well-known ratings, your chance $P$ of finding a gap is
+
+```math
+P = \frac{1}{1 + 10^{-(r - r_\text{mask}) / 400}}
+```
+
+which gives 76 % at the target, 68 % at the hard end of the range and 83 % at the easy one. (It is the
+[expected score](/docs/rating#glicko-2-step-by-step) $E$ with $g = 1$.)
+
+**The lowered level only serves to choose the gap.** What a round is worth is computed from your real rating $r$, never from
+$r_\text{target}$: see [the worked rounds](/docs/rating#once-your-level-is-settled).
 
 A stored mask is **relevant** for you when:
 
@@ -175,8 +200,8 @@ So the length of a new gap follows your level. On ordinary French sentences with
 |---|---|---|---|---|---|
 | 200 | 88 % | 12 % | 0 % | 0 % | 24 % |
 | 300 | 0 % | 66 % | 30 % | 4 % | 21 % |
-| 400 | 0 % | 21 % | 44 % | 35 % | 32 % |
-| 500 | 0 % | 0 % | 12 % | 88 % | 43 % |
+| 400 | 0 % | 19 % | 44 % | 37 % | 31 % |
+| 500 | 0 % | 0 % | 10 % | 90 % | 42 % |
 | 600 | 0 % | 0 % | 0 % | 100 % | 49 % |
 
 One round moves a new mask far, often out of your range: it then serves learners of another level. So each
