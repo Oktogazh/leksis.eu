@@ -231,6 +231,14 @@ for (const language of ["en", "fr"] as const) {
     assert.equal(focused(), say(language, "course.add"));
     await follow(say(language, "course.add"), "main");
     assert.equal(focused(), say(language, "course.start").replace("{{n}}", "1"));
+    // The same button after a lesson: it goes, Play stays.
+    await follow(say(language, "course.remove"), "main");
+    await follow("Leçon brouillon", "main");
+    await follow(say(language, "lesson.finish"), "main");
+    await page.act(async () => dom.window.history.back());
+    await wait();
+    await follow(say(language, "course.add"), "main");
+    assert.equal(focused(), say(language, "nav.play"));
   });
 
   test(`${language}: from a lesson of the editor and back, at the same place`, async () => {

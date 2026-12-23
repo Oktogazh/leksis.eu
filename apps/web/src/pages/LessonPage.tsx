@@ -94,6 +94,7 @@ function Lesson({ lesson, asOwner }: { lesson: LessonView; asOwner: boolean }) {
   const marks = useMemo(() => timecodesOf(text), [text]);
 
   const player = useRef<LessonPlayerHandle>(null);
+  const next = useRef<HTMLDivElement>(null);
   const [progress, setProgress] = useState(() => lessonProgress(plugin, lesson.id));
   const [reachable, setReachable] = useState(true);
   const [current, setCurrent] = useState<number | null>(null);
@@ -237,8 +238,9 @@ function Lesson({ lesson, asOwner }: { lesson: LessonView; asOwner: boolean }) {
                     ? t("lesson.nextTomorrow")
                     : t("lesson.nextInDays", { days })}
             </p>
-            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-              {!added && !asOwner && <AddCourseButton plugin={plugin} teaches={course.teaches} />}
+            <div ref={next} className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+              {/* It goes once pressed: the keyboard goes on from Play. */}
+              {!added && !asOwner && <AddCourseButton plugin={plugin} teaches={course.teaches} onAdded={() => next.current?.querySelector("a")?.focus()} />}
               <Link href={play} className={added || asOwner ? "rounded-lg bg-primary px-4 py-2 font-medium text-primary-fg hover:bg-primary-hover" : "rounded-lg border px-4 py-2 text-content hover:border-primary"}>
                 {t("nav.play")}
               </Link>

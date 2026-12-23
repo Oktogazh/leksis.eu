@@ -106,6 +106,11 @@ export function MenuButton({ section }: { section: Section }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
+  // Safari's own dialog gives the focus back to nothing: a click did not give it to the button.
+  const giveBack = () => {
+    const here = document.activeElement;
+    if (!here || here === document.body || here.closest("dialog")) button.current?.focus({ preventScroll: true });
+  };
   return (
     <>
       <button
@@ -121,11 +126,9 @@ export function MenuButton({ section }: { section: Section }) {
           <path d="M4 6h16M4 12h16M4 18h16" />
         </svg>
       </button>
-      {open && <MenuDrawer section={section} onClosed={() => {
+      {open && <MenuDrawer section={section} giveBack={giveBack} onClosed={() => {
         setOpen(false);
-        // Safari's own dialog gives the focus back to nothing: a click did not give it to the button.
-        const here = document.activeElement;
-        if (!here || here === document.body || here.closest("dialog")) button.current?.focus({ preventScroll: true });
+        giveBack();
       }} />}
     </>
   );
@@ -135,10 +138,14 @@ export function MenuButton({ section }: { section: Section }) {
  * The browser's own modal dialog: Escape closes it, the page behind cannot be reached, and the focus
  * goes back to the button.
  */
-function MenuDrawer({ section, onClosed }: { section: Section; onClosed: () => void }) {
+function MenuDrawer({ section, giveBack, onClosed }: { section: Section; giveBack: () => void; onClosed: () => void }) {
   const { t } = useTranslation();
   const dialog = useRef<HTMLDialogElement>(null);
-  const close = () => dialog.current?.close();
+  // At once, not at the "close" event: "Log in" opens its window in between, and must find the focus on the button.
+  const close = () => {
+    dialog.current?.close();
+    giveBack();
+  };
 
   useEffect(() => {
     if (!dialog.current?.open) dialog.current?.showModal();

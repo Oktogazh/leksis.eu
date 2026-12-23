@@ -142,6 +142,24 @@ for (const [language, title] of [["en", "Plugins"], ["fr", "Extensions"]] as con
     assert.ok(document.activeElement === button);
   });
 
+  test(`${language}: "Log in" from the menu, given up: the focus is on the menu's button, also as in Safari`, async () => {
+    await load("/plugins", language);
+    const { document, Event, KeyboardEvent, MouseEvent, HTMLDialogElement } = dom.window;
+    HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+    // As in a browser, the event comes later.
+    HTMLDialogElement.prototype.close = function () { this.open = false; setTimeout(() => this.dispatchEvent(new Event("close"))); };
+    const click = (el: Element) => page.act(async () => void el.dispatchEvent(new MouseEvent("click", { bubbles: true })));
+    const button = document.querySelector<HTMLElement>("header button[aria-haspopup=dialog]")!;
+    await click(button);
+    await click([...document.querySelectorAll("dialog button")].at(-1)!);
+    await wait();
+    assert.ok(!document.querySelector("dialog"));
+    assert.ok(document.activeElement === document.querySelector("#handle"));
+    await page.act(async () => void document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+    assert.ok(!document.querySelector("#handle"));
+    assert.ok(document.activeElement === button);
+  });
+
   test(`${language}: the error when the plugins do not load`, async () => {
     down = true;
     try {
