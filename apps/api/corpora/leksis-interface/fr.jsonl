@@ -892,8 +892,8 @@
 {"address":893,"text":"{{kind}} · {{rating}} ± {{rd}} · joué {{plays}} fois","from":"en","sourceHash":"be7b465666","state":"to-verify"}
 {"address":894,"text":"en cours","from":"en","sourceHash":"0db79e63c5","state":"to-verify"}
 {"address":895,"text":"Pourquoi ce changement","from":"en","sourceHash":"1ff35acab9","state":"to-verify"}
-{"address":896,"text":"Répondez pour voir comment le changement est pesé. Une erreur sur un trou dont la difficulté est encore incertaine vous coûte peu.","from":"en","sourceHash":"c127713a09","state":"to-verify"}
-{"address":897,"text":"{{before}} → {{after}}. Poids de cet exercice pour vous : {{weight}} (la certitude sur la difficulté du trou).","from":"en","sourceHash":"0336b7fc3b","state":"to-verify"}
+{"address":896,"text":"Répondez pour voir comment le changement est pesé. Une seule erreur sur un trou dont la difficulté est encore incertaine vous coûte peu ; plusieurs bonnes réponses de suite comptent davantage.","from":"en","sourceHash":"2e4596600e","state":"to-verify"}
+{"address":897,"text":"{{before}} → {{after}}. Poids de cet exercice pour vous : {{weight}}.","from":"en","sourceHash":"95b431c1b6","state":"to-verify"}
 {"address":898,"text":"Réponses en attente d’envoi : {{count}}","from":"en","sourceHash":"cb7c5afa0f","state":"to-verify"}
 {"address":899,"text":"Clavier à l’écran","from":"en","sourceHash":"8dc08a0c77","state":"to-verify"}
 {"address":900,"text":"Masquer le clavier","from":"en","sourceHash":"6451862502","state":"to-verify"}

@@ -143,6 +143,12 @@ that teaches.
   round had begun with until the next one arrived. The round, the language bar and `/progress` now share one
   level, and an answer of the server that left before a round was rated cannot bring an older one back.
   Answers given offline update it as soon as they are sent (`apps/web/test/levels.test.ts`).
+- **A fluent player climbs much faster** (ADR-0022, second amendment of 2026-12-23; algorithm
+  `glicko2-weighted-1.2.0`). In a language nobody has played, a right answer counted for a tenth. Now, while
+  the level is uncertain, right answers in a row count more and more: about 590 after seven instead of 275.
+  One miss on an unknown gap still costs little, several close together cost more. Wins on gaps far below
+  the level count for nothing, so it stops when a corpus has nothing harder. Stored ratings are untouched, and
+  settled learners' rounds weigh as before.
 
 ## Before Christmas: levels, contests, languages (unreleased)
 

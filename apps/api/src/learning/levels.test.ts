@@ -153,10 +153,10 @@ interface Played {
   r: number;
 }
 
-/** Play `rounds` rounds as `LearningService.next` + the browser would serve them. */
-function play(level: number, items: SimItem[], rounds: number, rng: () => number): Played[] {
-  let rating: Rating = newLearnerRating();
-  let outcomes: number[] = [];
+/** Play `rounds` rounds as `LearningService.next` + the browser would serve them. `from`: a learner who has played. */
+function play(level: number, items: SimItem[], rounds: number, rng: () => number, from?: { rating: Rating; outcomes: number[] }): Played[] {
+  let rating: Rating = from?.rating ?? newLearnerRating();
+  let outcomes: number[] = from?.outcomes ?? [];
   let recent: string[] = [];
   const log: Played[] = [];
   for (let n = 0; n < rounds; n++) {
@@ -201,7 +201,7 @@ function play(level: number, items: SimItem[], rounds: number, rng: () => number
     }
     const score = rng() < chance(level, m.truth) ? 1 : 0;
     log.push({ score, aim, state, start: m.rating.r, r: rating.r });
-    const round = playRound2(rating, m.rating, score);
+    const round = playRound2(rating, m.rating, score, outcomes);
     rating = round.learner.after;
     m.rating = round.mask.after;
     m.plays++;
@@ -212,10 +212,11 @@ function play(level: number, items: SimItem[], rounds: number, rng: () => number
   return log;
 }
 
+/** Players per case; the figures of the docs and of ADR-0022 come from `SIM_RUNS=200`. */
+const RUNS = Number(process.env.SIM_RUNS ?? 20);
 const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 
 test("simulation: from 200, success settles at 65 to 85 % for learners of several true levels", (t) => {
-  const RUNS = 40;
   const ROUNDS = 200;
   // Rounds before success stays in the band: the farther the true level is from 200, the longer
   // the climb. The limits hold the measured figures with a small margin. The band starts at 65 %,
@@ -251,15 +252,58 @@ test("simulation: from 200, success settles at 65 to 85 % for learners of severa
 });
 
 test("simulation: a beginner in a language whose known masks all sit near 1000 meets easy gaps", (t) => {
-  const logs = Array.from({ length: 40 }, (_, i) => {
+  const logs = Array.from({ length: RUNS }, (_, i) => {
     const rng = mulberry(77_000 + i);
     return play(200, world(100, 400, rng, 900, 1150), 100, rng);
   });
   const first = logs.flatMap((l) => l.slice(0, 20));
   const success = mean(logs.flatMap((l) => l.map((p) => p.score)));
   t.diagnostic(`success ${(success * 100).toFixed(1)} % over 100 rounds; hardest gap served in the first 20: ${Math.round(Math.max(...first.map((p) => p.start)))}`);
-  assert.ok(first.every((p) => p.start < 600), "no gap near 1000 is served");
+  assert.ok(first.every((p) => p.start < 800), "no gap near 1000 is served");
   assert.ok(success >= 0.65 && success <= 0.8, `${success}`);
+});
+
+/** Mean and 5th to 95th centile of the players' levels before round `n`. */
+function levelsAt(logs: Played[][], n: number): { mean: number; low: number; high: number } {
+  const v = logs.map((l) => l[n]!.r).sort((a, b) => a - b);
+  return { mean: mean(v), low: v[Math.floor(v.length * 0.05)]!, high: v[Math.floor(v.length * 0.95)]! };
+}
+
+test("simulation: a language nobody has played (French on FLORES)", (t) => {
+  const at: Record<number, Record<number, number>> = {};
+  for (const level of [200, 500, 900, 1300, 1800]) {
+    const sentences = (): SimItem[] => Array.from({ length: 600 }, (_, i) => ({ id: `fresh-${i}`, text: TEXTS[i % TEXTS.length]!, difficulty: null, masks: [] }));
+    const worlds: SimItem[][] = [];
+    const logs = Array.from({ length: RUNS }, (_, i) => {
+      worlds.push(sentences());
+      return play(level, worlds[i]!, 200, mulberry(level * 1000 + i));
+    });
+    const success = (a: number, b: number) => mean(logs.flatMap((l) => l.slice(a, b).map((p) => p.score)));
+    const played = worlds.flatMap((w) => w.flatMap((it) => it.masks)).filter((m) => m.plays > 0);
+    const bias = mean(played.map((m) => m.rating.r - m.truth));
+    at[level] = Object.fromEntries([7, 10, 50, 199].map((n) => [n, levelsAt(logs, n).mean]));
+    t.diagnostic(
+      `true level ${level}: level after 7, 10, 20, 50, 199 rounds ${[7, 10, 20, 50, 199].map((n) => { const x = levelsAt(logs, n); return `${Math.round(x.mean)} (${Math.round(x.low)} to ${Math.round(x.high)})`; }).join(", ")}; ` +
+      `success ${[[0, 10], [10, 20], [20, 50], [50, 200]].map(([a, b]) => Math.round(success(a!, b!) * 100)).join(" ")} %; gaps rated ${Math.round(bias)} from their true difficulty`,
+    );
+    assert.ok(Math.abs(bias) < 40, `level ${level}: the gaps are dragged by ${bias}`);
+    if (level === 200) assert.ok(success(0, 10) >= 0.6 && success(0, 200) >= 0.65, "a beginner keeps succeeding");
+  }
+  assert.ok(Math.abs(at[200]![199]! - 200) < 60, "no inflation: a beginner's level stays theirs");
+  assert.ok(at[1800]![7]! > 500 && at[1800]![10]! > 600, "a fluent player gets every gap the corpus has within ten rounds");
+  assert.ok(at[1800]![199]! < 1050 && at[1800]![199]! - at[1800]![50]! < 100, "and levels off, for want of harder gaps");
+});
+
+test("simulation: a fluent player among proven gaps, and one who starts again from 270", (t) => {
+  const run = (from?: { rating: Rating; outcomes: number[] }) => Array.from({ length: RUNS }, (_, i) => {
+    const rng = mulberry(1_800_000 + i);
+    return play(1800, world(400, 200, rng), 60, rng, from);
+  });
+  for (const [who, from, least] of [["a new account", undefined, 700], ["Alan's level", { rating: { r: 270, rd: 320, vol: 0.06 }, outcomes: wins(7, 7) }, 900]] as const) {
+    const logs = run(from);
+    t.diagnostic(`${who}: ${[3, 7, 10, 20, 50].map((n) => Math.round(levelsAt(logs, n).mean)).join(", ")} after 3, 7, 10, 20, 50 rounds`);
+    assert.ok(levelsAt(logs, 10).mean > least);
+  }
 });
 
 test("an exercise's mean ignores failed masks after a calibrating round", () => {

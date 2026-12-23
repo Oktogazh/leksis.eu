@@ -4,12 +4,13 @@
  * Standard Glicko-2 (Glickman, "Example of the Glicko-2 system", 2013), one rating period per
  * round, then:
  *
- *  1. **Certainty weighting.** The learner's update is scaled by the mask's certainty
- *     w = certainty(RD_mask) ∈ [certaintyMin, 1]: a miss on a mask whose rating is still
- *     uncertain costs the learner little (and a win on it earns little). The mask's own update
- *     is not weighted — new masks are calibrated by learners, learners are rated by calibrated
- *     masks.
+ *  1. **Weighting.** The learner's update is scaled by w, `learnerWeight`:
  *       x ← x + w × (x' − x)   for x in {r, RD, σ}
+ *     It is the mask's certainty ∈ [certaintyMin, 1], so that one miss on a mask whose rating is
+ *     still uncertain costs little, raised while the learner is uncertain too and their last
+ *     answers all say the same: right answers in a row, or several misses among the last few.
+ *     A win on a mask far below the learner proves nothing and weighs nothing. The mask's own
+ *     update is not weighted.
  *  2. **Floor at 0.** A learner's rating never drops below 0.
  *
  * Every function is pure: the server applies them, the front may use them to explain a
@@ -17,7 +18,7 @@
  */
 
 /** Written into every attempt; any change to the formulas or settings bumps it. */
-export const GLICKO2_VERSION = "glicko2-weighted-1.1.0";
+export const GLICKO2_VERSION = "glicko2-weighted-1.2.0";
 
 export const GLICKO2 = {
   /** Glicko-2 scale factor between the rating scale and the internal μ/φ scale. */
@@ -39,6 +40,12 @@ export const GLICKO2 = {
   rdCertain: 80,
   /** Weight of a round against a brand-new mask (RD = rdMax). */
   certaintyMin: 0.1,
+  /** The learner's last rated answers, this one included, that may raise the weight of a round. */
+  runLength: 5,
+  /** …not at all for a learner whose RD is at most the first, fully from the second. */
+  runRd: [100, 300],
+  /** A win on a mask this far below the learner starts to weigh less, and from the second, nothing. */
+  farBelow: [500, 700],
   /** Learner rating floor (ADR-0022 §19). */
   learnerFloor: 0,
 } as const;
@@ -135,6 +142,37 @@ export function certainty(rd: number, s: Glicko2Settings = GLICKO2): number {
   return Math.min(1, Math.max(s.certaintyMin, s.certaintyMin + (1 - s.certaintyMin) * t));
 }
 
+/** How far x is from a to b, in [0, 1]. */
+const ramp = (x: number, [a, b]: readonly [number, number]): number => Math.min(1, Math.max(0, (x - a) / (b - a)));
+
+/**
+ * The weight of a round for the learner, and `run`, the part of it their last answers alone give.
+ * `recent`: their scores in the rated rounds before this one, oldest first.
+ *  - `run` rises with the right answers in a row, this one included, up to `runLength`; for a
+ *    miss, with the misses among the last `runLength` answers: none for one, half for two, all
+ *    for three. Both are for an uncertain learner only (`runRd`). Misses need no unbroken row,
+ *    or the wins of a learner who has gone too high would always outweigh them.
+ */
+export function learnerWeight(
+  learner: Rating2,
+  mask: Rating2,
+  score: number,
+  recent: readonly number[] = [],
+  s: Glicko2Settings = GLICKO2,
+): { weight: number; run: number } {
+  const last = [...recent, score].slice(-s.runLength);
+  let evidence = 0;
+  if (score === 1) {
+    let row = 0;
+    while (row < last.length && last[last.length - 1 - row] === 1) row++;
+    evidence = row / s.runLength;
+  }
+  if (score === 0) evidence = ramp(last.filter((x) => x === 0).length, [1, 3]);
+  const worth = score === 1 ? 1 - ramp(learner.r - mask.r, s.farBelow) : 1;
+  const run = ramp(learner.rd, s.runRd) * evidence * worth;
+  return { weight: Math.max(certainty(mask.rd, s) * worth, run), run };
+}
+
 export interface Update2 {
   before: Rating2;
   after: Rating2;
@@ -149,7 +187,7 @@ export function update2(
   player: Rating2,
   opponent: Rating2,
   score: number,
-  opts: { weight?: number; rdMin: number; floor?: number },
+  opts: { weight?: number; rdMin: number; floor?: number; keepRd?: number },
   s: Glicko2Settings = GLICKO2,
 ): Update2 {
   const w = opts.weight ?? 1;
@@ -157,7 +195,8 @@ export function update2(
   const mix = (a: number, b: number) => a + w * (b - a);
   let r = mix(player.r, p.r);
   if (opts.floor !== undefined) r = Math.max(opts.floor, r);
-  const rd = Math.min(s.rdMax, Math.max(opts.rdMin, mix(player.rd, p.rd)));
+  // `keepRd`: the part of the RD's change that is held back.
+  const rd = Math.min(s.rdMax, Math.max(opts.rdMin, mix(player.rd, p.rd) + (opts.keepRd ?? 0) * w * (player.rd - p.rd)));
   return {
     before: { ...player },
     after: { r, rd, vol: mix(player.vol, p.vol) },
@@ -174,12 +213,21 @@ export interface Round2 {
 
 /**
  * One rated round between a learner and a mask. `score` is the learner's result (1, 0.5, 0).
- * Both updates start from the values before the round.
+ * Both updates start from the values before the round. `recent`: the learner's scores in the rated
+ * rounds before, oldest first (`learnerWeight`). While right answers follow each other, their RD
+ * hardly falls: each says the level is higher, none says where it stops.
  */
-export function playRound2(learner: Rating2, mask: Rating2, score: number, s: Glicko2Settings = GLICKO2): Round2 {
+export function playRound2(
+  learner: Rating2,
+  mask: Rating2,
+  score: number,
+  recent: readonly number[] = [],
+  s: Glicko2Settings = GLICKO2,
+): Round2 {
   if (!(score === 0 || score === 0.5 || score === 1)) throw new Error(`invalid score: ${score}`);
+  const { weight, run } = learnerWeight(learner, mask, score, recent, s);
   return {
-    learner: update2(learner, mask, score, { weight: certainty(mask.rd, s), rdMin: s.rdMinLearner, floor: s.learnerFloor }, s),
+    learner: update2(learner, mask, score, { weight, keepRd: score === 1 ? run : 0, rdMin: s.rdMinLearner, floor: s.learnerFloor }, s),
     mask: update2(mask, learner, 1 - score, { rdMin: s.rdMinMask }, s),
     version: GLICKO2_VERSION,
   };

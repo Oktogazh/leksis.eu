@@ -892,8 +892,8 @@
 {"address":893,"text":"{{kind}} · {{rating}} ± {{rd}} · {{plays}} plays","label":"learn.maskLine"}
 {"address":894,"text":"playing","label":"learn.playing"}
 {"address":895,"text":"Why the change","label":"learn.whyTitle"}
-{"address":896,"text":"Answer to see how the update is weighted. A miss on a mask whose own rating is still uncertain costs you little.","label":"learn.whyBefore"}
-{"address":897,"text":"{{before}} → {{after}}. Weight of this round for you: {{weight}} (the mask's certainty).","label":"learn.whyAfter"}
+{"address":896,"text":"Answer to see how the update is weighted. One miss on a mask whose own rating is still uncertain costs you little; several right answers in a row count more.","label":"learn.whyBefore"}
+{"address":897,"text":"{{before}} → {{after}}. Weight of this round for you: {{weight}}.","label":"learn.whyAfter"}
 {"address":898,"text":"Answers waiting to be sent: {{count}}","label":"learn.queue"}
 {"address":899,"text":"On-screen keyboard","label":"learn.keyboard"}
 {"address":900,"text":"Hide the keyboard","label":"learn.keyboardHide"}

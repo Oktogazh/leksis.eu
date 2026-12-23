@@ -321,3 +321,41 @@ only single letters below a level of about 316, and the mask starts of its point
    too easy for the learner.
 
 Cost, accepted: a true beginner succeeds 65 to 70 % of the time instead of 70 to 80 %.
+
+## Amendment — 2026-12-23: the first rounds move the level much more
+
+Asked by Alan Kersaudy on 2026-12-23, after seven right answers in French left him under 300: "the
+factor K of the Elo calculation should be much larger in the begining". Amends decision 19. The rule is a
+default taken in the build. Algorithm `glicko2-weighted-1.2.0`; no stored rating is rewritten.
+
+**Cause.** The learner's update was multiplied by the mask's certainty, 0.1 for a mask nobody has played.
+In a language without proven masks every round was worth a tenth, wins included.
+
+1. **Answers that agree raise the weight, while the learner is uncertain** (`runRd`: nothing at RD 100,
+   everything from 300): right answers in a row, fully at five (`runLength`); misses among the last five,
+   none for one, half for two, fully for three. One lucky win or unlucky miss still moves little.
+2. **Misses are raised too.** Raising wins alone put a true level of 200 near 460 after 50 rounds.
+3. **During a run of wins the RD hardly falls**: each win says the level is higher, none says where it
+   stops. Without this the climb slows before it arrives.
+4. **A win on a mask far below proves nothing** (`farBelow`: full weight up to 500 points, none from
+   700), so a level stops when a corpus has nothing harder. Misses still count there.
+5. The mask's own update is unchanged. Settled learners (RD 100 or less) keep the old weight, except for
+   wins far below their level.
+
+Simulated on 200 players each, with the gaps of the amendment above (mean level after 7, 10, 20, 50 rounds):
+
+| True level | Every gap new, before | Every gap new, after | Proven gaps, before | Proven gaps, after |
+|---|---|---|---|---|
+| 200 | 211, 214, 220, 227 | 255, 249, 199, 184 | | |
+| 500 | 254, 273, 326, 408 | 467, 534, 627, 656 | | |
+| 900 | 273, 298, 367, 500 | 577, 674, 810, 910 | | |
+| 1300 | 275, 302, 375, 511 | 587, 692, 832, 928 | | |
+| 1800 | 275, 302, 376, 513 | 586, 691, 840, 934 | 467, 546, 736, 1019 | 636, 806, 1239, 1579 |
+
+A true level of 200 succeeds 68 % of the time in the first ten rounds and 64 % in the next ten (67 % before,
+both). New gaps end up closer to their true difficulty when strong players play them (17 points under,
+instead of 49), since they are no longer beaten by a level that is far too low.
+
+Known limits: in a language where every gap is new, levels vary more in the first rounds (a true level of
+200 stands between 0 and 610 after ten), and a true level of 500 settles near 670 instead of 545: its gaps
+start at most at 400, so most of its rounds are won.

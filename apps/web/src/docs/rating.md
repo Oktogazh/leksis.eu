@@ -96,26 +96,54 @@ RD′ = {{GLICKO2.scale}} · φ′
 
 So far this is plain Glicko-2, one round per rating period.
 
-## Change 1: weighting by the mask's certainty
+## Change 1: weighting the round
 
-A brand-new mask's difficulty is a guess. Losing a round against it should not cost a learner
-much, and winning it should not earn much either. So the **learner's** update is scaled by the
-mask's certainty *w*, which depends only on the mask's RD:
-
-```
-w = clamp( {{GLICKO2.certaintyMin}} + (1 − {{GLICKO2.certaintyMin}}) · ({{GLICKO2.rdMax}} − RD_mask) / ({{GLICKO2.rdMax}} − {{GLICKO2.rdCertain}}),  {{GLICKO2.certaintyMin}},  1 )
-```
-
-*w* is {{GLICKO2.certaintyMin}} for a mask at RD {{GLICKO2.rdMax}} (never played), rises in a
-straight line, and reaches 1 once the mask's RD is {{GLICKO2.rdCertain}} or less. Each of the
-learner's three numbers then moves only part of the way:
+A brand-new mask's difficulty is a guess, so one round against it says little about you. The
+**learner's** update is therefore scaled by a weight *w*:
 
 ```
 x ← x + w · (x′ − x)        for x in { r, RD, σ }
 ```
 
-The **mask's** own update is not weighted: new masks are calibrated by learners, and learners
-are rated by calibrated masks.
+**The mask's certainty.** *w* is first the mask's certainty, which depends only on its RD:
+
+```
+c = clamp( {{GLICKO2.certaintyMin}} + (1 − {{GLICKO2.certaintyMin}}) · ({{GLICKO2.rdMax}} − RD_mask) / ({{GLICKO2.rdMax}} − {{GLICKO2.rdCertain}}),  {{GLICKO2.certaintyMin}},  1 )
+```
+
+that is {{GLICKO2.certaintyMin}} for a mask at RD {{GLICKO2.rdMax}} (never played), rising in a straight
+line to 1 once its RD is {{GLICKO2.rdCertain}} or less.
+
+**Several answers that agree.** One answer on an unknown mask proves little, but several in a row do.
+So while your own level is uncertain, your last {{GLICKO2.runLength}} answers can raise the weight:
+
+```
+run = u · e        u = clamp( (RD − {{GLICKO2.runRd.0}}) / ({{GLICKO2.runRd.1}} − {{GLICKO2.runRd.0}}), 0, 1 )      RD being yours
+
+for a win:   e = right answers in a row, this one included, at most {{GLICKO2.runLength}},  / {{GLICKO2.runLength}}
+for a miss:  e = clamp( (misses among the last {{GLICKO2.runLength}} answers, this one included, − 1) / 2, 0, 1 )
+
+w = max(c, run)
+```
+
+So a first lucky win moves a new learner by about 35 points, and seven in a row to more than 500; one
+miss on an unknown mask costs little, a second one soon after costs more. A learner whose RD is
+{{GLICKO2.runRd.0}} or less has *u* = 0: their rounds weigh the mask's certainty alone.
+
+While right answers follow each other, RD keeps the share *run* of the fall it would have had: each
+answer says that your level is higher, none says where it stops.
+
+**Wins that prove nothing.** Finding a gap far easier than your level says nothing about it. For a win,
+*c* and *run* are both multiplied by
+
+```
+clamp( ({{GLICKO2.farBelow.1}} − (r − r_mask)) / ({{GLICKO2.farBelow.1}} − {{GLICKO2.farBelow.0}}), 0, 1 )
+```
+
+so wins count in full up to {{GLICKO2.farBelow.0}} points above the mask, and not at all from
+{{GLICKO2.farBelow.1}}. In a language whose gaps are all easy, a fluent player's level therefore stops.
+
+The **mask's** own update is never weighted.
 
 ## Change 2: a learner's rating never drops below 0
 
@@ -164,23 +192,24 @@ everyone shares them, and a claimed level must not measure them. Your recent suc
 again from nothing, so you are [being measured](/docs/exercise-settings#which-gap-you-play) for a
 while, and do not measure new masks.
 
-## Two worked rounds
+## Worked rounds
 
 A new learner (r 200, RD 350, σ 0.06) plays a mask whose difficulty is also 200. The expected
 score is 0.5 either way.
 
-| Mask | Result | *w* | Learner after | Mask after |
-|---|---|---|---|---|
-| new (RD 350) | won | 0.1 | r 216.2, RD 344.0 | r 37.7, RD 290.3 |
-| new (RD 350) | lost | 0.1 | r 183.8, RD 344.0 | r 362.3, RD 290.3 |
-| proven (RD 80) | won | 1 | r 375.0, RD 250.5 | r 187.8, RD 79.7 |
-| proven (RD 80) | lost | 1 | r 25.0, RD 250.5 | r 212.2, RD 79.7 |
+| Mask | Result | Answers before | *w* | Learner after | Mask after |
+|---|---|---|---|---|---|
+| new (RD 350) | won | none | 0.2 | r 232.5, RD 340.5 | r 37.7, RD 290.3 |
+| new (RD 350) | won | four right in a row | 1 | r 362.3, RD 350 | r 37.7, RD 290.3 |
+| new (RD 350) | lost | none | 0.1 | r 183.8, RD 344.0 | r 362.3, RD 290.3 |
+| new (RD 350) | lost | one miss, one right | 0.5 | r 118.8, RD 320.2 | r 362.3, RD 290.3 |
+| proven (RD 80) | won | none | 1 | r 375.0, RD 270.4 | r 187.8, RD 79.7 |
+| proven (RD 80) | lost | none | 1 | r 25.0, RD 250.5 | r 212.2, RD 79.7 |
 
-Against the unproven mask the learner moves by about 16 points; against the proven one, by
-175. Meanwhile the new mask moves a long way: it is the one still being measured.
+Meanwhile the new mask moves a long way: it is the one still being measured.
 
 ## Replaying
 
 Every function is pure and every answer is kept in an append-only log with the ratings before
 and after it and the algorithm version. Replaying the log from the start gives the same ratings
-back; a change to any formula or constant on this page changes the version string.
+back (the last answers that a weight depends on are in it); a change to any formula or constant on this page changes the version string.
