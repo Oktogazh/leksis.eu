@@ -11,6 +11,7 @@ import { oneLine, whyNot } from "../lib/segment-check";
 import { draft, keepDraft, loginAsked, onTranslationsChange, ownText, placeOf, saveTranslation, translations } from "../lib/translations";
 import { useSentence } from "../lib/use-sentence";
 import { PublicNotice } from "./PublicNotice";
+import { SentenceComments } from "./SentenceComments";
 import { SentenceChoice } from "./SentenceChoice";
 import { OtherLanguages, SentenceHistory } from "./SentenceRecord";
 
@@ -114,6 +115,7 @@ function OneText({ corpus, address, text, onSaved }: { corpus: string; address: 
       </div>
       <OtherLanguages details={details} shown={[text.language, details.source.language]} />
       <SentenceHistory details={details} />
+      <SentenceComments details={details} folded />
     </>
   );
 }

@@ -6,6 +6,7 @@ import { textDirection } from "../lib/language-search";
 import { ownText } from "../lib/translations";
 import type { SentenceState } from "../lib/use-sentence";
 import { SentenceChoice, useToChoose } from "./SentenceChoice";
+import { SentenceComments } from "./SentenceComments";
 import { SentenceDialog } from "./SentenceDialog";
 import { OtherLanguages, SentenceHistory } from "./SentenceRecord";
 
@@ -26,7 +27,7 @@ export function useSentenceState(): (row: Pick<SentenceRow, "address" | "state" 
 
 /**
  * What "More" opens under a sentence: the state of its text, the choice between its versions unless the
- * page already shows it (`choosing`), its neighbours, its other languages, its history.
+ * page already shows it (`choosing`), its neighbours, its other languages, its history, its comments.
  */
 export function SentenceDetails({ corpus, language, row, sentence, choosing }: { corpus: string; language: string; row: SentenceRow; sentence: SentenceState; choosing: boolean }) {
   const { t } = useTranslation();
@@ -78,6 +79,7 @@ export function SentenceDetails({ corpus, language, row, sentence, choosing }: {
           </ol>
           <OtherLanguages details={details} shown={[language, row.source.language]} />
           <SentenceHistory details={details} />
+          <SentenceComments details={details} />
         </>
       )}
     </section>

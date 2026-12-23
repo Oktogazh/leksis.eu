@@ -1573,3 +1573,27 @@
 {"address":1584,"text":"Open it again","label":"choosing.reopen"}
 {"address":1585,"text":"Nothing is left to choose here.","label":"choosing.end"}
 {"address":1586,"text":"If this text changes, the translations made from it go back “to verify”.","label":"choosing.readNotice"}
+{"address":1587,"text":"Comments: they are no longer shown under their sentence.","label":"deleteRecords.consequenceComment"}
+{"address":1588,"text":"Comments","label":"repoFeed.filterComments"}
+{"address":1589,"text":"A comment","label":"repoFeed.comment"}
+{"address":1590,"text":"about “{{text}}”","label":"repoFeed.commentOn"}
+{"address":1591,"text":"Comments","label":"comments.title"}
+{"address":1592,"text":"Comments ({{number}})","label":"comments.count"}
+{"address":1593,"text":"The comments cannot be loaded now.","label":"comments.loadError"}
+{"address":1594,"text":"Only the latest {{number}} are shown.","label":"comments.latest"}
+{"address":1595,"text":"Write a comment","label":"comments.field"}
+{"address":1596,"text":"Publish the comment","label":"comments.send"}
+{"address":1597,"text":"Publishing…","label":"comments.sending"}
+{"address":1598,"text":"Comments are public, under your account’s name.","label":"comments.public"}
+{"address":1599,"text":"Your comment is kept in this browser. Log in, then publish it: comments are public, under your account’s name.","label":"comments.loginReason"}
+{"address":1600,"text":"Delete","label":"comments.delete"}
+{"address":1601,"text":"Delete for good","label":"comments.deleteForGood"}
+{"address":1602,"text":"Keep it","label":"comments.keep"}
+{"address":1603,"text":"Hide (owner)","label":"comments.hide"}
+{"address":1604,"text":"Show again (owner)","label":"comments.showAgain"}
+{"address":1605,"text":"Hidden: only you see it here","label":"comments.hidden"}
+{"address":1606,"text":"No connection. Try again in a moment.","label":"comments.offline"}
+{"address":1607,"text":"Your login has expired. Log in again, then try once more.","label":"comments.expired"}
+{"address":1608,"text":"This was not accepted: {{message}}","label":"comments.failed"}
+{"address":1609,"text":"Not shown to others: you wrote many comments in a short time. Delete this one, and write it again later.","label":"comments.refused.too-many"}
+{"address":1610,"text":"Leksis did not accept this comment.","label":"comments.refused.other"}

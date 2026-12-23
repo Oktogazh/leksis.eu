@@ -200,6 +200,8 @@ export function stopAt(corpus: string, language: string, address: number): void 
 export const readLanguage = (): string | null => read().from;
 export const chooseReadLanguage = (tag: string): void => update((s) => void (s.from = tag));
 export const translatedLanguages = (): string[] => read().languages;
+/** The person was told that what they write under this licence, or in a comment (`comments`), is public. */
+export const tell = (about: string): void => update((s) => void (s.told.includes(about) || s.told.push(about)));
 export const wasTold = (licence: string | null): boolean => read().told.includes(licence ?? "");
 
 // ---- saving ------------------------------------------------------------------------------------
@@ -306,7 +308,7 @@ export function claimTranslations(): void {
 }
 
 /** Why a record was not written: nothing answered, the login is over, or the PDS will not have it. */
-function reasonOf(err: unknown): "offline" | "expired" | "failed" {
+export function reasonOf(err: unknown): "offline" | "expired" | "failed" {
   const e = err as { status?: number; error?: string; name?: string; cause?: unknown };
   const names = [e.error, e.name, (e.cause as { name?: string } | undefined)?.name].join(" ");
   if (e.status === 401 || /Token|AuthMissing|AuthenticationRequired|InsufficientScope|ScopeMissing/i.test(names)) return "expired";

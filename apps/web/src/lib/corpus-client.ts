@@ -3,7 +3,7 @@
 import type { Agent } from "@atproto/api";
 import {
   ACCOUNT_METHODS, CONTRIBUTIONS_LIMIT,
-  type ContributionsResponse, type ContributionStatus, type SentenceFilter, type SentenceResponse, type SentencesResponse, type SettleRequest,
+  type CommentsResponse, type ContributionsResponse, type ContributionStatus, type SentenceFilter, type SentenceResponse, type SentencesResponse, type SettleRequest,
 } from "@leksis/types";
 import { asAccount } from "./account";
 import { raw } from "./learn-client";
@@ -34,6 +34,12 @@ export async function fetchStatuses(uris: string[]): Promise<ContributionStatus[
   return (await raw<ContributionsResponse>("GET", `/corpora/contributions?${query}`, undefined, false)).contributions;
 }
 
+/** `owner`: the agent of the corpus's owner, who is told of the hidden comments too. */
+export const fetchComments = (corpus: string, language: string, address: number, owner: Agent | null): Promise<CommentsResponse> => {
+  const path = `/corpora/${encodeURIComponent(corpus)}/sentences/${address}/comments?${new URLSearchParams({ language })}`;
+  return owner ? asAccount(owner, ACCOUNT_METHODS.getComments, "GET", path) : raw("GET", path, undefined, false);
+};
+
 export const addLanguage = (agent: Agent, corpus: string, language: string): Promise<unknown> =>
   asAccount(agent, ACCOUNT_METHODS.addCorpusLanguage, "PUT", `/corpora/${encodeURIComponent(corpus)}/languages/${encodeURIComponent(language)}`);
 
@@ -42,3 +48,5 @@ export const settleSentence = (agent: Agent, corpus: string, address: number, bo
   asAccount(agent, ACCOUNT_METHODS.settleSentence, "POST", `/corpora/${encodeURIComponent(corpus)}/sentences/${address}/settle`, body);
 export const setClosed = (agent: Agent, corpus: string, closed: boolean): Promise<unknown> =>
   asAccount(agent, ACCOUNT_METHODS.closeCorpus, "PUT", `/corpora/${encodeURIComponent(corpus)}/closed`, { closed });
+export const setCommentHidden = (agent: Agent, corpus: string, uri: string, hidden: boolean): Promise<unknown> =>
+  asAccount(agent, ACCOUNT_METHODS.hideComment, "PUT", `/corpora/${encodeURIComponent(corpus)}/comments/hidden`, { uri, hidden });

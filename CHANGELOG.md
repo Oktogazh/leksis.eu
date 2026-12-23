@@ -21,6 +21,12 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 The [translation plan](docs/plan/2026-12-23-translation-interface.md)
 ([ADR-0026](docs/adr/0026-contributed-segments.md)).
 
+- **Comments on a sentence** under "More", for one language, oldest first: plain text of 1,000 characters at
+  most, public, on their author's PDS (`eu.leksis.comment`). Their author can delete them; the owner of the
+  corpus can hide one, which is then served to nobody else, and show it again. Past 20 comments within ten
+  minutes, an account's next ones are not shown. "Improve" has them folded, and nothing is asked of the API
+  before they are opened. Routes: `GET /corpora/:corpus/sentences/:address/comments?language=`, and
+  `PUT /corpora/:corpus/comments/hidden` for the owner. New collection `comments`.
 - **Choosing between versions**: on the Translate screen, a sentence with several versions shows them side by
   side with their differences marked, and one tap prefers one. With a single version to verify, the tap says it
   is right. Each button says what it will do, worked out by the API with the real rules (`voter` on

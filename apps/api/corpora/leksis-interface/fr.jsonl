@@ -1457,3 +1457,27 @@
 {"address":1584,"text":"Le rouvrir","from":"en","sourceHash":"78442f41b8","state":"to-verify"}
 {"address":1585,"text":"Il n’y a plus rien à choisir ici.","from":"en","sourceHash":"5da06bc348","state":"to-verify"}
 {"address":1586,"text":"Si ce texte change, les traductions faites à partir de lui redeviennent « à vérifier ».","from":"en","sourceHash":"cfb6b6bec9","state":"to-verify"}
+{"address":1587,"text":"Commentaires : ils ne s’affichent plus sous leur phrase.","from":"en","sourceHash":"6ea5088266","state":"to-verify"}
+{"address":1588,"text":"Commentaires","from":"en","sourceHash":"355f79f29d","state":"to-verify"}
+{"address":1589,"text":"Un commentaire","from":"en","sourceHash":"40ea0a03d0","state":"to-verify"}
+{"address":1590,"text":"à propos de « {{text}} »","from":"en","sourceHash":"19f025a5a0","state":"to-verify"}
+{"address":1591,"text":"Commentaires","from":"en","sourceHash":"355f79f29d","state":"to-verify"}
+{"address":1592,"text":"Commentaires ({{number}})","from":"en","sourceHash":"12f1f85350","state":"to-verify"}
+{"address":1593,"text":"Les commentaires ne peuvent pas être chargés pour le moment.","from":"en","sourceHash":"6976d54d3c","state":"to-verify"}
+{"address":1594,"text":"Seuls les {{number}} derniers sont affichés.","from":"en","sourceHash":"450660d9be","state":"to-verify"}
+{"address":1595,"text":"Écrire un commentaire","from":"en","sourceHash":"134e8c4a38","state":"to-verify"}
+{"address":1596,"text":"Publier le commentaire","from":"en","sourceHash":"69e59b45a2","state":"to-verify"}
+{"address":1597,"text":"Publication…","from":"en","sourceHash":"582e0f1aba","state":"to-verify"}
+{"address":1598,"text":"Les commentaires sont publics, sous le nom de votre compte.","from":"en","sourceHash":"0ab817044c","state":"to-verify"}
+{"address":1599,"text":"Votre commentaire est gardé dans ce navigateur. Connectez-vous, puis publiez-le : les commentaires sont publics, sous le nom de votre compte.","from":"en","sourceHash":"cec903b837","state":"to-verify"}
+{"address":1600,"text":"Supprimer","from":"en","sourceHash":"e2d0a54968","state":"to-verify"}
+{"address":1601,"text":"Supprimer définitivement","from":"en","sourceHash":"1c92e637ec","state":"to-verify"}
+{"address":1602,"text":"Le garder","from":"en","sourceHash":"fdce5da2ce","state":"to-verify"}
+{"address":1603,"text":"Masquer (propriétaire)","from":"en","sourceHash":"b06e537f6d","state":"to-verify"}
+{"address":1604,"text":"Afficher de nouveau (propriétaire)","from":"en","sourceHash":"300105cd2d","state":"to-verify"}
+{"address":1605,"text":"Masqué : personne d’autre ne le voit ici","from":"en","sourceHash":"6a82456e86","state":"to-verify"}
+{"address":1606,"text":"Pas de connexion. Réessayez dans un instant.","from":"en","sourceHash":"6dd25eab4f","state":"to-verify"}
+{"address":1607,"text":"Votre connexion a expiré. Reconnectez-vous, puis réessayez.","from":"en","sourceHash":"ea5a21822a","state":"to-verify"}
+{"address":1608,"text":"Cela n’a pas été accepté : {{message}}","from":"en","sourceHash":"6d5dde8123","state":"to-verify"}
+{"address":1609,"text":"Non affiché aux autres : vous avez écrit beaucoup de commentaires en peu de temps. Supprimez celui-ci et réécrivez-le plus tard.","from":"en","sourceHash":"01cb33df8a","state":"to-verify"}
+{"address":1610,"text":"Leksis n’a pas accepté ce commentaire.","from":"en","sourceHash":"cdb06a45d1","state":"to-verify"}

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  LEKSIS_COMMENT_COLLECTION,
   LEKSIS_ENTRY_COLLECTION,
   LEKSIS_LANGUAGE_COLLECTION,
   LEKSIS_RELATION_COLLECTION,
@@ -106,6 +107,9 @@ export function DeleteRecordsDialog({
             )}
             {collections.has(LEKSIS_VOTE_COLLECTION) && (
               <li>{t("deleteRecords.consequenceVote")}</li>
+            )}
+            {collections.has(LEKSIS_COMMENT_COLLECTION) && (
+              <li>{t("deleteRecords.consequenceComment")}</li>
             )}
             {/* Deliberately last and worded hardest: a language record carries
                 the names and the whole grammar declaration every reader sees. */}

@@ -2,12 +2,14 @@ import { endonymIn } from "../lib/language-names";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  LEKSIS_COMMENT_COLLECTION,
   LEKSIS_ENTRY_COLLECTION,
   LEKSIS_LANGUAGE_COLLECTION,
   LEKSIS_PROFILE_COLLECTION,
   LEKSIS_RELATION_COLLECTION,
   LEKSIS_SEGMENT_COLLECTION,
   LEKSIS_VOTE_COLLECTION,
+  parseCommentRecord,
   parseSegmentRecord,
   parseVoteRecord,
   type LanguageView,
@@ -196,6 +198,14 @@ export function RepoFeed({
         if (!r) return { record, label: t("repoFeed.filterVotes"), detail: record.rkey };
         return { record, label: r.preferred, detail: `${languageName(r.language)} · ${r.over ? t("repoFeed.preferredTo", { text: r.over }) : t("repoFeed.agreed")}` };
       }
+      case LEKSIS_COMMENT_COLLECTION: {
+        const r = parseCommentRecord(value);
+        if (!r) return { record, label: t("repoFeed.filterComments"), detail: record.rkey };
+        const about = `${languageName(r.language)} · ${t("repoFeed.commentOn", { text: r.about.text })}`;
+        // Read from the account itself, which does not know what a corpus's owner hid: on someone else's
+        // page, a comment is read under its sentence only.
+        return onDelete ? { record, label: r.text, detail: about } : { record, label: t("repoFeed.comment"), detail: about };
+      }
       case LEKSIS_PROFILE_COLLECTION:
         return { record, label: t("repoFeed.profileRecord"), detail: null };
       default:
@@ -232,6 +242,10 @@ export function RepoFeed({
       const tag = text(record.value.tag) ?? record.rkey;
       return () => onOpenLanguage(tag);
     }
+    const comment = parseCommentRecord(record.value);
+    if (comment && comment.language !== comment.about.language) {
+      return () => navigateTo(translatePath(comment.about.corpus, comment.language, comment.about.address));
+    }
     const sentence = parseSegmentRecord(record.value) ?? parseVoteRecord(record.value);
     if (sentence && sentence.language !== sentence.renders.language) {
       return () => navigateTo(translatePath(sentence.renders.corpus, sentence.language, sentence.renders.address));
@@ -252,6 +266,8 @@ export function RepoFeed({
         return t("repoFeed.filterSentences");
       case LEKSIS_VOTE_COLLECTION:
         return t("repoFeed.filterVotes");
+      case LEKSIS_COMMENT_COLLECTION:
+        return t("repoFeed.filterComments");
       case LEKSIS_PROFILE_COLLECTION:
         return t("repoFeed.filterProfile");
       default:
@@ -292,18 +308,18 @@ export function RepoFeed({
           return (
             <li key={record.uri} className="flex flex-wrap items-baseline gap-x-2 gap-y-1 px-4 py-3">
               {onOpen === null ? (
-                <span className="text-sm text-content">{label}</span>
+                <span className="min-w-0 max-w-full break-words text-sm text-content">{label}</span>
               ) : (
                 <button
                   type="button"
                   onClick={onOpen}
-                  className="text-left text-sm text-primary hover:text-primary-hover"
+                  className="min-w-0 max-w-full break-words text-left text-sm text-primary hover:text-primary-hover"
                 >
                   {label}
                 </button>
               )}
               {detail !== null && detail !== "" && (
-                <span className="text-xs text-content-muted">{detail}</span>
+                <span className="min-w-0 max-w-full break-words text-xs text-content-muted">{detail}</span>
               )}
               {record.createdAt !== null && (
                 <time

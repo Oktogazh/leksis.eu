@@ -579,7 +579,8 @@
       "writeFailed": "Some records could not be deleted. The ones that were are gone; reload to see what is left."
     },
     "consequenceSentence": "Sentences: your text leaves the corpus. The one it had replaced shows again, if there was one.",
-    "consequenceVote": "Choices: they no longer count between two versions of a sentence."
+    "consequenceVote": "Choices: they no longer count between two versions of a sentence.",
+    "consequenceComment": "Comments: they are no longer shown under their sentence."
   },
   "repoFeed": {
     "filterAll": "All",
@@ -600,7 +601,10 @@
     "translationOf": "translation of “{{text}}”",
     "correctionOf": "correction of “{{text}}”",
     "preferredTo": "preferred to “{{text}}”",
-    "agreed": "found right"
+    "agreed": "found right",
+    "filterComments": "Comments",
+    "comment": "A comment",
+    "commentOn": "about “{{text}}”"
   },
   "activityGrid": {
     "cellLabel": "{{count}} changes on {{date}}",
@@ -1592,5 +1596,29 @@
     "closedNow": "Only you can change it. What others send meanwhile is refused.",
     "close": "Close it to changes",
     "reopen": "Open it again"
+  },
+  "comments": {
+    "title": "Comments",
+    "count": "Comments ({{number}})",
+    "loadError": "The comments cannot be loaded now.",
+    "latest": "Only the latest {{number}} are shown.",
+    "field": "Write a comment",
+    "send": "Publish the comment",
+    "sending": "Publishing…",
+    "public": "Comments are public, under your account’s name.",
+    "loginReason": "Your comment is kept in this browser. Log in, then publish it: comments are public, under your account’s name.",
+    "delete": "Delete",
+    "deleteForGood": "Delete for good",
+    "keep": "Keep it",
+    "hide": "Hide (owner)",
+    "showAgain": "Show again (owner)",
+    "hidden": "Hidden: only you see it here",
+    "offline": "No connection. Try again in a moment.",
+    "expired": "Your login has expired. Log in again, then try once more.",
+    "failed": "This was not accepted: {{message}}",
+    "refused": {
+      "too-many": "Not shown to others: you wrote many comments in a short time. Delete this one, and write it again later.",
+      "other": "Leksis did not accept this comment."
+    }
   }
 }
