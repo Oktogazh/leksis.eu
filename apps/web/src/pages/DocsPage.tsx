@@ -36,7 +36,7 @@ const marked = new Marked({
  * to HTML needs no sanitiser and no network.
  */
 export function DocsPage({ page }: { page: string | null }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const current = page === null ? DOC_PAGES[0]! : DOC_PAGES.find((p) => p.slug === page);
   const html = useMemo(() => (current ? (marked.parse(current.markdown) as string) : ""), [current]);
 
@@ -63,7 +63,8 @@ export function DocsPage({ page }: { page: string | null }) {
     <main id="main-content" className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6">
       <div className="grid gap-6 md:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]">
         <nav aria-label={t("docs.label")} className="md:sticky md:top-4 md:self-start">
-          <ul className="flex flex-wrap gap-1 md:flex-col">
+          {i18n.language !== "en" && <p className="mb-2 px-3 text-xs text-content-muted">{t("docs.inEnglish")}</p>}
+          <ul lang="en" className="flex flex-wrap gap-1 md:flex-col">
             {DOC_PAGES.map((p) => {
               const active = p === current;
               return (
@@ -85,7 +86,7 @@ export function DocsPage({ page }: { page: string | null }) {
           </ul>
         </nav>
         {current ? (
-          <article className="docs-prose min-w-0" onClick={onClick} dangerouslySetInnerHTML={{ __html: html }} />
+          <article lang="en" className="docs-prose min-w-0" onClick={onClick} dangerouslySetInnerHTML={{ __html: html }} />
         ) : (
           <div className="text-content">
             <p>{t("docs.notFound", { page })}</p>

@@ -120,6 +120,18 @@ that teaches.
   on each, are public. Nobody is asked again: no release has carried the notice yet.
 - "Building a course" no longer invites teachers to write to the project: Leksis does not take courses
   from other teachers yet, and the page says so.
+- **The app in French.** The interface corpus holds every text of the app in French, as drafts to
+  verify (`fr.jsonl`, vocabulary in `GLOSSARY.fr.md`). The app reads its translations from the corpus
+  in the database (`GET /interface/<language>`), so a correction shows without a release. English
+  stays in the bundle; a text not translated, or one that lost a placeholder, stays in English.
+- **The interface language**: the browser's on a first visit, if at least 80 % of the app is
+  translated into it; then the person's choice, in the header, logged in or not. A language is offered
+  from 1 %. The last language used is kept in the browser and works offline. Counts and the page's
+  language follow. The documentation stays in English, and says so.
+- **Plurals and changed texts**: the corpus has an address for the plural forms English lacks, asked
+  only of languages that use them. A translation line names the English text it was made from
+  (`sourceHash`): when that one changes, the translation goes back to "to verify".
+- The test suite fails when the interface corpus and `en.json` differ, or when French lacks a text.
 
 ## Before Christmas: levels, contests, languages (unreleased)
 

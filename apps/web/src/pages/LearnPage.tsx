@@ -538,7 +538,7 @@ export function LearnPage({ course }: { course: string | null }) {
                 ? t("learn.whyAfter", {
                     before: Math.round(result.server.learner.before.r),
                     after: Math.round(result.server.learner.after.r),
-                    weight: result.server.learner.weight.toFixed(2),
+                    weight: result.server.learner.weight.toLocaleString(i18n.language, { maximumFractionDigits: 2 }),
                   })
                 : t("learn.whyBefore")}
             </p>

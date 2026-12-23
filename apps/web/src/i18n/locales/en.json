@@ -8,8 +8,8 @@
     "poweredBy": "Built on the AT Protocol — your words, your server.",
     "skipToContent": "Skip to content"
   },
-  "languages": {
-    "en": "English"
+  "interfaceLanguage": {
+    "loadError": "This language could not be loaded. Try again once you are online."
   },
   "themes": {
     "label": "Appearance",
@@ -1094,6 +1094,7 @@
   },
   "docs": {
     "label": "Docs sections",
+    "inEnglish": "These pages are in English.",
     "notFound": "There is no docs page called “{{page}}”.",
     "backToFirst": "Open the first page"
   },

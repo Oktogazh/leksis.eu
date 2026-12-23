@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { useSession } from "./auth/SessionProvider";
 import { LoginPromptProvider } from "./auth/LoginPrompt";
@@ -15,6 +15,7 @@ import { EditCoursePage } from "./pages/EditCoursePage";
 import { EditLessonPage } from "./pages/EditLessonPage";
 import { CorpusPage } from "./pages/CorpusPage";
 import { DocsPage } from "./pages/DocsPage";
+import { interfaceReady, subscribeInterface } from "./i18n";
 import { fetchLanguages } from "./lib/api";
 import { syncLessons } from "./lib/course-client";
 import { connectLearner, exchangeProgress, localState, onLocalChange } from "./lib/learn-client";
@@ -84,6 +85,7 @@ export default function App() {
   const section = useSection();
   /** The learner session is the connected account's: pages read it as soon as they show. */
   const [ready, setReady] = useState(false);
+  const textsReady = useSyncExternalStore(subscribeInterface, interfaceReady);
 
   // Refreshes the kept language names (lib/language-names.ts). The kept ones serve until then,
   // and stay if this fails.
@@ -115,8 +117,9 @@ export default function App() {
   }, []);
 
   // Hold the chrome back until we know whether a session was restored, so a
-  // connected user never sees the logged-out header flash past.
-  if (status === "loading" || !ready) return <LoadingScreen />;
+  // connected user never sees the logged-out header flash past; and, on a first visit, until the
+  // texts are there, so nobody sees English flash past.
+  if (status === "loading" || !ready || !textsReady) return <LoadingScreen />;
 
   return (
     <LoginPromptProvider>

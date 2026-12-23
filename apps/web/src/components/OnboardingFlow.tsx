@@ -6,8 +6,8 @@ import {
   type LeksisProfileRecord,
 } from "@leksis/types";
 import { useSession } from "../auth/SessionProvider";
-import { SUPPORTED_LANGUAGES, DEFAULT_LANGUAGE, type LanguageCode } from "../i18n";
 import { readLocalPrefs } from "../lib/local-prefs";
+import { InterfaceLanguageRadios } from "./InterfaceLanguage";
 import { LanguageInterestPicker } from "./LanguageInterestPicker";
 
 interface OnboardingFlowProps {
@@ -17,36 +17,18 @@ interface OnboardingFlowProps {
 }
 
 /**
- * The interface language to start on: whatever this browser already chose while
- * reading logged out, else what it asks for, else the default.
- *
- * The local answer wins because it is the only one that was *stated* — the
- * others are inferred (ADR-0017).
- */
-function preferredInterfaceLanguage(): LanguageCode {
-  const supported = new Set<string>(SUPPORTED_LANGUAGES.map((l) => l.code));
-  const stored = readLocalPrefs()?.interfaceLanguage ?? "";
-  if (supported.has(stored)) return stored as LanguageCode;
-  for (const tag of navigator.languages ?? []) {
-    const primary = tag.toLowerCase().split("-")[0] ?? "";
-    if (supported.has(primary)) return primary as LanguageCode;
-  }
-  return DEFAULT_LANGUAGE;
-}
-
-/**
  * First-run onboarding, shown inside HomePage when a connected user has no
  * eu.leksis.profile record yet. Two steps — interface language, then languages
  * of interest — then writes the profile to the user's PDS via saveProfile.
  */
 export function OnboardingFlow({ languages, onLanguageCreated }: OnboardingFlowProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { saveProfile } = useSession();
 
   const [step, setStep] = useState<1 | 2>(1);
-  const [interfaceLanguage, setInterfaceLanguage] = useState<LanguageCode>(
-    preferredInterfaceLanguage,
-  );
+  // Until one is picked here: the one on screen.
+  const [picked, setInterfaceLanguage] = useState<string | null>(null);
+  const interfaceLanguage = picked ?? i18n.language;
   // Seeded from what this browser collected while logged out: somebody who
   // picked their languages as a reader and then signed up should find them
   // already chosen, not be asked the same question twice (ADR-0017).
@@ -91,31 +73,7 @@ export function OnboardingFlow({ languages, onLanguageCreated }: OnboardingFlowP
         <div className="mt-5">
           <h2 className="text-base font-medium text-content">{t("onboarding.interfaceTitle")}</h2>
           <p className="mt-1 text-sm text-content-subtle">{t("onboarding.interfaceHint")}</p>
-          <ul className="mt-3 flex flex-col gap-1.5">
-            {SUPPORTED_LANGUAGES.map((l) => {
-              const checked = interfaceLanguage === l.code;
-              return (
-                <li key={l.code}>
-                  <label
-                    className={`flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-sm ${
-                      checked
-                        ? "border-primary bg-primary/5 text-content"
-                        : "text-content hover:bg-surface-muted"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="onboarding-interface-language"
-                      checked={checked}
-                      onChange={() => setInterfaceLanguage(l.code)}
-                      className="h-4 w-4 shrink-0 accent-primary"
-                    />
-                    <span>{t(l.labelKey)}</span>
-                  </label>
-                </li>
-              );
-            })}
-          </ul>
+          <InterfaceLanguageRadios name="onboarding-interface-language" value={interfaceLanguage} onChange={setInterfaceLanguage} />
         </div>
       ) : (
         <div className="mt-5">

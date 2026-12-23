@@ -75,6 +75,7 @@ One JSON object per line:
 | `label` | no | The address in the upstream source (`dev 1`, `GEN 1:1`), kept for provenance. |
 | `difficulty` | no | Starting difficulty on the rating scale (see [the settings](/docs/exercise-settings#starting-difficulty)). |
 | `tags` | no | Free strings: a grammar point, a register. |
+| `sourceHash` | no | On a translation: the first 10 hexadecimal digits of the SHA-256 of the source text it was made from. When the source text is no longer that one, the translation is stored as `to-verify`. |
 
 A language file may be partial: missing addresses are a warning, not an error.
 

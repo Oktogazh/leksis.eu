@@ -6,8 +6,8 @@ import {
   type LeksisProfileRecord,
 } from "@leksis/types";
 import { useSession } from "../auth/SessionProvider";
-import { SUPPORTED_LANGUAGES, resolveLanguageCode, type LanguageCode } from "../i18n";
 import { languagePath, navigateTo } from "../lib/routes";
+import { InterfaceLanguageRadios } from "./InterfaceLanguage";
 import { LanguageInterestPicker } from "./LanguageInterestPicker";
 
 interface ProfileDialogProps {
@@ -24,12 +24,12 @@ interface ProfileDialogProps {
  * `createdAt` is refreshed on each save (the record is always a full rewrite).
  */
 export function ProfileDialog({ languages, onClose, onLanguageCreated }: ProfileDialogProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { profile, saveProfile } = useSession();
 
-  const [interfaceLanguage, setInterfaceLanguage] = useState<LanguageCode>(() =>
-    resolveLanguageCode(profile?.interfaceLanguage ?? ""),
-  );
+  // Until one is picked here: the one on screen.
+  const [picked, setInterfaceLanguage] = useState<string | null>(null);
+  const interfaceLanguage = picked ?? i18n.language;
   const [selected, setSelected] = useState<string[]>(() => profile?.languages ?? []);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -68,31 +68,7 @@ export function ProfileDialog({ languages, onClose, onLanguageCreated }: Profile
 
         <fieldset className="mt-4">
           <legend className="text-sm font-medium text-content">{t("profile.interfaceLabel")}</legend>
-          <ul className="mt-2 flex flex-col gap-1.5">
-            {SUPPORTED_LANGUAGES.map((l) => {
-              const checked = interfaceLanguage === l.code;
-              return (
-                <li key={l.code}>
-                  <label
-                    className={`flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-sm ${
-                      checked
-                        ? "border-primary bg-primary/5 text-content"
-                        : "text-content hover:bg-surface-muted"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="profile-interface-language"
-                      checked={checked}
-                      onChange={() => setInterfaceLanguage(l.code)}
-                      className="h-4 w-4 shrink-0 accent-primary"
-                    />
-                    <span>{t(l.labelKey)}</span>
-                  </label>
-                </li>
-              );
-            })}
-          </ul>
+          <InterfaceLanguageRadios name="profile-interface-language" value={interfaceLanguage} onChange={setInterfaceLanguage} />
         </fieldset>
 
         <div className="mt-5">

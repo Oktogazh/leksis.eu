@@ -37,7 +37,7 @@ import { fetchSearch } from "./search-request";
  * origin: pointing a local frontend at the production API (which Caddy grants
  * CORS per source IP via ALLOWED_IPS).
  */
-const API_BASE = import.meta.env.VITE_API_URL ?? "/api";
+export const API_BASE = import.meta.env.VITE_API_URL ?? "/api";
 
 /**
  * Available languages known to the AppView, sorted by tag, with names localized into `locale` where the language records provide them.

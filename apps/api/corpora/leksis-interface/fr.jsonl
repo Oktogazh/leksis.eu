@@ -1,0 +1,1277 @@
+{"address":1,"text":"Leksis","from":"en","sourceHash":"9f1afd927e","state":"to-verify"}
+{"address":2,"text":"Un dictionnaire construit par ses locuteurs.","from":"en","sourceHash":"9a78928399","state":"to-verify"}
+{"address":3,"text":"Chargement…","from":"en","sourceHash":"ba3bbbe10d","state":"to-verify"}
+{"address":4,"text":"Construit sur l’AT Protocol : vos mots, votre serveur.","from":"en","sourceHash":"2819f7e199","state":"to-verify"}
+{"address":5,"text":"Aller au contenu","from":"en","sourceHash":"ac576a66d4","state":"to-verify"}
+{"address":7,"text":"Apparence","from":"en","sourceHash":"3907fa7f80","state":"to-verify"}
+{"address":8,"text":"Clair","from":"en","sourceHash":"dbcd5e7bb7","state":"to-verify"}
+{"address":9,"text":"Sombre","from":"en","sourceHash":"60acc53f13","state":"to-verify"}
+{"address":10,"text":"Passer au thème clair","from":"en","sourceHash":"aa22aae5a1","state":"to-verify"}
+{"address":11,"text":"Passer au thème sombre","from":"en","sourceHash":"da1cf6127f","state":"to-verify"}
+{"address":12,"text":"Votre identifiant","from":"en","sourceHash":"222c747699","state":"to-verify"}
+{"address":13,"text":"alice.bsky.social","from":"en","sourceHash":"86c7ee9afd","state":"to-verify"}
+{"address":14,"text":"Se connecter","from":"en","sourceHash":"c189840cf7","state":"to-verify"}
+{"address":15,"text":"Redirection vers votre PDS…","from":"en","sourceHash":"132464c780","state":"to-verify"}
+{"address":16,"text":"Se déconnecter","from":"en","sourceHash":"4961614551","state":"to-verify"}
+{"address":17,"text":"Connectez votre compte","from":"en","sourceHash":"24fa20ced6","state":"to-verify"}
+{"address":18,"text":"Lire Leksis ne demande aucun compte. Y contribuer, si : ce que vous écrivez reste ainsi sur votre serveur, à votre nom.","from":"en","sourceHash":"27f856decd","state":"to-verify"}
+{"address":19,"text":"Tout compte AT Protocol convient, un compte Bluesky par exemple. Vous ne tapez votre mot de passe que sur votre propre serveur.","from":"en","sourceHash":"35212b6c06","state":"to-verify"}
+{"address":20,"text":"Continuer sans compte","from":"en","sourceHash":"fbfc5ee546","state":"to-verify"}
+{"address":21,"text":"Ajouter un mot publie une fiche sur votre serveur : l’entrée reste à vous. Connectez un compte pour l’écrire.","from":"en","sourceHash":"7efd3627a2","state":"to-verify"}
+{"address":22,"text":"Proposer une modification publie votre version à côté de l’actuelle : rien n’est écrasé, rien n’est perdu. Connectez un compte pour la proposer.","from":"en","sourceHash":"666765adeb","state":"to-verify"}
+{"address":23,"text":"Ajouter une langue publie une fiche à votre nom. Connectez un compte pour l’ajouter.","from":"en","sourceHash":"5393ad7aa4","state":"to-verify"}
+{"address":24,"text":"Décrire un ouvrage publie une fiche dont se servira chaque référence à cet ouvrage. Connectez un compte pour le décrire.","from":"en","sourceHash":"c5aa6c7621","state":"to-verify"}
+{"address":25,"text":"La grammaire d’une langue est déclarée dans une fiche que vous écrivez. Connectez un compte pour la modifier.","from":"en","sourceHash":"15f16b7843","state":"to-verify"}
+{"address":26,"text":"Une traduction est une affirmation que vous publiez et dont vous répondez. Connectez un compte pour en ajouter ou en corriger une.","from":"en","sourceHash":"24b872cf79","state":"to-verify"}
+{"address":27,"text":"Un lien de parenté entre deux mots est une affirmation que vous publiez et dont vous répondez. Connectez un compte pour en ajouter un.","from":"en","sourceHash":"f5fab2cd20","state":"to-verify"}
+{"address":28,"text":"Saisissez votre identifiant pour continuer.","from":"en","sourceHash":"8a778fbf1d","state":"to-verify"}
+{"address":29,"text":"Le serveur de cet identifiant est injoignable. Vérifiez l’identifiant et réessayez.","from":"en","sourceHash":"62b9ec613c","state":"to-verify"}
+{"address":30,"text":"Bienvenue sur Leksis","from":"en","sourceHash":"641d990031","state":"to-verify"}
+{"address":31,"text":"Deux choix rapides et c’est parti. Ils sont enregistrés sur votre PDS et se changent à tout moment depuis votre profil.","from":"en","sourceHash":"ed5e64de04","state":"to-verify"}
+{"address":32,"text":"Étape {{current}} sur {{total}}","from":"en","sourceHash":"8326f20fd6","state":"to-verify"}
+{"address":33,"text":"Choisissez la langue de l’interface","from":"en","sourceHash":"d5e3999410","state":"to-verify"}
+{"address":34,"text":"La langue dans laquelle Leksis s’adresse à vous. D’autres langues arrivent.","from":"en","sourceHash":"e1a5cc69ac","state":"to-verify"}
+{"address":35,"text":"Choisissez les langues qui vous intéressent","from":"en","sourceHash":"f395877aed","state":"to-verify"}
+{"address":36,"text":"Elles apparaissent en premier dans la barre de recherche. Choisissez celles où vous chercherez des mots ; vous pourrez en changer plus tard.","from":"en","sourceHash":"afb19c011a","state":"to-verify"}
+{"address":37,"text":"Aucune langue n’est encore enregistrée dans Leksis. Ajoutez-en une pour commencer.","from":"en","sourceHash":"9756bbe64c","state":"to-verify"}
+{"address":38,"text":"{{count}} sélectionnées","from":"en","sourceHash":"c7f761b38b","state":"to-verify"}
+{"address":39,"text":"{{count}} sélectionnée","from":"en","sourceHash":"c7f761b38b","state":"to-verify"}
+{"address":40,"text":"＋ Ajouter une langue…","from":"en","sourceHash":"fce17a6f39","state":"to-verify"}
+{"address":41,"text":"Retour","from":"en","sourceHash":"76900f1bfd","state":"to-verify"}
+{"address":42,"text":"Suivant","from":"en","sourceHash":"1ff57a29d7","state":"to-verify"}
+{"address":43,"text":"Terminer","from":"en","sourceHash":"a6c7a84baa","state":"to-verify"}
+{"address":44,"text":"Enregistrement sur votre PDS…","from":"en","sourceHash":"a3ca8b3f43","state":"to-verify"}
+{"address":45,"text":"Votre profil n’a pas pu être enregistré sur votre PDS. Réessayez.","from":"en","sourceHash":"cf959fcdbc","state":"to-verify"}
+{"address":46,"text":"Vos préférences","from":"en","sourceHash":"0ce4b808e1","state":"to-verify"}
+{"address":47,"text":"Changez la langue de l’interface et les langues proposées dans votre barre de recherche. Vos choix sont enregistrés sur votre PDS.","from":"en","sourceHash":"0f1e414d16","state":"to-verify"}
+{"address":48,"text":"Langue de l’interface","from":"en","sourceHash":"8027f432a7","state":"to-verify"}
+{"address":49,"text":"Langues qui vous intéressent","from":"en","sourceHash":"f92435bcef","state":"to-verify"}
+{"address":50,"text":"Proposées en premier dans la barre de recherche. Cochez celles que vous voulez, ou ajoutez une langue à Leksis. Le bouton à côté d’une langue ouvre sa page.","from":"en","sourceHash":"d928c11734","state":"to-verify"}
+{"address":51,"text":"Aucune langue n’est encore enregistrée dans Leksis. Ajoutez-en une ci-dessous.","from":"en","sourceHash":"45a7451894","state":"to-verify"}
+{"address":52,"text":"＋ Ajouter une langue…","from":"en","sourceHash":"fce17a6f39","state":"to-verify"}
+{"address":53,"text":"Ouvrir la page de la langue {{language}}","from":"en","sourceHash":"0d8d08561c","state":"to-verify"}
+{"address":54,"text":"Sa page →","from":"en","sourceHash":"39173c14cb","state":"to-verify"}
+{"address":55,"text":"Annuler","from":"en","sourceHash":"19766ed6cc","state":"to-verify"}
+{"address":56,"text":"Enregistrer","from":"en","sourceHash":"1509f561f2","state":"to-verify"}
+{"address":57,"text":"Enregistrement sur votre PDS…","from":"en","sourceHash":"a3ca8b3f43","state":"to-verify"}
+{"address":58,"text":"Votre profil n’a pas pu être enregistré sur votre PDS. Réessayez.","from":"en","sourceHash":"cf959fcdbc","state":"to-verify"}
+{"address":59,"text":"Votre compte","from":"en","sourceHash":"dbb5f6371b","state":"to-verify"}
+{"address":60,"text":"Compte","from":"en","sourceHash":"7e1b0d5641","state":"to-verify"}
+{"address":61,"text":"Votre profil","from":"en","sourceHash":"528d89ad72","state":"to-verify"}
+{"address":62,"text":"Chargement de ce profil…","from":"en","sourceHash":"5a5022f578","state":"to-verify"}
+{"address":63,"text":"Aucun compte ne répond à cet identifiant.","from":"en","sourceHash":"f88bebb649","state":"to-verify"}
+{"address":64,"text":"Ce profil n’a pas pu être chargé : le compte n’existe peut-être pas, ou son serveur est injoignable.","from":"en","sourceHash":"71eda3b7f0","state":"to-verify"}
+{"address":65,"text":"Langues choisies","from":"en","sourceHash":"f92435bcef","state":"to-verify"}
+{"address":66,"text":"Aucune langue choisie.","from":"en","sourceHash":"2082072e67","state":"to-verify"}
+{"address":67,"text":"Cette personne n’a pas encore de profil Leksis.","from":"en","sourceHash":"c290a4518b","state":"to-verify"}
+{"address":68,"text":"Modifier les préférences","from":"en","sourceHash":"00b4ccb4bf","state":"to-verify"}
+{"address":69,"text":"Ouvrir la page de la langue {{language}}","from":"en","sourceHash":"0d8d08561c","state":"to-verify"}
+{"address":70,"text":"Activité","from":"en","sourceHash":"38da1505ca","state":"to-verify"}
+{"address":71,"text":"Lecture de ses fiches…","from":"en","sourceHash":"b44e180e5b","state":"to-verify"}
+{"address":72,"text":"Ses fiches ne peuvent pas être lues sur son serveur pour le moment.","from":"en","sourceHash":"836c141369","state":"to-verify"}
+{"address":73,"text":"Cette personne n’a encore rien publié sur Leksis.","from":"en","sourceHash":"d547e7aae3","state":"to-verify"}
+{"address":74,"text":"Vous n’avez encore rien publié sur Leksis. Ajoutez un mot et il apparaîtra ici.","from":"en","sourceHash":"27ebbc57b8","state":"to-verify"}
+{"address":75,"text":"Seules les fiches les plus récentes sont affichées : ce dépôt en contient plus que cette page n’en lit.","from":"en","sourceHash":"aded0e65a9","state":"to-verify"}
+{"address":76,"text":"{{count}} fiches dans ce dépôt","from":"en","sourceHash":"99bac094ed","state":"to-verify"}
+{"address":77,"text":"{{count}} fiche dans ce dépôt","from":"en","sourceHash":"bf8d31803d","state":"to-verify"}
+{"address":78,"text":"Le dictionnaire omnilingue","from":"en","sourceHash":"8db59f5cb6","state":"to-verify"}
+{"address":79,"text":"Leksis est un dictionnaire multilingue et distribué, facile d’accès, pensé pour les langues du monde qui manquent de ressources. Il se construit un mot après l’autre, chacun richement décrit.","from":"en","sourceHash":"6124cb417b","state":"to-verify"}
+{"address":80,"text":"Vos contributions vous appartiennent : chaque entrée est conservée sur votre propre serveur AT Protocol, jamais enfermée dans le nôtre.","from":"en","sourceHash":"7daa65e9a7","state":"to-verify"}
+{"address":81,"text":"Fait pour toutes les langues : conçu dès le départ pour les langues minoritaires et peu dotées, et non adapté d’une grande langue. Contrairement au Wiktionnaire, il n’a pas besoin d’être recopié pour chaque langue : les définitions sont écrites dans la langue du mot, et les traductions aident les apprenants à combler les trous.","from":"en","sourceHash":"2cfb5c8a69","state":"to-verify"}
+{"address":82,"text":"La structure avant la quantité : une entrée richement annotée vaut mieux qu’un tas de texte brut. Par sa conception, le dictionnaire fait tomber les barrières entre les langues, et entre débutants et lexicographes. Il est pensé pour pallier le manque de ressources et décrire les langues du monde de façon complète, avec le moins de redondance possible.","from":"en","sourceHash":"bb59131096","state":"to-verify"}
+{"address":83,"text":"Connectez votre PDS pour commencer","from":"en","sourceHash":"f6e073ec0c","state":"to-verify"}
+{"address":84,"text":"Connectez-vous avec votre identifiant Bluesky ou AT Protocol. Nous ne voyons jamais votre mot de passe : l’authentification se fait sur votre propre serveur.","from":"en","sourceHash":"016b663377","state":"to-verify"}
+{"address":85,"text":"Utilisées récemment","from":"en","sourceHash":"1e7cf8df9b","state":"to-verify"}
+{"address":86,"text":"Toutes les langues","from":"en","sourceHash":"acce3d0e30","state":"to-verify"}
+{"address":87,"text":"＋ Ajouter une langue…","from":"en","sourceHash":"fce17a6f39","state":"to-verify"}
+{"address":88,"text":"Trouver une langue","from":"en","sourceHash":"9919cd662d","state":"to-verify"}
+{"address":89,"text":"Chercher un nom ou un code…","from":"en","sourceHash":"5154c7e9bb","state":"to-verify"}
+{"address":90,"text":"Aucune langue ne correspond.","from":"en","sourceHash":"44e6dc301d","state":"to-verify"}
+{"address":91,"text":"Modifier la fiche de la langue","from":"en","sourceHash":"a285882861","state":"to-verify"}
+{"address":92,"text":"Corrigez ou ajoutez les noms de cette langue. Seules les langues qui vous intéressent et celle de votre interface sont affichées ; cherchez ci-dessous pour en ajouter une autre. Enregistrer publie une nouvelle version de la fiche sur votre PDS ; les noms que vous n’avez pas touchés sont conservés.","from":"en","sourceHash":"616bc7d3a6","state":"to-verify"}
+{"address":93,"text":"Nom en {{language}}","from":"en","sourceHash":"64bf1d7cf5","state":"to-verify"}
+{"address":94,"text":"Donnez ou corrigez le nom d’une langue en {{language}}. Choisissez la langue à nommer, puis son nom en {{language}}. Seul ce nom est modifié sur la fiche de la langue choisie, sur votre PDS.","from":"en","sourceHash":"a7b9e928e3","state":"to-verify"}
+{"address":95,"text":"Nom dans la langue elle-même","from":"en","sourceHash":"6e22bb4a74","state":"to-verify"}
+{"address":96,"text":"Ajouter le nom dans une autre langue","from":"en","sourceHash":"8dfb942b32","state":"to-verify"}
+{"address":97,"text":"Langue à nommer","from":"en","sourceHash":"0e7128f5e1","state":"to-verify"}
+{"address":98,"text":"Choisissez la langue à nommer en {{language}}…","from":"en","sourceHash":"3f08887957","state":"to-verify"}
+{"address":99,"text":"Nom","from":"en","sourceHash":"dcd1d5223f","state":"to-verify"}
+{"address":100,"text":"Nom…","from":"en","sourceHash":"17543a720e","state":"to-verify"}
+{"address":101,"text":"Retirer","from":"en","sourceHash":"c3812fc4ac","state":"to-verify"}
+{"address":102,"text":"Chargement de la fiche…","from":"en","sourceHash":"3297e071e7","state":"to-verify"}
+{"address":103,"text":"La fiche n’a pas pu être lue sur le PDS de son auteur : elle ne peut pas être modifiée pour le moment.","from":"en","sourceHash":"c2c17c3170","state":"to-verify"}
+{"address":104,"text":"Enregistrer","from":"en","sourceHash":"1509f561f2","state":"to-verify"}
+{"address":105,"text":"Écriture sur votre PDS…","from":"en","sourceHash":"3d5ca9f599","state":"to-verify"}
+{"address":106,"text":"Annuler","from":"en","sourceHash":"19766ed6cc","state":"to-verify"}
+{"address":107,"text":"La fiche n’a pas pu être écrite sur votre PDS. Réessayez.","from":"en","sourceHash":"df4202e582","state":"to-verify"}
+{"address":108,"text":"Ajouter une langue","from":"en","sourceHash":"d78f78ba89","state":"to-verify"}
+{"address":109,"text":"Créez la fiche de la langue pour pouvoir y ajouter des mots. Tout le monde pourra l’améliorer ensuite : une fiche dit qui l’a écrite, pas à qui elle appartient.","from":"en","sourceHash":"7057b73227","state":"to-verify"}
+{"address":110,"text":"Code de la langue","from":"en","sourceHash":"26dec0a3e6","state":"to-verify"}
+{"address":111,"text":"br, br-gw, oc…","from":"en","sourceHash":"1405755bc6","state":"to-verify"}
+{"address":112,"text":"Le code IETF (BCP 47) de la langue, celui qui l’identifie partout sur le web.","from":"en","sourceHash":"d04374b336","state":"to-verify"}
+{"address":113,"text":"Nom dans la langue elle-même","from":"en","sourceHash":"6e22bb4a74","state":"to-verify"}
+{"address":114,"text":"Brezhoneg…","from":"en","sourceHash":"7859e7d3fd","state":"to-verify"}
+{"address":115,"text":"Noms dans d’autres langues","from":"en","sourceHash":"e53b40a0d1","state":"to-verify"}
+{"address":116,"text":"Dans la langue","from":"en","sourceHash":"83df5abd56","state":"to-verify"}
+{"address":117,"text":"Nom","from":"en","sourceHash":"dcd1d5223f","state":"to-verify"}
+{"address":118,"text":"＋ Ajouter une traduction","from":"en","sourceHash":"b85017b7ab","state":"to-verify"}
+{"address":119,"text":"Retirer","from":"en","sourceHash":"c3812fc4ac","state":"to-verify"}
+{"address":120,"text":"Créer la fiche","from":"en","sourceHash":"8304c312b3","state":"to-verify"}
+{"address":121,"text":"Écriture sur votre PDS…","from":"en","sourceHash":"3d5ca9f599","state":"to-verify"}
+{"address":122,"text":"Annuler","from":"en","sourceHash":"19766ed6cc","state":"to-verify"}
+{"address":123,"text":"Fiche créée. En attente de son indexation par le réseau…","from":"en","sourceHash":"39defbe65f","state":"to-verify"}
+{"address":124,"text":"Ce code de langue n’est pas bien formé (exemples : « br » ou « br-gw »).","from":"en","sourceHash":"2b2c562708","state":"to-verify"}
+{"address":125,"text":"Cette langue existe déjà dans Leksis : choisissez-la dans la liste.","from":"en","sourceHash":"73e0941ba2","state":"to-verify"}
+{"address":126,"text":"Donnez le nom de la langue dans la langue elle-même.","from":"en","sourceHash":"ea847406db","state":"to-verify"}
+{"address":127,"text":"L’écriture de la fiche sur votre PDS a échoué. Réessayez.","from":"en","sourceHash":"afdbc0b01a","state":"to-verify"}
+{"address":128,"text":"Chercher dans le dictionnaire","from":"en","sourceHash":"11b5da389c","state":"to-verify"}
+{"address":129,"text":"Langue","from":"en","sourceHash":"a4fe65264e","state":"to-verify"}
+{"address":130,"text":"Toutes les langues","from":"en","sourceHash":"fb3b2acda0","state":"to-verify"}
+{"address":131,"text":"Chercher un mot…","from":"en","sourceHash":"5271a1e383","state":"to-verify"}
+{"address":132,"text":"Chercher","from":"en","sourceHash":"49c266baaa","state":"to-verify"}
+{"address":133,"text":"Résultats pour « {{query}} »","from":"en","sourceHash":"61e020e929","state":"to-verify"}
+{"address":134,"text":"dans toutes les langues","from":"en","sourceHash":"ba42a82f0f","state":"to-verify"}
+{"address":135,"text":"en {{language}}","from":"en","sourceHash":"e0e5a94021","state":"to-verify"}
+{"address":136,"text":"Aucune entrée ne correspond encore à ce mot.","from":"en","sourceHash":"ab0dbc18d5","state":"to-verify"}
+{"address":137,"text":"Leksis est jeune : chaque mot existe parce que quelqu’un l’a ajouté. Choisissez une langue ci-dessus pour ajouter celui-ci.","from":"en","sourceHash":"965781d66a","state":"to-verify"}
+{"address":138,"text":"Leksis est jeune : chaque mot existe parce que quelqu’un l’a ajouté. Pourquoi pas vous ?","from":"en","sourceHash":"e3fb042d21","state":"to-verify"}
+{"address":139,"text":"{{count}} entrées correspondent.","from":"en","sourceHash":"ff33475cf3","state":"to-verify"}
+{"address":140,"text":"{{count}} entrée correspond.","from":"en","sourceHash":"b972f3c046","state":"to-verify"}
+{"address":141,"text":"Résultats à afficher","from":"en","sourceHash":"b3ca4d751a","state":"to-verify"}
+{"address":142,"text":"Tout ({{n}})","from":"en","sourceHash":"9e89550545","state":"to-verify"}
+{"address":143,"text":"Vedettes ({{n}})","from":"en","sourceHash":"223c33ccbe","state":"to-verify"}
+{"address":144,"text":"Formes ({{n}})","from":"en","sourceHash":"c67d7aa60e","state":"to-verify"}
+{"address":145,"text":"formes trouvées :","from":"en","sourceHash":"f8e9563961","state":"to-verify"}
+{"address":146,"text":"forme trouvée :","from":"en","sourceHash":"cf4f804a6c","state":"to-verify"}
+{"address":147,"text":"Produite par les règles de flexion de cette langue.","from":"en","sourceHash":"4530cc4ded","state":"to-verify"}
+{"address":148,"text":"Le dictionnaire n’a pas répondu à la recherche. Réessayez dans un instant.","from":"en","sourceHash":"521363e01f","state":"to-verify"}
+{"address":149,"text":"Les recherches venant de votre réseau arrivent plus vite que le dictionnaire n’y répond. Attendez quelques secondes et cherchez à nouveau.","from":"en","sourceHash":"7855194abd","state":"to-verify"}
+{"address":150,"text":"Publication de votre entrée. Elle apparaîtra ici dès que le réseau l’aura indexée, en général en moins d’une minute.","from":"en","sourceHash":"2f2ee519d9","state":"to-verify"}
+{"address":151,"text":"Traduire en","from":"en","sourceHash":"f83edd8c38","state":"to-verify"}
+{"address":152,"text":"Sans traduction","from":"en","sourceHash":"97b00b2843","state":"to-verify"}
+{"address":153,"text":"Que chercher","from":"en","sourceHash":"b91683b0e6","state":"to-verify"}
+{"address":154,"text":"Mots","from":"en","sourceHash":"0a8be89a52","state":"to-verify"}
+{"address":155,"text":"Langues","from":"en","sourceHash":"318655cea4","state":"to-verify"}
+{"address":156,"text":"Sources","from":"en","sourceHash":"caf85b0888","state":"to-verify"}
+{"address":157,"text":"Langues correspondant à « {{query}} »","from":"en","sourceHash":"723e9286b0","state":"to-verify"}
+{"address":158,"text":"Aucune langue ne porte ce nom ni ce code.","from":"en","sourceHash":"4d86207d93","state":"to-verify"}
+{"address":159,"text":"Une langue se trouve par son propre nom, par son nom dans la langue de votre interface ou par son code.","from":"en","sourceHash":"f6d3352c13","state":"to-verify"}
+{"address":160,"text":"Sources correspondant à « {{query}} »","from":"en","sourceHash":"9d5db87ebe","state":"to-verify"}
+{"address":161,"text":"Aucune source ne correspond encore.","from":"en","sourceHash":"cc0faa6eb4","state":"to-verify"}
+{"address":162,"text":"Un ouvrage peut être trouvé dès que quelqu’un l’a décrit. C’est de cette description que vient chaque référence qui le cite.","from":"en","sourceHash":"5a4b9e5dfe","state":"to-verify"}
+{"address":163,"text":"Les sources n’ont pas pu être chargées. Réessayez dans un instant.","from":"en","sourceHash":"e329a61c8e","state":"to-verify"}
+{"address":164,"text":"langue principale","from":"en","sourceHash":"6801aad6c7","state":"to-verify"}
+{"address":165,"text":"Publication de votre source. Elle apparaîtra ici dès que le réseau l’aura indexée, en général en moins d’une minute.","from":"en","sourceHash":"1e4a6423a9","state":"to-verify"}
+{"address":166,"text":"Que voulez-vous ajouter ?","from":"en","sourceHash":"d3721e7a4b","state":"to-verify"}
+{"address":167,"text":"Ce que vous ajoutez est une fiche conservée sur votre PDS. Tout le monde pourra l’améliorer ensuite : une fiche dit qui l’a écrite, pas à qui elle appartient.","from":"en","sourceHash":"938aeb6645","state":"to-verify"}
+{"address":168,"text":"Un mot","from":"en","sourceHash":"d6d0977570","state":"to-verify"}
+{"address":169,"text":"Une entrée : ses graphies, ses catégories grammaticales et ses définitions.","from":"en","sourceHash":"eba5d80a29","state":"to-verify"}
+{"address":170,"text":"Une langue","from":"en","sourceHash":"ec5274edf4","state":"to-verify"}
+{"address":171,"text":"Une langue que Leksis ne connaît pas encore, avec son nom dans la langue elle-même et dans celles que vous parlez.","from":"en","sourceHash":"2f9ddde91c","state":"to-verify"}
+{"address":172,"text":"Une source","from":"en","sourceHash":"1a1345c5e0","state":"to-verify"}
+{"address":173,"text":"Un ouvrage dont on peut tirer des exemples, décrit une seule fois pour que toutes les entrées qui le citent donnent la même référence.","from":"en","sourceHash":"02b984870c","state":"to-verify"}
+{"address":174,"text":"Ajouter une langue","from":"en","sourceHash":"d78f78ba89","state":"to-verify"}
+{"address":175,"text":"Décrire une source","from":"en","sourceHash":"a0c2f93c9f","state":"to-verify"}
+{"address":176,"text":"← Choisir autre chose","from":"en","sourceHash":"7c7a9cbb00","state":"to-verify"}
+{"address":177,"text":"Annuler","from":"en","sourceHash":"19766ed6cc","state":"to-verify"}
+{"address":178,"text":"« {{query}} » en {{language}}","from":"en","sourceHash":"773f75d610","state":"to-verify"}
+{"address":179,"text":"Mots de même sens que « {{query}} »","from":"en","sourceHash":"f850070aaa","state":"to-verify"}
+{"address":180,"text":"de {{from}} vers {{to}}","from":"en","sourceHash":"99dd371200","state":"to-verify"}
+{"address":181,"text":"Choisissez la langue de votre recherche : pour traduire, il faut savoir de quelle langue vient le mot.","from":"en","sourceHash":"34dfba8268","state":"to-verify"}
+{"address":182,"text":"Recherche dans le réseau…","from":"en","sourceHash":"5a3f1b27df","state":"to-verify"}
+{"address":183,"text":"Le dictionnaire n’a pas répondu à la recherche de traductions. Réessayez dans un instant.","from":"en","sourceHash":"049febb34b","state":"to-verify"}
+{"address":184,"text":"Aucune entrée ne correspond encore à ce mot.","from":"en","sourceHash":"ab0dbc18d5","state":"to-verify"}
+{"address":185,"text":"Rien à traduire : essayez une autre graphie, ou ajoutez d’abord le mot.","from":"en","sourceHash":"fce6528aa7","state":"to-verify"}
+{"address":186,"text":"La définition de ce sens n’a pas pu être lue sur le PDS de son auteur.","from":"en","sourceHash":"b0f1870d0c","state":"to-verify"}
+{"address":187,"text":"Aucun équivalent enregistré pour ce sens.","from":"en","sourceHash":"7bd2187f55","state":"to-verify"}
+{"address":188,"text":"proposer une correction","from":"en","sourceHash":"4389c0fcf2","state":"to-verify"}
+{"address":189,"text":"L’entrée de ce mot n’a pas pu être lue sur le PDS de son auteur : la relation ne peut pas être modifiée ici. Réessayez dans un moment, ou ouvrez la page de l’entrée.","from":"en","sourceHash":"190313e401","state":"to-verify"}
+{"address":190,"text":"Votre correction est publiée. Relancez la recherche dans un instant : ces résultats ont été calculés avant qu’elle n’atteigne le réseau.","from":"en","sourceHash":"010006e88d","state":"to-verify"}
+{"address":191,"text":"directe","from":"en","sourceHash":"d15690f08a","state":"to-verify"}
+{"address":192,"text":"par {{word}}","from":"en","sourceHash":"710e57a376","state":"to-verify"}
+{"address":193,"text":"par {{word}} +{{count}}","from":"en","sourceHash":"182117f252","state":"to-verify"}
+{"address":194,"text":"tous les sens","from":"en","sourceHash":"9ecf9000b8","state":"to-verify"}
+{"address":195,"text":"Le mot dans son ensemble","from":"en","sourceHash":"f9e2adcaa4","state":"to-verify"}
+{"address":196,"text":"Traductions","from":"en","sourceHash":"266a41b90d","state":"to-verify"}
+{"address":197,"text":"Synonymes","from":"en","sourceHash":"181e7ec5a2","state":"to-verify"}
+{"address":198,"text":"Antonymes","from":"en","sourceHash":"b3f05ba1d9","state":"to-verify"}
+{"address":199,"text":"contraire","from":"en","sourceHash":"d9f62c2ad0","state":"to-verify"}
+{"address":200,"text":"détails","from":"en","sourceHash":"41ffd8b76a","state":"to-verify"}
+{"address":201,"text":"Lecture de la fiche…","from":"en","sourceHash":"b952f086bf","state":"to-verify"}
+{"address":202,"text":"Aucune remarque sur cette affirmation.","from":"en","sourceHash":"4fc25b93c7","state":"to-verify"}
+{"address":203,"text":"Voir la fiche source de cette relation ↗","from":"en","sourceHash":"89cbedfd96","state":"to-verify"}
+{"address":204,"text":"L’entrée de ce mot n’est pas indexée : la graphie vient de la fiche de la relation.","from":"en","sourceHash":"bef11d7d53","state":"to-verify"}
+{"address":205,"text":"Relations à réparer","from":"en","sourceHash":"876cf13b70","state":"to-verify"}
+{"address":206,"text":"Rien ne garantit plus ces affirmations : elles restent hors des traductions jusqu’à ce que quelqu’un les confirme.","from":"en","sourceHash":"71d190536a","state":"to-verify"}
+{"address":207,"text":"entrée remaniée","from":"en","sourceHash":"5e82db99c6","state":"to-verify"}
+{"address":208,"text":"entrée non indexée","from":"en","sourceHash":"8e1bcc1799","state":"to-verify"}
+{"address":209,"text":"trop large","from":"en","sourceHash":"92fe1bdc1c","state":"to-verify"}
+{"address":210,"text":"modifier","from":"en","sourceHash":"262121c537","state":"to-verify"}
+{"address":211,"text":"confirmer","from":"en","sourceHash":"446816f716","state":"to-verify"}
+{"address":212,"text":"＋ relier ce sens","from":"en","sourceHash":"24b9b6d47c","state":"to-verify"}
+{"address":213,"text":"Affirmez que ce sens correspond à un mot d’une autre langue, à un synonyme ou à son contraire.","from":"en","sourceHash":"2410b7981f","state":"to-verify"}
+{"address":214,"text":"Publication sur le réseau. Cette relation apparaîtra ici une fois indexée.","from":"en","sourceHash":"67deab5b6f","state":"to-verify"}
+{"address":215,"text":"Relier « {{word}} » à un autre mot","from":"en","sourceHash":"92e6b62346","state":"to-verify"}
+{"address":216,"text":"Modifier cette relation de « {{word}} »","from":"en","sourceHash":"9f6dc5eae5","state":"to-verify"}
+{"address":217,"text":"L’affirmation sera une fiche conservée sur votre PDS, qui désigne les deux entrées telles qu’elles sont aujourd’hui. Elle est symétrique : vous n’ajoutez pas une traduction à un mot, vous dites que deux sens se correspondent.","from":"en","sourceHash":"0eb3ed0f87","state":"to-verify"}
+{"address":218,"text":"Cette relation est mise de côté parce qu’une entrée a changé depuis son écriture. Choisissez de nouveau les sens qu’elle désigne aujourd’hui et publiez-la pour la rétablir.","from":"en","sourceHash":"f3999f0828","state":"to-verify"}
+{"address":219,"text":"Qu’affirmez-vous ?","from":"en","sourceHash":"49ce12cd86","state":"to-verify"}
+{"address":220,"text":"Ils ont le même sens","from":"en","sourceHash":"112c7618e5","state":"to-verify"}
+{"address":221,"text":"Ils sont contraires","from":"en","sourceHash":"d1b8a6e1c7","state":"to-verify"}
+{"address":222,"text":"Traduire et donner un synonyme, c’est affirmer la même chose : un synonyme est une traduction au sein d’une même langue. Seules ces relations sont suivies pour enchaîner les traductions.","from":"en","sourceHash":"bedd6d071d","state":"to-verify"}
+{"address":223,"text":"Enregistrée et affichée pour les deux mots, mais jamais suivie pour enchaîner les traductions : un contraire inverse le sens.","from":"en","sourceHash":"7b408fbfae","state":"to-verify"}
+{"address":224,"text":"Quels sens de « {{word}} »","from":"en","sourceHash":"3615859947","state":"to-verify"}
+{"address":225,"text":"L’autre mot","from":"en","sourceHash":"1304e548cf","state":"to-verify"}
+{"address":226,"text":"Choisissez sa langue. Pour un synonyme ou un contraire, la même.","from":"en","sourceHash":"4bcda267b5","state":"to-verify"}
+{"address":227,"text":"changer de langue","from":"en","sourceHash":"769125155b","state":"to-verify"}
+{"address":228,"text":"Mot","from":"en","sourceHash":"3a2860ece5","state":"to-verify"}
+{"address":229,"text":"Commencez à taper une graphie…","from":"en","sourceHash":"e2baa44953","state":"to-verify"}
+{"address":230,"text":"Aucune entrée n’a encore cette graphie. Elle doit exister pour pouvoir être reliée.","from":"en","sourceHash":"8062bb4165","state":"to-verify"}
+{"address":231,"text":"changer de mot","from":"en","sourceHash":"62a1f30165","state":"to-verify"}
+{"address":232,"text":"Lecture des sens de cette entrée…","from":"en","sourceHash":"acf292c1cf","state":"to-verify"}
+{"address":233,"text":"Quels sens","from":"en","sourceHash":"e30c9fb8e9","state":"to-verify"}
+{"address":234,"text":"Toute l’entrée","from":"en","sourceHash":"033e4d9f23","state":"to-verify"}
+{"address":235,"text":"Tous les sens, y compris ceux ajoutés plus tard. C’est l’affirmation la plus large, et la plus vite dépassée.","from":"en","sourceHash":"73a745c835","state":"to-verify"}
+{"address":236,"text":"Remarques (facultatif)","from":"en","sourceHash":"be225658ea","state":"to-verify"}
+{"address":237,"text":"Des réserves sur l’affirmation elle-même : une équivalence partielle, un registre où elle vaut. Une par ligne. Conservées sur la fiche, pas dans l’index.","from":"en","sourceHash":"7e9c685fd1","state":"to-verify"}
+{"address":238,"text":"Seulement dans la langue juridique.","from":"en","sourceHash":"87d1dedcfc","state":"to-verify"}
+{"address":239,"text":"Annuler","from":"en","sourceHash":"19766ed6cc","state":"to-verify"}
+{"address":240,"text":"Publier","from":"en","sourceHash":"859390eb49","state":"to-verify"}
+{"address":241,"text":"Publication…","from":"en","sourceHash":"582e0f1aba","state":"to-verify"}
+{"address":242,"text":"Retirer ma fiche","from":"en","sourceHash":"ee40cb2ac9","state":"to-verify"}
+{"address":243,"text":"Supprime votre fiche de votre PDS. Si quelqu’un avait publié une version antérieure de cette relation, elle redevient l’actuelle : retirer la vôtre ne supprime pas la relation.","from":"en","sourceHash":"f3a92265c0","state":"to-verify"}
+{"address":244,"text":"Retrait…","from":"en","sourceHash":"fd1fd7ba0c","state":"to-verify"}
+{"address":245,"text":"Cette adresse ne correspond plus à aucun sens de l’entrée d’aujourd’hui, c’est pourquoi la relation est mise de côté. Choisissez les sens qu’elle désigne maintenant.","from":"en","sourceHash":"dec631a0d0","state":"to-verify"}
+{"address":246,"text":"Vaut pour {{count}} sens.","from":"en","sourceHash":"dabc95c113","state":"to-verify"}
+{"address":247,"text":"Vaut pour les {{count}} sens : une affirmation large, dépassée dès que l’une des entrées gagne un sens.","from":"en","sourceHash":"ed1706c6cc","state":"to-verify"}
+{"address":248,"text":"Une relation a exactement deux côtés.","from":"en","sourceHash":"a82f9f79df","state":"to-verify"}
+{"address":249,"text":"L’un des côtés ne désigne pas une fiche.","from":"en","sourceHash":"37c8ff3712","state":"to-verify"}
+{"address":250,"text":"Le code de langue de l’un des côtés n’est pas bien formé.","from":"en","sourceHash":"07044d6bc1","state":"to-verify"}
+{"address":251,"text":"L’un des côtés désigne des sens qui ne peuvent pas exister.","from":"en","sourceHash":"e7a861a73c","state":"to-verify"}
+{"address":252,"text":"Les deux côtés désignent les mêmes sens de la même entrée : cela n’affirme rien.","from":"en","sourceHash":"016e1dfe13","state":"to-verify"}
+{"address":253,"text":"La fiche de cette relation n’a pas pu être lue : la modifier effacerait ses éventuelles remarques. Réessayez dans un moment.","from":"en","sourceHash":"ed16461e07","state":"to-verify"}
+{"address":254,"text":"La fiche n’a pas pu être écrite sur votre PDS. Réessayez.","from":"en","sourceHash":"d80b61d4b8","state":"to-verify"}
+{"address":255,"text":"La fiche n’a pas pu être supprimée de votre PDS. Réessayez.","from":"en","sourceHash":"4a200cee70","state":"to-verify"}
+{"address":256,"text":"Mots apparentés","from":"en","sourceHash":"340a54b5c5","state":"to-verify"}
+{"address":257,"text":"Les mots qui partagent une origine historique avec celui-ci. La suite de formes qui les relie se raconte dans l’étymologie ; ici, c’est la partie que le dictionnaire sait suivre, et il atteint ainsi des mots que personne n’a reliés directement à celui-ci.","from":"en","sourceHash":"9a3ca3c91b","state":"to-verify"}
+{"address":258,"text":"Aucun mot apparenté n’est encore enregistré. Si vous en connaissez un, dans n’importe quelle langue, même ancienne ou reconstruite, reliez les deux.","from":"en","sourceHash":"0b4c3535d3","state":"to-verify"}
+{"address":259,"text":"affirmé directement","from":"en","sourceHash":"64ccdaaffe","state":"to-verify"}
+{"address":260,"text":"par {{count}} affirmation","from":"en","sourceHash":"e19690b339","state":"to-verify"}
+{"address":261,"text":"par {{count}} affirmations","from":"en","sourceHash":"87c5f8f1da","state":"to-verify"}
+{"address":262,"text":"La distance compte les affirmations entre deux mots. Elle dit comment le dictionnaire est arrivé là, pas si les mots sont proches parents.","from":"en","sourceHash":"8fc74a49b7","state":"to-verify"}
+{"address":263,"text":"Ce réseau est trop grand pour être montré en entier : seule une partie est affichée.","from":"en","sourceHash":"6fb9bc12a1","state":"to-verify"}
+{"address":264,"text":"Reliés par","from":"en","sourceHash":"8ad29cc3d6","state":"to-verify"}
+{"address":265,"text":"avec","from":"en","sourceHash":"0695b563ac","state":"to-verify"}
+{"address":266,"text":"détails","from":"en","sourceHash":"41ffd8b76a","state":"to-verify"}
+{"address":267,"text":"Lecture de la fiche…","from":"en","sourceHash":"b952f086bf","state":"to-verify"}
+{"address":268,"text":"Aucune remarque sur cette affirmation.","from":"en","sourceHash":"4fc25b93c7","state":"to-verify"}
+{"address":269,"text":"Voir la fiche source de cette parenté ↗","from":"en","sourceHash":"b7bbccf1ec","state":"to-verify"}
+{"address":270,"text":"L’entrée de ce mot n’est pas indexée : la graphie vient de la fiche de la parenté.","from":"en","sourceHash":"e292903e24","state":"to-verify"}
+{"address":271,"text":"＋ ajouter un mot apparenté","from":"en","sourceHash":"6fe9eb01b0","state":"to-verify"}
+{"address":272,"text":"Affirmez que ce mot et un autre partagent une origine historique.","from":"en","sourceHash":"4b9fca3f48","state":"to-verify"}
+{"address":273,"text":"Parentés à réparer","from":"en","sourceHash":"2f7179d63b","state":"to-verify"}
+{"address":274,"text":"Rien ne garantit plus ces affirmations : elles restent hors du réseau jusqu’à ce que quelqu’un les confirme.","from":"en","sourceHash":"d41da5b534","state":"to-verify"}
+{"address":275,"text":"entrée retirée","from":"en","sourceHash":"2c78b555bd","state":"to-verify"}
+{"address":276,"text":"entrée non indexée","from":"en","sourceHash":"8e1bcc1799","state":"to-verify"}
+{"address":277,"text":"modifier","from":"en","sourceHash":"262121c537","state":"to-verify"}
+{"address":278,"text":"confirmer","from":"en","sourceHash":"446816f716","state":"to-verify"}
+{"address":279,"text":"Publication sur le réseau. Ce mot apparenté apparaîtra ici une fois indexé.","from":"en","sourceHash":"ca34b0c2d5","state":"to-verify"}
+{"address":280,"text":"Ajouter un mot apparenté à « {{word}} »","from":"en","sourceHash":"002728fdc8","state":"to-verify"}
+{"address":281,"text":"Modifier ce mot apparenté à « {{word}} »","from":"en","sourceHash":"704e8c3364","state":"to-verify"}
+{"address":282,"text":"L’affirmation sera une fiche conservée sur votre PDS, qui désigne les deux entrées. Elle est symétrique et ne dit qu’une chose : ces deux mots partagent une origine historique. Lequel est venu d’abord, et par quel chemin, se raconte dans l’étymologie de chaque entrée.","from":"en","sourceHash":"dc88cc8c17","state":"to-verify"}
+{"address":283,"text":"Cette parenté est mise de côté parce que l’une de ses entrées n’est plus lisible. Choisissez de nouveau le mot qu’elle désigne aujourd’hui et publiez-la pour la rétablir.","from":"en","sourceHash":"b6fddb2c3d","state":"to-verify"}
+{"address":284,"text":"L’autre mot","from":"en","sourceHash":"1304e548cf","state":"to-verify"}
+{"address":285,"text":"Choisissez sa langue. La même langue convient aussi : deux mots d’une langue peuvent venir d’une même origine par des chemins différents.","from":"en","sourceHash":"1acf82bb74","state":"to-verify"}
+{"address":286,"text":"changer de langue","from":"en","sourceHash":"769125155b","state":"to-verify"}
+{"address":287,"text":"Mot","from":"en","sourceHash":"3a2860ece5","state":"to-verify"}
+{"address":288,"text":"Commencez à taper une graphie…","from":"en","sourceHash":"e2baa44953","state":"to-verify"}
+{"address":289,"text":"Aucune entrée n’a encore cette graphie. Elle doit exister pour pouvoir être reliée, y compris une forme ancienne ou reconstruite, qui est une entrée de sa propre langue comme une autre.","from":"en","sourceHash":"1fd2afd5a8","state":"to-verify"}
+{"address":290,"text":"changer de mot","from":"en","sourceHash":"62a1f30165","state":"to-verify"}
+{"address":291,"text":"Remarques (facultatif)","from":"en","sourceHash":"be225658ea","state":"to-verify"}
+{"address":292,"text":"Une source, une parenté discutée, ou le mécanisme si vous le connaissez. Une remarque par ligne. Conservées sur la fiche, pas dans l’index.","from":"en","sourceHash":"908ca06108","state":"to-verify"}
+{"address":293,"text":"Emprunté plutôt qu’hérité ; voir Matasović 2009.","from":"en","sourceHash":"4e7b90bf03","state":"to-verify"}
+{"address":294,"text":"Annuler","from":"en","sourceHash":"19766ed6cc","state":"to-verify"}
+{"address":295,"text":"Publier","from":"en","sourceHash":"859390eb49","state":"to-verify"}
+{"address":296,"text":"Publication…","from":"en","sourceHash":"582e0f1aba","state":"to-verify"}
+{"address":297,"text":"Retirer ma fiche","from":"en","sourceHash":"ee40cb2ac9","state":"to-verify"}
+{"address":298,"text":"Supprime votre fiche de votre PDS. Si quelqu’un avait publié une version antérieure de cette parenté, elle redevient l’actuelle : retirer la vôtre ne supprime pas la parenté.","from":"en","sourceHash":"fbfe1aab56","state":"to-verify"}
+{"address":299,"text":"Retrait…","from":"en","sourceHash":"fd1fd7ba0c","state":"to-verify"}
+{"address":300,"text":"Une parenté a exactement deux côtés.","from":"en","sourceHash":"a3caddd9a8","state":"to-verify"}
+{"address":301,"text":"L’un des côtés ne désigne pas une fiche.","from":"en","sourceHash":"37c8ff3712","state":"to-verify"}
+{"address":302,"text":"Le code de langue de l’un des côtés n’est pas bien formé.","from":"en","sourceHash":"07044d6bc1","state":"to-verify"}
+{"address":303,"text":"Les deux côtés désignent la même entrée : un mot partage toujours son origine avec lui-même, cela n’affirme rien.","from":"en","sourceHash":"e09a9f3a0c","state":"to-verify"}
+{"address":304,"text":"La fiche de cette parenté n’a pas pu être lue : la modifier effacerait ses éventuelles remarques. Réessayez dans un moment.","from":"en","sourceHash":"e63e17c688","state":"to-verify"}
+{"address":305,"text":"La fiche n’a pas pu être écrite sur votre PDS. Réessayez.","from":"en","sourceHash":"d80b61d4b8","state":"to-verify"}
+{"address":306,"text":"La fiche n’a pas pu être supprimée de votre PDS. Réessayez.","from":"en","sourceHash":"4a200cee70","state":"to-verify"}
+{"address":307,"text":"Ajouter « {{word}} » en {{language}}","from":"en","sourceHash":"f2a0f46a85","state":"to-verify"}
+{"address":308,"text":"Ajouter « {{word}} » à une langue","from":"en","sourceHash":"9822d7e439","state":"to-verify"}
+{"address":309,"text":"Langue","from":"en","sourceHash":"a4fe65264e","state":"to-verify"}
+{"address":310,"text":"Choisissez une langue…","from":"en","sourceHash":"211589eb03","state":"to-verify"}
+{"address":311,"text":"L’entrée sera une fiche conservée sur votre PDS, d’où le réseau l’indexe. Tout le monde pourra l’améliorer ensuite : une fiche dit qui l’a écrite, pas à qui elle appartient.","from":"en","sourceHash":"cd6b2b19cb","state":"to-verify"}
+{"address":312,"text":"Graphies","from":"en","sourceHash":"99ae59639a","state":"to-verify"}
+{"address":313,"text":"Toutes les formes écrites valables, y compris les variantes anciennes ou régionales.","from":"en","sourceHash":"8e5b259b9e","state":"to-verify"}
+{"address":314,"text":"Graphie","from":"en","sourceHash":"3274f56423","state":"to-verify"}
+{"address":315,"text":"＋ Ajouter une graphie","from":"en","sourceHash":"713af98c8e","state":"to-verify"}
+{"address":316,"text":"Retirer","from":"en","sourceHash":"c3812fc4ac","state":"to-verify"}
+{"address":317,"text":"Prononciation (API)","from":"en","sourceHash":"cd3f66bb62","state":"to-verify"}
+{"address":318,"text":"Transcription dans l’alphabet phonétique international.","from":"en","sourceHash":"0b899652e7","state":"to-verify"}
+{"address":319,"text":"[ˈbrɛːzɔ̃nɛk]","from":"en","sourceHash":"e09edd656e","state":"to-verify"}
+{"address":320,"text":"{{count}} entrée a déjà cette graphie dans cette langue. Avant de publier, vérifiez qu’il ne s’agit pas du même mot.","from":"en","sourceHash":"297e9ef2b6","state":"to-verify"}
+{"address":321,"text":"{{count}} entrées ont déjà cette graphie dans cette langue. Avant de publier, vérifiez qu’il ne s’agit pas du même mot.","from":"en","sourceHash":"d6c53826d1","state":"to-verify"}
+{"address":322,"text":"▾ aperçu","from":"en","sourceHash":"661e212a69","state":"to-verify"}
+{"address":323,"text":"▴ masquer","from":"en","sourceHash":"2d9296ddd6","state":"to-verify"}
+{"address":324,"text":"Catégories grammaticales","from":"en","sourceHash":"91b008f2c6","state":"to-verify"}
+{"address":325,"text":"Les catégories grammaticales du mot, parmi celles que cette langue a déclarées. Chacune porte le nom que cette langue lui donne.","from":"en","sourceHash":"1526d7eeaa","state":"to-verify"}
+{"address":326,"text":"Ajouter cette catégorie","from":"en","sourceHash":"5480069f82","state":"to-verify"}
+{"address":327,"text":"Retirer cette catégorie","from":"en","sourceHash":"437b86d7f3","state":"to-verify"}
+{"address":328,"text":"Cette langue n’a encore déclaré aucun vocabulaire grammatical. Déclarez-le depuis la page de la langue, ou écrivez une balise ci-dessous.","from":"en","sourceHash":"df390923e3","state":"to-verify"}
+{"address":329,"text":"Balise","from":"en","sourceHash":"1503916a2a","state":"to-verify"}
+{"address":330,"text":"NOUN|Gender=Fem","from":"en","sourceHash":"aa5a4c481f","state":"to-verify"}
+{"address":331,"text":"Pour une balise que cette langue n’a pas encore nommée : celle d’un robot, ou une que vous allez déclarer. Elle s’affichera telle quelle jusqu’à ce que quelqu’un lui donne un nom ici.","from":"en","sourceHash":"ff7569db0c","state":"to-verify"}
+{"address":332,"text":"Définitions","from":"en","sourceHash":"8775bbb39c","state":"to-verify"}
+{"address":333,"text":"Définition","from":"en","sourceHash":"9813fafb09","state":"to-verify"}
+{"address":334,"text":"Écrite dans la langue elle-même…","from":"en","sourceHash":"70943b3344","state":"to-verify"}
+{"address":335,"text":"＋ Ajouter une définition","from":"en","sourceHash":"191d67153d","state":"to-verify"}
+{"address":336,"text":"Retirer","from":"en","sourceHash":"c3812fc4ac","state":"to-verify"}
+{"address":337,"text":"À compléter","from":"en","sourceHash":"f18b96b68d","state":"to-verify"}
+{"address":338,"text":"Ce qu’il reste à faire sur cette version, une tâche par ligne, pour que chacun suive les siennes. Les relecteurs les voient sur l’entrée ; une liste vide signale une entrée complète.","from":"en","sourceHash":"822c5aae15","state":"to-verify"}
+{"address":339,"text":"Tâche à faire","from":"en","sourceHash":"cf5cff3a10","state":"to-verify"}
+{"address":340,"text":"p. ex. vérifier les définitions dans la source","from":"en","sourceHash":"7ffadc3f3b","state":"to-verify"}
+{"address":341,"text":"＋ Ajouter une tâche","from":"en","sourceHash":"9926ced10f","state":"to-verify"}
+{"address":342,"text":"Retirer","from":"en","sourceHash":"c3812fc4ac","state":"to-verify"}
+{"address":343,"text":"Les exemples, les enregistrements et les formes dialectales viendront dans de prochaines étapes.","from":"en","sourceHash":"8d19155190","state":"to-verify"}
+{"address":344,"text":"Annuler","from":"en","sourceHash":"19766ed6cc","state":"to-verify"}
+{"address":345,"text":"Créer l’entrée","from":"en","sourceHash":"69d767e8de","state":"to-verify"}
+{"address":346,"text":"Proposer des modifications à « {{word}} »","from":"en","sourceHash":"1449050120","state":"to-verify"}
+{"address":347,"text":"Votre proposition est publiée sous forme de fiche sur votre PDS et devient la version actuelle de l’entrée. La version précédente est archivée, jamais perdue.","from":"en","sourceHash":"d1f64a9e05","state":"to-verify"}
+{"address":348,"text":"Écrites dans la langue elle-même. Rangez-les avec les flèches : ↑ ↓ déplacent une définition dans la liste (d’un groupe à l’autre aussi), → l’emboîte d’un niveau, ← la remonte, sur trois niveaux au plus, numérotés comme dans un dictionnaire (A. I. 1.). Un titre qui a des sous-sens porte ses propres notes, mais pas de texte.","from":"en","sourceHash":"996260c320","state":"to-verify"}
+{"address":349,"text":"Ces définitions ne forment pas encore une hiérarchie valable : chaque sens le plus profond doit avoir son texte.","from":"en","sourceHash":"88d16230d6","state":"to-verify"}
+{"address":350,"text":"Un titre au-dessus des sens emboîtés dessous. Ses notes valent pour tous : écrivez par exemple « v. t. » ou « verbe transitif » une fois ici plutôt qu’à chaque sens.","from":"en","sourceHash":"4fe78b0dc3","state":"to-verify"}
+{"address":351,"text":"groupe","from":"en","sourceHash":"e4987bff41","state":"to-verify"}
+{"address":352,"text":"Note libre","from":"en","sourceHash":"d8582d408e","state":"to-verify"}
+{"address":353,"text":"Une remarque qui n’est ni une étiquette ni une définition…","from":"en","sourceHash":"b4e3233473","state":"to-verify"}
+{"address":354,"text":"＋ Ajouter une note libre","from":"en","sourceHash":"6451266ab2","state":"to-verify"}
+{"address":355,"text":"Retirer","from":"en","sourceHash":"c3812fc4ac","state":"to-verify"}
+{"address":356,"text":"Autres formes","from":"en","sourceHash":"34e221c7e5","state":"to-verify"}
+{"address":357,"text":"D’autres formes grammaticales : pluriel, gérondif, état construit… Chacune est une graphie accompagnée des balises qui disent de quelle forme il s’agit, les mêmes que pour les catégories. On peut chercher une forme fléchie : elle ramène à cette entrée.","from":"en","sourceHash":"b84e611f1f","state":"to-verify"}
+{"address":358,"text":"Forme","from":"en","sourceHash":"2e0e960ab3","state":"to-verify"}
+{"address":359,"text":"p. ex. bugale","from":"en","sourceHash":"effcbe3499","state":"to-verify"}
+{"address":360,"text":"Retirer cette forme","from":"en","sourceHash":"b4db586c96","state":"to-verify"}
+{"address":361,"text":"＋ Ajouter une forme","from":"en","sourceHash":"95d1d1530c","state":"to-verify"}
+{"address":362,"text":"Notes","from":"en","sourceHash":"8a7525b149","state":"to-verify"}
+{"address":363,"text":"Des notes libres affichées sous les définitions : usage, provenance, remarques de rédaction.","from":"en","sourceHash":"bfe0c281ab","state":"to-verify"}
+{"address":364,"text":"Note","from":"en","sourceHash":"d8da2c49df","state":"to-verify"}
+{"address":365,"text":"Une remarque sur toute l’entrée…","from":"en","sourceHash":"a966e37f92","state":"to-verify"}
+{"address":366,"text":"＋ Ajouter une note","from":"en","sourceHash":"8a834d1235","state":"to-verify"}
+{"address":367,"text":"Retirer","from":"en","sourceHash":"c3812fc4ac","state":"to-verify"}
+{"address":368,"text":"Références","from":"en","sourceHash":"69824d3b0e","state":"to-verify"}
+{"address":369,"text":"Les sources de cette entrée, affichées en bas. Chacune a un texte et, si vous voulez, un lien.","from":"en","sourceHash":"84a8f6ec6e","state":"to-verify"}
+{"address":370,"text":"Référence","from":"en","sourceHash":"71bf90935f","state":"to-verify"}
+{"address":371,"text":"p. ex. Favereau, Dict. bret., 1992","from":"en","sourceHash":"429837286e","state":"to-verify"}
+{"address":372,"text":"Lien de la référence","from":"en","sourceHash":"553c123e73","state":"to-verify"}
+{"address":373,"text":"https:// (facultatif)","from":"en","sourceHash":"a3ba37b272","state":"to-verify"}
+{"address":374,"text":"Retirer cette référence","from":"en","sourceHash":"0ca8ca413b","state":"to-verify"}
+{"address":375,"text":"＋ Ajouter une référence","from":"en","sourceHash":"8a2c1502c6","state":"to-verify"}
+{"address":376,"text":"Publication…","from":"en","sourceHash":"582e0f1aba","state":"to-verify"}
+{"address":377,"text":"Publier la proposition","from":"en","sourceHash":"00b1a0eb70","state":"to-verify"}
+{"address":378,"text":"L’entrée n’a pas pu être écrite sur votre PDS. Réessayez.","from":"en","sourceHash":"64726965d2","state":"to-verify"}
+{"address":379,"text":"Monter","from":"en","sourceHash":"c66feb5eb8","state":"to-verify"}
+{"address":380,"text":"Descendre","from":"en","sourceHash":"40bb50da16","state":"to-verify"}
+{"address":381,"text":"Emboîter d’un niveau","from":"en","sourceHash":"33b4787102","state":"to-verify"}
+{"address":382,"text":"Remonter d’un niveau","from":"en","sourceHash":"759787fef9","state":"to-verify"}
+{"address":383,"text":"Garder ainsi","from":"en","sourceHash":"98efcb9aab","state":"to-verify"}
+{"address":384,"text":"Abandonner cette catégorie","from":"en","sourceHash":"747200f525","state":"to-verify"}
+{"address":385,"text":"Effacer la balise de cette forme","from":"en","sourceHash":"2af631b79d","state":"to-verify"}
+{"address":386,"text":"Balise de cette forme, saisie à la main","from":"en","sourceHash":"c9bcc05def","state":"to-verify"}
+{"address":387,"text":"Valider","from":"en","sourceHash":"b6f6f3ad07","state":"to-verify"}
+{"address":388,"text":"Étymologie","from":"en","sourceHash":"205245c40b","state":"to-verify"}
+{"address":389,"text":"D’où vient le mot, en prose, dans la langue de l’entrée, un paragraphe par cadre. Les dates, les doutes et les désaccords entre sources ont leur place ici : l’histoire d’un mot tient rarement dans un formulaire. Pour affirmer que ce mot et un autre partagent une origine, de façon que le dictionnaire puisse la suivre, ajoutez plutôt un mot apparenté sur la page de l’entrée.","from":"en","sourceHash":"6cc1db2a2b","state":"to-verify"}
+{"address":390,"text":"Paragraphe d’étymologie","from":"en","sourceHash":"07b7f38843","state":"to-verify"}
+{"address":391,"text":"Du proto-celtique *ɸatīr, lui-même de l’indo-européen commun *ph₂tḗr…","from":"en","sourceHash":"68b1e2f215","state":"to-verify"}
+{"address":392,"text":"＋ Ajouter un paragraphe","from":"en","sourceHash":"a5a6543a4c","state":"to-verify"}
+{"address":393,"text":"Retirer","from":"en","sourceHash":"c3812fc4ac","state":"to-verify"}
+{"address":394,"text":"Des phrases qui montrent ce sens en usage, dans la langue de l’entrée. Chacune peut nommer l’ouvrage d’où elle vient. La référence affichée vient de la fiche de l’ouvrage : elle est écrite une seule fois et reste corrigeable.","from":"en","sourceHash":"e5715c4261","state":"to-verify"}
+{"address":395,"text":"Phrase d’exemple","from":"en","sourceHash":"2860febc1a","state":"to-verify"}
+{"address":396,"text":"Une phrase où le mot a ce sens…","from":"en","sourceHash":"c509a2b9ec","state":"to-verify"}
+{"address":397,"text":"＋ Ajouter un exemple","from":"en","sourceHash":"9ee64aea08","state":"to-verify"}
+{"address":398,"text":"Retirer cet exemple","from":"en","sourceHash":"b389880371","state":"to-verify"}
+{"address":399,"text":"Trouver la source","from":"en","sourceHash":"34d7ac729b","state":"to-verify"}
+{"address":400,"text":"Chercher un ouvrage décrit…","from":"en","sourceHash":"743aab3d97","state":"to-verify"}
+{"address":401,"text":"Recherche…","from":"en","sourceHash":"c31723ab33","state":"to-verify"}
+{"address":402,"text":"Aucun ouvrage décrit ne correspond. Citez son numéro OCLC ci-dessous, ou décrivez-le.","from":"en","sourceHash":"2ef10fc10d","state":"to-verify"}
+{"address":403,"text":"Retirer cette source","from":"en","sourceHash":"87c12ab11c","state":"to-verify"}
+{"address":404,"text":"personne n’a encore décrit ce numéro","from":"en","sourceHash":"1cdad06c3a","state":"to-verify"}
+{"address":405,"text":"décrit, en attente d’indexation par le réseau","from":"en","sourceHash":"bbd574e58c","state":"to-verify"}
+{"address":406,"text":"Numéro OCLC","from":"en","sourceHash":"725336dfef","state":"to-verify"}
+{"address":407,"text":"p. ex. 300375","from":"en","sourceHash":"0fa3512be1","state":"to-verify"}
+{"address":408,"text":"Citer","from":"en","sourceHash":"6ab4dcf0e2","state":"to-verify"}
+{"address":409,"text":"Ce n’est pas un numéro OCLC : des chiffres, avec ou sans préfixe de catalogue.","from":"en","sourceHash":"618c1b9925","state":"to-verify"}
+{"address":410,"text":"On peut citer un ouvrage que personne n’a encore décrit : la citation renvoie au numéro, et se complète le jour où quelqu’un décrit l’ouvrage.","from":"en","sourceHash":"7d79495a2a","state":"to-verify"}
+{"address":411,"text":"＋ Décrire une nouvelle source","from":"en","sourceHash":"8fea44d983","state":"to-verify"}
+{"address":412,"text":"Où dans la source","from":"en","sourceHash":"66d3a7234c","state":"to-verify"}
+{"address":413,"text":"p. 142, s.v. gwerzenn, §4, 14:03… (facultatif)","from":"en","sourceHash":"52e972133e","state":"to-verify"}
+{"address":414,"text":"Décrire une source","from":"en","sourceHash":"a0c2f93c9f","state":"to-verify"}
+{"address":415,"text":"Modifier cette source","from":"en","sourceHash":"1eaee89226","state":"to-verify"}
+{"address":416,"text":"Une source est un ouvrage d’où l’on peut tirer des exemples. Décrite une fois ici, elle donne la même référence dans toutes les entrées qui la citent, et une coquille se corrige à un seul endroit au lieu de toutes les entrées.","from":"en","sourceHash":"6457fdf71d","state":"to-verify"}
+{"address":417,"text":"Votre version devient la description actuelle de cette source. La précédente est archivée, jamais perdue.","from":"en","sourceHash":"8bb6075142","state":"to-verify"}
+{"address":418,"text":"Chargement de la source…","from":"en","sourceHash":"eec782fb8a","state":"to-verify"}
+{"address":419,"text":"Type de source","from":"en","sourceHash":"7e850c5328","state":"to-verify"}
+{"address":420,"text":"Ouvrage publié","from":"en","sourceHash":"0efc5467d1","state":"to-verify"}
+{"address":421,"text":"Seuls les ouvrages publiés sont possibles pour l’instant. Un enregistrement, une page web ou une personne nommée sont aussi des sources : ce champ permettra de les ajouter plus tard sans rien changer à ce qui est déjà décrit.","from":"en","sourceHash":"e6baf5f42a","state":"to-verify"}
+{"address":422,"text":"Numéro OCLC","from":"en","sourceHash":"725336dfef","state":"to-verify"}
+{"address":423,"text":"p. ex. 300375","from":"en","sourceHash":"0fa3512be1","state":"to-verify"}
+{"address":424,"text":"Le numéro de l’ouvrage dans les catalogues de bibliothèque. C’est l’identité de cette source : un exemple peut ainsi citer l’ouvrage avant que quelqu’un ne l’ait décrit. Les préfixes et les zéros ne gênent pas : « (OCoLC)ocm00300375 » est le même numéro que « 300375 ».","from":"en","sourceHash":"6482126fa9","state":"to-verify"}
+{"address":425,"text":"Ce numéro identifie la source : il ne peut pas être changé ici. S’il est faux, décrivez plutôt la bonne source.","from":"en","sourceHash":"51452060be","state":"to-verify"}
+{"address":426,"text":"Recherche de ce numéro…","from":"en","sourceHash":"e4e95e975a","state":"to-verify"}
+{"address":427,"text":"Rempli à partir d’OpenLibrary. Corrigez ce qui est faux.","from":"en","sourceHash":"3910499436","state":"to-verify"}
+{"address":428,"text":"Rien n’a été trouvé pour ce numéro. Remplissez les champs à la main : beaucoup d’ouvrages qui méritent d’être cités ici n’ont jamais été catalogués.","from":"en","sourceHash":"52617cbf94","state":"to-verify"}
+{"address":429,"text":"Chercher à nouveau","from":"en","sourceHash":"912928d813","state":"to-verify"}
+{"address":430,"text":"Titre","from":"en","sourceHash":"7e8cd2056d","state":"to-verify"}
+{"address":431,"text":"Le titre tel qu’il est imprimé sur l’ouvrage","from":"en","sourceHash":"0fa1455880","state":"to-verify"}
+{"address":432,"text":"Auteur","from":"en","sourceHash":"d95082a2ee","state":"to-verify"}
+{"address":433,"text":"Laissez vide si l’ouvrage est anonyme ou collectif","from":"en","sourceHash":"03c72be6af","state":"to-verify"}
+{"address":434,"text":"Année","from":"en","sourceHash":"89f6832560","state":"to-verify"}
+{"address":435,"text":"1904, vers 1850, 1904-1911…","from":"en","sourceHash":"0c21793338","state":"to-verify"}
+{"address":436,"text":"Lien","from":"en","sourceHash":"a6a32dbc56","state":"to-verify"}
+{"address":437,"text":"https:// (notice ou version numérisée)","from":"en","sourceHash":"7b425ed47a","state":"to-verify"}
+{"address":438,"text":"Langues de cette source","from":"en","sourceHash":"3d46a42830","state":"to-verify"}
+{"address":439,"text":"Les langues dont traite l’ouvrage. Il sera proposé dans les entrées de chacune et listé sur leur page : un dictionnaire bilingue appartient aux deux.","from":"en","sourceHash":"ecac24ec8c","state":"to-verify"}
+{"address":440,"text":"Langue principale","from":"en","sourceHash":"d8428119b5","state":"to-verify"}
+{"address":441,"text":"Choisie une fois, à la première description, puis fixe : une référence qui changerait de langue sous les yeux des lecteurs serait un autre ouvrage.","from":"en","sourceHash":"42b6cd4512","state":"to-verify"}
+{"address":442,"text":"Fixée pour cette source. Si elle est fausse, décrivez de nouveau l’ouvrage avec la bonne.","from":"en","sourceHash":"75c51c7c55","state":"to-verify"}
+{"address":443,"text":"＋ Ajouter une langue","from":"en","sourceHash":"2f5c6443a4","state":"to-verify"}
+{"address":444,"text":"Retirer cette langue","from":"en","sourceHash":"7bc995064b","state":"to-verify"}
+{"address":445,"text":"Référence","from":"en","sourceHash":"2955789aa4","state":"to-verify"}
+{"address":446,"text":"Ce que l’on voit après un exemple tiré de cet ouvrage. Écrite ici plutôt que dans chaque entrée : la corriger la corrige dans toutes les entrées qui le citent.","from":"en","sourceHash":"ec807fa231","state":"to-verify"}
+{"address":447,"text":"Forme abrégée","from":"en","sourceHash":"4df919ac20","state":"to-verify"}
+{"address":448,"text":"GBAV, Ernault 1904…","from":"en","sourceHash":"c8cce215c4","state":"to-verify"}
+{"address":449,"text":"Forme complète","from":"en","sourceHash":"d2da713003","state":"to-verify"}
+{"address":450,"text":"La référence bibliographique complète que la forme abrégée résume.","from":"en","sourceHash":"d03c402c70","state":"to-verify"}
+{"address":451,"text":"Décrire cette source","from":"en","sourceHash":"c4db52f508","state":"to-verify"}
+{"address":452,"text":"Publier les modifications","from":"en","sourceHash":"e4e9220962","state":"to-verify"}
+{"address":453,"text":"Écriture sur votre PDS…","from":"en","sourceHash":"3d5ca9f599","state":"to-verify"}
+{"address":454,"text":"Annuler","from":"en","sourceHash":"19766ed6cc","state":"to-verify"}
+{"address":455,"text":"Dites de quel type de source il s’agit.","from":"en","sourceHash":"c567a83db0","state":"to-verify"}
+{"address":456,"text":"Ce n’est pas un numéro OCLC : des chiffres, avec ou sans préfixe de catalogue.","from":"en","sourceHash":"f52b71e080","state":"to-verify"}
+{"address":457,"text":"Donnez le titre de l’ouvrage.","from":"en","sourceHash":"c5156ca346","state":"to-verify"}
+{"address":458,"text":"Indiquez au moins une langue dont traite l’ouvrage.","from":"en","sourceHash":"b58ba166d4","state":"to-verify"}
+{"address":459,"text":"Les deux formes de la référence sont nécessaires : l’abrégée s’affiche après un exemple, la complète l’explique.","from":"en","sourceHash":"25515f9490","state":"to-verify"}
+{"address":460,"text":"La source n’a pas pu être écrite sur votre PDS. Réessayez.","from":"en","sourceHash":"c9e362c19d","state":"to-verify"}
+{"address":461,"text":"Quelqu’un d’autre a modifié cette source pendant que vous l’aviez ouverte. Rechargez-la et refaites vos modifications, pour ne pas écraser les siennes.","from":"en","sourceHash":"4515096101","state":"to-verify"}
+{"address":462,"text":"Cette source n’a pas pu être chargée pour être modifiée. Réessayez dans un instant.","from":"en","sourceHash":"dd6d7ee721","state":"to-verify"}
+{"address":463,"text":"Chargement de la source…","from":"en","sourceHash":"eec782fb8a","state":"to-verify"}
+{"address":464,"text":"La source n’a pas pu être chargée. Réessayez dans un instant.","from":"en","sourceHash":"61e399e293","state":"to-verify"}
+{"address":465,"text":"Personne n’a encore décrit cette source","from":"en","sourceHash":"f3ccd6f6c0","state":"to-verify"}
+{"address":466,"text":"Des entrées citent peut-être déjà ce numéro. Une citation est valable avant que l’ouvrage soit décrit et se complète dès que quelqu’un le décrit : rien n’est cassé ici, il manque seulement un nom.","from":"en","sourceHash":"bb30a16b46","state":"to-verify"}
+{"address":467,"text":"Cette source a été décrite, mais sa fiche n’a pas pu être lue sur le PDS de son auteur. Elle a peut-être été retirée, ou le serveur est injoignable.","from":"en","sourceHash":"201d9bb97b","state":"to-verify"}
+{"address":468,"text":"Décrire cette source","from":"en","sourceHash":"c4db52f508","state":"to-verify"}
+{"address":469,"text":"Modifier cette source","from":"en","sourceHash":"1eaee89226","state":"to-verify"}
+{"address":470,"text":"Numéro OCLC","from":"en","sourceHash":"725336dfef","state":"to-verify"}
+{"address":471,"text":"Auteur","from":"en","sourceHash":"d95082a2ee","state":"to-verify"}
+{"address":472,"text":"Année","from":"en","sourceHash":"89f6832560","state":"to-verify"}
+{"address":473,"text":"Lien","from":"en","sourceHash":"a6a32dbc56","state":"to-verify"}
+{"address":474,"text":"Langues","from":"en","sourceHash":"318655cea4","state":"to-verify"}
+{"address":475,"text":"principale","from":"en","sourceHash":"0d6e4079e3","state":"to-verify"}
+{"address":476,"text":"Référence abrégée","from":"en","sourceHash":"92f6e9d240","state":"to-verify"}
+{"address":477,"text":"Référence complète","from":"en","sourceHash":"042719156d","state":"to-verify"}
+{"address":478,"text":"Décrite par","from":"en","sourceHash":"0b699bd738","state":"to-verify"}
+{"address":479,"text":"Publiée. En attente de son indexation par le réseau…","from":"en","sourceHash":"25b3acd3f3","state":"to-verify"}
+{"address":480,"text":"OCLC","from":"en","sourceHash":"de28dbf370","state":"to-verify"}
+{"address":481,"text":"Ouvrir cette source","from":"en","sourceHash":"66847e34d1","state":"to-verify"}
+{"address":482,"text":"· personne n’a encore décrit cette source","from":"en","sourceHash":"e661bb09de","state":"to-verify"}
+{"address":483,"text":"La citation est valable malgré tout : un exemple cite un ouvrage par son numéro de catalogue, et se complète le jour où quelqu’un décrit l’ouvrage.","from":"en","sourceHash":"59b3582b4d","state":"to-verify"}
+{"address":484,"text":"La décrire","from":"en","sourceHash":"780bd246be","state":"to-verify"}
+{"address":485,"text":"· cette source n’a pas pu être lue","from":"en","sourceHash":"6cdf7fdda8","state":"to-verify"}
+{"address":486,"text":"Quelqu’un a décrit cet ouvrage, mais la description n’a pas pu être lue : le serveur de son auteur est peut-être injoignable.","from":"en","sourceHash":"887ef4b04e","state":"to-verify"}
+{"address":487,"text":"Source décrite. La référence abrégée s’affichera une fois la fiche indexée par le réseau…","from":"en","sourceHash":"9f554251bd","state":"to-verify"}
+{"address":488,"text":"Supprimer ces {{count}} fiches ?","from":"en","sourceHash":"3771f6332a","state":"to-verify"}
+{"address":489,"text":"Supprimer cette fiche ({{count}}) ?","from":"en","sourceHash":"a63d4ecfb9","state":"to-verify"}
+{"address":490,"text":"Elle sera supprimée de votre PDS. Personne n’en garde de copie.","from":"en","sourceHash":"a071c1781b","state":"to-verify"}
+{"address":491,"text":"Supprimer toutes vos fiches Leksis ?","from":"en","sourceHash":"f7d17431d6","state":"to-verify"}
+{"address":492,"text":"Toutes vos fiches ({{count}}) seront supprimées de votre PDS. C’est ce qui se rapproche le plus d’une suppression de compte Leksis dans ce protocole.","from":"en","sourceHash":"ed47fd221b","state":"to-verify"}
+{"address":493,"text":"Ce n’est pas la même chose que retirer une entrée. Un retrait laisse une version qui dit pourquoi, que l’on peut lire et contester. La suppression efface entièrement votre fiche : rien ne permet de revenir en arrière.","from":"en","sourceHash":"67c9e0b2b1","state":"to-verify"}
+{"address":494,"text":"Entrées : votre version quitte le dictionnaire. Si quelqu’un en avait publié une avant, la sienne redevient l’actuelle ; si la vôtre était la seule, l’entrée disparaît.","from":"en","sourceHash":"f26cc489ec","state":"to-verify"}
+{"address":495,"text":"Traductions : l’affirmation quitte le réseau, et les mots qu’elle reliait ne sont plus traductions l’un de l’autre.","from":"en","sourceHash":"3831bc016f","state":"to-verify"}
+{"address":496,"text":"Fiches de langue : les noms de la langue et toute sa grammaire déclarée sont retirés, c’est-à-dire les étiquettes, les traits et les tableaux que voient tous ses lecteurs, pas seulement vous. Si quelqu’un d’autre a aussi décrit la langue, sa version prend le relais ; si la vôtre était la seule, la langue quitte Leksis et ses mots restent dans une langue sans nom.","from":"en","sourceHash":"ba14c54448","state":"to-verify"}
+{"address":497,"text":"Vos préférences sont conservées : la langue de l’interface et les langues choisies. Vos jours de pratique aussi ; vous pouvez les retirer depuis la page de vos progrès. Rien d’autre n’est conservé.","from":"en","sourceHash":"eb6cbc83f1","state":"to-verify"}
+{"address":498,"text":"Tapez {{handle}} pour confirmer.","from":"en","sourceHash":"59e116255d","state":"to-verify"}
+{"address":499,"text":"Suppression… {{done}} sur {{total}}.","from":"en","sourceHash":"895ec40bba","state":"to-verify"}
+{"address":500,"text":"Annuler","from":"en","sourceHash":"19766ed6cc","state":"to-verify"}
+{"address":501,"text":"Supprimer","from":"en","sourceHash":"e2d0a54968","state":"to-verify"}
+{"address":502,"text":"Suppression…","from":"en","sourceHash":"43b5894c3e","state":"to-verify"}
+{"address":503,"text":"Supprimer cette fiche","from":"en","sourceHash":"c20520ccea","state":"to-verify"}
+{"address":504,"text":"Supprimer toutes mes fiches","from":"en","sourceHash":"b469dd1981","state":"to-verify"}
+{"address":505,"text":"Certaines fiches n’ont pas pu être supprimées. Les autres le sont ; rechargez la page pour voir ce qu’il reste.","from":"en","sourceHash":"855c3e07fe","state":"to-verify"}
+{"address":506,"text":"Tout","from":"en","sourceHash":"a52ace420f","state":"to-verify"}
+{"address":507,"text":"Entrées","from":"en","sourceHash":"7cb76b4af1","state":"to-verify"}
+{"address":508,"text":"Traductions","from":"en","sourceHash":"266a41b90d","state":"to-verify"}
+{"address":509,"text":"Langues","from":"en","sourceHash":"318655cea4","state":"to-verify"}
+{"address":510,"text":"Préférences","from":"en","sourceHash":"66962f72a0","state":"to-verify"}
+{"address":511,"text":"création","from":"en","sourceHash":"406effb1e9","state":"to-verify"}
+{"address":512,"text":"modification","from":"en","sourceHash":"1fb9f40972","state":"to-verify"}
+{"address":513,"text":"traduction","from":"en","sourceHash":"839cd11692","state":"to-verify"}
+{"address":514,"text":"Entrée sans graphie","from":"en","sourceHash":"b1e67beefd","state":"to-verify"}
+{"address":515,"text":"Relation","from":"en","sourceHash":"1367485dc3","state":"to-verify"}
+{"address":516,"text":"Fiche de préférences","from":"en","sourceHash":"1dc8b1739f","state":"to-verify"}
+{"address":517,"text":"En afficher {{count}} de plus","from":"en","sourceHash":"d94a0e3b18","state":"to-verify"}
+{"address":518,"text":"En afficher {{count}} de plus","from":"en","sourceHash":"d94a0e3b18","state":"to-verify"}
+{"address":519,"text":"{{count}} modifications le {{date}}","from":"en","sourceHash":"aab012f8e1","state":"to-verify"}
+{"address":520,"text":"{{count}} modification le {{date}}","from":"en","sourceHash":"88b85be9fe","state":"to-verify"}
+{"address":521,"text":"Moins","from":"en","sourceHash":"ae5239ec63","state":"to-verify"}
+{"address":522,"text":"Plus","from":"en","sourceHash":"d47d7cb0e4","state":"to-verify"}
+{"address":523,"text":"Chargement de la langue…","from":"en","sourceHash":"e424fa959f","state":"to-verify"}
+{"address":524,"text":"Cette langue n’existe pas (ou n’est pas encore indexée).","from":"en","sourceHash":"b09597b4ae","state":"to-verify"}
+{"address":525,"text":"La langue n’a pas pu être chargée. Réessayez dans un instant.","from":"en","sourceHash":"cba9728d04","state":"to-verify"}
+{"address":526,"text":"entrées","from":"en","sourceHash":"87d05cd088","state":"to-verify"}
+{"address":527,"text":"à relire","from":"en","sourceHash":"b7af4b7698","state":"to-verify"}
+{"address":528,"text":"entrées sans forme de base","from":"en","sourceHash":"0502128c7b","state":"to-verify"}
+{"address":529,"text":"Entrées sans forme de base","from":"en","sourceHash":"ee2579ef78","state":"to-verify"}
+{"address":530,"text":"Un paradigme ne peut pas produire les formes de ces mots tant que personne ne donne la forme dont il part. Chaque note ci-dessous est de l’auteur de la règle.","from":"en","sourceHash":"b07b294d7d","state":"to-verify"}
+{"address":531,"text":"Aucune forme de base ne manque.","from":"en","sourceHash":"dfc7a419a6","state":"to-verify"}
+{"address":532,"text":"sens sans traduction","from":"en","sourceHash":"a67687b020","state":"to-verify"}
+{"address":533,"text":"relations à réparer","from":"en","sourceHash":"da8a228126","state":"to-verify"}
+{"address":534,"text":"Relations à réparer","from":"en","sourceHash":"876cf13b70","state":"to-verify"}
+{"address":535,"text":"Rien ne garantit plus ces affirmations : une entrée a été remaniée, ou l’un des côtés n’est pas indexé. Elles restent donc hors des traductions. Ouvrez un mot pour confirmer l’affirmation avec les entrées d’aujourd’hui.","from":"en","sourceHash":"07554fbfc1","state":"to-verify"}
+{"address":536,"text":"Rien à réparer dans cette langue.","from":"en","sourceHash":"5c5228d6f7","state":"to-verify"}
+{"address":537,"text":"…et {{count}} de plus. Cette liste montre les {{shown}} plus récentes.","from":"en","sourceHash":"2a39a930d4","state":"to-verify"}
+{"address":538,"text":"Modifier la fiche de la langue","from":"en","sourceHash":"6a4491fa34","state":"to-verify"}
+{"address":539,"text":"Corrigez ou ajoutez les noms de cette langue.","from":"en","sourceHash":"e8b41f1c43","state":"to-verify"}
+{"address":540,"text":"Noms en {{language}}","from":"en","sourceHash":"60d9ca400b","state":"to-verify"}
+{"address":541,"text":"Comment les autres langues se nomment en {{language}}.","from":"en","sourceHash":"055b402354","state":"to-verify"}
+{"address":542,"text":"À relire","from":"en","sourceHash":"d591f01615","state":"to-verify"}
+{"address":543,"text":"Les entrées dont la version actuelle demande encore du travail. Ouvrez-en une pour la relire et cocher ses tâches.","from":"en","sourceHash":"f8bed8b9d8","state":"to-verify"}
+{"address":544,"text":"Aucune entrée n’attend de relecture.","from":"en","sourceHash":"a0f92ac86b","state":"to-verify"}
+{"address":545,"text":"…et {{count}} de plus. Cette liste montre les {{shown}} plus récentes.","from":"en","sourceHash":"2a39a930d4","state":"to-verify"}
+{"address":546,"text":"Étiquettes et abréviations","from":"en","sourceHash":"5e7fb6e3c7","state":"to-verify"}
+{"address":547,"text":"Tout ce que cette langue nomme : ses balises grammaticales, ses étiquettes lexicographiques et ses simples abréviations, avec le nombre d’entrées qui les emploient.","from":"en","sourceHash":"1ce2cffa8e","state":"to-verify"}
+{"address":548,"text":"Rien n’est encore nommé. Ouvrez l’éditeur ci-dessus pour dire comment cette langue appelle ses balises grammaticales et ses abréviations.","from":"en","sourceHash":"d2507a314c","state":"to-verify"}
+{"address":549,"text":"En conflit avec {{pairs}}","from":"en","sourceHash":"2b0375718f","state":"to-verify"}
+{"address":550,"text":"associée à {{tag}}","from":"en","sourceHash":"25882e186a","state":"to-verify"}
+{"address":551,"text":"déclarée","from":"en","sourceHash":"f833228cb8","state":"to-verify"}
+{"address":552,"text":"Balises employées ici, encore sans nom","from":"en","sourceHash":"cb33be58f5","state":"to-verify"}
+{"address":553,"text":"Des entrées emploient ces balises grammaticales, mais cette langue n’a pas dit comment les appeler : on voit donc leur code. Choisissez-en une pour la nommer.","from":"en","sourceHash":"d34ccf6302","state":"to-verify"}
+{"address":554,"text":"Sources","from":"en","sourceHash":"caf85b0888","state":"to-verify"}
+{"address":555,"text":"Les ouvrages que peuvent citer les entrées de cette langue, les siens d’abord. Chacun est décrit une fois, et tous les exemples qui le citent en reprennent la description.","from":"en","sourceHash":"a99e61d38b","state":"to-verify"}
+{"address":556,"text":"Aucune source n’est encore décrite pour cette langue.","from":"en","sourceHash":"e6e9785911","state":"to-verify"}
+{"address":557,"text":"＋ Décrire une source","from":"en","sourceHash":"908e804066","state":"to-verify"}
+{"address":558,"text":"principale","from":"en","sourceHash":"0d6e4079e3","state":"to-verify"}
+{"address":559,"text":"Publiée. En attente de son indexation par le réseau…","from":"en","sourceHash":"25b3acd3f3","state":"to-verify"}
+{"address":560,"text":"Activité","from":"en","sourceHash":"38da1505ca","state":"to-verify"}
+{"address":561,"text":"Modifications récentes","from":"en","sourceHash":"f66a12ef4f","state":"to-verify"}
+{"address":562,"text":"Aucune modification indexée pour l’instant.","from":"en","sourceHash":"406c860c51","state":"to-verify"}
+{"address":563,"text":"« {{label}} » : création","from":"en","sourceHash":"4d9533f511","state":"to-verify"}
+{"address":564,"text":"« {{label}} » : modification","from":"en","sourceHash":"4db2b0a0da","state":"to-verify"}
+{"address":565,"text":"Création de la fiche de la langue","from":"en","sourceHash":"11188820fa","state":"to-verify"}
+{"address":566,"text":"Modification de la fiche de la langue","from":"en","sourceHash":"c475e38c19","state":"to-verify"}
+{"address":567,"text":"Publiés. En attente de leur indexation par le réseau…","from":"en","sourceHash":"25b3acd3f3","state":"to-verify"}
+{"address":568,"text":"Voir la fiche retenue pour cette langue ↗","from":"en","sourceHash":"6aca5fdb45","state":"to-verify"}
+{"address":569,"text":"Vérifiez comment les autres langues se nomment ici. Chacune mène à sa page.","from":"en","sourceHash":"413dcdb42d","state":"to-verify"}
+{"address":570,"text":"Aucune autre langue n’a encore de nom ici. Ajoutez-en un ci-dessous.","from":"en","sourceHash":"b4ec1845eb","state":"to-verify"}
+{"address":571,"text":"partie du discours","from":"en","sourceHash":"e513639247","state":"to-verify"}
+{"address":572,"text":"trait","from":"en","sourceHash":"2ad5623197","state":"to-verify"}
+{"address":573,"text":"valeur","from":"en","sourceHash":"cd42404d52","state":"to-verify"}
+{"address":574,"text":"combinaison","from":"en","sourceHash":"5f3258eaa1","state":"to-verify"}
+{"address":575,"text":"abréviation","from":"en","sourceHash":"4f1481e360","state":"to-verify"}
+{"address":576,"text":"Catégories nommées","from":"en","sourceHash":"65fa1fea2d","state":"to-verify"}
+{"address":577,"text":"Choisissez un trait ci-dessus pour voir ses étiquettes. Un trait est la question, ses valeurs sont les réponses.","from":"en","sourceHash":"a47f820ae0","state":"to-verify"}
+{"address":578,"text":"Rien n’est encore nommé ici.","from":"en","sourceHash":"c5d8196290","state":"to-verify"}
+{"address":579,"text":"Abrégé","from":"en","sourceHash":"f5d61ead3e","state":"to-verify"}
+{"address":580,"text":"Forme complète","from":"en","sourceHash":"d2da713003","state":"to-verify"}
+{"address":581,"text":"Balise","from":"en","sourceHash":"1503916a2a","state":"to-verify"}
+{"address":582,"text":"Entrées","from":"en","sourceHash":"7cb76b4af1","state":"to-verify"}
+{"address":583,"text":"Déclarer ou renommer une étiquette","from":"en","sourceHash":"55268168d9","state":"to-verify"}
+{"address":584,"text":"Chargement de l’entrée…","from":"en","sourceHash":"b75a096ad5","state":"to-verify"}
+{"address":585,"text":"Cette entrée n’existe pas (ou n’est pas encore indexée).","from":"en","sourceHash":"1ea7b79d99","state":"to-verify"}
+{"address":586,"text":"La fiche de l’entrée n’a pas pu être lue sur le PDS de son auteur.","from":"en","sourceHash":"f083377bd9","state":"to-verify"}
+{"address":587,"text":"L’entrée n’a pas pu être chargée. Réessayez dans un instant.","from":"en","sourceHash":"08de81b1de","state":"to-verify"}
+{"address":588,"text":"← Retour à la recherche","from":"en","sourceHash":"becf6ad640","state":"to-verify"}
+{"address":589,"text":"Catégories grammaticales","from":"en","sourceHash":"91b008f2c6","state":"to-verify"}
+{"address":590,"text":"Cette balise n’a pas encore de nom dans cette langue.","from":"en","sourceHash":"bd9aaa0a44","state":"to-verify"}
+{"address":591,"text":"Prononciation","from":"en","sourceHash":"75cb1e131c","state":"to-verify"}
+{"address":592,"text":"Autres formes","from":"en","sourceHash":"34e221c7e5","state":"to-verify"}
+{"address":593,"text":"Formes de ce mot","from":"en","sourceHash":"d0e63ee530","state":"to-verify"}
+{"address":594,"text":"Produite par les règles de flexion de cette langue, non écrite dans l’entrée.","from":"en","sourceHash":"a795ab9ecd","state":"to-verify"}
+{"address":595,"text":"Personne n’a encore écrit cette forme","from":"en","sourceHash":"58889024cb","state":"to-verify"}
+{"address":596,"text":"Les règles de cette langue ne produisent pas de forme ici","from":"en","sourceHash":"bad9688039","state":"to-verify"}
+{"address":597,"text":"produite par les règles de cette langue","from":"en","sourceHash":"38e74fb358","state":"to-verify"}
+{"address":598,"text":"écrite dans l’entrée","from":"en","sourceHash":"29997e661a","state":"to-verify"}
+{"address":599,"text":"pas encore écrite : aucune règle ne remplit cette case","from":"en","sourceHash":"f398cd425a","state":"to-verify"}
+{"address":600,"text":"les règles ne produisent pas de forme ici","from":"en","sourceHash":"eb12a8ccf5","state":"to-verify"}
+{"address":601,"text":"Définitions","from":"en","sourceHash":"8775bbb39c","state":"to-verify"}
+{"address":602,"text":"Notes","from":"en","sourceHash":"8a7525b149","state":"to-verify"}
+{"address":603,"text":"Références","from":"en","sourceHash":"69824d3b0e","state":"to-verify"}
+{"address":604,"text":"Ouvrir la page de la langue","from":"en","sourceHash":"7a7173ecbf","state":"to-verify"}
+{"address":605,"text":"Homonymes","from":"en","sourceHash":"4deda32499","state":"to-verify"}
+{"address":606,"text":"D’autres entrées de cette langue s’écrivent de la même façon : des mots distincts, ou peut-être des doublons.","from":"en","sourceHash":"a1479df868","state":"to-verify"}
+{"address":607,"text":"Voir la fiche source de cette version ↗","from":"en","sourceHash":"a80100bf15","state":"to-verify"}
+{"address":608,"text":"À compléter","from":"en","sourceHash":"f18b96b68d","state":"to-verify"}
+{"address":609,"text":"Cette version demande une relecture. Proposez des modifications pour terminer ces tâches, et retirez celles qui sont faites.","from":"en","sourceHash":"c0184a431e","state":"to-verify"}
+{"address":610,"text":"Proposer des modifications","from":"en","sourceHash":"73eeb50839","state":"to-verify"}
+{"address":611,"text":"Publication de votre proposition. L’entrée se met à jour dès que le réseau l’a indexée, en général en moins d’une minute.","from":"en","sourceHash":"224f838d81","state":"to-verify"}
+{"address":612,"text":"Ouvrir ↗","from":"en","sourceHash":"6494fd88c0","state":"to-verify"}
+{"address":613,"text":"Cette entrée a été supprimée","from":"en","sourceHash":"944d1cd9a2","state":"to-verify"}
+{"address":614,"text":"Raison","from":"en","sourceHash":"f81ab834de","state":"to-verify"}
+{"address":615,"text":"La bonne entrée est :","from":"en","sourceHash":"1077083495","state":"to-verify"}
+{"address":616,"text":"Supprimer cette entrée","from":"en","sourceHash":"da9e8e0e92","state":"to-verify"}
+{"address":617,"text":"Étymologie","from":"en","sourceHash":"205245c40b","state":"to-verify"}
+{"address":618,"text":"Écrite dans l’entrée, à la place de la forme que produisent les règles de cette langue.","from":"en","sourceHash":"e410809b26","state":"to-verify"}
+{"address":619,"text":"écrite dans l’entrée, à la place d’une forme produite","from":"en","sourceHash":"bcaa7a8709","state":"to-verify"}
+{"address":620,"text":"Supprimer « {{word}} »","from":"en","sourceHash":"abdcd04efa","state":"to-verify"}
+{"address":621,"text":"Une nouvelle version est publiée, qui marque l’entrée comme retirée. Le contenu précédent est archivé, jamais perdu, et l’entrée reste accessible à son adresse pour que l’on puisse contester la suppression.","from":"en","sourceHash":"c5bdb6a330","state":"to-verify"}
+{"address":622,"text":"C’est un doublon d’une autre entrée","from":"en","sourceHash":"e4ded180e8","state":"to-verify"}
+{"address":623,"text":"Bonne entrée","from":"en","sourceHash":"935e7c299d","state":"to-verify"}
+{"address":624,"text":"Chercher la bonne entrée…","from":"en","sourceHash":"a017465990","state":"to-verify"}
+{"address":625,"text":"Changer","from":"en","sourceHash":"c0bf75bd78","state":"to-verify"}
+{"address":626,"text":"Raison","from":"en","sourceHash":"f81ab834de","state":"to-verify"}
+{"address":627,"text":"Obligatoire : dites pourquoi cette entrée est retirée.","from":"en","sourceHash":"ba5f5ec4fb","state":"to-verify"}
+{"address":628,"text":"p. ex. doublon, mot non attesté…","from":"en","sourceHash":"27a4147b40","state":"to-verify"}
+{"address":629,"text":"Les liens existants vers cette entrée continueront de l’ouvrir, avec cette raison.","from":"en","sourceHash":"5379794313","state":"to-verify"}
+{"address":630,"text":"Annuler","from":"en","sourceHash":"19766ed6cc","state":"to-verify"}
+{"address":631,"text":"Publication…","from":"en","sourceHash":"582e0f1aba","state":"to-verify"}
+{"address":632,"text":"Supprimer","from":"en","sourceHash":"e2d0a54968","state":"to-verify"}
+{"address":633,"text":"La suppression n’a pas pu être écrite sur votre PDS. Réessayez.","from":"en","sourceHash":"9667dc20c3","state":"to-verify"}
+{"address":634,"text":"Grammaire et étiquettes","from":"en","sourceHash":"b91fc6703c","state":"to-verify"}
+{"address":635,"text":"Déclarez le vocabulaire grammatical de cette langue et les noms qu’elle lui donne. Ce que vous associez à un nom sera proposé dans l’éditeur d’entrées ; le reste n’y apparaît pas.","from":"en","sourceHash":"0b24f0ca2b","state":"to-verify"}
+{"address":636,"text":"Cette langue a été déclarée selon une ancienne forme de la fiche. Tout ce qu’elle nommait est repris ci-dessus : une catégorie qui avait plusieurs abréviations devient une catégorie par abréviation, et le trait qui les distingue fait partie de la définition de ces vedettes. Ce qu’elle disait de la forme des tableaux n’est pas repris : un tableau appartient désormais à un ensemble de règles. Publier réécrit la fiche avec ce que vous voyez ici.","from":"en","sourceHash":"da8dccfe7d","state":"to-verify"}
+{"address":637,"text":"Primitives","from":"en","sourceHash":"70929371c1","state":"to-verify"}
+{"address":638,"text":"Chargement de la fiche de la langue…","from":"en","sourceHash":"f0e6bd8c78","state":"to-verify"}
+{"address":639,"text":"La fiche de cette langue n’a pas pu être chargée : la modifier serait risqué.","from":"en","sourceHash":"1d964bfa08","state":"to-verify"}
+{"address":640,"text":"Grammaire","from":"en","sourceHash":"1325f21d33","state":"to-verify"}
+{"address":641,"text":"Parties du discours","from":"en","sourceHash":"771046687e","state":"to-verify"}
+{"address":642,"text":"Traits","from":"en","sourceHash":"5697d03dae","state":"to-verify"}
+{"address":643,"text":"Classes flexionnelles","from":"en","sourceHash":"85d00ebf2f","state":"to-verify"}
+{"address":644,"text":"Étiquettes lexicographiques","from":"en","sourceHash":"8f5f703825","state":"to-verify"}
+{"address":645,"text":"Déclarées : {{count}}","from":"en","sourceHash":"ad6b828783","state":"to-verify"}
+{"address":646,"text":"Registre, domaine et usage : « archaïque », « familier », « néologisme », « par extension ». Groupez-les comme le fait ce dictionnaire : nommez le groupe, puis les étiquettes qu’il contient. On les choisit pour une entrée ou un sens comme toute autre étiquette, mais elles ne jouent aucun rôle dans la grammaire : un mot ne se fléchit pas « par extension ». Elles ne deviennent donc jamais un trait propre à une catégorie, un axe de ses formes ni une colonne de tableau.","from":"en","sourceHash":"c27580a521","state":"to-verify"}
+{"address":647,"text":"Aucune étiquette lexicographique déclarée.","from":"en","sourceHash":"c1f41bd8e1","state":"to-verify"}
+{"address":648,"text":"Register","from":"en","sourceHash":"bb7234ec12","state":"to-verify"}
+{"address":649,"text":"Le nom du groupe entier, avec une majuscule, p. ex. Register, Domain, Usage. Les étiquettes se nomment à l’intérieur.","from":"en","sourceHash":"f45f0098e7","state":"to-verify"}
+{"address":650,"text":"Les étiquettes de {{feature}} : « archaïque », « familier », etc. À vous de les nommer : Universal Dependencies ne documente pas les valeurs d’un trait qu’il ne définit pas.","from":"en","sourceHash":"32ee65c243","state":"to-verify"}
+{"address":651,"text":"Retirer ce groupe d’étiquettes","from":"en","sourceHash":"b97476bae8","state":"to-verify"}
+{"address":652,"text":"Abréviations","from":"en","sourceHash":"e05e2aeff5","state":"to-verify"}
+{"address":653,"text":"Déclarées : {{count}}","from":"en","sourceHash":"ad6b828783","state":"to-verify"}
+{"address":654,"text":"Les simples abréviations qu’un dictionnaire explique dans ses premières pages : « udb. » pour « un dra bennak », « qqn » pour « quelqu’un ». Elles ne correspondent à aucune balise grammaticale : il n’y a rien à leur associer. Chacune s’ajoute avec un court identifiant, et la forme imprimée s’écrit à l’intérieur : vous pourrez la corriger plus tard sans perdre la ligne.","from":"en","sourceHash":"01625e730e","state":"to-verify"}
+{"address":655,"text":"Aucune abréviation déclarée.","from":"en","sourceHash":"b447bc5965","state":"to-verify"}
+{"address":656,"text":"udb","from":"en","sourceHash":"3261c7c02e","state":"to-verify"}
+{"address":657,"text":"Un court identifiant pour la ligne : lettres ASCII et chiffres seulement. Il n’est jamais affiché. La forme imprimée dans ce dictionnaire (« udb. », « u.d.b. ») s’écrit à l’écran suivant, où vous pourrez la changer quand vous voudrez.","from":"en","sourceHash":"36ef9c08b3","state":"to-verify"}
+{"address":658,"text":"Signifie","from":"en","sourceHash":"7823887a30","state":"to-verify"}
+{"address":659,"text":"Retirer cette abréviation","from":"en","sourceHash":"be00940333","state":"to-verify"}
+{"address":660,"text":"Les classes auxquelles un mot peut appartenir pour {{feature}} : une première déclinaison, une deuxième, etc. À vous de les nommer : Universal Dependencies ne documente pas les valeurs d’un trait qu’il ne définit pas.","from":"en","sourceHash":"9ede9ae223","state":"to-verify"}
+{"address":661,"text":"Valeurs","from":"en","sourceHash":"53b09e104f","state":"to-verify"}
+{"address":662,"text":"Associées : {{bound}} sur {{total}}","from":"en","sourceHash":"eebf94eca0","state":"to-verify"}
+{"address":663,"text":"Associés : {{count}}","from":"en","sourceHash":"b0422c446e","state":"to-verify"}
+{"address":664,"text":"Associées : {{count}}","from":"en","sourceHash":"b0422c446e","state":"to-verify"}
+{"address":665,"text":"Les parties du discours possibles pour une vedette. La liste est fixe : on en voit le bout. N’en ajoutez une ci-dessous que si aucune ne convient à cette langue.","from":"en","sourceHash":"52d28ab7c5","state":"to-verify"}
+{"address":666,"text":"Les traits grammaticaux de cette langue : genre, cas, temps… Les classes flexionnelles sont ici aussi : une déclinaison, un groupe de conjugaison ou une classe de mutation est un trait que la langue déclare elle-même, dont les valeurs sont les classes possibles d’un mot. Associez d’abord un nom au trait ; ses valeurs s’ouvrent ensuite.","from":"en","sourceHash":"a23f4cc3f1","state":"to-verify"}
+{"address":667,"text":"Aucun trait associé pour l’instant.","from":"en","sourceHash":"c1e5e7ab21","state":"to-verify"}
+{"address":668,"text":"Les valeurs que {{feature}} peut prendre dans cette langue. Une valeur sans nom associé n’est jamais proposée.","from":"en","sourceHash":"c1e9cd5167","state":"to-verify"}
+{"address":669,"text":"Aucune valeur associée pour l’instant.","from":"en","sourceHash":"2c70367714","state":"to-verify"}
+{"address":670,"text":"Non associé","from":"en","sourceHash":"a6a2aa1033","state":"to-verify"}
+{"address":671,"text":"déclaré ici","from":"en","sourceHash":"ea1ffda367","state":"to-verify"}
+{"address":672,"text":"{{count}} entrée indexée porte cette balise, sur le mot, l’un de ses sens ou l’une de ses formes","from":"en","sourceHash":"78c9d6b3e6","state":"to-verify"}
+{"address":673,"text":"{{count}} entrées indexées portent cette balise, sur le mot, l’un de leurs sens ou l’une de leurs formes","from":"en","sourceHash":"0b6b9fadf0","state":"to-verify"}
+{"address":674,"text":"Voir une entrée qui la porte","from":"en","sourceHash":"164ff33369","state":"to-verify"}
+{"address":675,"text":"En voir une autre","from":"en","sourceHash":"8fb90335d9","state":"to-verify"}
+{"address":676,"text":"Plus aucune entrée ne la porte","from":"en","sourceHash":"497fa2df5e","state":"to-verify"}
+{"address":677,"text":"L’index est injoignable","from":"en","sourceHash":"791e2214fe","state":"to-verify"}
+{"address":678,"text":"Associer ce nom","from":"en","sourceHash":"3df5df1f92","state":"to-verify"}
+{"address":679,"text":"Documentation d’Universal Dependencies","from":"en","sourceHash":"a879147aa3","state":"to-verify"}
+{"address":680,"text":"Forme complète","from":"en","sourceHash":"d2da713003","state":"to-verify"}
+{"address":681,"text":"Abréviation (facultatif)","from":"en","sourceHash":"0c31392e03","state":"to-verify"}
+{"address":682,"text":"Écrivez-la dans cette langue, pour qui lit cette langue, comme dans un dictionnaire imprimé dans cette langue.","from":"en","sourceHash":"6ed9ae9f85","state":"to-verify"}
+{"address":683,"text":"p. ex. anv-kadarn","from":"en","sourceHash":"885408136e","state":"to-verify"}
+{"address":684,"text":"p. ex. an.","from":"en","sourceHash":"d916704eff","state":"to-verify"}
+{"address":685,"text":"Note (facultatif)","from":"en","sourceHash":"f9b73e1abc","state":"to-verify"}
+{"address":686,"text":"Ce que cela recouvre dans cette langue, et où passe la limite avec la notion voisine : la phrase que les premières pages d’un dictionnaire placent sous le titre. Dans cette langue aussi, et affichée à côté de l’étiquette.","from":"en","sourceHash":"3f3e4a8b8c","state":"to-verify"}
+{"address":687,"text":"p. ex. le singulatif : un élément tiré d’un collectif, distinct du pluriel.","from":"en","sourceHash":"b52990d1f9","state":"to-verify"}
+{"address":688,"text":"Rien ne convient dans Universal Dependencies : {{tag}} est déclaré ici","from":"en","sourceHash":"3f8cc7854f","state":"to-verify"}
+{"address":689,"text":"Ne cochez cette case qu’après avoir cherché un terme existant. Déclarer le vôtre est prévu et légitime, et reste compatible si vous dites d’où il vient.","from":"en","sourceHash":"9565fd6585","state":"to-verify"}
+{"address":690,"text":"D’où cela vient","from":"en","sourceHash":"288a167e99","state":"to-verify"}
+{"address":691,"text":"Grammaire, dictionnaire ou article","from":"en","sourceHash":"e1c5962dc0","state":"to-verify"}
+{"address":692,"text":"Lien (facultatif)","from":"en","sourceHash":"c2ed771428","state":"to-verify"}
+{"address":693,"text":"+ ajouter une source","from":"en","sourceHash":"2880b30735","state":"to-verify"}
+{"address":694,"text":"Documentés par Universal Dependencies","from":"en","sourceHash":"29a82734a0","state":"to-verify"}
+{"address":695,"text":"Documentées par Universal Dependencies","from":"en","sourceHash":"29a82734a0","state":"to-verify"}
+{"address":696,"text":"Recherche de ce que documente Universal Dependencies…","from":"en","sourceHash":"3087dc97e4","state":"to-verify"}
+{"address":697,"text":"Ajouter","from":"en","sourceHash":"9fd728c66c","state":"to-verify"}
+{"address":698,"text":"Taper du texte filtre la liste ci-dessous ; quand elle est vide, Ajouter déclare ce que vous avez tapé.","from":"en","sourceHash":"e63503e01d","state":"to-verify"}
+{"address":699,"text":"Filtrer : nom, abréviation, balise…","from":"en","sourceHash":"efad29d9c3","state":"to-verify"}
+{"address":700,"text":"NEWPOS","from":"en","sourceHash":"c1c9763578","state":"to-verify"}
+{"address":701,"text":"Majuscules et chiffres, en commençant par une lettre. Seulement pour une partie du discours qu’aucune ci-dessus ne recouvre.","from":"en","sourceHash":"a8b6472ec9","state":"to-verify"}
+{"address":702,"text":"Gender","from":"en","sourceHash":"a04630ef8b","state":"to-verify"}
+{"address":703,"text":"Un nom avec une majuscule, p. ex. Gender, Case, Tense. Le trait d’un possesseur s’écrit Number[psor].","from":"en","sourceHash":"b495638b52","state":"to-verify"}
+{"address":704,"text":"Fem","from":"en","sourceHash":"ff8456403d","state":"to-verify"}
+{"address":705,"text":"Avec une majuscule, ou commençant par un chiffre, p. ex. Fem, Plur, 1.","from":"en","sourceHash":"9def4bbdf4","state":"to-verify"}
+{"address":706,"text":"Associer","from":"en","sourceHash":"56b9b63d28","state":"to-verify"}
+{"address":707,"text":"Dissocier","from":"en","sourceHash":"dca68375fa","state":"to-verify"}
+{"address":708,"text":"Dissocier le nom de ce trait","from":"en","sourceHash":"8478fb3bed","state":"to-verify"}
+{"address":709,"text":"Dissociez d’abord ses valeurs : elles désigneraient sinon un nom que personne n’a déclaré.","from":"en","sourceHash":"fd0f2ba4ef","state":"to-verify"}
+{"address":710,"text":"Annuler","from":"en","sourceHash":"19766ed6cc","state":"to-verify"}
+{"address":711,"text":"Publier","from":"en","sourceHash":"859390eb49","state":"to-verify"}
+{"address":712,"text":"Publication…","from":"en","sourceHash":"582e0f1aba","state":"to-verify"}
+{"address":713,"text":"Publication impossible pour l’instant : une fiche dont les déclarations se contredisent n’est pas indexée, et cette version serait perdue sans un mot. Corrigez d’abord ceci :","from":"en","sourceHash":"b85595dd79","state":"to-verify"}
+{"address":714,"text":"Quelqu’un a publié une nouvelle version de cette fiche pendant que vous la modifiiez. Rouvrez cette fenêtre pour partir de la sienne : publier maintenant effacerait ses modifications sans prévenir.","from":"en","sourceHash":"d000818455","state":"to-verify"}
+{"address":715,"text":"La fiche n’a pas pu être écrite sur votre PDS. Rien n’a changé.","from":"en","sourceHash":"2a233c4433","state":"to-verify"}
+{"address":716,"text":"{{key}} : le trait « {{feature}} » n’est pas associé","from":"en","sourceHash":"4821a35152","state":"to-verify"}
+{"address":717,"text":"{{key}} : associé deux fois, on ne sait donc pas quelle étiquette s’applique","from":"en","sourceHash":"7a31577421","state":"to-verify"}
+{"address":718,"text":"{{key}} : construit sur « {{atom}} », que cette langue n’a pas associé","from":"en","sourceHash":"63e01cbbec","state":"to-verify"}
+{"address":719,"text":"{{key}} : aucun trait n’est déclaré propre à la catégorie précisée, rien n’y mène donc","from":"en","sourceHash":"d729df1ec5","state":"to-verify"}
+{"address":720,"text":"{{key}} : emploie « {{feature}} », un groupe d’étiquettes lexicographiques. Il dit comment un mot s’emploie, non ce qu’il est : aucun paradigme ne peut s’appuyer dessus","from":"en","sourceHash":"1a81471f8b","state":"to-verify"}
+{"address":721,"text":"{{key}} : deux abréviations ont cet identifiant","from":"en","sourceHash":"1694ba001f","state":"to-verify"}
+{"address":722,"text":"Catégories","from":"en","sourceHash":"b8b1d894c6","state":"to-verify"}
+{"address":723,"text":"Catégories","from":"en","sourceHash":"b8b1d894c6","state":"to-verify"}
+{"address":724,"text":"Choisissez une catégorie pour dire comment ce dictionnaire l’appelle et quels traits définissent ses vedettes : le genre, le groupe de conjugaison, le nombre sous lequel on cite un nom collectif. Les catégories déjà nommées apparaissent ici aussi, pour descendre d’un niveau.","from":"en","sourceHash":"6980436b06","state":"to-verify"}
+{"address":725,"text":"Associez d’abord une partie du discours dans Primitives : une catégorie est faite de ce que cette langue a déclaré.","from":"en","sourceHash":"303d60d8a4","state":"to-verify"}
+{"address":726,"text":"Les traits déclarés ici sont ce que l’éditeur d’entrées propose ensuite, un par un, quand on a choisi cette catégorie. Chacune de leurs valeurs ouvre sa propre catégorie, aussi loin que ce dictionnaire en a besoin. Ce qui fait varier les formes d’un mot ne se déclare pas ici : les tableaux de flexion disent quelles cases existent.","from":"en","sourceHash":"b98f326918","state":"to-verify"}
+{"address":727,"text":"Aucun trait déclaré pour l’instant.","from":"en","sourceHash":"6ccb9f9044","state":"to-verify"}
+{"address":728,"text":"Retirer {{feature}}","from":"en","sourceHash":"f5fd7ea740","state":"to-verify"}
+{"address":729,"text":"Des catégories ci-dessous reposent sur cette déclaration. Retirez-les d’abord, sinon rien n’y mènerait.","from":"en","sourceHash":"e8a23e150d","state":"to-verify"}
+{"address":730,"text":"Seuls les traits associés sont proposés ; associez d’abord un trait dans Primitives.","from":"en","sourceHash":"e411d235bc","state":"to-verify"}
+{"address":731,"text":"Une catégorie par valeur associée de {{feature}}. Nommées ici : {{bound}} sur {{total}}. Ouvrez-en une pour la nommer ou descendre d’un niveau. Nommer reste facultatif à chaque niveau : un niveau où aucun mot n’est jamais cité n’a pas besoin d’abréviation, ses sous-catégories si.","from":"en","sourceHash":"cbd8fbd329","state":"to-verify"}
+{"address":732,"text":"Aucune valeur de {{feature}} n’est associée : associez-les d’abord dans Primitives.","from":"en","sourceHash":"1badbc0e8d","state":"to-verify"}
+{"address":733,"text":"Affichée par ses éléments","from":"en","sourceHash":"a84b8ffcf3","state":"to-verify"}
+{"address":734,"text":"Comment ce dictionnaire l’appelle","from":"en","sourceHash":"97adf2512c","state":"to-verify"}
+{"address":735,"text":"Une abréviation pour cette catégorie. Si votre tradition imprime une seule étiquette (« nf. »), nommez-la ici ; si elle en imprime deux (« n. f. »), laissez-la sans nom et ses éléments s’afficheront seuls. Une vedette citée autrement, comme un nom collectif cité au pluriel, est une catégorie à part, un niveau plus bas.","from":"en","sourceHash":"ee9a2108d0","state":"to-verify"}
+{"address":736,"text":"C’est le nom de la partie du discours elle-même, celui de Primitives. Une partie du discours seule n’a pas de catégorie distincte à nommer : la modifier ici modifie cette ligne. Pour nommer ce qu’ajoute un trait, descendez d’un niveau.","from":"en","sourceHash":"f5b5684f0a","state":"to-verify"}
+{"address":737,"text":"Pas encore nommée : ses éléments s’affichent seuls.","from":"en","sourceHash":"f892a16b85","state":"to-verify"}
+{"address":738,"text":"+ nommer cette catégorie","from":"en","sourceHash":"368306c97c","state":"to-verify"}
+{"address":739,"text":"Retirer ce nom","from":"en","sourceHash":"eb77cd3b79","state":"to-verify"}
+{"address":740,"text":"Ce qui définit ses vedettes","from":"en","sourceHash":"a1b0e31529","state":"to-verify"}
+{"address":741,"text":"Paradigmes","from":"en","sourceHash":"ba4ca7327b","state":"to-verify"}
+{"address":742,"text":"Paradigmes","from":"en","sourceHash":"ba4ca7327b","state":"to-verify"}
+{"address":743,"text":"Les règles qui produisent les formes d’un mot à partir de sa vedette : un ensemble de tableaux par catégorie de vedettes, publié dans sa propre fiche.","from":"en","sourceHash":"4ca55bde14","state":"to-verify"}
+{"address":744,"text":"{{count}} valeur","from":"en","sourceHash":"2ad91c3c8b","state":"to-verify"}
+{"address":745,"text":"{{count}} valeurs","from":"en","sourceHash":"7c612e32e7","state":"to-verify"}
+{"address":746,"text":"Déclarer un paradigme","from":"en","sourceHash":"e76ec9f318","state":"to-verify"}
+{"address":747,"text":"Aucun tableau de flexion déclaré.","from":"en","sourceHash":"ffe33b4d60","state":"to-verify"}
+{"address":748,"text":"Publié. Il apparaîtra dans cette liste une fois indexé par le réseau, en général en quelques secondes.","from":"en","sourceHash":"1f0bd02626","state":"to-verify"}
+{"address":749,"text":"Forme imprimée","from":"en","sourceHash":"7d091fde26","state":"to-verify"}
+{"address":750,"text":"Exactement comme dans ce dictionnaire, points compris.","from":"en","sourceHash":"40e1b18afe","state":"to-verify"}
+{"address":751,"text":"Quand l’employer et ce qu’elle recouvre. « Signifie » donne le développement, qui n’est pas toujours l’explication. Dans cette langue, et affichée aux lecteurs.","from":"en","sourceHash":"87713d0978","state":"to-verify"}
+{"address":752,"text":"Quels mots relèvent de cette catégorie et comment on les cite, dans cette langue : le paragraphe que les premières pages d’un dictionnaire placent sous le titre. Affichée à côté de l’étiquette.","from":"en","sourceHash":"c98e30da08","state":"to-verify"}
+{"address":753,"text":"Nom","from":"en","sourceHash":"dcd1d5223f","state":"to-verify"}
+{"address":754,"text":"rien en dessous","from":"en","sourceHash":"6740c0da3f","state":"to-verify"}
+{"address":755,"text":"{{count}} en dessous","from":"en","sourceHash":"d6cdbaee8a","state":"to-verify"}
+{"address":756,"text":"{{count}} en dessous","from":"en","sourceHash":"444a9af350","state":"to-verify"}
+{"address":757,"text":"Tableaux de flexion","from":"en","sourceHash":"5bd2d0fa5d","state":"to-verify"}
+{"address":758,"text":"Comment cette langue construit les formes d’un mot à partir de sa vedette : les tableaux où elles s’impriment, et les règles qui remplissent chaque case. Toutes les entrées de ces catégories en héritent ; les formes irrégulières d’une entrée l’emportent toujours dans leur case.","from":"en","sourceHash":"001a4928b4","state":"to-verify"}
+{"address":759,"text":"Chargement des tableaux…","from":"en","sourceHash":"fa29b32cfc","state":"to-verify"}
+{"address":760,"text":"Ces tableaux n’ont pas pu être lus sur le serveur de leur auteur : les réécrire ici les effacerait. Réessayez dans un instant.","from":"en","sourceHash":"0591c067bb","state":"to-verify"}
+{"address":761,"text":"À quelles vedettes ces tableaux s’appliquent","from":"en","sourceHash":"e1bf6c953c","state":"to-verify"}
+{"address":762,"text":"Choisissez les catégories exactement comme on classe une entrée. Les tableaux valent pour un mot dont la vedette est de l’une de ces catégories et d’aucune plus large : une catégorie et l’une de ses variantes sont deux paradigmes, pas une règle et son exception. Plusieurs catégories peuvent partager les mêmes tableaux.","from":"en","sourceHash":"821869005c","state":"to-verify"}
+{"address":763,"text":"La fiche est classée sous ces catégories : elles ne peuvent pas être changées ici. D’autres catégories feraient un autre paradigme.","from":"en","sourceHash":"d5ac8bcecc","state":"to-verify"}
+{"address":764,"text":"Retirer cette catégorie","from":"en","sourceHash":"437b86d7f3","state":"to-verify"}
+{"address":765,"text":"Choisir celle-ci","from":"en","sourceHash":"fbf933fec4","state":"to-verify"}
+{"address":766,"text":"Recommencer","from":"en","sourceHash":"962e64b761","state":"to-verify"}
+{"address":767,"text":"Écrire une catégorie à la main","from":"en","sourceHash":"f9b3f78395","state":"to-verify"}
+{"address":768,"text":"NOUN|Gender=Masc","from":"en","sourceHash":"cad279edab","state":"to-verify"}
+{"address":769,"text":"Ajouter","from":"en","sourceHash":"9fd728c66c","state":"to-verify"}
+{"address":770,"text":"Ces catégories ont déjà un paradigme. En réécrire un n’est pas en commencer un : ouvrez les tableaux publiés, pour n’écraser le travail de personne sans le voir.","from":"en","sourceHash":"0e46323c0f","state":"to-verify"}
+{"address":771,"text":"Ouvrir les tableaux publiés","from":"en","sourceHash":"b735e680a4","state":"to-verify"}
+{"address":772,"text":"Choisissez au moins une catégorie de vedettes : c’est sous elle que la fiche est classée.","from":"en","sourceHash":"adf34946ae","state":"to-verify"}
+{"address":773,"text":"Comment s’appelle ce paradigme","from":"en","sourceHash":"274ddce249","state":"to-verify"}
+{"address":774,"text":"Nom complet (« première déclinaison »)","from":"en","sourceHash":"d65b5abb52","state":"to-verify"}
+{"address":775,"text":"Forme abrégée (« 1re décl. »)","from":"en","sourceHash":"396cc6d7e4","state":"to-verify"}
+{"address":776,"text":"Les tableaux","from":"en","sourceHash":"8c3f28a89b","state":"to-verify"}
+{"address":777,"text":"Disposez la grille comme elle doit être imprimée : des titres là où il en faut, une case par forme, et un blanc là où un coin du tableau est vide. Cliquez sur une case pour dire ce qu’elle est.","from":"en","sourceHash":"7a8a68cbaf","state":"to-verify"}
+{"address":778,"text":"Légende (facultatif)","from":"en","sourceHash":"a5665337e8","state":"to-verify"}
+{"address":779,"text":"Retirer ce tableau","from":"en","sourceHash":"4659527ee9","state":"to-verify"}
+{"address":780,"text":"Ajouter un tableau","from":"en","sourceHash":"22bced784a","state":"to-verify"}
+{"address":781,"text":"Insérer une ligne ici","from":"en","sourceHash":"6c31bdc094","state":"to-verify"}
+{"address":782,"text":"Retirer cette ligne","from":"en","sourceHash":"9b034cbd96","state":"to-verify"}
+{"address":783,"text":"Ajouter une ligne à la fin","from":"en","sourceHash":"797f1b038d","state":"to-verify"}
+{"address":784,"text":"Insérer une colonne ici","from":"en","sourceHash":"fc5d4fd101","state":"to-verify"}
+{"address":785,"text":"Retirer cette colonne","from":"en","sourceHash":"e5fde2364d","state":"to-verify"}
+{"address":786,"text":"Ajouter une colonne à la fin","from":"en","sourceHash":"2835410712","state":"to-verify"}
+{"address":787,"text":"La case choisie","from":"en","sourceHash":"c9f3b7be95","state":"to-verify"}
+{"address":788,"text":"Titre","from":"en","sourceHash":"b34f17f02e","state":"to-verify"}
+{"address":789,"text":"Forme","from":"en","sourceHash":"2e0e960ab3","state":"to-verify"}
+{"address":790,"text":"Blanc","from":"en","sourceHash":"2c3d371cbf","state":"to-verify"}
+{"address":791,"text":"Couvre {{rows}} × {{columns}}","from":"en","sourceHash":"eb2204753c","state":"to-verify"}
+{"address":792,"text":"Fusionner à droite","from":"en","sourceHash":"8cc0974edd","state":"to-verify"}
+{"address":793,"text":"Fusionner en bas","from":"en","sourceHash":"2e6f6d513c","state":"to-verify"}
+{"address":794,"text":"Séparer","from":"en","sourceHash":"d739378b85","state":"to-verify"}
+{"address":795,"text":"Une fusion ne prend que des cases blanches, rien d’écrit n’est donc perdu ; videz d’abord une case pour l’absorber. Une forme qui occupe deux cases s’écrit dans une seule case portant les deux valeurs (Gender=Fem,Masc), jamais dans deux cases identiques.","from":"en","sourceHash":"df81a1a1be","state":"to-verify"}
+{"address":796,"text":"Titre, dans cette langue","from":"en","sourceHash":"66c410dbbe","state":"to-verify"}
+{"address":797,"text":"(pas encore de titre)","from":"en","sourceHash":"f91b4ec9b7","state":"to-verify"}
+{"address":798,"text":"Quelle forme contient cette case","from":"en","sourceHash":"baabdedad0","state":"to-verify"}
+{"address":799,"text":"aucune règle","from":"en","sourceHash":"0da0a51601","state":"to-verify"}
+{"address":800,"text":"{{count}} règle","from":"en","sourceHash":"68abe7134f","state":"to-verify"}
+{"address":801,"text":"{{count}} règles","from":"en","sourceHash":"44b26cc884","state":"to-verify"}
+{"address":802,"text":"Effacer cette adresse","from":"en","sourceHash":"ddff2ea4b5","state":"to-verify"}
+{"address":803,"text":"Écrire une adresse à la main","from":"en","sourceHash":"e4eede4ddb","state":"to-verify"}
+{"address":804,"text":"Case=Gen|Number=Plur","from":"en","sourceHash":"631f89e582","state":"to-verify"}
+{"address":805,"text":"Valider","from":"en","sourceHash":"b6f6f3ad07","state":"to-verify"}
+{"address":806,"text":"Formes que l’entrée doit fournir","from":"en","sourceHash":"2720e07cba","state":"to-verify"}
+{"address":807,"text":"Les formes de base que les règles ne peuvent pas déduire : un génitif, un prétérit. Écrivez le message dans cette langue : il s’affichera tel quel à la personne dont l’entrée n’a pas cette forme.","from":"en","sourceHash":"a3ae161fcc","state":"to-verify"}
+{"address":808,"text":"Que dire quand l’entrée n’a pas cette forme","from":"en","sourceHash":"0f94f9abb6","state":"to-verify"}
+{"address":809,"text":"Demander une autre forme","from":"en","sourceHash":"4d23d633e8","state":"to-verify"}
+{"address":810,"text":"Retirer cette demande","from":"en","sourceHash":"2c19a9f2d2","state":"to-verify"}
+{"address":811,"text":"Comment cette case est formée","from":"en","sourceHash":"6ba402b5aa","state":"to-verify"}
+{"address":812,"text":"La première règle dont la base remplit la condition l’emporte : l’ordre compte. Placez les règles particulières au-dessus de la générale.","from":"en","sourceHash":"fa9d45f6d1","state":"to-verify"}
+{"address":813,"text":"Aucune règle. Seule une entrée qui écrit la forme peut remplir cette case, ce qui s’affiche autrement qu’une case dont les règles n’ont rien produit.","from":"en","sourceHash":"30e15b9977","state":"to-verify"}
+{"address":814,"text":"Ajouter une règle","from":"en","sourceHash":"bed79361ea","state":"to-verify"}
+{"address":815,"text":"Formée sur","from":"en","sourceHash":"fd224537c5","state":"to-verify"}
+{"address":816,"text":"la vedette","from":"en","sourceHash":"5f97a21038","state":"to-verify"}
+{"address":817,"text":"Seulement si la base se termine par (motif)","from":"en","sourceHash":"3599024341","state":"to-verify"}
+{"address":818,"text":"Retirer à la fin","from":"en","sourceHash":"a14ecdbf6a","state":"to-verify"}
+{"address":819,"text":"Ajouter à la fin","from":"en","sourceHash":"0b2d95346d","state":"to-verify"}
+{"address":820,"text":"Retirer au début","from":"en","sourceHash":"d7370c33e9","state":"to-verify"}
+{"address":821,"text":"Ajouter au début","from":"en","sourceHash":"083bc3c84a","state":"to-verify"}
+{"address":822,"text":"Appliquer cette règle plus tôt","from":"en","sourceHash":"bd938410ec","state":"to-verify"}
+{"address":823,"text":"Appliquer cette règle plus tard","from":"en","sourceHash":"4caf6e1e2d","state":"to-verify"}
+{"address":824,"text":"Retirer cette règle","from":"en","sourceHash":"0061223908","state":"to-verify"}
+{"address":825,"text":"Essayer sur un mot","from":"en","sourceHash":"ffacb9aacf","state":"to-verify"}
+{"address":826,"text":"Une vedette pour essayer les tableaux","from":"en","sourceHash":"b0ae6ed192","state":"to-verify"}
+{"address":827,"text":"En tirer une","from":"en","sourceHash":"09e4bf7c40","state":"to-verify"}
+{"address":828,"text":"Sa forme {{address}}","from":"en","sourceHash":"f0d966d0d5","state":"to-verify"}
+{"address":829,"text":"Il manque à ce mot une forme dont les règles ont besoin","from":"en","sourceHash":"0aaf1d18d6","state":"to-verify"}
+{"address":830,"text":"Notes","from":"en","sourceHash":"8a7525b149","state":"to-verify"}
+{"address":831,"text":"Ajouter une note","from":"en","sourceHash":"322c0e13ef","state":"to-verify"}
+{"address":832,"text":"Retirer cette note","from":"en","sourceHash":"80951b123c","state":"to-verify"}
+{"address":833,"text":"Références","from":"en","sourceHash":"69824d3b0e","state":"to-verify"}
+{"address":834,"text":"Référence","from":"en","sourceHash":"71bf90935f","state":"to-verify"}
+{"address":835,"text":"Lien (facultatif)","from":"en","sourceHash":"c2ed771428","state":"to-verify"}
+{"address":836,"text":"Ajouter une référence","from":"en","sourceHash":"a22fce72e9","state":"to-verify"}
+{"address":837,"text":"Retirer cette référence","from":"en","sourceHash":"0ca8ca413b","state":"to-verify"}
+{"address":838,"text":"Publier les tableaux","from":"en","sourceHash":"1b33375469","state":"to-verify"}
+{"address":839,"text":"Publication…","from":"en","sourceHash":"582e0f1aba","state":"to-verify"}
+{"address":840,"text":"Annuler","from":"en","sourceHash":"19766ed6cc","state":"to-verify"}
+{"address":841,"text":"Ces tableaux ne contiennent aucune forme : ajoutez au moins une case de forme, sinon le paradigme ne produit rien.","from":"en","sourceHash":"826066281d","state":"to-verify"}
+{"address":842,"text":"Cette grille ne forme pas un rectangle une fois les cases fusionnées comptées : elle ne peut pas être dessinée.","from":"en","sourceHash":"94a4037294","state":"to-verify"}
+{"address":843,"text":"Deux cases contiennent la même forme : seul le hasard de l’ordre déciderait où elle va.","from":"en","sourceHash":"2253ed38dc","state":"to-verify"}
+{"address":844,"text":"Cette règle s’appuie sur une forme que rien ne fournit : ni une forme demandée, ni une autre case de ces tableaux.","from":"en","sourceHash":"9a444017e0","state":"to-verify"}
+{"address":845,"text":"Ces cases s’appuient les unes sur les autres en cercle : aucune ne peut commencer.","from":"en","sourceHash":"6384ae9556","state":"to-verify"}
+{"address":846,"text":"Cette condition n’est pas un motif utilisable.","from":"en","sourceHash":"4321e2198d","state":"to-verify"}
+{"address":847,"text":"Une forme demandée doit avoir un message : c’est ce qui s’affiche quand l’entrée ne l’a pas.","from":"en","sourceHash":"32d12b698e","state":"to-verify"}
+{"address":848,"text":"Ces tableaux ont plus de cases qu’une page ne peut en contenir. Retirez des lignes, des colonnes ou un tableau entier.","from":"en","sourceHash":"6d3a3e98db","state":"to-verify"}
+{"address":849,"text":"Quelqu’un d’autre a modifié ces tableaux pendant que vous les aviez ouverts. Rechargez la page et refaites vos modifications, pour ne pas écraser les siennes.","from":"en","sourceHash":"770eb9ba6e","state":"to-verify"}
+{"address":850,"text":"Les tableaux n’ont pas pu être écrits sur votre PDS. Réessayez.","from":"en","sourceHash":"d30b7b4668","state":"to-verify"}
+{"address":851,"text":"Ces tableaux n’ont pas pu être chargés pour être modifiés. Réessayez dans un instant.","from":"en","sourceHash":"a78f38cdfd","state":"to-verify"}
+{"address":852,"text":"Navigation principale","from":"en","sourceHash":"eb814be3ca","state":"to-verify"}
+{"address":853,"text":"Apprendre","from":"en","sourceHash":"ce78afd0e6","state":"to-verify"}
+{"address":854,"text":"Boutique","from":"en","sourceHash":"ee7da936b5","state":"to-verify"}
+{"address":855,"text":"Le dictionnaire","from":"en","sourceHash":"52d42a1f09","state":"to-verify"}
+{"address":856,"text":"Le dictionnaire est un projet annexe : conservé, hors de la navigation principale.","from":"en","sourceHash":"6abdb759e8","state":"to-verify"}
+{"address":857,"text":"Docs","from":"en","sourceHash":"7af023c430","state":"to-verify"}
+{"address":858,"text":"Complétez le mot","from":"en","sourceHash":"1d4ff030eb","state":"to-verify"}
+{"address":859,"text":"Les phrases sont tirées au hasard de tous les corpus certifiés de la langue que vous étudiez. En jouant, vous apprenez et vous mesurez la difficulté des trous.","from":"en","sourceHash":"f037f34ca1","state":"to-verify"}
+{"address":860,"text":"J’étudie","from":"en","sourceHash":"cb80208204","state":"to-verify"}
+{"address":861,"text":"Aide en","from":"en","sourceHash":"bb49a5de9b","state":"to-verify"}
+{"address":862,"text":"Sans aide","from":"en","sourceHash":"70f5ee480a","state":"to-verify"}
+{"address":863,"text":"Voir la traduction","from":"en","sourceHash":"d7e58f523e","state":"to-verify"}
+{"address":864,"text":"Pas encore de traduction dans cette langue.","from":"en","sourceHash":"6696187e05","state":"to-verify"}
+{"address":865,"text":"Une réponse donnée après avoir vu la traduction ne compte pas : aucun niveau ne bouge.","from":"en","sourceHash":"e0b39d8547","state":"to-verify"}
+{"address":866,"text":"Votre réponse","from":"en","sourceHash":"d0e869b777","state":"to-verify"}
+{"address":867,"text":"Tapez les lettres manquantes","from":"en","sourceHash":"33aa3fee0d","state":"to-verify"}
+{"address":868,"text":"Vérifier","from":"en","sourceHash":"9d60841e0a","state":"to-verify"}
+{"address":869,"text":"Suivant","from":"en","sourceHash":"1ff57a29d7","state":"to-verify"}
+{"address":870,"text":"Je ne sais pas","from":"en","sourceHash":"807a4f302e","state":"to-verify"}
+{"address":871,"text":"Tirage d’une phrase…","from":"en","sourceHash":"cf0953bc6b","state":"to-verify"}
+{"address":872,"text":"Rien à jouer dans cette langue pour l’instant.","from":"en","sourceHash":"758ac89120","state":"to-verify"}
+{"address":873,"text":"L’exercice n’a pas pu être chargé : {{message}}","from":"en","sourceHash":"4e303152fc","state":"to-verify"}
+{"address":874,"text":"Réessayer","from":"en","sourceHash":"d8b8392e2c","state":"to-verify"}
+{"address":875,"text":"Vous êtes hors ligne et aucun exercice n’est en réserve pour cette langue.","from":"en","sourceHash":"30de0e9026","state":"to-verify"}
+{"address":876,"text":"Exercice hors ligne : votre réponse est conservée et sera envoyée au retour de la connexion.","from":"en","sourceHash":"328559136b","state":"to-verify"}
+{"address":877,"text":"Bravo !","from":"en","sourceHash":"e6e76de215","state":"to-verify"}
+{"address":878,"text":"Presque ! À une lettre près : corrigez et vérifiez à nouveau.","from":"en","sourceHash":"cd0878a940","state":"to-verify"}
+{"address":879,"text":"Pas tout à fait.","from":"en","sourceHash":"ea3f893fa0","state":"to-verify"}
+{"address":880,"text":"Trouvé avec la traduction : aucun niveau ne bouge.","from":"en","sourceHash":"c236b54725","state":"to-verify"}
+{"address":881,"text":"Mot sauf sa première lettre","from":"en","sourceHash":"5b3be88e34","state":"to-verify"}
+{"address":882,"text":"Partie d’un mot","from":"en","sourceHash":"e83009713c","state":"to-verify"}
+{"address":883,"text":"Une lettre","from":"en","sourceHash":"6a8be84fd0","state":"to-verify"}
+{"address":884,"text":"Référence : {{corpus}} · adresse {{address}}","from":"en","sourceHash":"41c7eb72e4","state":"to-verify"}
+{"address":885,"text":"Entrée du dictionnaire","from":"en","sourceHash":"6f7f7b2198","state":"to-verify"}
+{"address":886,"text":"Votre niveau en {{language}}","from":"en","sourceHash":"05fbc6d314","state":"to-verify"}
+{"address":887,"text":"± {{rd}} · Glicko-2, jamais sous 0. Un niveau par langue étudiée, quelle que soit la langue d’aide.","from":"en","sourceHash":"8acc8f847f","state":"to-verify"}
+{"address":888,"text":"Les trous de cette phrase","from":"en","sourceHash":"229a04bd21","state":"to-verify"}
+{"address":889,"text":"Affichés une fois que vous avez répondu. On joue le trou connu le plus proche de votre niveau ; si aucun n’est assez proche, un nouveau est tiré, et gardé seulement si l’exercice compte. Un trou écarté ne revient jamais.","from":"en","sourceHash":"223cb699f0","state":"to-verify"}
+{"address":890,"text":"éprouvé","from":"en","sourceHash":"db5344cc58","state":"to-verify"}
+{"address":891,"text":"à l’essai","from":"en","sourceHash":"79891e9807","state":"to-verify"}
+{"address":892,"text":"écarté","from":"en","sourceHash":"5d28a90f44","state":"to-verify"}
+{"address":893,"text":"{{kind}} · {{rating}} ± {{rd}} · joué {{plays}} fois","from":"en","sourceHash":"be7b465666","state":"to-verify"}
+{"address":894,"text":"en cours","from":"en","sourceHash":"0db79e63c5","state":"to-verify"}
+{"address":895,"text":"Pourquoi ce changement","from":"en","sourceHash":"1ff35acab9","state":"to-verify"}
+{"address":896,"text":"Répondez pour voir comment le changement est pesé. Une erreur sur un trou dont la difficulté est encore incertaine vous coûte peu.","from":"en","sourceHash":"c127713a09","state":"to-verify"}
+{"address":897,"text":"{{before}} → {{after}}. Poids de cet exercice pour vous : {{weight}} (la certitude sur la difficulté du trou).","from":"en","sourceHash":"0336b7fc3b","state":"to-verify"}
+{"address":898,"text":"Réponses en attente d’envoi : {{count}}","from":"en","sourceHash":"cb7c5afa0f","state":"to-verify"}
+{"address":899,"text":"Clavier à l’écran","from":"en","sourceHash":"8dc08a0c77","state":"to-verify"}
+{"address":900,"text":"Masquer le clavier","from":"en","sourceHash":"6451862502","state":"to-verify"}
+{"address":901,"text":"Afficher le clavier à l’écran","from":"en","sourceHash":"6145414e3a","state":"to-verify"}
+{"address":902,"text":"Pas encore de clavier à l’écran pour cette langue : utilisez celui de votre appareil.","from":"en","sourceHash":"d51fae0194","state":"to-verify"}
+{"address":903,"text":"Espace","from":"en","sourceHash":"20eac5aae2","state":"to-verify"}
+{"address":904,"text":"Effacer","from":"en","sourceHash":"e2d0a54968","state":"to-verify"}
+{"address":905,"text":"{{count}} lettre manquante","from":"en","sourceHash":"b986d36f29","state":"to-verify"}
+{"address":906,"text":"{{count}} lettres manquantes","from":"en","sourceHash":"66b059f485","state":"to-verify"}
+{"address":907,"text":"Contestez-vous cette correction ?","from":"en","sourceHash":"03525fb65b","state":"to-verify"}
+{"address":908,"text":"Contester annule cet exercice : votre niveau est rétabli. Chaque bonne réponse trouvée sans la traduction donne droit à une contestation, jusqu’à {{max}}.","from":"en","sourceHash":"62d765c06a","state":"to-verify"}
+{"address":909,"text":"Contestations disponibles : {{count}}","from":"en","sourceHash":"ef4fa75b02","state":"to-verify"}
+{"address":912,"text":"Répondez juste sans la traduction pour gagner une contestation.","from":"en","sourceHash":"916938984a","state":"to-verify"}
+{"address":913,"text":"Contester demande une connexion : cette réponse a été gardée hors ligne.","from":"en","sourceHash":"a20c066138","state":"to-verify"}
+{"address":914,"text":"Contestation enregistrée : ce trou ne sera plus joué. Votre niveau revient à {{rating}}.","from":"en","sourceHash":"0efdfb9b83","state":"to-verify"}
+{"address":915,"text":"Contestation enregistrée : un deuxième trou de cette phrase est jugé inadapté, la phrase quitte donc les exercices. Votre niveau revient à {{rating}}.","from":"en","sourceHash":"31a86c4d70","state":"to-verify"}
+{"address":916,"text":"La contestation n’a pas pu être enregistrée : {{message}}","from":"en","sourceHash":"621ee0bb1d","state":"to-verify"}
+{"address":917,"text":"Cours et corpus","from":"en","sourceHash":"195ec5f77d","state":"to-verify"}
+{"address":918,"text":"Un cours enseigne avec des leçons, des enregistrements et des phrases à pratiquer. Un corpus fournit des phrases aux exercices de tous. L’extension d’un enseignant peut être privée et payante : ses phrases apparaissent quand même au hasard dans les exercices.","from":"en","sourceHash":"d619ebb010","state":"to-verify"}
+{"address":919,"text":"Langue","from":"en","sourceHash":"a4fe65264e","state":"to-verify"}
+{"address":920,"text":"Toutes les langues","from":"en","sourceHash":"acce3d0e30","state":"to-verify"}
+{"address":921,"text":"Visibilité","from":"en","sourceHash":"7448611d5f","state":"to-verify"}
+{"address":922,"text":"Publiques et privées","from":"en","sourceHash":"46a61878fa","state":"to-verify"}
+{"address":923,"text":"Publique","from":"en","sourceHash":"591935b15b","state":"to-verify"}
+{"address":924,"text":"Privée","from":"en","sourceHash":"c63eb6720c","state":"to-verify"}
+{"address":925,"text":"Prix","from":"en","sourceHash":"93c91c851e","state":"to-verify"}
+{"address":926,"text":"Tous","from":"en","sourceHash":"2b505597da","state":"to-verify"}
+{"address":927,"text":"Gratuit","from":"en","sourceHash":"f411a1fb62","state":"to-verify"}
+{"address":928,"text":"Payant","from":"en","sourceHash":"fb81b961af","state":"to-verify"}
+{"address":929,"text":"Certifiées seulement","from":"en","sourceHash":"5a29a9f8ba","state":"to-verify"}
+{"address":930,"text":"Certifiée","from":"en","sourceHash":"c9996efd13","state":"to-verify"}
+{"address":931,"text":"Rechercher","from":"en","sourceHash":"49c266baaa","state":"to-verify"}
+{"address":932,"text":"Titre ou description","from":"en","sourceHash":"888f014b05","state":"to-verify"}
+{"address":933,"text":"Aucune extension ne correspond à ces filtres.","from":"en","sourceHash":"619227526e","state":"to-verify"}
+{"address":934,"text":"La boutique n’a pas pu être chargée : {{message}}","from":"en","sourceHash":"2234e86dab","state":"to-verify"}
+{"address":935,"text":"{{languages}} langues · {{addresses}} adresses","from":"en","sourceHash":"837c67661f","state":"to-verify"}
+{"address":936,"text":"{{price}} €","from":"en","sourceHash":"9f54369818","state":"to-verify"}
+{"address":937,"text":"Les prix sont affichés à titre indicatif : aucun paiement n’existe encore.","from":"en","sourceHash":"2a320c411f","state":"to-verify"}
+{"address":938,"text":"← Boutique","from":"en","sourceHash":"1a2f299f8a","state":"to-verify"}
+{"address":939,"text":"Jouer avec cette extension","from":"en","sourceHash":"6458f750bc","state":"to-verify"}
+{"address":940,"text":"Ouvrir le corpus","from":"en","sourceHash":"85adae872f","state":"to-verify"}
+{"address":941,"text":"Corpus de cette extension","from":"en","sourceHash":"756af592de","state":"to-verify"}
+{"address":942,"text":"Corpus","from":"en","sourceHash":"6dd398e40c","state":"to-verify"}
+{"address":943,"text":"Adresses","from":"en","sourceHash":"76179aafc4","state":"to-verify"}
+{"address":944,"text":"Langues","from":"en","sourceHash":"318655cea4","state":"to-verify"}
+{"address":945,"text":"Langue source","from":"en","sourceHash":"088b23e332","state":"to-verify"}
+{"address":946,"text":"Certifiée pour les exercices","from":"en","sourceHash":"e725819af1","state":"to-verify"}
+{"address":947,"text":"Déposée par un compte autorisé : ses phrases alimentent les exercices de tous.","from":"en","sourceHash":"64caabf7e8","state":"to-verify"}
+{"address":948,"text":"Non certifiée : ses phrases n’apparaissent pas dans les exercices.","from":"en","sourceHash":"ea5d279181","state":"to-verify"}
+{"address":949,"text":"Licence","from":"en","sourceHash":"f3ec8e880a","state":"to-verify"}
+{"address":950,"text":"Version","from":"en","sourceHash":"dd167905de","state":"to-verify"}
+{"address":951,"text":"Cette extension n’existe pas.","from":"en","sourceHash":"6e82341a42","state":"to-verify"}
+{"address":952,"text":"← {{plugin}}","from":"en","sourceHash":"7c93331b85","state":"to-verify"}
+{"address":953,"text":"{{corpus}} · langues","from":"en","sourceHash":"95e084ab09","state":"to-verify"}
+{"address":954,"text":"On suit ici l’avancement de la traduction du corpus dans chaque langue. Les phrases elles-mêmes ne sont pas montrées : vous les rencontrez, au hasard, dans les exercices.","from":"en","sourceHash":"01b18c75e9","state":"to-verify"}
+{"address":955,"text":"Avancement par langue","from":"en","sourceHash":"69507e0c52","state":"to-verify"}
+{"address":956,"text":"Traduites","from":"en","sourceHash":"abbc13c13e","state":"to-verify"}
+{"address":957,"text":"À vérifier","from":"en","sourceHash":"a5beb36e1f","state":"to-verify"}
+{"address":958,"text":"À traduire","from":"en","sourceHash":"e23fe001a8","state":"to-verify"}
+{"address":959,"text":"Filtrer les langues","from":"en","sourceHash":"6264f73292","state":"to-verify"}
+{"address":960,"text":"Langues affichées : {{shown}} sur {{total}}.","from":"en","sourceHash":"6f0062f2f1","state":"to-verify"}
+{"address":961,"text":"Tout afficher","from":"en","sourceHash":"2150d8df37","state":"to-verify"}
+{"address":962,"text":"Description","from":"en","sourceHash":"526e0087cc","state":"to-verify"}
+{"address":963,"text":"Ce corpus appartient à une extension privée : ses phrases sont jouées au hasard.","from":"en","sourceHash":"b44d2c39c2","state":"to-verify"}
+{"address":964,"text":"Ce corpus n’existe pas.","from":"en","sourceHash":"4f41e96769","state":"to-verify"}
+{"address":965,"text":"Référence","from":"en","sourceHash":"2955789aa4","state":"to-verify"}
+{"address":966,"text":"Pages de la documentation","from":"en","sourceHash":"a38eddd297","state":"to-verify"}
+{"address":967,"text":"Aucune page de documentation ne s’appelle « {{page}} ».","from":"en","sourceHash":"4c917d8be2","state":"to-verify"}
+{"address":968,"text":"Ouvrir la première page","from":"en","sourceHash":"2657fa7e7b","state":"to-verify"}
+{"address":969,"text":"Progrès","from":"en","sourceHash":"4664827f8e","state":"to-verify"}
+{"address":970,"text":"Vous avez écrit","from":"en","sourceHash":"ab8c69ee8e","state":"to-verify"}
+{"address":971,"text":"la réponse était","from":"en","sourceHash":"ffb1d7c082","state":"to-verify"}
+{"address":972,"text":"nouveau trou","from":"en","sourceHash":"328cc6aea8","state":"to-verify"}
+{"address":973,"text":"Nouveau trou, non gardé : trouvé avec la traduction, il ne nous apprend rien.","from":"en","sourceHash":"852c52430f","state":"to-verify"}
+{"address":974,"text":"Ma réponse convient aussi","from":"en","sourceHash":"4a424ffccb","state":"to-verify"}
+{"address":975,"text":"Contestation enregistrée : votre réponse est notée comme valable aussi, et ce trou ne sera plus joué. Votre niveau revient à {{rating}}.","from":"en","sourceHash":"3d5845e708","state":"to-verify"}
+{"address":976,"text":"La réponse était","from":"en","sourceHash":"8d3be2275a","state":"to-verify"}
+{"address":977,"text":"Vos progrès","from":"en","sourceHash":"433a720b7e","state":"to-verify"}
+{"address":978,"text":"Un rayon par langue pratiquée. Le centre vaut 0 ; plus un point en est loin, plus votre niveau dans cette langue est élevé. La fine barre qui traverse chaque point est son incertitude (± RD) : elle se réduit à mesure que vous jouez. Cliquez sur une langue pour voir l’évolution de votre niveau.","from":"en","sourceHash":"8745c41564","state":"to-verify"}
+{"address":979,"text":"Chargement de vos niveaux…","from":"en","sourceHash":"7b0c7aa181","state":"to-verify"}
+{"address":980,"text":"Vos niveaux n’ont pas pu être chargés : {{message}}","from":"en","sourceHash":"448736da3a","state":"to-verify"}
+{"address":981,"text":"Faites d’abord quelques exercices : chaque langue pratiquée aura son rayon.","from":"en","sourceHash":"b6f5a0368e","state":"to-verify"}
+{"address":982,"text":"Il faut trois langues pour former un polygone : avec moins, chaque niveau est montré sur son rayon.","from":"en","sourceHash":"74e0702553","state":"to-verify"}
+{"address":983,"text":"Niveaux par langue, de 0 au centre à {{max}} au bord","from":"en","sourceHash":"734c18a428","state":"to-verify"}
+{"address":984,"text":"En tableau","from":"en","sourceHash":"95965bc243","state":"to-verify"}
+{"address":985,"text":"Langue","from":"en","sourceHash":"a4fe65264e","state":"to-verify"}
+{"address":986,"text":"Niveau","from":"en","sourceHash":"9f29530464","state":"to-verify"}
+{"address":987,"text":"± RD","from":"en","sourceHash":"8efc588a49","state":"to-verify"}
+{"address":988,"text":"Exercices","from":"en","sourceHash":"e9af9cdec8","state":"to-verify"}
+{"address":989,"text":"Dernière fois","from":"en","sourceHash":"63abe4ec7c","state":"to-verify"}
+{"address":990,"text":"{{language}} : {{rating}} ± {{rd}} · exercices : {{plays}}","from":"en","sourceHash":"c27498203d","state":"to-verify"}
+{"address":992,"text":"Langues que vous pratiquez","from":"en","sourceHash":"0db8380083","state":"to-verify"}
+{"address":993,"text":"Inadapté pour apprendre","from":"en","sourceHash":"6f24e2f8fb","state":"to-verify"}
+{"address":994,"text":"Voir l’évolution de votre niveau en {{language}}","from":"en","sourceHash":"50a0dd73e9","state":"to-verify"}
+{"address":995,"text":"Pratiquer","from":"en","sourceHash":"cb93da9e26","state":"to-verify"}
+{"address":996,"text":"Fermer","from":"en","sourceHash":"7d9eb7acb1","state":"to-verify"}
+{"address":997,"text":"{{count}} exercice compté","from":"en","sourceHash":"041046db7c","state":"to-verify"}
+{"address":998,"text":"{{count}} exercices comptés","from":"en","sourceHash":"b153064095","state":"to-verify"}
+{"address":999,"text":"Date","from":"en","sourceHash":"99c40ab405","state":"to-verify"}
+{"address":1000,"text":"La ligne est votre niveau après chaque exercice ; la bande qui l’entoure est son incertitude (± RD). Les exercices annulés par une contestation n’y figurent pas.","from":"en","sourceHash":"4d957928fb","state":"to-verify"}
+{"address":1001,"text":"L’évolution de votre niveau en {{language}}, avec son incertitude","from":"en","sourceHash":"3f2e6c557c","state":"to-verify"}
+{"address":1002,"text":"Aucun exercice compté dans cette langue pour l’instant.","from":"en","sourceHash":"ddeee257f7","state":"to-verify"}
+{"address":1003,"text":"Masquer","from":"en","sourceHash":"ac20a57bfd","state":"to-verify"}
+{"address":1004,"text":"Afficher","from":"en","sourceHash":"0df6f1cad3","state":"to-verify"}
+{"address":1005,"text":"Masquer {{language}}","from":"en","sourceHash":"968633ec99","state":"to-verify"}
+{"address":1006,"text":"Afficher à nouveau {{language}}","from":"en","sourceHash":"7b74a5e656","state":"to-verify"}
+{"address":1007,"text":"Ce changement n’a pas pu être enregistré : {{message}}","from":"en","sourceHash":"9b287830a0","state":"to-verify"}
+{"address":1008,"text":"Langues masquées","from":"en","sourceHash":"c5e66b7e2f","state":"to-verify"}
+{"address":1009,"text":"Absentes de cette page et de la barre des langues jusqu’à ce que vous les pratiquiez à nouveau. Leurs niveaux sont conservés.","from":"en","sourceHash":"bbcd3fc7e9","state":"to-verify"}
+{"address":1010,"text":"Toutes les langues que vous pratiquez sont masquées.","from":"en","sourceHash":"60f1c2c6a0","state":"to-verify"}
+{"address":1011,"text":"Recherche dans le dictionnaire…","from":"en","sourceHash":"146cb7edd1","state":"to-verify"}
+{"address":1012,"text":"Vous préférez des leçons ? Voir les cours","from":"en","sourceHash":"124a489e99","state":"to-verify"}
+{"address":1013,"text":"Cours · {{count}} leçon","from":"en","sourceHash":"f24303dd70","state":"to-verify"}
+{"address":1014,"text":"Cours · {{count}} leçons","from":"en","sourceHash":"0b05433085","state":"to-verify"}
+{"address":1015,"text":"Vos niveaux","from":"en","sourceHash":"39e3edaa8d","state":"to-verify"}
+{"address":1016,"text":"{{count}} exercice fait sur un autre appareil n’est pas dessiné : la ligne s’arrête au niveau où il a mené.","from":"en","sourceHash":"316a1f22e9","state":"to-verify"}
+{"address":1017,"text":"{{count}} exercices faits sur vos autres appareils ne sont pas dessinés : la ligne s’arrête au niveau où ils ont mené.","from":"en","sourceHash":"79af4e0169","state":"to-verify"}
+{"address":1018,"text":"Jours de pratique","from":"en","sourceHash":"fdc68a6d96","state":"to-verify"}
+{"address":1019,"text":"{{count}} jour d’affilée","from":"en","sourceHash":"8d959039a5","state":"to-verify"}
+{"address":1020,"text":"{{count}} jours d’affilée","from":"en","sourceHash":"dad5e7170c","state":"to-verify"}
+{"address":1021,"text":"Pratiquez aujourd’hui pour continuer la série.","from":"en","sourceHash":"89c2498b0f","state":"to-verify"}
+{"address":1022,"text":"{{count}} jour de pratique depuis un an.","from":"en","sourceHash":"1a2ba33529","state":"to-verify"}
+{"address":1023,"text":"{{count}} jours de pratique depuis un an.","from":"en","sourceHash":"eb14ccf6b9","state":"to-verify"}
+{"address":1024,"text":"Jours de pratique depuis un an, une colonne par semaine","from":"en","sourceHash":"5899b5775c","state":"to-verify"}
+{"address":1025,"text":"Pointez un jour, ou utilisez les flèches du clavier, pour voir ce que vous avez fait.","from":"en","sourceHash":"0c0c395cfe","state":"to-verify"}
+{"address":1026,"text":"Aujourd’hui","from":"en","sourceHash":"2b065c7c9c","state":"to-verify"}
+{"address":1027,"text":"Pas de pratique","from":"en","sourceHash":"1c29e10e46","state":"to-verify"}
+{"address":1028,"text":"{{count}} exercice","from":"en","sourceHash":"c972e43a2f","state":"to-verify"}
+{"address":1029,"text":"{{count}} exercices","from":"en","sourceHash":"6496b252ce","state":"to-verify"}
+{"address":1030,"text":"{{count}} leçon ouverte","from":"en","sourceHash":"808362c2af","state":"to-verify"}
+{"address":1031,"text":"{{count}} leçons ouvertes","from":"en","sourceHash":"bc79998af4","state":"to-verify"}
+{"address":1032,"text":"{{count}} enregistrement écouté en entier","from":"en","sourceHash":"776da03039","state":"to-verify"}
+{"address":1033,"text":"{{count}} enregistrements écoutés en entier","from":"en","sourceHash":"b40a4a6633","state":"to-verify"}
+{"address":1034,"text":"Rien","from":"en","sourceHash":"67e1bca088","state":"to-verify"}
+{"address":1035,"text":"Un exercice ou une leçon ouverte","from":"en","sourceHash":"c5a4f930c2","state":"to-verify"}
+{"address":1036,"text":"Un enregistrement écouté en entier","from":"en","sourceHash":"3c1f38d757","state":"to-verify"}
+{"address":1037,"text":"Enregistrer vos progrès sur votre compte ?","from":"en","sourceHash":"275724887f","state":"to-verify"}
+{"address":1038,"text":"Vos niveaux, vos cours et vos jours de pratique ne sont que dans ce navigateur. Enregistrés sur votre compte, ils vous suivent sur vos autres appareils.","from":"en","sourceHash":"28e2a85fa1","state":"to-verify"}
+{"address":1039,"text":"Ce qui y est enregistré est public : tout le monde pourrait voir votre niveau dans chaque langue pratiquée, même masquée, vos cours, les leçons ouvertes, écoutées ou terminées, vos jours de pratique et le nombre d’exercices faits.","from":"en","sourceHash":"f63f11bf89","state":"to-verify"}
+{"address":1040,"text":"On pourrait voir aussi sur combien d’appareils vous jouez, et le nombre d’exercices faits sur chacun.","from":"en","sourceHash":"bb997550a4","state":"to-verify"}
+{"address":1041,"text":"Enregistrer sur mon compte","from":"en","sourceHash":"d600df8743","state":"to-verify"}
+{"address":1042,"text":"Garder dans ce navigateur","from":"en","sourceHash":"4ea64db253","state":"to-verify"}
+{"address":1043,"text":"Enregistrer aussi vos niveaux et vos cours sur votre compte ?","from":"en","sourceHash":"2117671054","state":"to-verify"}
+{"address":1044,"text":"Votre compte ne garde que vos jours de pratique. Avec vos niveaux, vos cours et vos leçons terminées, vous reprenez où vous en étiez sur vos autres appareils.","from":"en","sourceHash":"dd6a27b247","state":"to-verify"}
+{"address":1045,"text":"Ce qui y est enregistré est public : tout le monde pourrait voir votre niveau dans chaque langue pratiquée, même masquée, vos cours et les leçons terminées.","from":"en","sourceHash":"5b6305c828","state":"to-verify"}
+{"address":1046,"text":"Conservés dans ce navigateur seulement.","from":"en","sourceHash":"262642b235","state":"to-verify"}
+{"address":1047,"text":"Se connecter pour les garder sur votre compte","from":"en","sourceHash":"1e553a5536","state":"to-verify"}
+{"address":1048,"text":"Connectez-vous pour garder vos progrès sur votre compte. Rien n’y sera enregistré sans vous le demander.","from":"en","sourceHash":"15b8abb12a","state":"to-verify"}
+{"address":1049,"text":"Vos jours de pratique, vos niveaux, vos cours et vos leçons terminées sont enregistrés sur votre compte, où tout le monde peut les voir.","from":"en","sourceHash":"dc8e05ca24","state":"to-verify"}
+{"address":1050,"text":"Vos jours de pratique sont enregistrés sur votre compte, où tout le monde peut les voir. Vos niveaux, vos cours et vos leçons terminées ne sont que dans ce navigateur.","from":"en","sourceHash":"faf0469897","state":"to-verify"}
+{"address":1051,"text":"Les enregistrer aussi sur mon compte","from":"en","sourceHash":"edfae639b3","state":"to-verify"}
+{"address":1052,"text":"Votre compte est injoignable : les derniers jours sont gardés dans ce navigateur et seront enregistrés plus tard.","from":"en","sourceHash":"4a7f0e6fbd","state":"to-verify"}
+{"address":1053,"text":"Vos progrès ne sont que dans ce navigateur.","from":"en","sourceHash":"ff1308968b","state":"to-verify"}
+{"address":1054,"text":"{{count}} jour est encore sur votre compte.","from":"en","sourceHash":"a69dba5424","state":"to-verify"}
+{"address":1055,"text":"{{count}} jours sont encore sur votre compte.","from":"en","sourceHash":"24ad01bd71","state":"to-verify"}
+{"address":1056,"text":"Enregistrer sur mon compte","from":"en","sourceHash":"d600df8743","state":"to-verify"}
+{"address":1057,"text":"Retirer de mon compte","from":"en","sourceHash":"dcb73e623d","state":"to-verify"}
+{"address":1058,"text":"Retirer de votre compte vos jours de pratique, vos niveaux, vos cours et vos leçons terminées, et ne les garder que dans ce navigateur ? Vos autres appareils gardent les niveaux qu’ils ont déjà, mais ne suivront plus.","from":"en","sourceHash":"dc91f4a435","state":"to-verify"}
+{"address":1059,"text":"Retirer","from":"en","sourceHash":"c3812fc4ac","state":"to-verify"}
+{"address":1060,"text":"Annuler","from":"en","sourceHash":"19766ed6cc","state":"to-verify"}
+{"address":1061,"text":"Retrait…","from":"en","sourceHash":"d4b09919ec","state":"to-verify"}
+{"address":1062,"text":"Tout n’a pas pu être retiré. Réessayez.","from":"en","sourceHash":"f337a9ea89","state":"to-verify"}
+{"address":1063,"text":"Leçon {{n}} sur {{total}}","from":"en","sourceHash":"045f6bc9cd","state":"to-verify"}
+{"address":1064,"text":"← {{course}}","from":"en","sourceHash":"4b0d5a9771","state":"to-verify"}
+{"address":1065,"text":"Cette leçon n’existe pas.","from":"en","sourceHash":"a0a5662b7b","state":"to-verify"}
+{"address":1066,"text":"Les leçons de cette extension sont privées.","from":"en","sourceHash":"bcbcbcf5df","state":"to-verify"}
+{"address":1067,"text":"La leçon n’a pas pu être chargée : {{message}}","from":"en","sourceHash":"9a2952d5ee","state":"to-verify"}
+{"address":1068,"text":"Réessayer","from":"en","sourceHash":"d8b8392e2c","state":"to-verify"}
+{"address":1069,"text":"Enregistrement de la leçon","from":"en","sourceHash":"a1abe91659","state":"to-verify"}
+{"address":1070,"text":"Lecture","from":"en","sourceHash":"436e61016e","state":"to-verify"}
+{"address":1071,"text":"Pause","from":"en","sourceHash":"858e4ba7a2","state":"to-verify"}
+{"address":1072,"text":"Reculer de 10 secondes","from":"en","sourceHash":"b07313d854","state":"to-verify"}
+{"address":1073,"text":"Position dans l’enregistrement","from":"en","sourceHash":"3844b4208f","state":"to-verify"}
+{"address":1074,"text":"{{time}} sur {{duration}}","from":"en","sourceHash":"a302862c7c","state":"to-verify"}
+{"address":1075,"text":"Chargement de l’enregistrement…","from":"en","sourceHash":"ea8baf9b35","state":"to-verify"}
+{"address":1076,"text":"L’enregistrement est injoignable. La leçon peut quand même être lue.","from":"en","sourceHash":"ed896616a6","state":"to-verify"}
+{"address":1077,"text":"Écouté à {{percent}} %","from":"en","sourceHash":"3821daa12b","state":"to-verify"}
+{"address":1078,"text":"Écouté en entier","from":"en","sourceHash":"b2f7c97b17","state":"to-verify"}
+{"address":1079,"text":"J’ai terminé","from":"en","sourceHash":"500f7d1674","state":"to-verify"}
+{"address":1080,"text":"Leçon terminée","from":"en","sourceHash":"3b9053c514","state":"to-verify"}
+{"address":1081,"text":"La leçon suivante est prête.","from":"en","sourceHash":"91ccd6949d","state":"to-verify"}
+{"address":1082,"text":"La leçon suivante est conseillée pour demain. Vous pouvez aussi l’ouvrir maintenant.","from":"en","sourceHash":"5f1cccd0ec","state":"to-verify"}
+{"address":1083,"text":"La leçon suivante est conseillée dans {{days}} jours. Vous pouvez aussi l’ouvrir maintenant.","from":"en","sourceHash":"aec56e2d3b","state":"to-verify"}
+{"address":1084,"text":"C’était la dernière leçon du cours pour l’instant.","from":"en","sourceHash":"9e6d8ac7f2","state":"to-verify"}
+{"address":1085,"text":"Leçons précédente et suivante","from":"en","sourceHash":"eef64e3744","state":"to-verify"}
+{"address":1086,"text":"Leçon précédente","from":"en","sourceHash":"45dbb9e887","state":"to-verify"}
+{"address":1087,"text":"Leçon suivante","from":"en","sourceHash":"d0ae2a13d8","state":"to-verify"}
+{"address":1088,"text":"Écouter tout l’enregistrement, en une ou plusieurs fois, termine aussi la leçon.","from":"en","sourceHash":"60d911be0d","state":"to-verify"}
+{"address":1089,"text":"Leçon du jour","from":"en","sourceHash":"f1bb0d7d53","state":"to-verify"}
+{"address":1090,"text":"Votre prochaine leçon","from":"en","sourceHash":"630ca39ea6","state":"to-verify"}
+{"address":1091,"text":"Ouvrir la leçon","from":"en","sourceHash":"c66cb920eb","state":"to-verify"}
+{"address":1092,"text":"Pas aujourd’hui","from":"en","sourceHash":"e54eb51617","state":"to-verify"}
+{"address":1093,"text":"{{count}} min","from":"en","sourceHash":"70ff3490c5","state":"to-verify"}
+{"address":1094,"text":"{{count}} min","from":"en","sourceHash":"70ff3490c5","state":"to-verify"}
+{"address":1095,"text":"{{count}} phrase","from":"en","sourceHash":"d896b7fced","state":"to-verify"}
+{"address":1096,"text":"{{count}} phrases","from":"en","sourceHash":"074f33381b","state":"to-verify"}
+{"address":1097,"text":"Ajouter ce cours","from":"en","sourceHash":"8229e593c4","state":"to-verify"}
+{"address":1098,"text":"Votre prochaine leçon sera alors annoncée sur la page d’accueil, et vous pourrez pratiquer les phrases des leçons terminées.","from":"en","sourceHash":"3b3360c76c","state":"to-verify"}
+{"address":1099,"text":"Votre leçon terminée ({{count}}) compte toujours.","from":"en","sourceHash":"2ca7f13f5d","state":"to-verify"}
+{"address":1100,"text":"Vos {{count}} leçons terminées comptent toujours.","from":"en","sourceHash":"fb05d978d0","state":"to-verify"}
+{"address":1101,"text":"Retirer le cours","from":"en","sourceHash":"74e604daff","state":"to-verify"}
+{"address":1102,"text":"Commencer par la leçon {{n}}","from":"en","sourceHash":"b4d488dd6b","state":"to-verify"}
+{"address":1103,"text":"Continuer avec la leçon {{n}}","from":"en","sourceHash":"9b5e99ad1f","state":"to-verify"}
+{"address":1104,"text":"Pratiquer les leçons terminées","from":"en","sourceHash":"d7494a3e15","state":"to-verify"}
+{"address":1105,"text":"Leçons terminées : {{done}} sur {{total}}.","from":"en","sourceHash":"0234dbd97b","state":"to-verify"}
+{"address":1106,"text":"La pratique porte sur leurs phrases.","from":"en","sourceHash":"97b84b4a16","state":"to-verify"}
+{"address":1107,"text":"La pratique s’ouvre avec la première.","from":"en","sourceHash":"e2b7503145","state":"to-verify"}
+{"address":1108,"text":"Leçons","from":"en","sourceHash":"cb4ad503e3","state":"to-verify"}
+{"address":1109,"text":"Toutes les leçons sont ouvertes : suivez l’ordre que vous voulez, et manquer un jour ne coûte rien.","from":"en","sourceHash":"a9df00440c","state":"to-verify"}
+{"address":1110,"text":"Une leçon par jour est conseillée.","from":"en","sourceHash":"75d2dd54dd","state":"to-verify"}
+{"address":1111,"text":"Une leçon par semaine est conseillée.","from":"en","sourceHash":"35139d0dfb","state":"to-verify"}
+{"address":1112,"text":"À votre rythme.","from":"en","sourceHash":"98d39982c0","state":"to-verify"}
+{"address":1113,"text":"Révision","from":"en","sourceHash":"aff0766a52","state":"to-verify"}
+{"address":1114,"text":"Dernière ouverte","from":"en","sourceHash":"e300685029","state":"to-verify"}
+{"address":1115,"text":"Vous pratiquez les leçons terminées du cours","from":"en","sourceHash":"87a38d9796","state":"to-verify"}
+{"address":1116,"text":"Tout pratiquer","from":"en","sourceHash":"8fd02c7630","state":"to-verify"}
+{"address":1117,"text":"Ajoutez ce cours pour pratiquer les phrases de ses leçons.","from":"en","sourceHash":"e00be8e7ee","state":"to-verify"}
+{"address":1118,"text":"La pratique s’ouvre une fois la première leçon terminée.","from":"en","sourceHash":"f772127d27","state":"to-verify"}
+{"address":1119,"text":"Les leçons terminées n’ont pas encore de phrase à pratiquer.","from":"en","sourceHash":"271a9ca3e4","state":"to-verify"}
+{"address":1120,"text":"Voir le cours","from":"en","sourceHash":"6fb6ad8f53","state":"to-verify"}
+{"address":1121,"text":"Le cours n’a pas pu être chargé : {{message}}","from":"en","sourceHash":"85c1ff0a3f","state":"to-verify"}
+{"address":1122,"text":"Ce changement n’a pas pu être enregistré : {{message}}","from":"en","sourceHash":"9b287830a0","state":"to-verify"}
+{"address":1123,"text":"Cette extension est privée : ses leçons ne s’ouvrent que pour vous.","from":"en","sourceHash":"b066a35710","state":"to-verify"}
+{"address":1124,"text":"Modifier le cours","from":"en","sourceHash":"846cb3b8b7","state":"to-verify"}
+{"address":1125,"text":"Modifier le cours","from":"en","sourceHash":"846cb3b8b7","state":"to-verify"}
+{"address":1126,"text":"Modifier · {{course}}","from":"en","sourceHash":"0ea10e98c4","state":"to-verify"}
+{"address":1127,"text":"← {{course}}","from":"en","sourceHash":"4b0d5a9771","state":"to-verify"}
+{"address":1128,"text":"Connectez-vous avec le compte propriétaire de cette extension pour modifier son cours.","from":"en","sourceHash":"732f73e423","state":"to-verify"}
+{"address":1129,"text":"Seul le propriétaire de cette extension peut modifier son cours.","from":"en","sourceHash":"deaee14185","state":"to-verify"}
+{"address":1130,"text":"Ce cours ou cette leçon n’existe pas.","from":"en","sourceHash":"093603845a","state":"to-verify"}
+{"address":1131,"text":"L’éditeur n’a pas pu s’ouvrir : {{message}}","from":"en","sourceHash":"1d8f620100","state":"to-verify"}
+{"address":1132,"text":"Réessayer","from":"en","sourceHash":"d8b8392e2c","state":"to-verify"}
+{"address":1133,"text":"Version {{version}}, publiée le {{date}}.","from":"en","sourceHash":"c561f9a347","state":"to-verify"}
+{"address":1134,"text":"Ce que vous changez ici est enregistré dans un brouillon que vous seul voyez, jusqu’à la publication.","from":"en","sourceHash":"ceff4ebb6e","state":"to-verify"}
+{"address":1135,"text":"Modifications non publiées","from":"en","sourceHash":"1a020bb7c6","state":"to-verify"}
+{"address":1136,"text":"Rien à publier","from":"en","sourceHash":"f7f99dc0a3","state":"to-verify"}
+{"address":1137,"text":"Enregistré","from":"en","sourceHash":"b5c120b316","state":"to-verify"}
+{"address":1138,"text":"Enregistrement…","from":"en","sourceHash":"23e39291d6","state":"to-verify"}
+{"address":1139,"text":"Enregistrement…","from":"en","sourceHash":"23e39291d6","state":"to-verify"}
+{"address":1140,"text":"Leksis est injoignable. Votre texte est gardé dans ce navigateur et sera enregistré dès que possible.","from":"en","sourceHash":"4d99289f68","state":"to-verify"}
+{"address":1141,"text":"Non enregistré : {{message}}. Votre texte est gardé dans ce navigateur.","from":"en","sourceHash":"e2574bf942","state":"to-verify"}
+{"address":1142,"text":"Non enregistré : votre compte n’a pas pu être vérifié. Votre texte est gardé dans ce navigateur. Rechargez la page ou reconnectez-vous.","from":"en","sourceHash":"2b7b17979c","state":"to-verify"}
+{"address":1143,"text":"Enregistrer maintenant","from":"en","sourceHash":"b7d0a349ff","state":"to-verify"}
+{"address":1144,"text":"Modifié ailleurs","from":"en","sourceHash":"719c3d46cc","state":"to-verify"}
+{"address":1145,"text":"Depuis que vous avez ouvert cette page, une autre version a été enregistrée depuis un autre onglet ou appareil. Rien n’a été écrasé. Laquelle gardez-vous ?","from":"en","sourceHash":"f423cdd618","state":"to-verify"}
+{"address":1146,"text":"Garder ce qui est sur cette page","from":"en","sourceHash":"d1178e0a27","state":"to-verify"}
+{"address":1147,"text":"Prendre l’autre version","from":"en","sourceHash":"1908034b1b","state":"to-verify"}
+{"address":1148,"text":"Voir l’autre version","from":"en","sourceHash":"ea18e0618f","state":"to-verify"}
+{"address":1149,"text":"Le cours","from":"en","sourceHash":"05c9851726","state":"to-verify"}
+{"address":1150,"text":"Langue des textes","from":"en","sourceHash":"b62fe48825","state":"to-verify"}
+{"address":1151,"text":"Ajouter une langue pour les textes","from":"en","sourceHash":"ed8596f48f","state":"to-verify"}
+{"address":1152,"text":"Ajouter","from":"en","sourceHash":"9fd728c66c","state":"to-verify"}
+{"address":1153,"text":"Retirer {{language}}","from":"en","sourceHash":"cf13c456ee","state":"to-verify"}
+{"address":1154,"text":"Donnez un code de langue en minuscules, comme br ou zh-hans.","from":"en","sourceHash":"32e13a09ce","state":"to-verify"}
+{"address":1155,"text":"Titre","from":"en","sourceHash":"7e8cd2056d","state":"to-verify"}
+{"address":1156,"text":"C’est aussi le nom de l’extension dans la boutique, dans la première langue des textes.","from":"en","sourceHash":"9ec7d0b862","state":"to-verify"}
+{"address":1157,"text":"Description","from":"en","sourceHash":"526e0087cc","state":"to-verify"}
+{"address":1158,"text":"Langue enseignée","from":"en","sourceHash":"c35978a0c2","state":"to-verify"}
+{"address":1159,"text":"Son code : br pour le breton, uk pour l’ukrainien.","from":"en","sourceHash":"3a53bfe23a","state":"to-verify"}
+{"address":1160,"text":"Rythme conseillé","from":"en","sourceHash":"30ce54c914","state":"to-verify"}
+{"address":1161,"text":"Une leçon par jour","from":"en","sourceHash":"6724c35f02","state":"to-verify"}
+{"address":1162,"text":"Une leçon par semaine","from":"en","sourceHash":"dae00f815f","state":"to-verify"}
+{"address":1163,"text":"Au rythme de chacun","from":"en","sourceHash":"df0fd825f7","state":"to-verify"}
+{"address":1164,"text":"Une leçon sur n est une révision","from":"en","sourceHash":"a4cae5fc1d","state":"to-verify"}
+{"address":1165,"text":"Une leçon sur","from":"en","sourceHash":"c0be326383","state":"to-verify"}
+{"address":1166,"text":"Écrire","from":"en","sourceHash":"3f00927a71","state":"to-verify"}
+{"address":1167,"text":"Aperçu","from":"en","sourceHash":"324b134f57","state":"to-verify"}
+{"address":1168,"text":"Rien d’écrit pour l’instant.","from":"en","sourceHash":"4f01da04ff","state":"to-verify"}
+{"address":1169,"text":"{{count}} élément n’est pas montré aux apprenants","from":"en","sourceHash":"c5a429a06e","state":"to-verify"}
+{"address":1170,"text":"{{count}} éléments ne sont pas montrés aux apprenants","from":"en","sourceHash":"e8bf445988","state":"to-verify"}
+{"address":1171,"text":"Votre texte les conserve, mais la page les laisse de côté : ils pourraient exécuter un programme, ou transformer ou recouvrir l’application.","from":"en","sourceHash":"beb4432599","state":"to-verify"}
+{"address":1172,"text":"{{name}} sur <{{on}}>","from":"en","sourceHash":"0fd52a7ba1","state":"to-verify"}
+{"address":1173,"text":"Tout ce texte est montré aux apprenants.","from":"en","sourceHash":"7cf542d15f","state":"to-verify"}
+{"address":1174,"text":"À vérifier dans cette leçon","from":"en","sourceHash":"a268ea5ef2","state":"to-verify"}
+{"address":1175,"text":"Leçons","from":"en","sourceHash":"cb4ad503e3","state":"to-verify"}
+{"address":1176,"text":"Leur ordre ici est celui du cours.","from":"en","sourceHash":"9d6889dbbb","state":"to-verify"}
+{"address":1177,"text":"Leçon {{id}} (sans titre)","from":"en","sourceHash":"804556840d","state":"to-verify"}
+{"address":1178,"text":"Modifiée","from":"en","sourceHash":"2a6141e43b","state":"to-verify"}
+{"address":1179,"text":"Monter {{lesson}}","from":"en","sourceHash":"f4b3b55fd9","state":"to-verify"}
+{"address":1180,"text":"Descendre {{lesson}}","from":"en","sourceHash":"31c1ba0b0b","state":"to-verify"}
+{"address":1181,"text":"Glisser pour déplacer","from":"en","sourceHash":"f9408bf8e7","state":"to-verify"}
+{"address":1182,"text":"{{lesson}} est maintenant numéro {{n}}.","from":"en","sourceHash":"25ce7e62ea","state":"to-verify"}
+{"address":1183,"text":"Retirer","from":"en","sourceHash":"c3812fc4ac","state":"to-verify"}
+{"address":1184,"text":"Retirer {{lesson}}","from":"en","sourceHash":"9b98dce423","state":"to-verify"}
+{"address":1185,"text":"Retirer cette leçon du cours ? Les liens qui y mènent ne fonctionneront plus après la publication. Ce qui n’a jamais été publié est perdu.","from":"en","sourceHash":"b07008a8e6","state":"to-verify"}
+{"address":1186,"text":"Annuler","from":"en","sourceHash":"19766ed6cc","state":"to-verify"}
+{"address":1187,"text":"Ajouter une leçon","from":"en","sourceHash":"104af73b80","state":"to-verify"}
+{"address":1188,"text":"Nom court de la nouvelle leçon","from":"en","sourceHash":"b75d612883","state":"to-verify"}
+{"address":1189,"text":"Dans son adresse, pour toujours : minuscules, chiffres et traits d’union.","from":"en","sourceHash":"f7ef4b03e1","state":"to-verify"}
+{"address":1190,"text":"Une autre leçon porte ce nom.","from":"en","sourceHash":"22b229f5c5","state":"to-verify"}
+{"address":1191,"text":"Seulement des minuscules sans accent, des chiffres et des traits d’union, 32 au plus.","from":"en","sourceHash":"f999215a8e","state":"to-verify"}
+{"address":1192,"text":"Vérifier et publier…","from":"en","sourceHash":"692c0f2994","state":"to-verify"}
+{"address":1193,"text":"Vérification…","from":"en","sourceHash":"ec963ffc91","state":"to-verify"}
+{"address":1194,"text":"Avant de publier","from":"en","sourceHash":"8f20cb234f","state":"to-verify"}
+{"address":1195,"text":"La vérification a échoué : {{message}}","from":"en","sourceHash":"c43bfb83ca","state":"to-verify"}
+{"address":1196,"text":"Du texte de ce navigateur n’est pas enregistré, il ne serait donc pas publié :","from":"en","sourceHash":"670bf52a4a","state":"to-verify"}
+{"address":1197,"text":"À corriger avant de publier","from":"en","sourceHash":"e8892d6124","state":"to-verify"}
+{"address":1198,"text":"À savoir","from":"en","sourceHash":"9ab8449665","state":"to-verify"}
+{"address":1199,"text":"Non montré aux apprenants","from":"en","sourceHash":"222c5b6c5c","state":"to-verify"}
+{"address":1200,"text":"Retiré du cours : leçon {{lessons}}. Les liens qui y mènent ne fonctionneront plus, et les apprenants ne la verront plus.","from":"en","sourceHash":"42b81d7c66","state":"to-verify"}
+{"address":1201,"text":"Aucune erreur trouvée.","from":"en","sourceHash":"e0666ab3e4","state":"to-verify"}
+{"address":1202,"text":"Il n’y a rien à publier : rien n’a changé depuis la dernière version.","from":"en","sourceHash":"cb96aa3184","state":"to-verify"}
+{"address":1203,"text":"Publier maintenant","from":"en","sourceHash":"bf74ddc548","state":"to-verify"}
+{"address":1204,"text":"Publication…","from":"en","sourceHash":"582e0f1aba","state":"to-verify"}
+{"address":1205,"text":"Les apprenants le voient aussitôt. Les versions précédentes sont conservées.","from":"en","sourceHash":"e8172718b1","state":"to-verify"}
+{"address":1206,"text":"Vérifier à nouveau","from":"en","sourceHash":"fb7099ad8e","state":"to-verify"}
+{"address":1207,"text":"Fermer","from":"en","sourceHash":"7d9eb7acb1","state":"to-verify"}
+{"address":1208,"text":"Version {{version}} publiée. Voir le cours","from":"en","sourceHash":"0bfec121c5","state":"to-verify"}
+{"address":1209,"text":"Exporter en fichiers","from":"en","sourceHash":"865ac50abf","state":"to-verify"}
+{"address":1210,"text":"Un dossier au format décrit dans la documentation, brouillons compris.","from":"en","sourceHash":"2c5d650588","state":"to-verify"}
+{"address":1211,"text":"L’export a échoué : {{message}}","from":"en","sourceHash":"19766af4be","state":"to-verify"}
+{"address":1212,"text":"Abandonner mes modifications","from":"en","sourceHash":"c493ce8ff9","state":"to-verify"}
+{"address":1213,"text":"Abandonner toutes les modifications non publiées et revenir à la version {{version}} ? C’est irréversible.","from":"en","sourceHash":"73dbe5179b","state":"to-verify"}
+{"address":1214,"text":"L’abandon a échoué : {{message}}","from":"en","sourceHash":"4ef4668f85","state":"to-verify"}
+{"address":1215,"text":"Leçon {{n}} sur {{total}}","from":"en","sourceHash":"045f6bc9cd","state":"to-verify"}
+{"address":1216,"text":"Enregistrement","from":"en","sourceHash":"80e8dd1a5a","state":"to-verify"}
+{"address":1217,"text":"Le lien direct vers un fichier son ou vidéo, commençant par https://. Leksis le lit et mesure sa durée.","from":"en","sourceHash":"77ff800cfe","state":"to-verify"}
+{"address":1218,"text":"Lien vers le fichier","from":"en","sourceHash":"7d1c8e42bf","state":"to-verify"}
+{"address":1219,"text":"Tester et utiliser","from":"en","sourceHash":"5df72042e6","state":"to-verify"}
+{"address":1220,"text":"Test en cours…","from":"en","sourceHash":"407b7a0466","state":"to-verify"}
+{"address":1221,"text":"Retirer l’enregistrement","from":"en","sourceHash":"6b075f8bab","state":"to-verify"}
+{"address":1222,"text":"La lecture fonctionne. Durée : {{duration}}. On pourra aller à un moment précis.","from":"en","sourceHash":"95b5783da0","state":"to-verify"}
+{"address":1223,"text":"Ce n’est pas un lien https direct.","from":"en","sourceHash":"b6a18ad52f","state":"to-verify"}
+{"address":1224,"text":"Ce lien ne peut pas être lu : l’adresse est fausse, le fichier n’est pas public, ou c’est une page et non un fichier.","from":"en","sourceHash":"7fc6277e26","state":"to-verify"}
+{"address":1225,"text":"La durée de cet enregistrement ne peut pas être lue : son écoute ne pourrait pas être suivie.","from":"en","sourceHash":"fec3d74c2d","state":"to-verify"}
+{"address":1226,"text":"La lecture fonctionne, mais l’hébergeur n’envoie pas le fichier par morceaux : aller à un moment précis pourrait échouer. Un autre hébergeur est plus sûr.","from":"en","sourceHash":"6620e0e8a2","state":"to-verify"}
+{"address":1227,"text":"La lecture fonctionne, mais l’hébergeur ne laisse pas les autres sites lire le fichier, ce que demande le format des cours. Un autre hébergeur est plus sûr.","from":"en","sourceHash":"46532060b0","state":"to-verify"}
+{"address":1228,"text":"Texte de la leçon","from":"en","sourceHash":"a70d7a3a01","state":"to-verify"}
+{"address":1229,"text":"En Markdown. Comment l’écrire :","from":"en","sourceHash":"8a29c6ca0b","state":"to-verify"}
+{"address":1230,"text":"Construire un cours (en anglais)","from":"en","sourceHash":"aa122824fc","state":"to-verify"}
+{"address":1231,"text":"Fixer le moment","from":"en","sourceHash":"c8758a9406","state":"to-verify"}
+{"address":1232,"text":"Lancez l’enregistrement, sélectionnez une expression dans le texte, puis appuyez sur le bouton ou sur {{key}} quand vous l’entendez. {{playKey}} lance et arrête la lecture.","from":"en","sourceHash":"825abb4245","state":"to-verify"}
+{"address":1233,"text":"Entendu à {{time}}.","from":"en","sourceHash":"c17c604932","state":"to-verify"}
+{"address":1234,"text":"Sélectionnez d’abord une expression dans le texte.","from":"en","sourceHash":"42b2a01678","state":"to-verify"}
+{"address":1235,"text":"Sélectionnez des mots d’une seule ligne.","from":"en","sourceHash":"20fa824da2","state":"to-verify"}
+{"address":1236,"text":"La sélection contient déjà un autre lien, ou un crochet.","from":"en","sourceHash":"891199807b","state":"to-verify"}
+{"address":1237,"text":"Phrases à pratiquer","from":"en","sourceHash":"243998d8dc","state":"to-verify"}
+{"address":1238,"text":"Cochez celles que cette leçon introduit. On les pratique une fois la leçon terminée.","from":"en","sourceHash":"6a5631bbb4","state":"to-verify"}
+{"address":1239,"text":"Cette extension n’a aucune phrase en {{language}}.","from":"en","sourceHash":"e01c08e43d","state":"to-verify"}
+{"address":1240,"text":"Les phrases n’ont pas pu être chargées : {{message}}","from":"en","sourceHash":"7e5eccdecc","state":"to-verify"}
+{"address":1241,"text":"Corpus","from":"en","sourceHash":"6dd398e40c","state":"to-verify"}
+{"address":1242,"text":"Cette leçon utilise le corpus {{corpus}}, qui n’est pas dans cette extension.","from":"en","sourceHash":"33d9436b04","state":"to-verify"}
+{"address":1243,"text":"Trouver une phrase","from":"en","sourceHash":"b1002d9dff","state":"to-verify"}
+{"address":1244,"text":"{{count}} phrase choisie","from":"en","sourceHash":"eea4edb839","state":"to-verify"}
+{"address":1245,"text":"{{count}} phrases choisies","from":"en","sourceHash":"eb411e7927","state":"to-verify"}
+{"address":1246,"text":"Seulement les phrases choisies","from":"en","sourceHash":"1a3e6a3f99","state":"to-verify"}
+{"address":1247,"text":"leçon {{lessons}}","from":"en","sourceHash":"1098f3a609","state":"to-verify"}
+{"address":1248,"text":"← Leçon précédente","from":"en","sourceHash":"253c5fa73c","state":"to-verify"}
+{"address":1249,"text":"Leçon suivante →","from":"en","sourceHash":"5186503b25","state":"to-verify"}
+{"address":1250,"text":"Voir la page publiée","from":"en","sourceHash":"ac2b0b518b","state":"to-verify"}
+{"address":1251,"text":"Cette langue n’a pas pu être chargée. Réessayez une fois en ligne.","from":"en","sourceHash":"15d5265e85","state":"to-verify"}
+{"address":1252,"text":"Ces pages sont en anglais.","from":"en","sourceHash":"3cc083757e","state":"to-verify"}
+{"address":1256,"text":"{{count}} sélectionnées","from":"en","sourceHash":"c7f761b38b","state":"to-verify"}
+{"address":1260,"text":"{{count}} de fiches dans ce dépôt","from":"en","sourceHash":"99bac094ed","state":"to-verify"}
+{"address":1264,"text":"{{count}} d’entrées correspondent.","from":"en","sourceHash":"ff33475cf3","state":"to-verify"}
+{"address":1268,"text":"formes trouvées :","from":"en","sourceHash":"f8e9563961","state":"to-verify"}
+{"address":1272,"text":"Vaut pour les {{count}} de sens : une affirmation large, dépassée dès que l’une des entrées gagne un sens.","from":"en","sourceHash":"ed1706c6cc","state":"to-verify"}
+{"address":1276,"text":"par {{count}} d’affirmations","from":"en","sourceHash":"87c5f8f1da","state":"to-verify"}
+{"address":1280,"text":"{{count}} d’entrées ont déjà cette graphie dans cette langue. Avant de publier, vérifiez qu’il ne s’agit pas du même mot.","from":"en","sourceHash":"d6c53826d1","state":"to-verify"}
+{"address":1284,"text":"Supprimer ces {{count}} de fiches ?","from":"en","sourceHash":"3771f6332a","state":"to-verify"}
+{"address":1288,"text":"En afficher {{count}} de plus","from":"en","sourceHash":"d94a0e3b18","state":"to-verify"}
+{"address":1292,"text":"{{count}} de modifications le {{date}}","from":"en","sourceHash":"aab012f8e1","state":"to-verify"}
+{"address":1296,"text":"{{count}} d’entrées indexées portent cette balise, sur le mot, l’un de leurs sens ou l’une de leurs formes","from":"en","sourceHash":"0b6b9fadf0","state":"to-verify"}
+{"address":1300,"text":"{{count}} de valeurs","from":"en","sourceHash":"7c612e32e7","state":"to-verify"}
+{"address":1303,"text":"{{count}} en dessous","from":"en","sourceHash":"444a9af350","state":"to-verify"}
+{"address":1307,"text":"{{count}} de règles","from":"en","sourceHash":"44b26cc884","state":"to-verify"}
+{"address":1311,"text":"{{count}} de lettres manquantes","from":"en","sourceHash":"66b059f485","state":"to-verify"}
+{"address":1315,"text":"Cours · {{count}} de leçons","from":"en","sourceHash":"0b05433085","state":"to-verify"}
+{"address":1319,"text":"{{count}} d’exercices comptés","from":"en","sourceHash":"b153064095","state":"to-verify"}
+{"address":1323,"text":"{{count}} d’exercices faits sur vos autres appareils ne sont pas dessinés : la ligne s’arrête au niveau où ils ont mené.","from":"en","sourceHash":"79af4e0169","state":"to-verify"}
+{"address":1327,"text":"{{count}} de jours d’affilée","from":"en","sourceHash":"dad5e7170c","state":"to-verify"}
+{"address":1331,"text":"{{count}} de jours de pratique depuis un an.","from":"en","sourceHash":"eb14ccf6b9","state":"to-verify"}
+{"address":1335,"text":"{{count}} d’exercices","from":"en","sourceHash":"6496b252ce","state":"to-verify"}
+{"address":1339,"text":"{{count}} de leçons ouvertes","from":"en","sourceHash":"bc79998af4","state":"to-verify"}
+{"address":1343,"text":"{{count}} d’enregistrements écoutés en entier","from":"en","sourceHash":"b40a4a6633","state":"to-verify"}
+{"address":1347,"text":"{{count}} de jours sont encore sur votre compte.","from":"en","sourceHash":"24ad01bd71","state":"to-verify"}
+{"address":1351,"text":"{{count}} min","from":"en","sourceHash":"70ff3490c5","state":"to-verify"}
+{"address":1355,"text":"{{count}} de phrases","from":"en","sourceHash":"074f33381b","state":"to-verify"}
+{"address":1359,"text":"Vos {{count}} de leçons terminées comptent toujours.","from":"en","sourceHash":"fb05d978d0","state":"to-verify"}
+{"address":1363,"text":"{{count}} d’éléments ne sont pas montrés aux apprenants","from":"en","sourceHash":"e8bf445988","state":"to-verify"}
+{"address":1367,"text":"{{count}} de phrases choisies","from":"en","sourceHash":"eb411e7927","state":"to-verify"}

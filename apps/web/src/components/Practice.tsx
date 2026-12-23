@@ -201,7 +201,7 @@ function Grid({ days, weeks, today }: { days: PracticeDays; weeks: string[][]; t
                         else cells.current.delete(d);
                       }}
                       tabIndex={d === day ? 0 : -1}
-                      aria-label={`${format.full(d)}: ${what(days[d])}`}
+                      aria-label={`${format.full(d)} · ${what(days[d])}`}
                       aria-current={d === today ? "date" : undefined}
                       onFocus={() => setChosen(d)}
                       onMouseEnter={() => setChosen(d)}
@@ -217,7 +217,7 @@ function Grid({ days, weeks, today }: { days: PracticeDays; weeks: string[][]; t
       </div>
       <p className="mt-1 min-h-10 text-sm text-content sm:min-h-5">
         <span className="font-medium">{day === today ? t("practice.today") : format.full(day)}</span>
-        {": "}
+        {" · "}
         {what(days[day])}
       </p>
       <p className="mt-1 text-xs text-content-muted">{t("practice.gridHelp")}</p>

@@ -81,13 +81,21 @@ export interface CorpusLine {
   text: string;
   /** Language this text was translated from; absent on the source language. */
   from?: string;
+  /**
+   * The text this one was translated from: the first 10 hex digits of its sha256. Once the `from`
+   * text is another one, the translation counts as `to-verify`, whatever its `state`.
+   */
+  sourceHash?: string;
   /** Default `translated`. */
   state?: "translated" | "to-verify";
   /** Upstream position, for provenance only (`dev 1`, `GEN 1:1`). */
   label?: string;
   /** Starting difficulty on the rating scale, when the corpus grades its segments. */
   difficulty?: number;
-  /** Free tags (grammar point, register…). */
+  /**
+   * Free tags (grammar point, register…). On a source line, `plural:few` and the like mean that
+   * only languages with that plural form need it (`neededIn`, interface.ts).
+   */
   tags?: string[];
 }
 
@@ -132,12 +140,17 @@ export interface CorpusDoc {
   importedAt: string;
 }
 
-/** One address of an edition. Addresses absent from `rows` are `to-translate`. */
+/**
+ * One address of an edition. Addresses absent from `rows` are `to-translate`, if the source language
+ * has a sentence there and this language needs it (`neededIn`).
+ */
 export interface EditionRow {
   state: "translated" | "to-verify";
   /** `segments` key of the current segment at this address. */
   segment: string;
   from: string | null;
+  /** The source text changed after this translation was made: see `CorpusLine.sourceHash`. */
+  outdated?: true;
 }
 
 /** `editions` document: one per corpus × language (ADR-0022 §12). */
@@ -149,7 +162,7 @@ export interface EditionDoc {
   /** Address (as a decimal string) → row. */
   rows: Record<string, EditionRow>;
   counts: { translated: number; toVerify: number; toTranslate: number };
-  /** Translated share of the corpus's addresses, 0–100, one decimal. */
+  /** Translated share of the addresses this language needs, 0–100, one decimal. */
   completion: number;
   updatedAt: string;
 }

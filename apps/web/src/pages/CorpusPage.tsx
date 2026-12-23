@@ -89,7 +89,7 @@ export function CorpusPage({ corpusKey }: { corpusKey: string; language: string 
                   <li key={e.language} className="grid grid-cols-[9rem_minmax(0,1fr)_3.5rem] items-center gap-3 px-2 py-1 text-sm">
                     <span className="min-w-0 break-words text-content">{name(e.language)} <span className="text-xs text-content-subtle">{e.language}</span></span>
                     <Progress edition={e} />
-                    <span className="text-right font-mono text-xs text-content-muted">{e.completion}%</span>
+                    <span className="text-right font-mono text-xs text-content-muted">{(e.completion / 100).toLocaleString(locale, { style: "percent", maximumFractionDigits: 1 })}</span>
                   </li>
                 ))}
               </ul>

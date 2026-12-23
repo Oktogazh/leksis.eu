@@ -10,7 +10,7 @@ export function pluginLanguages(p: PluginSummary): string[] {
 }
 
 export function PluginBadges({ plugin }: { plugin: PluginSummary }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const pill = "rounded-full border px-2.5 py-0.5 text-xs";
   return (
     <div className="flex flex-wrap gap-1.5">
@@ -20,7 +20,7 @@ export function PluginBadges({ plugin }: { plugin: PluginSummary }) {
       {plugin.certified && <span className={`${pill} border-primary bg-primary/10 font-medium text-primary`}>{t("store.certified")}</span>}
       <span className={`${pill} text-content-muted`}>{plugin.visibility === "private" ? t("store.private") : t("store.public")}</span>
       <span className={`${pill} text-content-muted`}>
-        {plugin.price === null ? t("store.free") : t("store.priceValue", { price: plugin.price.toFixed(2) })}
+        {plugin.price === null ? t("store.free") : t("store.priceValue", { price: plugin.price.toLocaleString(i18n.language, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) })}
       </span>
     </div>
   );

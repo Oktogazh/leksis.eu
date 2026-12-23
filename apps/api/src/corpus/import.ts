@@ -9,14 +9,15 @@
 
 import { createHash } from "node:crypto";
 import { aql, type Database } from "arangojs";
-import type {
-  CorpusDoc,
-  EditionDoc,
-  EditionRow,
-  ExerciseDoc,
-  PluginDoc,
-  SegmentDoc,
-  TranslationEdge,
+import {
+  neededIn,
+  type CorpusDoc,
+  type EditionDoc,
+  type EditionRow,
+  type ExerciseDoc,
+  type PluginDoc,
+  type SegmentDoc,
+  type TranslationEdge,
 } from "@leksis/types";
 import { reseedUnplayed, summarize } from "../learning/masks";
 import type { LoadedCorpus } from "./format";
@@ -24,8 +25,11 @@ import { ensureCorpusCollections } from "./schema";
 
 const hex = (s: string, n: number) => createHash("sha256").update(s).digest("hex").slice(0, n);
 
+/** What a segment's key keeps of its text, and what `CorpusLine.sourceHash` holds. */
+export const textHash = (text: string): string => hex(text, 10);
+
 export function segmentKey(corpus: string, language: string, address: number, text: string): string {
-  return `${corpus}.${language}.${address}.${hex(text, 10)}`;
+  return `${corpus}.${language}.${address}.${textHash(text)}`;
 }
 
 export function editionKey(corpus: string, language: string): string {
@@ -65,6 +69,9 @@ export function planLanguage(c: LoadedCorpus, tag: string, idx: Map<string, Map<
   const segments: SegmentDoc[] = [];
   const edges: TranslationEdge[] = [];
   const rows: Record<string, EditionRow> = {};
+  // Counted on what the source language holds and this language needs: neither the addresses of
+  // sentences withdrawn since, nor the plural forms it does not have.
+  const needed = new Set((c.lines.get(m.sourceLanguage) ?? []).filter((l) => neededIn(tag, l.tags)).map((l) => l.address));
   let translated = 0;
   let toVerify = 0;
   for (const l of lines) {
@@ -82,26 +89,29 @@ export function planLanguage(c: LoadedCorpus, tag: string, idx: Map<string, Map<
     if (l.difficulty !== undefined) seg.difficulty = l.difficulty;
     if (l.tags?.length) seg.tags = l.tags;
     segments.push(seg);
-    const state = l.state ?? "translated";
-    if (state === "translated") translated++;
-    else toVerify++;
-    rows[String(l.address)] = { state, segment: key, from: l.from ?? null };
-    if (l.from) {
-      const src = idx.get(l.from)?.get(l.address);
-      if (src) {
-        edges.push({
-          _key: translationKey(src, key),
-          _from: `segments/${src}`,
-          _to: `segments/${key}`,
-          preference: 1,
-          corpus: m.id,
-          current: true,
-          createdAt: ctx.now,
-        });
-      }
+    const src = l.from ? idx.get(l.from)?.get(l.address) : undefined;
+    // The text it was made from is no longer the source: still shown, but to verify, and not linked
+    // to the new text. Its edge from the old one is archived with it.
+    const outdated = l.sourceHash !== undefined && src !== undefined && !src.endsWith(`.${l.sourceHash}`);
+    const state = outdated ? "to-verify" : (l.state ?? "translated");
+    if (needed.has(l.address)) {
+      if (state === "translated") translated++;
+      else toVerify++;
+    }
+    rows[String(l.address)] = { state, segment: key, from: l.from ?? null, ...(outdated && { outdated }) };
+    if (src && !outdated) {
+      edges.push({
+        _key: translationKey(src, key),
+        _from: `segments/${src}`,
+        _to: `segments/${key}`,
+        preference: 1,
+        corpus: m.id,
+        current: true,
+        createdAt: ctx.now,
+      });
     }
   }
-  const toTranslate = m.addresses - translated - toVerify;
+  const toTranslate = needed.size - translated - toVerify;
   return {
     language: tag,
     segments,
@@ -112,7 +122,7 @@ export function planLanguage(c: LoadedCorpus, tag: string, idx: Map<string, Map<
       language: tag,
       rows,
       counts: { translated, toVerify, toTranslate },
-      completion: Math.round((translated / m.addresses) * 1000) / 10,
+      completion: needed.size ? Math.round((translated / needed.size) * 1000) / 10 : 0,
       updatedAt: ctx.now,
     },
   };

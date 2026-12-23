@@ -8,6 +8,7 @@ directory holds the corpora Leksis ships, one sub-directory each, in the format 
 |---|---|---|
 | `flores200/` | FLORES-200, dev + devtest merged: 2,009 addresses in 204 language varieties (CC BY-SA 4.0) | No. The importer reads the upstream archive; only the manifest is here, and the code table is `src/corpus/flores-codes.ts` |
 | `uk-learning/` | Ukrainian learning corpus: 152 synthetic sentences (unreviewed, so `to-verify`) with French hints | Yes, a few dozen KB |
+| `leksis-interface/` | The app's own texts, English and French, listed and translated but never played | Yes |
 | `br-fluens/` | Breton sentences of the reviewed lessons of the course `../courses/fluens/`, with French hints (drafts are `to-verify`). An address never changes; new lessons add theirs at the end | Yes |
 
 The **testset fixture** `lxc-learning` (10 addresses in the quarantined tags `qtp`/`qtq`) is in
@@ -73,10 +74,11 @@ only (`leksis-testset` skill, §3.6).
 | `address` | yes | Integer in 1..`addresses`, unique within the file. The same address in two files is the same sentence. |
 | `text` | yes | Non-empty, one line, no leading or trailing whitespace. |
 | `from` | outside the source language | The language this text was translated from; it must have a line at the same address. The source language has no `from`. |
+| `sourceHash` | no | The first 10 hex digits of the sha256 of the text it was translated from. Once that text has changed, the translation counts as `to-verify` and is no longer linked to the source. |
 | `state` | no | `translated` (default) or `to-verify`. An address with no line is `to-translate`. |
 | `label` | no | The upstream position (`dev 1`, `GEN 1:1`), provenance only. |
 | `difficulty` | no | Starting difficulty on the rating scale. |
-| `tags` | no | Free strings (grammar point, register). |
+| `tags` | no | Free strings (grammar point, register). On a source line, `plural:two`, `plural:few`… mean that only languages with that plural form need it. |
 
 A language file may be partial: missing addresses are a warning, not an error.
 
@@ -126,6 +128,25 @@ certified for normal play. Resolution fails closed.
 
 **Where it writes.** Only to `127.0.0.1`, `localhost` or the compose stack's internal
 `arangodb` host, unless `--allow-remote` is passed.
+
+## The interface corpus
+
+`leksis-interface/en.jsonl` is made from `apps/web/src/i18n/locales/en.json`. The tests fail when the
+two differ, or when a French text is missing or was made from an older English text. After changing
+the English, from the repository root:
+
+```bash
+node scripts/build-interface-corpus.mjs                       # addresses, texts, version
+node scripts/build-interface-corpus.mjs --texts fr texts.json # { "learn.next": "Suivant", … }
+```
+
+`texts.json` holds the texts written or read again, by i18n key (the `label` in `en.jsonl`); it is not
+committed. Vocabulary and typography: `leksis-interface/GLOSSARY.fr.md`.
+
+The app reads the translations from the database (`GET /interface/:tag`), so what is imported or
+corrected there shows without a release. A text without translation shows in English. A language is
+listed in the app from 1 % of the texts, with its completion, and chosen by itself for a browser in
+that language from 80 % (`packages/types/src/interface.ts`).
 
 ## Courses
 

@@ -199,7 +199,7 @@ export function ProgressPage({ language: open }: { language: string | null }) {
                 <p className="font-mono text-content">
                   {Math.round(hovered.r)} <span className="text-content-muted">± {Math.round(hovered.rd)}</span>
                 </p>
-                <p className="text-content-muted">{t("progress.plays")}: {hovered.plays}</p>
+                <p className="text-content-muted">{t("progress.plays")} · {hovered.plays}</p>
               </figcaption>
             )}
             {rows.length < 3 && <p className="mt-2 text-center text-xs text-content-subtle">{t("progress.fewNote")}</p>}

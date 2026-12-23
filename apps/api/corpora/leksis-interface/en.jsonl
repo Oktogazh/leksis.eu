@@ -3,7 +3,6 @@
 {"address":3,"text":"Loading…","label":"common.loading"}
 {"address":4,"text":"Built on the AT Protocol — your words, your server.","label":"common.poweredBy"}
 {"address":5,"text":"Skip to content","label":"common.skipToContent"}
-{"address":6,"text":"English","label":"languages.en"}
 {"address":7,"text":"Appearance","label":"themes.label"}
 {"address":8,"text":"Light","label":"themes.light"}
 {"address":9,"text":"Dark","label":"themes.dark"}
@@ -1245,3 +1244,120 @@
 {"address":1248,"text":"← Previous lesson","label":"editor.previous"}
 {"address":1249,"text":"Next lesson →","label":"editor.next"}
 {"address":1250,"text":"See the published page","label":"editor.seePublished"}
+{"address":1251,"text":"This language could not be loaded. Try again once you are online.","label":"interfaceLanguage.loadError"}
+{"address":1252,"text":"These pages are in English.","label":"docs.inEnglish"}
+{"address":1253,"text":"{{count}} selected","label":"onboarding.selectedCount_zero","tags":["plural:zero"]}
+{"address":1254,"text":"{{count}} selected","label":"onboarding.selectedCount_two","tags":["plural:two"]}
+{"address":1255,"text":"{{count}} selected","label":"onboarding.selectedCount_few","tags":["plural:few"]}
+{"address":1256,"text":"{{count}} selected","label":"onboarding.selectedCount_many","tags":["plural:many"]}
+{"address":1257,"text":"{{count}} records in this repository","label":"userPage.recordCount_zero","tags":["plural:zero"]}
+{"address":1258,"text":"{{count}} records in this repository","label":"userPage.recordCount_two","tags":["plural:two"]}
+{"address":1259,"text":"{{count}} records in this repository","label":"userPage.recordCount_few","tags":["plural:few"]}
+{"address":1260,"text":"{{count}} records in this repository","label":"userPage.recordCount_many","tags":["plural:many"]}
+{"address":1261,"text":"{{count}} entries match.","label":"search.resultsCount_zero","tags":["plural:zero"]}
+{"address":1262,"text":"{{count}} entries match.","label":"search.resultsCount_two","tags":["plural:two"]}
+{"address":1263,"text":"{{count}} entries match.","label":"search.resultsCount_few","tags":["plural:few"]}
+{"address":1264,"text":"{{count}} entries match.","label":"search.resultsCount_many","tags":["plural:many"]}
+{"address":1265,"text":"matching forms:","label":"search.formMatch_zero","tags":["plural:zero"]}
+{"address":1266,"text":"matching forms:","label":"search.formMatch_two","tags":["plural:two"]}
+{"address":1267,"text":"matching forms:","label":"search.formMatch_few","tags":["plural:few"]}
+{"address":1268,"text":"matching forms:","label":"search.formMatch_many","tags":["plural:many"]}
+{"address":1269,"text":"Claims all {{count}} senses — a broad assertion, and one that goes stale as soon as either entry gains a sense.","label":"relationEditor.coarseHint_zero","tags":["plural:zero"]}
+{"address":1270,"text":"Claims all {{count}} senses — a broad assertion, and one that goes stale as soon as either entry gains a sense.","label":"relationEditor.coarseHint_two","tags":["plural:two"]}
+{"address":1271,"text":"Claims all {{count}} senses — a broad assertion, and one that goes stale as soon as either entry gains a sense.","label":"relationEditor.coarseHint_few","tags":["plural:few"]}
+{"address":1272,"text":"Claims all {{count}} senses — a broad assertion, and one that goes stale as soon as either entry gains a sense.","label":"relationEditor.coarseHint_many","tags":["plural:many"]}
+{"address":1273,"text":"through {{count}} assertions","label":"cognates.steps_zero","tags":["plural:zero"]}
+{"address":1274,"text":"through {{count}} assertions","label":"cognates.steps_two","tags":["plural:two"]}
+{"address":1275,"text":"through {{count}} assertions","label":"cognates.steps_few","tags":["plural:few"]}
+{"address":1276,"text":"through {{count}} assertions","label":"cognates.steps_many","tags":["plural:many"]}
+{"address":1277,"text":"{{count}} existing entries already use this spelling in this language — check they aren't the same word before publishing.","label":"createEntry.duplicateWarning_zero","tags":["plural:zero"]}
+{"address":1278,"text":"{{count}} existing entries already use this spelling in this language — check they aren't the same word before publishing.","label":"createEntry.duplicateWarning_two","tags":["plural:two"]}
+{"address":1279,"text":"{{count}} existing entries already use this spelling in this language — check they aren't the same word before publishing.","label":"createEntry.duplicateWarning_few","tags":["plural:few"]}
+{"address":1280,"text":"{{count}} existing entries already use this spelling in this language — check they aren't the same word before publishing.","label":"createEntry.duplicateWarning_many","tags":["plural:many"]}
+{"address":1281,"text":"Delete these {{count}} records?","label":"deleteRecords.oneTitle_zero","tags":["plural:zero"]}
+{"address":1282,"text":"Delete these {{count}} records?","label":"deleteRecords.oneTitle_two","tags":["plural:two"]}
+{"address":1283,"text":"Delete these {{count}} records?","label":"deleteRecords.oneTitle_few","tags":["plural:few"]}
+{"address":1284,"text":"Delete these {{count}} records?","label":"deleteRecords.oneTitle_many","tags":["plural:many"]}
+{"address":1285,"text":"Show {{count}} more","label":"repoFeed.showMore_zero","tags":["plural:zero"]}
+{"address":1286,"text":"Show {{count}} more","label":"repoFeed.showMore_two","tags":["plural:two"]}
+{"address":1287,"text":"Show {{count}} more","label":"repoFeed.showMore_few","tags":["plural:few"]}
+{"address":1288,"text":"Show {{count}} more","label":"repoFeed.showMore_many","tags":["plural:many"]}
+{"address":1289,"text":"{{count}} changes on {{date}}","label":"activityGrid.cellLabel_zero","tags":["plural:zero"]}
+{"address":1290,"text":"{{count}} changes on {{date}}","label":"activityGrid.cellLabel_two","tags":["plural:two"]}
+{"address":1291,"text":"{{count}} changes on {{date}}","label":"activityGrid.cellLabel_few","tags":["plural:few"]}
+{"address":1292,"text":"{{count}} changes on {{date}}","label":"activityGrid.cellLabel_many","tags":["plural:many"]}
+{"address":1293,"text":"{{count}} indexed entries carry this tag — on the word, one of their senses, or one of their forms","label":"grammar.usageCount_zero","tags":["plural:zero"]}
+{"address":1294,"text":"{{count}} indexed entries carry this tag — on the word, one of their senses, or one of their forms","label":"grammar.usageCount_two","tags":["plural:two"]}
+{"address":1295,"text":"{{count}} indexed entries carry this tag — on the word, one of their senses, or one of their forms","label":"grammar.usageCount_few","tags":["plural:few"]}
+{"address":1296,"text":"{{count}} indexed entries carry this tag — on the word, one of their senses, or one of their forms","label":"grammar.usageCount_many","tags":["plural:many"]}
+{"address":1297,"text":"{{count}} values","label":"grammar.valueCount_zero","tags":["plural:zero"]}
+{"address":1298,"text":"{{count}} values","label":"grammar.valueCount_two","tags":["plural:two"]}
+{"address":1299,"text":"{{count}} values","label":"grammar.valueCount_few","tags":["plural:few"]}
+{"address":1300,"text":"{{count}} values","label":"grammar.valueCount_many","tags":["plural:many"]}
+{"address":1301,"text":"{{count}} below","label":"grammar.l2SubcategoryCount_two","tags":["plural:two"]}
+{"address":1302,"text":"{{count}} below","label":"grammar.l2SubcategoryCount_few","tags":["plural:few"]}
+{"address":1303,"text":"{{count}} below","label":"grammar.l2SubcategoryCount_many","tags":["plural:many"]}
+{"address":1304,"text":"{{count}} rules","label":"paradigmEditor.cellRules_zero","tags":["plural:zero"]}
+{"address":1305,"text":"{{count}} rules","label":"paradigmEditor.cellRules_two","tags":["plural:two"]}
+{"address":1306,"text":"{{count}} rules","label":"paradigmEditor.cellRules_few","tags":["plural:few"]}
+{"address":1307,"text":"{{count}} rules","label":"paradigmEditor.cellRules_many","tags":["plural:many"]}
+{"address":1308,"text":"{{count}} letters missing","label":"learn.slots_zero","tags":["plural:zero"]}
+{"address":1309,"text":"{{count}} letters missing","label":"learn.slots_two","tags":["plural:two"]}
+{"address":1310,"text":"{{count}} letters missing","label":"learn.slots_few","tags":["plural:few"]}
+{"address":1311,"text":"{{count}} letters missing","label":"learn.slots_many","tags":["plural:many"]}
+{"address":1312,"text":"Course · {{count}} lessons","label":"store.course_zero","tags":["plural:zero"]}
+{"address":1313,"text":"Course · {{count}} lessons","label":"store.course_two","tags":["plural:two"]}
+{"address":1314,"text":"Course · {{count}} lessons","label":"store.course_few","tags":["plural:few"]}
+{"address":1315,"text":"Course · {{count}} lessons","label":"store.course_many","tags":["plural:many"]}
+{"address":1316,"text":"{{count}} rated rounds","label":"progress.rounds_zero","tags":["plural:zero"]}
+{"address":1317,"text":"{{count}} rated rounds","label":"progress.rounds_two","tags":["plural:two"]}
+{"address":1318,"text":"{{count}} rated rounds","label":"progress.rounds_few","tags":["plural:few"]}
+{"address":1319,"text":"{{count}} rated rounds","label":"progress.rounds_many","tags":["plural:many"]}
+{"address":1320,"text":"{{count}} rounds played on your other devices are not drawn: the line ends at the level they led to.","label":"progress.historyElsewhere_zero","tags":["plural:zero"]}
+{"address":1321,"text":"{{count}} rounds played on your other devices are not drawn: the line ends at the level they led to.","label":"progress.historyElsewhere_two","tags":["plural:two"]}
+{"address":1322,"text":"{{count}} rounds played on your other devices are not drawn: the line ends at the level they led to.","label":"progress.historyElsewhere_few","tags":["plural:few"]}
+{"address":1323,"text":"{{count}} rounds played on your other devices are not drawn: the line ends at the level they led to.","label":"progress.historyElsewhere_many","tags":["plural:many"]}
+{"address":1324,"text":"{{count}} days in a row","label":"practice.streak_zero","tags":["plural:zero"]}
+{"address":1325,"text":"{{count}} days in a row","label":"practice.streak_two","tags":["plural:two"]}
+{"address":1326,"text":"{{count}} days in a row","label":"practice.streak_few","tags":["plural:few"]}
+{"address":1327,"text":"{{count}} days in a row","label":"practice.streak_many","tags":["plural:many"]}
+{"address":1328,"text":"{{count}} days of practice in the last year.","label":"practice.total_zero","tags":["plural:zero"]}
+{"address":1329,"text":"{{count}} days of practice in the last year.","label":"practice.total_two","tags":["plural:two"]}
+{"address":1330,"text":"{{count}} days of practice in the last year.","label":"practice.total_few","tags":["plural:few"]}
+{"address":1331,"text":"{{count}} days of practice in the last year.","label":"practice.total_many","tags":["plural:many"]}
+{"address":1332,"text":"{{count}} exercises","label":"practice.rounds_zero","tags":["plural:zero"]}
+{"address":1333,"text":"{{count}} exercises","label":"practice.rounds_two","tags":["plural:two"]}
+{"address":1334,"text":"{{count}} exercises","label":"practice.rounds_few","tags":["plural:few"]}
+{"address":1335,"text":"{{count}} exercises","label":"practice.rounds_many","tags":["plural:many"]}
+{"address":1336,"text":"{{count}} lessons opened","label":"practice.opened_zero","tags":["plural:zero"]}
+{"address":1337,"text":"{{count}} lessons opened","label":"practice.opened_two","tags":["plural:two"]}
+{"address":1338,"text":"{{count}} lessons opened","label":"practice.opened_few","tags":["plural:few"]}
+{"address":1339,"text":"{{count}} lessons opened","label":"practice.opened_many","tags":["plural:many"]}
+{"address":1340,"text":"{{count}} recordings listened to in full","label":"practice.listened_zero","tags":["plural:zero"]}
+{"address":1341,"text":"{{count}} recordings listened to in full","label":"practice.listened_two","tags":["plural:two"]}
+{"address":1342,"text":"{{count}} recordings listened to in full","label":"practice.listened_few","tags":["plural:few"]}
+{"address":1343,"text":"{{count}} recordings listened to in full","label":"practice.listened_many","tags":["plural:many"]}
+{"address":1344,"text":"{{count}} days are still on your account.","label":"practice.place.stillSaved_zero","tags":["plural:zero"]}
+{"address":1345,"text":"{{count}} days are still on your account.","label":"practice.place.stillSaved_two","tags":["plural:two"]}
+{"address":1346,"text":"{{count}} days are still on your account.","label":"practice.place.stillSaved_few","tags":["plural:few"]}
+{"address":1347,"text":"{{count}} days are still on your account.","label":"practice.place.stillSaved_many","tags":["plural:many"]}
+{"address":1348,"text":"{{count}} min","label":"course.minutes_zero","tags":["plural:zero"]}
+{"address":1349,"text":"{{count}} min","label":"course.minutes_two","tags":["plural:two"]}
+{"address":1350,"text":"{{count}} min","label":"course.minutes_few","tags":["plural:few"]}
+{"address":1351,"text":"{{count}} min","label":"course.minutes_many","tags":["plural:many"]}
+{"address":1352,"text":"{{count}} sentences","label":"course.sentences_zero","tags":["plural:zero"]}
+{"address":1353,"text":"{{count}} sentences","label":"course.sentences_two","tags":["plural:two"]}
+{"address":1354,"text":"{{count}} sentences","label":"course.sentences_few","tags":["plural:few"]}
+{"address":1355,"text":"{{count}} sentences","label":"course.sentences_many","tags":["plural:many"]}
+{"address":1356,"text":"The {{count}} lessons you finished are still counted.","label":"course.kept_zero","tags":["plural:zero"]}
+{"address":1357,"text":"The {{count}} lessons you finished are still counted.","label":"course.kept_two","tags":["plural:two"]}
+{"address":1358,"text":"The {{count}} lessons you finished are still counted.","label":"course.kept_few","tags":["plural:few"]}
+{"address":1359,"text":"The {{count}} lessons you finished are still counted.","label":"course.kept_many","tags":["plural:many"]}
+{"address":1360,"text":"{{count}} elements are not shown to learners","label":"editor.removed_zero","tags":["plural:zero"]}
+{"address":1361,"text":"{{count}} elements are not shown to learners","label":"editor.removed_two","tags":["plural:two"]}
+{"address":1362,"text":"{{count}} elements are not shown to learners","label":"editor.removed_few","tags":["plural:few"]}
+{"address":1363,"text":"{{count}} elements are not shown to learners","label":"editor.removed_many","tags":["plural:many"]}
+{"address":1364,"text":"{{count}} sentences chosen","label":"editor.practiceChosen_zero","tags":["plural:zero"]}
+{"address":1365,"text":"{{count}} sentences chosen","label":"editor.practiceChosen_two","tags":["plural:two"]}
+{"address":1366,"text":"{{count}} sentences chosen","label":"editor.practiceChosen_few","tags":["plural:few"]}
+{"address":1367,"text":"{{count}} sentences chosen","label":"editor.practiceChosen_many","tags":["plural:many"]}

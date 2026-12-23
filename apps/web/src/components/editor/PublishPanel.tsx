@@ -96,7 +96,7 @@ export function PublishPanel({
         ) : (
           <span className="font-mono text-xs">{i.at}</span>
         )}
-        {": "}
+        {" · "}
         {lesson && i.at.startsWith("lessons[") && <span className="font-mono text-xs">{i.at.replace(/^lessons\[\d+\]\.?/, "")} </span>}
         {i.message}
       </li>
@@ -146,7 +146,7 @@ export function PublishPanel({
               {check.removed.flatMap((r, i) =>
                 r.items.map((item, j) => (
                   <li key={`${i}.${j}`} className="text-sm">
-                    <span className="text-content-muted">{r.lesson === null ? t("editor.description") : titleOf(r.lesson)} ({name(r.language)}): </span>
+                    <span className="text-content-muted">{r.lesson === null ? t("editor.description") : titleOf(r.lesson)} ({name(r.language)}) · </span>
                     <RemovedItem item={item} />
                   </li>
                 )),

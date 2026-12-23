@@ -10,11 +10,12 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
-import { isValidLanguageTag, type CorpusLine, type CorpusManifest } from "@leksis/types";
+import { interfaceTextProblem, isValidLanguageTag, neededIn, type CorpusLine, type CorpusManifest } from "@leksis/types";
 import { FLORES_TO_BCP47, floresToBcp47 } from "./flores-codes";
 import { FLORES_DEV, FLORES_DEVTEST, loadFlores } from "./flores";
 import { loadCorpusDir, manifestErrors, validateCorpus, type LoadedCorpus } from "./format";
-import { keyIndex, planCorpus, planLanguage, segmentKey } from "./import";
+import { keyIndex, planCorpus, planLanguage, segmentKey, textHash } from "./import";
+import { interfaceLanguages } from "./interface";
 import { allowedBecause, parseAllowList, resolveUploader } from "./uploaders";
 
 const corpora = join(dirname(fileURLToPath(import.meta.url)), "../../corpora");
@@ -128,6 +129,27 @@ test("the interface corpus holds the app's present English texts", () => {
   assert.equal(run.status, 0, run.stderr);
 });
 
+test("every interface text is in French, made from the present English, with its placeholders", async () => {
+  const { corpus } = await loadCorpusDir(join(corpora, "leksis-interface"));
+  const english = corpus!.lines.get("en")!;
+  const source = Object.fromEntries(english.filter((l) => !l.tags).map((l) => [l.label!, l.text]));
+  const french = new Map(corpus!.lines.get("fr")!.map((l) => [l.address, l]));
+  const problems: string[] = [];
+  for (const { address, label, text, tags } of english) {
+    const line = french.get(address);
+    if (!line) {
+      if (neededIn("fr", tags)) problems.push(`${label}: no French text`);
+      continue;
+    }
+    if (line.sourceHash !== textHash(text)) problems.push(`${label}: the English changed since: ${text}`);
+    const marks = interfaceTextProblem(source, label!, line.text, "fr");
+    if (marks) problems.push(`${label}: missing ${marks.missing.join(" ") || "nothing"}, unknown ${marks.unknown.join(" ") || "nothing"}`);
+    // Typography: see GLOSSARY.fr.md.
+    if (/'|"| [:;!?%»€]|« /.test(line.text)) problems.push(`${label}: an apostrophe, a quote or a space is not the French one`);
+  }
+  assert.deepEqual(problems, [], "see The interface corpus in apps/api/corpora/README.md");
+});
+
 test("validator accepts a partial edition with a warning", () => {
   const r = validateCorpus(tiny({ en, br }));
   assert.deepEqual(r.errors, []);
@@ -171,6 +193,43 @@ test("import plan: content-addressed segments, edges into translations, edition 
   const { plugin, corpus } = planCorpus(c, ctx);
   assert.equal(plugin.certified, true);
   assert.deepEqual(corpus.languages, ["br", "en"]);
+});
+
+test("a translation of a source text that changed is to verify, and not linked to the new text", () => {
+  const line = { address: 1, text: "Unan.", from: "en", sourceHash: textHash("One.") };
+  const before = tiny({ en, br: [line] });
+  assert.equal(planLanguage(before, "br", keyIndex(before), ctx).edges.length, 1);
+  assert.deepEqual(planLanguage(before, "br", keyIndex(before), ctx).edition.counts, { translated: 1, toVerify: 0, toTranslate: 2 });
+  const after = tiny({ en: [{ address: 1, text: "Number one." }, ...en.slice(1)], br: [line] });
+  const plan = planLanguage(after, "br", keyIndex(after), ctx);
+  assert.equal(plan.edges.length, 0);
+  assert.equal(plan.edition.rows["1"]!.state, "to-verify");
+  assert.equal(plan.edition.rows["1"]!.outdated, true);
+  assert.deepEqual(plan.edition.counts, { translated: 0, toVerify: 1, toTranslate: 2 });
+});
+
+test("completion counts the plural forms a language has, and not the addresses given up", () => {
+  const forms = [
+    { address: 1, text: "{{count}} day" },
+    { address: 2, text: "{{count}} days" },
+    { address: 3, text: "{{count}} days", tags: ["plural:few"] },
+  ];
+  const c = tiny({ en: forms, fr: [], br: [] }, { addresses: 9 });
+  const plan = (tag: string) => planLanguage(c, tag, keyIndex(c), ctx).edition;
+  assert.deepEqual(plan("en").counts, { translated: 2, toVerify: 0, toTranslate: 0 });
+  assert.equal(plan("en").completion, 100);
+  assert.equal(plan("fr").counts.toTranslate, 2);
+  assert.equal(plan("br").counts.toTranslate, 3);
+  const counts = (translated: number, toVerify: number, toTranslate: number) => ({ translated, toVerify, toTranslate });
+  assert.deepEqual(
+    interfaceLanguages([
+      { language: "en", counts: counts(2, 0, 0) },
+      { language: "br", counts: counts(0, 0, 3) },
+      { language: "cy", counts: counts(1, 0, 2) },
+      { language: "fr", counts: counts(0, 999, 1) },
+    ]),
+    [{ tag: "en", completion: 100 }, { tag: "fr", completion: 99 }, { tag: "cy", completion: 33 }],
+  );
 });
 
 test("allow-list: handle, DID and PDS entries; everything else refused", () => {

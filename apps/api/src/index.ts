@@ -22,6 +22,7 @@ import { getLanguageDashboard } from "./dashboard";
 import { db, pingDb } from "./db";
 import { learnRoutes } from "./learning/routes";
 import { corpusRoutes } from "./corpus/routes";
+import { interfaceRoutes } from "./corpus/interface";
 import { courseRoutes } from "./courses/routes";
 import { editorRoutes } from "./courses/editor";
 import { AccountVerifier } from "./account/verify";
@@ -312,6 +313,9 @@ app.route("/learn", learnRoutes(db));
 
 // Corpora (ADR-0022): the store, the plugin page and the corpus viewer read these.
 app.route("/corpora", corpusRoutes(db));
+
+// The app's own texts, translated.
+app.route("/interface", interfaceRoutes(db));
 
 // Who is calling, when a route needs to know (ADR-0025).
 const accounts = new AccountVerifier();

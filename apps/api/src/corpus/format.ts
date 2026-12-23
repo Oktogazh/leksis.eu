@@ -104,6 +104,7 @@ export function lineErrors(l: unknown, addresses: number): string[] {
   else if (l.text !== l.text.trim()) e.push("text: leading or trailing whitespace");
   else if (/[\n\r]/.test(l.text)) e.push("text: one line");
   if (l.from !== undefined && (typeof l.from !== "string" || !isTag(l.from))) e.push("from: lowercase BCP 47 tag");
+  if (l.sourceHash !== undefined && !/^[0-9a-f]{10}$/.test(String(l.sourceHash))) e.push("sourceHash: 10 hexadecimal digits");
   if (l.state !== undefined && l.state !== "translated" && l.state !== "to-verify") e.push("state: translated or to-verify");
   if (l.label !== undefined && typeof l.label !== "string") e.push("label: string");
   if (l.difficulty !== undefined && typeof l.difficulty !== "number") e.push("difficulty: number");
@@ -143,6 +144,7 @@ export function validateCorpus(c: LoadedCorpus): ValidationReport {
     lines.forEach((l, i) => {
       if (tag === m.sourceLanguage) {
         if (l.from !== undefined) errors.push(`${tag}:${i + 1}: the source language carries no "from"`);
+        if (l.sourceHash !== undefined) errors.push(`${tag}:${i + 1}: the source language carries no "sourceHash"`);
         return;
       }
       if (l.from === undefined) errors.push(`${tag}:${i + 1}: "from" required outside the source language`);

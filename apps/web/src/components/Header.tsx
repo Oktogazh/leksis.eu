@@ -3,6 +3,7 @@ import { useSession } from "../auth/SessionProvider";
 import { useLoginPrompt } from "../auth/LoginPrompt";
 import { AccountMenu } from "./AccountMenu";
 import { Brand } from "./Brand";
+import { InterfaceLanguageSelect } from "./InterfaceLanguage";
 import { ThemeToggle } from "./ThemeToggle";
 import { docsPath, learnPath, navigateTo, progressPath, storePath, type Section } from "../lib/routes";
 
@@ -47,6 +48,7 @@ export function Header({ section }: { section: Section }) {
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-2">
+          <InterfaceLanguageSelect />
           <ThemeToggle />
           {status === "connected" ? (
             <AccountMenu />
