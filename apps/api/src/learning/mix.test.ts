@@ -1,4 +1,4 @@
-// What a round is worth once most masks are new (ADR-0022, amendments of 2026-12-23, "level rules" and
+// What a round is worth, and how much levels waver, once most masks are new (ADR-0022, amendments of 2026-12-23, "level rules" and
 // "choosing the sentence"). The figures of the docs come from:
 //   cd apps/api && SIM_RUNS=60 node --import tsx --test src/learning/mix.test.ts
 
@@ -6,7 +6,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { GLICKO2, newMaskRating, playRound2 } from "@leksis/glicko";
 import { LEARNING_SETTINGS as S, targetSuccess, type Rating } from "@leksis/types";
-import { freshSentence, knownSentence, mean, mulberry, newPlayer, play as playRounds, type Player } from "./simulation";
+import { freshSentence, knownSentence, mean, mulberry, newPlayer, play as playRounds, type Player, type Round } from "./simulation";
 
 const RUNS = Number(process.env.SIM_RUNS ?? 20);
 const LEVELS = [200, 500, 900, 1300];
@@ -38,27 +38,38 @@ const WORLDS: [string, World, number[][]][] = [
   ["12 players, no mask yet", { sentences: 600, graded: true }, [[...LEVELS, ...LEVELS, ...LEVELS]]],
 ];
 
+/** A gap whose difficulty is well measured. */
+const isKnown = (r: Round) => r.ratedRd <= 100;
+/** The average win and loss of these rounds. */
+const worth = (rounds: Round[]) => [1, 0].map((s) => {
+  const gains = rounds.filter((r) => r.score === s).map((r) => r.gain);
+  return gains.length ? `${s ? "win +" : "loss "}${mean(gains).toFixed(1)}` : "none";
+}).join(", ");
+
 for (const [name, world, groups] of WORLDS) {
-  test(`simulation: a settled win is worth 8 or more, and success stays near 76 % (${name})`, async (t) => {
+  test(`simulation: a settled win on a known gap is worth 8 or more, and success stays near 76 % (${name})`, async (t) => {
     const runs = groups.length === 1 ? Math.ceil(RUNS / 5) : RUNS;
-    const wins: number[] = [];
+    const all: Round[] = [];
+    const errors: number[] = [];
     const players: Player[] = [];
     for (const [k, g] of groups.entries()) for (let i = 0; i < runs; i++) players.push(...(await play(g, world, 300, 1000 * k + i)));
     for (const level of LEVELS) {
       const settled = players.filter((p) => p.level === level).flatMap((p) => p.log.slice(100));
-      const won = settled.filter((r) => r.score === 1).map((r) => r.gain);
-      const success = won.length / settled.length;
+      const success = mean(settled.map((r) => r.score));
       const error = Math.sqrt(mean(settled.map((r) => (r.before - level) ** 2)));
-      wins.push(...won);
+      all.push(...settled);
+      errors.push(error);
       t.diagnostic(
-        `true level ${level}: success ${(success * 100).toFixed(1)} %, win +${mean(won).toFixed(1)}, ` +
-        `loss ${mean(settled.filter((r) => r.score === 0).map((r) => r.gain)).toFixed(1)}, ` +
+        `true level ${level}: success ${(success * 100).toFixed(1)} %, ${worth(settled)}, ` +
         `${Math.round((settled.filter((r) => r.fresh).length / settled.length) * 100)} % new masks, usual error ±${Math.round(error)}`,
       );
       assert.ok(Math.abs(success - targetSuccess()) < 0.06, `level ${level}: ${success}`);
     }
-    t.diagnostic(`all levels: win +${mean(wins).toFixed(1)}`);
-    assert.ok(mean(wins) >= 8, `${mean(wins)}`);
+    const known = all.filter(isKnown);
+    t.diagnostic(`all levels: ${worth(all)}; on a known gap ${worth(known)}; on a new one ${worth(all.filter((r) => r.fresh))}; usual error ±${Math.round(mean(errors))}`);
+    // A world that starts without masks has none well known yet.
+    if (world.known) assert.ok(mean(known.filter((r) => r.score === 1).map((r) => r.gain)) >= 8, worth(known));
+    assert.ok(mean(errors) < 70, `${mean(errors)}`);
   });
 }
 

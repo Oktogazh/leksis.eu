@@ -391,7 +391,7 @@ the build. Algorithm `glicko2-weighted-1.3.0`; no stored rating is rewritten.
 1. **A new learner starts at 300.** Existing levels are kept.
 2. **The target is the level minus 200** (`targetOffset`), and a mask is near within ±70 (`nearMask`). Only
    the choice uses it: points are computed from the real level.
-3. **The learner's RD floor is 90** (was 60). The order said about 80, which gives 8.6 on a known mask but
+3. **The learner's RD floor is 90** (was 60; **80 since the amendment "levels waver less"** below). The order said about 80, which gives 8.6 on a known mask but
    only 6.4 on a new one, and most masks will be new.
 4. **A settled learner reads a mask's RD as at most 140** (`rdMaskSeen`), in the expected score and in the
    weight, which goes from 0.1 to 0.8 for a new mask. Raising the weight alone was tried: with the real RD of
@@ -446,7 +446,7 @@ The number of letters hidden now follows the level, since it sets where a gap st
 length possible at every level". Dictionary headwords have no round yet: only corpus sentences are drawn.
 
 Simulated with the shipped choice, 60 players per case, after round 100 (`mix.test.ts`; replaces the table of
-the amendment above, made with a model):
+the amendment above, made with a model; itself replaced by the one of "levels waver less"):
 
 | World | New masks | Success | Win | Loss | Usual error |
 |---|---|---|---|---|---|
@@ -635,3 +635,35 @@ taken in the build. Every French text is a draft, to verify.
 5. **English stands in** for a page without a translation, or one that cannot be downloaded, and the page says so.
 6. **An error without a translation is named by its kind** in the other languages ("the server answered with an error
    (502)"); English shows the server's own words (default).
+
+## Amendment — 2026-12-23: levels waver less
+
+Alan Kersaudy refused, in words passed on by another session, the wider swing of an RD floor of 90 (±65 to ±90, for ±56 shown):
+"No, your way to update the player's rating from their real rating was better because it it less biased toward
+the discounted rating." Amends points 3 and 4 of "level rules". Algorithm `glicko2-weighted-1.4.0`; no stored
+rating is rewritten.
+
+1. **Points come from the real level, and always did**: the level lowered by 200 is read by the choice of the
+   gap alone, on the server and in the browser, which counts no points. `real-level.test.ts` now plays a round
+   through the service and fails if the lowered level is used.
+2. **The learner's RD floor is 80** (was 90). A settled learner gets +8.6 and −26.4 on a known mask.
+3. **A new mask keeps its reading** (`rdMaskSeen` 140, a weight of 0.8), and is worth +6.9 and −19.6. Less than
+   8 (default): the order puts the swing first. Tried at a floor of 80: a reading of 100 gives +8.0 but ±64, 130
+   gives ±60, 200 gives ±50 but +5.1 and up to 2 points less success. Floors of 78 and 82 give ±56 and ±58,
+   within the noise of 80 (±57).
+
+Simulated with the shipped choice, 60 players per case, after round 100 (`mix.test.ts`):
+
+| World | New masks | Success | Win, loss, known mask | Win, loss, new mask | Usual error |
+|---|---|---|---|---|---|
+| alone, no mask yet | 83 to 85 % | 73 to 74 % | none known | +6.8, −19.4 | ±55 to ±59 |
+| alone, 200 known masks | 76 to 82 % | 73 to 75 % | +8.6, −25.6 | +6.8, −19.4 | ±57 to ±62 |
+| alone, 800 known masks | 54 to 60 % | 74 to 75 % | +8.6, −25.7 | +6.8, −19.4 | ±52 to ±58 |
+| 12 players, no mask yet | 33 to 45 % | 74 to 76 % | none known | +6.9, −19.4 | ±54 to ±57; ±82 at a true level of 200 |
+
+The last figure is mostly an offset: that beginner, sharing masks with three stronger levels, is rated about 60
+points too low. It was the same with a floor of 90.
+
+A fluent player (true level 1800) reaches 766, 1035, 1767 and 1861 after 7, 10, 20 and 50 rounds with no mask
+yet; 733, 885, 1020 and 1057 where sentences are not graded; 764, 920, 1305 and 1631 among 800 known masks:
+never slower than in v0.36.0 up to their true level.

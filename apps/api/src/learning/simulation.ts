@@ -99,8 +99,9 @@ export interface Round {
   mask: string;
   /** The gap was made for this round. */
   fresh: boolean;
-  /** Its rating before the round. */
+  /** Its rating before the round, and how uncertain that was. */
   rated: number;
+  ratedRd: number;
   rejected: boolean;
 }
 export interface Player {
@@ -135,7 +136,7 @@ export async function play(players: Player[], world: SimSentence[], rounds: numb
     const score = rng() < 1 / (1 + 10 ** ((mask.truth - p.level) / 400)) ? 1 : 0;
     const round = playRound2(p.rating, mask.rating, score, p.outcomes);
     const rejected = score === 0 && reject > 0 && rng() < reject;
-    p.log.push({ score, before: p.rating.r, gain: round.learner.after.r - p.rating.r, sentence: sentence.key, mask: mask.id, fresh: "gap" in chosen, rated: mask.rating.r, rejected });
+    p.log.push({ score, before: p.rating.r, gain: round.learner.after.r - p.rating.r, sentence: sentence.key, mask: mask.id, fresh: "gap" in chosen, rated: mask.rating.r, ratedRd: mask.rating.rd, rejected });
     mask.rating = round.mask.after;
     mask.plays++;
     mask.state = rejected ? "failed" : nextState(mask);

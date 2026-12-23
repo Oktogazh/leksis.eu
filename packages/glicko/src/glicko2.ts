@@ -18,7 +18,7 @@
  */
 
 /** Written into every attempt; any change to the formulas or settings bumps it. */
-export const GLICKO2_VERSION = "glicko2-weighted-1.3.0";
+export const GLICKO2_VERSION = "glicko2-weighted-1.4.0";
 
 export const GLICKO2 = {
   /** Glicko-2 scale factor between the rating scale and the internal μ/φ scale. */
@@ -34,8 +34,8 @@ export const GLICKO2 = {
   rdNew: 350,
   volNew: 0.06,
   rdMax: 350,
-  /** High enough that a usual win of a settled learner is worth 8 points or more, whatever the mask (60 before 1.3.0). */
-  rdMinLearner: 90,
+  /** High enough that a usual win of a settled learner on a known mask is worth 8 points or more (60 before 1.3.0). */
+  rdMinLearner: 80,
   rdMinMask: 40,
   /** A mask at or below this RD counts as fully certain (weight 1). */
   rdCertain: 80,

@@ -111,13 +111,22 @@ test("a settled learner's rounds weigh the mask's certainty alone, whatever the 
   }
 });
 
-test("a new mask counts for little against an uncertain learner, for much against a settled one", () => {
+test("a new mask counts for little against an uncertain learner, for more against a settled one", () => {
   assert.equal(seenRd(300, 350), 350);
   assert.equal(seenRd(100, 350), GLICKO2.rdMaskSeen);
   assert.equal(seenRd(100, 60), 60, "a known mask is read as it is");
   assert.ok(seenRd(200, 350) > seenRd(150, 350));
-  const win = playRound2({ r: 700, rd: GLICKO2.rdMinLearner, vol: 0.06 }, newMaskRating(500), 1);
-  assert.ok(win.learner.after.r - 700 >= 8, `${win.learner.after.r}`);
+});
+
+test("what a round is worth to a settled learner, on a known gap and on a new one", () => {
+  const points = (mask: { r: number; rd: number; vol: number }, score: number) =>
+    playRound2({ r: 700, rd: GLICKO2.rdMinLearner, vol: 0.06 }, mask, score).learner.after.r - 700;
+  // What Alan was shown: about +8.6 and -27 on a known gap. More would make levels waver more.
+  const known = { r: 500, rd: 80, vol: 0.06 };
+  near(points(known, 1), 8.6, 0.1);
+  near(points(known, 0), -26.4, 0.1);
+  near(points(newMaskRating(500), 1), 6.9, 0.1);
+  near(points(newMaskRating(500), 0), -19.6, 0.1);
 });
 
 test("wins on masks far below prove nothing: the level stops", () => {

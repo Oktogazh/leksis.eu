@@ -15,6 +15,7 @@ const C = await import("../src/lib/learn-client");
 /** A server with one learner of one language: a right answer is worth 100. `hold` keeps an answer back. */
 let level = 200;
 let plays = 0;
+let sent: Record<string, unknown> = {};
 let hold: { path: string; until: Promise<void> } | null = null;
 const rating = (): Rating => ({ r: level, rd: 300, vol: 0.06 });
 const item = { kind: "segment", key: "a", language: "fr", text: "Le chat dort", difficulty: null, origin: null };
@@ -25,6 +26,7 @@ globalThis.fetch = (async (url: string, init: RequestInit) => {
   else if (path === "/learn/next") body = { item, exercise: null, hint: null, learner: { rating: rating(), plays }, lately: [] };
   else if (path === "/learn/me") body = { learner: "l", did: null, known: [], hidden: [], languages: { fr: { rating: rating(), plays, lastPlayedAt: null } } };
   else if (path === "/learn/attempts") {
+    sent = JSON.parse(String(init.body));
     const before = rating();
     level += 100;
     plays++;
@@ -68,6 +70,14 @@ test("two quick rounds: the level only goes up", async () => {
   await play();
   await C.nextRound({ language: "fr" }, []);
   assert.deepEqual(shown, ["200/200", "300/300", "400/400"]);
+});
+
+test("the browser counts no points: it sends the answer alone, and shows the level the server gives", async () => {
+  const round = (await C.nextRound({ language: "fr" }, []))!;
+  const res = await C.answer(round, "x", 1, false);
+  assert.ok(!/"(r|rd|rating|target|level|weight)":/.test(JSON.stringify(sent)), JSON.stringify(sent));
+  assert.deepEqual([res.server?.learner.before.r, res.server?.learner.after.r], [200, 300]);
+  assert.equal(C.localState().ratings.fr!.r, 300);
 });
 
 test("a view of the learner read before a round and received after it does not bring the old level back", async () => {

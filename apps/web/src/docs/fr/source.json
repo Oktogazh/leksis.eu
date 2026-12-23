@@ -47,7 +47,7 @@
       "## Which gap you play": "eedf613608",
       "## Saying what is wrong": "f9681672ec",
       "## Which sentence comes next": "f48d036b3e",
-      "## How long it takes to find your level": "6e4f651594",
+      "## How long it takes to find your level": "d93cd59df5",
       "## The hint": "ed64d97f10",
       "## Your rating, the virtual keyboard, playing offline": "1018c576ce"
     },
@@ -77,10 +77,10 @@
       "## Glicko-2, step by step": "8d893613fd",
       "## Change 1: weighting the round": "211e7f9487",
       "## Change 2: a learner's rating never drops below 0": "e5e975f798",
-      "## Bounds on RD": "5501c30bc4",
+      "## Bounds on RD": "e68299dd19",
       "## Time away": "7e9a413512",
       "## Changing device": "65c23b823f",
-      "## Worked rounds": "a0562a913d",
+      "## Worked rounds": "850594ec47",
       "## Replaying": "52d671e892"
     }
   }

@@ -166,9 +166,9 @@ After the update, `r ← max({{GLICKO2.learnerFloor}}, r)` for the learner. Mask
 After weighting, RD is kept between a floor and {{GLICKO2.rdMax}}: the floor is
 {{GLICKO2.rdMinLearner}} for a learner and {{GLICKO2.rdMinMask}} for a mask. The floor keeps a
 rating able to move: a deviation that shrank to nothing would freeze it. The learner's is high enough
-that, once your level is settled, a usual win is worth 8 points or more: about 8 on a new mask and 11 on
-a known one, for 24 and 33 lost on a miss. The price is a level that wavers more, by about ±55 to ±85
-around the true one.
+that, once your level is settled, a usual win on a known mask is worth 8 points or more: about 9, for 26
+lost on a miss. On a new mask it is about 7, for 20 lost. A higher floor would make each round worth more,
+but levels would waver more: in simulations, yours is usually within about ±57 of the true one.
 
 ## Time away
 
@@ -224,10 +224,10 @@ A settled learner (r 700, RD {{GLICKO2.rdMinLearner}}) plays a mask rated 500, w
 
 | Mask | Result | *w* | Learner after | Mask after |
 |---|---|---|---|---|
-| new (RD 350) | won | 0.8 | r 708.6 | r 400.9, RD 268.4 |
-| new (RD 350) | lost | 0.8 | r 675.5 | r 799.8, RD 268.4 |
-| proven (RD 80) | won | 1 | r 710.8 | r 491.4, RD 79.2 |
-| proven (RD 80) | lost | 1 | r 667.1 | r 526.1, RD 79.2 |
+| new (RD 350) | won | 0.8 | r 706.9 | r 401.2, RD 267.8 |
+| new (RD 350) | lost | 0.8 | r 680.4 | r 801.4, RD 267.8 |
+| proven (RD 80) | won | 1 | r 708.6 | r 491.4, RD 79.2 |
+| proven (RD 80) | lost | 1 | r 673.6 | r 526.4, RD 79.2 |
 
 Meanwhile the new mask moves a long way: it is the one still being measured.
 

@@ -251,7 +251,7 @@ dans une langue qui a des trous éprouvés à tous les niveaux :
 | Vrai niveau | Réussite sur les 10 premiers exercices | Reste entre 65 % et 85 % à partir d’environ | Réussite après l’exercice 100 |
 |---|---|---|---|
 | 200 | 70 % | les premiers exercices | 73 % |
-| 500 | 81 % | les premiers exercices | 75 % |
+| 500 | 82 % | les premiers exercices | 75 % |
 | 900 | 92 % | les premiers exercices | 74 % |
 | 1300 | 99 % | l’exercice 10 | 74 % |
 

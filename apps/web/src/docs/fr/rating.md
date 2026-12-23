@@ -171,9 +171,10 @@ Après la mise à jour, `r ← max({{GLICKO2.learnerFloor}}, r)` pour la personn
 Une fois le poids appliqué, RD est maintenu entre un plancher et {{GLICKO2.rdMax}} : le plancher est de
 {{GLICKO2.rdMinLearner}} pour une personne et de {{GLICKO2.rdMinMask}} pour un trou. Grâce à lui, un niveau peut
 toujours bouger : un écart réduit à rien le figerait. Celui des personnes est assez élevé pour que, une fois votre niveau
-établi, une réussite ordinaire vaille 8 points ou plus : environ 8 sur un nouveau trou et 11 sur un trou connu,
-pour 24 et 33 perdus en cas d’erreur. Le prix à payer est un niveau qui oscille davantage, d’environ ±55 à ±85
-autour du vrai.
+établi, une réussite ordinaire sur un trou connu vaille 8 points ou plus : environ 9, pour 26 perdus en cas
+d’erreur. Sur un nouveau trou, c’est environ 7, pour 20 perdus. Avec un plancher plus haut, chaque exercice
+vaudrait plus, mais les niveaux oscilleraient davantage : dans les simulations, le vôtre est d’ordinaire à
+environ ±57 du vrai.
 
 ## Le temps sans jouer
 
@@ -229,10 +230,10 @@ lui propose :
 
 | Trou | Résultat | *w* | La personne après | Le trou après |
 |---|---|---|---|---|
-| nouveau (RD 350) | gagné | 0,8 | r 708,6 | r 400,9, RD 268,4 |
-| nouveau (RD 350) | perdu | 0,8 | r 675,5 | r 799,8, RD 268,4 |
-| éprouvé (RD 80) | gagné | 1 | r 710,8 | r 491,4, RD 79,2 |
-| éprouvé (RD 80) | perdu | 1 | r 667,1 | r 526,1, RD 79,2 |
+| nouveau (RD 350) | gagné | 0,8 | r 706,9 | r 401,2, RD 267,8 |
+| nouveau (RD 350) | perdu | 0,8 | r 680,4 | r 801,4, RD 267,8 |
+| éprouvé (RD 80) | gagné | 1 | r 708,6 | r 491,4, RD 79,2 |
+| éprouvé (RD 80) | perdu | 1 | r 673,6 | r 526,4, RD 79,2 |
 
 Pendant ce temps, le nouveau trou bouge beaucoup : c’est lui que l’on est encore en train de mesurer.
 

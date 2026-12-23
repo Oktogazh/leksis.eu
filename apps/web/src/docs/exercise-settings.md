@@ -255,7 +255,7 @@ there, 40 learners each, in a language that has proven masks at every level:
 | True level | Success over the first 10 rounds | Stays between 65 % and 85 % from about | Success after round 100 |
 |---|---|---|---|
 | 200 | 70 % | the first rounds | 73 % |
-| 500 | 81 % | the first rounds | 75 % |
+| 500 | 82 % | the first rounds | 75 % |
 | 900 | 92 % | the first rounds | 74 % |
 | 1300 | 99 % | round 10 | 74 % |
 

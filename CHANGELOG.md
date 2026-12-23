@@ -138,12 +138,12 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 - **A new learner starts at 300** (was 200). Existing levels are kept.
 - **Gaps are chosen 200 points under the level, ±70** (`targetOffset`, `nearMask`; were 191 and ±150), for about
   76 % of right answers. Points are computed from the real level.
-- **A settled win is worth 8 points or more**, on a new gap (+8, −24) as on a known one (+11, −33): a learner's
-  RD stops falling at 90 (was 60), and a gap nobody has played weighs 80 % for a settled learner, not 10 %
-  (`rdMaskSeen`). Levels waver more: about ±65 where many gaps are known, instead of ±55.
+- **A settled win on a known gap is worth 8 points or more** (+9, −26; about +7, −20 on a new one): a learner's
+  RD stops falling at 80 (was 60), and a gap nobody has played weighs 80 % for a settled learner, not 10 %
+  (`rdMaskSeen`). Levels stay within about ±57 of the true one. A test pins that points come from the real level.
 - A run of right answers counts in full from an RD of 250 (was 300), so a fluent player climbs faster.
-- Algorithm `glicko2-weighted-1.3.0`; no stored rating is rewritten. Simulation with mostly new gaps:
-  `apps/api/src/learning/mix.test.ts`. ADR-0022, amendment "level rules".
+- Algorithm `glicko2-weighted-1.4.0`; no stored rating is rewritten. Simulation with mostly new gaps:
+  `apps/api/src/learning/mix.test.ts`. ADR-0022, amendments "level rules" and "levels waver less".
 
 ## Gaps (not released yet)
 
