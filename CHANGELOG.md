@@ -5,6 +5,21 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
 
+## Saying what is wrong (not released yet)
+
+- **"Something wrong with this exercise?"**, a full line after a right or a wrong answer, replaces "Do you contest
+  this correction?" and "Improve". Five reasons, each explained: my answer fits too, the sentence is wrong, the
+  translation is wrong, you can only guess, the gap is badly placed. Each is stored with the attempt.
+- **"The sentence is wrong" and "The translation is wrong" open the text to correct**, with the other languages
+  above the field: at least three when the corpus has them (`atLeast` on `GET /corpora/:id/sentences/:address`).
+- A wrong translation leaves the gap in play; any other reason removes it, also when it had been found with the
+  translation and so was not stored. The second gap reported in a sentence still removes the sentence.
+- **A report is never blocked.** An earned contest now only decides whether a lost round is taken back. What a
+  right answer won stays won, and the round stays on the curve.
+- A sentence whose only gap was rejected stays in the practice of a course, with a new gap.
+- Fixed: Escape did not close the correction window.
+- ADR-0022, amendment "saying what is wrong".
+
 ## Typed text like the sentence (not released yet)
 
 - **The letters typed in a gap are written like the sentence**, same font and size, each over its dash; one dash

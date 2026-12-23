@@ -129,7 +129,7 @@ Every mask is in one of three states.
 - **failed**: kept only as "do not retry". A mask fails, at any time, once it has had at least
   {{LEARNING_SETTINGS.failMinRounds}} rounds (rated rounds plus draws) and its relevance is
   {{LEARNING_SETTINGS.failRelevance}} or lower, or as soon as one learner
-  [contests](#contesting-an-exercise) it. A failed mask is never played and never re-created.
+  [reports it](#saying-what-is-wrong). A failed mask is never played and never re-created.
 
 Trial and proven masks are played alike: what counts is how often a mask was played.
 
@@ -158,7 +158,7 @@ computed from your real rating.
 A stored mask is **relevant** for you when:
 
 - its rating is in your range;
-- it was **never rejected**: one learner contesting it is enough to remove it for everyone;
+- it was **never rejected**: one learner reporting it is enough to remove it for everyone;
 - you have not played it in your last {{LEARNING_SETTINGS.maskWindow}} rounds in the language.
 
 You play, in this order:
@@ -185,36 +185,41 @@ sentence gathers masks of many difficulties.
 A new gap is not stored before you answer. It is sent with your answer, checked by the server,
 and stored only if the round is **rated**: its first rating is the outcome of that round. A gap
 you find only after showing the translation is a draw, which says nothing about it: it is not
-stored at all. A gap you contest after the correction is stored as **failed**, so it is never
-drawn again. A sentence whose document already holds {{LEARNING_SETTINGS.maxMasks}} masks gets no new one.
+stored at all. A gap you report after the correction is stored as **failed** in every case, so
+it is never drawn again. A sentence whose document already holds {{LEARNING_SETTINGS.maxMasks}} masks gets no new one.
 
 Until 2026-12-23, half of a settled learner's rounds were spent measuring masks, and a stored one-letter gap
 was often replaced by a new one. The order above replaces both.
 
-## Contesting an exercise
+## Saying what is wrong
 
-After a round you lost, the correction is shown first: what you wrote, struck through, beside the
-expected answer. You may then **contest** the round, if you have earned the right to: every gap
-you find without the translation earns one contest, and at most
-{{LEARNING_SETTINGS.maxContests}} are kept. Two kinds of contest:
+After every answer, right or wrong, the line **"Something wrong with this exercise?"** opens a list of reasons.
+Choosing one records it with your answer; one reason can be given per round.
 
-- **My answer fits this sentence too**: another word, or another form, fills the gap as well.
-  Offered only if you typed letters. The mask fails at once, and your answer is kept with the
-  contest. The sentence itself is not in doubt, so this never counts against it;
-- **Unfit for learning**: the gap tests guessing rather than the language, or the sentence is
-  misspelt, odd or wrong. You need not say which. The mask fails at once. When a **second** gap of
-  the same sentence is contested this way, by you or by anyone else, the sentence is excluded: no
-  exercise is drawn, created or played on it any more. Since a sentence is identified by its exact
-  text, a corrected version of it, imported later, is a new sentence and is not excluded.
+| Reason | What it means | What it does |
+|---|---|---|
+| **My answer fits too** | Another word, or another form, is just as right. Offered only after a wrong answer with letters in it. | The gap is removed. |
+| **The sentence is wrong** | A mistake, or nobody would say it. | The gap is removed, and the sentence opens for correction. |
+| **The translation is wrong** | It does not say the same thing as the sentence. Offered when there is one. | The gap stays. The translation opens for correction. |
+| **You can only guess** | It tests luck, not knowing the language. | The gap is removed. |
+| **The gap is badly placed** | It hides the wrong part of the word. | The gap is removed. |
 
-Each takes the round back: your rating moves back by what the round cost you, and the contest is
-recorded with its reason. These records are the signal that a gap is contentious: that it
-measured something other than knowledge of the language. Proposing a corrected
-sentence is not possible yet; it needs a way to check corrections first.
+A gap removed is never played nor made again, for anyone. When a **second** gap of the same sentence is
+reported, by you or by anyone else, the sentence is excluded: no exercise is drawn, created or played on it any
+more. "My answer fits too" never counts for that, since it says the sentence is good, and neither does a wrong
+translation. Since a sentence is identified by its exact text, a corrected version of it is a new sentence and is
+not excluded.
 
-Contests are counted by your browser only, so they could be cheated. That is accepted on
-purpose: a contest can only take an exercise away, and taking away exercises that are not worth
-playing is exactly what contests are for.
+A correction shows the text in other languages above the field: yours first, then others of the corpus when
+there are fewer than three. It follows the usual path of a proposed text, and needs an account to be published.
+
+**Your points.** What a right answer won stays won. A lost round is taken back, and your rating with it, if you
+have earned the right to: every gap you find without the translation earns one **contest**, at most
+{{LEARNING_SETTINGS.maxContests}} are kept, and taking a round back uses one. Without one, the reason counts all
+the same and the points stay lost. A wrong translation never takes the round back.
+
+Contests are counted by your browser only, so they could be cheated. That is accepted on purpose: a report can
+only take an exercise away, and taking away exercises that are not worth playing is exactly what it is for.
 
 ## Which sentence comes next
 

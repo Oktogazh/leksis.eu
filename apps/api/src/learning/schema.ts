@@ -3,7 +3,7 @@
 
 import type { Database } from "arangojs";
 
-// `itemExclusions`: items contested as unfit for learning (one document per exercise key).
+// `itemExclusions`: items taken out of play by contests (one document per exercise key).
 export const LEARNING_COLLECTIONS = ["exercises", "attempts", "learners", "itemExclusions"] as const;
 
 const INDEXES: { collection: string; name: string; fields: string[]; unique?: boolean; sparse?: boolean }[] = [

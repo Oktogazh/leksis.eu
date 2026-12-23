@@ -93,6 +93,9 @@ const ARABIC = { language: "ar", text: "هذا كتاب جديد.", mask: { ...m
 const JAPANESE = { language: "ja", text: "本を読む。", mask: { ...mask, id: "letter:2-3", kind: "letter", start: 2, end: 3, answers: ["読"] } };
 let drawn: typeof BRETON = BRETON;
 let sent: { answer: string; try: number }[] = [];
+let said: { reason: string; keep?: boolean }[] = [];
+let read: URLSearchParams[] = [];
+let refuse = false;
 const answers = (path: string, body: string | undefined): unknown => {
   if (path === "/corpora/languages") return { languages: ["br", "fr", "uk"].map((language) => ({ language, segments: 60 })) };
   if (path === "/learn/sessions") return { learner: "l1", secret: "s1" };
@@ -110,6 +113,25 @@ const answers = (path: string, body: string | undefined): unknown => {
     return {
       attempt: "a1", exercise: "s:k1", maskId: mask.id, stored: true, verdict: right ? "correct" : "wrong", score: right ? 1 : 0, solution: "oant",
       learner: { before: rating(300), after: rating(right ? 309 : 273), weight: 1 }, mask: { before: rating(100), after: rating(95), state: "proven" },
+    };
+  }
+  if (path === "/learn/attempts/a1/contest") {
+    const { reason, keep } = JSON.parse(body!) as { reason: string; keep?: boolean };
+    said.push({ reason, ...(keep && { keep }) });
+    const takenBack = sent.at(-1)!.answer !== "oant" && !keep && reason !== "translation";
+    return refuse ? undefined : { scope: reason === "translation" ? "none" : "mask", learner: rating(takenBack ? 300 : 273), takenBack };
+  }
+  const sentence = /^\/corpora\/br-fluens\/sentences\/1\?(.*)$/.exec(path);
+  if (sentence) {
+    const q = new URLSearchParams(sentence[1]);
+    read.push(q);
+    const language = q.get("language")!;
+    const texts: Record<string, string> = { br: SENTENCE, fr: "Maintenant j’ai envie d’apprendre.", cy: "Nawr dw i eisiau dysgu." };
+    const source = q.get("from") ?? "br";
+    return {
+      corpus: "br-fluens", language, address: 1, source: { language: source, text: texts[source] }, text: texts[language], state: "translated", outdated: false, disputed: false,
+      neighbours: [], versions: [], history: [], others: Object.keys(texts).map((l) => ({ language: l, text: texts[l], state: "translated" })),
+      sourceLanguage: "br", licence: null, owner: null, closed: false, votes: [], effects: [],
     };
   }
   return undefined;
@@ -142,13 +164,14 @@ before(async () => {
   const virtual: Record<string, string> = {
     [ENTRY]: `export { PlayPage } from "/src/pages/PlayPage.tsx"; export { default as i18n } from "/src/i18n/index.ts";
       export { act, createElement } from "react"; export { createRoot } from "react-dom/client";`,
+    login: `export const useLoginPrompt = () => ({ requestLogin: () => undefined });`,
     session: `export const useSession = () => ({ status: "disconnected", did: null, agent: null, profile: null });`,
   };
   await build({
     root: web, configFile: false, logLevel: "error",
     plugins: [{
       name: "play-test", enforce: "pre",
-      resolveId: (id) => (id === ENTRY ? `\0${ENTRY}` : /auth\/SessionProvider$/.test(id) ? "\0session" : null),
+      resolveId: (id) => (id === ENTRY ? `\0${ENTRY}` : /auth\/SessionProvider$/.test(id) ? "\0session" : /auth\/LoginPrompt$/.test(id) ? "\0login" : null),
       load: (id) => virtual[id.slice(1)] ?? null,
     }],
     build: { ssr: true, outDir, emptyOutDir: true, rollupOptions: { input: ENTRY, output: { entryFileNames: "play.mjs" } } },
@@ -164,6 +187,9 @@ after(async () => {
 });
 beforeEach(() => {
   sent = [];
+  said = [];
+  read = [];
+  refuse = false;
   played = {};
   drawn = BRETON;
   device(null);
@@ -211,8 +237,8 @@ async function open(language: "en" | "fr") {
 }
 
 const SAID = {
-  en: { skip: "Skip", check: "Check", next: "Next", show: "Show the translation", plus: "Practise another language", right: "Right!", wrong: "Not quite.", contest: "Unfit for learning", improve: "Improve", gone: ["Fill the gap", "Items come at random", "See the courses", "Studying"] },
-  fr: { skip: "Passer", check: french["learn.check"]!, next: "Suivant", show: french["learn.showHint"]!, plus: "Pratiquer une autre langue", right: french["learn.correct"]!, wrong: french["learn.wrong"]!, contest: french["learn.contestUnfit"]!, improve: french["choosing.improve"]!, gone: ["Complétez le mot", "Les phrases sont tirées", "Voir les cours", "Langue étudiée"] },
+  en: { skip: "Skip", check: "Check", next: "Next", show: "Show the translation", plus: "Practise another language", right: "Right!", wrong: "Not quite.", report: "Something wrong with this exercise?", gone: ["Fill the gap", "Items come at random", "See the courses", "Studying"] },
+  fr: { skip: "Passer", check: french["learn.check"]!, next: "Suivant", show: french["learn.showHint"]!, plus: "Pratiquer une autre langue", right: french["learn.correct"]!, wrong: french["learn.wrong"]!, report: french["learn.report.open"]!, gone: ["Complétez le mot", "Les phrases sont tirées", "Voir les cours", "Langue étudiée"] },
 };
 
 for (const language of ["en", "fr"] as const) {
@@ -252,7 +278,7 @@ for (const language of ["en", "fr"] as const) {
     assert.deepEqual(buttons().map((b) => b.textContent), [said.next]);
     assert.ok(text().includes(`${said.right} +9`));
     assert.ok(text().includes("Maintenant"));
-    assert.ok(text().includes(said.improve));
+    assert.ok(text().includes(said.report));
   });
 
   test(`${language}: Skip gives the answer, and reporting a problem stays reachable`, async () => {
@@ -262,10 +288,123 @@ for (const language of ["en", "fr"] as const) {
     assert.deepEqual(sent.map((a) => a.answer), ["?"]);
     assert.ok(text().includes(said.wrong));
     assert.deepEqual(buttons().map((b) => b.textContent), [said.next]);
-    assert.ok(text().includes(said.contest));
-    assert.ok(text().includes(said.improve));
+    assert.ok(text().includes(said.report));
   });
 }
+
+// ---- saying what is wrong --------------------------------------------------------------------
+// Elements are compared with ===: a failed assert.equal would print the whole page.
+
+const dialog = () => $("[role=dialog]");
+const report = () => [...dom.window.document.querySelectorAll<HTMLButtonElement>("form button")].find((b) => /Something wrong|Un problème/.test(b.textContent!));
+const reasons = () => [...dialog()!.querySelectorAll<HTMLButtonElement>("li button")];
+/** As the browser sends it: from what has the focus. */
+const escape = async () => {
+  await page.act(async () => void dom.window.document.activeElement!.dispatchEvent(new dom.window.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })));
+  await wait();
+};
+async function answered(value: string, language: "en" | "fr" = "en") {
+  await open(language);
+  if (value) await type(value);
+  await click(buttons()[0]!);
+}
+
+for (const language of ["en", "fr"] as const) {
+  test(`${language}: after a wrong or a right answer, each reason with its explanation`, async () => {
+    const say = (k: string) => (language === "fr" ? french[k]! : new Map(corpus("en.jsonl").map((l) => [l.label!, l.text])).get(k)!);
+    const listed = (all: string[]) => all.map((r) => say(`learn.report.reasons.${r}.name`) + say(`learn.report.reasons.${r}.about`) + "›");
+    await answered("abcd", language);
+    await click(report()!);
+    assert.deepEqual(reasons().map((b) => b.textContent), listed(["alternative", "sentence", "translation", "guess", "misplaced"]));
+    await answered("", language);
+    await click(report()!);
+    assert.deepEqual(reasons().map((b) => b.textContent), listed(["sentence", "translation", "guess", "misplaced"]), "no letter typed");
+    await answered("oant", language);
+    await click(report()!);
+    assert.deepEqual(reasons().map((b) => b.textContent), listed(["sentence", "translation", "guess", "misplaced"]));
+    assert.deepEqual(said, []);
+  });
+}
+
+test("Escape closes the reasons and both corrections, and leaves the round as it was", async () => {
+  await answered("oant");
+  report()!.focus();
+  await click(report()!);
+  assert.ok(dialog()!.contains(dom.window.document.activeElement));
+  await escape();
+  assert.ok(!dialog());
+  assert.ok(dom.window.document.activeElement === report());
+  for (const [at, reason] of [[0, "sentence"], [1, "translation"]] as const) {
+    await answered("oant");
+    await click(report()!);
+    await click(reasons()[at]!);
+    assert.equal(said.at(-1)!.reason, reason);
+    await page.act(async () => dialog()!.querySelector("textarea")!.focus());
+    await escape();
+    assert.ok(!dialog(), reason);
+    assert.deepEqual(buttons().map((b) => b.textContent), ["Next"]);
+    assert.ok(text().includes("Right! +9"));
+  }
+});
+
+test("the sentence and the translation open their own text, the other languages above it", async () => {
+  for (const [at, language, value, heading, others] of [
+    [0, "br", SENTENCE, "Correct the sentence", ["cy"]],
+    [1, "fr", "Maintenant j’ai envie d’apprendre.", "Correct the translation", ["cy"]],
+  ] as const) {
+    await answered("oant");
+    await click(report()!);
+    read = [];
+    await click(reasons()[at]!);
+    const field = dialog()!.querySelector("textarea")!;
+    assert.equal(dialog()!.querySelector("h2")!.textContent, heading);
+    assert.deepEqual([field.lang, field.value], [language, value]);
+    assert.deepEqual([...dialog()!.querySelectorAll("dd")].map((d) => d.lang), others);
+    assert.ok(dialog()!.querySelector("dl")!.compareDocumentPosition(field) & 4, "above the field");
+    assert.equal(read[0]!.get("atLeast"), "3");
+    await escape();
+    assert.ok(named(heading), "it can be opened again");
+  }
+});
+
+test("a lost round comes back once the right to it is earned, and the reason counts without it", async () => {
+  dom.window.localStorage.clear();
+  await answered("oant");
+  const earned = async (n: number) => assert.ok(text().includes(`Contests available: ${n}`), `${n}`);
+  await answered("abcd");
+  const left = Number(/Contests available: (\d)/.exec(text())![1]);
+  assert.ok(left > 0);
+  for (let n = left; n > 0; n--) {
+    if (n < left) await answered("abcd");
+    await click(report()!);
+    await click(reasons()[0]!);
+    assert.deepEqual(said.at(-1), { reason: "alternative" });
+    assert.ok(text().includes("Your rating is back to 300."));
+    assert.ok(!report(), "once a round");
+    assert.ok(dom.window.document.activeElement === buttons()[0], "on Next");
+    await earned(n - 1);
+  }
+  await answered("abcd");
+  await click(report()!);
+  await click(reasons()[3]!);
+  assert.deepEqual(said.at(-1), { reason: "guess", keep: true });
+  assert.ok(text().includes("This gap will not be played again."));
+  assert.ok(!text().includes("Your rating is back"));
+});
+
+test("a wrong translation leaves the gap in play; a refused reason can be sent again", async () => {
+  await answered("abcd");
+  await click(report()!);
+  await click(reasons()[2]!);
+  await escape();
+  assert.ok(text().includes("the gap stays in the exercises"));
+  await answered("abcd");
+  refuse = true;
+  await click(report()!);
+  await click(reasons()[4]!);
+  assert.ok(text().includes("This could not be sent"));
+  assert.ok(report());
+});
 
 test("the languages practised are chips with their levels; the plus plays another one", async () => {
   played = {

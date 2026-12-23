@@ -50,7 +50,7 @@ export function SentenceDetails({ corpus, language, row, sentence, choosing }: {
           {t("choosing.correctOriginal", { language: name(row.source.language) })}
         </button>
       )}
-      {correcting && <SentenceDialog corpus={corpus} address={row.address} texts={[{ language: row.source.language, from: null, read: true }]} title={t("choosing.correctOriginal", { language: name(row.source.language) })} onClose={() => setCorrecting(false)} />}
+      {correcting && <SentenceDialog corpus={corpus} address={row.address} text={{ language: row.source.language, from: null, read: true }} title={t("choosing.correctOriginal", { language: name(row.source.language) })} onClose={() => setCorrecting(false)} />}
 
       {!choosing && toChoose && (
         <div className="mt-4">

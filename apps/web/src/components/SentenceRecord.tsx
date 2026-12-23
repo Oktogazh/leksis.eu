@@ -4,7 +4,7 @@ import { useLanguageName } from "../lib/language-names";
 import { textDirection } from "../lib/language-search";
 import { SentenceAuthor } from "./SentenceAuthor";
 
-/** The sentence in the person's other languages, one under the other. */
+/** The sentence in other languages, the person's first, one under the other. */
 export function OtherLanguages({ details, shown }: { details: SentenceResponse; shown: readonly string[] }) {
   const { t } = useTranslation();
   const name = useLanguageName();

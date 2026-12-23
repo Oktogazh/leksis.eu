@@ -16,7 +16,7 @@ l'infinitif pour les actions (« Ajouter ce cours »).
 | cell | case | d'un tableau de flexion |
 | citation | référence | « citation » voudrait dire la phrase citée |
 | cognate | mot apparenté ; la relation : parenté | |
-| contest | contester, contestation | |
+| contest | contester, contestation | le droit de se faire rendre les points d'un exercice |
 | corpus, course, lesson | corpus, cours, leçon | |
 | draft | brouillon | |
 | draw (round) | ne compte pas | « match nul » n'aide personne |

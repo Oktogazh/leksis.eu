@@ -463,7 +463,7 @@ importer (ADR-0022 §3), so this fixture follows different rules from everything
 | C-07 | play, correct answer | the masked word is one framed unit with exactly one dash per missing letter, no count beside it, and the field accepts no more letters than dashes; no kind or source chip before answering; a fresh item plays a **new gap**, stored by the rated round; the rating moves up with the certainty weight shown; the exercise document and the reference (corpus · address) appear only after answering; one contest is earned |
 | C-08 | the hint | a qtq translation reached through a `translations` edge; answering after it is a draw |
 | C-09 | play, a miss | the rating goes down (floor 0); the correction shows the learner's answer struck through beside the expected one |
-| C-14 | contest | after a miss, "Unfit for learning" is always shown and "My answer fits this sentence too" only if letters were typed; both are disabled with none banked. Either fails the mask and stores its `reason` (`unfit`, `alternative`) on the attempt. The first unfit gap of a sentence leaves the sentence in play; a second, different one writes an `itemExclusions` document and nulls the exercise's rating; an `alternative` contest never counts towards that. The rating returns to its value before the round and one contest is spent |
+| C-14 | saying what is wrong | after a right or a wrong answer, "Something wrong with this exercise?" lists the reasons, each explained; "My answer fits too" only after a miss with letters typed, "The translation is wrong" only with a hint. Each is stored on the attempt (`contested.reason`). The translation leaves the gap and the rating; the others fail the mask. The first gap reported leaves the sentence in play; a second, different one writes an `itemExclusions` document and nulls the exercise's rating, `alternative` and `translation` never counting. After a miss, one contest is spent and the rating returns to its value before the round; with none banked the reason counts and the points stay lost. What each reason does is automated through the routes with `ROUNDS_TEST_DB` (`rounds.test.ts`), the page in `play-screen.test.ts` |
 | C-15 | gap rules | `POST /learn/attempts` with a new gap (`item` + `proposal`): a `word-part` at a word's start is accepted, one hiding a whole word or whose kind does not match its shape is refused; answered after the translation (a draw), a new gap is not stored (`stored: false`) |
 | C-10 | no hint available | addresses without a qtq line say so, and `/learn/next` returns `hint: null` |
 | C-11 | docs | all seven `/docs` pages render with their numbers filled; an unknown slug has its own page |
@@ -471,7 +471,7 @@ importer (ADR-0022 §3), so this fixture follows different rules from everything
 | C-13 | kept off production | not in the deploy's import list, not in the api image |
 | C-16 | the language bar | rounds in several languages: named in themselves, rated, most recent first, one click to switch; wraps on desktop, one sideways-scrolling row at 375 px with no page overflow; on Play, the plus on its left and the current language always in it |
 | C-17 | hiding a language | off the radar, the table and the bar, still in the list the plus opens, shown again with its rating, by "Show" or by answering an exercise in it; `PUT /learn/me` normalizes and refuses malformed tags |
-| C-18 | a rating over time | curve, band and table from `GET /learn/me/history`; a contested round leaves the curve |
+| C-18 | a rating over time | curve, band and table from `GET /learn/me/history`; a round taken back by a contest leaves the curve |
 | C-19 | names on the radar | twelve or more languages: none cut, none overlapping, at 1024 px and 375 px; an unnamed language shows its tag |
 | C-20 | levels | a new learner starts at 300; seven right answers in a row in a language nobody has played take them past 600, a settled win is worth 8 points or more, and the level shown never steps back at the start of a round; the simulations and the contest rules are automated (`npm test`) |
 | C-21 | gap variety | a new learner's rounds on ungraded sentences hide two or three letters mostly, some at the start of a word; the shares by level are automated (`levels.test.ts`). A contested gap never comes back, no sentence returns within half the corpus (at most 80 rounds): automated through the routes with `ROUNDS_TEST_DB` (`rounds.test.ts`) |
@@ -522,7 +522,7 @@ automated: `CONTRIBUTIONS_TEST_DB=leksis_contributions_test`, see `contributions
 | T-07 | the owner | settles and closes; nobody else can |
 | T-08 | comments | seen by all, deleted by their author, hidden by the owner of the corpus |
 | T-09 | the table | the four filters, for a visitor too, at 375 px |
-| T-10 | "Improve" after an exercise | opens over the game, which stays as it was |
+| T-10 | correcting after an exercise | "The sentence is wrong" and "The translation is wrong" open that text over the game, which stays as it was, with other languages above the field; Escape, the × and a click beside close it |
 | T-11 | the interface | a text shows without a release; one that loses `{{count}}` is refused |
 | T-12 | hostile records | malformed, oversized, forged or too many: refused, and the next ones still arrive |
 | T-13 | imports on contributions | the deploy's sequence, twice, with contributions between and during: none lost, played gaps keep their rating |
@@ -554,7 +554,7 @@ C-20, C-22, C-24, K-02, K-05, K-10 to K-12 run again. **Not run again for this g
 C-19, C-23's offer of another language, K-01's removal, K-03, K-04's order, K-06, K-07, K-09; C-02, C-05,
 C-10, C-21 and K-08 seen in part only. No real account, no real phone, no Safari, no Firefox.
 
-**C-14 uses the fixture up.** Each run that contests a second unfit gap removes one of the ten qtp
+**C-14 uses the fixture up.** Each run that reports a second gap of a sentence removes one of the ten qtp
 sentences from play in the local database, for good. Play it once per gate; when few are left, the
 qtp documents of `exercises`, `itemExclusions` and `attempts` must be cleared by hand.
 

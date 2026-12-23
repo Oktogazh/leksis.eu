@@ -85,7 +85,7 @@ export async function getSentences(
 
 /** One sentence with everything about it; null when the corpus has none there for that language. */
 export async function getSentence(
-  db: Database, corpus: CorpusInfo, language: string, address: number, from: string, others: string[], voter: string | null = null,
+  db: Database, corpus: CorpusInfo, language: string, address: number, from: string, others: string[], voter: string | null = null, atLeast = 0,
 ): Promise<SentenceResponse | null> {
   const { list: all } = await lines(db, corpus, language, from);
   const at = all.findIndex((l) => l.address === address);
@@ -103,6 +103,19 @@ export async function getSentence(
         RETURN { language: l, text: DOCUMENT("segments", row.segment).text, state: row.state }`),
   ]);
   const row = rows.find((r) => r.address === address)!;
+  // Too few of the languages asked for have it: its own language, then the most complete ones.
+  const shown = [language, row.source.language];
+  const missing = atLeast - elsewhere.filter((o) => !shown.includes(o.language)).length;
+  if (missing > 0) {
+    elsewhere.push(...await query<SentenceResponse["others"][number]>(aql`
+      FOR e IN editions
+        FILTER e.corpus == ${corpus.key} AND e.language NOT IN ${[...shown, ...elsewhere.map((o) => o.language)]}
+        LET row = e.rows[${String(address)}]
+        FILTER row != null
+        SORT e.language != ${corpus.sourceLanguage}, e.completion DESC, e.language
+        LIMIT ${missing}
+        RETURN { language: e.language, text: DOCUMENT("segments", row.segment).text, state: row.state }`));
+  }
   const own = all[at]!.row;
   const alone: SentenceVersion[] = imported.map((s) => ({
     text: s.text, authors: ["import"], uri: null, createdAt: s.createdAt, status: "current", rating: 1000, agreements: 0,

@@ -1,17 +1,16 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { LEARNING_SETTINGS, type ContestReason, type ContestResponse, type PlayableLanguage } from "@leksis/types";
+import type { PlayableLanguage } from "@leksis/types";
 import { useSession } from "../auth/SessionProvider";
-import { AskWhichIsBetter, Improve } from "../components/Improve";
 import { evenLetters, GapText } from "../components/GapText";
 import { LanguageBar } from "../components/LanguageBar";
 import { Link } from "../components/Link";
 import { PracticeNotice, PracticeStreak } from "../components/Practice";
+import { AskWhichIsBetter, Report } from "../components/Report";
 import { QuietSelect } from "../components/QuietSelect";
 import { VirtualKeyboard } from "../components/VirtualKeyboard";
 import {
   answer,
-  contest,
   fetchPlayableLanguages,
   fillReserve,
   HttpError,
@@ -40,73 +39,6 @@ type Phase = "loading" | "answer" | "almost" | "done" | "empty" | "error" | "clo
 
 function initialStudy(): string | null {
   return new URLSearchParams(window.location.search).get("study") ?? localState().study;
-}
-
-/**
- * After a lost round, once the correction is shown: contest it, if the learner has earned the
- * right (docs: "Contesting an exercise"). Either their answer fits too, offered only when they
- * typed letters, or the exercise is unfit for learning, always shown. Both remove the gap and
- * take the round back; a second unfit gap removes the sentence, which the server decides.
- */
-function ContestPanel({
-  round,
-  result,
-  typed,
-  contests,
-}: {
-  round: Round;
-  result: AnswerResult;
-  /** The learner's last answer holds letters: it may fit the sentence too. */
-  typed: boolean;
-  contests: number;
-}) {
-  const { t } = useTranslation();
-  const [done, setDone] = useState<(ContestResponse & { reason: ContestReason }) | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const attempt = result.server?.attempt ?? null;
-
-  async function send(reason: ContestReason) {
-    if (!attempt) return;
-    setBusy(true);
-    setError("");
-    try {
-      const res = await contest(attempt, reason, round.item.language);
-      setDone({ ...res, reason });
-    } catch (err) {
-      setError(t("learn.contestError", { message: err instanceof Error ? err.message : String(err) }));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  if (done) {
-    return (
-      <p className="rounded-lg bg-surface-muted px-3 py-2 text-sm text-content">
-        {t(done.scope === "item" ? "learn.contestedItem" : done.reason === "alternative" ? "learn.contestedAlternative" : "learn.contestedMask", { rating: Math.round(done.learner.r) })}
-      </p>
-    );
-  }
-  return (
-    <div className="space-y-2 rounded-lg border border-dashed px-3 py-2">
-      <p className="text-sm font-medium text-content">{t("learn.contestTitle")}</p>
-      <p className="text-xs text-content-muted">{t("learn.contestNote", { max: LEARNING_SETTINGS.maxContests })}</p>
-      <div className="flex flex-wrap gap-2">
-        {typed && (
-          <button type="button" disabled={busy || !attempt || contests < 1} onClick={() => void send("alternative")} className="rounded-lg border px-3 py-1.5 text-sm text-content hover:border-primary disabled:opacity-50">
-            {t("learn.contestAlternative")}
-          </button>
-        )}
-        <button type="button" disabled={busy || !attempt || contests < 1} onClick={() => void send("unfit")} className="rounded-lg border px-3 py-1.5 text-sm text-content hover:border-primary disabled:opacity-50">
-          {t("learn.contestUnfit")}
-        </button>
-        <span className="self-center text-xs text-content-subtle">
-          {!attempt ? t("learn.contestOffline") : contests < 1 ? t("learn.contestNone") : t("learn.contestLeft", { count: contests })}
-        </span>
-      </div>
-      {error && <p className="text-xs text-danger">{error}</p>}
-    </div>
-  );
 }
 
 const ROUND_BUTTON = "ms-1 inline-block rounded-lg border px-3.5 py-1.5 align-middle font-sans text-sm font-medium leading-5 disabled:opacity-50";
@@ -217,7 +149,7 @@ export function PlayPage({ course }: { course: string | null }) {
   const hintsRef = useRef(hints);
   hintsRef.current = hints;
   const loadId = useRef(0);
-  /** The next round, asked for while a sentence is being improved: it is there on the way back. */
+  /** The next round, asked for while a sentence is being corrected: it is there on the way back. */
   const ahead = useRef<{ source: string; hint: string | undefined; round: Promise<Round | null> } | null>(null);
   const source = `${study}/${course ?? ""}`;
   const prepareNext = useCallback(() => {
@@ -517,15 +449,10 @@ export function PlayPage({ course }: { course: string | null }) {
               {phase === "done" && round.item.origin && (
                 <p className="text-xs text-content-subtle">{t("learn.origin", { corpus: round.item.origin.corpus, address: round.item.origin.address })}</p>
               )}
-              {phase === "done" && result?.verdict === "wrong" && (
-                <ContestPanel round={round} result={result} typed={/\p{L}/u.test(given)} contests={contests} />
-              )}
               {round.offline && <p className="text-xs text-content-subtle">{t("learn.offlineRound")}</p>}
 
-              {phase === "done" && (
-                <div className="flex">
-                  <Improve key={round.receivedAt} round={round} onOpen={prepareNext} />
-                </div>
+              {phase === "done" && result && (
+                <Report key={`report ${round.receivedAt}`} round={round} result={result} given={given} contests={contests} onCorrecting={prepareNext} onDone={() => requestAnimationFrame(() => nextButton.current?.focus({ preventScroll: true }))} />
               )}
               {answering && keyboard.layout && !keyboard.shown && foreign.length === 0 && (
                 <button type="button" onClick={() => keyboard.setShown(true)} className="rounded-lg border px-3 py-1.5 text-sm text-content-muted">

@@ -1043,22 +1043,49 @@
     "delete": "Delete",
     "slots_one": "{{count}} letter missing",
     "slots_other": "{{count}} letters missing",
-    "contestTitle": "Do you contest this correction?",
-    "contestNote": "Contesting takes this round back: your rating is restored. You earn one contest per right answer found without the translation, up to {{max}}.",
     "contestLeft": "Contests available: {{count}}",
-    "contestUnfit": "Unfit for learning",
-    "contestNone": "Answer right without the translation to earn a contest.",
-    "contestOffline": "Contesting needs a connection: this answer was kept offline.",
-    "contestedMask": "Contest saved: this gap will not be played again. Your rating is back to {{rating}}.",
-    "contestedItem": "Contest saved: a second gap of this sentence was found unfit, so the sentence leaves the exercises. Your rating is back to {{rating}}.",
-    "contestError": "Could not save the contest: {{message}}",
     "youWrote": "You wrote",
     "answerWas": "the answer was",
     "newGap": "new gap",
     "newGapNotStored": "New gap, not kept: found with the translation, the round said nothing about it.",
-    "contestAlternative": "My answer fits this sentence too",
-    "contestedAlternative": "Contest saved: your answer is recorded as fitting too, and this gap will not be played again. Your rating is back to {{rating}}.",
-    "theAnswerWas": "The answer was"
+    "theAnswerWas": "The answer was",
+    "report": {
+      "open": "Something wrong with this exercise?",
+      "title": "What is wrong?",
+      "reasons": {
+        "alternative": {
+          "name": "My answer fits too",
+          "about": "Another word or form is just as right."
+        },
+        "sentence": {
+          "name": "The sentence is wrong",
+          "about": "A mistake, or nobody would say it."
+        },
+        "translation": {
+          "name": "The translation is wrong",
+          "about": "It does not say the same thing as the sentence."
+        },
+        "guess": {
+          "name": "You can only guess",
+          "about": "It tests luck, not knowing the language."
+        },
+        "misplaced": {
+          "name": "The gap is badly placed",
+          "about": "It hides the wrong part of the word."
+        }
+      },
+      "pointsBack": "The points you lost come back, unless it is the translation that is wrong. That uses one contest.",
+      "pointsStay": "The points you lost stay lost: each right answer found without the translation earns one contest, which brings them back.",
+      "offline": "This answer was kept offline, so the reason cannot be sent.",
+      "doneGap": "Thank you. This gap will not be played again.",
+      "doneItem": "Thank you. Another gap of this sentence had been reported: the sentence leaves the exercises.",
+      "doneTranslation": "Thank you. The translation is reported, and the gap stays in the exercises.",
+      "takenBack": "Your rating is back to {{rating}}.",
+      "correctSentence": "Correct the sentence",
+      "correctTranslation": "Correct the translation",
+      "saved": "Your correction is saved, thank you.",
+      "error": "This could not be sent: {{message}}"
+    }
   },
   "store": {
     "title": "Plugins",
@@ -1570,7 +1597,7 @@
     "you": "you",
     "someone": "an account",
     "corpus": "the corpus",
-    "otherLanguages": "In your other languages",
+    "otherLanguages": "In other languages",
     "history": "History",
     "because": {
       "first": "The text shown is the first one that was written.",
@@ -1595,7 +1622,6 @@
     "originalNotice": "This is the original sentence. If it changes, its translations go back “to verify” in every language.",
     "readNotice": "If this text changes, the translations made from it go back “to verify”.",
     "closeDialog": "Close",
-    "which": "Which text",
     "field": "The text in {{language}}",
     "save": "Save",
     "loadError": "This sentence cannot be read now.",
@@ -1603,11 +1629,6 @@
     "verifyInTurn": "Verify, one after the other",
     "end": "Nothing is left to choose here.",
     "tableNotice": "These are the original sentences. Open one to correct it.",
-    "improve": "Improve",
-    "improveTitle": "Improve this sentence",
-    "improved": "Saved, thank you",
-    "sentence": "The sentence",
-    "translation": "Its translation",
     "owner": "You own this corpus",
     "openNow": "Anyone can translate and correct it.",
     "closedNow": "Only you can change it. What others send meanwhile is refused.",

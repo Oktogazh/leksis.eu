@@ -134,7 +134,7 @@ export function SentenceTable({ view, language, mayTranslate }: { view: CorpusVi
           })}
         </ul>
       )}
-      {open !== null && <SentenceDialog corpus={corpus} address={open} texts={[{ language, from: null }]} title={t("translating.number", { number: n(open) })} onClose={() => setOpen(null)} />}
+      {open !== null && <SentenceDialog corpus={corpus} address={open} text={{ language, from: null }} title={t("translating.number", { number: n(open) })} onClose={() => setOpen(null)} />}
       {next !== null && (
         <button type="button" onClick={() => void load(next)} className="mt-3 rounded-lg border bg-surface px-4 py-2 text-sm text-content hover:border-primary">
           {t("translating.showMore")}

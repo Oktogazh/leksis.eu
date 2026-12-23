@@ -80,13 +80,13 @@ export interface ExerciseDoc {
   /** Mean RD of the playable masks; null when none. */
   rd: number | null;
   plays: number;
-  /** Two masks of the item were contested as unfit for learning: no round is drawn or played on it. */
+  /** Two masks of the item were contested, not as `alternative`: no round is drawn or played on it. */
   excluded?: boolean;
   createdAt: string;
   updatedAt: string;
 }
 
-/** `itemExclusions` document: an item contested as unfit for learning, key = exercise key. */
+/** `itemExclusions` document: an item taken out of play by contests, key = exercise key. */
 export interface ItemExclusionDoc {
   _key: string;
   item: ItemRef;
@@ -97,33 +97,40 @@ export interface ItemExclusionDoc {
   createdAt: string;
 }
 
-/** What a contest removed: the mask, or the whole item (sentence) with it. */
-export type ContestScope = "mask" | "item";
+/** What a contest removed: the mask, the whole item (sentence) with it, or nothing (`translation`). */
+export type ContestScope = "mask" | "item" | "none";
 
 /**
- * Why a gap is contested: the learner's own answer fits the sentence too (`alternative`), or the
- * exercise is unfit for learning (`unfit`). Either way the mask fails; the reason is kept with
- * the attempt, so contentious gaps can be studied.
+ * What a learner says is wrong with an exercise, after a right or a wrong answer: their own answer
+ * fits too, the sentence is wrong, its translation is wrong, the gap can only be guessed, the gap
+ * hides the wrong part of the word. The mask fails at once, except for a wrong translation, which
+ * says nothing about it.
  */
-export type ContestReason = "alternative" | "unfit";
+export const CONTEST_REASONS = ["alternative", "sentence", "translation", "guess", "misplaced"] as const;
+export type ContestReason = (typeof CONTEST_REASONS)[number];
 
 /**
- * A reason as stored on an attempt. Until 2026-12-22 a gap could be contested as `irrelevant`,
- * and a sentence as unfit at once (`scope: "item"`, no reason); both read as `unfit` today.
+ * A reason as stored on an attempt. Until 2026-12-23 `unfit` covered the sentence and the gap; until
+ * 2026-12-22 a gap could be contested as `irrelevant`, and a sentence at once (`scope: "item"`, no
+ * reason): both read as `unfit`.
  */
-export type StoredContestReason = ContestReason | "irrelevant";
+export type StoredContestReason = ContestReason | "unfit" | "irrelevant";
 
 /** POST /learn/attempts/:key/contest body. */
 export interface ContestRequest {
   reason: ContestReason;
+  /** Leave a lost round as it was rated: the learner has not earned the right to take it back. */
+  keep?: boolean;
 }
 
 /** POST /learn/attempts/:key/contest → 200. */
 export interface ContestResponse {
-  /** `item` when this was the second mask of the item contested as unfit: the item is excluded. */
+  /** `item` when another mask of the item had been contested, not as `alternative`: the item is excluded. */
   scope: ContestScope;
-  /** The learner's rating in the language once the round is taken back. */
+  /** The learner's rating in the language after this. */
   learner: Rating;
+  /** The round was lost, and its rating change was taken back. */
+  takenBack: boolean;
 }
 
 /** The learner's result of one round, as the server scored it. */
@@ -154,8 +161,8 @@ export interface AttemptDoc {
   /** Client clock, as sent; informative only. */
   playedAt: string | null;
   receivedAt: string;
-  /** Set when the learner contested the round: its rating change was taken back. */
-  contested?: { scope: ContestScope; reason?: StoredContestReason; at: string };
+  /** Set when the learner contested the round. Its rating change was taken back, unless it `stands`. */
+  contested?: { scope: ContestScope; reason?: StoredContestReason; at: string; stands?: true };
   /** The mask was proposed with this attempt and created by it (docs "Which gap you play"). */
   created?: boolean;
 }

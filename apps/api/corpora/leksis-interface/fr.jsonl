@@ -900,14 +900,7 @@
 {"address":904,"text":"Effacer","from":"en","sourceHash":"e2d0a54968","state":"to-verify"}
 {"address":905,"text":"{{count}} lettre manquante","from":"en","sourceHash":"b986d36f29","state":"to-verify"}
 {"address":906,"text":"{{count}} lettres manquantes","from":"en","sourceHash":"66b059f485","state":"to-verify"}
-{"address":907,"text":"Contestez-vous cette correction ?","from":"en","sourceHash":"03525fb65b","state":"to-verify"}
-{"address":908,"text":"Contester annule cet exercice : votre niveau est rétabli. Chaque bonne réponse trouvée sans la traduction donne droit à une contestation, jusqu’à {{max}}.","from":"en","sourceHash":"62d765c06a","state":"to-verify"}
 {"address":909,"text":"Contestations disponibles : {{count}}","from":"en","sourceHash":"ef4fa75b02","state":"to-verify"}
-{"address":912,"text":"Répondez juste sans la traduction pour gagner une contestation.","from":"en","sourceHash":"916938984a","state":"to-verify"}
-{"address":913,"text":"Contester demande une connexion : cette réponse a été gardée hors ligne.","from":"en","sourceHash":"a20c066138","state":"to-verify"}
-{"address":914,"text":"Contestation enregistrée : ce trou ne sera plus joué. Votre niveau revient à {{rating}}.","from":"en","sourceHash":"0efdfb9b83","state":"to-verify"}
-{"address":915,"text":"Contestation enregistrée : un deuxième trou de cette phrase est jugé inadapté, la phrase quitte donc les exercices. Votre niveau revient à {{rating}}.","from":"en","sourceHash":"31a86c4d70","state":"to-verify"}
-{"address":916,"text":"La contestation n’a pas pu être enregistrée : {{message}}","from":"en","sourceHash":"621ee0bb1d","state":"to-verify"}
 {"address":917,"text":"Extensions","from":"en","sourceHash":"9514b7ff48","state":"to-verify"}
 {"address":918,"text":"Un cours enseigne avec des leçons, des enregistrements et des phrases à pratiquer. Un corpus fournit des phrases aux exercices de tous. L’extension d’un enseignant peut être privée et payante : ses phrases apparaissent quand même au hasard dans les exercices.","from":"en","sourceHash":"d619ebb010","state":"to-verify"}
 {"address":919,"text":"Langue","from":"en","sourceHash":"a4fe65264e","state":"to-verify"}
@@ -958,8 +951,6 @@
 {"address":971,"text":"la réponse était","from":"en","sourceHash":"ffb1d7c082","state":"to-verify"}
 {"address":972,"text":"nouveau trou","from":"en","sourceHash":"328cc6aea8","state":"to-verify"}
 {"address":973,"text":"Nouveau trou, non gardé : trouvé avec la traduction, il ne nous apprend rien.","from":"en","sourceHash":"852c52430f","state":"to-verify"}
-{"address":974,"text":"Ma réponse convient aussi","from":"en","sourceHash":"4a424ffccb","state":"to-verify"}
-{"address":975,"text":"Contestation enregistrée : votre réponse est notée comme valable aussi, et ce trou ne sera plus joué. Votre niveau revient à {{rating}}.","from":"en","sourceHash":"3d5845e708","state":"to-verify"}
 {"address":976,"text":"La réponse était","from":"en","sourceHash":"8d3be2275a","state":"to-verify"}
 {"address":977,"text":"Vos progrès","from":"en","sourceHash":"433a720b7e","state":"to-verify"}
 {"address":978,"text":"Un rayon par langue pratiquée. Le centre vaut 0 ; plus un point en est loin, plus votre niveau dans cette langue est élevé. La fine barre qui traverse chaque point est son incertitude (± RD) : elle se réduit à mesure que vous jouez. Cliquez sur une langue pour voir l’évolution de votre niveau.","from":"en","sourceHash":"8745c41564","state":"to-verify"}
@@ -976,7 +967,6 @@
 {"address":989,"text":"Dernière fois","from":"en","sourceHash":"63abe4ec7c","state":"to-verify"}
 {"address":990,"text":"{{language}} : {{rating}} ± {{rd}} · exercices : {{plays}}","from":"en","sourceHash":"c27498203d","state":"to-verify"}
 {"address":992,"text":"Langues que vous pratiquez","from":"en","sourceHash":"0db8380083","state":"to-verify"}
-{"address":993,"text":"Inadapté pour apprendre","from":"en","sourceHash":"6f24e2f8fb","state":"to-verify"}
 {"address":994,"text":"Voir l’évolution de votre niveau en {{language}}","from":"en","sourceHash":"50a0dd73e9","state":"to-verify"}
 {"address":995,"text":"Pratiquer","from":"en","sourceHash":"cb93da9e26","state":"to-verify"}
 {"address":996,"text":"Fermer","from":"en","sourceHash":"7d9eb7acb1","state":"to-verify"}
@@ -1412,7 +1402,7 @@
 {"address":1547,"text":"vous","from":"en","sourceHash":"bb0347a468","state":"to-verify"}
 {"address":1548,"text":"un compte","from":"en","sourceHash":"9ae35f75cd","state":"to-verify"}
 {"address":1549,"text":"le corpus","from":"en","sourceHash":"030f99ae87","state":"to-verify"}
-{"address":1550,"text":"Dans vos autres langues","from":"en","sourceHash":"597e610a03","state":"to-verify"}
+{"address":1550,"text":"Dans d’autres langues","from":"en","sourceHash":"fda57be34b","state":"to-verify"}
 {"address":1551,"text":"Historique","from":"en","sourceHash":"0e76960093","state":"to-verify"}
 {"address":1552,"text":"Le texte affiché est le premier qui a été écrit.","from":"en","sourceHash":"076a52e72c","state":"to-verify"}
 {"address":1553,"text":"Le texte affiché en a remplacé un autre de la même personne.","from":"en","sourceHash":"5640fc572a","state":"to-verify"}
@@ -1430,18 +1420,12 @@
 {"address":1565,"text":"Corriger la phrase lue ({{language}})","from":"en","sourceHash":"acd9b540c3","state":"to-verify"}
 {"address":1566,"text":"C’est la phrase d’origine. Si elle change, ses traductions redeviennent « à vérifier » dans toutes les langues.","from":"en","sourceHash":"030a96cb9c","state":"to-verify"}
 {"address":1567,"text":"Fermer","from":"en","sourceHash":"7d9eb7acb1","state":"to-verify"}
-{"address":1568,"text":"Quel texte","from":"en","sourceHash":"16bd5d56c6","state":"to-verify"}
 {"address":1569,"text":"Le texte : {{language}}","from":"en","sourceHash":"45a9135980","state":"to-verify"}
 {"address":1570,"text":"Enregistrer","from":"en","sourceHash":"1509f561f2","state":"to-verify"}
 {"address":1571,"text":"Cette phrase ne peut pas être lue maintenant.","from":"en","sourceHash":"684e1fb78f","state":"to-verify"}
 {"address":1572,"text":"Choisir, l’une après l’autre","from":"en","sourceHash":"5b3f6cc82c","state":"to-verify"}
 {"address":1573,"text":"Vérifier, l’une après l’autre","from":"en","sourceHash":"996df70137","state":"to-verify"}
 {"address":1574,"text":"Ce sont les phrases d’origine. Ouvrez-en une pour la corriger.","from":"en","sourceHash":"85db85e3b0","state":"to-verify"}
-{"address":1575,"text":"Améliorer","from":"en","sourceHash":"d217751edc","state":"to-verify"}
-{"address":1576,"text":"Améliorer cette phrase","from":"en","sourceHash":"3cf5a3a4d4","state":"to-verify"}
-{"address":1577,"text":"Enregistré, merci","from":"en","sourceHash":"84c4c9f6f6","state":"to-verify"}
-{"address":1578,"text":"La phrase","from":"en","sourceHash":"cb49ca427d","state":"to-verify"}
-{"address":1579,"text":"Sa traduction","from":"en","sourceHash":"4a6a6b8e8e","state":"to-verify"}
 {"address":1580,"text":"Ce corpus est à vous","from":"en","sourceHash":"52c41f2bc9","state":"to-verify"}
 {"address":1581,"text":"Tout le monde peut le traduire et le corriger.","from":"en","sourceHash":"f99fd65fd2","state":"to-verify"}
 {"address":1582,"text":"Vous seul pouvez le modifier. Ce que d’autres envoient entre-temps est refusé.","from":"en","sourceHash":"9cbdb584b9","state":"to-verify"}
@@ -1496,3 +1480,26 @@
 {"address":1631,"text":"Pour changer de clavier, maintenez la barre d’espace ou touchez la touche globe. Pour en ajouter un : les paramètres de votre clavier, puis Langues.","from":"en","sourceHash":"ee358fbfcf","state":"to-verify"}
 {"address":1632,"text":"Changez de clavier dans les réglages de votre appareil.","from":"en","sourceHash":"58780c0724","state":"to-verify"}
 {"address":1633,"text":"Utiliser le clavier de Leksis","from":"en","sourceHash":"f41d4a92cb","state":"to-verify"}
+{"address":1634,"text":"Un problème avec cet exercice ?","from":"en","sourceHash":"dd2c26d810","state":"to-verify"}
+{"address":1635,"text":"Qu’est-ce qui ne va pas ?","from":"en","sourceHash":"d23f3cbd2d","state":"to-verify"}
+{"address":1636,"text":"Ma réponse convient aussi","from":"en","sourceHash":"57029bc147","state":"to-verify"}
+{"address":1637,"text":"Un autre mot ou une autre forme est tout aussi juste.","from":"en","sourceHash":"b66b0284cd","state":"to-verify"}
+{"address":1638,"text":"La phrase est fausse","from":"en","sourceHash":"84c8311238","state":"to-verify"}
+{"address":1639,"text":"Une faute, ou personne ne dirait cela.","from":"en","sourceHash":"ca17e1e1c5","state":"to-verify"}
+{"address":1640,"text":"La traduction est fausse","from":"en","sourceHash":"9d2d558619","state":"to-verify"}
+{"address":1641,"text":"Elle ne dit pas la même chose que la phrase.","from":"en","sourceHash":"eb6e225121","state":"to-verify"}
+{"address":1642,"text":"On ne peut que deviner","from":"en","sourceHash":"2decd40954","state":"to-verify"}
+{"address":1643,"text":"Il faut de la chance, pas connaître la langue.","from":"en","sourceHash":"0216bff5f3","state":"to-verify"}
+{"address":1644,"text":"Le trou est mal placé","from":"en","sourceHash":"6547954708","state":"to-verify"}
+{"address":1645,"text":"Il cache la mauvaise partie du mot.","from":"en","sourceHash":"fd6799f1f9","state":"to-verify"}
+{"address":1646,"text":"Les points perdus vous sont rendus, sauf si c’est la traduction qui est fausse. Cela utilise une contestation.","from":"en","sourceHash":"bfd6f2b3d4","state":"to-verify"}
+{"address":1647,"text":"Les points perdus le restent : chaque bonne réponse trouvée sans la traduction donne droit à une contestation, qui les rend.","from":"en","sourceHash":"88963eae8f","state":"to-verify"}
+{"address":1648,"text":"Cette réponse a été gardée hors connexion : la raison ne peut pas être envoyée.","from":"en","sourceHash":"9266e5ca80","state":"to-verify"}
+{"address":1649,"text":"Merci. Ce trou ne sera plus proposé.","from":"en","sourceHash":"67d2fc37e4","state":"to-verify"}
+{"address":1650,"text":"Merci. Un autre trou de cette phrase avait été signalé : la phrase quitte les exercices.","from":"en","sourceHash":"9ea44eb886","state":"to-verify"}
+{"address":1651,"text":"Merci. La traduction est signalée, et le trou reste dans les exercices.","from":"en","sourceHash":"18e5e2f3ee","state":"to-verify"}
+{"address":1652,"text":"Votre niveau revient à {{rating}}.","from":"en","sourceHash":"c0a36acf1e","state":"to-verify"}
+{"address":1653,"text":"Corriger la phrase","from":"en","sourceHash":"3f3dc27863","state":"to-verify"}
+{"address":1654,"text":"Corriger la traduction","from":"en","sourceHash":"1e2d60dfc4","state":"to-verify"}
+{"address":1655,"text":"Votre correction est enregistrée, merci.","from":"en","sourceHash":"9bd10954f8","state":"to-verify"}
+{"address":1656,"text":"L’envoi n’a pas abouti : {{message}}","from":"en","sourceHash":"026b68201f","state":"to-verify"}

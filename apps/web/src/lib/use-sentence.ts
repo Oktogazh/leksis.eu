@@ -5,6 +5,9 @@ import { fetchSentence } from "./corpus-client";
 import { useOwnLanguages } from "./own-languages";
 import { onItsWay, onTranslationsChange, ownVotes, type SentVote } from "./translations";
 
+/** Someone who reads one language only still sees what the sentence says elsewhere. */
+const OTHERS = 3;
+
 export interface SentenceState {
   details: SentenceResponse | null;
   failed: boolean;
@@ -15,11 +18,13 @@ export interface SentenceState {
 
 /**
  * One sentence with its versions, read again when what the person wrote about it has arrived. Null
- * `address`: nothing to read yet.
+ * `address`: nothing to read yet. `also`: languages to read it in before the person's own, and then in
+ * `OTHERS` languages at least.
  */
-export function useSentence(corpus: string, language: string, address: number | null, from: string | null): SentenceState {
+export function useSentence(corpus: string, language: string, address: number | null, from: string | null, also?: readonly string[]): SentenceState {
   const { did } = useSession();
-  const others = useOwnLanguages().join(",");
+  const others = [...new Set([...(also ?? []), ...useOwnLanguages()])].join(",");
+  const atLeast = also ? OTHERS : 0;
   const [found, setFound] = useState<{ key: string; details: SentenceResponse } | null>(null);
   const [failed, setFailed] = useState(false);
   const [again, setAgain] = useState(0);
@@ -33,7 +38,7 @@ export function useSentence(corpus: string, language: string, address: number | 
     if (address === null) return;
     let stale = false;
     setFailed(false);
-    fetchSentence(corpus, language, address, from, others ? others.split(",") : [], did).then(
+    fetchSentence(corpus, language, address, from, others ? others.split(",") : [], did, atLeast).then(
       (details) => {
         if (stale) return;
         if (arrived) held.current = null;
@@ -45,7 +50,7 @@ export function useSentence(corpus: string, language: string, address: number | 
       stale = true;
     };
     // `going` itself does not count: only that nothing is on its way any more.
-  }, [corpus, language, address, from, did, others, again, key, arrived]);
+  }, [corpus, language, address, from, did, others, atLeast, again, key, arrived]);
 
   const votes = address === null ? [] : ownVotes(corpus, language, address);
   if (votes.length) held.current = { key, votes };

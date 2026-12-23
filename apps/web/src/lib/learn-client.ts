@@ -18,6 +18,7 @@ import {
   type AttemptResponse,
   type AttemptVerdict,
   type ContestReason,
+  type ContestRequest,
   type ContestResponse,
   type CorpusViewResponse,
   type LearnerSessionResponse,
@@ -87,7 +88,7 @@ interface LocalState {
   keyboard: boolean;
   /** On a touch screen the device's keyboard comes first: the languages for which ours was asked for. */
   ownKeyboards: string[];
-  /** Contests earned by correct answers and not spent yet (docs: "Contesting an exercise"). */
+  /** Contests earned by correct answers and not spent yet (docs: "Saying what is wrong"). */
   contests: number;
 }
 
@@ -381,23 +382,28 @@ function localVerdict(round: Round, answer: string, attempt: 1 | 2, hintShown: b
 }
 
 /**
- * The right to contest is earned in the front, by answering right without the translation: one
- * contest per such answer, at most `maxContests` banked. Counted here only, so it can be cheated;
- * that is accepted, since a contest can only remove an exercise (docs: "Contesting an exercise").
+ * The right to take a lost round back by contesting it is earned in the front, by answering right
+ * without the translation: one per such answer, at most `maxContests` banked. Counted here only, so it
+ * can be cheated; that is accepted, since a contest can only remove an exercise (docs: "Saying what is wrong").
  */
 function earned(verdict: AttemptVerdict, hintShown: boolean): number {
   const gain = verdict === "correct" && !hintShown ? 1 : 0;
   return Math.min(LEARNING_SETTINGS.maxContests, S.contests + gain);
 }
 
-/** Contest a lost round (it needs the server's attempt key, so it is online only). Spends one contest. */
-export async function contest(attempt: string, reason: ContestReason, language: string): Promise<ContestResponse> {
-  if (S.contests < 1) throw new HttpError(403, "no contest left");
+/**
+ * Say what is wrong with a round (it needs the server's attempt key, so it is online only). A lost one
+ * is taken back if a contest is left, and that spends it; without one, the reason counts all the same.
+ */
+export async function contest(attempt: string, reason: ContestReason, language: string, lost: boolean): Promise<ContestResponse> {
+  const body: ContestRequest = { reason, ...(lost && S.contests < 1 ? { keep: true } : {}) };
   return ratingCall(async () => {
-    const res = await http<ContestResponse>("POST", `/learn/attempts/${encodeURIComponent(attempt)}/contest`, { reason });
-    moved(language, res.learner, false);
-    S = { ...S, contests: S.contests - 1 };
-    save();
+    const res = await http<ContestResponse>("POST", `/learn/attempts/${encodeURIComponent(attempt)}/contest`, body);
+    if (res.takenBack) {
+      moved(language, res.learner, false);
+      S = { ...S, contests: Math.max(0, S.contests - 1) };
+      save();
+    }
     return res;
   });
 }

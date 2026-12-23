@@ -544,3 +544,28 @@ replaces the bold of point 5 of "gaps that hide letters only". Points marked (de
    parenthesis by its colour and its frame.
 5. **A word longer than a line breaks** (default); a gap of more than 20 letters is written at 18 px on a phone, the
    size of the longest sentences (default).
+
+## Amendment — 2026-12-23: saying what is wrong
+
+Ordered by Alan Kersaudy on 2026-12-23 (`docs/plan/night/QUEUE-2026-12-23.md`, item D7; drawings 2B and 2C, without
+the two links of 2C). It replaces points 1 and 2 of "contesting a failed attempt". Points marked (default) were taken
+in the build.
+
+1. **One line after every answer, right or wrong, opens the reasons**: `alternative`, `sentence`, `translation`,
+   `guess`, `misplaced`. The reason chosen is stored on the attempt (`contested.reason`), one per round (default).
+   `alternative` is offered only after a wrong answer with letters; `translation` only when there is one (default).
+2. **`sentence` and `translation` open the correction of that text**, with other languages above the field: the
+   person's own, then the corpus's own language and its most complete ones, up to three (default).
+3. **`translation` changes nothing but the attempt** (`scope: "none"`): the gap stays, and so do the points, even
+   when the translation had been shown (default). Every other reason fails the mask. A gap found with the
+   translation is not stored by its round; reported, it is stored as failed, or it could be made again.
+4. **The second gap reported still excludes the sentence**, as decided on 2026-12-22 for "unfit for learning", which
+   `sentence`, `guess` and `misplaced` replace (default). `alternative` and `translation` do not count.
+5. **A report is never refused for want of an earned contest** (default). The contest only pays for taking a lost
+   round back; without one the page sends `keep` and the round stands. A right answer keeps its points (default).
+   A round that stands is marked `contested.stands` and stays on the rating's curve.
+6. **Old values.** Stored reasons are untouched, and `unfit` from a page loaded before is still accepted. An API older
+   than the page answers 400 to the new reasons, and 409 to any after a right answer: nothing changes, the page
+   says so, and the correction opens all the same.
+7. **A course's practice keeps a sentence whose gaps were all rejected** (default): it left as soon as its only gap was,
+   which nothing says of the sentence. Only an excluded one leaves.

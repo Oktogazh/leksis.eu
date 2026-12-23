@@ -161,6 +161,11 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
     const s = await sentence("gv", 1, "&from=fr&with=en,fr,cy");
     assert.deepEqual([s.text, s.state, s.versions[0]!.authors, s.versions[0]!.from, s.neighbours.map((x) => x.address)], ["Un voddey.", "to-verify", [ANA], "fr", [2, 3]]);
     assert.deepEqual(s.others.map((o) => [o.language, o.text]), [["en", "One dog."], ["fr", "Un chien."]]);
+    const few = async (more: string) => (await sentence("gv", 1, more)).others.map((o) => o.language);
+    assert.deepEqual(await few("&from=fr"), []);
+    assert.deepEqual(await few("&from=fr&atLeast=3"), ["en"], "neither the sentence itself nor the one beside it");
+    assert.deepEqual(await few("&atLeast=3&with=cy"), ["fr"]);
+    assert.deepEqual(await few("&from=fr&with=en&atLeast=1"), ["en"], "enough of them already");
     assert.deepEqual(await status(first), { uri: first, state: "indexed", cid: "cid1", version: "current" });
     assert.deepEqual((await edition("gv")).counts, { translated: 0, toVerify: 1, toTranslate: 3 });
     assert.equal(await hint("gv", "en"), "One dog.", "also in a language it was not made from");

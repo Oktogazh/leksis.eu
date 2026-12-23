@@ -383,7 +383,10 @@ export interface SentenceResponse extends SentenceRow {
   versions: SentenceVersion[];
   /** Oldest first. */
   history: SentenceChange[];
-  /** The sentence in the languages asked for (`with=fr,cy`), when it has a text there. */
+  /**
+   * The sentence in the languages asked for (`with=fr,cy`), when it has a text there; with `atLeast=3`,
+   * completed up to that many by other languages of the corpus.
+   */
   others: { language: string; text: string; state: EditionState }[];
   /** Of the corpus: its own language, its licence, who may settle, whether it is closed to changes. */
   sourceLanguage: string;

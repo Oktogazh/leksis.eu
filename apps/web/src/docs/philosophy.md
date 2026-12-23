@@ -40,7 +40,7 @@ everything about how gaps are made aims to remove guessing:
   hard: those writing systems have thousands of characters, or long syllable inventories, so a
   random guess is almost always wrong, and a guesser's results stay poor in the long run. This
   keeps the exercise fair from one writing system to another;
-- gaps that are found only once the translation is shown, and gaps learners contest, are
+- gaps that are found only once the translation is shown, and gaps learners report, are
   dropped: they measure guessing, not the language (see
   [the settings](/docs/exercise-settings)).
 
@@ -106,6 +106,6 @@ browsed or chosen sentence by sentence; it can still be met by chance.
 - [The rating algorithm](/docs/rating): Glicko-2, in full, with the two changes Leksis makes.
 - [The corpus format](/docs/corpus-format): how a corpus is laid out on disk.
 - [The settings that build an exercise](/docs/exercise-settings): how a gap is made and shown,
-  which gap you play, contesting, the life of a mask, how the next sentence is drawn.
+  which gap you play, saying what is wrong, the life of a mask, how the next sentence is drawn.
 - [Plugins](/docs/plugins): building one, loading it, and (later) selling it.
 - [Building a course](/docs/building-a-course): for teachers, how to write lessons.

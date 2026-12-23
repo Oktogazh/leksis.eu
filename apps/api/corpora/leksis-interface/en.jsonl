@@ -900,14 +900,7 @@
 {"address":904,"text":"Delete","label":"learn.delete"}
 {"address":905,"text":"{{count}} letter missing","label":"learn.slots_one"}
 {"address":906,"text":"{{count}} letters missing","label":"learn.slots_other"}
-{"address":907,"text":"Do you contest this correction?","label":"learn.contestTitle"}
-{"address":908,"text":"Contesting takes this round back: your rating is restored. You earn one contest per right answer found without the translation, up to {{max}}.","label":"learn.contestNote"}
 {"address":909,"text":"Contests available: {{count}}","label":"learn.contestLeft"}
-{"address":912,"text":"Answer right without the translation to earn a contest.","label":"learn.contestNone"}
-{"address":913,"text":"Contesting needs a connection: this answer was kept offline.","label":"learn.contestOffline"}
-{"address":914,"text":"Contest saved: this gap will not be played again. Your rating is back to {{rating}}.","label":"learn.contestedMask"}
-{"address":915,"text":"Contest saved: a second gap of this sentence was found unfit, so the sentence leaves the exercises. Your rating is back to {{rating}}.","label":"learn.contestedItem"}
-{"address":916,"text":"Could not save the contest: {{message}}","label":"learn.contestError"}
 {"address":917,"text":"Plugins","label":"store.title"}
 {"address":918,"text":"A course teaches with lessons, recordings and sentences to practise. A corpus supplies sentences to everyone's exercises. A teacher's plugin may be private and paid: its sentences still turn up at random in normal play.","label":"store.lede"}
 {"address":919,"text":"Language","label":"store.language"}
@@ -958,8 +951,6 @@
 {"address":971,"text":"the answer was","label":"learn.answerWas"}
 {"address":972,"text":"new gap","label":"learn.newGap"}
 {"address":973,"text":"New gap, not kept: found with the translation, the round said nothing about it.","label":"learn.newGapNotStored"}
-{"address":974,"text":"My answer fits this sentence too","label":"learn.contestAlternative"}
-{"address":975,"text":"Contest saved: your answer is recorded as fitting too, and this gap will not be played again. Your rating is back to {{rating}}.","label":"learn.contestedAlternative"}
 {"address":976,"text":"The answer was","label":"learn.theAnswerWas"}
 {"address":977,"text":"Your progress","label":"progress.title"}
 {"address":978,"text":"One ray per language you play. The centre is 0; the further out a point sits, the higher your rating in that language. The thin bar across each point is its uncertainty (± RD): it shrinks as you play. Click a language to see how your rating evolved.","label":"progress.lede"}
@@ -976,7 +967,6 @@
 {"address":989,"text":"Last played","label":"progress.lastPlayed"}
 {"address":990,"text":"{{language}}: {{rating}} ± {{rd}} · {{plays}} rounds","label":"progress.tooltip"}
 {"address":992,"text":"Languages you practise","label":"learn.barLabel"}
-{"address":993,"text":"Unfit for learning","label":"learn.contestUnfit"}
 {"address":994,"text":"See your rating in {{language}} over time","label":"progress.open"}
 {"address":995,"text":"Practise","label":"progress.practise"}
 {"address":996,"text":"Close","label":"progress.close"}
@@ -1528,7 +1518,7 @@
 {"address":1547,"text":"you","label":"choosing.you"}
 {"address":1548,"text":"an account","label":"choosing.someone"}
 {"address":1549,"text":"the corpus","label":"choosing.corpus"}
-{"address":1550,"text":"In your other languages","label":"choosing.otherLanguages"}
+{"address":1550,"text":"In other languages","label":"choosing.otherLanguages"}
 {"address":1551,"text":"History","label":"choosing.history"}
 {"address":1552,"text":"The text shown is the first one that was written.","label":"choosing.because.first"}
 {"address":1553,"text":"The text shown replaced an earlier one by the same person.","label":"choosing.because.own"}
@@ -1546,18 +1536,12 @@
 {"address":1565,"text":"Correct the sentence read ({{language}})","label":"choosing.correctOriginal"}
 {"address":1566,"text":"This is the original sentence. If it changes, its translations go back “to verify” in every language.","label":"choosing.originalNotice"}
 {"address":1567,"text":"Close","label":"choosing.closeDialog"}
-{"address":1568,"text":"Which text","label":"choosing.which"}
 {"address":1569,"text":"The text in {{language}}","label":"choosing.field"}
 {"address":1570,"text":"Save","label":"choosing.save"}
 {"address":1571,"text":"This sentence cannot be read now.","label":"choosing.loadError"}
 {"address":1572,"text":"Choose, one after the other","label":"choosing.chooseInTurn"}
 {"address":1573,"text":"Verify, one after the other","label":"choosing.verifyInTurn"}
 {"address":1574,"text":"These are the original sentences. Open one to correct it.","label":"choosing.tableNotice"}
-{"address":1575,"text":"Improve","label":"choosing.improve"}
-{"address":1576,"text":"Improve this sentence","label":"choosing.improveTitle"}
-{"address":1577,"text":"Saved, thank you","label":"choosing.improved"}
-{"address":1578,"text":"The sentence","label":"choosing.sentence"}
-{"address":1579,"text":"Its translation","label":"choosing.translation"}
 {"address":1580,"text":"You own this corpus","label":"choosing.owner"}
 {"address":1581,"text":"Anyone can translate and correct it.","label":"choosing.openNow"}
 {"address":1582,"text":"Only you can change it. What others send meanwhile is refused.","label":"choosing.closedNow"}
@@ -1612,3 +1596,26 @@
 {"address":1631,"text":"To change keyboard, hold the space bar or tap the globe key. To add one: your keyboard's settings, then Languages.","label":"learn.changeKeyboard.android"}
 {"address":1632,"text":"Change keyboard in your device's settings.","label":"learn.changeKeyboard.other"}
 {"address":1633,"text":"Use the Leksis keyboard","label":"learn.useOurKeyboard"}
+{"address":1634,"text":"Something wrong with this exercise?","label":"learn.report.open"}
+{"address":1635,"text":"What is wrong?","label":"learn.report.title"}
+{"address":1636,"text":"My answer fits too","label":"learn.report.reasons.alternative.name"}
+{"address":1637,"text":"Another word or form is just as right.","label":"learn.report.reasons.alternative.about"}
+{"address":1638,"text":"The sentence is wrong","label":"learn.report.reasons.sentence.name"}
+{"address":1639,"text":"A mistake, or nobody would say it.","label":"learn.report.reasons.sentence.about"}
+{"address":1640,"text":"The translation is wrong","label":"learn.report.reasons.translation.name"}
+{"address":1641,"text":"It does not say the same thing as the sentence.","label":"learn.report.reasons.translation.about"}
+{"address":1642,"text":"You can only guess","label":"learn.report.reasons.guess.name"}
+{"address":1643,"text":"It tests luck, not knowing the language.","label":"learn.report.reasons.guess.about"}
+{"address":1644,"text":"The gap is badly placed","label":"learn.report.reasons.misplaced.name"}
+{"address":1645,"text":"It hides the wrong part of the word.","label":"learn.report.reasons.misplaced.about"}
+{"address":1646,"text":"The points you lost come back, unless it is the translation that is wrong. That uses one contest.","label":"learn.report.pointsBack"}
+{"address":1647,"text":"The points you lost stay lost: each right answer found without the translation earns one contest, which brings them back.","label":"learn.report.pointsStay"}
+{"address":1648,"text":"This answer was kept offline, so the reason cannot be sent.","label":"learn.report.offline"}
+{"address":1649,"text":"Thank you. This gap will not be played again.","label":"learn.report.doneGap"}
+{"address":1650,"text":"Thank you. Another gap of this sentence had been reported: the sentence leaves the exercises.","label":"learn.report.doneItem"}
+{"address":1651,"text":"Thank you. The translation is reported, and the gap stays in the exercises.","label":"learn.report.doneTranslation"}
+{"address":1652,"text":"Your rating is back to {{rating}}.","label":"learn.report.takenBack"}
+{"address":1653,"text":"Correct the sentence","label":"learn.report.correctSentence"}
+{"address":1654,"text":"Correct the translation","label":"learn.report.correctTranslation"}
+{"address":1655,"text":"Your correction is saved, thank you.","label":"learn.report.saved"}
+{"address":1656,"text":"This could not be sent: {{message}}","label":"learn.report.error"}

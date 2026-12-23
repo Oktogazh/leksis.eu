@@ -17,6 +17,7 @@ import {
   HISTORY_POINTS,
   isValidLanguageTag,
   learnerTarget,
+  CONTEST_REASONS,
   LEARNING_SETTINGS,
   gapStart,
   normalizeLanguageTag,
@@ -45,7 +46,7 @@ import {
   type RatingPoint,
 } from "@leksis/types";
 import { courseAccess, practicePool } from "../courses/read";
-import { contestOutcome, contestReason } from "./contest";
+import { contestOutcome, contestReason, SENTENCE_KEPT } from "./contest";
 import { databaseSentences, drawSentence, latelyIn, playedLately, recentLimit } from "./draw";
 import { thinHistory } from "./history";
 import { newPart, progressOf, takeUp } from "./progress";
@@ -166,10 +167,10 @@ export class LearningService {
 
   /** The learner's rating in a language after each rated round, read from the attempts log. */
   async history(l: LearnerDoc, language: string): Promise<RatingHistoryResponse> {
-    // A contested round was taken back: its rating never stood.
+    // The rating of a round taken back by a contest never stood.
     const cursor = await this.db.query(aql`
       FOR a IN attempts
-        FILTER a.learner == ${l._key} AND a.language == ${language} AND a.score != null AND a.contested == null
+        FILTER a.learner == ${l._key} AND a.language == ${language} AND a.score != null AND (a.contested == null OR a.contested.stands == true)
         SORT a.receivedAt
         RETURN { at: a.receivedAt, r: a.learnerAfter.r, rd: a.learnerAfter.rd }`);
     const points = (await cursor.all()) as RatingPoint[];
@@ -538,66 +539,100 @@ export class LearningService {
   }
 
   /**
-   * Contest a round the learner lost (docs: "Contesting an exercise"). The round's rating change
-   * is taken back for the learner, and the mask fails at once: it is never played or re-created.
-   * When the reason is `unfit` and another mask of the item was contested as unfit before, the
-   * item itself is excluded: an `itemExclusions` document, and the exercise leaves the draw. The
-   * right to contest is earned and counted in the front only (CHANGELOG, "Learning, first field
-   * report"; a decision the user took, 2026-12-21): a scripted client can bypass it and exclude
-   * items for everyone, a risk accepted because a contest can only remove exercises. Undoing an
-   * exclusion is a database edit for now.
+   * What a learner says is wrong with a round they finished (docs: "Saying what is wrong"). The reason
+   * is kept with the attempt. A wrong translation changes nothing else. Any other reason fails the mask
+   * at once: it is never played or re-created, even when the round had not stored it. When another mask
+   * of the item was contested before, neither time as `alternative`, the item itself is excluded: an
+   * `itemExclusions` document, and the exercise leaves the draw. A lost round is taken back unless `keep`
+   * is sent. The right to that is earned and counted in the front only (a decision the user took,
+   * 2026-12-21): a scripted client can bypass it and exclude items for everyone, a risk accepted because
+   * a contest can only remove exercises. Undoing an exclusion is a database edit for now.
    */
   async contest(l: LearnerDoc, attemptKey: string, body: ContestRequest): Promise<ContestResponse> {
     const reason = contestReason(body);
-    if (!reason) throw new LearnError(400, "reason must be alternative or unfit");
+    if (!reason) throw new LearnError(400, `reason must be one of ${CONTEST_REASONS.join(", ")}`);
     if (!/^[0-9A-Za-z_-]{1,64}$/.test(attemptKey)) throw new LearnError(400, "invalid attempt key");
     const attempts = this.db.collection("attempts");
     for (let i = 0; i < 10; i++) {
       const a = (await attempts.document(attemptKey, { graceful: true })) as (AttemptDoc & { _rev: string }) | null;
       if (!a || a.learner !== l._key) throw new LearnError(404, "attempt not found");
-      if (a.verdict !== "wrong") throw new LearnError(409, "only a lost round can be contested");
+      if (a.verdict === "almost") throw new LearnError(409, "only a finished round can be contested");
+      if (a.verdict === "correct" && reason === "alternative") throw new LearnError(409, "the answer was accepted");
       if (a.contested) throw new LearnError(409, "this round was already contested");
-      const ex = (await this.getExercise(a.exercise)) as ExerciseDoc & { _rev: string };
       const learner = (await this.db.collection("learners").document(l._key)) as LearnerDoc & { _rev: string };
       const st = learner.languages[a.language];
       const at = now();
-
-      // Read after `ex`: a contest of another mask committed since then changes the exercise's
-      // revision, so the write below fails and this is read again.
-      const { scope, rating, outcomes, exercise } = contestOutcome(a, ex, st, reason, reason === "unfit" && (await this.otherMaskUnfit(a)));
-      const exPatch = { ...exercise, updatedAt: at };
-
-      const write = ["exercises", "learners", "attempts", ...(scope === "item" ? ["itemExclusions"] : [])];
-      const trx = await this.db.beginTransaction({ write });
       try {
-        await trx.step(() => this.db.collection("exercises").update(ex._key, exPatch, { ifMatch: ex._rev, mergeObjects: false }));
-        if (st && a.score !== null) {
-          await trx.step(() =>
-            this.db.collection("learners").update(l._key, { languages: { [a.language]: { ...st, rating, undone: (st.undone ?? 0) + 1, ...(outcomes ? { outcomes } : {}) } } }, { ifMatch: learner._rev, mergeObjects: true }),
-          );
+        if (reason === "translation") {
+          await attempts.update(a._key, { contested: { scope: "none", reason, at, stands: true } }, { ifMatch: a._rev });
+          return { scope: "none", learner: st?.rating ?? a.learnerAfter, takenBack: false };
         }
-        await trx.step(() => attempts.update(a._key, { contested: { scope, reason, at } }, { ifMatch: a._rev }));
-        if (scope === "item") {
-          const doc: ItemExclusionDoc = { _key: ex._key, item: ex.item, language: ex.language, attempt: a._key, learner: l._key, createdAt: at };
-          await trx.step(() => this.db.collection("itemExclusions").save(doc, { overwriteMode: "ignore" }));
+        const takenBack = a.verdict === "wrong" && a.score !== null && body.keep !== true;
+        const ex = (await this.db.collection("exercises").document(a.exercise, { graceful: true })) as (ExerciseDoc & { _rev: string }) | null;
+        const { item, text, masks } = await this.withMaskOf(a, ex);
+        // Read after `ex`: a contest of another mask committed since then changes the exercise's
+        // revision, so the write below fails and this is read again.
+        const other = !SENTENCE_KEPT.includes(reason) && (await this.otherMaskUnfit(a));
+        const { scope, rating, outcomes, exercise } = contestOutcome(a, { masks, excluded: ex?.excluded }, st, reason, other, takenBack);
+
+        const write = ["exercises", "learners", "attempts", ...(scope === "item" ? ["itemExclusions"] : [])];
+        const trx = await this.db.beginTransaction({ write });
+        try {
+          if (ex) {
+            await trx.step(() => this.db.collection("exercises").update(ex._key, { ...exercise, updatedAt: at }, { ifMatch: ex._rev, mergeObjects: false }));
+          } else {
+            const doc: ExerciseDoc = { _key: a.exercise, item, language: a.language, text, ...exercise, plays: 0, createdAt: at, updatedAt: at };
+            await trx.step(() => this.db.collection("exercises").save(doc));
+          }
+          if (st && takenBack) {
+            await trx.step(() =>
+              this.db.collection("learners").update(l._key, { languages: { [a.language]: { ...st, rating, undone: (st.undone ?? 0) + 1, ...(outcomes ? { outcomes } : {}) } } }, { ifMatch: learner._rev, mergeObjects: true }),
+            );
+          }
+          await trx.step(() => attempts.update(a._key, { contested: { scope, reason, at, ...(takenBack ? {} : { stands: true }) } }, { ifMatch: a._rev }));
+          if (scope === "item") {
+            const doc: ItemExclusionDoc = { _key: a.exercise, item, language: a.language, attempt: a._key, learner: l._key, createdAt: at };
+            await trx.step(() => this.db.collection("itemExclusions").save(doc, { overwriteMode: "ignore" }));
+          }
+          await trx.commit();
+        } catch (err) {
+          await trx.abort().catch(() => undefined);
+          throw err;
         }
-        await trx.commit();
-        return { scope, learner: rating };
+        return { scope, learner: rating, takenBack };
       } catch (err) {
-        await trx.abort().catch(() => undefined);
-        if ((err as { errorNum?: number }).errorNum !== 1200) throw err;
+        const num = (err as { errorNum?: number }).errorNum;
+        // 1200: revision or write-write conflict; 1210: the exercise was created meanwhile. Recompute.
+        if (num !== 1200 && num !== 1210) throw err;
         await new Promise((r) => setTimeout(r, 10 + Math.random() * 40 * (i + 1)));
       }
     }
     throw new LearnError(409, "exercise is busy, try again");
   }
 
-  /** Whether another mask of the attempt's exercise was contested as unfit, old values included. */
+  /**
+   * The masks of an attempt's exercise, with the one played. A gap found with the translation is not
+   * stored: contested, it must be, or it could be made again.
+   */
+  private async withMaskOf(a: AttemptDoc, ex: ExerciseDoc | null): Promise<Pick<ExerciseDoc, "item" | "text" | "masks">> {
+    if (ex?.masks.some((m) => m.id === a.mask)) return ex;
+    const ref: ItemRef = ex?.item ?? { kind: a.exercise.startsWith("s:") ? "segment" : "entry", key: a.exercise.slice(2) };
+    const source = await this.item(ref, { replaced: true });
+    const text = ex?.text ?? source.text;
+    const [, kind, start, end] = /^(.+):(\d+)-(\d+)$/.exec(a.mask) ?? [];
+    const gap = { kind, start: Number(start), end: Number(end) } as MaskProposal;
+    const check = checkProposal(text, a.language, gap);
+    if (!check.ok) throw new LearnError(409, check.reason);
+    const mask: Mask = { ...gap, id: a.mask, answers: check.answers, rating: a.maskBefore, plays: 0, correct: 0, draws: 1, relevance: 0, state: "trial", createdAt: now() };
+    return { item: ref, text, masks: [...(ex?.masks ?? []), mask] };
+  }
+
+  /** Whether another mask of the attempt's exercise was contested against the sentence, old values included. */
   private async otherMaskUnfit(a: AttemptDoc): Promise<boolean> {
     const cur = await this.db.query(aql`
       FOR t IN attempts
         FILTER t.exercise == ${a.exercise} AND t.mask != ${a.mask}
-        FILTER t.contested != null AND t.contested.reason != "alternative"
+        FILTER t.contested != null AND t.contested.reason NOT IN ${SENTENCE_KEPT}
         LIMIT 1
         RETURN 1`);
     return (await cur.all()).length > 0;

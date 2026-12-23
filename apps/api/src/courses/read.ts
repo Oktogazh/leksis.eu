@@ -68,7 +68,7 @@ export async function getLesson(db: Database, plugin: string, lesson: string, ac
 
 /**
  * The sentences the lessons done introduce, as published now: current, certified, in the language
- * taught, and not taken out of play by contests.
+ * taught, and not taken out of play by contests: one whose gaps were all rejected can be given a new one.
  */
 export async function practicePool(db: Database, plugin: string, done: readonly string[], corpora: readonly string[]): Promise<{ teaches: string; segments: string[] } | null> {
   const cursor = await db.query(aql`
@@ -82,7 +82,7 @@ export async function practicePool(db: Database, plugin: string, done: readonly 
           FILTER s.origin.corpus == p.corpus AND s.origin.address IN p.addresses
           FILTER s.language == c.teaches AND s.current == true
           LET e = DOCUMENT("exercises", CONCAT("s:", s._key))
-          FILTER e == null OR (e.excluded != true AND e.rating != null)
+          FILTER e == null OR e.excluded != true
           RETURN s._key)))
     RETURN { teaches: c.teaches, segments }`);
   return ((await cursor.next()) as { teaches: string; segments: string[] } | undefined) ?? null;

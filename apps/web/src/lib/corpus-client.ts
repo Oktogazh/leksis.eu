@@ -23,9 +23,9 @@ export function fetchSentences({ corpus, ...q }: SentencesQuery): Promise<Senten
   return raw("GET", `/corpora/${encodeURIComponent(corpus)}/sentences?${query}`, undefined, false);
 }
 
-/** `from`: null for the corpus's own. `others`: languages to show it in too. `voter`: whose votes to say. */
-export const fetchSentence = (corpus: string, language: string, address: number, from: string | null, others: readonly string[] = [], voter: string | null = null): Promise<SentenceResponse> => {
-  const query = new URLSearchParams({ language, ...(from && { from }), ...(others.length && { with: others.slice(0, 10).join(",") }), ...(voter && { voter }) });
+/** `from`: null for the corpus's own. `others`: languages to show it in too. `voter`: whose votes to say. `atLeast`: other languages to show, even if not among `others`. */
+export const fetchSentence = (corpus: string, language: string, address: number, from: string | null, others: readonly string[] = [], voter: string | null = null, atLeast = 0): Promise<SentenceResponse> => {
+  const query = new URLSearchParams({ language, ...(from && { from }), ...(others.length && { with: others.slice(0, 10).join(",") }), ...(voter && { voter }), ...(atLeast && { atLeast: String(atLeast) }) });
   return raw("GET", `/corpora/${encodeURIComponent(corpus)}/sentences/${address}?${query}`, undefined, false);
 };
 

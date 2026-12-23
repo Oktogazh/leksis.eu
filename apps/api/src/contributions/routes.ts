@@ -118,7 +118,7 @@ export function contributionRoutes(db: Database, accounts: AccountVerifier): Hon
     const others = (c.req.query("with") ?? "").split(",").filter(Boolean).slice(0, 10).map((t) => tag(t, "with"));
     const res = await getSentence(
       db, corpus, tag(c.req.query("language"), "language"), whole(c.req.param("address"), "address", 0, 1, Number.MAX_SAFE_INTEGER),
-      tag(c.req.query("from") ?? corpus.sourceLanguage, "from"), others, voter,
+      tag(c.req.query("from") ?? corpus.sourceLanguage, "from"), others, voter, whole(c.req.query("atLeast"), "atLeast", 0, 0, 10),
     );
     if (!res) throw new RouteError(404, "this corpus has no such sentence for this language");
     return c.json(res);

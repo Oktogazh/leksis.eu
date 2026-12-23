@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   checkGap, chooseGap, gapStart, inRange, isRejected, LEARNER_SESSION_HEADER, learnerTarget, LEARNING_SETTINGS as S,
-  type AttemptResponse, type CorpusLine, type ExerciseDoc, type LearnerSessionResponse, type NextItemResponse,
+  CONTEST_REASONS, type AttemptDoc, type AttemptResponse, type ContestResponse, type CorpusLine, type RatingHistoryResponse, type LearnerView, type ExerciseDoc, type LearnerSessionResponse, type NextItemResponse,
 } from "@leksis/types";
 import { aql, Database } from "arangojs";
 import { writeCorpus } from "../corpus/import";
@@ -112,4 +112,91 @@ test("rounds through the routes, on a small and a large corpus", { skip: !proces
     assert.ok(near / (3 * rounds) > 0.8 && failed > 0 && draws > 0);
     assert.ok(relevant.every((x, i) => i === 0 || x > relevant[i - 1]!), `${relevant}`);
   }
+
+  await t.test("what each reason does to the gap, the sentence and the level", async () => {
+    const { secret } = await call<LearnerSessionResponse>("", "POST", "/sessions");
+    const segments = (await (await db.query(aql`
+      FOR s IN segments FILTER s.language == "fr-ca" AND DOCUMENT("exercises", CONCAT("s:", s._key)) == null SORT s.origin.address LIMIT 20 RETURN s`)).all()) as { _key: string; text: string }[];
+    const exercise = async (key: string) => (await db.collection("exercises").document(`s:${key}`, { graceful: true })) as ExerciseDoc | null;
+    const level = async () => (await call<LearnerView>(secret, "GET", "/me")).languages["fr-ca"]?.rating.r;
+    const rounds = async () => (await call<RatingHistoryResponse>(secret, "GET", "/me/history?language=fr-ca")).rounds;
+    const gapOf = (s: { text: string }, not?: string) => {
+      for (let i = 0; i < 200; i++) {
+        const pick = chooseGap({ text: s.text, language: "fr-ca" }, [], 100, [], rng);
+        if (pick && "gap" in pick && maskId(pick.gap) !== not) return pick.gap;
+      }
+      throw new Error("no gap");
+    };
+    const play = async (s: { _key: string; text: string }, right: boolean, { hintShown = false, not }: { hintShown?: boolean; not?: string } = {}) => {
+      const gap = gapOf(s, not);
+      const cut = checkGap(s.text, "fr-ca", gap.start, gap.end);
+      assert.ok(cut.ok);
+      const before = await level();
+      const res = await call<AttemptResponse>(secret, "POST", "/attempts", { item: { kind: "segment", key: s._key }, proposal: gap, answer: right ? cut.answers[0] : "zzzzzzzz", try: 1, hintShown });
+      return { ...res, before };
+    };
+    const say = (attempt: string, body: unknown) => call<ContestResponse>(secret, "POST", `/attempts/${attempt}/contest`, body);
+    const kept = async (attempt: string) => ((await db.collection("attempts").document(attempt)) as AttemptDoc).contested!;
+    const status = async (attempt: string, body: unknown) => (await app.request(`/attempts/${attempt}/contest`, { method: "POST", headers: { [LEARNER_SESSION_HEADER]: secret }, body: JSON.stringify(body) })).status;
+    let n = 0;
+    await play(segments[n++]!, true);
+
+    for (const reason of CONTEST_REASONS) {
+      // Lost: recorded; the gap fails and the round is taken back, but for the translation.
+      let s = segments[n++]!;
+      let r = await play(s, false);
+      let curve = await rounds();
+      let said = await say(r.attempt, { reason });
+      const gone = reason !== "translation";
+      assert.deepEqual([said.scope, said.takenBack], [gone ? "mask" : "none", gone], reason);
+      assert.equal((await exercise(s._key))!.masks[0]!.state, gone ? "failed" : "trial", reason);
+      assert.ok(Math.abs((await level())! - (gone ? r.before! : r.learner.after.r)) < 1e-6, reason);
+      assert.equal(await rounds(), gone ? curve - 1 : curve);
+      assert.equal((await kept(r.attempt)).reason, reason);
+      assert.equal(await status(r.attempt, { reason }), 409, "once a round");
+
+      // Won: the points stay, and the round on the curve.
+      s = segments[n++]!;
+      r = await play(s, true);
+      curve = await rounds();
+      if (reason === "alternative") {
+        assert.equal(await status(r.attempt, { reason }), 409);
+        continue;
+      }
+      said = await say(r.attempt, { reason });
+      assert.equal(said.takenBack, false);
+      assert.equal((await exercise(s._key))!.masks[0]!.state, gone ? "failed" : "trial", reason);
+      assert.ok(Math.abs((await level())! - r.learner.after.r) < 1e-6);
+      assert.equal(await rounds(), curve);
+      assert.equal((await kept(r.attempt)).stands, true);
+    }
+
+    // Lost with nothing left to take it back: the gap goes, the level stays.
+    let s = segments[n++]!;
+    let r = await play(s, false);
+    assert.equal((await say(r.attempt, { reason: "guess", keep: true })).takenBack, false);
+    assert.ok(Math.abs((await level())! - r.learner.after.r) < 1e-6);
+    assert.equal((await exercise(s._key))!.masks[0]!.state, "failed");
+
+    // Found with the translation, the gap was not stored: contested, it is, so that it cannot come back.
+    s = segments[n++]!;
+    r = await play(s, true, { hintShown: true });
+    assert.equal(await exercise(s._key), null);
+    await say(r.attempt, { reason: "translation" });
+    assert.equal(await exercise(s._key), null);
+    r = await play(s, true, { hintShown: true });
+    assert.equal((await say(r.attempt, { reason: "misplaced" })).scope, "mask");
+    const stored = (await exercise(s._key))!;
+    assert.deepEqual(stored.masks.map((m) => [m.id, m.state, m.contested]), [[r.maskId, "failed", 1]]);
+    // Another gap of the same sentence, and the sentence leaves; a translation reported before did not count.
+    r = await play(s, true, { not: r.maskId });
+    assert.equal((await say(r.attempt, { reason: "sentence" })).scope, "item");
+    assert.equal((await exercise(s._key))!.excluded, true);
+    assert.ok(await db.collection("itemExclusions").documentExists(`s:${s._key}`));
+
+    // From a page loaded before today, and a reason nobody knows.
+    r = await play(segments[n++]!, false);
+    assert.equal(await status(r.attempt, { reason: "ugly" }), 400);
+    assert.equal((await say(r.attempt, { reason: "unfit" })).takenBack, true);
+  });
 });
