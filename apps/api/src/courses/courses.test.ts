@@ -3,7 +3,8 @@
 // apps/api/corpora/README.md).
 
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -43,6 +44,43 @@ test("a lesson's key follows its content, not the order of its fields", async ()
   const plan = planCourse(course!, { by: "did:plc:test", source: "import", now: "2026-12-22T00:00:00.000Z" });
   assert.deepEqual(plan.revision.lessons.map((x) => x.id), ["1", "2", "3"]);
   assert.deepEqual(plan.revision.lessons.map((x) => x.key), plan.lessons.map((x) => x._key));
+});
+
+test("sentences from a recording: their shape, their moments, and what is only a warning", async () => {
+  const { course } = await loadCourseDir(fixture);
+  const one = { id: "a", start: 0.2, end: 0.9, text: "Rurr a ra.", translations: { fr: "Il rugit." } };
+  const issues = (sentences: unknown, lesson = 0) => {
+    const lessons = course!.lessons.map((l, i) => (i === lesson ? { ...l, sentences } : l));
+    return checkCourse({ ...course, lessons }, courseRenderer(), new Map([["lxc-learning", new Set([1, 2, 3, 4, 5])]])).issues.filter((i) => i.id !== "noText" && i.id !== "unknownAnchor").map((i) => [i.severity, i.id]);
+  };
+  assert.deepEqual(issues([one, { ...one, id: "b", start: 0.9, end: 2.07, text: "Adarre." }]), []);
+  for (const bad of [[], "x", [{ ...one, id: "A b" }], [{ ...one, start: "1" }], [{ ...one, end: -1 }], [{ ...one, end: Infinity }], [{ ...one, text: " " }], [{ ...one, text: "a\nb" }],
+    [{ ...one, text: "x".repeat(2001) }], [{ ...one, translations: { French: "x" } }], [{ ...one, translations: { fr: "" } }], [{ ...one, adress: 3 }], Array.from({ length: 301 }, (_, i) => ({ ...one, id: `s${i}` }))]) {
+    assert.equal(issues(bad)[0]?.[0], "error", JSON.stringify(bad).slice(0, 80));
+  }
+  assert.deepEqual(issues([{ ...one, start: 0.9, end: 0.2 }]), [["error", "sentenceReversed"]]);
+  assert.deepEqual(issues([{ ...one, end: 2.5 }]), [["error", "afterEnd"]]);
+  assert.deepEqual(issues([one], 1), [["error", "noRecording"]]);
+  assert.deepEqual(issues([one, { ...one, start: 1, end: 2, text: "Adarre." }]), [["error", "sentenceId"]]);
+  assert.deepEqual(issues([{ ...one, translations: { qtp: "x" } }]), [["error", "sentenceLanguage"]]);
+  assert.deepEqual(issues([one, { ...one, id: "b", start: 0.8, end: 2, text: "rurr a ra. " }]), [["warning", "sentenceOverlap"], ["warning", "sentenceTwice"]]);
+});
+
+test("sentences in a directory are cleaned as in the app, so that both write the same text", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "leksis-course-"));
+  t.after(() => rm(dir, { recursive: true }));
+  await cp(fixture, dir, { recursive: true });
+  const manifest = JSON.parse(await readFile(join(dir, "course.json"), "utf-8"));
+  manifest.lessons[0].sentences = [{ id: "a", start: 0, end: 1, text: " De\u0301mat ", translations: { fr: "Bonjour " } }];
+  await writeFile(join(dir, "course.json"), JSON.stringify(manifest));
+  const { course, issues } = await loadCourseDir(dir);
+  assert.deepEqual([issues, course!.lessons[0]!.sentences], [[], [{ id: "a", start: 0, end: 1, text: "D\u00e9mat", translations: { fr: "Bonjour" } }]]);
+});
+
+test("a lesson without sentences keeps the key it had before they existed", () => {
+  const l = { id: "1", title: { en: "One" }, text: { en: "Text" } };
+  assert.equal(lessonKey("p", l), "p.1.386eb203661df411");
+  assert.notEqual(lessonKey("p", { ...l, sentences: [{ id: "a", start: 0, end: 1, text: "x" }] }), lessonKey("p", l));
 });
 
 test("a recording needs partial requests and CORS", async () => {

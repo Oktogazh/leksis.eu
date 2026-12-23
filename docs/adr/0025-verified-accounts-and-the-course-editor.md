@@ -57,8 +57,8 @@ browser proves nothing: anyone can send any.
 12. **The link to a recording is tested in the browser, never fetched by the API**, which would otherwise
     request any address somebody types.
 
-Left for later: creating sentences from moments of a recording, starting a course in the app (done, see the
-amendment below), and several teachers for one plugin.
+Left for later: creating sentences from moments of a recording and starting a course in the app (both done, see the
+amendments below), and several teachers for one plugin.
 
 ## Amendment — 2026-12-23: a deleted lesson's name
 
@@ -131,6 +131,32 @@ address open the editor on an empty draft (`/new-course`, `POST /editor`).
   is refused here: it would delete the course. A published course cannot be deleted.
 - **Limits** (`COURSE_LIMITS`), chosen by default: 5 unpublished courses, 20 courses per account, 20 million characters of
   drafts per course. A text made shorter is always saved.
+
+## Amendment — 2026-12-23: sentences from a recording
+
+Item E6 of `docs/plan/night/QUEUE-2026-12-23.md`, after `docs/plan/2026-12-22-plugin-interface.md` §6: "choose the lesson's
+sentences in the corpus, or create them from the timecoded phrases". In the editor of a lesson with a recording, the author marks a
+start and an end, or takes a moment of the text, then writes the sentence and its translations. No transcription, no outside
+service; the recording and the text are never changed.
+
+- **They are content of the lesson**: `sentences`, a list of `{ id, start, end, text, translations? }`, in the draft, the check,
+  `course.json` and each version. A lesson without any keeps the key it had. `formatVersion` stays 1: the field is optional.
+- **The `id` is the sentence; its address follows it.** The browser picks it at random. The publication gives a new `id` the address
+  after the highest ever given, and finds the others in `segments` (`origin.sentence`), which are archived, never deleted. So a
+  sentence corrected, moved, taken out or brought back with an earlier version keeps its address, and none is reused.
+- **A corpus of their own, `<plugin>-lessons`** (`corpora.fromLessons`), written in the transaction of the publication. Not the
+  plugin's own corpus: an import archives what its files do not hold, and would remove them. The importer refuses this corpus; a
+  publication is refused if another corpus has that name. A course without a corpus gets one this way.
+- **A lesson practises them in addition to `practice`** (`lessons.recorded`, derived at the publication).
+- **What people wrote on them stays**, as with an import: a sentence somebody corrected or translated remains in its corpus when
+  the author changes it or takes it out of the lesson.
+- **The learners' view and earlier versions play them from the content**, with nothing written.
+- **The check** stops a sentence that ends before it starts, ends after the recording, is in a lesson without one, or shares its
+  `id`. Two that overlap, or a sentence written twice, are warnings: two voices may speak at once. When the recording is
+  replaced, the author is asked to hear them again; nothing is shifted.
+- **Limits**: 300 per lesson, 2,000 characters per text.
+- **Not built**: hearing the sentence in its exercise, which the plan puts later (§7, "Per-sentence audio in the test"). The moment
+  is kept in the lesson for it.
 
 ## Consequences
 

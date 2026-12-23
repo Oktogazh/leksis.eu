@@ -127,6 +127,24 @@ export function databaseSentences(db: Database, language: string, corpora: strin
   };
 }
 
+/** The same with sentences not stored yet (the preview of a draft): nobody ever played them, so they have no exercise. */
+export function withDrafts(from: Sentences, drafts: readonly LearnItem[]): Sentences {
+  const fresh = drafts.map((item) => ({ item, exercise: null }));
+  const seen = (d: Draw, { item }: Drawn) => d.recent.indexOf(`s:${item.key}`);
+  return {
+    known: (d) => from.known(d),
+    async *open(d) {
+      yield* fresh.filter((x) => seen(d, x) < 0).sort(() => Math.random() - 0.5);
+      yield* from.open(d);
+    },
+    async *all(d) {
+      const all: Drawn[] = [...fresh];
+      for await (const x of from.all(d)) all.push(x);
+      yield* all.map((x) => ({ ...x, at: seen(d, x) })).sort((a, b) => a.at - b.at).map(({ at, ...x }) => ({ ...x, recent: at >= 0 }));
+    },
+  };
+}
+
 /** The masks a learner played lately in a language, from the attempts log. */
 export async function playedLately(db: Database, learner: string, language: string): Promise<string[]> {
   const cursor = await db.query(aql`

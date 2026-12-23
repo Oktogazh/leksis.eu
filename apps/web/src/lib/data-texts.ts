@@ -48,6 +48,8 @@ export function placeText(at: string): string {
   const lesson = /^lesson (\S+?)(?: \((\S+)\))?$/.exec(at);
   if (lesson) return lesson[2] ? t("courseCheck.places.lessonIn", { lesson: lesson[1]!, language: lesson[2] }) : t("courseCheck.places.lesson", { lesson: lesson[1]! });
   const field = at.replace(/^lessons\[\d+\]\.?/, "");
+  const sentence = /^sentences\[(\d+)\]/.exec(field);
+  if (sentence) return t("courseCheck.places.sentence", { n: Number(sentence[1]) + 1 });
   const inLanguage = /^(title|text)\.(.+)$/.exec(field);
   if (inLanguage) return t(`courseCheck.places.${inLanguage[1] as "title" | "text"}In`, { language: inLanguage[2]! });
   const key = camel(field);

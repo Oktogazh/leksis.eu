@@ -14,7 +14,7 @@ prochaine leçon à suivre. Ce que voient les apprenants est décrit dans [Appre
 cours dans l’application, ou bien le projet charge leur dossier avec une commande appelée *importeur*.
 **Leksis n’accepte pas encore les cours d’autres enseignants** : il n’y a donc nulle part où envoyer le vôtre pour l’instant.
 Vous pouvez déjà l’écrire sous forme de fichiers, et le vérifier vous-même comme expliqué [plus bas](#checking-your-course). La
-première version peut être courte : une leçon suffit. Les nouvelles phrases, elles, sont encore chargées sous forme de fichiers.
+première version peut être courte : une leçon suffit.
 
 ## Ce que vous préparez
 
@@ -162,6 +162,7 @@ jamais ignoré.
 | `text` | oui | Le fichier Markdown de la leçon, pour chaque langue. |
 | `media` | non | L’enregistrement : voir [L’enregistrement](#the-recording). |
 | `practice` | non | Les phrases que la leçon introduit : voir [La pratique](#practice). |
+| `sentences` | non | Des phrases écrites d’après l’enregistrement de la leçon : voir [La pratique](#practice). |
 
 **Ne changez jamais l’`id` d’une leçon publiée**, même si vous la déplacez dans le cours. Les liens vers la leçon et les progrès des
 apprenants en dépendent.
@@ -338,6 +339,27 @@ dépend que de vous.
 `corpus` est l’`id` écrit dans le manifeste de vos phrases. `addresses` liste les phrases que cette leçon introduit, de 1 à
 {{COURSE.addresses}}, chacune une seule fois. Elles doivent exister dans la langue que vous enseignez.
 
+Une leçon qui a un enregistrement peut aussi porter ses propres phrases, chacune liée à son moment. Elles n’ont pas besoin d’un dossier de
+phrases et se pratiquent en plus de celles de `practice` :
+
+```json
+"sentences": [
+  {
+    "id": "demat",
+    "start": 4,
+    "end": 6.5,
+    "text": "Demat!",
+    "translations": { "en": "Hello!" }
+  }
+]
+```
+
+- `id` est un nom court, selon les mêmes règles que celui d’une leçon, donné à une seule phrase du cours. **Ne le changez et ne le réutilisez
+  jamais** : l’adresse de la phrase le suit.
+- `start` et `end` sont en secondes depuis le début de l’enregistrement, avec trois décimales au plus.
+- `text` est ce qui est dit, dans la langue enseignée. `translations` est facultatif : une traduction par langue.
+- Une leçon en a {{COURSE.sentences}} au plus. Il est plus simple de [les écrire dans l’application](#editing-in-the-app).
+
 Une fois votre cours ajouté et une leçon terminée, ses phrases deviennent des exercices : quelques lettres sont cachées, et il faut les
 retrouver. Vous n’écrivez pas les exercices. C’est Leksis qui fait les trous et [mesure leur difficulté](/docs/rating).
 
@@ -436,7 +458,7 @@ L’éditeur s’ouvre sur un cours vide. **Personne d’autre ne le voit, pas m
 il lui faut au moins une leçon, avec un titre et un texte. En attendant, vous le retrouvez dans **Vos cours**, et **Supprimer ce cours**
 l’efface définitivement et libère son adresse. Un cours publié ne peut plus être supprimé.
 
-Un nouveau cours n’a pas de phrases à pratiquer : ses leçons se lisent et s’écoutent quand même. Si vous avez déjà une extension avec des
+Un nouveau cours n’a pas de phrases à pratiquer : vous pouvez en écrire [d’après les enregistrements de ses leçons](#sentences-from-a-recording). Si vous avez déjà une extension avec des
 phrases et sans cours, commencez le cours à son adresse : il pourra les utiliser. Sinon, des phrases peuvent être chargées plus tard sous le
 même nom.
 
@@ -455,6 +477,7 @@ Personne d’autre n’a ce bouton, et Leksis vérifie votre compte à chaque de
 - **L’enregistrement** : collez son lien et choisissez **Tester et utiliser**. Leksis lit le fichier et mesure sa durée.
 - **Les moments** : lancez l’enregistrement, sélectionnez une expression, et appuyez sur **Fixer le moment** quand vous l’entendez. Au clavier,
   Ctrl Entrée (⌘ Entrée sur un Mac) fait la même chose.
+- **Phrases tirées de l’enregistrement** : voir [plus bas](#sentences-from-a-recording).
 - **La pratique** : cochez les phrases que la leçon introduit, parmi celles de votre extension.
 - **Voir comme un apprenant**, sur le cours et sur chaque leçon, ouvre les pages qu’auront vos apprenants, avec votre brouillon dedans : le
   cours, les leçons, leurs enregistrements et leurs exercices. Vous seul pouvez ouvrir cet aperçu, et rien de ce que vous y faites n’est gardé.
@@ -475,8 +498,30 @@ pouvez regarder chacune comme l’avaient vos apprenants, et la **faire revenir*
   version n’est jamais réécrite ni supprimée.
 - Les leçons que vous aviez supprimées depuis reviennent à la même adresse, toujours terminées pour les personnes qui les avaient finies.
 - Leksis conserve le lien d’un enregistrement, pas son fichier : si le fichier n’est plus en ligne, la leçon n’a pas de son. Les phrases
-  restent celles du corpus d’aujourd’hui : la vérification vous dit s’il en manque une.
+  cochées restent celles du corpus d’aujourd’hui : la vérification vous dit s’il en manque une.
 
 Une fois un cours modifié dans l’application, c’est la copie de Leksis qui fait référence : envoyer à nouveau le dossier ne la change plus.
 
-Une chose n’est pas encore possible : ajouter des phrases dans l’application.
+### Des phrases tirées d’un enregistrement
+
+Dans une leçon qui a un enregistrement :
+
+1. Lancez-le, et appuyez sur **Une phrase commence ici** quand la phrase commence, puis sur **Elle finit ici**.
+2. Écrivez ce qui est dit, puis ses traductions, une par langue de vos textes. Elles sont facultatives.
+3. **Écouter** joue la phrase seule. Corrigez son début et sa fin en secondes, ou avec **Maintenant**, qui prend le moment écouté.
+
+Les moments déjà liés dans votre texte peuvent devenir des phrases d’une seule pression. Le texte lui-même ne change pas, l’enregistrement non
+plus. Leksis n’écrit rien à votre place et n’envoie l’enregistrement nulle part.
+
+Ces phrases font partie du brouillon de la leçon. Une fois publiées :
+
+- les apprenants les pratiquent après la leçon, avec les phrases que vous avez cochées ;
+- elles ont leur propre page dans [Extensions](/plugins), où l’on peut les traduire et les corriger, et **elles sont aussi tirées au hasard dans
+  les exercices ordinaires**, comme toute phrase ;
+- chacune garde son numéro pour toujours, même si vous la corrigez. Si vous la retirez, son numéro n’est donné à aucune autre, et elle revient
+  avec le même si vous faites revenir une version précédente. Une phrase sur laquelle des personnes ont écrit reste sur sa page quand vous
+  la retirez de la leçon.
+
+Si vous remplacez l’enregistrement, réécoutez chaque phrase : son moment a pu se décaler. La vérification signale une phrase qui finit avant de
+commencer ou après la fin de l’enregistrement, et vous avertit quand deux phrases se chevauchent. Les exercices ne font pas encore entendre la
+phrase : on la lit.

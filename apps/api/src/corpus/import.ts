@@ -181,7 +181,7 @@ async function retried<T>(f: () => Promise<T>): Promise<T> {
 }
 
 /** What the files hold, for the sentences people wrote on. */
-function filedLines(c: LoadedCorpus): Map<string, Map<number, Omit<Filed, "at">>> {
+export function filedLines(c: LoadedCorpus): Map<string, Map<number, Omit<Filed, "at">>> {
   const texts = new Map([...c.lines].map(([tag, lines]) => [tag, new Map(lines.map((l) => [l.address, l.text]))]));
   return new Map([...c.lines].map(([tag, lines]) => [tag, new Map(lines.map((l) => {
     const source = l.from === undefined ? undefined : texts.get(l.from)?.get(l.address);
@@ -238,7 +238,7 @@ async function syncDifficulties(db: Database, segments: SegmentDoc[]): Promise<{
   return { changed, reseeded };
 }
 
-/** Somebody started a course in the app at the address of this plugin. */
+/** Somebody started a course in the app at the address of this plugin, or the lessons of a course write this corpus. */
 export class AddressHeld extends Error {}
 
 /** Write a validated corpus. The caller has validated it and checked the uploader. */
@@ -252,6 +252,9 @@ export async function writeCorpus(
   await ensureCourseCollections(db);
   const m = c.manifest;
   const { plugin, corpus } = planCorpus(c, ctx);
+
+  const taken = await db.query(aql`LET c = DOCUMENT("corpora", ${corpus._key}) FILTER c.fromLessons == true RETURN 1`);
+  if ((await taken.all()).length) throw new AddressHeld(`corpus ${corpus._key}: it holds the sentences written in the lessons of a course. Nothing was written: choose another corpus id`);
 
   // Plugin: created once; later imports add the corpus and refresh the display fields,
   // keeping the original owner and creation date, and a title written in the course editor.

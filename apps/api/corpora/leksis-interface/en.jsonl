@@ -1797,3 +1797,37 @@
 {"address":1832,"text":"a published course cannot be deleted","label":"serverErrors.known.publishedStays"}
 {"address":1833,"text":"this course was never published","label":"serverErrors.known.neverPublished"}
 {"address":1834,"text":"a course needs a title and a language for its texts","label":"serverErrors.known.startIncomplete"}
+{"address":1835,"text":"Sentences from the recording","label":"editor.fromRecording.title"}
+{"address":1836,"text":"Play the recording. Press the button where a sentence starts, then where it ends, and write what is said. Learners practise these sentences once they have finished the lesson. The recording itself is never changed.","label":"editor.fromRecording.note"}
+{"address":1837,"text":"A sentence starts here","label":"editor.fromRecording.start"}
+{"address":1838,"text":"It ends here","label":"editor.fromRecording.end"}
+{"address":1839,"text":"Starts at {{second}} s. Play on, then press the button where it ends.","label":"editor.fromRecording.started"}
+{"address":1840,"text":"The end must come after the start, at {{second}} s. Play on, or cancel.","label":"editor.fromRecording.endFirst"}
+{"address":1841,"text":"Hear it","label":"editor.fromRecording.hear"}
+{"address":1842,"text":"Hear sentence {{n}}","label":"editor.fromRecording.hearLabel"}
+{"address":1843,"text":"Start, in seconds","label":"editor.fromRecording.from"}
+{"address":1844,"text":"End, in seconds","label":"editor.fromRecording.to"}
+{"address":1845,"text":"Now","label":"editor.fromRecording.now"}
+{"address":1846,"text":"Start sentence {{n}} at the moment being played","label":"editor.fromRecording.nowStart"}
+{"address":1847,"text":"End sentence {{n}} at the moment being played","label":"editor.fromRecording.nowEnd"}
+{"address":1848,"text":"Sentence ({{language}})","label":"editor.fromRecording.text"}
+{"address":1849,"text":"Translation ({{language}})","label":"editor.fromRecording.translation"}
+{"address":1850,"text":"Remove sentence {{n}}","label":"editor.fromRecording.removeLabel"}
+{"address":1851,"text":"Remove this sentence and its translations? Once you publish, learners no longer practise it.","label":"editor.fromRecording.removeConfirm"}
+{"address":1852,"text":"Already in “{{corpus}}”, number {{address}}. You can tick it below instead of writing it twice.","label":"editor.fromRecording.elsewhere"}
+{"address":1853,"text":"Moments already in the text","label":"editor.fromRecording.fromText"}
+{"address":1854,"text":"Each can become a sentence, heard until the next moment: correct its end if needed. The text of the lesson does not change.","label":"editor.fromRecording.fromTextNote"}
+{"address":1855,"text":"Make it a sentence","label":"editor.fromRecording.use"}
+{"address":1856,"text":"The recording was replaced. Hear each sentence again: its moment may have shifted.","label":"editor.fromRecording.replaced"}
+{"address":1857,"text":"must list 1 to {{max}} sentences","label":"courseCheck.messages.sentences"}
+{"address":1858,"text":"must be a number of seconds, 0 or more","label":"courseCheck.messages.seconds"}
+{"address":1859,"text":"must be a single line, without control characters","label":"courseCheck.messages.oneLine"}
+{"address":1860,"text":"{{id}} is the name of two sentences","label":"courseCheck.messages.sentenceId"}
+{"address":1861,"text":"the sentence \"{{text}}\" ends before it starts","label":"courseCheck.messages.sentenceReversed"}
+{"address":1862,"text":"the sentence \"{{text}}\" starts before \"{{other}}\" ends","label":"courseCheck.messages.sentenceOverlap"}
+{"address":1863,"text":"the sentence \"{{text}}\" is written twice in the course (lesson {{lesson}})","label":"courseCheck.messages.sentenceTwice"}
+{"address":1864,"text":"the sentence \"{{text}}\" has a translation in {{language}}, the language taught","label":"courseCheck.messages.sentenceLanguage"}
+{"address":1865,"text":"sentences","label":"courseCheck.places.sentences"}
+{"address":1866,"text":"sentence {{n}}","label":"courseCheck.places.sentence"}
+{"address":1867,"text":"the name of the corpus of these lessons is taken by another corpus","label":"serverErrors.known.lessonCorpusTaken"}
+{"address":1868,"text":"The sentences of the lessons, written from their recordings.","label":"catalogue.lessons.corpusSummary"}

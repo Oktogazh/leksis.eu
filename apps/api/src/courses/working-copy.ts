@@ -4,6 +4,7 @@
 import { createHash } from "node:crypto";
 import {
   canonical,
+  cleanSegmentText,
   courseIssue,
   courseShapeIssues,
   type ContentTag,
@@ -16,6 +17,7 @@ import {
   type CourseView,
   type LessonContent,
   type LessonDoc,
+  type LessonSentence,
   type Localized,
   type VersionChanges,
 } from "@leksis/types";
@@ -51,7 +53,7 @@ export const publishedFields = (c: CourseRevision): CourseFields => ({
 export function publishedLesson(s: Pick<CourseState, "lessons">, id: string): LessonContent {
   const l = s.lessons.find((x) => x.lesson === id);
   if (!l) return { id, title: {}, text: {} };
-  return { id, title: l.title, text: l.text, ...(l.media ? { media: l.media } : {}), ...(l.practice ? { practice: l.practice } : {}) };
+  return { id, title: l.title, text: l.text, ...(l.media ? { media: l.media } : {}), ...(l.practice ? { practice: l.practice } : {}), ...(l.sentences ? { sentences: l.sentences } : {}) };
 }
 
 export function currentFields(s: Pick<CourseState, "course" | "drafts">): CourseFields {
@@ -66,6 +68,13 @@ export function currentLesson(s: Pick<CourseState, "lessons" | "drafts">, id: st
 
 const written = (texts: Localized | undefined): Localized =>
   Object.fromEntries(Object.entries(texts ?? {}).filter(([, text]) => text.trim() !== ""));
+
+/** The sentences of a lesson as they are published: no space around, no empty translation. */
+export const cleanSentences = (all: readonly LessonSentence[]): LessonSentence[] =>
+  all.map(({ translations, ...s }) => {
+    const kept = written(Object.fromEntries(Object.entries(translations ?? {}).map(([tag, text]) => [tag, cleanSegmentText(text)])));
+    return { ...s, text: cleanSegmentText(s.text), ...(Object.keys(kept).length ? { translations: kept } : {}) };
+  });
 
 const restored = (d: CourseDraftDoc): d is Extract<CourseDraftDoc, { kind: "lesson" }> => d.kind === "lesson" && d.restored === true;
 
@@ -97,7 +106,7 @@ export function assembleCourse(s: CourseState): CourseContent {
     ...(Object.keys(written(description)).length ? { description: written(description) } : {}),
     lessons: lessons.map((id) => {
       const l = currentLesson(s, id);
-      return { ...l, title: written(l.title), text: written(l.text) };
+      return { ...l, title: written(l.title), text: written(l.text), ...(l.sentences ? { sentences: cleanSentences(l.sentences) } : {}) };
     }),
   };
 }
@@ -114,7 +123,7 @@ export function previewCourse(c: CourseContent, revision: number, pluginTitle: s
     rhythm: c.rhythm ?? null,
     version: c.version,
     revision,
-    lessons: c.lessons.map((l) => ({ id: l.id, title: l.title, duration: l.media?.duration ?? null, sentences: l.practice?.addresses.length ?? 0 })),
+    lessons: c.lessons.map((l) => ({ id: l.id, title: l.title, duration: l.media?.duration ?? null, sentences: (l.practice?.addresses.length ?? 0) + (l.sentences?.length ?? 0) })),
   };
 }
 
@@ -167,6 +176,9 @@ const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object
 const filled = (v: unknown): unknown =>
   isObj(v) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, typeof x === "string" && x.trim() === "" ? "x" : x])) : v;
 
+const filledSentence = (s: unknown): unknown =>
+  isObj(s) ? { ...s, ...(filled({ text: s.text }) as object), ...(s.translations === undefined ? {} : { translations: filled(s.translations) }) } : s;
+
 export function draftLessonIssues(id: string, lesson: unknown): CourseIssue[] {
   if (!isObj(lesson) || lesson.id !== id) return [courseIssue("error", "shape", "lesson", "thisLesson", { lesson: id })];
   const languages = [...new Set([...Object.keys(isObj(lesson.title) ? lesson.title : {}), ...Object.keys(isObj(lesson.text) ? lesson.text : {})])];
@@ -175,6 +187,7 @@ export function draftLessonIssues(id: string, lesson: unknown): CourseIssue[] {
     ...lesson,
     title: isObj(lesson.title) ? { ...sample, ...(filled(lesson.title) as Localized) } : lesson.title,
     text: isObj(lesson.text) ? { ...sample, ...(filled(lesson.text) as Localized) } : lesson.text,
+    ...(Array.isArray(lesson.sentences) ? { sentences: lesson.sentences.map(filledSentence) } : {}),
   } as unknown as LessonContent;
   return judge({ teaches: "en", textLanguages: Object.keys(sample), lessons: [candidate] });
 }

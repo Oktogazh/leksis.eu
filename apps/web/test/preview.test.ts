@@ -53,6 +53,8 @@ let versions = VERSIONS;
 let restored: { status: number; body: unknown } = { status: 200, body: { changed: true } };
 /** A course started in the app and never published. */
 const DRAFT = { ...VIEW, plugin: "p2", pluginTitle: "Cours neuf", published: null, fields: { ...FIELDS, title: { fr: "Cours neuf" }, lessons: [] }, lessons: [], tag: "n1" };
+/** Lesson 1 with a recording, once a test asks for it. */
+let recorded: Record<string, unknown> | null = null;
 let own: { mayStart: boolean; unpublished: unknown[] } = { mayStart: true, unpublished: [] };
 let started: { status: number; body: unknown } = { status: 201, body: { plugin: "p2" } };
 function answer(path: string): unknown {
@@ -68,6 +70,7 @@ function answer(path: string): unknown {
   if (path === `/editor/${PLUGIN}/preview/lessons/2`) return lessonView(1);
   if (path === `/editor/${PLUGIN}/preview/next`) return next;
   if (path === `/editor/${PLUGIN}`) return VIEW;
+  if (path === `/editor/${PLUGIN}/lessons/1` && recorded) return { lesson: recorded, tag: "t3" };
   if (path === `/editor/${PLUGIN}/lessons/1`) return { lesson: { id: "1", title: LESSONS[0]!.title, text: { fr: "Texte de brouillon.", en: "A draft text." } }, tag: "t2" };
   if (path === `/editor/${PLUGIN}/sentences`) return { language: "br", corpora: [] };
   if (path === "/corpora/languages") return { languages: [{ language: "uk", segments: 60 }] };
@@ -139,6 +142,7 @@ beforeEach(() => {
   asked = [];
   refused = null;
   versions = VERSIONS;
+  recorded = null;
   own = { mayStart: true, unpublished: [] };
   started = { status: 201, body: { plugin: "p2" } };
   restored = { status: 200, body: { changed: true } };
@@ -245,6 +249,73 @@ for (const language of ["en", "fr"] as const) {
     marked(language);
     assert.ok(main().startsWith(say(language, "preview.play").split("{{")[0]!));
     assert.ok(!asked.some((a) => a.path.startsWith("/learn")));
+  });
+
+  test(`${language}: sentences from the recording: marked, written, translated, and saved in the lesson`, async () => {
+    const text = (key: string, values: Record<string, unknown> = {}) => say(language, `editor.fromRecording.${key}`).replace(/{{(\w+)}}/g, (_, k: string) => String(values[k]));
+    const markdown = "**Selaou** : [demat <u>deoc'h</u>](#10), [kenavo](#20.5).";
+    recorded = { id: "1", title: LESSONS[0]!.title, text: { fr: markdown }, media: { kind: "file", url: "https://media.test/a.mp3", type: "audio/mpeg", duration: 60 } };
+    await open(`/plugins/${PLUGIN}/edit/1`, language);
+    const audio = doc().querySelector("audio")!;
+    let [second, paused, stops] = [3.21, true, 0];
+    Object.defineProperties(audio, {
+      readyState: { value: 4 }, duration: { value: 60 }, paused: { get: () => paused }, played: { value: { length: 0 } },
+      currentTime: { get: () => second, set: (x: number) => (second = x) },
+      play: { value: async () => void ((paused = false), audio.dispatchEvent(new dom.window.Event("play"))) },
+      pause: { value: () => void ((paused = true), stops++, audio.dispatchEvent(new dom.window.Event("pause"))) },
+    });
+    await page.act(async () => void audio.dispatchEvent(new dom.window.Event("loadedmetadata")));
+    const rows = () => [...doc().querySelectorAll<HTMLElement>("[data-sentence]")];
+    const type = (el: Element, value: string) => page.act(async () => {
+      const proto = el instanceof dom.window.HTMLTextAreaElement ? dom.window.HTMLTextAreaElement : dom.window.HTMLInputElement;
+      Object.getOwnPropertyDescriptor(proto.prototype, "value")!.set!.call(el, value);
+      el.dispatchEvent(new dom.window.Event("input", { bubbles: true }));
+    });
+    const saved = async () => {
+      await page.act(() => new Promise((ok) => setTimeout(ok, 1500)));
+      return (asked.findLast((a) => a.method === "PUT")!.body as { lesson: { text: { fr: string }; sentences?: { id: string; start: number; end: number; text: string; translations?: Record<string, string> }[] } }).lesson;
+    };
+
+    // An end before the start is refused, and the start kept.
+    await follow(text("start"), "main");
+    second = 2;
+    await follow(text("end"), "main");
+    assert.ok(main().includes(text("endFirst", { second: 3.2 })));
+    assert.equal(rows().length, 0);
+    second = 5.04;
+    await follow(text("end"), "main");
+    assert.equal(rows().length, 1);
+    assert.equal(stops, 1, "the recording waits while the sentence is written");
+    assert.equal(doc().activeElement, rows()[0]!.querySelector("[data-text]"));
+    const [breton, french1, english] = [...rows()[0]!.querySelectorAll("textarea")];
+    await type(breton!, "Demat\ndeoc'h !");
+    await type([...rows()[0]!.querySelectorAll("textarea")][1]!, "Bonjour !");
+    assert.ok(french1 && english, "a field per language of the texts");
+
+    // Its moment is corrected by hand, then heard from its start to its end.
+    await type(rows()[0]!.querySelector("input")!, "3.4");
+    await follow(text("hear"), "main [data-sentence]");
+    assert.deepEqual([second, paused], [3.4, false]);
+    second = 5.05;
+    await wait();
+    assert.equal(paused, true);
+
+    // From the moments of the text, whose formatting is not touched; put in the order of the recording.
+    await page.act(async () => void (doc().querySelector("main details")! as HTMLDetailsElement).setAttribute("open", ""));
+    await follow(text("use"), "main details");
+    const lesson = await saved();
+    assert.equal(lesson.text.fr, markdown);
+    assert.deepEqual(lesson.sentences!.map(({ id: _id, ...x }) => (void _id, x)), [
+      { start: 3.4, end: 5, text: "Demat deoc'h !", translations: { fr: "Bonjour !" } },
+      { start: 10, end: 20.5, text: "demat deoc'h" },
+    ]);
+    assert.match(lesson.sentences![0]!.id, /^[a-z0-9]{12}$/);
+
+    // Removed, once asked.
+    await follow(say(language, "editor.remove"), "main [data-sentence]");
+    await follow(say(language, "editor.remove"), "main [data-sentence] [role=alertdialog]");
+    assert.equal(doc().activeElement!.textContent, text("title"), "the focus is not lost");
+    assert.deepEqual((await saved()).sentences!.map((x) => x.start), [10]);
   });
 
   test(`${language}: only for the owner`, async () => {

@@ -138,6 +138,8 @@ export interface CorpusDoc {
   purpose?: CorpusPurpose;
   /** When the owner closed it to changes; the last one has no `to` while it is closed. */
   closures?: { from: string; to: string | null }[];
+  /** Holds the sentences written in the lessons of the plugin's course: only a publication writes it. */
+  fromLessons?: true;
   importedBy: string;
   importedAt: string;
 }
@@ -195,7 +197,14 @@ export interface SegmentDoc {
    * Provenance only: translations are edges, never "same corpus, same address". `record`: the
    * original is this record, on its author's PDS; without it, the corpus files (ADR-0026).
    */
-  origin: { corpus: string; address: number; label?: string; record?: string };
+  origin: {
+    corpus: string;
+    address: number;
+    label?: string;
+    record?: string;
+    /** `LessonSentence.id`, in the corpus of a course's lessons: what its address goes by. */
+    sentence?: string;
+  };
   difficulty?: number;
   tags?: string[];
   createdAt: string;

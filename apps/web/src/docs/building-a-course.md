@@ -14,7 +14,7 @@ already finished, and a page that shows the next lesson to take. What the learne
 course in the app, or the project loads their folder with a command called the *importer*.
 **Leksis does not take courses from other teachers yet**, so there is nowhere to send yours for now.
 You can already write it as files, and check it yourself as described [below](#checking-your-course).
-The first version may be short: one lesson is enough. New sentences are still loaded as files.
+The first version may be short: one lesson is enough.
 
 ## What you prepare
 
@@ -163,6 +163,7 @@ misspelt one is never ignored.
 | `text` | yes | The Markdown file of the lesson, for each language. |
 | `media` | no | The recording: see [The recording](#the-recording). |
 | `practice` | no | The sentences the lesson introduces: see [Practice](#practice). |
+| `sentences` | no | Sentences written from the recording of the lesson: see [Practice](#practice). |
 
 **Never change the `id` of a published lesson**, even when you move the lesson to another place.
 Links to the lesson and the progress of your learners depend on it.
@@ -345,6 +346,27 @@ is said in it is up to you.
 lesson introduces, from 1 to {{COURSE.addresses}}, each once. They must exist in the language you
 teach.
 
+A lesson with a recording may also carry sentences of its own, each tied to its moment. They need no folder of
+sentences and are practised in addition to those of `practice`:
+
+```json
+"sentences": [
+  {
+    "id": "demat",
+    "start": 4,
+    "end": 6.5,
+    "text": "Demat!",
+    "translations": { "en": "Hello!" }
+  }
+]
+```
+
+- `id` is a short name, by the same rules as that of a lesson, and is given to one sentence of the course only.
+  **Never change or reuse it**: the address of the sentence follows it.
+- `start` and `end` are in seconds, from the start of the recording, with up to three decimals.
+- `text` is what is said, in the language taught. `translations` is optional, one for each language.
+- A lesson has at most {{COURSE.sentences}} of them. It is easier to [write them in the app](#editing-in-the-app).
+
 Once a learner has added your course and finished a lesson, its sentences become exercises: some
 letters are hidden, and the learner finds them. You do not write the exercises. The gaps are made
 and [rated](/docs/rating) by Leksis.
@@ -451,7 +473,8 @@ publish, it needs at least one lesson, with a title and a text. Until then you f
 courses**, and **Delete this course** removes it for good and frees its address. A published course can no
 longer be deleted.
 
-A new course has no sentences to practise: its lessons are read and heard all the same. If you already
+A new course has no sentences to practise: you can write some [from the recordings of its lessons](#sentences-from-a-recording).
+If you already
 have a plugin with sentences and no course, start the course at its address: it can then use them.
 Otherwise, sentences can be loaded later under the same name.
 
@@ -471,6 +494,7 @@ the course**. Nobody else has this button, and Leksis checks your account at eve
   length.
 - **Moments**: play the recording, select a phrase, and press **Set the moment** when you hear it. On a
   keyboard, Ctrl Enter (⌘ Enter on a Mac) does the same.
+- **Sentences from the recording**: see [below](#sentences-from-a-recording).
 - **Practice**: tick the sentences the lesson introduces, among those of your plugin.
 - **See as a learner**, on the course and on each lesson, opens the pages your learners will have, with your
   draft in them: the course, the lessons, their recordings and their exercises. Only you can open this
@@ -492,9 +516,32 @@ changed. You can look at each as your learners had it, and **bring it back**:
   ever rewritten or deleted.
 - The lessons you had deleted since come back at the same address, still done for those who had finished them.
 - Leksis keeps the link to a recording, not its file: if the file is no longer online, the lesson has no sound.
-  Sentences stay those of today's corpus: the check tells you if one is missing.
+  The sentences you ticked stay those of today's corpus: the check tells you if one is missing.
 
 Once you have edited a course in the app, the copy in Leksis is the reference: sending the folder
 again no longer changes it.
 
-One thing is not possible yet: adding sentences in the app.
+### Sentences from a recording
+
+In a lesson that has a recording:
+
+1. Play it, and press **A sentence starts here** when the sentence starts, then **It ends here**.
+2. Write what is said, then its translations, one for each language of your texts. They are optional.
+3. **Hear it** plays the sentence alone. Correct its start and its end in seconds, or with **Now**, which takes the
+   moment being played.
+
+The moments already linked in your text can become sentences with one press. The text itself does not change, nor does
+the recording. Leksis writes nothing for you and sends the recording nowhere.
+
+These sentences are part of the draft of the lesson. Once you publish:
+
+- learners practise them after the lesson, with the sentences you ticked;
+- they get a page of their own in [Plugins](/plugins), where people can translate and correct them, and **they are also drawn at
+  random in normal play**, like any sentence;
+- each keeps its number for good, even if you correct it. If you take it out, its number is given to no other, and it
+  comes back with the same one if you bring back an earlier version. A sentence people have written on stays on its page
+  when you take it out of the lesson.
+
+If you replace the recording, hear each sentence again: its moment may have shifted. The check reports a sentence that ends
+before it starts or after the end of the recording, and warns you of two that overlap. The exercises do not play the
+sentence yet: learners read it.

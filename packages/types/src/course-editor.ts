@@ -143,7 +143,7 @@ export interface CoursePublishResponse {
 /** GET /editor/:plugin/sentences: the plugin's own corpora, in the language taught. */
 export interface EditorSentencesResponse {
   language: string;
-  corpora: { key: string; title: string; sentences: { address: number; text: string }[] }[];
+  corpora: { key: string; title: string; sentences: { address: number; text: string; /** `LessonSentence.id`, for one written in a lesson. */ id?: string }[] }[];
 }
 
 /** What readers would see differently in a version, compared with the one before it. */

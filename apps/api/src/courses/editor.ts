@@ -370,10 +370,11 @@ async function sentences(db: Database, s: State): Promise<EditorSentencesRespons
     FOR id IN ${s.corpora}
       LET c = DOCUMENT("corpora", id) FILTER c != null
       LET rows = DOCUMENT("editions", CONCAT(id, ":", ${language})).rows || {}
+      LET ids = c.fromLessons == true ? MERGE(FOR s IN segments FILTER s.origin.corpus == id AND s.origin.sentence != null RETURN { [s.origin.address]: s.origin.sentence }) : {}
       RETURN { key: id, title: c.title, sentences: (
         FOR a IN ATTRIBUTES(rows)
           LET text = DOCUMENT("segments", rows[a].segment).text FILTER text != null
-          SORT TO_NUMBER(a) RETURN { address: TO_NUMBER(a), text }) }`);
+          SORT TO_NUMBER(a) RETURN MERGE({ address: TO_NUMBER(a), text }, ids[a] == null ? {} : { id: ids[a] })) }`);
   return { language, corpora };
 }
 
@@ -494,8 +495,11 @@ export function editorRoutes(db: Database, accounts: AccountVerifier, uploaders 
     const done = new Set(list(b.lessons, COURSE_LIMITS.lessons));
     const seen = list(b.seen, LEARNING_SETTINGS.recentWindow);
     const hints = list(b.hints, 21).map((tag) => languageParam(tag, "hint"));
-    const practices = content.lessons.flatMap((l) => (l.practice && done.has(l.id) ? [l.practice] : []));
-    const next = await learning.preview(content.teaches, practices, seen, hints);
+    const finished = content.lessons.filter((l) => done.has(l.id));
+    const practices = finished.flatMap((l) => (l.practice ? [l.practice] : []));
+    // Those of the recordings as this copy says them, published or not.
+    const written = finished.flatMap((l) => (l.sentences ?? []).filter((s) => s.text));
+    const next = await learning.preview(content.teaches, practices, seen, hints, written);
     return next ? c.json(next) : c.json({ error: "no playable item in this language" }, 404);
   });
   app.get("/:plugin/sentences", async (c) => {

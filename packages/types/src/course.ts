@@ -6,6 +6,7 @@
 // run code or restyle the app and says what it removed.
 
 import { isValidLanguageTag, normalizeLanguageTag } from "./bcp47.js";
+import { cleanSegmentText, SEGMENT_MAX_GRAPHEMES, segmentTextProblem } from "./contribution.js";
 
 /** Version of the directory format; bumped on any breaking change to `course.json`. */
 export const COURSE_FORMAT_VERSION = 1;
@@ -40,6 +41,22 @@ export interface LessonPractice {
   addresses: number[];
 }
 
+/**
+ * A sentence heard in a lesson's recording, with the moment it is heard. A publication puts it in the
+ * corpus of the course's lessons (`lessonCorpusId`), at an address of its own, and it is practised with the lesson.
+ */
+export interface LessonSentence {
+  /** Its name in the course, for good: its address goes by it, whatever its words or its moment become. */
+  id: string;
+  /** Seconds of the recording. */
+  start: number;
+  end: number;
+  /** In the language taught, on one line. */
+  text: string;
+  /** Per language. */
+  translations?: Localized;
+}
+
 export interface LessonContent {
   /** Never changes once published, even if the order does: links and progress depend on it. */
   id: string;
@@ -48,6 +65,8 @@ export interface LessonContent {
   text: Localized;
   media?: LessonMedia;
   practice?: LessonPractice;
+  /** Written from the recording. Left out when there are none. */
+  sentences?: LessonSentence[];
 }
 
 /** A course in memory, its texts included: what the validator judges and the editor edits. */
@@ -116,7 +135,9 @@ export type CourseIssueCode =
   | "unknown-anchor"
   | "unknown-corpus"
   | "unknown-address"
-  | "practice-unchecked";
+  | "practice-unchecked"
+  | "sentence-moment"
+  | "sentence-overlap";
 
 /**
  * What the checks say, in English. The app has the same texts under `courseCheck.messages`, where they
@@ -159,6 +180,14 @@ export const COURSE_MESSAGES = {
   unknownAddress: "corpus {{corpus}} has no {{language}} sentence at {{addresses}}",
   unchecked: "the addresses in corpus {{corpus}} were not checked",
   retired: '"{{lesson}}" was the name of a lesson deleted earlier: remove this lesson, then add it under another name',
+  sentences: "must list 1 to {{max}} sentences",
+  seconds: "must be a number of seconds, 0 or more",
+  oneLine: "must be a single line, without control characters",
+  sentenceId: "{{id}} is the name of two sentences",
+  sentenceReversed: 'the sentence "{{text}}" ends before it starts',
+  sentenceOverlap: 'the sentence "{{text}}" starts before "{{other}}" ends',
+  sentenceTwice: 'the sentence "{{text}}" is written twice in the course (lesson {{lesson}})',
+  sentenceLanguage: 'the sentence "{{text}}" has a translation in {{language}}, the language taught',
   thisLesson: "must be lesson {{lesson}}",
   courseFields: "must be the fields of a course",
 } as const;
@@ -194,6 +223,8 @@ export const COURSE_LIMITS = {
   textLanguages: 50,
   /** Addresses one lesson may introduce. */
   addresses: 1000,
+  /** Sentences one lesson may take from its recording. */
+  sentences: 300,
   /** Characters of one title. */
   title: 300,
   /** Characters of one Markdown text. */
@@ -211,6 +242,8 @@ export const COURSE_ID_RE = /^[a-z0-9][a-z0-9-]{0,63}$/;
 /** Addresses kept for the project's own plugins: nobody starts a course there. */
 export const RESERVED_ID_RE = /^leksis(-|$)/;
 export const LESSON_ID_RE = /^[a-z0-9][a-z0-9-]{0,31}$/;
+/** The corpus holding the sentences written in the lessons of a course. The importer leaves it alone. */
+export const lessonCorpusId = (plugin: string): string => `${plugin.slice(0, 56)}-lessons`;
 const VERSION_RE = /^\d+\.\d+\.\d+$/;
 const MEDIA_TYPE_RE = /^(audio|video)\/[a-z0-9][a-z0-9.+-]*$/;
 
@@ -329,7 +362,7 @@ export function courseShapeIssues(v: unknown, { manifest = false }: { manifest?:
   v.lessons.forEach((l: unknown, i) => {
     const at = `lessons[${i}]`;
     if (!isObj(l)) return bad(at, "object");
-    fields(l, at, ["id", "title", "text", "media", "practice"]);
+    fields(l, at, ["id", "title", "text", "media", "practice", "sentences"]);
     if (typeof l.id !== "string" || !LESSON_ID_RE.test(l.id)) bad(`${at}.id`, "id");
     else if (ids.has(l.id)) bad(`${at}.id`, "lessonTwice", { lesson: l.id }, "duplicate");
     else ids.add(l.id);
@@ -364,6 +397,35 @@ export function courseShapeIssues(v: unknown, { manifest = false }: { manifest?:
           bad(`${at}.practice.addresses`, "addresses", { max: COURSE_LIMITS.addresses });
         } else if (new Set(a).size !== a.length) bad(`${at}.practice.addresses`, "addressTwice", {}, "duplicate");
       }
+    }
+    if (l.sentences !== undefined) {
+      const all = l.sentences;
+      if (!Array.isArray(all) || all.length === 0 || all.length > COURSE_LIMITS.sentences) {
+        return bad(`${at}.sentences`, "sentences", { max: COURSE_LIMITS.sentences });
+      }
+      const line = (x: unknown, where: string) => {
+        if (typeof x !== "string") return bad(where, "notText");
+        const problem = segmentTextProblem(cleanSegmentText(x));
+        if (problem === "empty") bad(where, "empty", {}, "missing-text");
+        else if (problem === "too-long") bad(where, "tooLong", { max: SEGMENT_MAX_GRAPHEMES });
+        else if (problem) bad(where, "oneLine");
+      };
+      all.forEach((s: unknown, j) => {
+        const here = `${at}.sentences[${j}]`;
+        if (!isObj(s)) return bad(here, "object");
+        fields(s, here, ["id", "start", "end", "text", "translations"]);
+        if (typeof s.id !== "string" || !LESSON_ID_RE.test(s.id)) bad(`${here}.id`, "id");
+        for (const k of ["start", "end"] as const) {
+          if (!(typeof s[k] === "number" && Number.isFinite(s[k]) && s[k] >= 0)) bad(`${here}.${k}`, "seconds");
+        }
+        line(s.text, `${here}.text`);
+        if (s.translations === undefined) return;
+        if (!isObj(s.translations)) return bad(`${here}.translations`, "localized");
+        for (const [tag, text] of Object.entries(s.translations)) {
+          if (!isTag(tag)) bad(`${here}.translations.${tag}`, "tag");
+          line(text, `${here}.translations.${tag}`);
+        }
+      });
     }
   });
   return issues;
@@ -409,8 +471,26 @@ export function courseContentIssues(
   }
 
   const unchecked = new Set<string>();
+  const ids = new Set<string>();
+  const said = new Map<string, string>();
   for (const l of course.lessons) {
     const at = `lesson ${l.id}`;
+    const inOrder = [...(l.sentences ?? [])].sort((a, b) => a.start - b.start);
+    inOrder.forEach((s, i) => {
+      const text = cleanSegmentText(s.text);
+      if (ids.has(s.id)) add("error", "duplicate", at, "sentenceId", { id: s.id });
+      ids.add(s.id);
+      if (s.end <= s.start) add("error", "sentence-moment", at, "sentenceReversed", { text });
+      if (!l.media) checkTime(at, l, s.start);
+      else if (Math.max(s.start, s.end) > l.media.duration) checkTime(at, l, Math.max(s.start, s.end));
+      const before = inOrder[i - 1];
+      if (before && s.start < before.end) add("warning", "sentence-overlap", at, "sentenceOverlap", { text, other: cleanSegmentText(before.text) });
+      if (s.translations && has(s.translations, course.teaches)) add("error", "shape", at, "sentenceLanguage", { text, language: course.teaches });
+      const same = text.toLowerCase();
+      if (!text) return;
+      if (said.has(same)) add("warning", "duplicate", at, "sentenceTwice", { text, lesson: said.get(same)! });
+      else said.set(same, l.id);
+    });
     for (const tag of course.textLanguages) {
       if (!has(l.text, tag)) add("warning", "missing-text", at, "noText", { language: tag });
     }
@@ -457,6 +537,7 @@ export function courseDirectory(c: CourseContent): Record<string, string> {
       text: write(l.text, (tag) => `lessons/${l.id}.${tag}.md`),
       ...(l.media ? { media: l.media } : {}),
       ...(l.practice ? { practice: l.practice } : {}),
+      ...(l.sentences ? { sentences: l.sentences } : {}),
     })),
   };
   return { "course.json": `${JSON.stringify(manifest, null, 2)}\n`, ...files };
@@ -509,6 +590,10 @@ export interface LessonDoc {
   text: Localized;
   media: LessonMedia | null;
   practice: LessonPractice | null;
+  /** Left out when there are none, as before they existed. */
+  sentences?: LessonSentence[];
+  /** Where the publication put `sentences`. */
+  recorded?: LessonPractice;
   current: boolean;
   createdAt: string;
 }
@@ -582,6 +667,8 @@ export interface LessonView {
   text: Localized;
   media: LessonMedia | null;
   practice: LessonPractice | null;
+  /** How many sentences are practised with it, those of its recording included. Absent from an older API. */
+  sentences?: number;
   /** 1 for the first lesson. */
   position: number;
   previous: LessonSummary | null;

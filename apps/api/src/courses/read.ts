@@ -19,7 +19,7 @@ async function published(db: Database, plugin: string): Promise<Published | null
     LET found = (
       FOR ref IN c.lessons
         LET l = DOCUMENT("lessons", ref.key) FILTER l != null
-        RETURN { key: l._key, id: l.lesson, title: l.title, duration: l.media.duration, sentences: LENGTH(l.practice.addresses || []) })
+        RETURN { key: l._key, id: l.lesson, title: l.title, duration: l.media.duration, sentences: LENGTH(l.practice.addresses || []) + LENGTH(l.sentences || []) })
     RETURN {
       course: { plugin: p._key, title: c.title, pluginTitle: p.title, description: c.description, teaches: c.teaches,
         textLanguages: c.textLanguages, rhythm: c.rhythm, version: c.version, revision: c.revision },
@@ -56,7 +56,7 @@ export async function getLesson(db: Database, plugin: string, lesson: string, ac
 }
 
 /** The lesson at place `i` of a course, with what its page shows around it. */
-export function lessonView(course: CourseView, i: number, l: Pick<LessonContent, "title" | "text"> & { media?: LessonView["media"]; practice?: LessonView["practice"] }): LessonView {
+export function lessonView(course: CourseView, i: number, l: Pick<LessonContent, "title" | "text"> & { media?: LessonView["media"]; practice?: LessonView["practice"]; sentences?: LessonContent["sentences"] }): LessonView {
   const { plugin, title, pluginTitle, teaches, textLanguages, rhythm, lessons } = course;
   return {
     id: lessons[i]!.id,
@@ -64,6 +64,7 @@ export function lessonView(course: CourseView, i: number, l: Pick<LessonContent,
     text: l.text,
     media: l.media ?? null,
     practice: l.practice ?? null,
+    sentences: (l.practice?.addresses.length ?? 0) + (l.sentences?.length ?? 0),
     position: i + 1,
     previous: lessons[i - 1] ?? null,
     next: lessons[i + 1] ?? null,
@@ -78,9 +79,10 @@ export async function practicePool(db: Database, plugin: string, done: readonly 
     RETURN { teaches: c.teaches, practices: (
       FOR ref IN c.lessons
         FILTER ref.id IN ${done}
-        LET p = DOCUMENT("lessons", ref.key).practice
-        FILTER p != null
-        RETURN p) }`);
+        LET l = DOCUMENT("lessons", ref.key)
+        FOR p IN [l.practice, l.recorded]
+          FILTER p != null
+          RETURN p) }`);
   const course = (await cursor.next()) as { teaches: string; practices: LessonPractice[] } | undefined;
   return course ? { teaches: course.teaches, segments: await practiceSegments(db, course.practices, course.teaches, corpora) } : null;
 }

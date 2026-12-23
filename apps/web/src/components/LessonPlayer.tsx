@@ -9,6 +9,8 @@ export interface LessonPlayerHandle {
   now(): number;
   /** Play or pause. */
   toggle(): void;
+  pause(): void;
+  playing(): boolean;
 }
 
 const ARROW_STEP = 5;
@@ -65,7 +67,7 @@ export const LessonPlayer = forwardRef<
   };
   const now = () => (pending.current === null && el.current?.readyState ? el.current.currentTime : second);
   const toggle = () => (playing ? el.current?.pause() : play());
-  useImperativeHandle(ref, () => ({ goTo, now, toggle }));
+  useImperativeHandle(ref, () => ({ goTo, now, toggle, pause: () => el.current?.pause(), playing: () => playing }));
 
   const reload = (andPlay: boolean) => {
     pending.current = second;

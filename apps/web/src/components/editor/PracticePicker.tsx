@@ -11,6 +11,7 @@ export function PracticePicker({
   error,
   practice,
   others,
+  own,
   onChange,
 }: {
   sentences: EditorSentencesResponse | null;
@@ -18,6 +19,8 @@ export function PracticePicker({
   practice: LessonPractice | undefined;
   /** The other lessons, to say where a sentence is already used. */
   others: readonly EditorLessonSummary[];
+  /** Ids of the sentences written in this lesson: practised with it anyway. */
+  own: ReadonlySet<string>;
   onChange: (practice: LessonPractice | undefined) => void;
 }) {
   const { t } = useTranslation();
@@ -43,7 +46,7 @@ export function PracticePicker({
   };
 
   const q = filter.trim().toLocaleLowerCase();
-  const listed = (corpus?.sentences ?? []).filter((s) => (!onlyChosen || chosen.has(s.address)) && (!q || s.text.toLocaleLowerCase().includes(q) || String(s.address) === q));
+  const listed = (corpus?.sentences ?? []).filter((s) => (!s.id || !own.has(s.id) || chosen.has(s.address)) && (!onlyChosen || chosen.has(s.address)) && (!q || s.text.toLocaleLowerCase().includes(q) || String(s.address) === q));
 
   return (
     <section>

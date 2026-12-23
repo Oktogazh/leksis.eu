@@ -4,6 +4,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { courseShapeIssues, type CourseContent, type CourseIssue, type CourseManifest, type Localized } from "@leksis/types";
+import { cleanSentences } from "./working-copy";
 
 /** A relative .md path that stays inside the directory. */
 const MD_PATH = /^(?:[A-Za-z0-9_-][A-Za-z0-9._-]*\/)*[A-Za-z0-9_-][A-Za-z0-9._-]*\.md$/;
@@ -42,7 +43,7 @@ export async function loadCourseDir(dir: string): Promise<{ course: CourseConten
   const course: CourseContent = { ...manifest, lessons: [] };
   if (manifest.description) course.description = await read(manifest.description, "description");
   for (const [i, l] of manifest.lessons.entries()) {
-    course.lessons.push({ ...l, text: await read(l.text, `lessons[${i}].text`) });
+    course.lessons.push({ ...l, ...(l.sentences && { sentences: cleanSentences(l.sentences) }), text: await read(l.text, `lessons[${i}].text`) });
   }
   return issues.length ? { course: null, issues } : { course, issues };
 }

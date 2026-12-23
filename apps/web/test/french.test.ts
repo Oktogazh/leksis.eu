@@ -84,7 +84,8 @@ for (const slug of slugs) {
 
 test("every text of the plugins that Leksis ships has its translation, but the names", () => {
   const known = new Set(Object.values(en.catalogue).flatMap((x) => Object.values(x)));
-  const shipped = new Set<string>();
+  // The one text that comes from the API, not from a manifest.
+  const shipped = new Set([/summary: "([^"]+)"/.exec(read("../../api/src/courses/sentences.ts"))![1]!]);
   const corpora = new URL("../../api/corpora/", import.meta.url);
   for (const dir of readdirSync(corpora, { withFileTypes: true }).filter((d) => d.isDirectory())) {
     const m = JSON.parse(readFileSync(new URL(`${dir.name}/manifest.json`, corpora), "utf-8")) as Record<"title" | "summary" | "citation", string> & { plugin: { title: string; summary: string } };
@@ -316,7 +317,7 @@ test("an error of the API is said in French, also one without a translation", as
 });
 
 /** One issue per message, at a real place. */
-const VALUES = { value: 1, language: "fr", max: 300, lesson: "2", second: 200, duration: 185, text: "Demat", anchor: "fin", corpus: "breton-first-steps", addresses: "4, 5" };
+const VALUES = { value: 1, language: "fr", max: 300, lesson: "2", second: 200, duration: 185, text: "Demat", other: "Kenavo", id: "demat", anchor: "fin", corpus: "breton-first-steps", addresses: "4, 5" };
 const EVERY = (Object.keys(COURSE_MESSAGES) as CourseMessageId[]).map((id, i) => courseIssue(i % 2 ? "error" : "warning", "shape", ["lessons[0].title.fr", "lesson 1 (fr)", "textLanguages", "rhythm.reviewEvery", "lesson 9"][i % 5]!, id, VALUES));
 
 async function check(issues: CourseIssue[], language: string) {

@@ -6,8 +6,9 @@
 
 import { createHash } from "node:crypto";
 import { aql, type Database } from "arangojs";
-import { canonical, type CourseContent, type CourseDoc, type CourseRevision, type CourseSource, type LessonContent, type LessonDoc, type PluginDoc } from "@leksis/types";
+import { canonical, lessonCorpusId, type CourseContent, type CourseDoc, type CourseRevision, type CourseSource, type LessonContent, type LessonDoc, type PluginDoc } from "@leksis/types";
 import { COURSE_COLLECTIONS } from "./schema";
+import { LESSON_CORPUS_COLLECTIONS, lessonCorpusAddresses, lessonCorpusState, resettle, writeLessonCorpus } from "./sentences";
 
 export interface PublishContext {
   /** The verified account publishing. */
@@ -22,7 +23,7 @@ export interface PublishContext {
 }
 
 export function lessonKey(plugin: string, l: LessonContent): string {
-  const content = canonical({ title: l.title, text: l.text, media: l.media ?? null, practice: l.practice ?? null });
+  const content = canonical({ title: l.title, text: l.text, media: l.media ?? null, practice: l.practice ?? null, ...(l.sentences ? { sentences: l.sentences } : {}) });
   return `${plugin}.${l.id}.${createHash("sha256").update(content).digest("hex").slice(0, 16)}`;
 }
 
@@ -41,6 +42,7 @@ export function planCourse(c: CourseContent, ctx: PublishContext): CoursePlan {
     text: l.text,
     media: l.media ?? null,
     practice: l.practice ?? null,
+    ...(l.sentences ? { sentences: l.sentences } : {}),
     current: true,
     createdAt: ctx.now,
   }));
@@ -87,7 +89,9 @@ export type PublishResult =
 export async function publishCourse(db: Database, c: CourseContent, ctx: PublishContext): Promise<PublishResult> {
   const plan = planCourse(c, ctx);
   const plugin = c.plugin;
-  const trx = await db.beginTransaction({ exclusive: ["plugins", ...COURSE_COLLECTIONS] });
+  // Sentences written in the lessons, now or before: their corpus is written with the course, or neither.
+  const spoken = c.lessons.some((l) => l.sentences) || (await lessonCorpusState(db, plugin)) === "own";
+  const trx = await db.beginTransaction({ exclusive: ["plugins", ...COURSE_COLLECTIONS, ...(spoken ? LESSON_CORPUS_COLLECTIONS : [])], read: spoken ? ["sentenceVersions"] : [] });
   try {
     const query = async <T>(q: ReturnType<typeof aql>): Promise<T[]> => {
       const cursor = await trx.step(() => db.query(q));
@@ -128,6 +132,17 @@ export async function publishCourse(db: Database, c: CourseContent, ctx: Publish
       return await stop({ status: "unchanged", revision: before.revision });
     }
 
+    const title = titleFor(c);
+    if (ctx.source === "app" && title) {
+      // The store and the plugin's page show the plugin's title. An import must not undo this one.
+      await query(aql`UPDATE ${plugin} WITH { title: ${title}, titleFromApp: true, updatedAt: ${ctx.now} } IN plugins`);
+    }
+    const written = spoken ? await writeLessonCorpus(query, c, ctx) : null;
+    if (written && "refused" in written) return await stop({ status: "refused", reason: written.refused });
+    for (const l of plan.lessons) {
+      if (l.sentences && written) l.recorded = { corpus: written.corpus.manifest.id, addresses: l.sentences.map((s) => written.addresses.get(s.id)!) };
+    }
+
     const created = await query<number>(aql`
       FOR l IN ${plan.lessons}
         FILTER DOCUMENT("lessons", l._key) == null
@@ -147,13 +162,9 @@ export async function publishCourse(db: Database, c: CourseContent, ctx: Publish
     await query(aql`
       LET doc = MERGE(${revision}, { _key: ${plugin} })
       UPSERT { _key: ${plugin} } INSERT doc REPLACE doc IN courses`);
-    const title = titleFor(c);
-    if (ctx.source === "app" && title) {
-      // The store and the plugin's page show the plugin's title. An import must not undo this one.
-      await query(aql`UPDATE ${plugin} WITH { title: ${title}, titleFromApp: true, updatedAt: ${ctx.now} } IN plugins`);
-    }
     if (ctx.editing) await query(aql`FOR d IN courseDrafts FILTER d.plugin == ${plugin} REMOVE d IN courseDrafts`);
     await trx.commit();
+    if (written) await resettle(db, written.corpus);
     const ids = new Set(c.lessons.map((l) => l.id));
     return {
       status: "published",
@@ -176,5 +187,9 @@ export async function practiceCorpora(db: Database, c: CourseContent): Promise<M
       LET rows = DOCUMENT("editions", CONCAT(id, ":", ${c.teaches})).rows
       RETURN { id, exists: DOCUMENT("corpora", id) != null, addresses: ATTRIBUTES(rows || {}) }`);
   const found = (await cursor.all()) as { id: string; exists: boolean; addresses: string[] }[];
-  return new Map(found.map((f) => [f.id, f.exists ? new Set(f.addresses.map(Number)) : null]));
+  const corpora = new Map(found.map((f) => [f.id, f.exists ? new Set(f.addresses.map(Number)) : null]));
+  // The sentences of the lessons themselves: those there will be once this course is published.
+  const own = lessonCorpusId(c.plugin);
+  if (corpora.get(own) && (await lessonCorpusState(db, c.plugin)) === "own") corpora.set(own, await lessonCorpusAddresses(db, c));
+  return corpora;
 }

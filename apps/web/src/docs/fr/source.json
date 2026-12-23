@@ -2,24 +2,25 @@
   "state": "to-verify",
   "pages": {
     "building-a-course": {
-      "# Building a course": "970d726410",
+      "# Building a course": "0a3aeb6724",
       "## What you prepare": "0e22cf5a26",
       "## The sentences": "4fc7acd829",
       "## The course file": "020f43535a",
       "### The course": "4ea018bc2a",
-      "### A lesson": "7711e36982",
+      "### A lesson": "c03fd6c5b2",
       "## The text of a lesson": "36c99e8845",
       "### Two traps of Markdown": "071e6c0a38",
       "### Moments of the recording": "2b713dcbe7",
       "### Links between lessons": "6dd2457b68",
       "### What is removed from a text": "573130300c",
       "## The recording": "0b61be77b4",
-      "## Practice": "54f86f900b",
+      "## Practice": "13c869ef5c",
       "## Rhythm": "9839397dee",
       "## Checking your course": "1f0222784a",
       "## After publication": "1cde54cb1f",
-      "## Starting a course in the app": "3a8461e509",
-      "## Editing in the app": "0af2e9c9f0"
+      "## Starting a course in the app": "e44175c211",
+      "## Editing in the app": "a0280b90a5",
+      "### Sentences from a recording": "dd5fb44802"
     },
     "corpus-format": {
       "# The corpus format": "1bec3bfcdf",

@@ -1681,3 +1681,37 @@
 {"address":1832,"text":"un cours publié ne peut pas être supprimé","from":"en","sourceHash":"b765df60aa","state":"to-verify"}
 {"address":1833,"text":"ce cours n’a jamais été publié","from":"en","sourceHash":"0192f86efc","state":"to-verify"}
 {"address":1834,"text":"un cours a besoin d’un titre et d’une langue pour ses textes","from":"en","sourceHash":"d4b9081751","state":"to-verify"}
+{"address":1835,"text":"Phrases tirées de l’enregistrement","from":"en","sourceHash":"4cc74d2dd8","state":"to-verify"}
+{"address":1836,"text":"Lancez l’enregistrement. Appuyez sur le bouton là où une phrase commence, puis là où elle finit, et écrivez ce qui est dit. Les apprenants pratiquent ces phrases une fois la leçon terminée. L’enregistrement lui-même n’est jamais modifié.","from":"en","sourceHash":"bd1b2ba3a2","state":"to-verify"}
+{"address":1837,"text":"Une phrase commence ici","from":"en","sourceHash":"b52b164dd1","state":"to-verify"}
+{"address":1838,"text":"Elle finit ici","from":"en","sourceHash":"56b4b8564d","state":"to-verify"}
+{"address":1839,"text":"Commence à {{second}} s. Continuez l’écoute, puis appuyez sur le bouton là où elle finit.","from":"en","sourceHash":"14b89683f4","state":"to-verify"}
+{"address":1840,"text":"La fin doit venir après le début, à {{second}} s. Continuez l’écoute, ou annulez.","from":"en","sourceHash":"d6d2af32fa","state":"to-verify"}
+{"address":1841,"text":"Écouter","from":"en","sourceHash":"897321f3c8","state":"to-verify"}
+{"address":1842,"text":"Écouter la phrase {{n}}","from":"en","sourceHash":"ca3475eaae","state":"to-verify"}
+{"address":1843,"text":"Début, en secondes","from":"en","sourceHash":"65c71694b0","state":"to-verify"}
+{"address":1844,"text":"Fin, en secondes","from":"en","sourceHash":"df2fc651a3","state":"to-verify"}
+{"address":1845,"text":"Maintenant","from":"en","sourceHash":"fe18013d93","state":"to-verify"}
+{"address":1846,"text":"Commencer la phrase {{n}} au moment écouté","from":"en","sourceHash":"641f27bd11","state":"to-verify"}
+{"address":1847,"text":"Finir la phrase {{n}} au moment écouté","from":"en","sourceHash":"9be97e894c","state":"to-verify"}
+{"address":1848,"text":"Phrase ({{language}})","from":"en","sourceHash":"458c3f9b64","state":"to-verify"}
+{"address":1849,"text":"Traduction ({{language}})","from":"en","sourceHash":"b9693a4e00","state":"to-verify"}
+{"address":1850,"text":"Retirer la phrase {{n}}","from":"en","sourceHash":"127b734335","state":"to-verify"}
+{"address":1851,"text":"Retirer cette phrase et ses traductions ? Une fois la leçon publiée, les apprenants ne la pratiqueront plus.","from":"en","sourceHash":"6ebdcd57e7","state":"to-verify"}
+{"address":1852,"text":"Déjà dans « {{corpus}} », numéro {{address}}. Vous pouvez la cocher plus bas au lieu de l’écrire deux fois.","from":"en","sourceHash":"4118a4c5be","state":"to-verify"}
+{"address":1853,"text":"Moments déjà dans le texte","from":"en","sourceHash":"1506f50562","state":"to-verify"}
+{"address":1854,"text":"Chacun peut devenir une phrase, écoutée jusqu’au moment suivant : corrigez sa fin si besoin. Le texte de la leçon ne change pas.","from":"en","sourceHash":"677a612ced","state":"to-verify"}
+{"address":1855,"text":"En faire une phrase","from":"en","sourceHash":"5ded24b07d","state":"to-verify"}
+{"address":1856,"text":"L’enregistrement a été remplacé. Réécoutez chaque phrase : son moment a pu se décaler.","from":"en","sourceHash":"2e59d5593e","state":"to-verify"}
+{"address":1857,"text":"doit contenir de 1 à {{max}} phrases","from":"en","sourceHash":"d8aad75536","state":"to-verify"}
+{"address":1858,"text":"doit être un nombre de secondes, 0 ou plus","from":"en","sourceHash":"950deaea7a","state":"to-verify"}
+{"address":1859,"text":"doit tenir sur une seule ligne, sans caractères de contrôle","from":"en","sourceHash":"a8908c1a07","state":"to-verify"}
+{"address":1860,"text":"{{id}} est le nom de deux phrases","from":"en","sourceHash":"f3c46078da","state":"to-verify"}
+{"address":1861,"text":"la phrase « {{text}} » finit avant de commencer","from":"en","sourceHash":"d2c30e47c2","state":"to-verify"}
+{"address":1862,"text":"la phrase « {{text}} » commence avant la fin de « {{other}} »","from":"en","sourceHash":"e2035f81f8","state":"to-verify"}
+{"address":1863,"text":"la phrase « {{text}} » est écrite deux fois dans le cours (leçon {{lesson}})","from":"en","sourceHash":"653a9b7c7a","state":"to-verify"}
+{"address":1864,"text":"la phrase « {{text}} » a une traduction en {{language}}, la langue enseignée","from":"en","sourceHash":"ce59e4a71f","state":"to-verify"}
+{"address":1865,"text":"phrases","from":"en","sourceHash":"523411ab0c","state":"to-verify"}
+{"address":1866,"text":"phrase {{n}}","from":"en","sourceHash":"875cbab2cb","state":"to-verify"}
+{"address":1867,"text":"le nom du corpus de ces leçons est déjà celui d’un autre corpus","from":"en","sourceHash":"1f03df2751","state":"to-verify"}
+{"address":1868,"text":"Les phrases des leçons, écrites d’après leurs enregistrements.","from":"en","sourceHash":"228229b275","state":"to-verify"}

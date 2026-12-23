@@ -11,6 +11,7 @@ import {
 import { useSession } from "../auth/SessionProvider";
 import { Field, FIELD, LanguageTabs, NotOpened, RemovedList, SaveBar, SECONDARY } from "../components/editor/parts";
 import { PracticePicker } from "../components/editor/PracticePicker";
+import { RecordingSentences } from "../components/editor/RecordingSentences";
 import { RecordingField } from "../components/editor/RecordingField";
 import { useDraft } from "../components/editor/use-draft";
 import { LessonPlayer, type LessonPlayerHandle } from "../components/LessonPlayer";
@@ -112,6 +113,16 @@ function Editor({
   const text = useCourseText(shown, plugin);
   const marks = useMemo(() => timecodesOf(text), [text]);
   const { media } = lesson;
+  /** Every sentence this page has had in the lesson: one taken out is not to be ticked, publishing will remove it. */
+  const seen = useRef(new Set<string>());
+  const written = useMemo(() => new Set((lesson.sentences ?? []).reduce((all, s) => all.add(s.id), seen.current)), [lesson.sentences]);
+  /** What a test of a recording, which takes a while, must not undo. */
+  const latest = useRef(lesson);
+  latest.current = lesson;
+  const marked = useRef(media?.url);
+  /** Another file took the place of the one the sentences were marked on. */
+  const [replaced, setReplaced] = useState(false);
+  const stopped = useRef<() => void>(() => undefined);
 
   const player = useRef<LessonPlayerHandle>(null);
   const [current, setCurrent] = useState<number | null>(null);
@@ -223,8 +234,10 @@ function Editor({
         <RecordingField
           media={media}
           onChange={(m) => {
-            const { media: _before, ...rest } = lesson;
+            const { media: _before, ...rest } = latest.current;
             void _before;
+            if (m && marked.current && m.url !== marked.current) setReplaced(true);
+            if (m) marked.current = m.url;
             sync.change(m ? { ...rest, media: m } : rest);
           }}
         />
@@ -250,7 +263,7 @@ function Editor({
             listened={false}
             marks={marks}
             onProgress={(second) => setCurrent(marks.filter((m) => m <= second + 0.05).pop() ?? null)}
-            onStop={() => undefined}
+            onStop={() => stopped.current()}
             onReachable={setReachable}
           />
         )}
@@ -299,6 +312,25 @@ function Editor({
             )}
           </div>
         </div>
+        {view && (media || lesson.sentences) && (
+          <RecordingSentences
+            sentences={lesson.sentences ?? []}
+            teaches={view.fields.teaches}
+            languages={languages}
+            media={media}
+            player={player}
+            stopped={stopped}
+            links={text.links}
+            corpora={sentences?.corpora ?? []}
+            replaced={replaced}
+            own={written}
+            onChange={(all) => {
+              const { sentences: _before, ...rest } = lesson;
+              void _before;
+              sync.change(all.length ? { ...rest, sentences: all } : rest);
+            }}
+          />
+        )}
         {issues.length > 0 && (
           <section className="rounded-2xl border border-warning bg-surface p-4">
             <h3 className="font-medium text-content">{t("editor.issues")}</h3>
@@ -317,13 +349,14 @@ function Editor({
         error={sentencesError}
         practice={lesson.practice}
         others={view?.lessons.filter((l) => l.id !== lesson.id) ?? []}
+        own={written}
         onChange={(p) => {
           const { practice: _before, ...rest } = lesson;
           void _before;
           sync.change(p ? { ...rest, practice: p } : rest);
         }}
       />
-      <SaveBar sync={sync} state={state} describe={(l) => [...languages.flatMap((x) => [l.title[x], l.text[x]]), l.media?.url, l.practice?.addresses.join(", ")].filter(Boolean).join("\n\n")} />
+      <SaveBar sync={sync} state={state} describe={(l) => [...languages.flatMap((x) => [l.title[x], l.text[x]]), l.media?.url, l.practice?.addresses.join(", "), ...(l.sentences ?? []).map((s) => [`${s.start}–${s.end} s`, s.text, ...Object.values(s.translations ?? {})].join(" · "))].filter(Boolean).join("\n\n")} />
     </div>
   );
 }

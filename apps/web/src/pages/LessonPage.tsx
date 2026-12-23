@@ -181,7 +181,7 @@ function Lesson({ lesson, asOwner }: { lesson: LessonView; asOwner: boolean }) {
 
   // A finished lesson leads to Play: its sentences and those of the lessons before it, or the language
   // at large when the course is not added or the lesson has none.
-  const play = paths.playPath(course.teaches, added && lesson.practice?.addresses.length ? plugin : null);
+  const play = paths.playPath(course.teaches, added && (lesson.sentences ?? lesson.practice?.addresses.length) ? plugin : null);
   const finish = () => {
     recordLesson(plugin, lesson.id, { finished: true }, duration);
     send();

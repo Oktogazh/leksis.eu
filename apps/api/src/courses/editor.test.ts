@@ -12,13 +12,14 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { Secp256k1Keypair } from "@atproto/crypto";
 import { createServiceJwt } from "@atproto/xrpc-server";
-import { ACCOUNT_METHODS, courseDirectory, LEKSIS_SERVICE_DID, type AccountMethod, COURSE_LIMITS, type CourseCheckResponse, type CourseContent, type CourseDoc, type CourseFields, type CourseEditorView, type CourseRevision, type CourseVersionsResponse, type EditorLesson, type LessonContent, type NextItemResponse, type OwnCoursesResponse, type RefusedContent } from "@leksis/types";
+import { ACCOUNT_METHODS, courseDirectory, LEKSIS_SEGMENT_COLLECTION, LEKSIS_SERVICE_DID, segmentRecord, type AccountMethod, COURSE_LIMITS, type CourseCheckResponse, type CourseContent, type CourseDoc, type CourseFields, type CourseEditorView, type CourseRevision, type CourseVersionsResponse, type EditionDoc, type EditorLesson, type EditorSentencesResponse, type LessonContent, type NextItemResponse, type OwnCoursesResponse, type RefusedContent } from "@leksis/types";
 import { aql, Database } from "arangojs";
 import { Hono } from "hono";
 import { AccountVerifier } from "../account/verify";
 import { UnknownAccount, Uploaders, type UploaderIdentity } from "../corpus/uploaders";
 import { loadCorpusDir } from "../corpus/format";
 import { AddressHeld, writeCorpus } from "../corpus/import";
+import { ingestContribution } from "../contributions/ingest";
 import { corpusRoutes } from "../corpus/routes";
 import { ensureLearningCollections } from "../learning/schema";
 import { editorRoutes } from "./editor";
@@ -502,6 +503,116 @@ test("the routes: owner only, conflicts, publication, imports kept off", { skip:
     assert.equal((await call(OWNER, M.editorDiscard, "POST", `${base}/discard`, { tag: list.tag })).status, 200);
     v = await view();
     assert.deepEqual([v.changed, v.fields.lessons, v.retired], [false, ["1", "2", "3"], []]);
+  });
+
+  await t.test("sentences from a recording: in the draft, published at addresses of their own, never given again", async () => {
+    const own = "lxc-learning-lessons";
+    const write = async (id: string, part: Partial<LessonContent>) => {
+      const l = await lesson(id);
+      const { sentences: _before, ...rest } = l.lesson;
+      void _before;
+      return save(id, { ...rest, ...part }, l.tag);
+    };
+    const check = async () => (await call(OWNER, M.editorCheck, "GET", `${base}/check`)).body as unknown as CourseCheckResponse;
+    const publish = async () => {
+      const c = await check();
+      const r = await call(OWNER, M.editorPublish, "POST", `${base}/publish`, { tag: c.tag });
+      assert.equal(r.status, 200, JSON.stringify([c.issues, r.body]));
+    };
+    const q = async <T>(x: ReturnType<typeof aql>) => (await db.query(x)).all() as Promise<T[]>;
+    /** Address, language, text of what is played now. */
+    const live = () => q<[number, string, string]>(aql`FOR s IN segments FILTER s.origin.corpus == ${own} AND s.current SORT s.origin.address, s.language RETURN [s.origin.address, s.language, s.text]`);
+    const others = () => q(aql`FOR s IN segments FILTER s.origin.corpus != ${own} SORT s._key RETURN [s._key, s._rev]`);
+    const pool = async (done: string[]) => (await practicePool(db, "lxc-learning", done, ["lxc-learning", own]))!.segments.map((k) => k.split(".").slice(0, 3).join("."));
+    const a = { id: "aaa", start: 0.2, end: 0.9, text: "Rurr a ra. ", translations: { fr: "Il rugit.", en: " " } };
+    const b = { id: "bbb", start: 0.9, end: 2, text: "Adarre." };
+    const files = await others();
+
+    // A draft: half written is kept, and nobody else sees any of it.
+    assert.equal((await write("1", { sentences: [{ ...a, text: "" }] })).status, 200);
+    assert.ok((await check()).issues.some((i) => i.severity === "error" && i.at === "lessons[0].sentences[0].text"));
+    assert.equal((await write("1", { sentences: [{ ...a, start: 1.5 }] })).status, 200);
+    assert.ok((await check()).issues.some((i) => i.id === "sentenceReversed"));
+    for (const bad of [[{ ...a, start: "1" }], [{ ...a, more: 1 }], [{ ...a, id: "" }]]) assert.equal((await write("1", { sentences: bad as never })).status, 400);
+    assert.equal((await write("1", { sentences: [a, b] })).status, 200);
+    assert.deepEqual(await live(), []);
+    for (const path of ["/courses/lxc-learning", "/courses/lxc-learning/lessons/1", "/corpora/plugins/lxc-learning"]) assert.doesNotMatch(await (await app.request(path)).text(), /Rurr|-lessons/);
+
+    // The learners' view plays them before they are published, with their translation.
+    const played = new Map<string, string | null>();
+    const seen: string[] = [];
+    for (let i = 0; i < 5; i++) {
+      const r = (await call(OWNER, M.editorPreviewNext, "POST", `${base}/preview/next`, { lessons: ["1"], seen, hints: ["fr"] })).body as NextItemResponse;
+      played.set(r.item.text, r.hint?.text ?? null);
+      seen.push(`s:${r.item.key}`);
+    }
+    assert.deepEqual([played.size, played.get("Rurr a ra."), played.get("Adarre.")], [5, "Il rugit.", null]);
+    assert.equal(((await call(OWNER, M.editorPreviewLesson, "GET", `${base}/preview/lessons/1`)).body as { sentences: number }).sentences, 5);
+
+    await publish();
+    assert.deepEqual(await live(), [[1, "fr", "Il rugit."], [1, "qtp", "Rurr a ra."], [2, "qtp", "Adarre."]]);
+    assert.equal(((await db.collection("corpora").document(own)) as { title: string }).title, (await view()).pluginTitle);
+    assert.deepEqual(await others(), files, "the imported sentences are not touched");
+    assert.deepEqual((await pool(["1"])).filter((k) => k.startsWith(own)), [`${own}.qtp.1`, `${own}.qtp.2`]);
+    assert.equal((await pool(["1"])).length, 5);
+    assert.deepEqual((await lesson("1")).lesson.sentences, [{ ...a, text: "Rurr a ra.", translations: { fr: "Il rugit." } }, b]);
+    const learner = (await (await app.request("/courses/lxc-learning/lessons/1")).json()) as { sentences: number; text: unknown };
+    assert.equal(learner.sentences, 5);
+    const listed = (await call(OWNER, M.editorSentences, "GET", `${base}/sentences`)).body as unknown as EditorSentencesResponse;
+    assert.deepEqual(listed.corpora.find((c) => c.key === own)!.sentences, [{ address: 1, text: "Rurr a ra.", id: "aaa" }, { address: 2, text: "Adarre.", id: "bbb" }]);
+    const edition = async (l: string) => (await db.collection("editions").document(`${own}:${l}`)) as EditionDoc;
+    assert.deepEqual([(await edition("qtp")).counts, (await edition("fr")).counts], [{ translated: 2, toVerify: 0, toTranslate: 0 }, { translated: 1, toVerify: 0, toTranslate: 1 }]);
+
+    // Two people correct them; the owner then changes words, moves a moment, takes one out, adds one.
+    const ref = { corpus: own, address: 1, language: "qtp", text: "Rurr a ra." };
+    const uri = `at://${OTHER}/${LEKSIS_SEGMENT_COLLECTION}/r1`;
+    await ingestContribution(db, { did: OTHER, uri, cid: "c1", at: Date.now(), record: segmentRecord({ text: "Il rugit fort.", language: "fr", renders: ref, replaces: "Il rugit.", at: new Date() }) });
+    const people = async () => (await q<{ versions: { text: string }[] }>(aql`FOR v IN sentenceVersions FILTER v.corpus == ${own} RETURN v`)).flatMap((v) => v.versions.map((x) => x.text)).sort();
+    assert.deepEqual(await people(), ["Il rugit fort.", "Il rugit."]);
+    const c = { id: "ccc", start: 1, end: 1.5, text: "Nevez." };
+    await write("1", { sentences: [{ ...a, start: 0.1, text: "Rurr a ra bremañ." }, c] });
+    await publish();
+    assert.deepEqual((await live()).filter(([, l]) => l === "qtp"), [[1, "qtp", "Rurr a ra bremañ."], [3, "qtp", "Nevez."]], "2 is not given again");
+    assert.deepEqual(await people(), ["Il rugit fort.", "Il rugit."], "what people wrote stays");
+    const texts = await q<string>(aql`FOR s IN segments FILTER s.origin.corpus == ${own} AND s.language == "qtp" SORT s.text RETURN s.text`);
+    assert.deepEqual(texts, ["Adarre.", "Nevez.", "Rurr a ra bremañ.", "Rurr a ra."].sort((x, y) => (x < y ? -1 : 1)), "nothing is deleted");
+
+    // Another lesson practises one; it cannot be taken out from under it.
+    await write("2", { practice: { corpus: own, addresses: [3] } });
+    assert.deepEqual((await check()).issues.filter((i) => i.severity === "error"), []);
+    await write("1", {});
+    assert.deepEqual((await check()).issues.filter((i) => i.severity === "error").map((i) => i.id), ["unknownAddress"]);
+    await write("2", { practice: course.lessons[1]!.practice });
+    await publish();
+    assert.deepEqual((await live()).filter(([, l]) => l === "qtp"), [[1, "qtp", "Rurr a ra bremañ."]], "somebody translated it: it stays, with its original");
+    assert.deepEqual([(await edition("qtp")).counts.translated, Object.keys((await edition("qtp")).rows)], [1, ["1"]]);
+    await write("2", { practice: { corpus: own, addresses: [1] } });
+    assert.deepEqual((await check()).issues.filter((i) => i.severity === "error"), [], "and can be ticked");
+    await write("2", { practice: course.lessons[1]!.practice });
+    assert.deepEqual((await pool(["1"])).filter((k) => k.startsWith(own)), []);
+
+    // An earlier version brings the sentence back at its address.
+    const list = (await call(OWNER, M.editorVersions, "GET", `${base}/versions`)).body as CourseVersionsResponse;
+    assert.equal((await call(OWNER, M.editorRestore, "POST", `${base}/restore`, { revision: list.versions[2]!.revision, tag: list.tag })).status, 200);
+    await publish();
+    assert.deepEqual((await live()).filter(([, l]) => l === "qtp"), [[1, "qtp", "Rurr a ra."], [2, "qtp", "Adarre."]]);
+
+    // The files keep off that corpus, and it cannot be taken from another one.
+    const named = { ...corpus!, manifest: { ...corpus!.manifest, id: own } };
+    await assert.rejects(writeCorpus(db, named, { ownerDID: OWNER, certified: true, now }), AddressHeld);
+    await importCorpus();
+    assert.equal((await live()).length >= 2, true);
+    assert.ok(((await (await app.request("/corpora/plugins/lxc-learning")).json()) as { corpora: { key: string }[] }).corpora.some((x) => x.key === own));
+    // Out and in again as files.
+    const exported = (await call(OWNER, M.editorExport, "GET", `${base}/export`)).body as unknown as CourseContent;
+    assert.deepEqual((JSON.parse(courseDirectory(exported)["course.json"]!) as CourseContent).lessons[0]!.sentences?.map((s) => s.id), ["aaa", "bbb"]);
+    await db.query(aql`UPDATE ${own} WITH { fromLessons: null } IN corpora OPTIONS { keepNull: false }`);
+    await write("1", { sentences: [{ ...a, text: "Dalc'het." }] });
+    const refused = await call(OWNER, M.editorPublish, "POST", `${base}/publish`, { tag: (await check()).tag });
+    assert.deepEqual([refused.status, (await view()).changed], [409, true]);
+    await db.query(aql`UPDATE ${own} WITH { fromLessons: true } IN corpora`);
+    await write("1", {});
+    await publish();
   });
 
   await t.test("starting a course: who may, which address, nobody else sees it, deleted or published", async () => {

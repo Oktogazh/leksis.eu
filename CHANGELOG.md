@@ -4,6 +4,17 @@ All notable changes to Leksis. Each section is one loop — a unit of work, not 
 unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
+## Sentences from a recording
+
+- **In the editor of a lesson with a recording, the author marks where a sentence starts and ends**, writes what is said and its
+  translations, and hears it alone. The moments already linked in the text become sentences with one press.
+- **Learners practise them after the lesson**, with the sentences ticked from a corpus. They also have a page in Plugins, where
+  people can translate them. A course that had no sentence gets some this way.
+- **A sentence keeps its address for good**, corrected, taken out, or back with an earlier version; no address is reused.
+- They are saved in the draft, checked and published with the course, and exported in `course.json`.
+- No transcription, no outside service; neither the recording nor the text is changed. Exercises do not play the sentence yet.
+- Interface corpus 1.30.0; ADR-0025, amendment "sentences from a recording".
+
 ## Starting a course in the app
 
 - **"Start a course", in Plugins**: a title, the language taught, the languages of the texts, an address. The editor opens on an

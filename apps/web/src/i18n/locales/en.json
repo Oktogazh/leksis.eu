@@ -1552,7 +1552,31 @@
     "practiceUsed": "lesson {{lessons}}",
     "previous": "← Previous lesson",
     "next": "Next lesson →",
-    "seePublished": "See the published page"
+    "seePublished": "See the published page",
+    "fromRecording": {
+      "title": "Sentences from the recording",
+      "note": "Play the recording. Press the button where a sentence starts, then where it ends, and write what is said. Learners practise these sentences once they have finished the lesson. The recording itself is never changed.",
+      "start": "A sentence starts here",
+      "end": "It ends here",
+      "started": "Starts at {{second}} s. Play on, then press the button where it ends.",
+      "endFirst": "The end must come after the start, at {{second}} s. Play on, or cancel.",
+      "hear": "Hear it",
+      "hearLabel": "Hear sentence {{n}}",
+      "from": "Start, in seconds",
+      "to": "End, in seconds",
+      "now": "Now",
+      "nowStart": "Start sentence {{n}} at the moment being played",
+      "nowEnd": "End sentence {{n}} at the moment being played",
+      "text": "Sentence ({{language}})",
+      "translation": "Translation ({{language}})",
+      "removeLabel": "Remove sentence {{n}}",
+      "removeConfirm": "Remove this sentence and its translations? Once you publish, learners no longer practise it.",
+      "elsewhere": "Already in “{{corpus}}”, number {{address}}. You can tick it below instead of writing it twice.",
+      "fromText": "Moments already in the text",
+      "fromTextNote": "Each can become a sentence, heard until the next moment: correct its end if needed. The text of the lesson does not change.",
+      "use": "Make it a sentence",
+      "replaced": "The recording was replaced. Hear each sentence again: its moment may have shifted."
+    }
   },
   "translating": {
     "title": "Translate into {{language}}",
@@ -1779,7 +1803,15 @@
       "unchecked": "the addresses in corpus {{corpus}} were not checked",
       "retired": "\"{{lesson}}\" was the name of a lesson deleted earlier: remove this lesson, then add it under another name",
       "thisLesson": "must be lesson {{lesson}}",
-      "courseFields": "must be the fields of a course"
+      "courseFields": "must be the fields of a course",
+      "sentences": "must list 1 to {{max}} sentences",
+      "seconds": "must be a number of seconds, 0 or more",
+      "oneLine": "must be a single line, without control characters",
+      "sentenceId": "{{id}} is the name of two sentences",
+      "sentenceReversed": "the sentence \"{{text}}\" ends before it starts",
+      "sentenceOverlap": "the sentence \"{{text}}\" starts before \"{{other}}\" ends",
+      "sentenceTwice": "the sentence \"{{text}}\" is written twice in the course (lesson {{lesson}})",
+      "sentenceLanguage": "the sentence \"{{text}}\" has a translation in {{language}}, the language taught"
     },
     "places": {
       "lesson": "lesson {{lesson}}",
@@ -1802,7 +1834,9 @@
       "mediaKind": "media.kind",
       "practice": "practice",
       "practiceCorpus": "practice.corpus",
-      "practiceAddresses": "practice.addresses"
+      "practiceAddresses": "practice.addresses",
+      "sentences": "sentences",
+      "sentence": "sentence {{n}}"
     }
   },
   "serverErrors": {
@@ -1838,7 +1872,8 @@
       "mayNotStart": "this account cannot start a course",
       "draftTooLong": "the unpublished texts of this course are too long",
       "publishedStays": "a published course cannot be deleted",
-      "neverPublished": "this course was never published"
+      "neverPublished": "this course was never published",
+      "lessonCorpusTaken": "the name of the corpus of these lessons is taken by another corpus"
     },
     "account": "your account could not be verified",
     "other": "the server answered with an error ({{status}})",
@@ -1865,6 +1900,9 @@
       "summary": "60 Breton sentences by Alan Kersaudy, in the order his lessons teach them, from the first words on. The French hints are drafts until he has checked them. New sentences come with each new lesson.",
       "citation": "Alan Kersaudy, sentences from his Breton lessons, 2026.",
       "pluginSummary": "Learn Breton with a recorded lesson a day: listen, read, then practise its sentences. In French, by Alan Kersaudy."
+    },
+    "lessons": {
+      "corpusSummary": "The sentences of the lessons, written from their recordings."
     }
   }
 }

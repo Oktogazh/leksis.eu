@@ -39,6 +39,7 @@ import {
   type LearnerView,
   type LearnItem,
   type LessonPractice,
+  type LessonSentence,
   type Mask,
   type MaskProposal,
   type NextItemResponse,
@@ -49,7 +50,7 @@ import {
 } from "@leksis/types";
 import { courseAccess, practicePool, practiceSegments } from "../courses/read";
 import { contestOutcome, contestReason, SENTENCE_KEPT } from "./contest";
-import { databaseSentences, drawSentence, latelyIn, playedLately, recentLimit } from "./draw";
+import { databaseSentences, drawSentence, withDrafts, latelyIn, playedLately, recentLimit } from "./draw";
 import { thinHistory } from "./history";
 import { newPart, progressOf, takeUp } from "./progress";
 import { checkProposal, fitsRules, maskId, nextState, scoreAnswer, summarize } from "./masks";
@@ -291,10 +292,16 @@ export class LearningService {
    * An exercise on the sentences of lessons not published yet, for someone new to the language: what
    * the owner of a course sees in its preview (ADR-0025). It writes nothing.
    */
-  async preview(teaches: string, practices: readonly LessonPractice[], seen: string[], hintLanguages: string[]): Promise<NextItemResponse | null> {
-    const pool = (await practiceSegments(this.db, practices, teaches, await this.certifiedCorpora())).map((key) => exerciseKey({ kind: "segment", key }));
+  async preview(teaches: string, practices: readonly LessonPractice[], seen: string[], hintLanguages: string[], written: readonly LessonSentence[] = []): Promise<NextItemResponse | null> {
+    const items = new Map(written.map((s) => [`draft.${s.id}`, s]));
+    const drafts = [...items].map(([key, s]): LearnItem => ({ kind: "segment", key, language: teaches, text: s.text, origin: null }));
+    const pool = [...(await practiceSegments(this.db, practices, teaches, await this.certifiedCorpora())), ...items.keys()].map((key) => exerciseKey({ kind: "segment", key }));
     const newcomer = { rating: newLearnerRating(), plays: 0, recent: seen };
-    return this.draw(teaches, pool, newcomer, async () => [], hintLanguages.length ? hintLanguages : undefined);
+    const next = await this.draw(teaches, pool, newcomer, async () => [], hintLanguages.length ? hintLanguages : undefined, undefined, drafts);
+    const translations = next && items.get(next.item.key)?.translations;
+    if (!translations || !hintLanguages.length) return next;
+    const language = hintLanguages.find((l) => translations[l]) ?? Object.keys(translations)[0];
+    return { ...next, hint: language ? { language, text: translations[language]! } : null };
   }
 
   /** Draw a sentence, among `pool` if there is one, and its translation. It writes nothing. */
@@ -305,9 +312,11 @@ export class LearningService {
     played: () => Promise<string[]>,
     hintLanguage: string | string[] | undefined,
     rng?: () => number,
+    drafts: readonly LearnItem[] = [],
   ): Promise<NextItemResponse | null> {
     if (pool?.length === 0) return null;
-    const sentences = databaseSentences(this.db, language, await this.certifiedCorpora(), pool);
+    const stored = databaseSentences(this.db, language, await this.certifiedCorpora(), pool);
+    const sentences = drafts.length ? { ...withDrafts(stored, drafts), count: stored.count } : stored;
     // Every sentence of a course comes round before any comes back. Elsewhere, half the sentences
     // of a small language: were fewer left to choose from, none might suit the learner's level.
     const recent = pool
