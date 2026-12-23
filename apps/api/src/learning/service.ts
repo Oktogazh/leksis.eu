@@ -42,6 +42,7 @@ import {
   type MaskProposal,
   type NextItemResponse,
   type ProgressResponse,
+  type Rating,
   type RatingHistoryResponse,
   type RatingPoint,
 } from "@leksis/types";
@@ -63,6 +64,10 @@ export class LearnError extends Error {
 
 const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
 const now = () => new Date().toISOString();
+
+/** A level saved before any round is a starting level, perhaps of older rules: today's holds instead. */
+const levelOf = (st: LearnerLanguage): Rating =>
+  st.plays || st.lastPlayedAt || Object.keys(st.others ?? {}).length ? st.rating : newLearnerRating();
 const lastOf = <T>(list: readonly T[], n: number): T[] => list.slice(Math.max(0, list.length - n));
 
 /** Exercise key of an item: `s:{segment key}` or `e:{entryKey}`. */
@@ -103,7 +108,7 @@ export class LearningService {
 
   view(l: LearnerDoc): LearnerView {
     const languages: LearnerView["languages"] = {};
-    for (const [tag, v] of Object.entries(l.languages)) languages[tag] = { rating: v.rating, plays: v.plays, lastPlayedAt: v.lastPlayedAt };
+    for (const [tag, v] of Object.entries(l.languages)) languages[tag] = { rating: levelOf(v), plays: v.plays, lastPlayedAt: v.lastPlayedAt };
     const courses = Object.fromEntries(
       Object.entries(l.courses ?? {}).map(([plugin, c]): [string, LearnerCourse] => [plugin, {
         addedAt: c.addedAt ?? null,
@@ -186,7 +191,7 @@ export class LearningService {
   /** The learner's state in one language, its RD grown by the time since the last round. */
   private languageState(l: LearnerDoc, language: string): LearnerLanguage {
     const st = l.languages[language] ?? { rating: newLearnerRating(), plays: 0, lastPlayedAt: null, recent: [] };
-    if (!st.lastPlayedAt) return st;
+    if (!st.lastPlayedAt) return { ...st, rating: levelOf(st) };
     const days = (Date.now() - Date.parse(st.lastPlayedAt)) / 86_400_000;
     return { ...st, rating: { ...st.rating, rd: rdAfterAbsence2(st.rating, days) } };
   }
@@ -541,8 +546,8 @@ export class LearningService {
   /**
    * What a learner says is wrong with a round they finished (docs: "Saying what is wrong"). The reason
    * is kept with the attempt. A wrong translation changes nothing else. Any other reason fails the mask
-   * at once: it is never played or re-created, even when the round had not stored it. When another mask
-   * of the item was contested before, neither time as `alternative`, the item itself is excluded: an
+   * at once: it is never played or re-created, even when the round had not stored it. When another learner
+   * contested another mask of the item before, neither as `alternative`, the item itself is excluded: an
    * `itemExclusions` document, and the exercise leaves the draw. A lost round is taken back unless `keep`
    * is sent. The right to that is earned and counted in the front only (a decision the user took,
    * 2026-12-21): a scripted client can bypass it and exclude items for everyone, a risk accepted because
@@ -627,11 +632,14 @@ export class LearningService {
     return { item: ref, text, masks: [...(ex?.masks ?? []), mask] };
   }
 
-  /** Whether another mask of the attempt's exercise was contested against the sentence, old values included. */
+  /**
+   * Whether another learner contested another mask of the attempt's exercise against the sentence, old
+   * values included. One person's reports never remove a sentence for everybody.
+   */
   private async otherMaskUnfit(a: AttemptDoc): Promise<boolean> {
     const cur = await this.db.query(aql`
       FOR t IN attempts
-        FILTER t.exercise == ${a.exercise} AND t.mask != ${a.mask}
+        FILTER t.exercise == ${a.exercise} AND t.mask != ${a.mask} AND t.learner != ${a.learner}
         FILTER t.contested != null AND t.contested.reason NOT IN ${SENTENCE_KEPT}
         LIMIT 1
         RETURN 1`);

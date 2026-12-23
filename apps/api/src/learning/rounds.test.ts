@@ -120,22 +120,22 @@ test("rounds through the routes, on a small and a large corpus", { skip: !proces
     const exercise = async (key: string) => (await db.collection("exercises").document(`s:${key}`, { graceful: true })) as ExerciseDoc | null;
     const level = async () => (await call<LearnerView>(secret, "GET", "/me")).languages["fr-ca"]?.rating.r;
     const rounds = async () => (await call<RatingHistoryResponse>(secret, "GET", "/me/history?language=fr-ca")).rounds;
-    const gapOf = (s: { text: string }, not?: string) => {
+    const gapOf = (s: { text: string }, not: string[]) => {
       for (let i = 0; i < 200; i++) {
         const pick = chooseGap({ text: s.text, language: "fr-ca" }, [], 100, [], rng);
-        if (pick && "gap" in pick && maskId(pick.gap) !== not) return pick.gap;
+        if (pick && "gap" in pick && !not.includes(maskId(pick.gap))) return pick.gap;
       }
       throw new Error("no gap");
     };
-    const play = async (s: { _key: string; text: string }, right: boolean, { hintShown = false, not }: { hintShown?: boolean; not?: string } = {}) => {
+    const play = async (s: { _key: string; text: string }, right: boolean, { hintShown = false, not = [], who = secret }: { hintShown?: boolean; not?: string[]; who?: string } = {}) => {
       const gap = gapOf(s, not);
       const cut = checkGap(s.text, "fr-ca", gap.start, gap.end);
       assert.ok(cut.ok);
       const before = await level();
-      const res = await call<AttemptResponse>(secret, "POST", "/attempts", { item: { kind: "segment", key: s._key }, proposal: gap, answer: right ? cut.answers[0] : "zzzzzzzz", try: 1, hintShown });
+      const res = await call<AttemptResponse>(who, "POST", "/attempts", { item: { kind: "segment", key: s._key }, proposal: gap, answer: right ? cut.answers[0] : "zzzzzzzz", try: 1, hintShown });
       return { ...res, before };
     };
-    const say = (attempt: string, body: unknown) => call<ContestResponse>(secret, "POST", `/attempts/${attempt}/contest`, body);
+    const say = (attempt: string, body: unknown, who = secret) => call<ContestResponse>(who, "POST", `/attempts/${attempt}/contest`, body);
     const kept = async (attempt: string) => ((await db.collection("attempts").document(attempt)) as AttemptDoc).contested!;
     const status = async (attempt: string, body: unknown) => (await app.request(`/attempts/${attempt}/contest`, { method: "POST", headers: { [LEARNER_SESSION_HEADER]: secret }, body: JSON.stringify(body) })).status;
     let n = 0;
@@ -188,15 +188,44 @@ test("rounds through the routes, on a small and a large corpus", { skip: !proces
     assert.equal((await say(r.attempt, { reason: "misplaced" })).scope, "mask");
     const stored = (await exercise(s._key))!;
     assert.deepEqual(stored.masks.map((m) => [m.id, m.state, m.contested]), [[r.maskId, "failed", 1]]);
-    // Another gap of the same sentence, and the sentence leaves; a translation reported before did not count.
-    r = await play(s, true, { not: r.maskId });
-    assert.equal((await say(r.attempt, { reason: "sentence" })).scope, "item");
+    // Another gap of the same sentence, reported by the same person: the gap goes, the sentence stays.
+    const not = [r.maskId];
+    r = await play(s, true, { not });
+    assert.equal((await say(r.attempt, { reason: "sentence" })).scope, "mask");
+    assert.ok(!(await exercise(s._key))!.excluded);
+    assert.ok(!(await db.collection("itemExclusions").documentExists(`s:${s._key}`)));
+    // Somebody else reports one more, and the sentence leaves. A translation or another answer never counts.
+    not.push(r.maskId);
+    const { secret: who } = await call<LearnerSessionResponse>("", "POST", "/sessions");
+    for (const reason of ["translation", "alternative"] as const) {
+      r = await play(s, false, { not, who });
+      assert.notEqual((await say(r.attempt, { reason }, who)).scope, "item");
+      not.push(r.maskId);
+    }
+    r = await play(s, true, { not, who });
+    assert.equal((await say(r.attempt, { reason: "sentence" }, who)).scope, "item");
     assert.equal((await exercise(s._key))!.excluded, true);
     assert.ok(await db.collection("itemExclusions").documentExists(`s:${s._key}`));
+
+    // A sentence removed before stays so, whoever reports it next.
+    assert.equal((await app.request("/attempts", { method: "POST", headers: { [LEARNER_SESSION_HEADER]: secret }, body: JSON.stringify({ item: { kind: "segment", key: s._key }, proposal: gapOf(s, not), answer: "zzz", try: 1 }) })).status, 409);
 
     // From a page loaded before today, and a reason nobody knows.
     r = await play(segments[n++]!, false);
     assert.equal(await status(r.attempt, { reason: "ugly" }), 400);
     assert.equal((await say(r.attempt, { reason: "unfit" })).takenBack, true);
+  });
+
+  await t.test("a level saved without an answer, by older rules, is the new learner's; one played is kept", async () => {
+    const { secret, learner } = await call<LearnerSessionResponse>("", "POST", "/sessions");
+    const old = { rating: { r: 200, rd: 350, vol: 0.06 }, recent: [] };
+    await db.collection("learners").update(learner, { languages: {
+      fr: { ...old, plays: 0, lastPlayedAt: null },
+      "fr-ca": { ...old, plays: 3, lastPlayedAt: new Date().toISOString() },
+    } });
+    const { languages } = await call<LearnerView>(secret, "GET", "/me");
+    assert.deepEqual([languages.fr!.rating.r, languages["fr-ca"]!.rating.r], [300, 200]);
+    for (const [language, r] of [["fr", 300], ["fr-ca", 200]] as const)
+      assert.equal((await call<NextItemResponse>(secret, "GET", `/next?language=${language}`)).learner.rating.r, r);
   });
 });

@@ -26,8 +26,11 @@ export interface WordRun {
   spaced: boolean;
 }
 
-/** A letter and its marks. A spacing mark may stand alone: some Burmese vowels are characters of their own. */
-const LETTER = /^[\p{L}\p{Mc}][\p{L}\p{M}\u200C\u200D]*$/u;
+/**
+ * A letter and its marks. A spacing mark may stand alone: some Burmese vowels are characters of their own.
+ * Unicode counts ʼ (U+02BC) and ʻ (U+02BB) as letters; here they are apostrophes like the others.
+ */
+const LETTER = /^(?![\u02BB\u02BC])[\p{L}\p{Mc}][\p{L}\p{M}\u200C\u200D]*$/u;
 const DIGIT = /\p{N}/u;
 const APOSTROPHES = /[’‘ʻʼ]/g;
 

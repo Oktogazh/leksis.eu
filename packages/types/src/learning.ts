@@ -80,7 +80,7 @@ export interface ExerciseDoc {
   /** Mean RD of the playable masks; null when none. */
   rd: number | null;
   plays: number;
-  /** Two masks of the item were contested, not as `alternative`: no round is drawn or played on it. */
+  /** Two learners each contested a mask of the item, not as `alternative`: no round is drawn or played on it. */
   excluded?: boolean;
   createdAt: string;
   updatedAt: string;
@@ -125,7 +125,7 @@ export interface ContestRequest {
 
 /** POST /learn/attempts/:key/contest → 200. */
 export interface ContestResponse {
-  /** `item` when another mask of the item had been contested, not as `alternative`: the item is excluded. */
+  /** `item` when another learner had contested another mask of the item, not as `alternative`: the item is excluded. */
   scope: ContestScope;
   /** The learner's rating in the language after this. */
   learner: Rating;

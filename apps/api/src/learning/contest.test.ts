@@ -28,7 +28,7 @@ test("a contest removes its gap and gives back what the round took, keeping late
   assert.equal(exercise.masks[0]!.state, "trial");
 });
 
-test("a second gap contested removes the sentence; an alternative answer never does", () => {
+test("a second gap contested, by another learner, removes the sentence; an alternative answer never does", () => {
   for (const reason of ["sentence", "guess", "misplaced", "unfit"] as const) {
     const second = contestOutcome(lost, exercise, state, reason, true, true);
     assert.equal(second.scope, "item");
@@ -47,10 +47,11 @@ test("a sentence already removed never returns to the draw", () => {
   }
 });
 
-test("the last gap gone leaves the exercise without a rating, so out of the draw", () => {
+test("the last gap gone leaves the exercise without a rating, and the sentence in play", () => {
   const o = contestOutcome(lost, { masks: [mask("a", 100), mask("b", 300, "failed")] }, state, "unfit", false, true);
   assert.equal(o.scope, "mask");
   assert.equal(o.exercise.rating, null);
+  assert.equal(o.exercise.excluded, undefined);
 });
 
 test("the rating given back never goes below 0, and a learner without recent scores stays without", () => {

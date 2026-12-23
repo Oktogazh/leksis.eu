@@ -1016,7 +1016,7 @@
     "ratingTitle": "Your rating in {{language}}",
     "ratingNote": "± {{rd}} · Glicko-2, never below 0. One rating per studied language, whatever the hint language.",
     "exerciseTitle": "This item's exercise document",
-    "exerciseNote": "One per item, shown once you have answered. The stored gap nearest your level is played; when none is near enough a new gap is drawn, and kept only if the round is rated. Failed gaps are never drawn again.",
+    "exerciseNote": "One per item, shown once you have answered. Among the stored gaps near your level, the one played most is given; when there is none, a new gap is drawn, and kept only if the round is rated. Failed gaps are never drawn again.",
     "maskState": {
       "proven": "proven",
       "trial": "trial",

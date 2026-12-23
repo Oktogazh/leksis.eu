@@ -882,7 +882,7 @@
 {"address":886,"text":"Votre niveau en {{language}}","from":"en","sourceHash":"05fbc6d314","state":"to-verify"}
 {"address":887,"text":"± {{rd}} · Glicko-2, jamais sous 0. Un niveau par langue étudiée, quelle que soit la langue d’aide.","from":"en","sourceHash":"8acc8f847f","state":"to-verify"}
 {"address":888,"text":"Les trous de cette phrase","from":"en","sourceHash":"229a04bd21","state":"to-verify"}
-{"address":889,"text":"Affichés une fois que vous avez répondu. On joue le trou connu le plus proche de votre niveau ; si aucun n’est assez proche, un nouveau est tiré, et gardé seulement si l’exercice compte. Un trou écarté ne revient jamais.","from":"en","sourceHash":"223cb699f0","state":"to-verify"}
+{"address":889,"text":"Affichés une fois que vous avez répondu. Parmi les trous connus proches de votre niveau, on joue celui qui a le plus servi ; s’il n’y en a pas, un nouveau est tiré, et gardé seulement si l’exercice compte. Un trou écarté ne revient jamais.","from":"en","sourceHash":"adebb92c60","state":"to-verify"}
 {"address":890,"text":"éprouvé","from":"en","sourceHash":"db5344cc58","state":"to-verify"}
 {"address":891,"text":"à l’essai","from":"en","sourceHash":"79891e9807","state":"to-verify"}
 {"address":892,"text":"écarté","from":"en","sourceHash":"5d28a90f44","state":"to-verify"}

@@ -5,6 +5,17 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
 
+## Fixes from the review (not released yet)
+
+- **Removing a sentence for everybody takes reports from two different learners**, on two of its gaps. One visitor
+  could do it alone. One report still removes a gap; sentences already removed stay so.
+- **Somebody who opened a language without ever answering starts at 300**, not at the 200 saved by v0.36.0.
+- **A gap rejected by somebody else while it is on the screen** no longer ends in an error: its verdict shows.
+- The apostrophes `ʼ` (U+02BC) and `ʻ` (U+02BB) cut words like the others: no gap hides only one of them.
+- Logged out, saving a correction leaves the focus in the login prompt, then gives it back to Next.
+- The other languages of a sentence (`atLeast`) are read from a few editions, no longer from the whole corpus.
+- The note on an exercise's gaps says which one is played. ADR-0022, amendment "after the review".
+
 ## Choosing a language (not released yet)
 
 - **The plus and the hint's language open the dictionary's language search**, instead of the device's own list:
@@ -21,7 +32,7 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 - **"The sentence is wrong" and "The translation is wrong" open the text to correct**, with the other languages
   above the field: at least three when the corpus has them (`atLeast` on `GET /corpora/:id/sentences/:address`).
 - A wrong translation leaves the gap in play; any other reason removes it, also when it had been found with the
-  translation and so was not stored. The second gap reported in a sentence still removes the sentence.
+  translation and so was not stored. The second gap reported in a sentence still removes the sentence (since then, by two learners: see above).
 - **A report is never blocked.** An earned contest now only decides whether a lost round is taken back. What a
   right answer won stays won, and the round stays on the curve.
 - A sentence whose only gap was rejected stays in the practice of a course, with a new gap.

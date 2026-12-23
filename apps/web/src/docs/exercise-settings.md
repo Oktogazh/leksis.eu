@@ -19,7 +19,7 @@ spaces, hyphens, parentheses and apostrophes alike. So `peut-être` is two words
 never masked (numbers are not language).
 
 One apostrophe does not cut: that of a **letter written with several characters**, such as Breton
-`c'h` or Uzbek `o'`, whichever of `'` and `’` is typed. No text shows those letters, so each
+`c'h` or Uzbek `o'`, however it is typed: `'`, `’`, `ʼ` or `ʻ`. No text shows those letters, so each
 language has a list of its own (`packages/types/src/spelling.ts`).
 
 Some scripts write no space between their words: Japanese, Chinese, Thai, Lao, Khmer, Burmese…
@@ -204,9 +204,9 @@ Choosing one records it with your answer; one reason can be given per round.
 | **You can only guess** | It tests luck, not knowing the language. | The gap is removed. |
 | **The gap is badly placed** | It hides the wrong part of the word. | The gap is removed. |
 
-A gap removed is never played nor made again, for anyone. When a **second** gap of the same sentence is
-reported, by you or by anyone else, the sentence is excluded: no exercise is drawn, created or played on it any
-more. "My answer fits too" never counts for that, since it says the sentence is good, and neither does a wrong
+A gap removed is never played nor made again, for anyone. When **two different learners** have each reported a
+gap of the same sentence, not the same one, the sentence is excluded: no exercise is drawn, created or played on
+it any more. One learner alone never removes a sentence, however many of its gaps they report. "My answer fits too" never counts for that, since it says the sentence is good, and neither does a wrong
 translation. Since a sentence is identified by its exact text, a corrected version of it is a new sentence and is
 not excluded.
 

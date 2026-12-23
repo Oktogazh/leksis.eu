@@ -882,7 +882,7 @@
 {"address":886,"text":"Your rating in {{language}}","label":"learn.ratingTitle"}
 {"address":887,"text":"± {{rd}} · Glicko-2, never below 0. One rating per studied language, whatever the hint language.","label":"learn.ratingNote"}
 {"address":888,"text":"This item's exercise document","label":"learn.exerciseTitle"}
-{"address":889,"text":"One per item, shown once you have answered. The stored gap nearest your level is played; when none is near enough a new gap is drawn, and kept only if the round is rated. Failed gaps are never drawn again.","label":"learn.exerciseNote"}
+{"address":889,"text":"One per item, shown once you have answered. Among the stored gaps near your level, the one played most is given; when there is none, a new gap is drawn, and kept only if the round is rated. Failed gaps are never drawn again.","label":"learn.exerciseNote"}
 {"address":890,"text":"proven","label":"learn.maskState.proven"}
 {"address":891,"text":"trial","label":"learn.maskState.trial"}
 {"address":892,"text":"failed","label":"learn.maskState.failed"}

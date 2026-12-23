@@ -560,7 +560,8 @@ in the build.
    when the translation had been shown (default). Every other reason fails the mask. A gap found with the
    translation is not stored by its round; reported, it is stored as failed, or it could be made again.
 4. **The second gap reported still excludes the sentence**, as decided on 2026-12-22 for "unfit for learning", which
-   `sentence`, `guess` and `misplaced` replace (default). `alternative` and `translation` do not count.
+   `sentence`, `guess` and `misplaced` replace (default). `alternative` and `translation` do not count. Amended the
+   same day, see "after the review": the two reports must come from two learners.
 5. **A report is never refused for want of an earned contest** (default). The contest only pays for taking a lost
    round back; without one the page sends `keep` and the round stands. A right answer keeps its points (default).
    A round that stands is marked `contested.stands` and stays on the rating's curve.
@@ -583,3 +584,21 @@ the left). Points marked (default) were taken in the build.
    language studied. As before, a choice applies from the next round.
 4. **Escape closes a list and gives the focus back to its button.** On a computer the search field has the focus on
    opening; on a touch screen it waits for a tap, since the keyboard would cover the list (default).
+
+## Amendment — 2026-12-23: after the review
+
+An independent review before the release found the points below. Points marked (default) were taken in the build.
+
+1. **A sentence leaves the exercises only once two different learners have each reported a gap of it** (default).
+   Anybody can play without an account, so one visitor could remove any sentence for everybody with two reports.
+   One rejection still removes a gap, as ordered. Sentences already excluded stay so. A learner is a browser's
+   session: this stops a careless person, not somebody who opens several sessions on purpose.
+2. **A level saved without any round does not count** (default): `GET /learn/next` saves the starting level, so
+   somebody who had only opened a language kept 200. Without rounds, here or on another device, the level is today's
+   starting one. Nothing is rewritten in the database, and the levels of those who played are kept.
+3. **A gap refused when its answer arrives costs no round**: rejected by somebody else meanwhile, a stored gap now
+   shows its verdict, worked out by the browser, as a new gap did. Nothing is rated.
+4. **U+02BC and U+02BB are apostrophes**, though Unicode counts them as letters: Ukrainian `п'ять` typed with the
+   first gave a gap that hid only the apostrophe. In FLORES, 236 sentences hold one (Samoan 202, Assamese 11,
+   Uzbek 9, Kanuri 6, Guarani 5, Scottish Gaelic 3); the cuts of all the others are unchanged. Whether the glottal
+   stop is a letter in Guarani, Hausa and Samoan stays open.

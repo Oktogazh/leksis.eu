@@ -20,7 +20,7 @@ export function contestReason(body: unknown): ReadReason | null {
 }
 
 export interface ContestOutcome {
-  /** What the contest removes: the gap, or the sentence when a second gap of it is contested. */
+  /** What the contest removes: the gap, or the sentence when another learner had contested another gap of it. */
   scope: ContestScope;
   /** The learner's rating, once the round is taken back if it is. */
   rating: Rating;
@@ -30,8 +30,8 @@ export interface ContestOutcome {
 }
 
 /**
- * What contesting a round changes, for the reasons that reject its gap. `otherMaskUnfit`: another gap of
- * the sentence was contested, not as `alternative`. `takeBack`: undo the round for the learner.
+ * What contesting a round changes, for the reasons that reject its gap. `otherMaskUnfit`: another
+ * learner contested another gap of the sentence, not as `alternative`. `takeBack`: undo the round for the learner.
  */
 export function contestOutcome(
   attempt: Pick<AttemptDoc, "mask" | "score" | "learnerBefore" | "learnerAfter">,

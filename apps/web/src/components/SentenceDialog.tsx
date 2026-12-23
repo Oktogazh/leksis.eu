@@ -108,7 +108,8 @@ function Correction({ details, read, onSaved }: { details: SentenceResponse; rea
     onSaved();
     if (status === "disconnected") {
       loginAsked();
-      requestLogin(t("translating.loginReason"), loginDropped);
+      // Once this window has closed and given the focus back: the prompt then takes it, and returns it there.
+      requestAnimationFrame(() => requestLogin(t("translating.loginReason"), loginDropped));
     }
   }
   return (

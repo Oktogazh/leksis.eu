@@ -442,10 +442,10 @@ export async function answer(round: Round, text: string, attempt: 1 | 2, hintSho
     });
   } catch (err) {
     if (unreachable(err)) return queue();
-    // A new gap the server refused (this page is older than its rules, or the exercise
-    // filled up meanwhile): the round was still played, so show its verdict locally
-    // instead of losing it. Nothing is rated or stored.
-    if (round.isNew && err instanceof HttpError && (err.status === 400 || err.status === 409)) {
+    // A gap the server refuses: a new one its rules or a full exercise leave out, or a stored one
+    // somebody rejected while it was on this screen. The round was still played, so show its
+    // verdict locally instead of losing it. Nothing is rated or stored.
+    if (err instanceof HttpError && (err.status === 400 || err.status === 404 || err.status === 409)) {
       const verdict = localVerdict(round, text, attempt, hintShown);
       return { verdict, solution: verdict === "almost" ? null : (round.mask.answers[0] ?? null), server: null };
     }

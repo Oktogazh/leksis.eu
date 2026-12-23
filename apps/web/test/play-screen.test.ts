@@ -98,6 +98,8 @@ let sent: { answer: string; try: number }[] = [];
 let said: { reason: string; keep?: boolean }[] = [];
 let read: URLSearchParams[] = [];
 let refuse = false;
+/** Somebody else rejected the gap on the screen: the API refuses every answer on it. */
+let gone = false;
 const answers = (path: string, body: string | undefined): unknown => {
   if (path === "/corpora/languages") return { languages: PLAYABLE.map((language) => ({ language, segments: 60 })) };
   if (path === "/learn/sessions") return { learner: "l1", secret: "s1" };
@@ -141,6 +143,7 @@ const answers = (path: string, body: string | undefined): unknown => {
 
 type Page = {
   PlayPage: unknown;
+  LoginPromptProvider: unknown;
   createElement: (type: unknown, props: unknown) => unknown;
   createRoot: (el: Element) => { render: (node: unknown) => void; unmount: () => void };
   act: (f: () => unknown) => Promise<void>;
@@ -158,22 +161,23 @@ before(async () => {
   const globals = { window: w, document: w.document, navigator: w.navigator, localStorage: w.localStorage, requestAnimationFrame: w.requestAnimationFrame.bind(w), IS_REACT_ACT_ENVIRONMENT: true };
   for (const [k, value] of Object.entries(globals)) Object.defineProperty(globalThis, k, { value, configurable: true });
   globalThis.fetch = (async (url: string, init?: RequestInit) => {
-    const body = answers(url.replace(/^\/api/, ""), init?.body as string | undefined);
+    const path = url.replace(/^\/api/, "");
+    if (gone && path === "/learn/attempts") return new Response(JSON.stringify({ error: "mask has failed and is no longer played" }), { status: 409 });
+    const body = answers(path, init?.body as string | undefined);
     return new Response(JSON.stringify(body ?? { error: "not in this test" }), { status: body ? 200 : 404 });
   }) as typeof fetch;
   // Vite compiles the page, as for the app; the account is nobody's.
   const ENTRY = "virtual:play";
   const virtual: Record<string, string> = {
-    [ENTRY]: `export { PlayPage } from "/src/pages/PlayPage.tsx"; export { default as i18n } from "/src/i18n/index.ts";
+    [ENTRY]: `export { PlayPage } from "/src/pages/PlayPage.tsx"; export { LoginPromptProvider } from "/src/auth/LoginPrompt.tsx"; export { default as i18n } from "/src/i18n/index.ts";
       export { act, createElement } from "react"; export { createRoot } from "react-dom/client";`,
-    login: `export const useLoginPrompt = () => ({ requestLogin: () => undefined });`,
     session: `export const useSession = () => ({ status: "disconnected", did: null, agent: null, profile: null });`,
   };
   await build({
     root: web, configFile: false, logLevel: "error",
     plugins: [{
       name: "play-test", enforce: "pre",
-      resolveId: (id) => (id === ENTRY ? `\0${ENTRY}` : /auth\/SessionProvider$/.test(id) ? "\0session" : /auth\/LoginPrompt$/.test(id) ? "\0login" : null),
+      resolveId: (id) => (id === ENTRY ? `\0${ENTRY}` : /auth\/SessionProvider$/.test(id) ? "\0session" : null),
       load: (id) => virtual[id.slice(1)] ?? null,
     }],
     build: { ssr: true, outDir, emptyOutDir: true, rollupOptions: { input: ENTRY, output: { entryFileNames: "play.mjs" } } },
@@ -192,6 +196,7 @@ beforeEach(() => {
   said = [];
   read = [];
   refuse = false;
+  gone = false;
   played = {};
   drawn = BRETON;
   device(null);
@@ -234,7 +239,7 @@ async function open(language: "en" | "fr") {
   }
   await page.i18n.changeLanguage(language);
   root = page.createRoot($("#root")!);
-  await page.act(async () => root!.render(page.createElement(page.PlayPage, { course: null })));
+  await page.act(async () => root!.render(page.createElement(page.LoginPromptProvider, { children: page.createElement(page.PlayPage, { course: null }) })));
   await wait();
 }
 
@@ -404,6 +409,37 @@ test("a wrong translation leaves the gap in play; a refused reason can be sent a
   await click(reasons()[4]!);
   assert.ok(text().includes("This could not be sent"));
   assert.ok(report());
+});
+
+test("logged out, saving a correction opens the login prompt with the focus in it, then back on Next", async () => {
+  await answered("oant");
+  await click(report()!);
+  await click(reasons()[1]!);
+  const field = dialog()!.querySelector("textarea")!;
+  await page.act(async () => {
+    Object.getOwnPropertyDescriptor(dom.window.HTMLTextAreaElement.prototype, "value")!.set!.call(field, "Maintenant, je veux apprendre.");
+    field.dispatchEvent(new dom.window.Event("input", { bubbles: true }));
+  });
+  await page.act(async () => void field.dispatchEvent(new dom.window.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })));
+  await wait();
+  assert.ok(!dialog()!.querySelector("textarea"), "the correction is closed");
+  assert.ok(dom.window.document.activeElement === $("#handle"), "in the login prompt");
+  await escape();
+  assert.ok(!dialog());
+  assert.ok(dom.window.document.activeElement === buttons()[0]);
+  assert.deepEqual(buttons().map((b) => b.textContent), ["Next"]);
+});
+
+test("a stored gap rejected by somebody else meanwhile: the verdict shows, no error, and Next goes on", async () => {
+  for (const [value, verdict] of [["oant", "Right!"], ["abcd", "Not quite."]] as const) {
+    gone = true;
+    await answered(value);
+    assert.ok(text().includes(verdict));
+    assert.ok(!text().includes("no longer played"));
+    assert.deepEqual(buttons().map((b) => b.textContent), ["Next"]);
+    await click(buttons()[0]!);
+    assert.deepEqual(buttons().map((b) => b.textContent), ["Skip"], "another exercise");
+  }
 });
 
 // ---- choosing a language ---------------------------------------------------------------------

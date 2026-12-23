@@ -83,6 +83,9 @@ export async function getSentences(
   };
 }
 
+/** Languages read beyond those missing, in case some of the most complete lack the sentence. */
+const SPARE = 3;
+
 /** One sentence with everything about it; null when the corpus has none there for that language. */
 export async function getSentence(
   db: Database, corpus: CorpusInfo, language: string, address: number, from: string, others: string[], voter: string | null = null, atLeast = 0,
@@ -91,30 +94,32 @@ export async function getSentence(
   const at = all.findIndex((l) => l.address === address);
   if (at < 0) return null;
   const query = direct(db);
+  /** The sentence in these languages, in their order, where they have it. */
+  const textsIn = (languages: string[]) => query<SentenceResponse["others"][number]>(aql`
+    FOR l IN ${languages}
+      LET row = DOCUMENT("editions", CONCAT(${corpus.key}, ":", l)).rows[${String(address)}]
+      FILTER row != null
+      RETURN { language: l, text: DOCUMENT("segments", row.segment).text, state: row.state }`);
   const [rows, [doc], imported, elsewhere] = await Promise.all([
     withTexts(db, all.slice(Math.max(0, at - 2), at + 3)),
     query<SentenceDoc>(aql`FOR v IN sentenceVersions FILTER v._key == ${sentenceKey({ corpus: corpus.key, language, address })} RETURN v`),
     query<{ text: string; createdAt: string }>(aql`
       FOR s IN segments FILTER s._key == ${all[at]!.row?.segment ?? ""} RETURN KEEP(s, "text", "createdAt")`),
-    query<SentenceResponse["others"][number]>(aql`
-      FOR l IN ${others}
-        LET row = DOCUMENT("editions", CONCAT(${corpus.key}, ":", l)).rows[${String(address)}]
-        FILTER row != null
-        RETURN { language: l, text: DOCUMENT("segments", row.segment).text, state: row.state }`),
+    textsIn(others),
   ]);
   const row = rows.find((r) => r.address === address)!;
   // Too few of the languages asked for have it: its own language, then the most complete ones.
   const shown = [language, row.source.language];
   const missing = atLeast - elsewhere.filter((o) => !shown.includes(o.language)).length;
   if (missing > 0) {
-    elsewhere.push(...await query<SentenceResponse["others"][number]>(aql`
+    // The languages first, without their `rows`: an edition holds a row for each of its sentences.
+    const candidates = await query<string>(aql`
       FOR e IN editions
         FILTER e.corpus == ${corpus.key} AND e.language NOT IN ${[...shown, ...elsewhere.map((o) => o.language)]}
-        LET row = e.rows[${String(address)}]
-        FILTER row != null
         SORT e.language != ${corpus.sourceLanguage}, e.completion DESC, e.language
-        LIMIT ${missing}
-        RETURN { language: e.language, text: DOCUMENT("segments", row.segment).text, state: row.state }`));
+        LIMIT ${missing + SPARE}
+        RETURN e.language`);
+    elsewhere.push(...(await textsIn(candidates)).slice(0, missing));
   }
   const own = all[at]!.row;
   const alone: SentenceVersion[] = imported.map((s) => ({

@@ -166,6 +166,13 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
     assert.deepEqual(await few("&from=fr&atLeast=3"), ["en"], "neither the sentence itself nor the one beside it");
     assert.deepEqual(await few("&atLeast=3&with=cy"), ["fr"]);
     assert.deepEqual(await few("&from=fr&with=en&atLeast=1"), ["en"], "enough of them already");
+    // The most complete languages are looked at, never the whole corpus.
+    const row = async (tag: string, completion: number, has: boolean) =>
+      db.query(aql`LET e = DOCUMENT("editions", "inv:fr") INSERT MERGE(UNSET(e, "_id", "_rev"), { _key: ${`inv:${tag}`}, language: ${tag}, completion: ${completion}, rows: ${has} ? e.rows : {} }) INTO editions`);
+    for (const [i, tag] of ["aa", "ab", "ae", "af", "ak", "am"].entries()) await row(tag, 99 - i, i === 1);
+    await row("an", 1, true);
+    assert.deepEqual(await few("&from=fr&atLeast=3"), ["en", "ab"], "the most complete that have it; the least complete is not read");
+    await db.query(aql`FOR e IN editions FILTER e.language IN ["aa", "ab", "ae", "af", "ak", "am", "an"] REMOVE e IN editions`);
     assert.deepEqual(await status(first), { uri: first, state: "indexed", cid: "cid1", version: "current" });
     assert.deepEqual((await edition("gv")).counts, { translated: 0, toVerify: 1, toTranslate: 3 });
     assert.equal(await hint("gv", "en"), "One dog.", "also in a language it was not made from");

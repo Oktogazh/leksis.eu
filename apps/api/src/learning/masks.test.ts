@@ -37,7 +37,8 @@ test("a word is cut at every character that is not a letter, apostrophes include
   ];
   for (const [l, t, expected] of cases) {
     assert.deepEqual(words(t, l), expected, `${l} ${t}`);
-    assert.deepEqual(words(t.replaceAll("'", "’"), l), expected.map((w) => w.replaceAll("'", "’")), `${l} ${t}, curly`);
+    for (const other of "’\u02BC\u02BB")
+      assert.deepEqual(words(t.replaceAll("'", other), l), expected.map((w) => w.replaceAll("'", other)), `${l} ${t}, ${other}`);
   }
   assert.deepEqual(words("'Mont a ran' 'mat'", "br"), ["Mont", "a", "ran", "mat"], "quotation marks");
   assert.equal(wordRuns("他说'你好'吧", "zh").length, 3, "quotation marks in a script without spaces");
@@ -56,6 +57,16 @@ test("a gap never cuts c'h, may hide it whole as one letter, and never starts or
   for (const [x, l] of [["C'hoant am eus d'ober ur c’hafe", "br"], ["Aujourd'hui, l'eau", "fr"], ["п'ять м’ячів", "uk"]] as const) {
     for (let i = 0; i < 400; i++) assert.ok(checkProposal(x, l, randomGap(x, l)!).ok);
   }
+});
+
+test("no gap holds only an apostrophe, those Unicode counts as letters included", () => {
+  for (const [t, l] of [["п\u02BCять", "uk"], ["\u02BBāina", "haw"], ["o\u02BBzbek", "uz"], ["c\u02BChoant", "br"]] as const) {
+    const g = graphemes(t);
+    const gaps = gapsByWord(t, l).flat();
+    assert.ok(gaps.length > 0);
+    for (const { gap } of gaps) assert.match(g.slice(gap.start, gap.end).join(""), /[^\u02BB\u02BC]/, t);
+  }
+  assert.equal(fitsRules("п\u02BCять", "uk", { start: 1, end: 2 }), false, "one stored before");
 });
 
 test("an answer may be typed with either apostrophe", () => {
