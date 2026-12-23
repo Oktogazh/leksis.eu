@@ -1506,3 +1506,70 @@
 {"address":1517,"text":"{{count}} sentences are still to translate.","label":"translating.left_few","tags":["plural:few"]}
 {"address":1518,"text":"{{count}} sentences are still to translate.","label":"translating.left_many","tags":["plural:many"]}
 {"address":1519,"text":"Show the translation in: {{language}}","label":"learn.showHintIn"}
+{"address":1520,"text":"Which one is better?","label":"choosing.title"}
+{"address":1521,"text":"Is this right?","label":"choosing.titleOne"}
+{"address":1522,"text":"Shown now","label":"choosing.shown"}
+{"address":1523,"text":"Proposed","label":"choosing.proposed"}
+{"address":1524,"text":"I prefer this one","label":"choosing.prefer"}
+{"address":1525,"text":"This is right","label":"choosing.right"}
+{"address":1526,"text":"You wrote this one.","label":"choosing.own"}
+{"address":1527,"text":"Your choice","label":"choosing.chosen"}
+{"address":1528,"text":"You said this is right","label":"choosing.chosenRight"}
+{"address":1529,"text":"Your choice:","label":"choosing.yourChoice"}
+{"address":1530,"text":"Take it back","label":"choosing.withdraw"}
+{"address":1531,"text":"Change","label":"choosing.change"}
+{"address":1532,"text":"Write another","label":"choosing.write"}
+{"address":1533,"text":"One agreement is enough: it will no longer be “to verify”.","label":"choosing.effect.right"}
+{"address":1534,"text":"It will stay the one shown, and the choice will be settled.","label":"choosing.effect.stays"}
+{"address":1535,"text":"It will stay the one shown, and the other can still be chosen.","label":"choosing.effect.staysOpen"}
+{"address":1536,"text":"Your choice is enough: it will be shown instead of the other one.","label":"choosing.effect.replaces"}
+{"address":1537,"text":"Your choice will count, and someone else must agree before it is shown.","label":"choosing.effect.counts"}
+{"address":1538,"text":"Settle for this one (owner)","label":"choosing.settle"}
+{"address":1539,"text":"This could not be settled: {{message}}","label":"choosing.settleError"}
+{"address":1540,"text":"Your choice is kept. Log in to publish it: choices are public, under your account’s name.","label":"choosing.loginReason"}
+{"address":1541,"text":"No connection. Your choice is kept here and will be sent by itself.","label":"choosing.offline"}
+{"address":1542,"text":"Your choice is kept in this browser: log in to publish it.","label":"choosing.loggedOut"}
+{"address":1543,"text":"A choice was made on this browser without an account.","label":"choosing.unclaimed"}
+{"address":1544,"text":"This text is yours: someone else must agree with it.","label":"choosing.refused.own-version"}
+{"address":1545,"text":"This text was withdrawn by its author.","label":"choosing.refused.unknown-version"}
+{"address":1546,"text":"Leksis did not accept this choice.","label":"choosing.refused.other"}
+{"address":1547,"text":"you","label":"choosing.you"}
+{"address":1548,"text":"an account","label":"choosing.someone"}
+{"address":1549,"text":"the corpus","label":"choosing.corpus"}
+{"address":1550,"text":"In your other languages","label":"choosing.otherLanguages"}
+{"address":1551,"text":"History","label":"choosing.history"}
+{"address":1552,"text":"The text shown is the first one that was written.","label":"choosing.because.first"}
+{"address":1553,"text":"The text shown replaced an earlier one by the same person.","label":"choosing.because.own"}
+{"address":1554,"text":"The text shown is the one others preferred.","label":"choosing.because.agreed"}
+{"address":1555,"text":"The text shown was chosen by the owner of the corpus.","label":"choosing.because.owner"}
+{"address":1556,"text":"The text shown comes with the corpus.","label":"choosing.because.import"}
+{"address":1557,"text":"first text","label":"choosing.why.first"}
+{"address":1558,"text":"replaced their own","label":"choosing.why.own"}
+{"address":1559,"text":"preferred by others","label":"choosing.why.agreed"}
+{"address":1560,"text":"chosen by the owner","label":"choosing.why.owner"}
+{"address":1561,"text":"came with the corpus","label":"choosing.why.import"}
+{"address":1562,"text":"proposed","label":"choosing.status.waiting"}
+{"address":1563,"text":"set aside","label":"choosing.status.set-aside"}
+{"address":1564,"text":"replaced","label":"choosing.status.superseded"}
+{"address":1565,"text":"Correct the sentence read ({{language}})","label":"choosing.correctOriginal"}
+{"address":1566,"text":"This is the original sentence. If it changes, its translations go back “to verify” in every language.","label":"choosing.originalNotice"}
+{"address":1567,"text":"Close","label":"choosing.closeDialog"}
+{"address":1568,"text":"Which text","label":"choosing.which"}
+{"address":1569,"text":"The text in {{language}}","label":"choosing.field"}
+{"address":1570,"text":"Save","label":"choosing.save"}
+{"address":1571,"text":"This sentence cannot be read now.","label":"choosing.loadError"}
+{"address":1572,"text":"Choose, one after the other","label":"choosing.chooseInTurn"}
+{"address":1573,"text":"Verify, one after the other","label":"choosing.verifyInTurn"}
+{"address":1574,"text":"These are the original sentences. Open one to correct it.","label":"choosing.tableNotice"}
+{"address":1575,"text":"Improve","label":"choosing.improve"}
+{"address":1576,"text":"Improve this sentence","label":"choosing.improveTitle"}
+{"address":1577,"text":"Saved, thank you","label":"choosing.improved"}
+{"address":1578,"text":"The sentence","label":"choosing.sentence"}
+{"address":1579,"text":"Its translation","label":"choosing.translation"}
+{"address":1580,"text":"You own this corpus","label":"choosing.owner"}
+{"address":1581,"text":"Anyone can translate and correct it.","label":"choosing.openNow"}
+{"address":1582,"text":"Only you can change it. What others send meanwhile is refused.","label":"choosing.closedNow"}
+{"address":1583,"text":"Close it to changes","label":"choosing.close"}
+{"address":1584,"text":"Open it again","label":"choosing.reopen"}
+{"address":1585,"text":"Nothing is left to choose here.","label":"choosing.end"}
+{"address":1586,"text":"If this text changes, the translations made from it go back “to verify”.","label":"choosing.readNotice"}

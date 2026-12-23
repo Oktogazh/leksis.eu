@@ -1,24 +1,27 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  cleanSegmentText, INTERFACE_CORPUS, interfaceTextProblem, isContributionLanguage, SENTENCE_FILTERS, segmentRecord, segmentTextProblem, SEGMENT_MAX_GRAPHEMES,
+  cleanSegmentText, INTERFACE_CORPUS, isContributionLanguage, SENTENCE_FILTERS, segmentRecord,
   type CorpusViewResponse, type SentenceFilter, type SentenceRow,
 } from "@leksis/types";
 import { useLoginPrompt } from "../auth/LoginPrompt";
 import { useSession } from "../auth/SessionProvider";
 import { Link } from "../components/Link";
+import { PublicNotice } from "../components/PublicNotice";
 import { ReadLanguageSelect, readingLanguage } from "../components/ReadLanguageSelect";
+import { SentenceChoice, useToChoose } from "../components/SentenceChoice";
 import { SentenceDetails, useSentenceState } from "../components/SentenceDetails";
 import { TranslationsStatus } from "../components/TranslationsStatus";
-import { english } from "../i18n";
 import { fetchSentence, fetchSentences } from "../lib/corpus-client";
 import { useLanguageName } from "../lib/language-names";
 import { textDirection } from "../lib/language-search";
 import { fetchCorpus, HttpError } from "../lib/learn-client";
-import { licenceName, progressOf } from "../lib/own-languages";
+import { progressOf } from "../lib/own-languages";
 import { corpusPath, translatePath } from "../lib/routes";
-import { draft, keepDraft, loginAsked, onTranslationsChange, ownText, placeOf, saveTranslation, stopAt, stoppedAt, translations, wasTold } from "../lib/translations";
+import { oneLine, whyNot } from "../lib/segment-check";
+import { draft, keepDraft, loginAsked, onTranslationsChange, ownText, placeOf, saveTranslation, stopAt, stoppedAt, translations } from "../lib/translations";
 import { usePageTitle } from "../lib/page-title";
+import { useSentence } from "../lib/use-sentence";
 
 /** Sentences fetched ahead, so that the next one shows at once. */
 const AHEAD = 20;
@@ -59,11 +62,16 @@ export function TranslatePage({ corpus, language }: { corpus: string; language: 
   const [row, setRow] = useState<SentenceRow | null>(null);
   const [phase, setPhase] = useState<"loading" | "ready" | "end" | "error">("loading");
   const [error, setError] = useState("");
-  const [value, setValue] = useState("");
+  /** Null: nothing typed, the field holds the text there is. */
+  const [input, setInput] = useState<string | null>(null);
   const [problem, setProblem] = useState("");
   const [more, setMore] = useState(false);
   /** The sentence just saved, to come back to it in one tap. */
   const [saved, setSaved] = useState<SentenceRow | null>(null);
+  /** The version just chosen, to come back to it in one tap. */
+  const [chose, setChose] = useState<{ row: SentenceRow; text: string } | null>(null);
+  /** The field is wanted, though there is something to choose first. */
+  const [writing, setWriting] = useState(false);
   /** Sentences without a text before this visit that have one now. */
   const [fresh, setFresh] = useState<ReadonlySet<number>>(new Set());
   /** How many sentences a language needs that the corpus does not have yet. */
@@ -103,8 +111,9 @@ export function TranslatePage({ corpus, language }: { corpus: string; language: 
     (next: SentenceRow) => {
       const place = placeOf(corpus, language, next.address);
       setRow(next);
-      setValue(draft(place) ?? ownText(corpus, language, next.address)?.text ?? next.text ?? "");
+      setInput(draft(place));
       setProblem("");
+      setWriting(draft(place) !== null);
       setPhase("ready");
       window.history.replaceState(null, "", translatePath(corpus, language, next.address, filter));
     },
@@ -219,12 +228,6 @@ export function TranslatePage({ corpus, language }: { corpus: string; language: 
     }
   }, [phase]);
 
-  useLayoutEffect(() => {
-    const el = field.current;
-    if (!el) return;
-    el.style.height = "auto";
-    el.style.height = `${el.scrollHeight + 2}px`;
-  }, [value, phase]);
 
   /** On a phone, the sentence, the field and its button stay together above the on-screen keyboard. */
   const reveal = useCallback(() => {
@@ -246,13 +249,31 @@ export function TranslatePage({ corpus, language }: { corpus: string; language: 
   }, [row, reveal]);
 
   const place = row && placeOf(corpus, language, row.address);
-  const current = row ? (ownText(corpus, language, row.address)?.text ?? row.text) : null;
+  // A sentence that has a text to verify, or several, is chosen before it is written: the versions take
+  // the place of the field, one tap away. Nothing of this is read for a sentence still to translate.
+  const maybeChoice = possible && row !== null && row.text !== null && (row.disputed || row.state === "to-verify");
+  const sentence = useSentence(corpus, language, row && (more || maybeChoice) ? row.address : null, from);
+  const toChoose = useToChoose(sentence);
+  const choosing = maybeChoice && !writing && (sentence.details ? toChoose : !sentence.failed);
+  // Rows are fetched ahead: what was just read about the sentence is newer.
+  const live = row && sentence.details ? { ...row, text: sentence.details.text, state: sentence.details.state, outdated: sentence.details.outdated, disputed: sentence.details.disputed } : row;
+  const current = live ? (ownText(corpus, language, live.address)?.text ?? live.text) : null;
+  const value = input ?? current ?? "";
   const typed = cleanSegmentText(value);
+  /** One after the other: choosing goes on to the next, like saving. */
+  const inTurn = filter === "disputed" || filter === "to-verify";
+
+  useLayoutEffect(() => {
+    const el = field.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight + 2}px`;
+  }, [value, phase, choosing]);
 
   function type(text: string) {
     // One sentence, one line: a pasted line break is a space.
-    const line = text.replace(/\s*[\n\r\u2028\u2029]+\s*/g, " ");
-    setValue(line);
+    const line = oneLine(text);
+    setInput(line);
     setProblem("");
     if (place) keepDraft(place, cleanSegmentText(line) === (current ?? "") ? null : line);
   }
@@ -277,6 +298,18 @@ export function TranslatePage({ corpus, language }: { corpus: string; language: 
   };
   const skip = () => move(() => void advance());
 
+  function onChosen(text: string) {
+    if (!row || !inTurn) return;
+    setSaved(null);
+    setChose({ row, text });
+    trail.current.push(row);
+    void advance();
+  }
+  const write = () => {
+    setWriting(true);
+    requestAnimationFrame(() => field.current?.focus({ preventScroll: true }));
+  };
+
   /** Open another sentence, the present one coming next. */
   const open = (other: SentenceRow) => {
     if (row && row.address !== other.address) queue.current.unshift(row);
@@ -298,17 +331,13 @@ export function TranslatePage({ corpus, language }: { corpus: string; language: 
   function save() {
     if (!row || !view || !typed) return;
     if (typed === current) return skip();
-    const wrong = segmentTextProblem(typed);
-    if (wrong) return setProblem(t(`translating.problem.${wrong}`, { max: SEGMENT_MAX_GRAPHEMES }));
-    if (corpus === INTERFACE_CORPUS && row.label && english[row.label] !== undefined) {
-      const p = interfaceTextProblem(english, row.label, typed, language);
-      if (p?.missing.length) return setProblem(t("translating.problem.missingMark", { marks: p.missing.join(" ") }));
-      if (p?.unknown.length) return setProblem(t("translating.problem.unknownMark", { marks: p.unknown.join(" ") }));
-    }
+    const wrong = whyNot(t, corpus, row.label, language, typed);
+    if (wrong) return setProblem(wrong);
     const renders = { corpus, address: row.address, language: row.source.language, text: row.source.text, url: window.location.origin + corpusPath(corpus), ...(row.label && { label: row.label }) };
     saveTranslation(segmentRecord({ text: typed, language, renders, replaces: current }), row.text === null, view.corpus.licence);
     if (row.text === null) setFresh((s) => new Set(s).add(row.address));
     setSaved(row);
+    setChose(null);
     move(() => void advance());
     // Asked once: the next ones wait here, and the page says so.
     if (status === "disconnected" && !asked.current) {
@@ -359,7 +388,6 @@ export function TranslatePage({ corpus, language }: { corpus: string; language: 
   const reached = fresh.size > 0 && done === before;
   const n = (x: number) => x.toLocaleString(i18n.language);
 
-  const licence = view?.corpus.licence ? licenceName(view.corpus.licence) : null;
   const savedText = saved && ownText(corpus, language, saved.address);
   const title = t("translating.title", { language: name(language) });
   usePageTitle(title, view?.corpus.title);
@@ -401,7 +429,7 @@ export function TranslatePage({ corpus, language }: { corpus: string; language: 
 
       {phase === "end" && (
         <div className="mt-4 rounded-2xl border bg-surface p-5">
-          <p className="text-lg font-semibold text-content">{t(filter === "to-translate" && done >= total ? "translating.complete" : "translating.end")}</p>
+          <p className="text-lg font-semibold text-content">{t(inTurn ? "choosing.end" : filter === "to-translate" && done >= total ? "translating.complete" : "translating.end")}</p>
           {filter === "to-translate" && done < total && <p className="mt-1 text-sm text-content-muted">{t("translating.left", { count: total - done })}</p>}
           <div className="mt-4 flex flex-wrap gap-2">
             {(filter !== "to-translate" || done < total) && (
@@ -449,58 +477,62 @@ export function TranslatePage({ corpus, language }: { corpus: string; language: 
             </p>
             {row.source.language !== from && <p className="mt-1 text-xs text-content-subtle">{t("translating.notInFrom", { language: name(from), shown: name(row.source.language) })}</p>}
 
-            <textarea
-              ref={field}
-              value={value}
-              onChange={(e) => type(e.target.value)}
-              onFocus={reveal}
-              rows={2}
-              lang={language}
-              dir={textDirection(language)}
-              enterKeyHint="next"
-              aria-label={title}
-              aria-describedby={problem ? "to-translate translating-problem" : "to-translate"}
-              aria-invalid={problem !== ""}
-              placeholder={t("translating.placeholder", { language: name(language) })}
-              className="mt-3 block w-full resize-none overflow-hidden rounded-xl border bg-canvas px-3 py-2.5 font-serif text-xl leading-relaxed text-content outline-none placeholder:font-sans placeholder:text-base placeholder:text-content-subtle focus:border-primary focus:ring-2"
-            />
-            {marks.length > 0 && (
-              <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-content-muted">
-                {t("translating.keepMarks")}
-                {marks.map((m) => (
-                  <button key={m} type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => insert(m)} title={t("translating.insertMark")} className="rounded border bg-canvas px-1.5 py-0.5 font-mono text-content hover:border-primary">
-                    {m}
-                  </button>
-                ))}
+            {choosing && (
+              <div className="mt-4 min-h-[9rem]">
+                {sentence.details ? <SentenceChoice sentence={sentence} focus={!touch()} onChosen={onChosen} /> : <p lang={language} dir={textDirection(language)} className="break-words rounded-xl border bg-canvas p-3 font-serif text-lg leading-relaxed text-content-muted">{current}</p>}
               </div>
             )}
-            {problem && <p id="translating-problem" role="alert" className="mt-2 text-sm text-danger">{problem}</p>}
-            {current !== null && (
-              <p className="mt-2 text-sm text-content-muted">
-                {stateOf(row, corpus, language).label}
-                {!ownText(corpus, language, row.address) && `. ${t("translating.correcting")}`}
-              </p>
-            )}
-            {!wasTold(view.corpus.licence) && (
-              <p className="mt-2 text-sm text-content-muted">
-                {t("translating.public")}{" "}
-                {licence && (
-                  <>
-                    {t("translating.licence")}{" "}
-                    {licence.url ? <a href={licence.url} target="_blank" rel="noreferrer" className="text-primary hover:underline">{licence.name}</a> : licence.name}.
-                  </>
-                )}
-              </p>
+            {!choosing && (
+              <>
+              <textarea
+                ref={field}
+                value={value}
+                onChange={(e) => type(e.target.value)}
+                onFocus={reveal}
+                rows={2}
+                lang={language}
+                dir={textDirection(language)}
+                enterKeyHint="next"
+                aria-label={title}
+                aria-describedby={problem ? "to-translate translating-problem" : "to-translate"}
+                aria-invalid={problem !== ""}
+                placeholder={t("translating.placeholder", { language: name(language) })}
+                className="mt-3 block w-full resize-none overflow-hidden rounded-xl border bg-canvas px-3 py-2.5 font-serif text-xl leading-relaxed text-content outline-none placeholder:font-sans placeholder:text-base placeholder:text-content-subtle focus:border-primary focus:ring-2"
+              />
+              {marks.length > 0 && (
+                <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-content-muted">
+                  {t("translating.keepMarks")}
+                  {marks.map((m) => (
+                    <button key={m} type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => insert(m)} title={t("translating.insertMark")} className="rounded border bg-canvas px-1.5 py-0.5 font-mono text-content hover:border-primary">
+                      {m}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {problem && <p id="translating-problem" role="alert" className="mt-2 text-sm text-danger">{problem}</p>}
+              {current !== null && (
+                <p className="mt-2 text-sm text-content-muted">
+                  {stateOf(live ?? row, corpus, language).label}
+                  {!ownText(corpus, language, row.address) && `. ${t("translating.correcting")}`}
+                </p>
+              )}
+              <PublicNotice licence={view.corpus.licence} />
+              </>
             )}
 
             <div className="mt-3 flex items-center gap-2">
               {/* The field keeps the focus, so the on-screen keyboard stays open from one sentence to the next. */}
-              <button type="submit" disabled={!typed} onMouseDown={(e) => e.preventDefault()} className="rounded-lg bg-primary px-4 py-2.5 font-medium text-primary-fg hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50">
+              {!choosing && <button type="submit" disabled={!typed} onMouseDown={(e) => e.preventDefault()} className="rounded-lg bg-primary px-4 py-2.5 font-medium text-primary-fg hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50">
                 {t("translating.save")}
-              </button>
+              </button>}
               <button type="button" onClick={skip} onMouseDown={(e) => e.preventDefault()} title="Alt + ↓" className="rounded-lg border px-4 py-2.5 text-content hover:border-primary">
                 {t("translating.skip")}
               </button>
+              {choosing && (
+                <button type="button" onClick={write} className="rounded-lg px-3 py-2.5 text-sm text-content-muted hover:text-content">
+                  {t("choosing.write")}
+                </button>
+              )}
               <button type="button" aria-expanded={more} onClick={() => setMore((m) => !m)} className="ml-auto rounded-lg px-3 py-2.5 text-sm text-content-muted hover:text-content">
                 {t("translating.more")} <span aria-hidden>{more ? "▴" : "▾"}</span>
               </button>
@@ -511,11 +543,23 @@ export function TranslatePage({ corpus, language }: { corpus: string; language: 
 
       <div className="mt-3 space-y-2">
         <p role="status" className="flex min-h-[1.5rem] items-baseline gap-2 text-sm text-content-muted">
+          {chose && (phase !== "ready" || row?.address !== chose.row.address) && (
+            <>
+              <span className="shrink-0">{t("choosing.yourChoice")}</span>
+              <span lang={language} dir={textDirection(language)} className="min-w-0 truncate font-serif text-content">{chose.text}</span>
+              <button type="button" onClick={() => open(chose.row)} className="shrink-0 text-primary hover:underline">
+                {t("choosing.change")}
+              </button>
+            </>
+          )}
           {saved && savedText && (phase !== "ready" || row?.address !== saved.address) && (
             <>
               <span className="shrink-0">{t(savedText.state === "waiting" ? (status === "connected" && !obstacle ? "translating.saving" : "translating.kept") : savedText.version === "waiting" ? "translating.savedProposal" : "translating.saved")}</span>
               <span lang={language} dir={textDirection(language)} className="min-w-0 truncate font-serif text-content">{savedText.text}</span>
-              <button type="button" onClick={() => open(saved)} className="shrink-0 text-primary hover:underline">
+              <button type="button" onClick={() => {
+                  open(saved);
+                  write();
+                }} className="shrink-0 text-primary hover:underline">
                 {t("translating.edit")}
               </button>
             </>
@@ -529,7 +573,7 @@ export function TranslatePage({ corpus, language }: { corpus: string; language: 
           }}
         />
       </div>
-      {phase === "ready" && row && from && more && <SentenceDetails corpus={corpus} language={language} row={row} from={from} />}
+      {phase === "ready" && row && from && more && <SentenceDetails corpus={corpus} language={language} row={live ?? row} sentence={sentence} choosing={choosing} />}
       {phase === "ready" && <p className="mt-6 hidden text-xs text-content-subtle [@media(pointer:fine)]:block">{t("translating.keys")}</p>}
     </main>
   );

@@ -6,6 +6,7 @@ import { EditionBar, LanguagePicker } from "../components/LanguagePicker";
 import { Link } from "../components/Link";
 import { SentenceTable } from "../components/SentenceTable";
 import { TranslationsStatus } from "../components/TranslationsStatus";
+import { setClosed } from "../lib/corpus-client";
 import { useLanguageName } from "../lib/language-names";
 import { fetchCorpus, HttpError } from "../lib/learn-client";
 import { licenceName, progressOf } from "../lib/own-languages";
@@ -48,21 +49,23 @@ export function CorpusPage({ corpusKey, language }: { corpusKey: string; languag
       )}
       {error && <p className="mt-4 text-danger">{error}</p>}
       {!view && !error && <p className="mt-4 text-content-muted">{t("common.loading")}</p>}
-      {view && (language ? <InLanguage view={view} language={normalizeLanguageTag(language)} /> : <Overview view={view} />)}
+      {view && (language ? <InLanguage view={view} language={normalizeLanguageTag(language)} /> : <Overview view={view} onClosed={(closed) => setView({ ...view, corpus: { ...view.corpus, closed } })} />)}
     </main>
   );
 }
 
-function Overview({ view }: { view: CorpusViewResponse }) {
+function Overview({ view, onClosed }: { view: CorpusViewResponse; onClosed: (closed: boolean) => void }) {
   const { t } = useTranslation();
   const { corpus } = view;
   const licence = corpus.licence && licenceName(corpus.licence);
+  const { did } = useSession();
+  const isOwner = did !== null && did === view.plugin.ownerDID;
   return (
     <>
       <h1 className="mt-2 text-3xl font-semibold tracking-tight text-content">{corpus.title}</h1>
       <p className="mt-1 text-content-muted">{t("corpusView.lede", { count: corpus.addresses })}</p>
       {!view.browsable && <p className="mt-4 rounded-lg bg-surface-muted p-3 text-sm text-content">{t("corpusView.private")}</p>}
-      {view.browsable && corpus.closed && <p className="mt-4 rounded-lg bg-surface-muted p-3 text-sm text-content">{t("translating.refused.closed")}</p>}
+      {view.browsable && corpus.closed && !isOwner && <p className="mt-4 rounded-lg bg-surface-muted p-3 text-sm text-content">{t("translating.refused.closed")}</p>}
       <div className="mt-4">
         <TranslationsStatus />
       </div>
@@ -74,9 +77,41 @@ function Overview({ view }: { view: CorpusViewResponse }) {
           <h3 className="mt-4 text-sm font-semibold text-content">{t("corpusView.citation")}</h3>
           <p className="mt-1 break-words text-xs text-content-muted">{corpus.citation}</p>
           <p className="mt-1 text-xs text-content-subtle">{[licence && licence.name, corpus.version].filter(Boolean).join(" · ")}</p>
+          {isOwner && <OwnerControls corpus={corpus.key} closed={corpus.closed} onClosed={onClosed} />}
         </section>
       </div>
     </>
+  );
+}
+
+/** Closing the corpus to changes, and opening it again. Its owner alone sees it. */
+function OwnerControls({ corpus, closed, onClosed }: { corpus: string; closed: boolean; onClosed: (closed: boolean) => void }) {
+  const { t } = useTranslation();
+  const { agent } = useSession();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function toggle() {
+    if (!agent) return;
+    setBusy(true);
+    setError("");
+    try {
+      await setClosed(agent, corpus, !closed);
+      onClosed(!closed);
+    } catch (err) {
+      setError(t("choosing.settleError", { message: err instanceof Error ? err.message : String(err) }));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="mt-4 border-t pt-4">
+      <h3 className="text-sm font-semibold text-content">{t("choosing.owner")}</h3>
+      <p className="mt-1 text-sm text-content-muted">{t(closed ? "choosing.closedNow" : "choosing.openNow")}</p>
+      <button type="button" disabled={busy} onClick={() => void toggle()} className="mt-2 rounded-lg border px-3 py-1.5 text-sm text-content hover:border-primary disabled:opacity-50">
+        {t(closed ? "choosing.reopen" : "choosing.close")}
+      </button>
+      {error && <p role="alert" className="mt-2 text-sm text-danger">{error}</p>}
+    </div>
   );
 }
 

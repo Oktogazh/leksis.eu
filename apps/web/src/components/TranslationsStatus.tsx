@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { useLoginPrompt } from "../auth/LoginPrompt";
 import { navigateTo, translatePath } from "../lib/routes";
-import { claimTranslations, dismiss, loginAsked, onTranslationsChange, send, translations, type Sent } from "../lib/translations";
+import { claimTranslations, dismiss, dismissVote, loginAsked, onTranslationsChange, send, translations, type Sent, type SentVote } from "../lib/translations";
 
 const REFUSALS = ["closed", "placeholders", "source-in-code", "unknown-sentence"] as const;
 
@@ -13,8 +13,10 @@ const REFUSALS = ["closed", "placeholders", "source-in-code", "unknown-sentence"
 export function TranslationsStatus({ onOpen }: { onOpen?: (sent: Sent) => void }) {
   const { t } = useTranslation();
   const { requestLogin } = useLoginPrompt();
-  const { waiting, unclaimed, problems, obstacle, connected } = useSyncExternalStore(onTranslationsChange, translations);
-  const loggedOut = waiting.length > 0 && (!connected || obstacle === "expired");
+  const { waiting, unclaimed, problems, votes, obstacle, connected } = useSyncExternalStore(onTranslationsChange, translations);
+  // Texts are counted; votes are only named, and only when they are alone.
+  const [kept, unsigned] = [waiting.length + votes.waiting.length, unclaimed.length + votes.unclaimed.length];
+  const loggedOut = kept > 0 && (!connected || obstacle === "expired");
 
   const button = "shrink-0 rounded-lg border bg-surface px-3 py-1.5 text-sm font-medium text-content hover:border-primary";
   const box = "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl border border-warning/50 bg-warning/5 px-4 py-3 text-sm text-content";
@@ -22,16 +24,16 @@ export function TranslationsStatus({ onOpen }: { onOpen?: (sent: Sent) => void }
     loginAsked();
     requestLogin(t("translating.loginReason"));
   };
-  const why = (x: Sent) => {
+  const why = (x: Sent | SentVote) => {
     const known = REFUSALS.find((r) => r === x.reason);
     return x.state === "failed" ? t("translating.failed", { message: x.reason ?? "" }) : known ? t(`translating.refused.${known}`) : t("translating.refused.other");
   };
 
   return (
     <div role="status" className="space-y-2 empty:hidden">
-      {waiting.length > 0 && !loggedOut && obstacle === "offline" && (
+      {kept > 0 && !loggedOut && obstacle === "offline" && (
         <div className={box}>
-          <p className="min-w-0 flex-1 basis-60">{t("translating.offline", { count: waiting.length })}</p>
+          <p className="min-w-0 flex-1 basis-60">{waiting.length ? t("translating.offline", { count: waiting.length }) : t("choosing.offline")}</p>
           <button type="button" onClick={() => void send()} className={button}>
             {t("translating.sendNow")}
           </button>
@@ -39,20 +41,31 @@ export function TranslationsStatus({ onOpen }: { onOpen?: (sent: Sent) => void }
       )}
       {loggedOut && (
         <div className={box}>
-          <p className="min-w-0 flex-1 basis-60">{t(connected ? "translating.expired" : "translating.loggedOut", { count: waiting.length })}</p>
+          <p className="min-w-0 flex-1 basis-60">{waiting.length ? t(connected ? "translating.expired" : "translating.loggedOut", { count: waiting.length }) : t("choosing.loggedOut")}</p>
           <button type="button" onClick={login} className={button}>
             {t("auth.logIn")}
           </button>
         </div>
       )}
-      {unclaimed.length > 0 && (
+      {unsigned > 0 && (
         <div className={box}>
-          <p className="min-w-0 flex-1 basis-60">{t("translating.unclaimed", { count: unclaimed.length })}</p>
+          <p className="min-w-0 flex-1 basis-60">{unclaimed.length ? t("translating.unclaimed", { count: unclaimed.length }) : t("choosing.unclaimed")}</p>
           <button type="button" onClick={claimTranslations} className={button}>
             {t("translating.publish")}
           </button>
         </div>
       )}
+      {votes.problems.map((x) => (
+        <div key={x.id} className={box}>
+          <div className="min-w-0 flex-1 basis-60">
+            <p className="truncate font-medium">{t("choosing.yourChoice")} <span lang={x.record.language} dir="auto">{x.record.preferred}</span></p>
+            <p className="text-content-muted">{x.reason === "own-version" || x.reason === "unknown-version" ? t(`choosing.refused.${x.reason}`) : x.state === "refused" && x.reason !== "closed" ? t("choosing.refused.other") : why(x)}</p>
+          </div>
+          <button type="button" onClick={() => dismissVote(x.id)} className="rounded-lg px-2 py-1.5 text-sm text-content-muted hover:text-content">
+            {t("translating.discard")}
+          </button>
+        </div>
+      ))}
       {problems.map((x) => (
         <div key={x.id} className={box}>
           <div className="min-w-0 flex-1 basis-60">

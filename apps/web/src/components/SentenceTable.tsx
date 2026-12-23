@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
-import { SENTENCE_FILTERS, type CorpusViewResponse, type SentenceFilter, type SentenceRow } from "@leksis/types";
+import { INTERFACE_CORPUS, SENTENCE_FILTERS, type CorpusViewResponse, type SentenceFilter, type SentenceRow } from "@leksis/types";
 import { fetchSentences } from "../lib/corpus-client";
 import { textDirection } from "../lib/language-search";
 import { translatePath } from "../lib/routes";
 import { onTranslationsChange, ownText, translations } from "../lib/translations";
 import { Link } from "./Link";
+import { SentenceDialog } from "./SentenceDialog";
 import { ReadLanguageSelect, readingLanguage } from "./ReadLanguageSelect";
 import { useSentenceState } from "./SentenceDetails";
 
@@ -24,6 +25,8 @@ export function SentenceTable({ view, language, mayTranslate }: { view: CorpusVi
   const [total, setTotal] = useState<number | null>(null);
   const [next, setNext] = useState<number | null>(null);
   const [failed, setFailed] = useState(false);
+  /** The sentence of the corpus's own language being corrected. */
+  const [open, setOpen] = useState<number | null>(null);
   const run = useRef(0);
 
   const load = useCallback(
@@ -49,14 +52,20 @@ export function SentenceTable({ view, language, mayTranslate }: { view: CorpusVi
     void load(0);
   }, [load]);
 
+  // The app's English is written in its code. The corpus's own sentences have nothing to translate.
+  const mayCorrect = mayTranslate && isSource && corpus !== INTERFACE_CORPUS;
+  const disputed = view.editions.find((e) => e.language === language)?.counts.disputed ?? 0;
+  const filters = SENTENCE_FILTERS.filter((f) => !isSource || (disputed > 0 && (f === "all" || f === "disputed")));
+  const inTurn = mayTranslate && !isSource && (filter === "disputed" || filter === "to-verify") ? rows[0] : undefined;
+
   const n = (x: number) => x.toLocaleString(i18n.language);
   const cell = "min-w-0 font-serif text-base leading-relaxed";
   return (
     <section className="mt-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        {!isSource && (
+        {filters.length > 0 && (
           <div role="group" aria-label={t("translating.filter.label")} className="flex flex-wrap gap-2">
-            {SENTENCE_FILTERS.map((f) => (
+            {filters.map((f) => (
               <button
                 key={f}
                 type="button"
@@ -72,6 +81,12 @@ export function SentenceTable({ view, language, mayTranslate }: { view: CorpusVi
         )}
         <ReadLanguageSelect view={view} language={language} value={from} onChange={setFrom} />
       </div>
+      {inTurn && (
+        <Link href={translatePath(corpus, language, inTurn.address, filter)} className="mt-4 inline-block rounded-lg bg-primary px-4 py-2 font-medium text-primary-fg hover:bg-primary-hover">
+          {t(filter === "disputed" ? "choosing.chooseInTurn" : "choosing.verifyInTurn")}
+        </Link>
+      )}
+      {mayCorrect && <p className="mt-4 text-sm text-content-muted">{t("choosing.tableNotice")}</p>}
 
       {failed && (
         <p className="mt-4 text-sm text-content">
@@ -95,8 +110,8 @@ export function SentenceTable({ view, language, mayTranslate }: { view: CorpusVi
                 <span className="font-mono text-xs text-content-subtle sm:pt-1.5">{n(r.address)}</span>
                 <span lang={r.source.language} dir={textDirection(r.source.language)} className={`${cell} text-content-muted`}>{r.source.text}</span>
                 <span className="min-w-0">
-                  {text && <span lang={language} dir={textDirection(language)} className={`${cell} block text-content`}>{text}</span>}
-                  {!isSource && <span className={`text-xs ${state.tone}`}>{state.label}</span>}
+                  {text && r.source.language !== language && <span lang={language} dir={textDirection(language)} className={`${cell} block text-content`}>{text}</span>}
+                  {(!isSource || r.disputed) && <span className={`text-xs ${state.tone}`}>{state.label}</span>}
                 </span>
               </>
             );
@@ -107,6 +122,10 @@ export function SentenceTable({ view, language, mayTranslate }: { view: CorpusVi
                   <Link href={translatePath(corpus, language, r.address, filter)} className={`${grid} hover:bg-surface-muted`}>
                     {content}
                   </Link>
+                ) : mayCorrect ? (
+                  <button type="button" onClick={() => setOpen(r.address)} className={`${grid} w-full text-left hover:bg-surface-muted`}>
+                    {content}
+                  </button>
                 ) : (
                   <div className={grid}>{content}</div>
                 )}
@@ -115,6 +134,7 @@ export function SentenceTable({ view, language, mayTranslate }: { view: CorpusVi
           })}
         </ul>
       )}
+      {open !== null && <SentenceDialog corpus={corpus} address={open} texts={[{ language, from: null }]} title={t("translating.number", { number: n(open) })} onClose={() => setOpen(null)} />}
       {next !== null && (
         <button type="button" onClick={() => void load(next)} className="mt-3 rounded-lg border bg-surface px-4 py-2 text-sm text-content hover:border-primary">
           {t("translating.showMore")}

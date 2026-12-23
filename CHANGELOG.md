@@ -19,8 +19,20 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 ## Translating, correcting and voting (unreleased)
 
 The [translation plan](docs/plan/2026-12-23-translation-interface.md)
-([ADR-0026](docs/adr/0026-contributed-segments.md)). Reading, comparing and voting on versions have no screen yet.
+([ADR-0026](docs/adr/0026-contributed-segments.md)).
 
+- **Choosing between versions**: on the Translate screen, a sentence with several versions shows them side by
+  side with their differences marked, and one tap prefers one. With a single version to verify, the tap says it
+  is right. Each button says what it will do, worked out by the API with the real rules (`voter` on
+  `GET /corpora/:corpus/sentences/:address`). A choice can be changed or taken back. The table's "Several
+  versions" and "To verify" filters lead into them one after the other.
+- **Under "More"**: the history of a sentence and why its text is the one shown, the person's other languages,
+  and correcting the sentence read, which first says that its translations go back to verify.
+- **The owner of a corpus** settles a dispute from the same place, and closes or reopens the corpus from its page.
+- **"Improve" after an exercise** opens the sentence or its translation over the game, which stays as it was.
+- "Which one is better?" after an exercise is built and off (`VITE_ASK_WHICH_IS_BETTER=1` at build time shows it).
+- **One vote record per account and pair of versions**: the key of `eu.leksis.vote` is worked out from them, so
+  a choice sent again or changed never makes a second one.
 - **The Translate screen**, `/corpus/<corpus>/translate/<language>`: one sentence, one field, "Save and
   next". It resumes where the person stopped, keeps unfinished text, remembers the language read, and
   works from the keyboard (Enter, Alt + ↓, Alt + ↑). "More" shows the sentences around.

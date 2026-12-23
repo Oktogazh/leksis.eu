@@ -3,7 +3,7 @@
 import type { Agent } from "@atproto/api";
 import {
   ACCOUNT_METHODS, CONTRIBUTIONS_LIMIT,
-  type ContributionsResponse, type ContributionStatus, type SentenceFilter, type SentenceResponse, type SentencesResponse,
+  type ContributionsResponse, type ContributionStatus, type SentenceFilter, type SentenceResponse, type SentencesResponse, type SettleRequest,
 } from "@leksis/types";
 import { asAccount } from "./account";
 import { raw } from "./learn-client";
@@ -23,8 +23,11 @@ export function fetchSentences({ corpus, ...q }: SentencesQuery): Promise<Senten
   return raw("GET", `/corpora/${encodeURIComponent(corpus)}/sentences?${query}`, undefined, false);
 }
 
-export const fetchSentence = (corpus: string, language: string, address: number, from: string): Promise<SentenceResponse> =>
-  raw("GET", `/corpora/${encodeURIComponent(corpus)}/sentences/${address}?${new URLSearchParams({ language, from })}`, undefined, false);
+/** `from`: null for the corpus's own. `others`: languages to show it in too. `voter`: whose votes to say. */
+export const fetchSentence = (corpus: string, language: string, address: number, from: string | null, others: readonly string[] = [], voter: string | null = null): Promise<SentenceResponse> => {
+  const query = new URLSearchParams({ language, ...(from && { from }), ...(others.length && { with: others.slice(0, 10).join(",") }), ...(voter && { voter }) });
+  return raw("GET", `/corpora/${encodeURIComponent(corpus)}/sentences/${address}?${query}`, undefined, false);
+};
 
 export async function fetchStatuses(uris: string[]): Promise<ContributionStatus[]> {
   const query = new URLSearchParams(uris.slice(0, CONTRIBUTIONS_LIMIT).map((uri) => ["uri", uri]));
@@ -33,3 +36,9 @@ export async function fetchStatuses(uris: string[]): Promise<ContributionStatus[
 
 export const addLanguage = (agent: Agent, corpus: string, language: string): Promise<unknown> =>
   asAccount(agent, ACCOUNT_METHODS.addCorpusLanguage, "PUT", `/corpora/${encodeURIComponent(corpus)}/languages/${encodeURIComponent(language)}`);
+
+/** For the corpus's owner: which version is shown, and whether others may write. */
+export const settleSentence = (agent: Agent, corpus: string, address: number, body: SettleRequest): Promise<unknown> =>
+  asAccount(agent, ACCOUNT_METHODS.settleSentence, "POST", `/corpora/${encodeURIComponent(corpus)}/sentences/${address}/settle`, body);
+export const setClosed = (agent: Agent, corpus: string, closed: boolean): Promise<unknown> =>
+  asAccount(agent, ACCOUNT_METHODS.closeCorpus, "PUT", `/corpora/${encodeURIComponent(corpus)}/closed`, { closed });

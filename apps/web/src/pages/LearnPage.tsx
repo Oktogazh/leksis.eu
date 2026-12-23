@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { LEARNING_SETTINGS, type ContestReason, type ContestResponse, type PlayableLanguage } from "@leksis/types";
 import { useSession } from "../auth/SessionProvider";
 import { CourseBanner } from "../components/CourseBanner";
+import { AskWhichIsBetter, Improve } from "../components/Improve";
 import { LanguageBar } from "../components/LanguageBar";
 import { Link } from "../components/Link";
 import { PracticeNotice, PracticeStreak } from "../components/Practice";
@@ -219,6 +220,15 @@ export function LearnPage({ course }: { course: string | null }) {
   const hintsRef = useRef(hints);
   hintsRef.current = hints;
   const loadId = useRef(0);
+  /** The next round, asked for while a sentence is being improved: it is there on the way back. */
+  const ahead = useRef<{ source: string; hint: string | undefined; round: Promise<Round | null> } | null>(null);
+  const source = `${study}/${course ?? ""}`;
+  const prepareNext = useCallback(() => {
+    if (!study || ahead.current?.source === source) return;
+    const round = nextRound({ language: study, course }, hintsRef.current);
+    round.catch(() => undefined);
+    ahead.current = { source, hint: hintsRef.current[0], round };
+  }, [study, course, source]);
   const load = useCallback(async () => {
     if (!study) return;
     // A newer load (language changed meanwhile) wins over a slower older one.
@@ -240,7 +250,10 @@ export function LearnPage({ course }: { course: string | null }) {
           if (localState().hint === null) hintsRef.current = [own, ...hintsRef.current.filter((l) => l !== own)];
         }
       }
-      const r = await nextRound({ language: study, course }, hintsRef.current);
+      const kept = ahead.current;
+      const ready = kept?.source === source && kept.hint === hintsRef.current[0] ? await kept.round.catch(() => null) : null;
+      ahead.current = null;
+      const r = ready ?? (await nextRound({ language: study, course }, hintsRef.current));
       if (id !== loadId.current) return;
       setRound(r);
       setPhase(r ? "answer" : "empty");
@@ -252,7 +265,7 @@ export function LearnPage({ course }: { course: string | null }) {
       setError(err instanceof Error ? err.message : String(err));
       setPhase(why ? "closed" : "error");
     }
-  }, [study, course]);
+  }, [study, course, source]);
 
   useEffect(() => {
     if (study) setPreference({ study });
@@ -496,6 +509,7 @@ export function LearnPage({ course }: { course: string | null }) {
                     {t("learn.next")}
                   </button>
                 )}
+                {phase === "done" && <Improve key={round.receivedAt} round={round} onOpen={prepareNext} />}
                 {answering && keyboard.layout && !keyboard.shown && (
                   <button type="button" onClick={() => keyboard.setShown(true)} className="ml-auto rounded-lg border px-3 py-2 text-sm text-content-muted">
                     ⌨ {t("learn.keyboardShow")}
@@ -503,6 +517,7 @@ export function LearnPage({ course }: { course: string | null }) {
                 )}
               </div>
 
+              {phase === "done" && <AskWhichIsBetter key={round.receivedAt} round={round} />}
               {answering && keyboard.shown && keyboard.layout && (
                 <VirtualKeyboard
                   layout={keyboard.layout}

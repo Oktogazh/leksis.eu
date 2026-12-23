@@ -5,12 +5,18 @@
 // from the start, so sending it again after a lost answer writes the same record, never a second one.
 // Once written it shows as saved, and the API is asked until it has heard of it.
 //
-// Logged out, texts wait here without an owner. They are taken by the account that logs in from the
+// Votes go the same way. Theirs is one record for each pair of versions, written over or deleted when
+// the person changes their mind (`voteKey`): only the last word on each is kept to be sent.
+//
+// Logged out, texts and votes wait here without an owner. They are taken by the account that logs in from the
 // page where people translate; to an account that logged in from elsewhere they are only proposed,
 // since publishing them puts a name on them.
 
 import type { Agent } from "@atproto/api";
-import { LEKSIS_SEGMENT_COLLECTION, type ContributionStatus, type LeksisSegmentRecord, type SentenceVersion } from "@leksis/types";
+import {
+  LEKSIS_SEGMENT_COLLECTION, LEKSIS_VOTE_COLLECTION, voteKey,
+  type ContributionStatus, type LeksisSegmentRecord, type LeksisVoteRecord, type SentenceVersion,
+} from "@leksis/types";
 
 const STORAGE_KEY = "leksis.translations.v1";
 /** Set when logging in was asked for by the pages where people translate. */
@@ -34,8 +40,25 @@ export interface Sent {
   reason?: string;
 }
 
+/** A vote, or its withdrawal, on its way. */
+export interface SentVote {
+  id: string;
+  did: string | null;
+  /** The key of its record. */
+  key: string;
+  /** The vote; the one taken back when `remove`. */
+  record: LeksisVoteRecord;
+  remove?: true;
+  state: Sent["state"];
+  reason?: string;
+  /** What the PDS answered: the API may still know the vote it replaces. */
+  cid?: string;
+  at: number;
+}
+
 interface Store {
   outbox: Sent[];
+  votes: SentVote[];
   /** Texts typed and not saved, by `placeOf`. */
   drafts: Record<string, string>;
   /** Where the person stopped, by `corpus/language`. */
@@ -48,7 +71,7 @@ interface Store {
   told: string[];
 }
 
-const empty = (): Store => ({ outbox: [], drafts: {}, places: {}, from: null, languages: [], told: [] });
+const empty = (): Store => ({ outbox: [], votes: [], drafts: {}, places: {}, from: null, languages: [], told: [] });
 let memory = empty();
 
 /** Read from storage each time: another tab may have written since. */
@@ -80,7 +103,7 @@ function update(change: (s: Store) => void): void {
 }
 
 export const placeOf = (corpus: string, language: string, address: number): string => `${corpus}/${language}/${address}`;
-const placeOfRecord = (r: LeksisSegmentRecord): string => placeOf(r.renders.corpus, r.language, r.renders.address);
+const placeOfRecord = (r: LeksisSegmentRecord | LeksisVoteRecord): string => placeOf(r.renders.corpus, r.language, r.renders.address);
 
 // ---- what the pages show -----------------------------------------------------------------------
 
@@ -103,6 +126,8 @@ export interface TranslationsView {
   unclaimed: Sent[];
   /** Not accepted, by the PDS or by Leksis: `reason` says why. */
   problems: Sent[];
+  /** The same three, for votes. */
+  votes: { waiting: SentVote[]; unclaimed: SentVote[]; problems: SentVote[] };
   obstacle: Obstacle;
   connected: boolean;
 }
@@ -115,16 +140,17 @@ const settled = new Map<string, OwnText>();
 
 export function translations(): TranslationsView {
   if (view) return view;
-  const { outbox } = read();
+  const { outbox, votes } = read();
   const did = session?.did ?? null;
-  const own = outbox.filter((x) => x.did === null || x.did === did || did === null);
-  view = {
-    outbox,
-    waiting: own.filter((x) => x.state === "waiting" && (did === null || x.did === did)),
-    unclaimed: did === null ? [] : own.filter((x) => x.did === null),
-    problems: own.filter((x) => x.state === "failed" || x.state === "refused"),
-    obstacle, connected: did !== null,
+  const sorted = <T extends Pick<Sent, "did" | "state">>(all: T[]) => {
+    const own = all.filter((x) => x.did === null || x.did === did || did === null);
+    return {
+      waiting: own.filter((x) => x.state === "waiting" && (did === null || x.did === did)),
+      unclaimed: did === null ? [] : own.filter((x) => x.did === null),
+      problems: own.filter((x) => x.state === "failed" || x.state === "refused"),
+    };
   };
+  view = { outbox, ...sorted(outbox), votes: sorted(votes), obstacle, connected: did !== null };
   return view;
 }
 export function onTranslationsChange(f: () => void): () => void {
@@ -138,6 +164,20 @@ export function ownText(corpus: string, language: string, address: number): OwnT
   const last = translations().outbox.filter((x) => placeOfRecord(x.record) === place && (did === null || x.did === null || x.did === did)).at(-1);
   // One that was not accepted is shown apart, with its reason: the sentence keeps the text it had.
   return last && last.state !== "refused" && last.state !== "failed" ? { text: last.record.text, state: last.state } : (settled.get(place) ?? null);
+}
+
+/** The person's votes on a sentence that the API may not have yet, the last one last. */
+export function ownVotes(corpus: string, language: string, address: number): SentVote[] {
+  const place = placeOf(corpus, language, address);
+  const did = session?.did ?? null;
+  return read().votes.filter((x) => placeOfRecord(x.record) === place && (did === null || x.did === null || x.did === did) && x.state !== "failed" && x.state !== "refused");
+}
+
+/** What of the person's is still on its way for a sentence. Once empty, the API has it all. */
+export function onItsWay(corpus: string, language: string, address: number): string {
+  const place = placeOf(corpus, language, address);
+  const s = read();
+  return [...s.outbox, ...s.votes].filter((x) => placeOfRecord(x.record) === place && (x.state === "waiting" || x.state === "written")).map((x) => x.id).join(" ");
 }
 
 // ---- the field, and where the person is --------------------------------------------------------
@@ -199,6 +239,22 @@ export function saveTranslation(record: LeksisSegmentRecord, first: boolean, lic
   void send();
 }
 
+/** Vote, or change one's mind: `cast` is what the person says now, `withdrawn` what they no longer say. */
+export function vote(cast: LeksisVoteRecord[], withdrawn: LeksisVoteRecord[]): void {
+  const did = session?.did ?? null;
+  const keys = new Set(cast.map(voteKey));
+  const fresh: SentVote[] = [
+    ...withdrawn.filter((r) => !keys.has(voteKey(r))).map((record) => ({ record, remove: true as const })),
+    ...cast.map((record) => ({ record })),
+  ].map((x) => ({ ...x, id: newRecordKey(), did, key: voteKey(x.record), state: "waiting", at: Date.now() }));
+  update((s) => {
+    // One being sent is forgotten too: what replaces it is sent after it.
+    s.votes = [...s.votes.filter((x) => !(x.did === did && fresh.some((f) => f.key === x.key))), ...fresh];
+  });
+  void send();
+}
+export const dismissVote = (id: string): void => update((s) => void (s.votes = s.votes.filter((x) => x.id !== id)));
+
 /** Forget a text that was not accepted; it goes back to the field if `keep`. */
 export function dismiss(id: string, keep: boolean): void {
   update((s) => {
@@ -245,7 +301,7 @@ export function connectTranslations(agent: Agent | null, did: string | null, sta
 export function claimTranslations(): void {
   const did = session?.did;
   if (!did) return;
-  update((s) => s.outbox.forEach((x) => (x.did ??= did)));
+  update((s) => [...s.outbox, ...s.votes].forEach((x) => (x.did ??= did)));
   void send();
 }
 
@@ -278,20 +334,26 @@ async function sendAll(): Promise<void> {
   clearTimeout(retry);
   for (;;) {
     const current = session;
-    const next = current && read().outbox.find((x) => x.did === current.did && x.state === "waiting");
+    const mine = (x: Pick<Sent, "did" | "state">) => x.did === current?.did && x.state === "waiting";
+    const kept = read();
+    const text = kept.outbox.find(mine);
+    const said = text ? undefined : kept.votes.find(mine);
+    const next = text ?? said;
     if (!current || !next) return;
-    const note = (change: Partial<Sent>) => update((s) => void Object.assign(s.outbox.find((x) => x.id === next.id) ?? {}, change));
+    const note = (change: Partial<Sent & SentVote>) => update((s) => void Object.assign([...s.outbox, ...s.votes].find((x) => x.id === next.id) ?? {}, change));
     // Known to be offline: it is not even tried, and can still be corrected on the spot.
     if (navigator.onLine === false) return later("offline");
-    note({ tried: true });
+    if (text) note({ tried: true });
+    let cid: string | undefined;
     try {
-      await current.agent.com.atproto.repo.putRecord({
-        repo: current.did, collection: LEKSIS_SEGMENT_COLLECTION, rkey: next.id, record: { ...next.record },
-      });
+      const { repo } = current.agent.com.atproto;
+      if (said?.remove) await repo.deleteRecord({ repo: current.did, collection: LEKSIS_VOTE_COLLECTION, rkey: said.key });
+      else if (said) cid = (await repo.putRecord({ repo: current.did, collection: LEKSIS_VOTE_COLLECTION, rkey: said.key, record: { ...said.record } })).data.cid;
+      else await repo.putRecord({ repo: current.did, collection: LEKSIS_SEGMENT_COLLECTION, rkey: next.id, record: { ...next.record } });
     } catch (err) {
       const why = reasonOf(err);
       if (why !== "failed") {
-        console.warn("translation kept, to be sent later:", err);
+        console.warn("kept, to be sent later:", err);
         // A login that changed meanwhile has its own state.
         return session === current ? later(why) : undefined;
       }
@@ -300,7 +362,7 @@ async function sendAll(): Promise<void> {
     }
     failures = 0;
     obstacle = null;
-    note({ state: "written" });
+    note({ state: "written", ...(cid && { cid }) });
     askSoon(true);
   }
 }
@@ -318,15 +380,29 @@ let asks = 0;
 function askSoon(fresh: boolean): void {
   if (fresh) asks = 0;
   clearTimeout(asking);
-  if (read().outbox.some((x) => x.state === "written")) asking = setTimeout(() => void askNow(), ASK_MS[Math.min(asks++, ASK_MS.length - 1)]);
+  const { outbox, votes } = read();
+  if ([...outbox, ...votes].some((x) => x.state === "written")) asking = setTimeout(() => void askNow(), ASK_MS[Math.min(asks++, ASK_MS.length - 1)]);
+}
+
+/** Votes are on the PDS once written: past this, the page stops waiting for the API to say so. */
+const VOTE_WAIT_MS = 10 * 60_000;
+
+/** Whether the API's answer is about this vote, and not about the one it replaces. */
+function heard(x: SentVote, f: ContributionStatus | undefined): boolean {
+  if (x.remove) return f?.state !== "indexed" && f?.state !== "refused";
+  return !!f && (f.state === "indexed" || f.state === "refused") && (f.cid === undefined || x.cid === undefined || f.cid === x.cid);
 }
 
 async function askNow(): Promise<void> {
-  const written = read().outbox.filter((x) => x.state === "written").slice(0, 50);
   const uriOf = (x: Sent) => `at://${x.did}/${LEKSIS_SEGMENT_COLLECTION}/${x.id}`;
-  const found = (await ask?.(written.map(uriOf)).catch(() => null)) ?? [];
-  const by = new Map(found.filter((f) => f.state !== "unknown").map((f) => [f.uri, f]));
-  if (by.size) {
+  const uriOfVote = (x: SentVote) => `at://${x.did}/${LEKSIS_VOTE_COLLECTION}/${x.key}`;
+  const isWritten = (x: Pick<Sent, "state">) => x.state === "written";
+  const { outbox, votes } = read();
+  const written = [...outbox.filter(isWritten).map(uriOf), ...votes.filter(isWritten).map(uriOfVote)].slice(0, 50);
+  const found = await ask?.(written).catch(() => null);
+  const by = new Map((found ?? []).filter((f) => f.state !== "unknown").map((f) => [f.uri, f]));
+  const before = outbox.length + votes.length;
+  if (found) {
     update((s) => {
       s.outbox = s.outbox.filter((x) => {
         const f = by.get(uriOf(x));
@@ -340,9 +416,18 @@ async function askNow(): Promise<void> {
         if (f.state === "indexed") settled.set(place, { text: x.record.text, state: "indexed", ...(f.version && { version: f.version }) });
         return false;
       });
+      s.votes = s.votes.filter((x) => {
+        if (x.state !== "written" || !written.includes(uriOfVote(x))) return true;
+        const f = by.get(uriOfVote(x));
+        if (!heard(x, f)) return Date.now() - x.at < VOTE_WAIT_MS;
+        if (f?.state !== "refused" || x.remove) return false;
+        Object.assign(x, { state: "refused", reason: f.reason });
+        return true;
+      });
     });
   }
-  askSoon(by.size > 0);
+  const after = read();
+  askSoon(after.outbox.length + after.votes.length < before);
 }
 
 if (typeof window !== "undefined") {
