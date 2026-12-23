@@ -541,6 +541,14 @@ v0.34.0's data, logged out in the browser, except C-12, C-15, C-20 and K-12 with
 the stand-in PDS and the dev web app, not a real account. Not run in the browser: C-21 (automated), K-06's
 refusal (automated), and playing on a real phone, in Safari or in Firefox.
 
+**Verified 2026-12-23** (v0.36.0 gate): against the built images, on a scratch database that held v0.35.0's
+data. T-01 to T-11 in the browser or with scripts, signed in as the stand-in accounts on the dev web app;
+T-12 automated; T-13 and T-14 with scripts. Of T-03, only the login prompt, the kept text and giving the
+login up were seen in the browser, the rest is automated. C-01, C-03, C-04, C-06 to C-09, C-11 to C-15, C-18,
+C-20, C-22, C-24, K-02, K-05, K-10 to K-12 run again. **Not run again for this gate**: C-16, C-17's screen,
+C-19, C-23's offer of another language, K-01's removal, K-03, K-04's order, K-06, K-07, K-09; C-02, C-05,
+C-10, C-21 and K-08 seen in part only. No real account, no real phone, no Safari, no Firefox.
+
 **C-14 uses the fixture up.** Each run that contests a second unfit gap removes one of the ten qtp
 sentences from play in the local database, for good. Play it once per gate; when few are left, the
 qtp documents of `exercises`, `itemExclusions` and `attempts` must be cleared by hand.
