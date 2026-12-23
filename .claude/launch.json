@@ -4,13 +4,23 @@
     {
       "name": "web",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev", "-w", "@leksis/web"],
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "-w",
+        "@leksis/web"
+      ],
       "port": 5173
     },
     {
       "name": "api",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev", "-w", "@leksis/api"],
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "-w",
+        "@leksis/api"
+      ],
       "port": 8080
     },
     {
@@ -18,6 +28,46 @@
       "runtimeExecutable": "env",
       "runtimeArgs": [
         "LEKSIS_API=http://127.0.0.1:8080",
+        "npm",
+        "run",
+        "dev",
+        "-w",
+        "@leksis/web"
+      ],
+      "port": 5173
+    },
+    {
+      "name": "stand-in-pds",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "scripts/stand-in-pds.mjs",
+        "--owner",
+        "did:plc:sskf5uopmzotqtmq4banq6e5"
+      ],
+      "port": 2583
+    },
+    {
+      "name": "api-stand-in",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "DEV_PLC_URL=http://127.0.0.1:2583",
+        "JETSTREAM_URL=ws://127.0.0.1:2583/subscribe",
+        "npm",
+        "run",
+        "dev",
+        "-w",
+        "@leksis/api"
+      ],
+      "port": 8080
+    },
+    {
+      "name": "web-stand-in",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "LEKSIS_API=http://127.0.0.1:8080",
+        "VITE_DEV_PDS=http://127.0.0.1:2583",
+        "VITE_DEV_HANDLE=owner",
+        "VITE_DEV_PASSWORD=none",
         "npm",
         "run",
         "dev",
