@@ -71,6 +71,10 @@ let puts: { repo: string; collection: string; rkey: string; record: Record<strin
 let refuse: boolean;
 /** The AppView hears of a new version at once. */
 let indexed: boolean;
+/** When the AppView received the current version; null: an API that does not say, as in v0.40.0. */
+let indexedAt: string | null;
+/** How far the server's clock is ahead of this device's. */
+let ahead: number;
 /** Something another device does just before the next write arrives. */
 let between: (() => void) | null;
 const cidOf = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
@@ -80,7 +84,7 @@ let drawn: number;
 const rating = (r: number) => ({ r, rd: 90, vol: 0.06 });
 const mask = { id: "word-part:4-6", kind: "word-part", start: 4, end: 6, answers: ["cd"], rating: rating(learnerTarget(300)), plays: 3, correct: 2, draws: 0, relevance: 1, state: "proven", createdAt: "2026-12-01T00:00:00Z" };
 function answer(path: string): unknown {
-  if (path === `/languages/${tag}/currentRecord`) return { tag, recordURI: current, cid: "c", authorDID: current.split("/")[2] };
+  if (path === `/languages/${tag}/currentRecord`) return { tag, recordURI: current, cid: "c", authorDID: current.split("/")[2], ...(indexedAt && { indexedAt }) };
   if (path === `/languages/${tag}/dashboard`)
     return {
       language: { tag, recordURI: current }, entriesCount: 0, todoCount: 0, todoEntries: [], feed: [], activity: [], relationCounts: { live: 0, stale: 0, unresolved: 0, oversize: 0 },
@@ -129,6 +133,7 @@ const agent = { com: { atproto: {
       puts.push(x);
       records[uri(x.repo)] = JSON.parse(JSON.stringify(x.record)) as Record<string, unknown>;
       if (indexed) current = uri(x.repo);
+      if (indexed && indexedAt) indexedAt = new Date(Date.now() + ahead).toISOString();
       return { data: { uri: current, cid: "c2" } };
     },
   },
@@ -162,7 +167,7 @@ before(async () => {
   globalThis.fetch = (async (address: string) => {
     if (offline) throw new TypeError("Failed to fetch");
     const url = new URL(address, "https://leksis.test");
-    const json = (x: unknown) => new Response(JSON.stringify(x ?? { error: "not in this test" }), { status: x ? 200 : 404 });
+    const json = (x: unknown) => new Response(JSON.stringify(x ?? { error: "not in this test" }), { status: x ? 200 : 404, headers: { date: new Date(Date.now() + ahead).toUTCString() } });
     if (url.hostname === "plc.directory") return json({ id: url.pathname.slice(1), service: [{ id: "#atproto_pds", type: "AtprotoPersonalDataServer", serviceEndpoint: "https://pds.test" }] });
     if (url.hostname === "pds.test") {
       const value = records[`at://${url.searchParams.get("repo")}/${url.searchParams.get("collection")}/${url.searchParams.get("rkey")}`];
@@ -195,8 +200,8 @@ after(async () => {
 let runs = 0;
 beforeEach(async () => {
   if (!dom) return;
-  tag = `qt${String.fromCharCode(97 + runs++)}`;
-  [records, current, puts, refuse, offline, drawn, indexed, between] = [{ [uri(BOT)]: RECORD() }, uri(BOT), [], false, false, 0, true, null];
+  tag = `q${"ts"[Math.floor(runs / 26)]}${String.fromCharCode(97 + (runs++ % 26))}`;
+  [records, current, puts, refuse, offline, drawn, indexed, between, indexedAt, ahead] = [{ [uri(BOT)]: RECORD() }, uri(BOT), [], false, false, 0, true, null, null, 0];
   dom.window.localStorage.clear();
   session(CONNECTED);
   await visit();
@@ -448,6 +453,91 @@ for (const language of ["en", "fr"] as const) {
     records[uri(ANA)] = { ...RECORD(), keyboards: [{ rows: ["old"] }], createdAt: "2025-01-01T00:00:00Z" };
     await edit(language);
     assert.equal(keysOf(0).value, "ab cd\ne");
+  });
+
+  test(`${language}: a version received since, with an older date, is the one to start from`, async () => {
+    // One's own is dated later than theirs, but the AppView had it before.
+    records[uri(ANA)] = { ...RECORD(), translations: [{ languageID: tag, translation: "old" }], keyboards: [{ rows: ["old"] }], createdAt: "2026-06-01T00:00:00Z" };
+    const received = (indexedAt = "2026-06-02T00:00:00.000Z");
+    await edit(language);
+    assert.equal(keysOf(0).value, "ab cd\ne");
+    await write(keysOf(0), "new");
+    await press(s("grammar.publish"));
+    await wait();
+    const { translations, createdAt } = puts[0]!.record as { translations: unknown; createdAt: string };
+    assert.deepEqual(translations, RECORD().translations, "theirs stay");
+    assert.ok(createdAt > received);
+  });
+
+  test(`${language}: one's own version not indexed yet is found, whichever clock is wrong`, async () => {
+    for (const [i, hours] of [-3, 3].entries()) {
+      if (i) {
+        records = { [uri(BOT)]: RECORD() };
+        puts = [];
+        dom.window.localStorage.clear();
+        await visit();
+      }
+      ahead = hours * 3_600_000;
+      indexed = false;
+      indexedAt = new Date(Date.now() + ahead - 5_000).toISOString();
+      await edit(language);
+      await write(keysOf(0), "first");
+      await press(s("grammar.publish"));
+      await wait();
+      await edit(language);
+      assert.equal(keysOf(0).value, "first", `the server ${hours} hours ahead`);
+      // The bot's is received after it, with the date it had: theirs again.
+      indexedAt = new Date(Date.now() + ahead + 2_000).toISOString();
+      await edit(language);
+      assert.equal(keysOf(0).value, "ab cd\ne", `the server ${hours} hours ahead`);
+    }
+    // Written by a device whose clock was a day ahead: that date proves nothing.
+    ahead = 0;
+    records[uri(ANA)] = { ...RECORD(), keyboards: [{ rows: ["old"] }], createdAt: new Date(Date.now() + 86_400_000).toISOString() };
+    await edit(language);
+    assert.equal(keysOf(0).value, "ab cd\ne");
+  });
+
+  test(`${language}: one's own version that the AppView refused is left aside`, async () => {
+    const refused = [
+      { translations: [{ languageID: tag, translation: " " }, { languageID: "en", translation: "Mine" }] },
+      { keyboards: [{ rows: ["a  b"] }] },
+      { grammar: { inherent: [{ category: { upos: { value: "NOUN" } }, feature: "Gender" }] } },
+    ];
+    for (const received of [null, "2026-01-01T00:00:01.000Z"])
+      for (const bad of refused) {
+        records[uri(ANA)] = { ...RECORD(), keyboards: [{ rows: ["mine"] }], ...bad, createdAt: new Date(Date.now() - 1_000).toISOString() };
+        indexedAt = received;
+        await edit(language);
+        assert.equal(keysOf(0).value, "ab cd\ne", JSON.stringify(bad));
+      }
+    records[uri(ANA)] = { ...RECORD(), keyboards: [{ rows: ["mine"] }], createdAt: new Date(Date.now() - 1_000).toISOString() };
+    await edit(language);
+    assert.equal(keysOf(0).value, "mine", "a sound one is not");
+  });
+
+  test(`${language}: the name of a language in itself is never saved blank, and one published without is mended`, async () => {
+    await open(`/dictionary/language/${tag}`, language);
+    await names();
+    await write(nameIn(tag), "  ");
+    await save();
+    assert.ok(box()!.textContent!.includes(s("addLanguage.errors.endonymRequired")));
+    assert.equal(puts.length, 0);
+
+    // The current one is one's own, rewritten since in a way that was refused.
+    records[uri(ANA)] = { ...RECORD(), translations: [{ languageID: tag, translation: "" }, { languageID: "en", translation: "Test language" }] };
+    current = uri(ANA);
+    await edit(language);
+    await write(keysOf(0), "x");
+    await press(s("grammar.publish"));
+    await wait();
+    assert.ok(box()!.textContent!.includes(s("grammar.errors.writeFailed")), "not published unheard");
+    assert.equal(puts.length, 0);
+    await open(`/dictionary/language/${tag}`, language);
+    await names();
+    await write(nameIn(tag), "mended");
+    await save();
+    assert.deepEqual([puts.length, (puts[0]!.record.translations as unknown[]).length], [1, 2]);
   });
 
   test(`${language}: another tab writes at the same moment: its names stay, its keyboards are not written over`, async () => {

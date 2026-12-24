@@ -89,11 +89,12 @@ export function LanguageRecordDialog({
     if (record === null) return;
     if (mode.kind === "self") {
       const editable = new Set(mode.editableIDs);
-      setRows(
-        record.translations
-          .filter((tr) => editable.has(tr.languageID))
-          .map((tr) => ({ languageID: tr.languageID, translation: tr.translation })),
-      );
+      const names = record.translations
+        .filter((tr) => editable.has(tr.languageID))
+        .map((tr) => ({ languageID: tr.languageID, translation: tr.translation }));
+      // A record needs it: one published without is mended here.
+      const endonym = names.some((r) => r.languageID === recordTag) ? [] : [{ languageID: recordTag, translation: "" }];
+      setRows([...endonym, ...names]);
     } else {
       // One row: this language's name on the target record (prefilled if any).
       const existing = record.translations.find((tr) => tr.languageID === mode.dashboardTag);
@@ -130,6 +131,9 @@ export function LanguageRecordDialog({
     if (!canSubmit || record === null || !agent || !did) return;
     const nameIn = (from: LeksisLanguageRecord, languageID: string) =>
       from.translations.find((tr) => tr.languageID === languageID)?.translation;
+    // The AppView refuses a record without it.
+    const endonym = rows.find((r) => r.languageID === recordTag)?.translation ?? nameIn(record, recordTag);
+    if (!endonym?.trim()) return setError(t("addLanguage.errors.endonymRequired"));
     // Only the names changed here; a blank one is taken off.
     const edits = new Map(
       rows

@@ -109,4 +109,6 @@ export interface CurrentLanguageRecordResponse {
    */
   cid: string;
   authorDID: string;
+  /** When the AppView received that version, by its own clock. Absent from an API of v0.40.0 or before. */
+  indexedAt?: string;
 }

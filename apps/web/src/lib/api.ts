@@ -166,11 +166,12 @@ export async function fetchLanguageParadigms(languageTag: string): Promise<Parad
  * The reference to a language's current eu.leksis.language record (tag,
  * recordURI, authorDID), or null when the language is unknown. Lets the
  * browser resolve and rewrite another language's record — e.g. to correct its
- * name in this language — without pulling the whole dashboard.
+ * name in this language — without pulling the whole dashboard. `now`: the time
+ * by the server's clock, this device's when the answer does not say.
  */
 export async function fetchCurrentLanguageRecord(
   languageTag: string,
-): Promise<CurrentLanguageRecordResponse | null> {
+): Promise<(CurrentLanguageRecordResponse & { now: number }) | null> {
   const res = await fetch(
     `${API_BASE}/languages/${encodeURIComponent(languageTag)}/currentRecord`,
   );
@@ -178,7 +179,8 @@ export async function fetchCurrentLanguageRecord(
   if (!res.ok) {
     throw new Error(`GET /languages/${languageTag}/currentRecord failed: ${res.status}`);
   }
-  return (await res.json()) as CurrentLanguageRecordResponse;
+  const now = Date.parse(res.headers.get("date") ?? "") || Date.now();
+  return { ...((await res.json()) as CurrentLanguageRecordResponse), now };
 }
 
 /**
