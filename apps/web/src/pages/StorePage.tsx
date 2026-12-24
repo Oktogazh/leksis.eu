@@ -218,8 +218,8 @@ export function StorePage() {
     // Courses first: what someone who comes to learn is looking for.
     .sort((a, b) => Number(!!b.course) - Number(!!a.course));
 
-  const field = "flex flex-col gap-1 text-xs text-content-muted";
-  const control = "rounded-lg border bg-surface px-2 py-1.5 text-sm text-content";
+  const field = "flex min-w-0 max-w-full flex-col gap-1 text-xs text-content-muted";
+  const control = "min-w-0 max-w-full rounded-lg border bg-surface px-2 py-1.5 text-sm text-content";
 
   return (
     <main id="main-content" className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6">

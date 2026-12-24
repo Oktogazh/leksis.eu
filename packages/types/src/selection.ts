@@ -56,9 +56,9 @@ export type ChosenGap<M> = { far: number } & ({ mask: M } | { gap: MaskProposal 
 /**
  * The gap a learner aiming at `target` plays in a sentence. `lately`: the ids of the masks they
  * played lately in it, which are not relevant for them.
- *  1. A relevant mask, in the range and never rejected: the most played, whose difficulty is best known.
+ *  1. A relevant mask, in the range, never rejected and not on a name: the most played, whose difficulty is best known.
  *  2. A new gap in the range, at a place no mask of the sentence ever had. Word, length and place are
- *     random; longer words are likelier as the level rises.
+ *     random; longer words are likelier as the level rises, names hardly ever.
  *  3. Nothing in the range: the closest of both. A mask played lately comes back only when nothing else is left.
  * Null when the sentence has nothing to play.
  */
@@ -72,11 +72,16 @@ export function chooseGap<M extends StoredMask>(
   const { text, language, difficulty } = item;
   const far = (r: number) => Math.abs(r - target);
   // Masks made under an older rule are never played, so they do not hold a place either.
-  const fitting = masks.filter((m) => checkGap(text, language, m.start, m.end).ok);
+  const names = new Set<string>();
+  const fitting = masks.filter((m) => {
+    const c = checkGap(text, language, m.start, m.end);
+    if (c.ok && c.name) names.add(m.id);
+    return c.ok;
+  });
   const live = fitting.filter((m) => !isRejected(m)).sort((a, b) => far(a.rating.r) - far(b.rating.r));
   const free = live.filter((m) => !lately.includes(m.id));
 
-  const relevant = free.filter((m) => inRange(m.rating.r, target)).sort((a, b) => b.plays - a.plays)[0];
+  const relevant = free.filter((m) => inRange(m.rating.r, target) && !names.has(m.id)).sort((a, b) => b.plays - a.plays)[0];
   if (relevant) return { mask: relevant, far: far(relevant.rating.r) };
 
   const taken = new Set(masks.map((m) => `${m.start}-${m.end}`));

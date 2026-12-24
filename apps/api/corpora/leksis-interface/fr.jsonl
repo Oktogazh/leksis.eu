@@ -854,13 +854,11 @@
 {"address":855,"text":"Dictionnaire","from":"en","sourceHash":"f12e2c9be9","state":"to-verify"}
 {"address":856,"text":"Le dictionnaire est un projet annexe de Leksis.","from":"en","sourceHash":"76c639199b","state":"to-verify"}
 {"address":857,"text":"Docs","from":"en","sourceHash":"7af023c430","state":"to-verify"}
-{"address":861,"text":"Aide en","from":"en","sourceHash":"bb49a5de9b","state":"to-verify"}
-{"address":862,"text":"Sans aide","from":"en","sourceHash":"70f5ee480a","state":"to-verify"}
-{"address":863,"text":"Voir la traduction","from":"en","sourceHash":"d7e58f523e","state":"to-verify"}
+{"address":861,"text":"Traduction en","from":"en","sourceHash":"e996f3453f","state":"to-verify"}
+{"address":862,"text":"Aucune traduction","from":"en","sourceHash":"97b00b2843","state":"to-verify"}
 {"address":864,"text":"Pas encore de traduction dans cette langue.","from":"en","sourceHash":"6696187e05","state":"to-verify"}
-{"address":865,"text":"Une réponse donnée après avoir vu la traduction ne compte pas : aucun niveau ne bouge.","from":"en","sourceHash":"e0b39d8547","state":"to-verify"}
+{"address":865,"text":"Trouvée avec la traduction, la réponse ne rapporte pas de points. Manquée, elle en coûte.","from":"en","sourceHash":"ee810ac3d8","state":"to-verify"}
 {"address":866,"text":"Votre réponse","from":"en","sourceHash":"d0e869b777","state":"to-verify"}
-{"address":867,"text":"Tapez les lettres manquantes","from":"en","sourceHash":"33aa3fee0d","state":"to-verify"}
 {"address":868,"text":"Vérifier","from":"en","sourceHash":"9d60841e0a","state":"to-verify"}
 {"address":869,"text":"Suivant","from":"en","sourceHash":"1ff57a29d7","state":"to-verify"}
 {"address":870,"text":"Passer","from":"en","sourceHash":"28d03596d2","state":"to-verify"}
@@ -871,27 +869,10 @@
 {"address":875,"text":"Vous êtes hors ligne et aucun exercice n’est en réserve pour cette langue.","from":"en","sourceHash":"30de0e9026","state":"to-verify"}
 {"address":876,"text":"Exercice hors ligne : votre réponse est conservée et sera envoyée au retour de la connexion.","from":"en","sourceHash":"328559136b","state":"to-verify"}
 {"address":877,"text":"Bravo !","from":"en","sourceHash":"e6e76de215","state":"to-verify"}
-{"address":878,"text":"Presque ! À une lettre près : corrigez et vérifiez à nouveau.","from":"en","sourceHash":"cd0878a940","state":"to-verify"}
+{"address":878,"text":"Presque : une lettre d’écart.","from":"en","sourceHash":"da39879b72","state":"to-verify"}
 {"address":879,"text":"Pas tout à fait.","from":"en","sourceHash":"ea3f893fa0","state":"to-verify"}
-{"address":880,"text":"Trouvé avec la traduction : aucun niveau ne bouge.","from":"en","sourceHash":"c236b54725","state":"to-verify"}
-{"address":881,"text":"Mot sauf sa première lettre","from":"en","sourceHash":"5b3be88e34","state":"to-verify"}
-{"address":882,"text":"Partie d’un mot","from":"en","sourceHash":"e83009713c","state":"to-verify"}
-{"address":883,"text":"Une lettre","from":"en","sourceHash":"6a8be84fd0","state":"to-verify"}
+{"address":880,"text":"Trouvé avec la traduction : pas de points.","from":"en","sourceHash":"32a0307a20","state":"to-verify"}
 {"address":884,"text":"Référence : {{corpus}} · adresse {{address}}","from":"en","sourceHash":"41c7eb72e4","state":"to-verify"}
-{"address":885,"text":"Entrée du dictionnaire","from":"en","sourceHash":"6f7f7b2198","state":"to-verify"}
-{"address":886,"text":"Votre niveau en {{language}}","from":"en","sourceHash":"05fbc6d314","state":"to-verify"}
-{"address":887,"text":"± {{rd}} · Glicko-2, jamais sous 0. Un niveau par langue étudiée, quelle que soit la langue d’aide.","from":"en","sourceHash":"8acc8f847f","state":"to-verify"}
-{"address":888,"text":"Les trous de cette phrase","from":"en","sourceHash":"229a04bd21","state":"to-verify"}
-{"address":889,"text":"Affichés une fois que vous avez répondu. Parmi les trous connus proches de votre niveau, on joue celui qui a le plus servi ; s’il n’y en a pas, un nouveau est tiré, et gardé seulement si l’exercice compte. Un trou écarté ne revient jamais.","from":"en","sourceHash":"adebb92c60","state":"to-verify"}
-{"address":890,"text":"éprouvé","from":"en","sourceHash":"db5344cc58","state":"to-verify"}
-{"address":891,"text":"à l’essai","from":"en","sourceHash":"79891e9807","state":"to-verify"}
-{"address":892,"text":"écarté","from":"en","sourceHash":"5d28a90f44","state":"to-verify"}
-{"address":893,"text":"{{kind}} · {{rating}} ± {{rd}} · joué {{plays}} fois","from":"en","sourceHash":"be7b465666","state":"to-verify"}
-{"address":894,"text":"en cours","from":"en","sourceHash":"0db79e63c5","state":"to-verify"}
-{"address":895,"text":"Pourquoi ce changement","from":"en","sourceHash":"1ff35acab9","state":"to-verify"}
-{"address":896,"text":"Répondez pour voir comment le changement est pesé. Une seule erreur sur un trou dont la difficulté est encore incertaine vous coûte peu ; plusieurs bonnes réponses de suite comptent davantage.","from":"en","sourceHash":"2e4596600e","state":"to-verify"}
-{"address":897,"text":"{{before}} → {{after}}. Poids de cet exercice pour vous : {{weight}}.","from":"en","sourceHash":"95b431c1b6","state":"to-verify"}
-{"address":898,"text":"Réponses en attente d’envoi : {{count}}","from":"en","sourceHash":"cb7c5afa0f","state":"to-verify"}
 {"address":899,"text":"Clavier à l’écran","from":"en","sourceHash":"8dc08a0c77","state":"to-verify"}
 {"address":900,"text":"Masquer le clavier","from":"en","sourceHash":"6451862502","state":"to-verify"}
 {"address":901,"text":"Afficher le clavier à l’écran","from":"en","sourceHash":"6145414e3a","state":"to-verify"}
@@ -949,8 +930,6 @@
 {"address":969,"text":"Progrès","from":"en","sourceHash":"4664827f8e","state":"to-verify"}
 {"address":970,"text":"Vous avez écrit","from":"en","sourceHash":"ab8c69ee8e","state":"to-verify"}
 {"address":971,"text":"la réponse était","from":"en","sourceHash":"ffb1d7c082","state":"to-verify"}
-{"address":972,"text":"nouveau trou","from":"en","sourceHash":"328cc6aea8","state":"to-verify"}
-{"address":973,"text":"Nouveau trou, non gardé : trouvé avec la traduction, il ne nous apprend rien.","from":"en","sourceHash":"852c52430f","state":"to-verify"}
 {"address":976,"text":"La réponse était","from":"en","sourceHash":"8d3be2275a","state":"to-verify"}
 {"address":977,"text":"Vos progrès","from":"en","sourceHash":"433a720b7e","state":"to-verify"}
 {"address":978,"text":"Un rayon par langue pratiquée. Le centre vaut 0 ; plus un point en est loin, plus votre niveau dans cette langue est élevé. La fine barre qui traverse chaque point est son incertitude (± RD) : elle se réduit à mesure que vous jouez. Cliquez sur une langue pour voir l’évolution de votre niveau.","from":"en","sourceHash":"8745c41564","state":"to-verify"}
@@ -991,8 +970,8 @@
 {"address":1016,"text":"{{count}} exercice fait sur un autre appareil n’est pas dessiné : la ligne s’arrête au niveau où il a mené.","from":"en","sourceHash":"316a1f22e9","state":"to-verify"}
 {"address":1017,"text":"{{count}} exercices faits sur vos autres appareils ne sont pas dessinés : la ligne s’arrête au niveau où ils ont mené.","from":"en","sourceHash":"79af4e0169","state":"to-verify"}
 {"address":1018,"text":"Jours de pratique","from":"en","sourceHash":"fdc68a6d96","state":"to-verify"}
-{"address":1019,"text":"{{count}} jour d’affilée","from":"en","sourceHash":"8d959039a5","state":"to-verify"}
-{"address":1020,"text":"{{count}} jours d’affilée","from":"en","sourceHash":"dad5e7170c","state":"to-verify"}
+{"address":1019,"text":"Série de {{count}} jour","from":"en","sourceHash":"b6d38e4380","state":"to-verify"}
+{"address":1020,"text":"Série de {{count}} jours","from":"en","sourceHash":"ea8c177928","state":"to-verify"}
 {"address":1021,"text":"Pratiquez aujourd’hui pour continuer la série.","from":"en","sourceHash":"89c2498b0f","state":"to-verify"}
 {"address":1022,"text":"{{count}} jour de pratique depuis un an.","from":"en","sourceHash":"1a2ba33529","state":"to-verify"}
 {"address":1023,"text":"{{count}} jours de pratique depuis un an.","from":"en","sourceHash":"eb14ccf6b9","state":"to-verify"}
@@ -1239,7 +1218,7 @@
 {"address":1315,"text":"Cours · {{count}} de leçons","from":"en","sourceHash":"0b05433085","state":"to-verify"}
 {"address":1319,"text":"{{count}} d’exercices comptés","from":"en","sourceHash":"b153064095","state":"to-verify"}
 {"address":1323,"text":"{{count}} d’exercices faits sur vos autres appareils ne sont pas dessinés : la ligne s’arrête au niveau où ils ont mené.","from":"en","sourceHash":"79af4e0169","state":"to-verify"}
-{"address":1327,"text":"{{count}} de jours d’affilée","from":"en","sourceHash":"dad5e7170c","state":"to-verify"}
+{"address":1327,"text":"Série de {{count}} de jours","from":"en","sourceHash":"ea8c177928","state":"to-verify"}
 {"address":1331,"text":"{{count}} de jours de pratique depuis un an.","from":"en","sourceHash":"eb14ccf6b9","state":"to-verify"}
 {"address":1335,"text":"{{count}} d’exercices","from":"en","sourceHash":"6496b252ce","state":"to-verify"}
 {"address":1339,"text":"{{count}} de leçons ouvertes","from":"en","sourceHash":"bc79998af4","state":"to-verify"}
@@ -1371,7 +1350,6 @@
 {"address":1510,"text":"{{count}} de textes sont gardés dans ce navigateur : connectez-vous pour les publier.","from":"en","sourceHash":"956d3820b3","state":"to-verify"}
 {"address":1514,"text":"{{count}} de textes ont été écrits sur ce navigateur sans compte.","from":"en","sourceHash":"b4534efdcf","state":"to-verify"}
 {"address":1518,"text":"{{count}} de phrases restent à traduire.","from":"en","sourceHash":"c8c93c76b1","state":"to-verify"}
-{"address":1519,"text":"Voir la traduction en : {{language}}","from":"en","sourceHash":"a57bcddff8","state":"to-verify"}
 {"address":1520,"text":"Laquelle est la meilleure ?","from":"en","sourceHash":"2a5ead1aea","state":"to-verify"}
 {"address":1521,"text":"Est-ce juste ?","from":"en","sourceHash":"2180cc4c28","state":"to-verify"}
 {"address":1522,"text":"Affichée","from":"en","sourceHash":"746c248988","state":"to-verify"}
@@ -1715,3 +1693,13 @@
 {"address":1866,"text":"phrase {{n}}","from":"en","sourceHash":"875cbab2cb","state":"to-verify"}
 {"address":1867,"text":"le nom du corpus de ces leçons est déjà celui d’un autre corpus","from":"en","sourceHash":"1f03df2751","state":"to-verify"}
 {"address":1868,"text":"Les phrases des leçons, écrites d’après leurs enregistrements.","from":"en","sourceHash":"228229b275","state":"to-verify"}
+{"address":1869,"text":"Les autres langues arrivent…","from":"en","sourceHash":"28f6469cb7","state":"to-verify"}
+{"address":1870,"text":"Impossible de charger les autres langues : {{message}}","from":"en","sourceHash":"a5caad1a77","state":"to-verify"}
+{"address":1871,"text":"Voici la traduction : réessayez une fois.","from":"en","sourceHash":"c92ba3170e","state":"to-verify"}
+{"address":1872,"text":"Votre connexion a expiré : les derniers jours sont gardés dans ce navigateur jusqu’à ce que vous vous reconnectiez.","from":"en","sourceHash":"d49daf8823","state":"to-verify"}
+{"address":1873,"text":"Se reconnecter","from":"en","sourceHash":"f8fea550fe","state":"to-verify"}
+{"address":1874,"text":"Tamoul, premiers mots","from":"en","sourceHash":"54d60a9f01","state":"to-verify"}
+{"address":1875,"text":"56 mots tamouls de tous les jours avec leur sens en anglais, dans l’ordre du cours « Lire et écrire le tamoul ». Écrits par Claude et pas encore relus par une personne qui parle tamoul : chaque mot est donc marqué « à vérifier ».","from":"en","sourceHash":"8f57db206f","state":"to-verify"}
+{"address":1876,"text":"Leksis, tamoul, premiers mots (écrits par Claude, non relus), 2026.","from":"en","sourceHash":"e14c3840b9","state":"to-verify"}
+{"address":1877,"text":"Lire et écrire le tamoul","from":"en","sourceHash":"a6f9bf7e03","state":"to-verify"}
+{"address":1878,"text":"L’écriture tamoule, lettre par lettre, pour les personnes qui parlent déjà tamoul. En anglais.","from":"en","sourceHash":"1d039238ef","state":"to-verify"}

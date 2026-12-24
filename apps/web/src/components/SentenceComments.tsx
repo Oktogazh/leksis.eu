@@ -1,5 +1,6 @@
 import { useEffect, useId, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
+import { errorText } from "../lib/data-texts";
 import { cleanCommentText, COMMENT_MAX_GRAPHEMES, COMMENTS_LIMIT, commentTextProblem, type SentenceResponse } from "@leksis/types";
 import { useLoginPrompt } from "../auth/LoginPrompt";
 import { useSession } from "../auth/SessionProvider";
@@ -179,6 +180,6 @@ function useFailure(): (err: unknown) => string {
   const { t } = useTranslation();
   return (err) => {
     const reason = reasonOf(err);
-    return reason === "failed" ? t("comments.failed", { message: err instanceof Error ? err.message : String(err) }) : t(`comments.${reason}`);
+    return reason === "failed" ? t("comments.failed", { message: errorText(err) }) : t(`comments.${reason}`);
   };
 }

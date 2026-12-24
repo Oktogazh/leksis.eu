@@ -45,16 +45,14 @@ it (and the reverse for French, Breton and English).
 
 | What happened | Score $s$ | Ratings |
 |---|---|---|
-| Right on the first try, no translation shown | 1 | updated |
-| One letter off on the first try ("almost"): you get a second try | — | nothing counted yet |
-| Right on the second try, after "almost" | ½ | updated |
-| Right, but only after showing the translation | draw | **unchanged** |
-| Wrong | 0 | updated |
+| Right on the first try, from the sentence alone | 1 | updated |
+| Missed or skipped on the first try: you get a second one, with the translation | — | nothing counted yet |
+| Right on the second try, with the translation | draw | **unchanged** |
+| Missed or skipped on the second try | 0 | updated |
+| Missed or skipped, and the sentence has no translation | 0 | updated |
 
-"One letter off" means a Levenshtein distance of 1 counted in grapheme clusters (what a reader
-sees as one character), only on a hidden word of three or more graphemes, and only for the
-"word minus its first letter" mask: when you are asked for one letter or a piece of a word,
-there is no "almost".
+Half a point, ½, was given until 2026-12-24 to an answer one letter off, corrected on a second try. No round gives it any
+more, but the equations below still hold it for the rounds of that time.
 
 The translation also feeds a mask's **relevance** score, which decides whether the mask tests
 anything at all: a mask found only with the translation scores −1 (it was guessed from the

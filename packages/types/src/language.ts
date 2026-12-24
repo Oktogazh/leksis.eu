@@ -7,6 +7,31 @@ import type { Grammar } from "./grammar.js";
 /** AT Proto collection NSID for language records. */
 export const LEKSIS_LANGUAGE_COLLECTION = "eu.leksis.language";
 
+/** An on-screen keyboard; the space, delete and enter keys are the application's. */
+export interface LanguageKeyboard {
+  /** What it is called, in the language itself. */
+  name?: string;
+  /** Rows from top to bottom, the keys of each separated by one space. A key may write several characters. */
+  rows: string[];
+}
+
+/** What the lexicon allows; `keys` is the most a phone can show in one row. */
+export const KEYBOARD_LIMITS = { keyboards: 4, rows: 8, keys: 16 } as const;
+
+/** Whether a record's `keyboards` can be shown as they are. Absent is not asked here. */
+export function isValidKeyboards(value: unknown): value is LanguageKeyboard[] {
+  if (!Array.isArray(value) || value.length > KEYBOARD_LIMITS.keyboards) return false;
+  return value.every((k: unknown) => {
+    if (typeof k !== "object" || k === null) return false;
+    const { name, rows } = k as Record<string, unknown>;
+    if (name !== undefined && typeof name !== "string") return false;
+    if (!Array.isArray(rows) || rows.length === 0 || rows.length > KEYBOARD_LIMITS.rows) return false;
+    const keys = rows.map((row: unknown) => (typeof row === "string" ? row.split(" ") : [""]));
+    // An empty key is a double space, or a space at an end. The same key twice in a row is a mistake.
+    return keys.every((row) => row.length <= KEYBOARD_LIMITS.keys && !row.includes("") && new Set(row).size === row.length);
+  });
+}
+
 /** A language's name written in another (or its own) language. */
 export interface LanguageTranslation {
   /** BCP 47 tag of the language this name is written in. */
@@ -38,6 +63,8 @@ export interface LeksisLanguageRecord {
    * the whole cascade consistent.
    */
   grammar?: Grammar;
+  /** On-screen keyboards for this language, the preferred one first (ADR-0022 §14). */
+  keyboards?: LanguageKeyboard[];
   createdAt: string;
 }
 

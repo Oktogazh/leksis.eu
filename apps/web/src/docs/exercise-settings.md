@@ -38,7 +38,8 @@ A new gap is drawn **at random**, among those whose starting difficulty is in yo
 [Which gap you play](#which-gap-you-play)), in three steps:
 
 1. a random **word** of the sentence (in a script without spaces, a random character instead);
-2. a random **number of letters** to hide, from one to all but one of the word's letters;
+2. a random **number of letters** to hide, from one to all but one of the word's letters. The fewer, the likelier:
+   hiding one letter is twice as likely as hiding two, and three times as likely as hiding three;
 3. a random **start**, so that the hidden letters fit in the word.
 
 A step only offers what leads to a gap in the range. Every place in a word is possible at every level; the
@@ -63,6 +64,10 @@ k = \operatorname{clamp}\left(\frac{r - {{LEARNING_SETTINGS.longWords.from}}}{{{
 ```
 
 At level 900, a word of ten letters is twice as likely as one of five; at 1500, four times.
+
+**Names are hardly ever hidden**, since nobody can work out a family name from the sentence. A word that starts with a capital
+is taken for a name, except at the start of a sentence, in a text written all in capitals, and in the languages that give every
+noun a capital, like German. It weighs {{LEARNING_SETTINGS.nameWeight}} times as much as another word in the draw.
 
 The gap's kind is read off its shape:
 
@@ -145,8 +150,8 @@ Every mask is in one of three states.
 Trial and proven masks are played alike: what counts is how often a mask was played.
 
 **Relevance** counts how often the translation decided the round: −1 each time a learner
-found the gap only after showing the translation (the gap was guessed from the meaning), +1
-each time a learner missed it even with the translation shown (it tested real knowledge of
+found the gap only at the second try, with the translation (the gap was guessed from the meaning), +1
+each time a learner missed it even with the translation (it tested real knowledge of
 the language). A mask that keeps being guessed from the translation teaches nothing, so it
 fails.
 
@@ -184,6 +189,7 @@ A stored mask is **relevant** for you when:
 
 - its rating is in your range;
 - it was **never rejected**: one learner reporting it is enough to remove it for everyone;
+- it is not on a word taken for a name;
 - you have not played it in your last {{LEARNING_SETTINGS.maskWindow}} rounds in the language.
 
 You play, in this order:
@@ -198,9 +204,9 @@ So the length of a new gap follows your level. On ordinary French sentences with
 
 | Level | 1 letter | 2 | 3 | 4 or more | holding the first letter |
 |---|---|---|---|---|---|
-| 200 | 88 % | 12 % | 0 % | 0 % | 24 % |
-| 300 | 0 % | 66 % | 30 % | 4 % | 21 % |
-| 400 | 0 % | 19 % | 44 % | 37 % | 31 % |
+| 200 | 92 % | 8 % | 0 % | 0 % | 24 % |
+| 300 | 0 % | 74 % | 24 % | 3 % | 21 % |
+| 400 | 0 % | 20 % | 46 % | 34 % | 30 % |
 | 500 | 0 % | 0 % | 10 % | 90 % | 42 % |
 | 600 | 0 % | 0 % | 0 % | 100 % | 49 % |
 
@@ -209,7 +215,7 @@ sentence gathers masks of many difficulties.
 
 A new gap is not stored before you answer. It is sent with your answer, checked by the server,
 and stored only if the round is **rated**: its first rating is the outcome of that round. A gap
-you find only after showing the translation is a draw, which says nothing about it: it is not
+you find only with the translation is a draw, which says nothing about it: it is not
 stored at all. A gap you report after the correction is stored as **failed** in every case, so
 it is never drawn again. A sentence whose document already holds {{LEARNING_SETTINGS.maxMasks}} masks gets no new one.
 
@@ -218,7 +224,7 @@ was often replaced by a new one. The order above replaces both.
 
 ## Saying what is wrong
 
-After every answer, right or wrong, the line **"Something wrong with this exercise?"** opens a list of reasons.
+Once the answer is shown, whether you found it or not, the line **"Something wrong with this exercise?"** opens a list of reasons.
 Choosing one records it with your answer; one reason can be given per round.
 
 | Reason | What it means | What it does |
@@ -291,21 +297,33 @@ harder gaps are known.
 Normal play draws from every **certified** corpus that has your studied language, including
 the sentences of private plugins (see [plugins](/docs/plugins)).
 
-## The hint
+## The translation
 
-The translation is shown in the first of these languages that has one: the one you chose under "Hint
-in", which is remembered; inside a course, the one its lessons are written in; the language of the
+A round has up to three steps:
+
+1. **The sentence alone.** Nothing says whether it has a translation.
+2. **After a miss or "Skip", a second try, with the translation.** Found then, the round is a draw: neither your rating nor the
+   mask's moves. Missed again, it is an ordinary loss: your rating goes down, the mask's goes up. Either way the mask's
+   relevance changes (see above).
+3. **The answer**, and only there the means to say that something is wrong.
+
+A sentence without a translation goes from the first step to the last: a miss is a loss at once.
+
+The translation is shown in the first of these languages that has one: the one you chose under the
+translation, which is remembered; inside a course, the one its lessons are written in; the language of the
 interface; those you say you know; those of your browser; then any other. When your choice has none for
 a sentence, the page says so and offers the other one. The server finds a translation by following
 translation links between sentences, at most two steps away (through the corpus's source language, for
-example). Showing it is always allowed. A gap you then find is a draw: neither your rating nor the mask's moves. A gap you miss even with it is an ordinary
-loss. Either way the mask's relevance changes (see above).
+example).
+
+Until 2026-12-24, the translation was behind a button from the start, and an answer one letter off gave a second try worth half
+a point.
 
 ## Your rating, the virtual keyboard, playing offline
 
 - One rating per **studied language**, not per pair of studied and hint languages.
 - A virtual keyboard is offered for languages that have a layout (Ukrainian, Russian, French
-  and Breton for now); a language's record will later be able to carry its own keyboards.
+  and Breton for now), and for any language whose record declares its own keyboard.
 - On a computer it shows at once. On a touch screen the device's own keyboard comes first: tap the
   sentence to open it. Ours stays closed until you ask for it, which is remembered for that language on that
   device; the two never show together.

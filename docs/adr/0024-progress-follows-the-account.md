@@ -110,3 +110,14 @@ stopped a 501st from being written. That record could then not be read again, so
    takes 70 to 100 bytes: 1,000 fit everywhere, about 10,000 on a recent server.
 5. **Beyond that, nothing is cut**: the server refuses (413), the record stays as it was, the practice days are
    saved, and the progress page says that the latest changes are in this browser only. It is tried again at each save.
+
+## Amendment — 2026-12-23: logging out
+
+Asked by Alan: after logging out, Learn could still be reached. Replaces the last sentence of decision 5, and the end of
+the second consequence.
+
+1. **Logged out, the browser is nobody's.** The account's session, its reserve and its unsent answers stay stored under the
+   account's name, out of the pages. They are not erased, since answers given offline would be lost.
+2. **Someone logged out who plays gets a session of their own**, and may add a course.
+3. **At the next login that session joins the account's**, by the merge of decision 6, as another device would.
+4. A login that could not be checked (offline, server down) is not a logout: nothing changes on the pages.

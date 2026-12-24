@@ -3,8 +3,6 @@ import { useTranslation } from "react-i18next";
 import { practiceDate, practiceLevel, practiceStreak, practiceWeeks, shiftPracticeDate, type PracticeDay, type PracticeDays } from "@leksis/types";
 import { useLoginPrompt } from "../auth/LoginPrompt";
 import { choosePractice, chooseProgress, onPracticeChange, practiceView, withdrawPractice } from "../lib/practice";
-import { progressPath } from "../lib/routes";
-import { Link } from "./Link";
 
 const usePractice = () => useSyncExternalStore(onPracticeChange, practiceView);
 
@@ -30,22 +28,6 @@ function useToday(): string {
   }, []);
   return today;
 }
-
-/** Days in a row, on the home page. Nothing when there are none: missing a day costs nothing. */
-export function PracticeStreak() {
-  const { t } = useTranslation();
-  const streak = practiceStreak(usePractice().days, useToday());
-  if (!streak.days) return null;
-  return (
-    <p className="mb-4 flex flex-wrap items-baseline gap-x-3 text-sm text-content-muted">
-      <Link href={progressPath()} className="font-semibold text-content hover:text-primary hover:underline">
-        {t("practice.streak", { count: streak.days })}
-      </Link>
-      {!streak.today && <span>{t("practice.streakToday")}</span>}
-    </p>
-  );
-}
-
 /**
  * Asked before anything is saved on the learner's account, since a PDS is public. On the home
  * page it waits until there is something to save; `always` shows it before that.
@@ -236,7 +218,7 @@ function Grid({ days, weeks, today }: { days: PracticeDays; weeks: string[][]; t
 /** Where the days are kept, and how to change it. */
 function Place({ onDone }: { onDone: () => void }) {
   const { t } = useTranslation();
-  const { place, failed, saved, progress, progressSaved, progressTooLarge } = usePractice();
+  const { place, failed, expired, saved, progress, progressSaved, progressTooLarge } = usePractice();
   const { requestLogin } = useLoginPrompt();
   const [step, setStep] = useState<"idle" | "confirm" | "removing" | "error">("idle");
   if (place === "ask" || place === "loading") return null;
@@ -281,9 +263,14 @@ function Place({ onDone }: { onDone: () => void }) {
   return (
     <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm text-content-muted">
       <p>
-        {t(place === "agreed" ? (failed ? "practice.place.failed" : progress === "agreed" ? (progressTooLarge ? "practice.place.tooLarge" : "practice.place.agreed") : "practice.place.daysOnly") : place === "refused" ? "practice.place.refused" : "practice.place.browser")}
+        {t(place === "agreed" ? (expired ? "practice.place.expired" : failed ? "practice.place.failed" : progress === "agreed" ? (progressTooLarge ? "practice.place.tooLarge" : "practice.place.agreed") : "practice.place.daysOnly") : place === "refused" ? "practice.place.refused" : "practice.place.browser")}
         {place === "refused" && saved > 0 && ` ${t("practice.place.stillSaved", { count: saved })}`}
       </p>
+      {place === "agreed" && expired && (
+        <button type="button" onClick={() => requestLogin(t("practice.place.loginReason"))} className={link}>
+          {t("practice.place.loginAgain")}
+        </button>
+      )}
       {place === "browser" && (
         <button type="button" onClick={() => requestLogin(t("practice.place.loginReason"))} className={link}>
           {t("practice.place.login")}

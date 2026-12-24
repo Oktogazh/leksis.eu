@@ -38,11 +38,14 @@ export const fitsRules = (text: string, language: string, m: Pick<Mask, "start" 
   checkGap(text, language, m.start, m.end).ok;
 
 /**
- * Score an answer (ADR-0021 "understand, not guess" scoring, kept):
- *  - right, first try, no translation shown → 1; right on the second try after "almost" → 0.5;
+ * Score an answer (ADR-0021 "understand, not guess" scoring; the steps since 2026-12-24, ADR-0022):
+ *  - right without the translation → 1;
+ *  - missed or skipped without it, when there is one (`retry`) → "retry": nothing counted, it is shown and
+ *    the learner tries again;
  *  - right only with the translation shown → a draw (null): ratings unchanged, relevance −1;
- *  - one grapheme off on the first try, no translation → "almost": nothing counted, try again;
  *  - otherwise wrong → 0, and relevance +1 if the translation was shown (it tested knowledge).
+ * `retry` undefined: a page opened before these steps. There, one grapheme off on the first try is "almost",
+ * and right on the second one → 0.5.
  */
 export function scoreAnswer(
   mask: Pick<Mask, "kind" | "answers">,
@@ -50,6 +53,7 @@ export function scoreAnswer(
   language: string,
   attempt: 1 | 2,
   hintShown: boolean,
+  retry?: boolean,
 ): { verdict: AttemptVerdict; score: 1 | 0.5 | 0 | null; relevance: -1 | 0 | 1 } {
   const base = language.split("-")[0] ?? language;
   const c = comparer(answer, mask.answers, base, mask.kind !== "word-minus-first");
@@ -57,7 +61,8 @@ export function scoreAnswer(
     if (hintShown) return { verdict: "correct", score: null, relevance: -1 };
     return { verdict: "correct", score: attempt === 2 ? 0.5 : 1, relevance: 0 };
   }
-  if (c.presque && attempt === 1 && !hintShown) return { verdict: "almost", score: null, relevance: 0 };
+  if (retry && attempt === 1 && !hintShown) return { verdict: "retry", score: null, relevance: 0 };
+  if (retry === undefined && c.presque && attempt === 1 && !hintShown) return { verdict: "almost", score: null, relevance: 0 };
   return { verdict: "wrong", score: 0, relevance: hintShown ? 1 : 0 };
 }
 

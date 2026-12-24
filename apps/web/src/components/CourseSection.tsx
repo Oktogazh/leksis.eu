@@ -96,6 +96,7 @@ function Course({ course, isPrivate, isOwner }: { course: CourseView; isPrivate:
   const done = lessons.filter((l) => ownEntry(state.done, l.id) !== undefined);
   const next = nextLesson(lessons, state.done);
   const every = rhythm?.every ?? "free";
+  const practisable = done.some((l) => l.sentences > 0);
 
   return (
     <section className="space-y-4">
@@ -121,7 +122,7 @@ function Course({ course, isPrivate, isOwner }: { course: CourseView; isPrivate:
                     {t(done.length ? "course.continue" : "course.start", { n: lessons.indexOf(next) + 1 })}
                   </Link>
                 )}
-                {done.length > 0 && (
+                {practisable && (
                   <Link href={paths.playPath(course.teaches, plugin)} className={next ? SECONDARY : PRIMARY}>
                     {t("course.practise")}
                   </Link>
@@ -131,7 +132,7 @@ function Course({ course, isPrivate, isOwner }: { course: CourseView; isPrivate:
                 </button>
               </div>
               <p className="mt-3 text-sm text-content-muted">
-                {t("course.progress", { done: done.length, total: lessons.length })} {t(done.length ? "course.practiseNote" : "course.practiseLater")}
+                {t("course.progress", { done: done.length, total: lessons.length })} {t(practisable ? "course.practiseNote" : done.length ? "course.closed.noSentence" : "course.practiseLater")}
               </p>
               {error && <p role="alert" className="mt-2 text-sm text-danger">{t("course.saveError", { message: error })}</p>}
             </>

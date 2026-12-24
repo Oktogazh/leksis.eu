@@ -19,6 +19,7 @@ import {
   learnerTarget,
   CONTEST_REASONS,
   LEARNING_SETTINGS,
+  UNFINISHED,
   gapStart,
   normalizeLanguageTag,
   ownEntry,
@@ -491,7 +492,7 @@ export class LearningService {
       const learner = (await this.db.collection("learners").document(l._key)) as LearnerDoc & { _rev: string };
       const st = this.languageState(learner, language);
 
-      const s = scoreAnswer(mask, answer, language, attemptNo, hintShown);
+      const s = scoreAnswer(mask, answer, language, attemptNo, hintShown, typeof body?.retry === "boolean" ? body.retry : undefined);
       let learnerAfter = st.rating;
       let maskAfter = mask.rating;
       let weight = 0;
@@ -502,7 +503,7 @@ export class LearningService {
         if (!st.unconfirmed) maskAfter = round.mask.after;
         weight = round.learner.weight;
       }
-      const counted = s.verdict !== "almost";
+      const counted = !UNFINISHED.includes(s.verdict);
       const updated: Mask = {
         ...mask,
         rating: maskAfter,
@@ -561,7 +562,7 @@ export class LearningService {
           stored: store,
           verdict: s.verdict,
           score: s.score,
-          solution: s.verdict === "almost" ? null : mask.answers[0] ?? null,
+          solution: counted ? mask.answers[0] ?? null : null,
           learner: { before: st.rating, after: learnerAfter, weight },
           mask: { before: mask.rating, after: maskAfter, state: updated.state },
         };
@@ -596,7 +597,7 @@ export class LearningService {
     for (let i = 0; i < 10; i++) {
       const a = (await attempts.document(attemptKey, { graceful: true })) as (AttemptDoc & { _rev: string }) | null;
       if (!a || a.learner !== l._key) throw new LearnError(404, "attempt not found");
-      if (a.verdict === "almost") throw new LearnError(409, "only a finished round can be contested");
+      if (UNFINISHED.includes(a.verdict)) throw new LearnError(409, "only a finished round can be contested");
       if (a.verdict === "correct" && reason === "alternative") throw new LearnError(409, "the answer was accepted");
       if (a.contested) throw new LearnError(409, "this round was already contested");
       const learner = (await this.db.collection("learners").document(l._key)) as LearnerDoc & { _rev: string };

@@ -11,7 +11,7 @@
 // Nothing here asks the platform where to cut (`Intl.Segmenter`): its answer changes with the browser.
 
 import { graphemes } from "./graphemes.js";
-import type { MaskKind } from "./learning.js";
+import { LEARNING_SETTINGS, type MaskKind } from "./learning.js";
 import { spellingOf } from "./spelling.js";
 
 /** A run of letters between spaces and punctuation, as grapheme indices [start, end). */
@@ -63,6 +63,28 @@ interface Word extends WordRun {
   letters: Letter[];
   /** It holds a digit: numbers are not language. */
   digit: boolean;
+  /** It starts with a capital that its place does not explain: most often a name, which nobody can work out. */
+  name: boolean;
+}
+
+const CAPITAL = /^[\p{Lu}\p{Lt}]/u;
+const LOWERCASE = /\p{Ll}/u;
+/** Between two words: the second one starts a sentence, or what is quoted after a colon. */
+const SENTENCE_START = /[.!?…:։\n]/;
+
+/** Marks the names. Nothing is said of a text all in capitals, nor of a language that gives every noun one. */
+function markNames(g: readonly string[], words: Word[], language: string): Word[] {
+  if (spellingOf(language).capitalNouns || !LOWERCASE.test(g.join(""))) return words;
+  const capital = (w: Word) => w.letters.length > 0 && CAPITAL.test(g[w.letters[0]!.start]!);
+  words.forEach((w, i) => {
+    const last = words[i - 1];
+    if (!last || !capital(w)) return;
+    const between = g.slice(last.end, w.start).join("");
+    // "M. Dupont", "J. R. Tolkien": the full stop of a short form ends no sentence.
+    const shortened = between.startsWith(".") && capital(last) && last.letters.length <= 3;
+    w.name = shortened || !SENTENCE_START.test(between);
+  });
+  return words;
 }
 
 /** The words of a text, cut at everything that is neither a letter nor a digit, and where a script with spaces meets one without. */
@@ -81,12 +103,12 @@ function wordsOf(g: readonly string[], language: string): Word[] {
     // A digit goes with what it touches; digits alone become what follows them.
     const spaced = letter ? !UNSPACED.test(g[i]!) : (word?.spaced ?? true);
     if (word && !word.letters.length) word.spaced = spaced;
-    if (word?.spaced !== spaced) out.push((word = { start: i, end: i, spaced, letters: [], digit: false }));
+    if (word?.spaced !== spaced) out.push((word = { start: i, end: i, spaced, letters: [], digit: false, name: false }));
     if (letter) word.letters.push(letter);
     word.digit ||= digit;
     i = word.end = letter?.end ?? i + 1;
   }
-  return out;
+  return markNames(g, out, language);
 }
 
 /** The runs of letters (and digits) of the text, each marked spaced or not. */
@@ -94,8 +116,8 @@ export const wordRuns = (text: string, language: string): WordRun[] =>
   wordsOf(graphemes(text), language).map(({ start, end, spaced }) => ({ start, end, spaced }));
 
 export type GapCheck =
-  /** `hidden` of the word's `letters` are in the gap. */
-  | { ok: true; kind: MaskKind; answers: string[]; run: WordRun; hidden: number; letters: number }
+  /** `hidden` of the word's `letters` are in the gap. `name`: the word looks like a name (`markNames`). */
+  | { ok: true; kind: MaskKind; answers: string[]; run: WordRun; hidden: number; letters: number; name: boolean }
   | { ok: false; reason: string };
 
 /**
@@ -113,12 +135,12 @@ export function checkGap(text: string, language: string, start: number, end: num
   if (start < 0 || end > g.length || start >= end) return { ok: false, reason: "range out of the text" };
   const found = wordsOf(g, language).find((r) => r.start <= start && end <= r.end);
   if (!found) return { ok: false, reason: "range is not inside one word" };
-  const { letters, digit, ...run } = found;
+  const { letters, digit, name, ...run } = found;
   const hidden = g.slice(start, end).join("");
   if (!run.spaced) {
     if (end - start !== 1) return { ok: false, reason: "a script written without spaces hides one character" };
     if (DIGIT.test(hidden)) return { ok: false, reason: "digits are never hidden" };
-    return { ok: true, kind: "letter", answers: [hidden], run, hidden: 1, letters: 1 };
+    return { ok: true, kind: "letter", answers: [hidden], run, hidden: 1, letters: 1, name };
   }
   if (digit) return { ok: false, reason: "a word holding a digit is never masked" };
   if (letters.length < 2) return { ok: false, reason: "word too short to mask" };
@@ -129,7 +151,7 @@ export function checkGap(text: string, language: string, start: number, end: num
   if (count >= letters.length) return { ok: false, reason: "at least one letter of the word stays visible" };
   const kind = gapKind(letters, first, count);
   const word = g.slice(run.start, run.end).join("");
-  return { ok: true, kind, answers: kind === "word-minus-first" ? [hidden, word] : [hidden], run, hidden: count, letters: letters.length };
+  return { ok: true, kind, answers: kind === "word-minus-first" ? [hidden, word] : [hidden], run, hidden: count, letters: letters.length, name };
 }
 
 /** The kind of an allowed gap in a word, read off its shape. */
@@ -143,21 +165,23 @@ export interface DrawnGap {
   gap: { kind: MaskKind; start: number; end: number };
   hidden: number;
   letters: number;
+  /** The word looks like a name. */
+  name: boolean;
 }
 
 /** Every gap the rules allow in a text, word by word. In a run without spaces, each character stands for a word. */
 export function gapsByWord(text: string, language: string): DrawnGap[][] {
   const out: DrawnGap[][] = [];
-  for (const { spaced, digit, letters: word } of wordsOf(graphemes(text), language)) {
+  for (const { spaced, digit, name, letters: word } of wordsOf(graphemes(text), language)) {
     if (!spaced) {
-      for (const { start, end } of word) out.push([{ gap: { kind: "letter", start, end }, hidden: 1, letters: 1 }]);
+      for (const { start, end } of word) out.push([{ gap: { kind: "letter", start, end }, hidden: 1, letters: 1, name }]);
       continue;
     }
     if (word.length < 2 || digit) continue;
     const gaps: DrawnGap[] = [];
     for (let hidden = 1; hidden < word.length; hidden++) {
       for (let first = 0; first + hidden <= word.length; first++) {
-        gaps.push({ gap: { kind: gapKind(word, first, hidden), start: word[first]!.start, end: word[first + hidden - 1]!.end }, hidden, letters: word.length });
+        gaps.push({ gap: { kind: gapKind(word, first, hidden), start: word[first]!.start, end: word[first + hidden - 1]!.end }, hidden, letters: word.length, name });
       }
     }
     out.push(gaps);
@@ -166,18 +190,21 @@ export function gapsByWord(text: string, language: string): DrawnGap[][] {
 }
 
 /**
- * One of these gaps: a random word, then a random number of hidden letters, then a random place.
+ * One of these gaps: a random word, then how many of its letters are hidden, then a random place.
+ * Shorter gaps are likelier: hiding one letter is twice as likely as two, three times as likely as three.
  * `longer`: how much longer words are preferred. 0, all alike; 1, twice the letters, twice the chance;
- * 2, four times.
+ * 2, four times. A word that looks like a name is `nameWeight` times as likely as another.
  */
 export function pickGap(words: readonly (readonly DrawnGap[])[], rng: () => number = Math.random, longer = 0): DrawnGap | null {
   const one = <T>(xs: readonly T[]): T => xs[Math.floor(rng() * xs.length)]!;
   const able = words.filter((w) => w.length > 0);
   if (!able.length) return null;
-  const weights = able.map((w) => w[0]!.letters ** longer);
-  let at = rng() * weights.reduce((a, b) => a + b, 0);
-  const word = able[weights.findIndex((w) => (at -= w) < 0)] ?? able.at(-1)!;
-  const hidden = one([...new Set(word.map((d) => d.hidden))]);
+  const weighted = <T>(xs: readonly T[], weight: (x: T) => number): T => {
+    let at = rng() * xs.reduce((sum, x) => sum + weight(x), 0);
+    return xs.find((x) => (at -= weight(x)) < 0) ?? xs.at(-1)!;
+  };
+  const word = weighted(able, (w) => w[0]!.letters ** longer * (w[0]!.name ? LEARNING_SETTINGS.nameWeight : 1));
+  const hidden = weighted([...new Set(word.map((d) => d.hidden))], (n) => 1 / n);
   return one(word.filter((d) => d.hidden === hidden));
 }
 

@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "id": "ta-first-words",
+  "title": "Tamil, first words",
+  "summary": "56 everyday Tamil words with their English meaning, in the order of the course “Read and write Tamil”. Written by Claude and not yet read by a Tamil speaker, so every word is marked to verify.",
+  "licence": "CC-BY-SA-4.0",
+  "citation": "Leksis, Tamil, first words (written by Claude, unreviewed), 2026.",
+  "version": "1.0.0",
+  "sourceLanguage": "ta",
+  "addresses": 56,
+  "description": [
+    1,
+    3
+  ],
+  "plugin": {
+    "id": "tamil-first-words",
+    "title": "Read and write Tamil",
+    "summary": "The Tamil script, letter by letter, for people who already speak Tamil. In English.",
+    "visibility": "public",
+    "price": null
+  },
+  "files": {
+    "ta": "ta.jsonl",
+    "en": "en.jsonl"
+  }
+}

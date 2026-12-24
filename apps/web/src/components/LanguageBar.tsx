@@ -11,8 +11,10 @@ import { fetchMe, localState, onLocalChange, playedLanguages } from "../lib/lear
  * `picker`, on Play: a plus before the row opens the list of all languages, and is a cross while it
  * is open. The current language is then always in the row, played or not.
  */
-export function LanguageBar({ current, onSelect, picker }: {
+export function LanguageBar({ current, onSelect, picker, only }: {
   current: string | null;
+  /** On Learn: the languages of the courses added, played or not. A single one needs no row. */
+  only?: readonly string[];
   onSelect: (language: string) => void;
   picker?: { open: boolean; onToggle: () => void; button: RefObject<HTMLButtonElement> };
 }) {
@@ -29,7 +31,8 @@ export function LanguageBar({ current, onSelect, picker }: {
   }, []);
 
   const played = secret && me ? playedLanguages(me).sort((a, b) => (b.lastPlayedAt ?? "").localeCompare(a.lastPlayedAt ?? "")) : [];
-  const rows = played.map((x) => ({ language: x.language, level: x.rating.r as number | undefined }));
+  const all = played.map((x) => ({ language: x.language, level: x.rating.r as number | undefined }));
+  const rows = only ? [...all.filter((x) => only.includes(x.language)), ...only.filter((l) => !all.some((x) => x.language === l)).map((language) => ({ language, level: undefined }))] : all;
   // Its level is known once a first exercise has come.
   if (picker && current && !rows.some((x) => x.language === current)) rows.unshift({ language: current, level: ratings[current]?.r });
   const order = rows.map((x) => x.language).join(" ");
@@ -40,7 +43,7 @@ export function LanguageBar({ current, onSelect, picker }: {
     if (ul && li) ul.scrollTo({ left: li.offsetLeft - (ul.clientWidth - li.offsetWidth) / 2 });
   }, [current, order]);
 
-  if (!rows.length && !picker) return null;
+  if (!picker && rows.length < (only ? 2 : 1)) return null;
   return (
     <nav aria-label={t("learn.barLabel")} className={picker ? "mb-3 flex items-start gap-1.5" : "mb-5"}>
       {picker && (
@@ -51,11 +54,14 @@ export function LanguageBar({ current, onSelect, picker }: {
           aria-label={t("learn.addLanguage")}
           title={t("learn.addLanguage")}
           aria-expanded={picker.open}
-          className={`my-1 inline-flex h-[2.125rem] w-[2.125rem] shrink-0 items-center justify-center rounded-full border text-xl leading-none text-primary hover:border-primary focus:outline-none focus:ring-2 ${
+          className={`my-1 inline-flex h-[2.125rem] w-[2.125rem] shrink-0 items-center justify-center rounded-full border text-primary hover:border-primary focus:outline-none focus:ring-2 ${
             picker.open ? "border-primary bg-primary/10" : "bg-surface"
           }`}
         >
-          <span aria-hidden>{picker.open ? "×" : "+"}</span>
+          {/* Drawn, not typed: a font places "+" and "×" off the middle of the circle. */}
+          <svg aria-hidden viewBox="0 0 16 16" className={`h-4 w-4 ${picker.open ? "rotate-45" : ""}`} fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round">
+            <path d="M8 2.5v11M2.5 8h11" />
+          </svg>
         </button>
       )}
       <ul ref={list} className={`relative flex gap-2 overflow-x-auto py-1 sm:mx-0 sm:flex-wrap sm:px-0 ${picker ? "-mr-4 min-w-0 flex-1 pl-0.5 pr-4" : "-mx-4 px-4"}`}>

@@ -94,7 +94,9 @@ const UKRAINIAN = { language: "uk", text: "Я люблю тебе.", mask: { ...
 const ARABIC = { language: "ar", text: "هذا كتاب جديد.", mask: { ...mask, id: "word-part:5-7", start: 5, end: 7, answers: ["تا"] } };
 const JAPANESE = { language: "ja", text: "本を読む。", mask: { ...mask, id: "letter:2-3", kind: "letter", start: 2, end: 3, answers: ["読"] } };
 let drawn: typeof BRETON = BRETON;
-let sent: { answer: string; try: number }[] = [];
+let sent: { answer: string; try: number; hintShown: boolean; retry: boolean }[] = [];
+/** The sentence has no translation. */
+let untranslated = false;
 let said: { reason: string; keep?: boolean }[] = [];
 let read: URLSearchParams[] = [];
 let refuse = false;
@@ -111,16 +113,19 @@ const answers = (path: string, body: string | undefined): unknown => {
   if (path.startsWith("/learn/next"))
     return {
       item: { kind: "segment", key: "k1", language: drawn.language, text: drawn.text, origin: { corpus: "br-fluens", address: 1 }, difficulty: null },
-      exercise: { text: drawn.text, masks: bare ? [] : [drawn.mask] }, hint: { language: "fr", text: "Maintenant j’ai envie d’apprendre." },
+      exercise: { text: drawn.text, masks: bare ? [] : [drawn.mask] }, hint: untranslated ? null : { language: "fr", text: "Maintenant j’ai envie d’apprendre." },
       learner: { rating: rating(300), plays: 0 }, lately: [],
     };
   if (path === "/learn/attempts") {
-    const attempt = JSON.parse(body!) as { answer: string; try: number };
+    const attempt = JSON.parse(body!) as (typeof sent)[number];
     sent.push(attempt);
+    // As apps/api/src/learning/masks.ts scores it.
     const right = attempt.answer === "oant";
+    const again = !right && attempt.retry;
+    const score = again || (right && attempt.hintShown) ? null : right ? 1 : 0;
     return {
-      attempt: "a1", exercise: "s:k1", maskId: mask.id, stored: true, verdict: right ? "correct" : "wrong", score: right ? 1 : 0, solution: "oant",
-      learner: { before: rating(300), after: rating(right ? 309 : 273), weight: 1 }, mask: { before: rating(100), after: rating(95), state: "proven" },
+      attempt: "a1", exercise: "s:k1", maskId: mask.id, stored: true, verdict: right ? "correct" : again ? "retry" : "wrong", score, solution: again ? null : "oant",
+      learner: { before: rating(300), after: rating(score === null ? 300 : right ? 309 : 273), weight: 1 }, mask: { before: rating(100), after: rating(95), state: "proven" },
     };
   }
   if (path === "/learn/attempts/a1/contest") {
@@ -202,7 +207,7 @@ beforeEach(() => {
   read = [];
   refuse = false;
   gone = crowded = false;
-  bare = false;
+  bare = untranslated = false;
   played = {};
   drawn = BRETON;
   device(null);
@@ -248,16 +253,23 @@ async function open(language: "en" | "fr") {
   await page.act(async () => root!.render(page.createElement(page.LoginPromptProvider, { children: page.createElement(page.PlayPage, { course: null }) })));
   await wait();
 }
+/** A wrong answer twice, or a skip twice: the second time with the translation. */
+async function missTwice(value = "") {
+  for (let i = 0; i < 2; i++) {
+    if (value) await type(value);
+    await click(buttons()[0]!);
+  }
+}
 
 const SAID = {
-  en: { skip: "Skip", check: "Check", next: "Next", show: "Show the translation", plus: "Practise another language", right: "Right!", wrong: "Not quite.", report: "Something wrong with this exercise?", gone: ["Fill the gap", "Items come at random", "See the courses", "Studying"] },
-  fr: { skip: "Passer", check: french["learn.check"]!, next: "Suivant", show: french["learn.showHint"]!, plus: "Pratiquer une autre langue", right: french["learn.correct"]!, wrong: french["learn.wrong"]!, report: french["learn.report.open"]!, gone: ["Complétez le mot", "Les phrases sont tirées", "Voir les cours", "Langue étudiée"] },
+  en: { skip: "Skip", check: "Check", next: "Next", second: "Here is the translation", noPoints: "no points", plus: "Practise another language", right: "Right!", wrong: "Not quite.", report: "Something wrong with this exercise?", gone: ["Fill the gap", "Items come at random", "See the courses", "Studying"] },
+  fr: { skip: "Passer", check: french["learn.check"]!, next: "Suivant", second: french["learn.second"]!, noPoints: "pas de points", plus: "Pratiquer une autre langue", right: french["learn.correct"]!, wrong: french["learn.wrong"]!, report: french["learn.report.open"]!, gone: ["Complétez le mot", "Les phrases sont tirées", "Voir les cours", "Langue étudiée"] },
 };
 
 for (const language of ["en", "fr"] as const) {
   const said = SAID[language];
 
-  test(`${language}: the chips, the sentence, its button, the translation line, and nothing before them`, async () => {
+  test(`${language}: the chips, the sentence, its button, and nothing else: no translation, no report`, async () => {
     await open(language);
     for (const gone of said.gone) assert.ok(!text().includes(gone), gone);
     const main = $("main")!;
@@ -265,15 +277,16 @@ for (const language of ["en", "fr"] as const) {
     assert.equal(main.children[0]!.className, "sr-only");
     const bar = main.children[1]!;
     const plus = bar.firstElementChild!;
-    assert.deepEqual([plus.tagName, plus.textContent, plus.getAttribute("aria-label")], ["BUTTON", "+", said.plus], "the plus is on the left");
+    assert.deepEqual([plus.tagName, !!plus.querySelector("svg:not(.rotate-45)"), plus.getAttribute("aria-label")], ["BUTTON", true, said.plus], "the plus is on the left");
     // Never played yet, and there with its level all the same.
     assert.match(bar.querySelector("li")!.textContent!, /300$/);
     const sentence = $("form")!.firstElementChild!;
     assert.deepEqual(buttons().map((b) => b.textContent), [said.skip]);
     assert.equal(sentence.lastElementChild, buttons()[0], "the button ends the sentence");
     assert.equal(buttons()[0]!.lang, language);
-    assert.ok(sentence.nextElementSibling!.textContent!.startsWith(said.show));
-    assert.ok(!text().includes("Maintenant"));
+    assert.ok(!hintIn(), "nothing says that there is a translation");
+    for (const later of ["Maintenant", said.second, said.report]) assert.ok(!text().includes(later), later);
+    assert.ok(!$("aside"), "no box beside the exercise");
   });
 
   test(`${language}: Check when every place is filled, then Next in its place, and the points`, async () => {
@@ -292,11 +305,39 @@ for (const language of ["en", "fr"] as const) {
     assert.ok(text().includes(said.report));
   });
 
-  test(`${language}: Skip gives the answer, and reporting a problem stays reachable`, async () => {
+  test(`${language}: a miss gives a second try with the translation; right then brings no points`, async () => {
+    await open(language);
+    await type("abcd");
+    await click(buttons()[0]!);
+    assert.ok(text().includes("Maintenant") && text().includes(said.second) && text().includes("abcd"));
+    assert.ok(!text().includes(said.report), "only once the answer is there");
+    assert.equal(field().value, "", "ready to type again");
+    assert.ok(focused() === field());
+    assert.deepEqual(buttons().map((b) => b.textContent), [said.skip]);
+    await type("oant");
+    await click(buttons()[0]!);
+    assert.deepEqual(sent.map((a) => [a.answer, a.try, a.hintShown, a.retry]), [["abcd", 1, false, true], ["oant", 2, true, false]]);
+    assert.ok(text().includes(said.noPoints) && !text().includes("+9"));
+    assert.ok(text().includes(said.report));
+  });
+
+  test(`${language}: without a translation, a miss gives the answer at once`, async () => {
+    untranslated = true;
+    await open(language);
+    await type("oanx");
+    await click(buttons()[0]!);
+    assert.deepEqual(sent.map((a) => [a.try, a.hintShown, a.retry]), [[1, false, false]]);
+    assert.deepEqual(buttons().map((b) => b.textContent), [said.next]);
+    assert.ok(text().includes(said.wrong) && text().includes(said.report));
+  });
+
+  test(`${language}: Skip gives the translation, then the answer, and reporting a problem stays reachable`, async () => {
     await open(language);
     await type("oa");
     await click(buttons()[0]!);
-    assert.deepEqual(sent.map((a) => a.answer), ["?"]);
+    assert.ok(text().includes(said.second) && !text().includes(said.wrong), "nothing was wrong yet");
+    await click(buttons()[0]!);
+    assert.deepEqual(sent.map((a) => a.answer), ["?", "?"]);
     assert.ok(text().includes(said.wrong));
     assert.deepEqual(buttons().map((b) => b.textContent), [said.next]);
     assert.ok(text().includes(said.report));
@@ -316,7 +357,8 @@ const escape = async () => {
 };
 async function answered(value: string, language: "en" | "fr" = "en") {
   await open(language);
-  if (value) await type(value);
+  if (value !== "oant") return missTwice(value);
+  await type(value);
   await click(buttons()[0]!);
 }
 
@@ -391,13 +433,16 @@ test("the sentence and the translation open their own text, the other languages 
 test("a lost round comes back once the right to it is earned, and the reason counts without it", async () => {
   dom.window.localStorage.clear();
   await answered("oant");
-  const earned = async (n: number) => assert.ok(text().includes(`Contests available: ${n}`), `${n}`);
+  const earned = async (n: number) => assert.equal(JSON.parse(dom.window.localStorage.getItem("leksis.learn.v1")!).contests, n);
   await answered("abcd");
-  const left = Number(/Contests available: (\d)/.exec(text())![1]);
+  await click(report()!);
+  const left = Number(/Contests available: (\d)/.exec(dialog()!.textContent!)![1]);
   assert.ok(left > 0);
   for (let n = left; n > 0; n--) {
-    if (n < left) await answered("abcd");
-    await click(report()!);
+    if (n < left) {
+      await answered("abcd");
+      await click(report()!);
+    }
     await click(reasons()[0]!);
     assert.deepEqual(said.at(-1), { reason: "alternative" });
     assert.ok(text().includes("Your rating is back to 300."));
@@ -448,7 +493,7 @@ test("logged out, saving a correction opens the login prompt with the focus in i
 });
 
 test("a stored gap rejected by somebody else meanwhile: the verdict shows, no error, and Next goes on", async () => {
-  for (const [value, verdict] of [["oant", "Right!"], ["abcd", "Not quite."]] as const) {
+  for (const [value, verdict] of [["oant", "Right!"], ["abcd", "the answer was"]] as const) {
     gone = true;
     await answered(value);
     assert.ok(text().includes(verdict));
@@ -474,9 +519,9 @@ for (const language of ["en", "fr"] as const) {
     bare = gone = true;
     await open(language);
     const said = SAID[language];
-    await click(buttons()[0]!); // Skip
+    await missTwice();
     assert.ok(text().includes(said.wrong));
-    for (const t of ["no longer played", language === "fr" ? french["learn.newGapNotStored"]! : "New gap, not kept"]) assert.ok(!text().includes(t), t);
+    assert.ok(!text().includes("no longer played"));
     await click([...dom.window.document.querySelectorAll<HTMLButtonElement>("form button")].find((b) => b.textContent!.includes(said.report))!);
     assert.equal(reasons().length, 2, "the sentence and the translation can still be corrected");
     assert.ok(reasons().every((b) => !b.disabled));
@@ -490,6 +535,11 @@ for (const language of ["en", "fr"] as const) {
 
 const plus = () => $("main nav > button")!;
 const hintIn = () => $("form button[title]")!;
+/** The second try, where the translation and its language are. */
+const second = async () => {
+  assert.ok(!hintIn());
+  await click(buttons()[0]!);
+};
 const search = () => $<HTMLInputElement>("#language-search");
 const rows = () => [...search()!.parentElement!.querySelectorAll<HTMLButtonElement>("li button")];
 const codeOf = (b: Element) => b.lastElementChild!.textContent!;
@@ -518,6 +568,7 @@ for (const language of ["en", "fr"] as const) {
   test(`${language}: the hint's language, from the same list, without the language studied`, async () => {
     dom.window.localStorage.clear();
     await open(language);
+    await second();
     await click(hintIn());
     assert.equal(hintIn().getAttribute("aria-expanded"), "true");
     assert.deepEqual(rows().map(codeOf).filter((c) => c !== "en"), ["bn", "bo", "bs", "fr", "qtq", "uk"]);
@@ -528,7 +579,7 @@ for (const language of ["en", "fr"] as const) {
     assert.ok(focused() === field(), "in the gap: Enter must not open the list again");
     assert.match(hintIn().textContent!, /^Українська/);
     await click(hintIn());
-    const none = language === "fr" ? french["learn.noHintLanguage"]! : "No hint";
+    const none = language === "fr" ? french["learn.noHintLanguage"]! : "No translation";
     await click(named(none)!);
     assert.ok(hintIn().textContent!.startsWith(none));
     assert.ok(!search());
@@ -540,16 +591,17 @@ test("the plus becomes a cross; it and Escape close the list, back on it and on 
   await type("oa");
   for (const close of [escape, () => click(plus())]) {
     await click(plus());
-    assert.deepEqual([plus().textContent, plus().getAttribute("aria-expanded")], ["×", "true"]);
+    assert.deepEqual([!!plus().querySelector("svg.rotate-45"), plus().getAttribute("aria-expanded")], [true, "true"], "a cross");
     assert.ok(focused() === search(), "ready to type");
     assert.ok(exercise().hidden, "in place of the exercise");
     await close();
     assert.ok(!search());
     assert.ok(focused() === plus());
-    assert.equal(plus().textContent, "+");
+    assert.ok(plus().querySelector("svg:not(.rotate-45)"), "a plus again");
     assert.ok(!exercise().hidden);
     assert.equal(field().value, "oa");
   }
+  await second();
   await click(hintIn());
   await escape();
   assert.ok(!search());
@@ -564,6 +616,8 @@ test("the plus becomes a cross; it and Escape close the list, back on it and on 
 
 test("Enter in the hint's search sends no answer; on a phone the list opens without the keyboard", async () => {
   await open("en");
+  await second();
+  sent = [];
   await type("oant");
   await click(hintIn());
   const e = new dom.window.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
@@ -707,6 +761,24 @@ test("on a computer our keyboard shows, as chosen; on a touch screen it stays cl
   }
 });
 
+test("the keyboard a language's record declares comes before the built-in one", async () => {
+  const plain = globalThis.fetch;
+  const did = "did:plc:keyboards";
+  globalThis.fetch = (async (url: string, init?: RequestInit) => {
+    const json = (x: unknown) => new Response(JSON.stringify(x), { status: 200, headers: { "content-type": "application/json" } });
+    if (String(url).includes("/languages/be/currentRecord")) return json({ tag: "be", recordURI: `at://${did}/eu.leksis.language/be`, cid: "c", authorDID: did });
+    if (String(url).startsWith("https://plc.directory/")) return json({ id: did, service: [{ id: "#atproto_pds", type: "AtprotoPersonalDataServer", serviceEndpoint: "https://pds.test" }] });
+    if (String(url).startsWith("https://pds.test/")) return json({ uri: "", cid: "c", value: { $type: "eu.leksis.language", tag: "be", translations: [{ languageID: "be", translation: "x" }], keyboards: [{ rows: ["а б дз", "в г"] }], createdAt: "" } });
+    return plain(url, init);
+  }) as typeof fetch;
+  // A language of its own: what was read is kept for the visit.
+  drawn = { ...UKRAINIAN, language: "be" };
+  await open("en");
+  for (let i = 0; i < 20 && ![...(ours()?.querySelectorAll("button") ?? [])].some((b) => b.textContent === "дз"); i++) await page.act(async () => void (await new Promise((r) => setTimeout(r, 10))));
+  const keys = [...ours()!.querySelectorAll("button")].map((b) => b.textContent);
+  assert.deepEqual(keys.slice(0, 5), ["а", "б", "дз", "в", "г"]);
+});
+
 for (const language of ["en", "fr"] as const) {
   const say = (k: string) => (language === "fr" ? french[k]! : new Map(corpus("en.jsonl").map((l) => [l.label!, l.text])).get(k)!);
   test(`${language}: the wrong alphabet shows how to change keyboard and offers ours, never beside the phone's`, async () => {
@@ -799,6 +871,8 @@ test("Arabic: the letters typed stay one text, joined to the word, over as many 
   await type("تا");
   assert.deepEqual(gap(), { letters: [["\u200Dتا", "2"]], left: 0 });
   assert.equal(field().value, "تا", "what is sent holds no joiner");
+  await enter();
+  await type("تا");
   await enter();
   assert.deepEqual([...$("main")!.querySelectorAll<HTMLElement>("p:not([dir]) > :is(del, strong)")].map((e) => [e.textContent, e.dir]), [["تا", "rtl"], ["oant", "rtl"]], "apart from the points after them");
 });

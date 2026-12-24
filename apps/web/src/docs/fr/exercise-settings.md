@@ -38,7 +38,9 @@ Un nouveau trou est tiré **au hasard**, parmi ceux dont la difficulté de dépa
 [Quel trou vous jouez](#which-gap-you-play)), en trois étapes :
 
 1. un **mot** de la phrase, au hasard (dans une écriture sans espaces, plutôt un caractère au hasard) ;
-2. un **nombre de lettres** à cacher, au hasard, d’une seule à toutes les lettres du mot sauf une ;
+2. un **nombre de lettres** à cacher, au hasard, d’une seule à toutes les lettres du mot sauf une. Moins il y en a, plus
+   c’est probable : cacher une lettre est deux fois plus probable qu’en cacher deux, et trois fois plus qu’en cacher
+   trois ;
 3. un **début**, au hasard, tel que les lettres cachées tiennent dans le mot.
 
 Chaque étape ne propose que ce qui mène à un trou dans la zone. Toutes les places dans un mot sont possibles à tous les
@@ -61,7 +63,12 @@ où $k$ gagne 1 tous les {{LEARNING_SETTINGS.longWords.step}} points de votre ni
 k = \operatorname{borne}\left(\frac{r - {{LEARNING_SETTINGS.longWords.from}}}{{{LEARNING_SETTINGS.longWords.step}}}; 0; {{LEARNING_SETTINGS.longWords.most}}\right)
 ```
 
-Au niveau 900, un mot de dix lettres est deux fois plus probable qu’un mot de cinq ; à 1500, quatre fois.
+Au niveau 900, un mot de dix lettres est deux fois plus probable qu’un mot de cinq ; à 1500, quatre fois.
+
+**Les noms propres ne sont presque jamais cachés**, puisque rien dans la phrase ne permet de trouver un nom de famille. Un mot
+qui commence par une majuscule est pris pour un nom propre, sauf au début d’une phrase, dans un texte tout en majuscules, et
+dans les langues qui mettent une majuscule à tous les noms, comme l’allemand. Au tirage, il pèse
+{{LEARNING_SETTINGS.nameWeight}} fois ce que pèse un autre mot.
 
 Le type du trou se lit à sa forme :
 
@@ -141,8 +148,8 @@ Les trous à l’essai et les trous éprouvés sont joués de la même façon :
 a été joué.
 
 La **pertinence** compte combien de fois la traduction a décidé de l’exercice : −1 chaque fois que l’on ne trouve le trou
-qu’après avoir affiché la traduction (il a été deviné d’après le sens), +1 chaque fois qu’on le manque même avec la
-traduction sous les yeux (il testait une vraie connaissance de la langue). Un trou que l’on devine toujours grâce à la
+qu’au deuxième essai, avec la traduction (il a été deviné d’après le sens), +1 chaque fois qu’on le manque même avec la
+traduction (il testait une vraie connaissance de la langue). Un trou que l’on devine toujours grâce à la
 traduction n’apprend rien : il est écarté.
 
 Un document d’exercice contient au plus {{LEARNING_SETTINGS.maxMasks}} trous. Sa propre difficulté, qui ne sert que de
@@ -179,7 +186,8 @@ $r_\text{cible}$ : voir [les exemples chiffrés](/docs/rating#once-your-level-i
 Un trou déjà enregistré est **pertinent** pour vous quand :
 
 - sa difficulté est dans votre zone ;
-- il n’a **jamais été rejeté** : il suffit qu’une personne le signale pour qu’il soit retiré à tout le monde ;
+- il n’a **jamais été rejeté** : il suffit qu’une personne le signale pour qu’il soit retiré à tout le monde ;
+- il n’est pas dans un mot pris pour un nom propre ;
 - vous ne l’avez pas joué dans vos {{LEARNING_SETTINGS.maskWindow}} derniers exercices dans cette langue.
 
 Vous jouez, dans cet ordre :
@@ -194,9 +202,9 @@ La longueur d’un nouveau trou suit donc votre niveau. Sur des phrases françai
 
 | Niveau | 1 lettre | 2 | 3 | 4 ou plus | cachant la première lettre |
 |---|---|---|---|---|---|
-| 200 | 88 % | 12 % | 0 % | 0 % | 24 % |
-| 300 | 0 % | 66 % | 30 % | 4 % | 21 % |
-| 400 | 0 % | 19 % | 44 % | 37 % | 31 % |
+| 200 | 92 % | 8 % | 0 % | 0 % | 24 % |
+| 300 | 0 % | 74 % | 24 % | 3 % | 21 % |
+| 400 | 0 % | 20 % | 46 % | 34 % | 30 % |
 | 500 | 0 % | 0 % | 10 % | 90 % | 42 % |
 | 600 | 0 % | 0 % | 0 % | 100 % | 49 % |
 
@@ -205,7 +213,7 @@ niveau. Chaque phrase rassemble ainsi des trous de difficultés variées.
 
 Un nouveau trou n’est pas enregistré avant votre réponse. Il est envoyé avec elle, vérifié par le serveur, et enregistré
 seulement si l’exercice **compte** : sa première difficulté est le résultat de cet exercice. Un trou que vous ne trouvez
-qu’après avoir affiché la traduction ne compte pas et ne dit rien de lui : il n’est pas enregistré du tout. Un trou que
+qu’avec la traduction ne compte pas et ne dit rien de lui : il n’est pas enregistré du tout. Un trou que
 vous signalez après la correction est toujours enregistré comme **écarté**, pour ne plus jamais être tiré. Une phrase dont
 le document contient déjà {{LEARNING_SETTINGS.maxMasks}} trous n’en reçoit pas de nouveau.
 
@@ -214,7 +222,7 @@ enregistré d’une lettre était souvent remplacé par un nouveau. L’ordre ci
 
 ## Dire ce qui ne va pas
 
-Après chaque réponse, juste ou fausse, la ligne **« Un problème avec cet exercice ? »** ouvre une liste de raisons. En
+Une fois la réponse affichée, que vous l’ayez trouvée ou non, la ligne **« Un problème avec cet exercice ? »** ouvre une liste de raisons. En
 choisir une l’enregistre avec votre réponse ; on peut donner une seule raison par exercice.
 
 | Raison | Ce qu’elle veut dire | Ce qu’elle fait |
@@ -288,21 +296,32 @@ jusqu’à ce que des trous plus difficiles soient connus.
 Les exercices ordinaires puisent dans tous les corpus **certifiés** qui ont la langue que vous étudiez, y compris les phrases
 des extensions privées (voir [Extensions](/docs/plugins)).
 
-## L’aide
+## La traduction
 
-La traduction est montrée dans la première de ces langues qui en a une : celle que vous avez choisie sous « Aide en », qui
-est retenue ; dans un cours, celle de ses leçons ; la langue de l’interface ; celles que vous dites connaître ; celles de
+Un exercice a jusqu’à trois étapes :
+
+1. **La phrase seule.** Rien ne dit si elle a une traduction.
+2. **Après une erreur ou « Passer », un deuxième essai, avec la traduction.** Trouvé à ce moment-là, l’exercice ne compte pas :
+   ni votre niveau ni la difficulté du trou ne bougent. Manqué encore, c’est une erreur ordinaire : votre niveau baisse, la
+   difficulté du trou monte. Dans les deux cas, la pertinence du trou change (voir plus haut).
+3. **La réponse**, et là seulement de quoi dire ce qui ne va pas.
+
+Une phrase sans traduction passe de la première étape à la dernière : une erreur compte tout de suite.
+
+La traduction est montrée dans la première de ces langues qui en a une : celle que vous avez choisie sous la traduction, qui
+est retenue ; dans un cours, celle de ses leçons ; la langue de l’interface ; celles que vous dites connaître ; celles de
 votre navigateur ; puis n’importe quelle autre. Quand votre choix n’a pas de traduction pour une phrase, la page le dit et
 propose l’autre langue. Le serveur trouve une traduction en suivant les liens de traduction entre les phrases, à deux étapes
-au plus (en passant par la langue source du corpus, par exemple). On a toujours le droit de l’afficher. Un trou trouvé ensuite
-ne compte pas : ni votre niveau ni la difficulté du trou ne bougent. Un trou manqué malgré elle est une erreur ordinaire. Dans
-les deux cas, la pertinence du trou change (voir plus haut).
+au plus (en passant par la langue source du corpus, par exemple).
+
+Jusqu’au 24 décembre 2026, la traduction était derrière un bouton dès le début, et une réponse à une lettre près donnait un
+deuxième essai qui valait un demi-point.
 
 ## Votre niveau, le clavier à l’écran, jouer hors ligne
 
 - Un niveau par **langue étudiée**, et non par couple de langue étudiée et de langue d’aide.
 - Un clavier à l’écran est proposé pour les langues qui ont une disposition (ukrainien, russe, français et breton pour
-  l’instant) ; la fiche d’une langue pourra plus tard comporter ses propres claviers.
+  l’instant), et pour toute langue dont la fiche déclare son propre clavier.
 - Sur un ordinateur, il s’affiche tout de suite. Sur un écran tactile, le clavier de l’appareil passe en premier : touchez la
   phrase pour l’ouvrir. Le nôtre reste fermé jusqu’à ce que vous le demandiez, ce qui est retenu pour cette langue sur cet
   appareil ; les deux ne s’affichent jamais ensemble.

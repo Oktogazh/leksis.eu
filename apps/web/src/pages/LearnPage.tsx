@@ -35,6 +35,7 @@ export function LearnPage({ course: asked, language }: { course: string | null; 
   return (
     <main id="main-content" className="mx-auto w-full max-w-3xl flex-1 px-4 py-4 sm:px-6 sm:py-6">
       <LanguageBar
+        only={[...new Set(courses.flatMap((c) => (c.course ? [c.course.teaches] : [])))]}
         current={course?.teaches ?? language}
         onSelect={(l) => {
           setPreference({ study: l });
@@ -60,6 +61,7 @@ export function LearnPage({ course: asked, language }: { course: string | null; 
         <p className="text-content-muted">{t("common.loading")}</p>
       ) : (
         <div className="space-y-4">
+          <h1 className="text-2xl font-semibold tracking-tight text-content">{t("nav.learn")}</h1>
           {error ? (
             <p role="alert" className="text-danger">{t("course.loadError", { message: error })}</p>
           ) : (
@@ -127,7 +129,7 @@ export function LearnCourse({ course }: { course: CourseView }) {
         )}
       </ol>
 
-      {finished > 0 && (
+      {lessons.some((l) => l.sentences > 0 && ownEntry(done, l.id) !== undefined) && (
         <p className="mt-4">
           <Link href={paths.playPath(course.teaches, plugin)} className="text-primary hover:underline">
             {t("course.practise")}

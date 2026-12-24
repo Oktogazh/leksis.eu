@@ -314,6 +314,9 @@ export function connectTranslations(agent: Agent | null, did: string | null, sta
   askSoon(true);
 }
 
+/** Logged out: the languages and the places of the account are forgotten. Its texts not sent yet stay, for its next login. */
+export const forgetPlaces = (): void => update((s) => Object.assign(s, { places: {}, languages: [], from: null }));
+
 /** The texts written logged out are this account's. */
 export function claimTranslations(): void {
   const did = session?.did;

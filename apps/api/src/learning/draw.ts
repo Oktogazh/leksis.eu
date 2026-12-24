@@ -3,7 +3,7 @@
 // or the arrays of the simulations.
 
 import { aql, type Database } from "arangojs";
-import { chooseGap, gapStarts, LEARNING_SETTINGS, type ExerciseDoc, type LearnItem, type Mask } from "@leksis/types";
+import { chooseGap, gapStarts, LEARNING_SETTINGS, UNFINISHED, type ExerciseDoc, type LearnItem, type Mask } from "@leksis/types";
 
 /** A sentence that may be drawn, with its exercise document when it has one. */
 export interface Drawn {
@@ -52,10 +52,13 @@ export const recentLimit = (count: number): number => Math.min(LEARNING_SETTINGS
  */
 export async function drawSentence(from: Sentences, d: Draw, rng: () => number = Math.random): Promise<Drawn | null> {
   const chosen = ({ item, exercise }: Drawn) => chooseGap(item, exercise?.masks ?? [], d.target, latelyIn(d, item), rng);
-  for (const s of [from.known(d), from.open(d)]) {
+  const known = from.known(d);
+  for (const s of [known, from.open(d)]) {
     let tried = 0;
     for await (const x of s) {
-      if ((chosen(x)?.far ?? Infinity) <= LEARNING_SETTINGS.nearMask) return x;
+      const gap = chosen(x);
+      // The mask that put it among the known ones may be on a name, and then it is not the one played.
+      if (gap && gap.far <= LEARNING_SETTINGS.nearMask && (s !== known || "mask" in gap)) return x;
       if (++tried >= TRIED) break;
     }
   }
@@ -149,7 +152,7 @@ export function withDrafts(from: Sentences, drafts: readonly LearnItem[]): Sente
 export async function playedLately(db: Database, learner: string, language: string): Promise<string[]> {
   const cursor = await db.query(aql`
     FOR a IN attempts
-      FILTER a.learner == ${learner} AND a.language == ${language} AND a.verdict != "almost"
+      FILTER a.learner == ${learner} AND a.language == ${language} AND a.verdict NOT IN ${UNFINISHED}
       SORT a.receivedAt DESC
       LIMIT ${LEARNING_SETTINGS.maskWindow}
       RETURN DISTINCT { exercise: a.exercise, mask: a.mask }`);

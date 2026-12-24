@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { errorText } from "../lib/data-texts";
 import type { ContestReason, ContestResponse } from "@leksis/types";
 import { contest, type AnswerResult, type Round } from "../lib/learn-client";
 import { ASK_WHICH_IS_BETTER, worthAsking } from "../lib/choosing";
@@ -76,7 +77,7 @@ export function Report({ round, result, given, contests, onCorrecting, onDone }:
       setDone({ ...(await contest(attempt, reason, round.item.language, lost)), reason });
       if (!corrects) onDone();
     } catch (err) {
-      setError(t("learn.report.error", { message: err instanceof Error ? err.message : String(err) }));
+      setError(t("learn.report.error", { message: errorText(err) }));
     } finally {
       setBusy(false);
     }

@@ -74,7 +74,7 @@ The [progress page](/progress) shows one square for each day of the last year:
 | Light | you answered an exercise ("I don't know" counts too), or opened a lesson |
 | Full colour | you listened to a recording in full |
 
-The number of **days in a row** counts the days with a light or full square, up to today. A day that
+The **streak**, shown on Progress only, counts the days with a light or full square, up to today. A day that
 is not over breaks nothing: until midnight you still have yesterday's number. A whole day without
 practice brings it back to zero, and that is all: no level, lesson or square is lost.
 

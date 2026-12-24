@@ -4,7 +4,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chooseGap, gapStart, inRange, learnerTarget, LEARNING_SETTINGS as S, wordRuns } from "@leksis/types";
+import { chooseGap, gapsByWord, gapStart, inRange, learnerTarget, LEARNING_SETTINGS as S, pickGap, wordRuns } from "@leksis/types";
 import { freshSentence, knownSentence, mean, mulberry, newPlayer, play, TEXTS, type Player, type Round, type SimSentence } from "./simulation";
 
 const RUNS = Number(process.env.SIM_RUNS ?? 12);
@@ -18,6 +18,15 @@ test("a new gap starts by the share of its word that it hides", () => {
   assert.equal(start(3, 4, 700), 500, "a graded sentence is the centre");
   assert.equal(start(0, 8), null, "not a gap the rules allow");
   assert.equal(gapStart("私は学生です。", "ja", { start: 2, end: 3 }, null), 0, "one character, in a script without spaces");
+});
+
+test("the fewer letters a gap hides, the likelier it is", () => {
+  const rng = mulberry(11);
+  const words = gapsByWord("maison", "fr");
+  const n = [0, 0, 0, 0, 0];
+  for (let i = 0; i < 20_000; i++) n[pickGap(words, rng)!.hidden - 1]!++;
+  // 1/n of 1 + 1/2 + 1/3 + 1/4 + 1/5.
+  n.forEach((x, i) => assert.ok(Math.abs(x / 20_000 - 1 / (i + 1) / 2.2833) < 0.015, `${n}`));
 });
 
 test("the gaps a level is given: longer ones as it rises, and first letters at every level", (t) => {

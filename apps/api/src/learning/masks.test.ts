@@ -1,8 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
-import { chooseGap, gapsByWord, gapStart, graphemes, learnerTarget, pickGap, randomGap, wordRuns, type Mask } from "@leksis/types";
+import { checkGap, chooseGap, gapsByWord, gapStart, graphemes, learnerTarget, pickGap, randomGap, wordRuns, type Mask } from "@leksis/types";
 import { checkProposal, fitsRules, maskId, nextState, reseedUnplayed, scoreAnswer, summarize } from "./masks";
+import { mulberry } from "./simulation";
 
 const text = "Мама мила раму.";
 
@@ -224,6 +225,14 @@ test("scoring: right, second try, draw with hint, almost, wrong", () => {
   assert.deepEqual(scoreAnswer(m(), "мило", "uk", 1, false), { verdict: "almost", score: null, relevance: 0 });
   assert.deepEqual(scoreAnswer(m(), "мило", "uk", 2, false), { verdict: "wrong", score: 0, relevance: 0 });
   assert.deepEqual(scoreAnswer(m(), "xyz", "uk", 1, true), { verdict: "wrong", score: 0, relevance: 1 });
+  // Since 2026-12-24: a miss or a skip shows the translation when there is one, and nothing is "almost" any more.
+  for (const typed of ["мило", "xyz", "?"]) {
+    assert.deepEqual(scoreAnswer(m(), typed, "uk", 1, false, true), { verdict: "retry", score: null, relevance: 0 });
+    assert.deepEqual(scoreAnswer(m(), typed, "uk", 1, false, false), { verdict: "wrong", score: 0, relevance: 0 });
+    assert.deepEqual(scoreAnswer(m(), typed, "uk", 2, true, false), { verdict: "wrong", score: 0, relevance: 1 });
+  }
+  assert.deepEqual(scoreAnswer(m(), "ила", "uk", 1, false, true), { verdict: "correct", score: 1, relevance: 0 });
+  assert.deepEqual(scoreAnswer(m(), "ила", "uk", 2, true, false), { verdict: "correct", score: null, relevance: -1 });
   const letter = m({ kind: "letter", answers: ["м"] });
   assert.equal(scoreAnswer(letter, "М", "uk", 1, false).verdict, "correct");
 });
@@ -238,4 +247,34 @@ test("life cycle: trial → proven; guessed masks fail and never come back", () 
 test("summary ignores failed masks", () => {
   assert.deepEqual(summarize([m(), m({ state: "failed", rating: { r: 2000, rd: 40, vol: 0.06 } })]), { rating: 1000, rd: 350 });
   assert.deepEqual(summarize([]), { rating: null, rd: null });
+});
+
+test("a capital inside a sentence is taken for a name", () => {
+  const names = (t: string, l: string) =>
+    wordRuns(t, l).filter((r) => r.end - r.start > 1).filter((r) => { const c = checkGap(t, l, r.start, r.start + 1); return c.ok && c.name; }).map((r) => graphemes(t).slice(r.start, r.end).join(""));
+  assert.deepEqual(names("Marie a vu Dupont à Rennes. Elle rit. Paul aussi.", "fr"), ["Dupont", "Rennes"], "a sentence's first word is not one");
+  assert.deepEqual(names("M. Dupont et J. R. Tolkien dorment.", "fr"), ["Dupont", "Tolkien"], "a short form ends no sentence");
+  assert.deepEqual(names("Il dit : « Venez avec Jean-Pierre »", "fr"), ["Jean", "Pierre"], "what is quoted after a colon starts a sentence");
+  assert.deepEqual(names("Вона бачила Київ.", "uk"), ["Київ"]);
+  assert.deepEqual(names("DÉFENSE DE FUMER", "fr"), [], "all in capitals");
+  assert.deepEqual(names("Der Hund sieht die Katze.", "de"), [], "every noun has one");
+  assert.deepEqual(names("எனக்கு தமிழ் பிடிக்கும்.", "ta"), [], "no capitals");
+});
+
+test("names are hardly ever hidden, by a new gap or a stored one", () => {
+  const item = { text: "Hier soir Fitzgerald est venu manger", language: "fr" };
+  const at = item.text.indexOf("Fitzgerald");
+  const rng = mulberry(5);
+  let hits = 0;
+  for (let i = 0; i < 4000; i++) {
+    const pick = chooseGap(item, [], learnerTarget(400), [], rng)!;
+    assert.ok("gap" in pick);
+    if (pick.gap.start >= at && pick.gap.start < at + 10) hits++;
+  }
+  assert.ok(hits > 0 && hits < 200, `${hits} of 4000`);
+  const stored = m({ id: "word-part:10-13", kind: "word-part", start: 10, end: 13, plays: 90, rating: { r: 200, rd: 60, vol: 0.06 } });
+  assert.ok("gap" in chooseGap(item, [stored], 200, [], rng)!, "the most played gap, when it is on a name, is left aside");
+  const name = { text: "Oh Fitzgerald", language: "fr" };
+  const alone = Array.from({ length: 40 }, () => chooseGap(name, [], learnerTarget(1200), [], rng)!);
+  assert.ok(alone.every((p) => "gap" in p), "a sentence with little else still gives a gap");
 });

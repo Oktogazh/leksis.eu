@@ -27,6 +27,11 @@ type Status = "loading" | "connected" | "disconnected";
 interface SessionContextValue {
   /** `loading` until the client has restored/processed any existing session. */
   status: Status;
+  /**
+   * Nobody is logged in for certain. False while a login that is still there could not be opened:
+   * without a connection, or its server is down.
+   */
+  loggedOut: boolean;
   did: string | null;
   handle: string | null;
   /** Authenticated AT Proto agent for XRPC calls; null while disconnected. */
@@ -62,6 +67,7 @@ async function resolveHandle(agent: Agent, did: string): Promise<string> {
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<Status>("loading");
+  const [loggedOut, setLoggedOut] = useState(false);
   const [did, setDid] = useState<string | null>(null);
   const [handle, setHandle] = useState<string | null>(null);
   const [agent, setAgent] = useState<Agent | null>(null);
@@ -124,6 +130,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
             setProfile(null);
           }
         } else {
+          // Offline, the login library may have let go of a login it could not renew.
+          setLoggedOut(navigator.onLine !== false);
           disconnect();
         }
       } catch (err) {
@@ -190,6 +198,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
     clearDevSession();
     sessionRef.current = null;
+    setLoggedOut(true);
     setAgent(null);
     setDid(null);
     setHandle(null);
@@ -200,8 +209,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<SessionContextValue>(
-    () => ({ status, did, handle, agent, profile, saveProfile, signIn, signOut }),
-    [status, did, handle, agent, profile, saveProfile, signIn, signOut],
+    () => ({ status, loggedOut, did, handle, agent, profile, saveProfile, signIn, signOut }),
+    [status, loggedOut, did, handle, agent, profile, saveProfile, signIn, signOut],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

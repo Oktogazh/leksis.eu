@@ -47,16 +47,14 @@ elle (et l’inverse pour le français, le breton et l’anglais).
 
 | Ce qui s’est passé | Résultat $s$ | Niveaux |
 |---|---|---|
-| Juste du premier coup, sans afficher la traduction | 1 | mis à jour |
-| À une lettre près au premier essai (« presque ») : vous avez un deuxième essai | — | rien n’est encore compté |
-| Juste au deuxième essai, après « presque » | ½ | mis à jour |
-| Juste, mais seulement après avoir affiché la traduction | ne compte pas | **inchangés** |
-| Faux | 0 | mis à jour |
+| Juste au premier essai, avec la phrase seule | 1 | mis à jour |
+| Manqué ou passé au premier essai : vous en avez un deuxième, avec la traduction | — | rien n’est encore compté |
+| Juste au deuxième essai, avec la traduction | ne compte pas | **inchangés** |
+| Manqué ou passé au deuxième essai | 0 | mis à jour |
+| Manqué ou passé, et la phrase n’a pas de traduction | 0 | mis à jour |
 
-« À une lettre près » veut dire une distance de Levenshtein de 1, comptée en groupes de graphèmes (ce que
-l’on voit comme un seul caractère), seulement sur un mot caché d’au moins trois graphèmes, et seulement pour
-le trou « mot sauf sa première lettre » : quand on vous demande une lettre ou un morceau de mot, il n’y a pas
-de « presque ».
+Le demi-point, ½, était donné jusqu’au 24 décembre 2026 à une réponse à une lettre près, corrigée au deuxième essai. Plus
+aucun exercice ne le donne, mais les équations ci-dessous le gardent pour ceux de cette époque.
 
 La traduction sert aussi à calculer la **pertinence** d’un trou, qui décide s’il teste vraiment quelque
 chose : un trou trouvé seulement avec la traduction compte −1 (il a été deviné d’après le sens, pas connu), un

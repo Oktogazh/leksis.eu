@@ -84,7 +84,12 @@ function Lesson({ lesson, asOwner }: { lesson: LessonView; asOwner: boolean }) {
   const { courseState, lessonProgress, localState, noteLesson, onLocalChange, paths, progressChanged, recordLesson, syncLessons } = useLearner();
   const { course, media } = lesson;
   const plugin = course.plugin;
-  const duration = media?.duration ?? null;
+  // The shorter of what the course states and what the file says: stated too long, a recording would
+  // never count as heard; stated too short, the server already counts it as heard before its end.
+  const length = useRef(media?.duration ?? null);
+  const onLength = useCallback((seconds: number) => {
+    length.current = length.current === null ? null : Math.min(length.current, seconds);
+  }, []);
   const language = pickLanguage(lesson.text, i18n.language, course.textLanguages);
   const title = pickText(lesson.title, i18n.language, course.textLanguages);
   const ofCourse = courseTitle(course, i18n.language);
@@ -110,6 +115,7 @@ function Lesson({ lesson, asOwner }: { lesson: LessonView; asOwner: boolean }) {
 
   const keep = useCallback(() => {
     if (!unkept.current) return;
+    const duration = length.current;
     const { played } = unkept.current;
     const before = lessonProgress(plugin, lesson.id).listened;
     const p = recordLesson(plugin, lesson.id, unkept.current, duration);
@@ -121,7 +127,7 @@ function Lesson({ lesson, asOwner }: { lesson: LessonView; asOwner: boolean }) {
     unkept.current = null;
     kept.current.at = Date.now();
     setProgress(p);
-  }, [plugin, lesson.id, duration, lessonProgress, noteLesson, recordLesson]);
+  }, [plugin, lesson.id, lessonProgress, noteLesson, recordLesson]);
 
   const send = useCallback(() => {
     keep();
@@ -131,6 +137,7 @@ function Lesson({ lesson, asOwner }: { lesson: LessonView; asOwner: boolean }) {
 
   const onProgress = useCallback(
     (second: number, played: PlayedRange[]) => {
+      const duration = length.current;
       // Heard to the end: the next visit starts from the beginning.
       unkept.current = { position: duration !== null && second >= duration - 1 ? 0 : second, played };
       // A seek lands a hair before the second it was given.
@@ -138,7 +145,7 @@ function Lesson({ lesson, asOwner }: { lesson: LessonView; asOwner: boolean }) {
       if (Date.now() - kept.current.at >= KEEP_EVERY_MS) keep();
       if (Date.now() - kept.current.sentAt >= SEND_EVERY_MS) send();
     },
-    [duration, marks, keep, send],
+    [marks, keep, send],
   );
 
   // Over as soon as the last needed second is heard, not at the next pause.
@@ -148,7 +155,7 @@ function Lesson({ lesson, asOwner }: { lesson: LessonView; asOwner: boolean }) {
   }, [listened, syncLessons]);
 
   useEffect(() => {
-    recordLesson(plugin, lesson.id, { opened: true }, duration);
+    recordLesson(plugin, lesson.id, { opened: true }, length.current);
     noteLesson(plugin, lesson.id, false);
     send();
     const onHide = () => document.visibilityState === "hidden" && send();
@@ -159,7 +166,7 @@ function Lesson({ lesson, asOwner }: { lesson: LessonView; asOwner: boolean }) {
       window.removeEventListener("pagehide", send);
       send();
     };
-  }, [plugin, lesson.id, duration, send, noteLesson, recordLesson]);
+  }, [plugin, lesson.id, send, noteLesson, recordLesson]);
 
   usePageTitle(title, ofCourse);
 
@@ -184,7 +191,7 @@ function Lesson({ lesson, asOwner }: { lesson: LessonView; asOwner: boolean }) {
   // at large when the course is not added or the lesson has none.
   const play = paths.playPath(course.teaches, added && (lesson.sentences ?? lesson.practice?.addresses.length) ? plugin : null);
   const finish = () => {
-    recordLesson(plugin, lesson.id, { finished: true }, duration);
+    recordLesson(plugin, lesson.id, { finished: true }, length.current);
     send();
     progressChanged();
     navigateTo(play);
@@ -213,6 +220,7 @@ function Lesson({ lesson, asOwner }: { lesson: LessonView; asOwner: boolean }) {
           onProgress={onProgress}
           onStop={send}
           onReachable={setReachable}
+          onLength={onLength}
         />
       )}
 

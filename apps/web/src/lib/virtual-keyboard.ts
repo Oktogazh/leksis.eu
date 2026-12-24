@@ -1,9 +1,8 @@
 // The virtual keyboard hook of the play screen (ADR-0022 §14), ported from apps/elo-web.
 //
 // A layout is a list of rows, each a list of keys; a key may be several characters (Breton
-// `c'h`). The plan gives languages a `keyboards[]` on their record; until the language record
-// carries it, the built-in layouts below answer, and a language with none gets the device's
-// own keyboard (or its IME, for scripts written without spaces such as Japanese and Chinese).
+// `c'h`). A language declares its own on its record (`keyboards`, src/lib/language-keyboards.ts);
+// otherwise the built-in layouts below answer, and a language with none gets the device's own keyboard (or its IME, for scripts written without spaces such as Japanese and Chinese).
 
 import { useCallback, type RefObject } from "react";
 import { flushSync } from "react-dom";

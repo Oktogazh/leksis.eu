@@ -35,8 +35,10 @@ export const LessonPlayer = forwardRef<
     /** Playback stopped: a good moment to save. */
     onStop: () => void;
     onReachable: (reachable: boolean) => void;
+    /** The file says how long it is: the length stated in the course may be wrong. */
+    onLength?: (seconds: number) => void;
   }
->(function LessonPlayer({ media, start, heard, listened, marks, onProgress, onStop, onReachable }, ref) {
+>(function LessonPlayer({ media, start, heard, listened, marks, onProgress, onStop, onReachable, onLength }, ref) {
   const { t } = useTranslation();
   const el = useRef<HTMLVideoElement & HTMLAudioElement>(null);
   const slider = useRef<HTMLInputElement>(null);
@@ -128,7 +130,7 @@ export const LessonPlayer = forwardRef<
   const shown = dragged ?? second;
   const pct = (s: number) => `${(Math.min(s, duration) / duration) * 100}%`;
   // Rounded down, and never 100 before it is: the last percent matters to whoever is after it.
-  const percent = Math.min(99, Math.floor((playedSeconds(heard ?? []) / media.duration) * 100));
+  const percent = Math.min(99, Math.floor((playedSeconds(heard ?? []) / Math.min(duration, media.duration)) * 100));
 
   return (
     <section aria-label={t("lesson.player")} className={`${failed ? "" : "sticky top-0 z-10"} -mx-4 bg-canvas sm:-mx-2 sm:px-2 sm:pt-2`}>
@@ -142,7 +144,10 @@ export const LessonPlayer = forwardRef<
         className={video && !failed ? "mb-3 max-h-[40vh] w-full rounded-lg bg-black" : "hidden"}
         onLoadedMetadata={() => {
           const media = el.current!;
-          if (Number.isFinite(media.duration)) setDuration(media.duration);
+          if (Number.isFinite(media.duration) && media.duration > 0) {
+            setDuration(media.duration);
+            onLength?.(media.duration);
+          }
           if (pending.current !== null) media.currentTime = pending.current;
           pending.current = null;
           setFailed(false);

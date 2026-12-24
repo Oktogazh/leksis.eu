@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { errorText } from "../lib/data-texts";
 import type { LearnerView } from "@leksis/types";
 import { PracticeSection } from "../components/Practice";
 import { RatingHistory } from "../components/RatingHistory";
@@ -52,7 +53,7 @@ export function ProgressPage({ language: open }: { language: string | null }) {
   useEffect(() => {
     fetchMe()
       .then(setMe)
-      .catch((err) => setError(err instanceof Error ? err.message : String(err)));
+      .catch((err) => setError(errorText(err)));
   }, []);
 
   // Levels taken up from the account while the page is open.
@@ -77,7 +78,7 @@ export function ProgressPage({ language: open }: { language: string | null }) {
       setHover(null);
       if (value && open === language) navigateTo(progressPath());
     } catch (err) {
-      setHideError(err instanceof Error ? err.message : String(err));
+      setHideError(errorText(err));
     } finally {
       setChanging(false);
     }
@@ -213,9 +214,9 @@ export function ProgressPage({ language: open }: { language: string | null }) {
               <thead>
                 <tr className="text-left text-xs text-content-muted">
                   <th className="py-1 font-normal">{t("progress.language")}</th>
-                  <th className="py-1 text-right font-normal">{t("progress.rating")}</th>
-                  <th className="py-1 text-right font-normal">{t("progress.rd")}</th>
-                  <th className="py-1 text-right font-normal">{t("progress.plays")}</th>
+                  <th className="py-1 pl-3 text-right font-normal">{t("progress.rating")}</th>
+                  <th className="py-1 pl-3 text-right font-normal">{t("progress.rd")}</th>
+                  <th className="py-1 pl-3 text-right font-normal">{t("progress.plays")}</th>
                   <th className="py-1"><span className="sr-only">{t("progress.hide")}</span></th>
                 </tr>
               </thead>
@@ -235,9 +236,9 @@ export function ProgressPage({ language: open }: { language: string | null }) {
                         {name(x.language)}
                       </a>
                     </td>
-                    <td className="py-1.5 text-right font-mono text-content">{Math.round(x.r)}</td>
-                    <td className="py-1.5 text-right font-mono text-content-muted">{Math.round(x.rd)}</td>
-                    <td className="py-1.5 text-right font-mono text-content-muted">{x.plays}</td>
+                    <td className="py-1.5 pl-3 text-right font-mono text-content">{Math.round(x.r)}</td>
+                    <td className="py-1.5 pl-3 text-right font-mono text-content-muted">{Math.round(x.rd)}</td>
+                    <td className="py-1.5 pl-3 text-right font-mono text-content-muted">{x.plays}</td>
                     <td className="py-1.5 pl-2 text-right">
                       <button type="button" disabled={changing} onClick={() => void hide(x.language, true)} aria-label={t("progress.hideLanguage", { language: name(x.language) })} className="text-xs text-content-muted underline-offset-2 hover:text-primary hover:underline disabled:opacity-50">
                         {t("progress.hide")}

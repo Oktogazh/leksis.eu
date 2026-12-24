@@ -24,11 +24,11 @@ import { DocsPage } from "./pages/DocsPage";
 import { interfaceReady, subscribeInterface } from "./i18n";
 import { fetchLanguages } from "./lib/api";
 import { syncLessons } from "./lib/course-client";
-import { connectLearner, exchangeProgress, localState, onLocalChange } from "./lib/learn-client";
+import { connectLearner, disconnectLearner, exchangeProgress, localState, onLocalChange } from "./lib/learn-client";
 import { connectPractice, progressChanged } from "./lib/practice";
 import { fetchStatuses } from "./lib/corpus-client";
-import { connectTranslations } from "./lib/translations";
-import { sectionFromLocation, type Section } from "./lib/routes";
+import { connectTranslations, forgetPlaces } from "./lib/translations";
+import { navigateTo, playPath, sectionFromLocation, type Section } from "./lib/routes";
 
 /**
  * One surface for everyone (ADR-0017).
@@ -99,10 +99,12 @@ function SectionPage({ section }: { section: Section }) {
 
 export default function App() {
   const { t, i18n } = useTranslation();
-  const { status, agent, did } = useSession();
+  const { status, loggedOut, agent, did } = useSession();
   const section = useSection();
   /** The learner session is the connected account's: pages read it as soon as they show. */
   const [ready, setReady] = useState(false);
+  /** Whose pages are shown: they start afresh once somebody logs out. */
+  const [who, setWho] = useState<string | null>(null);
   const textsReady = useSyncExternalStore(subscribeInterface, interfaceReady);
 
   // Refreshes the kept language names (lib/language-names.ts). The kept ones serve until then,
@@ -114,14 +116,19 @@ export default function App() {
   useEffect(() => {
     if (status === "loading") return;
     if (did) connectLearner(did);
+    else if (loggedOut && disconnectLearner()) {
+      forgetPlaces();
+      if (sectionFromLocation().kind === "learn") navigateTo(playPath());
+    }
     connectPractice(agent, did, async (account, record) => {
       // Lessons finished offline first, so that they are in what the server gives back.
       await syncLessons();
       return exchangeProgress(account, record);
-    });
+    }, loggedOut);
     connectTranslations(agent, did, fetchStatuses);
+    setWho(did);
     setReady(true);
-  }, [status, agent, did]);
+  }, [status, loggedOut, agent, did]);
 
   // A level, a course or a hidden language changed: the account's record follows.
   useEffect(() => {
@@ -157,7 +164,7 @@ export default function App() {
         <div className="flex flex-1">
           <MenuColumn section={section} />
           <div className="flex min-w-0 flex-1 flex-col">
-            <SectionPage section={section} />
+            <SectionPage key={who ?? ""} section={section} />
             <Footer />
           </div>
         </div>

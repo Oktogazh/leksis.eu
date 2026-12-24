@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { errorText } from "../lib/data-texts";
 import type { SentenceVersion } from "@leksis/types";
 import { useLoginPrompt } from "../auth/LoginPrompt";
 import { useSession } from "../auth/SessionProvider";
@@ -73,7 +74,7 @@ export function SentenceChoice({ sentence, focus = false, onChosen }: { sentence
       refresh();
       onChosen?.(text);
     } catch (err) {
-      setError(t("choosing.settleError", { message: err instanceof Error ? err.message : String(err) }));
+      setError(t("choosing.settleError", { message: errorText(err) }));
     } finally {
       setBusy(false);
     }

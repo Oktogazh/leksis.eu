@@ -8,11 +8,18 @@ export interface Spelling {
    * apostrophe. The apostrophe of such a letter is the only one that does not cut a word.
    */
   letters?: readonly string[];
+  /** Every noun takes a capital, so a capital says nothing about names. */
+  capitalNouns?: true;
 }
 
 /** By language tag, or its first part. Uzbek: the two letters its alphabet writes with an apostrophe, to be checked by a speaker. */
 export const SPELLINGS: Readonly<Record<string, Spelling>> = {
   br: { letters: ["ch", "c'h"] },
+  bar: { capitalNouns: true },
+  de: { capitalNouns: true },
+  gsw: { capitalNouns: true },
+  lb: { capitalNouns: true },
+  nds: { capitalNouns: true },
   uz: { letters: ["o'", "g'"] },
 };
 

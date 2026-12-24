@@ -4,6 +4,39 @@ All notable changes to Leksis. Each section is one loop — a unit of work, not 
 unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
+## Unreleased
+
+- **New course, "Read and write Tamil"**: the script in 8 short lessons and 56 words, for people who already speak Tamil. Written by
+  Claude and not yet read by a Tamil speaker. Published by `ta-bot.leksis.eu`, an account of our PDS made by `scripts/create-ta-bot.sh`.
+  It waits for that account: its two import lines join `ci.yml` in the release after it exists.
+
+*The section below is v0.39.0, released on 24 December 2026.*
+
+## An exercise in three steps (v0.39.0)
+
+- **An exercise has three steps** (ADR-0022, amendment): the sentence alone; after a miss or a skip, a second try with the
+  translation; then the answer, and only there the reasons why something may be wrong. Found with the translation, no points and a
+  less relevant gap; missed with it, the learner's rating goes down and the gap's goes up. Without a translation, a miss gives the
+  answer at once. "Almost" and its half point are gone.
+- **Names are hardly ever hidden**: a word with a capital inside a sentence is 20 times less likely to get a gap, and the gaps
+  already stored on such words are left aside.
+- **Play shows the exercise alone, in the middle**: no more boxes beside it, nor days in a row. The streak is on Progress only.
+- **Logging out leaves nothing of the account's learning on the pages.** Its levels, courses and lessons stay in this browser under
+  its name for the next login; Learn closes. What is played logged out in between joins the account at that login (ADR-0024, amendment).
+- **A new gap hides fewer letters more often**: one letter is twice as likely as two, three times as likely as three.
+- **Learn's row of languages lists those of the courses added**, and is not there for a single language.
+- **The plus and the cross of the language list are drawn in the middle of their circle.**
+- **The language list says when it could not load**, with a button to try again, instead of showing the current language alone.
+- **An expired login says so** where the practice days are kept, with a button to log in again.
+- **A recording shorter than stated can be finished**: the length of the file itself counts.
+- "Practise" on a course says why it is not possible yet, and is not offered on lessons without sentences.
+- Errors are in the reader's language on the pages that still showed the server's words.
+- Wide equations and tables of the docs can be scrolled with the keyboard in Safari.
+- The checks of GitHub Actions run on `master`, no longer on a `main` that does not exist.
+- **A language's record can declare its on-screen keyboards** (`keyboards` in `eu.leksis.language`), and Play shows the first one
+  (ADR-0022 §14). The built-in layouts stay for the languages that declare none.
+- Interface corpus 1.31.0.
+
 *The section below is v0.38.1, released on 23 December 2026.*
 
 ## Fixes from the checks never run before (v0.38.1)

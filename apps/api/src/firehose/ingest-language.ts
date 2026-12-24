@@ -2,6 +2,7 @@ import { aql } from "arangojs";
 import {
   grammarIssues,
   isValidGrammar,
+  isValidKeyboards,
   isValidLanguageTag,
   normalizeLanguageTag,
   RETIRED_GRAMMAR_KEYS,
@@ -191,6 +192,12 @@ function parseRecord(record: unknown): {
       return null;
     }
     grammar = r.grammar;
+  }
+
+  // Only checked, never indexed: Play reads the keyboards from the record itself.
+  if (r.keyboards !== undefined && !isValidKeyboards(r.keyboards)) {
+    console.warn(`firehose: language "${tag}" rejected — its keyboards are not well formed`);
+    return null;
   }
 
   const createdAt =

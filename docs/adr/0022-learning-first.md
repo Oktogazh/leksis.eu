@@ -683,3 +683,30 @@ proper equations using LaTeX syntax". No rule changes, and the algorithm keeps i
    computes whole rounds with it, and compares with `playRound2`, `rdAfterAbsence2`, `takeUp`, `gapStart` and the rest; the
    worked rounds are recomputed; French and English must hold the same equations. `test/latex.ts` reads only the LaTeX the
    docs use: an equation with something new needs it added there.
+
+## Amendment — 2026-12-23: keyboards on the record, shorter gaps
+
+1. **`keyboards` on `eu.leksis.language`** carries out §14: up to 4 keyboards, each a list of up to 8 rows. A row is one string whose
+   keys are separated by a space, since a lexicon has no lists of lists; a key may write several characters. The space, delete and
+   enter keys are the application's. Play reads them from the record, and shows the first.
+2. **A malformed `keyboards` refuses the record**, as a malformed grammar does (ADR-0015). Nothing of it is indexed.
+3. **A new gap hides fewer letters more often** (asked by Alan): among the gaps in range, the weight of one that hides `n` letters is
+   `1/n`. The most played gaps grow slightly more slowly in large corpora, measured on six simulated worlds of 2,000 sentences.
+
+## Amendment — 2026-12-24: three steps, and names left alone
+
+Ordered by Alan Kersaudy on 2026-12-24. Points marked (default) were taken in the build.
+
+1. **The sentence alone comes first**, with nothing about a translation: opening it would bias what the round says of the gap. A miss or
+   a skip then gives a second try, with the translation shown. Right there: a draw, relevance −1. Wrong or skipped: 0, relevance +1.
+   Both scores existed; only the way to them changed. **Without a translation there is no second try.**
+2. **A new verdict, `retry`**, for the first step: logged, nothing rated, no solution sent. The request says whether a second try can
+   follow (`retry`), since only the page knows whether it holds a translation. Pages opened before this release do not send it, and
+   are scored by the former rule, "almost" included (default).
+3. **"Something wrong" is on the last step only.**
+4. **Names**: a capital inside a sentence marks one (`markNames`), and weighs `nameWeight` (0.05) in the draw of a new gap. Not at the
+   start of a sentence, nor in a text all in capitals, nor in a language where every noun has one (`capitalNouns`: de, lb, nds, gsw,
+   bar). A stored gap on a name is not relevant any more, and is kept (default).
+5. **Expected, not measured**: a round found with the translation costs nothing any more, so ratings settle higher and the first try
+   succeeds less often than the 76 % aimed at; and relevance falls faster, so more gaps end as failed. To be measured and set again
+   with the masking algorithm.

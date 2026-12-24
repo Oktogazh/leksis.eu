@@ -1,0 +1,188 @@
+{
+  "formatVersion": 1,
+  "plugin": "tamil-first-words",
+  "version": "1.0.0",
+  "teaches": "ta",
+  "textLanguages": [
+    "en"
+  ],
+  "title": {
+    "en": "Read and write Tamil"
+  },
+  "description": {
+    "en": "description.en.md"
+  },
+  "rhythm": {
+    "every": "free"
+  },
+  "lessons": [
+    {
+      "id": "1",
+      "title": {
+        "en": "How the letters work"
+      },
+      "text": {
+        "en": "lessons/01.en.md"
+      },
+      "practice": {
+        "corpus": "ta-first-words",
+        "addresses": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      }
+    },
+    {
+      "id": "2",
+      "title": {
+        "en": "The long ā"
+      },
+      "text": {
+        "en": "lessons/02.en.md"
+      },
+      "practice": {
+        "corpus": "ta-first-words",
+        "addresses": [
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ]
+      }
+    },
+    {
+      "id": "3",
+      "title": {
+        "en": "i and ī"
+      },
+      "text": {
+        "en": "lessons/03.en.md"
+      },
+      "practice": {
+        "corpus": "ta-first-words",
+        "addresses": [
+          13,
+          14,
+          15,
+          16,
+          17,
+          18
+        ]
+      }
+    },
+    {
+      "id": "4",
+      "title": {
+        "en": "u and ū"
+      },
+      "text": {
+        "en": "lessons/04.en.md"
+      },
+      "practice": {
+        "corpus": "ta-first-words",
+        "addresses": [
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25
+        ]
+      }
+    },
+    {
+      "id": "5",
+      "title": {
+        "en": "e, ē and ai"
+      },
+      "text": {
+        "en": "lessons/05.en.md"
+      },
+      "practice": {
+        "corpus": "ta-first-words",
+        "addresses": [
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32
+        ]
+      }
+    },
+    {
+      "id": "6",
+      "title": {
+        "en": "o, ō and au"
+      },
+      "text": {
+        "en": "lessons/06.en.md"
+      },
+      "practice": {
+        "corpus": "ta-first-words",
+        "addresses": [
+          33,
+          34,
+          35,
+          36,
+          37,
+          38
+        ]
+      }
+    },
+    {
+      "id": "7",
+      "title": {
+        "en": "The last letters"
+      },
+      "text": {
+        "en": "lessons/07.en.md"
+      },
+      "practice": {
+        "corpus": "ta-first-words",
+        "addresses": [
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45
+        ]
+      }
+    },
+    {
+      "id": "8",
+      "title": {
+        "en": "Words of every day"
+      },
+      "text": {
+        "en": "lessons/08.en.md"
+      },
+      "practice": {
+        "corpus": "ta-first-words",
+        "addresses": [
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56
+        ]
+      }
+    }
+  ]
+}

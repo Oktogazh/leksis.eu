@@ -134,7 +134,13 @@ export interface ContestResponse {
 }
 
 /** The learner's result of one round, as the server scored it. */
-export type AttemptVerdict = "correct" | "almost" | "wrong";
+export type AttemptVerdict = "correct" | "almost" | "wrong" | "retry";
+
+/**
+ * Those after which the round goes on, with nothing rated. `retry`: missed or skipped, the translation
+ * comes with a second try. `almost`: one letter off, from pages opened before 2026-12-24.
+ */
+export const UNFINISHED: readonly AttemptVerdict[] = ["retry", "almost"];
 
 /** `attempts` document: append-only, one per submitted answer (§17). */
 export interface AttemptDoc {
@@ -145,7 +151,7 @@ export interface AttemptDoc {
   language: string;
   answer: string;
   verdict: AttemptVerdict;
-  /** 1 first try, 2 second try after "almost". */
+  /** 2: the second try, with the translation (after "almost" on pages opened before 2026-12-24). */
   try: 1 | 2;
   hintShown: boolean;
   hintLanguage: string | null;
@@ -254,6 +260,8 @@ export const LEARNING_SETTINGS = {
    * its number of letters to a power that gains 1 every `step` points, up to `most`.
    */
   longWords: { from: 300, step: 600, most: 2 },
+  /** A new gap falls on a word that looks like a name (a capital inside the sentence) this many times as often as on another. */
+  nameWeight: 0.05,
 } as const;
 
 /** Header carrying the anonymous learner's secret. */
@@ -376,6 +384,11 @@ export interface AttemptRequest {
   answer: string;
   try?: 1 | 2;
   hintShown?: boolean;
+  /**
+   * First try only: whether a miss gives a second one, because the learner can then be shown a translation.
+   * Absent from pages opened before 2026-12-24, scored by the former rule ("almost" gives a second try).
+   */
+  retry?: boolean;
   hintLanguage?: string | null;
   playedAt?: string;
 }
@@ -389,7 +402,7 @@ export interface AttemptResponse {
   stored: boolean;
   verdict: AttemptVerdict;
   score: 1 | 0.5 | 0 | null;
-  /** The hidden text, revealed once the round is over (not on "almost"). */
+  /** The hidden text, revealed once the round is over (not while a second try is left). */
   solution: string | null;
   learner: { before: Rating; after: Rating; weight: number };
   mask: { before: Rating; after: Rating; state: MaskState };

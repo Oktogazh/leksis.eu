@@ -98,9 +98,9 @@ export function previewLearner(agent: Agent, course: CourseView, revision?: numb
         return next;
       }, hints[0] ?? null);
     },
-    answer: async (round, text, attempt, hintShown) => {
-      const verdict = localVerdict(round, text, attempt, hintShown);
-      return { verdict, solution: verdict === "almost" ? null : (round.mask.answers[0] ?? null), server: null };
+    answer: async (round, text, helped) => {
+      const verdict = localVerdict(round, text, helped);
+      return { verdict, solution: verdict === "retry" ? null : (round.mask.answers[0] ?? null), server: null };
     },
     fillReserve: async () => undefined,
     noteRound: () => undefined,

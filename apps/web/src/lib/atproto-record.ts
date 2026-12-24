@@ -22,6 +22,7 @@ import {
   type EntryReference,
   type Grammar,
   type Tag,
+  type LanguageKeyboard,
   type LanguageTranslation,
   type LeksisCognateRecord,
   type LeksisEntryRecord,
@@ -423,6 +424,8 @@ export async function fetchLanguageRecord(
     tag,
     translations,
     ...(r.grammar !== undefined ? { grammar: r.grammar as Grammar } : {}),
+    // As they stand: the editors write the record back whole. Play checks them before showing one.
+    ...(r.keyboards !== undefined ? { keyboards: r.keyboards as LanguageKeyboard[] } : {}),
     createdAt: typeof r.createdAt === "string" ? r.createdAt : "",
   };
 }

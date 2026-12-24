@@ -36,6 +36,7 @@ import {
   type PracticeDays,
 } from "@leksis/types";
 import { deleteRecords, type RepoRecord } from "./pds-repo";
+import { reasonOf } from "./translations";
 
 const STORAGE_KEY = "leksis.practice.v1";
 /** Rounds follow each other quickly: they are saved together. */
@@ -76,12 +77,11 @@ interface Account {
 interface Store {
   /**
    * Days, or parts of days, that only this browser has: by account, "" as long as none ever connected.
-   * As for the learner session (learner-owner.ts), the first account to connect takes those, and what is
-   * done after logging out belongs to the last account.
+   * As for the learner session (learner-owner.ts), the next account to connect takes those.
    */
   unsaved: Record<string, Record<string, PracticeDay>>;
   accounts: Record<string, Account>;
-  /** The account last connected here: logged out, its grid still shows. */
+  /** The account last connected here: its grid shows while its login cannot be opened. Null once logged out. */
   last: string | null;
 }
 
@@ -128,6 +128,8 @@ let session: { agent: Agent; did: string; exchange: ExchangeProgress | null } | 
 /** The PDS was read since this account connected: only then is it known whether to ask. */
 let known = false;
 let failed = false;
+/** It failed because the login is over: only logging in again helps. */
+let expired = false;
 /** The account's server refused the progress record for its size. */
 let tooLarge = false;
 
@@ -139,6 +141,8 @@ export interface PracticeView {
   place: "browser" | "loading" | "ask" | "agreed" | "refused";
   /** Days are waiting here to be saved, and the last attempt failed. */
   failed: boolean;
+  /** And it will fail until they log in again. */
+  expired: boolean;
   /** This browser holds days the account does not have. */
   unsaved: boolean;
   /** Days known to be on the account's PDS. */
@@ -163,7 +167,7 @@ export function practiceView(): PracticeView {
   const place = !session ? "browser" : (account?.choice ?? (known ? "ask" : "loading"));
   const progress = place === "agreed" ? (account?.progress ?? (known ? "ask" : "browser")) : place === "refused" ? "refused" : "browser";
   snapshot = {
-    days, place, failed: failed && unsaved, unsaved, saved: Object.keys(account?.saved ?? {}).length,
+    days, place, failed: failed && unsaved, expired: failed && expired, unsaved, saved: Object.keys(account?.saved ?? {}).length,
     progress, progressSaved: account?.progressSaved === true, progressTooLarge: tooLarge,
   };
   return snapshot;
@@ -192,11 +196,12 @@ export const noteLesson = (plugin: string, lesson: string, listened: boolean): v
 
 // ---- the account -------------------------------------------------------------------------------
 
-/** Called when the connected account changes. Without `exchange`, only the days are saved. */
-export function connectPractice(agent: Agent | null, did: string | null, exchange: ExchangeProgress | null = null): void {
+/** Called when the connected account changes. Without `exchange`, only the days are saved. `loggedOut`: the last account is gone. */
+export function connectPractice(agent: Agent | null, did: string | null, exchange: ExchangeProgress | null = null, loggedOut = false): void {
   session = agent && did ? { agent, did, exchange } : null;
   known = false;
   failed = false;
+  expired = false;
   tooLarge = false;
   if (session && did) {
     update((s) => {
@@ -205,7 +210,8 @@ export function connectPractice(agent: Agent | null, did: string | null, exchang
       s.unsaved[did] = mergePracticeDays(s.unsaved[did], s.unsaved[""]);
       delete s.unsaved[""];
     });
-  } else changed();
+  } else if (loggedOut) update((s) => void (s.last = null));
+  else changed();
   void syncPractice();
 }
 
@@ -272,7 +278,10 @@ export function syncPractice(reread = true): Promise<void> {
       failed = false;
     } catch (err) {
       console.error("practice days not synchronized:", err);
-      if (session === current) failed = true;
+      if (session === current) {
+        failed = true;
+        expired = reasonOf(err) === "expired";
+      }
     }
     changed();
   });

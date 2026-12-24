@@ -2,8 +2,8 @@
 // name, so that two people who log in on one browser never share a session: the second one would
 // otherwise take the first one's levels to their own account.
 //
-// The first account to connect takes over what was done logged out. After logging out, the browser
-// keeps the session of the last account.
+// The account that connects takes over what was done logged out. After logging out, the browser is
+// nobody's again: what the account did here stays under its name, for its next login.
 
 const OWNER_KEY = "leksis.learner.owner";
 /** What belongs to a learner session. */
@@ -20,14 +20,31 @@ export const learnerOwner = (): string | null => owner;
 /** Where one of `KEPT` is stored for the learner of this browser. */
 export const learnerKey = (base: (typeof KEPT)[number]): string => (owner ? `${base}:${owner}` : base);
 
-/** The session of this browser is now `did`'s. True when another one was in use: what was read before is not theirs. */
+/** Logged out: nobody's session from now on. True when there was an owner. */
+export function clearLearnerOwner(): boolean {
+  if (owner === null) return false;
+  try {
+    localStorage.removeItem(OWNER_KEY);
+  } catch {
+    // Forgotten for this page at least.
+  }
+  owner = null;
+  return true;
+}
+
+/**
+ * The session of this browser is now `did`'s. True when what was read before is not what they have:
+ * another account was in use, or they come back to a session kept under their name.
+ */
 export function setLearnerOwner(did: string): boolean {
   if (owner === did) return false;
   const first = owner === null;
+  let back = false;
   try {
     if (first) {
       for (const base of KEPT) {
         const value = localStorage.getItem(base);
+        back ||= localStorage.getItem(`${base}:${did}`) !== null;
         if (value !== null && localStorage.getItem(`${base}:${did}`) === null) localStorage.setItem(`${base}:${did}`, value);
       }
     }
@@ -38,5 +55,5 @@ export function setLearnerOwner(did: string): boolean {
     return false;
   }
   owner = did;
-  return !first;
+  return !first || back;
 }

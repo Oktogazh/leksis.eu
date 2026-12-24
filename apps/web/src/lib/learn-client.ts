@@ -38,7 +38,7 @@ import {
   type RatingHistoryResponse,
 } from "@leksis/types";
 import { HttpError, OfflineError } from "./http-error";
-import { learnerKey, learnerOwner, setLearnerOwner } from "./learner-owner";
+import { clearLearnerOwner, learnerKey, learnerOwner, setLearnerOwner } from "./learner-owner";
 import { provisionalMask } from "./learn-masks";
 
 export { HttpError, OfflineError };
@@ -91,9 +91,11 @@ export interface LocalState {
   ownKeyboards: string[];
   /** Contests earned by correct answers and not spent yet (docs: "Saying what is wrong"). */
   contests: number;
+  /** Sessions of what was done logged out before coming back to this one: their progress is still to be added. */
+  joining: string[];
 }
 
-export const empty = (): LocalState => ({ secret: null, learner: null, queue: [], reserve: {}, ratings: {}, me: null, study: null, hint: null, keyboard: true, ownKeyboards: [], contests: 0 });
+export const empty = (): LocalState => ({ secret: null, learner: null, queue: [], reserve: {}, ratings: {}, me: null, study: null, hint: null, keyboard: true, ownKeyboards: [], contests: 0, joining: [] });
 
 let S: LocalState = load();
 function load(): LocalState {
@@ -131,9 +133,41 @@ export function setPreference(p: Partial<Pick<LocalState, "study" | "hint" | "ke
 
 /** An account connected: the learner session is theirs from now on. Call it before any page is shown. */
 export function connectLearner(did: string): void {
+  const before = learnerOwner() === null ? S : null;
   if (!setLearnerOwner(did)) return;
   S = load();
+  if (before?.secret && before.secret !== S.secret) S = { ...S, joining: [...S.joining, before.secret], queue: [...S.queue, ...before.queue] };
   save();
+  void joinSessions();
+}
+
+/** Logged out: the levels, courses and lessons of the account leave the pages. True when there were some. */
+export function disconnectLearner(): boolean {
+  if (!clearLearnerOwner()) return false;
+  S = load();
+  listeners.forEach((f) => f());
+  return true;
+}
+
+/** Add what was done logged out to the account's session, as if on another device. Never throws. */
+async function joinSessions(): Promise<void> {
+  const owner = learnerOwner();
+  for (const secret of S.joining) {
+    try {
+      const { progress } = await raw<ProgressResponse>("PUT", "/learn/me/progress", { progress: null }, false, { [LEARNER_SESSION_HEADER]: secret });
+      if (learnerOwner() !== owner) return;
+      const latest = levelReader();
+      const res = await http<ProgressResponse>("PUT", "/learn/me/progress", { progress } satisfies ProgressRequest);
+      if (learnerOwner() !== owner) return;
+      takeLearner(res.me, latest());
+    } catch (err) {
+      // A session the server has forgotten has nothing to add; the rest is tried at the next visit.
+      if (learnerOwner() !== owner) return;
+      if (!(err instanceof HttpError) || err.status !== 401) continue;
+    }
+    S = { ...S, joining: S.joining.filter((x) => x !== secret) };
+    save();
+  }
 }
 
 /** The network is down, or the API is (5xx): either way, play from the reserve and queue answers. */
@@ -172,11 +206,16 @@ function ensureSession(): Promise<void> {
 
 /** An authenticated call; a session the server no longer knows (database reset) is replaced once. */
 export async function http<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const owner = learnerOwner();
   await ensureSession();
   const used = S.secret;
   try {
-    return await raw<T>(method, path, body);
+    const answer = await raw<T>(method, path, body);
+    // They logged out meanwhile: the answer is about somebody who is no longer here.
+    if (learnerOwner() !== owner) throw new Error("another learner's session");
+    return answer;
   } catch (err) {
+    if (learnerOwner() !== owner) throw err;
     if (err instanceof HttpError && err.status === 401) {
       // Unless another call replaced it meanwhile.
       if (S.secret === used) S = { ...S, secret: null, learner: null, me: null };
@@ -243,6 +282,7 @@ let syncing: Promise<void> | null = null;
 export function synchronize(): Promise<void> {
   if (syncing || !S.queue.length || !online()) return syncing ?? Promise.resolve();
   syncing = (async () => {
+    const owner = learnerOwner();
     while (S.queue.length) {
       const { queuedAt: _q, language, ...attempt } = S.queue[0]!;
       void _q;
@@ -252,7 +292,7 @@ export function synchronize(): Promise<void> {
           if (language) moved(language, res.learner.after, res.score !== null);
         });
       } catch (err) {
-        if (err instanceof OfflineError) break;
+        if (learnerOwner() !== owner || err instanceof OfflineError) break;
         if (err instanceof HttpError && (err.status === 429 || err.status >= 500)) break;
         // 404 (mask gone), 409 (mask failed meanwhile), 400: the answer is dropped.
       }
@@ -384,13 +424,16 @@ export interface AnswerResult {
 }
 
 /** The server's scoring (apps/api/src/learning/masks.ts), for a verdict shown offline. */
-export function localVerdict(round: Round, answer: string, attempt: 1 | 2, hintShown: boolean): AttemptVerdict {
-  const base = round.item.language.split("-")[0] ?? round.item.language;
-  const c = comparer(answer, round.mask.answers, base, round.mask.kind !== "word-minus-first");
-  if (c.juste) return "correct";
-  if (c.presque && attempt === 1 && !hintShown) return "almost";
-  return "wrong";
+export function localVerdict(round: Round, answer: string, helped: boolean): AttemptVerdict {
+  if (compared(round, answer).juste) return "correct";
+  return round.hint && !helped ? "retry" : "wrong";
 }
+
+const compared = (round: Round, answer: string) =>
+  comparer(answer, round.mask.answers, round.item.language.split("-")[0] ?? round.item.language, round.mask.kind !== "word-minus-first");
+
+/** One letter off. */
+export const nearly = (round: Round, answer: string): boolean => compared(round, answer).presque;
 
 /**
  * The right to take a lost round back by contesting it is earned in the front, by answering right
@@ -419,25 +462,28 @@ export async function contest(attempt: string, reason: ContestReason, language: 
   });
 }
 
-export async function answer(round: Round, text: string, attempt: 1 | 2, hintShown: boolean): Promise<AnswerResult> {
+/** `helped`: the second try, with the translation shown. The first one is asked again after a miss, when there is a translation. */
+export async function answer(round: Round, text: string, helped: boolean): Promise<AnswerResult> {
+  const hintShown = helped && round.hint !== null;
   const where: Pick<AttemptRequest, "exercise" | "mask" | "item" | "proposal"> = round.isNew
     ? { item: { kind: round.item.kind, key: round.item.key }, proposal: { kind: round.mask.kind, start: round.mask.start, end: round.mask.end } }
     : { exercise: round.key, mask: round.mask.id };
   const body: AttemptRequest = {
     ...where,
     answer: text,
-    try: attempt,
+    try: helped ? 2 : 1,
     hintShown,
+    retry: !helped && round.hint !== null,
     hintLanguage: hintShown ? (round.hint?.language ?? null) : null,
     playedAt: new Date().toISOString(),
   };
   const queue = (): AnswerResult => {
     S = { ...S, queue: [...S.queue, { ...body, language: round.item.language, queuedAt: new Date().toISOString() }] };
     save();
-    const verdict = localVerdict(round, text, attempt, hintShown);
+    const verdict = localVerdict(round, text, helped);
     S = { ...S, contests: earned(verdict, hintShown) };
     save();
-    return { verdict, solution: verdict === "almost" ? null : (round.mask.answers[0] ?? null), server: null };
+    return { verdict, solution: verdict === "retry" ? null : (round.mask.answers[0] ?? null), server: null };
   };
   if (round.offline || !online()) return queue();
   // Rounds played offline first, in the order they were played.
@@ -457,8 +503,8 @@ export async function answer(round: Round, text: string, attempt: 1 | 2, hintSho
     // somebody rejected while it was on this screen. The round was still played, so show its
     // verdict locally instead of losing it. Nothing is rated or stored.
     if (err instanceof HttpError && (err.status === 400 || err.status === 404 || err.status === 409)) {
-      const verdict = localVerdict(round, text, attempt, hintShown);
-      return { verdict, solution: verdict === "almost" ? null : (round.mask.answers[0] ?? null), server: null, refused: true };
+      const verdict = localVerdict(round, text, helped);
+      return { verdict, solution: verdict === "retry" ? null : (round.mask.answers[0] ?? null), server: null, refused: true };
     }
     throw err;
   }

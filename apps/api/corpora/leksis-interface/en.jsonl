@@ -854,13 +854,11 @@
 {"address":855,"text":"Dictionary","label":"nav.dictionary"}
 {"address":856,"text":"The dictionary is a sub-project of Leksis.","label":"nav.dictionaryNote"}
 {"address":857,"text":"Docs","label":"nav.docs"}
-{"address":861,"text":"Hint in","label":"learn.hintIn"}
-{"address":862,"text":"No hint","label":"learn.noHintLanguage"}
-{"address":863,"text":"Show the translation","label":"learn.showHint"}
+{"address":861,"text":"Translation in","label":"learn.hintIn"}
+{"address":862,"text":"No translation","label":"learn.noHintLanguage"}
 {"address":864,"text":"No translation in this language yet.","label":"learn.hintUnavailable"}
-{"address":865,"text":"Answering after seeing the translation counts as a draw: nothing moves.","label":"learn.hintCost"}
+{"address":865,"text":"Found with the translation, it brings no points. Missed, it costs some.","label":"learn.hintCost"}
 {"address":866,"text":"Your answer","label":"learn.answer"}
-{"address":867,"text":"Type the missing letters","label":"learn.placeholder"}
 {"address":868,"text":"Check","label":"learn.check"}
 {"address":869,"text":"Next","label":"learn.next"}
 {"address":870,"text":"Skip","label":"learn.skip"}
@@ -871,27 +869,10 @@
 {"address":875,"text":"You are offline and no item is kept ahead for this language.","label":"learn.offlineEmpty"}
 {"address":876,"text":"Offline item: your answer is kept and sent when the connection returns.","label":"learn.offlineRound"}
 {"address":877,"text":"Right!","label":"learn.correct"}
-{"address":878,"text":"Almost! One character off: correct it and check again.","label":"learn.almost"}
+{"address":878,"text":"Almost: one letter off.","label":"learn.almost"}
 {"address":879,"text":"Not quite.","label":"learn.wrong"}
-{"address":880,"text":"Found with the translation: a draw, nothing moves.","label":"learn.draw"}
-{"address":881,"text":"Word minus its first letter","label":"learn.kinds.word-minus-first"}
-{"address":882,"text":"Part of a word","label":"learn.kinds.word-part"}
-{"address":883,"text":"One letter","label":"learn.kinds.letter"}
+{"address":880,"text":"Found with the translation: no points.","label":"learn.draw"}
 {"address":884,"text":"Reference: {{corpus}} · address {{address}}","label":"learn.origin"}
-{"address":885,"text":"Dictionary entry","label":"learn.entryOrigin"}
-{"address":886,"text":"Your rating in {{language}}","label":"learn.ratingTitle"}
-{"address":887,"text":"± {{rd}} · Glicko-2, never below 0. One rating per studied language, whatever the hint language.","label":"learn.ratingNote"}
-{"address":888,"text":"This item's exercise document","label":"learn.exerciseTitle"}
-{"address":889,"text":"One per item, shown once you have answered. Among the stored gaps near your level, the one played most is given; when there is none, a new gap is drawn, and kept only if the round is rated. Failed gaps are never drawn again.","label":"learn.exerciseNote"}
-{"address":890,"text":"proven","label":"learn.maskState.proven"}
-{"address":891,"text":"trial","label":"learn.maskState.trial"}
-{"address":892,"text":"failed","label":"learn.maskState.failed"}
-{"address":893,"text":"{{kind}} · {{rating}} ± {{rd}} · {{plays}} plays","label":"learn.maskLine"}
-{"address":894,"text":"playing","label":"learn.playing"}
-{"address":895,"text":"Why the change","label":"learn.whyTitle"}
-{"address":896,"text":"Answer to see how the update is weighted. One miss on a mask whose own rating is still uncertain costs you little; several right answers in a row count more.","label":"learn.whyBefore"}
-{"address":897,"text":"{{before}} → {{after}}. Weight of this round for you: {{weight}}.","label":"learn.whyAfter"}
-{"address":898,"text":"Answers waiting to be sent: {{count}}","label":"learn.queue"}
 {"address":899,"text":"On-screen keyboard","label":"learn.keyboard"}
 {"address":900,"text":"Hide the keyboard","label":"learn.keyboardHide"}
 {"address":901,"text":"Show the on-screen keyboard","label":"learn.keyboardShow"}
@@ -949,8 +930,6 @@
 {"address":969,"text":"Progress","label":"nav.progress"}
 {"address":970,"text":"You wrote","label":"learn.youWrote"}
 {"address":971,"text":"the answer was","label":"learn.answerWas"}
-{"address":972,"text":"new gap","label":"learn.newGap"}
-{"address":973,"text":"New gap, not kept: found with the translation, the round said nothing about it.","label":"learn.newGapNotStored"}
 {"address":976,"text":"The answer was","label":"learn.theAnswerWas"}
 {"address":977,"text":"Your progress","label":"progress.title"}
 {"address":978,"text":"One ray per language you play. The centre is 0; the further out a point sits, the higher your rating in that language. The thin bar across each point is its uncertainty (± RD): it shrinks as you play. Click a language to see how your rating evolved.","label":"progress.lede"}
@@ -991,8 +970,8 @@
 {"address":1016,"text":"{{count}} round played on another device is not drawn: the line ends at the level it led to.","label":"progress.historyElsewhere_one"}
 {"address":1017,"text":"{{count}} rounds played on your other devices are not drawn: the line ends at the level they led to.","label":"progress.historyElsewhere_other"}
 {"address":1018,"text":"Practice days","label":"practice.title"}
-{"address":1019,"text":"{{count}} day in a row","label":"practice.streak_one"}
-{"address":1020,"text":"{{count}} days in a row","label":"practice.streak_other"}
+{"address":1019,"text":"Streak of {{count}} day","label":"practice.streak_one"}
+{"address":1020,"text":"Streak of {{count}} days","label":"practice.streak_other"}
 {"address":1021,"text":"Practise today to keep it.","label":"practice.streakToday"}
 {"address":1022,"text":"{{count}} day of practice in the last year.","label":"practice.total_one"}
 {"address":1023,"text":"{{count}} days of practice in the last year.","label":"practice.total_other"}
@@ -1292,10 +1271,10 @@
 {"address":1321,"text":"{{count}} rounds played on your other devices are not drawn: the line ends at the level they led to.","label":"progress.historyElsewhere_two","tags":["plural:two"]}
 {"address":1322,"text":"{{count}} rounds played on your other devices are not drawn: the line ends at the level they led to.","label":"progress.historyElsewhere_few","tags":["plural:few"]}
 {"address":1323,"text":"{{count}} rounds played on your other devices are not drawn: the line ends at the level they led to.","label":"progress.historyElsewhere_many","tags":["plural:many"]}
-{"address":1324,"text":"{{count}} days in a row","label":"practice.streak_zero","tags":["plural:zero"]}
-{"address":1325,"text":"{{count}} days in a row","label":"practice.streak_two","tags":["plural:two"]}
-{"address":1326,"text":"{{count}} days in a row","label":"practice.streak_few","tags":["plural:few"]}
-{"address":1327,"text":"{{count}} days in a row","label":"practice.streak_many","tags":["plural:many"]}
+{"address":1324,"text":"Streak of {{count}} days","label":"practice.streak_zero","tags":["plural:zero"]}
+{"address":1325,"text":"Streak of {{count}} days","label":"practice.streak_two","tags":["plural:two"]}
+{"address":1326,"text":"Streak of {{count}} days","label":"practice.streak_few","tags":["plural:few"]}
+{"address":1327,"text":"Streak of {{count}} days","label":"practice.streak_many","tags":["plural:many"]}
 {"address":1328,"text":"{{count}} days of practice in the last year.","label":"practice.total_zero","tags":["plural:zero"]}
 {"address":1329,"text":"{{count}} days of practice in the last year.","label":"practice.total_two","tags":["plural:two"]}
 {"address":1330,"text":"{{count}} days of practice in the last year.","label":"practice.total_few","tags":["plural:few"]}
@@ -1487,7 +1466,6 @@
 {"address":1516,"text":"{{count}} sentences are still to translate.","label":"translating.left_two","tags":["plural:two"]}
 {"address":1517,"text":"{{count}} sentences are still to translate.","label":"translating.left_few","tags":["plural:few"]}
 {"address":1518,"text":"{{count}} sentences are still to translate.","label":"translating.left_many","tags":["plural:many"]}
-{"address":1519,"text":"Show the translation in: {{language}}","label":"learn.showHintIn"}
 {"address":1520,"text":"Which one is better?","label":"choosing.title"}
 {"address":1521,"text":"Is this right?","label":"choosing.titleOne"}
 {"address":1522,"text":"Shown now","label":"choosing.shown"}
@@ -1831,3 +1809,13 @@
 {"address":1866,"text":"sentence {{n}}","label":"courseCheck.places.sentence"}
 {"address":1867,"text":"the name of the corpus of these lessons is taken by another corpus","label":"serverErrors.known.lessonCorpusTaken"}
 {"address":1868,"text":"The sentences of the lessons, written from their recordings.","label":"catalogue.lessons.corpusSummary"}
+{"address":1869,"text":"The other languages are on their way…","label":"learn.languagesLoading"}
+{"address":1870,"text":"Could not load the other languages: {{message}}","label":"learn.languagesError"}
+{"address":1871,"text":"Here is the translation: try once more.","label":"learn.second"}
+{"address":1872,"text":"Your login has expired: the latest days are kept in this browser until you log in again.","label":"practice.place.expired"}
+{"address":1873,"text":"Log in again","label":"practice.place.loginAgain"}
+{"address":1874,"text":"Tamil, first words","label":"catalogue.tamil.title"}
+{"address":1875,"text":"56 everyday Tamil words with their English meaning, in the order of the course “Read and write Tamil”. Written by Claude and not yet read by a Tamil speaker, so every word is marked to verify.","label":"catalogue.tamil.summary"}
+{"address":1876,"text":"Leksis, Tamil, first words (written by Claude, unreviewed), 2026.","label":"catalogue.tamil.citation"}
+{"address":1877,"text":"Read and write Tamil","label":"catalogue.tamil.pluginTitle"}
+{"address":1878,"text":"The Tamil script, letter by letter, for people who already speak Tamil. In English.","label":"catalogue.tamil.pluginSummary"}

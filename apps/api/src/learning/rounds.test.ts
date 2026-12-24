@@ -113,6 +113,34 @@ test("rounds through the routes, on a small and a large corpus", { skip: !proces
     assert.ok(relevant.every((x, i) => i === 0 || x > relevant[i - 1]!), `${relevant}`);
   }
 
+  await t.test("a miss gives a second try with the translation: found then, no points; missed again, the level goes down and the gap's up", async () => {
+    const { secret } = await call<LearnerSessionResponse>("", "POST", "/sessions");
+    const s = (await (await db.query(aql`
+      FOR s IN segments FILTER s.language == "fr-ca" AND DOCUMENT("exercises", CONCAT("s:", s._key)) == null LIMIT 1 RETURN s`)).next()) as { _key: string; text: string };
+    const pick = chooseGap({ text: s.text, language: "fr-ca" }, [], 100, [], rng)!;
+    assert.ok("gap" in pick);
+    const cut = checkGap(s.text, "fr-ca", pick.gap.start, pick.gap.end);
+    assert.ok(cut.ok);
+    const send = (answer: string, second: boolean) =>
+      call<AttemptResponse>(secret, "POST", "/attempts", { item: { kind: "segment", key: s._key }, proposal: pick.gap, answer, try: second ? 2 : 1, hintShown: second, hintLanguage: second ? "en" : null, retry: !second });
+    const stored = async () => (await db.collection("exercises").document(`s:${s._key}`, { graceful: true })) as ExerciseDoc | null;
+
+    const first = await send("?", false);
+    assert.deepEqual([first.verdict, first.score, first.solution, first.stored, await stored()], ["retry", null, null, false, null]);
+    assert.equal((await app.request(`/attempts/${first.attempt}/contest`, { method: "POST", headers: { [LEARNER_SESSION_HEADER]: secret }, body: JSON.stringify({ reason: "guess" }) })).status, 409, "the round is not over");
+    const found = await send(cut.answers[0]!, true);
+    assert.deepEqual([found.verdict, found.score, found.learner.after, found.stored], ["correct", null, found.learner.before, false]);
+
+    await send("zzzz", false);
+    const missed = await send("zzzz", true);
+    assert.deepEqual([missed.verdict, missed.score, missed.solution, missed.stored], ["wrong", 0, cut.answers[0], true]);
+    assert.ok(missed.learner.after.r < missed.learner.before.r && missed.mask.after.r > missed.mask.before.r);
+    assert.equal((await stored())!.masks[0]!.relevance, 1);
+    const again = await send(cut.answers[0]!, true);
+    assert.deepEqual([again.learner.after, again.mask.after], [again.learner.before, again.mask.before]);
+    assert.equal((await stored())!.masks[0]!.relevance, 0, "found with the translation: less relevant");
+  });
+
   await t.test("what each reason does to the gap, the sentence and the level", async () => {
     const { secret } = await call<LearnerSessionResponse>("", "POST", "/sessions");
     const segments = (await (await db.query(aql`

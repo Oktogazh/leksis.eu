@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { errorText } from "../lib/data-texts";
 import type { RatingHistoryResponse, RatingPoint } from "@leksis/types";
 import { useLanguageName } from "../lib/language-names";
 import { fetchHistory, localState, onLocalChange } from "../lib/learn-client";
@@ -28,7 +29,7 @@ export function RatingHistory({ language, onClose }: { language: string; onClose
     setError("");
     fetchHistory(language)
       .then((h) => !stale && setHistory(h))
-      .catch((err) => !stale && setError(err instanceof Error ? err.message : String(err)));
+      .catch((err) => !stale && setError(errorText(err)));
     return () => {
       stale = true;
     };

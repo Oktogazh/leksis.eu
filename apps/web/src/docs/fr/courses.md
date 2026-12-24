@@ -75,7 +75,7 @@ La [page Progrès](/progress) montre un carré pour chaque jour de l’année é
 | Clair | vous avez répondu à un exercice (« je ne sais pas » compte aussi), ou ouvert une leçon |
 | Pleine couleur | vous avez écouté un enregistrement en entier |
 
-Le nombre de **jours d’affilée** compte les jours au carré clair ou plein, jusqu’à aujourd’hui. Un jour qui
+La **série**, montrée seulement dans Progrès, compte les jours au carré clair ou plein, jusqu’à aujourd’hui. Un jour qui
 n’est pas fini n’interrompt rien : jusqu’à minuit, vous gardez le nombre d’hier. Un jour entier sans
 pratique le ramène à zéro, et c’est tout : aucun niveau, aucune leçon, aucun carré n’est perdu.
 

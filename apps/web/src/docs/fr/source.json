@@ -36,22 +36,22 @@
       "## Following a lesson": "87ecf5bee5",
       "## The lesson to take next": "a6e217153b",
       "## Practising finished lessons": "7467cd6325",
-      "## Practice days": "9f3e655850",
+      "## Practice days": "4107cf30fb",
       "## Saving your progress on your account": "d758b96ab1"
     },
     "exercise-settings": {
       "# The settings that build an exercise": "8870727023",
       "## Characters and words": "f405a25be2",
-      "## How a gap is made": "2009d296ee",
+      "## How a gap is made": "face1d7f03",
       "## How a gap is shown": "65a84a224c",
       "## Starting difficulty": "19a93214ce",
-      "## The life of a mask": "8541cf325a",
-      "## Which gap you play": "760edd069b",
-      "## Saying what is wrong": "f9681672ec",
+      "## The life of a mask": "45745f537a",
+      "## Which gap you play": "397d5d956e",
+      "## Saying what is wrong": "aef00144e5",
       "## Which sentence comes next": "f48d036b3e",
       "## How long it takes to find your level": "d93cd59df5",
-      "## The hint": "ed64d97f10",
-      "## Your rating, the virtual keyboard, playing offline": "1018c576ce"
+      "## The translation": "8c7da09050",
+      "## Your rating, the virtual keyboard, playing offline": "0c123d4fe2"
     },
     "philosophy": {
       "# Philosophy": "ccbd0741e2",
@@ -75,7 +75,7 @@
     "rating": {
       "# The rating algorithm": "cb4232d746",
       "## Players and games": "59d7be4314",
-      "## How a round is scored": "259f0201d0",
+      "## How a round is scored": "10233fd778",
       "## Glicko-2, step by step": "6861a31a67",
       "## Change 1: weighting the round": "d2faaf0f9f",
       "## Change 2: a learner's rating never drops below 0": "f2425bbf79",

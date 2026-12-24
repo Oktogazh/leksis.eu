@@ -26,6 +26,15 @@
             "ref": "#grammar",
             "description": "The grammatical vocabulary this language uses, each atom bound to a label written in this language. Optional: a language with nothing declared stays fully usable, and unbound tags on its entries still render. It must be COHERENT to be indexed: every row above layer 1 may only name atoms, feature names and values this same object binds, no two rows may key the same, a category of two or more atoms must be reachable by removing one inherent feature at a time, a feature is inherent to a category XOR the axis of it, an annotation names a default value iff its category names an axis and no two share one, and a lexicographic label set is used nowhere in the grammatical layers. The retired `axes` and `layout` arrays are refused outright: what they declared now lives on the category and in the eu.leksis.paradigm record. The AppView refuses a version that breaks any of these and keeps the previous one current — not because the vocabulary is wrong (a language may bind anything well-formed, minted or documented) but because the editing interface navigates these relations, so a row hanging off something undeclared can be neither reached nor repaired there. The declared maxLength of every array here is likewise enforced, not advisory."
           },
+          "keyboards": {
+            "type": "array",
+            "maxLength": 4,
+            "items": {
+              "type": "ref",
+              "ref": "#keyboard"
+            },
+            "description": "On-screen keyboards to write this language with, the preferred one first. Applications that ask for text in this language show the first."
+          },
           "createdAt": {
             "type": "string",
             "format": "datetime",
@@ -274,6 +283,32 @@
           "type": "string",
           "maxLength": 2048,
           "description": "Optional URL the reference links to."
+        }
+      }
+    },
+    "keyboard": {
+      "type": "object",
+      "description": "One on-screen keyboard, without the space, delete and enter keys, which every application adds itself.",
+      "required": [
+        "rows"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 640,
+          "maxGraphemes": 64,
+          "description": "What this keyboard is called, in the language itself."
+        },
+        "rows": {
+          "type": "array",
+          "minLength": 1,
+          "maxLength": 8,
+          "items": {
+            "type": "string",
+            "maxLength": 640,
+            "maxGraphemes": 128
+          },
+          "description": "The rows from top to bottom. The keys of a row are separated by one space; a key may write several characters (Breton c'h)."
         }
       }
     },

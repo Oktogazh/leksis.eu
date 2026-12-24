@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type MouseEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { DOC_PAGES, docPages, isTranslated, type DocPage } from "../docs";
 import { renderDoc, type DrawEquation } from "../docs/render";
@@ -55,6 +55,25 @@ export function DocsPage({ page }: { page: string | null }) {
     else window.scrollTo(0, 0);
   }, [html]);
 
+  // Boxes wider than the page scroll sideways. Safari gives them no keyboard focus by itself: without
+  // it, their end cannot be reached with the arrow keys.
+  const article = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const boxes = [...(article.current?.querySelectorAll<HTMLElement>(".equation, table, pre") ?? [])];
+    if (html === null || !boxes.length) return;
+    const look = () => {
+      for (const box of boxes) {
+        if (box.scrollWidth > box.clientWidth + 1) box.tabIndex = 0;
+        else box.removeAttribute("tabindex");
+      }
+    };
+    window.addEventListener("resize", look);
+    look();
+    // The fonts of the equations come after them, and change their width.
+    void document.fonts?.ready.then(look);
+    return () => window.removeEventListener("resize", look);
+  }, [html]);
+
   // In-app links inside the prose navigate without a reload; anchors and external links behave as usual.
   const onClick = (e: MouseEvent<HTMLElement>) => {
     const a = (e.target as HTMLElement).closest("a");
@@ -95,7 +114,7 @@ export function DocsPage({ page }: { page: string | null }) {
           </ul>
         </nav>
         {current && html !== null ? (
-          <article lang={current.language} className="docs-prose min-w-0" onClick={onClick} dangerouslySetInnerHTML={{ __html: html }} />
+          <article ref={article} lang={current.language} className="docs-prose min-w-0" onClick={onClick} dangerouslySetInnerHTML={{ __html: html }} />
         ) : exists ? (
           <p className="text-content-muted">{t("common.loading")}</p>
         ) : (
