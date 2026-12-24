@@ -127,6 +127,13 @@ unharmed.
 
 *The section below is v0.40.0, released on 24 December 2026.*
 
+### Fixes from the browser checks
+
+- **Play goes on by itself when the connection returns**: with nothing kept ahead, it went on saying that there was nothing to play.
+- **The owner of a corpus sees which version was settled for.**
+- On a phone: "to write" and "to judge" no longer break in the middle, long links under the practice days start at the left, and one's own
+  row in the leaderboards keeps to its box.
+
 ## Read and write Tamil (v0.40.0)
 
 - **New course, "Read and write Tamil"**: the script in 8 short lessons and 56 words, for people who already speak Tamil. Written by

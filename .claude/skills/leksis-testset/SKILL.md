@@ -580,6 +580,12 @@ C-11 (two pages), the reasons of C-14 (listed, none sent), K-05, and the page of
 and `ci.yml`; a language's `keyboards` through the stand-in PDS (indexed, a malformed one refused). Automated: C-14, C-15, C-20, C-21, K-08,
 K-09, T-01 to T-12's API part. **Not run: the dictionary fixtures (§3.1 to 3.5)**, the PDS answering 403 to this network, and the other rows.
 
+**Verified 2026-12-24** (the release after v0.40.0): on a scratch database, in the browser pane, with the stand-in accounts, then logged out
+against the local API; step by step in `docs/plan/night/BROWSER-CHECKS-translate.md`. Passed in the browser: C-07, C-08, C-11 (three pages),
+C-14 (the list, and its two corrections), C-20, C-28 (phone size), K-15, K-18, K-19, K-20, T-02, T-03, T-05 to T-10, T-16, T-18 to T-20. Five small faults found and fixed.
+**Not run**: a real phone or its keyboard (C-26, T-02), VoiceOver (C-28, T-19), Safari, Firefox, the dictionary fixtures (§3.1 to 3.5), T-13, T-14, K-12, and
+the rows not named here.
+
 **C-14 uses the fixture up.** Each run where two learners report a gap of the same sentence removes one of the ten qtp
 sentences from play in the local database, for good. Play it once per gate; when few are left, the
 qtp documents of `exercises`, `itemExclusions` and `attempts` must be cleared by hand.

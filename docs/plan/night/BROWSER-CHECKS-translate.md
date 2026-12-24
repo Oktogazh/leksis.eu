@@ -1,8 +1,35 @@
 # Browser checks that remain, for the release after v0.40.0
 
-*24 December 2026. Nothing below has been seen in a browser: it is covered by tests without one, which say nothing of the looks, of a
-real keyboard or of a real screen reader. Follow it from top to bottom. Letters such as T-02 are the rows of the skill
+*24 December 2026. Written before anything had been seen in a browser; **run the same day, results just below**. Follow it from top to bottom. Letters such as T-02 are the rows of the skill
 `leksis-testset`. **[first]** marks what must pass before a release.*
+
+## Results, 24 December 2026
+
+By Claude, in the browser pane of the app (Chromium), at 375x667 for every screen and at 1280x800 for the main ones; English and French,
+light and dark, but not each screen in every combination. **All fifteen steps marked [first] pass.**
+
+| Steps | Result |
+|---|---|
+| 1 to 7, 9, 11 to 14, 17, 18, 20 to 31, 34, 35, 37, 38 | passed |
+| 3 | passed, and a fault fixed beside it: with nothing kept ahead, Play went on saying "nothing to play" once the connection was back |
+| 7 | passed; fixed: "0 to judge" broke in the middle on a phone |
+| 15 | passed; fixed: settling for a version showed nothing to the owner. Not tried: correcting the original from "More" |
+| 21, 28 | passed; fixed: a link on two lines was centred, one's own row stuck out of the rounded corners |
+| 8 | passed but for removing and adding a help language, not tried |
+| 16 | passed, but "not shown" was not met |
+| 32, 33 | passed on a phone's size only; Publish with a phone's keyboard open not tried |
+| 19, 36 | **not run with VoiceOver**: only the names and pressed states were read in the page |
+| 10 | **not run**: needs a real phone or a simulator |
+
+Learned on the way, for the next time:
+
+- **Another device** without a private window: another origin, `http://<any name>.localhost:5173`, has its own storage.
+- **No network** without a network panel: replace `window.fetch` by one that fails, make `navigator.onLine` false, send the event `offline`,
+  and `control?down=1`; then the reverse.
+- **Names, and the editors of a language**, are looked up at `plc.directory`, which does not know the stand-ins (and knows `owner` as the
+  real test account, whose server has no such record): the names read "an account" and the editors of a language stay disabled. In the page,
+  send the requests to `https://plc.directory/did:…` and `https://pds.leksis.eu/` to `http://127.0.0.1:2583/` instead.
+- **Starting `web-local-api` opens a tab logged in as the test account**: close it, and use another origin with `?anon=1`.
 
 ## Approving the servers
 
@@ -30,7 +57,7 @@ done
 npm run import-course -- ../../scripts/fixtures/courses/lxc-learning --uploader testaccount.leksis.eu
 ```
 
-`flores200` downloads its archive. Then, in `apps/api/.env`, set `ARANGO_DB=leksis_browser_checks`, and put the former value (`leksis`)
+`flores200` needs its archive, downloaded beforehand: add `--source <archive>` (its address is in `apps/api/src/corpus/flores.ts`). Then, in `apps/api/.env`, set `ARANGO_DB=leksis_browser_checks`, and put the former value (`leksis`)
 back at the end. If an import is refused because `pds.leksis.eu` does not answer this network, put
 `CORPUS_UPLOADERS=testaccount.leksis.eu` in front of the command.
 
