@@ -58,7 +58,7 @@ même phrase dans deux langues.
 {"address": 3, "text": "Brav eo an amzer."}
 ```
 
-`my-sentences/en.jsonl`, les traductions, que l’on peut afficher comme aide :
+`my-sentences/en.jsonl`, les traductions, montrées au deuxième essai et après la réponse :
 
 ```json
 {"address": 1, "text": "Hello!", "from": "br"}

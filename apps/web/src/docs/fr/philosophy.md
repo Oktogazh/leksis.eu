@@ -7,8 +7,8 @@ sur une idée : **les personnes qui apprennent une langue peuvent devenir celle
 ## Apprendre d’abord
 
 On vient sur Leksis pour apprendre. Vous faites de courts exercices à trous (« cloze » en anglais) tirés
-de vraies phrases : quelques lettres d’un mot sont cachées, et vous tapez ce qui manque.
-Si vous connaissez une autre langue, vous pouvez afficher une traduction de la phrase comme aide.
+de vraies phrases : quelques lettres d’un mot sont cachées, et vous tapez ce qui manque. Si vous ne trouvez pas,
+vous avez un deuxième essai, avec une traduction de la phrase dans une langue que vous connaissez.
 
 Chaque réponse fait deux choses à la fois :
 
@@ -86,8 +86,8 @@ et ils sont **publics**, comme tout ce qui se trouve sur un compte AT Protocol. 
 écrire quoi que ce soit, et vous pouvez les en retirer à tout moment depuis la
 [page Progrès](/progress). Les [classements](/docs/courses#the-leaderboards) ne montrent que les personnes qui ont demandé à y
 apparaître, ce qui est un autre choix. Le propriétaire d’un cours voit où en sont ses apprenants, par un
-[numéro, sauf s’ils ont accepté d’être nommés](/docs/courses#what-the-owner-of-a-course-sees). À part cela, seul ce qui est fait pour être partagé, comme les traductions, les
-médias, les définitions et les votes, sera un jour publié sous forme de fiches à votre nom.
+[numéro, sauf s’ils ont accepté d’être nommés](/docs/courses#what-the-owner-of-a-course-sees). À part cela, seul ce qui est fait pour être partagé est
+publié sous forme de fiches à votre nom : vos traductions, vos votes, vos commentaires et vos entrées du dictionnaire.
 
 Les corpus (de grands ensembles de phrases, comme FLORES-200 ou une Bible) ne sont pas non plus publiés
 sous forme de fiches : ils sont bien trop lourds. Ils sont importés dans Leksis sous forme

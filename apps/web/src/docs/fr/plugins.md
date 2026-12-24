@@ -85,6 +85,16 @@ La seule exception est un cours : une fois ajouté, on peut pratiquer les phras
 
 La page d’un corpus public montre ses langues, l’avancement de chacune, et ses phrases.
 
+Une extension est **publique** ou **privée**. Les leçons d’une extension publique peuvent être lues par n’importe qui.
+
+Une extension **privée** figure quand même dans Extensions, avec son titre, sa description, son prix et les titres de
+ses leçons, mais seul son propriétaire peut ouvrir ces leçons, et le cours ne peut pas être ajouté. Ses phrases sont
+toujours proposées à tout le monde, **au hasard, dans les exercices ordinaires**, comme toute phrase certifiée. La
+règle est :
+*ce qui évalue reste accessible, ce qui enseigne peut être privé*. Les phrases mesurent les niveaux et règlent les
+exercices, elles servent donc à tous ; les leçons et les médias qu’un enseignant crée autour d’elles lui
+appartiennent.
+
 ## Traduire un corpus
 
 **Traduire**, en haut de l’application, montre vos langues, puis chaque corpus public avec ce qu’il reste à écrire et à
@@ -105,16 +115,6 @@ mêmes écrans.
 Les réglages, derrière la roue, sont gardés : phrases proches de votre niveau ou de toute difficulté, mélangées ou dans
 l’ordre du texte, et langues affichées pour vous aider. Tout le monde peut préparer une traduction ; il faut un compte
 pour la publier.
-
-Une extension est **publique** ou **privée**. Les leçons d’une extension publique peuvent être lues par n’importe qui.
-
-Une extension **privée** figure quand même dans Extensions, avec son titre, sa description, son prix et les titres de
-ses leçons, mais seul son propriétaire peut ouvrir ces leçons, et le cours ne peut pas être ajouté. Ses phrases sont
-toujours proposées à tout le monde, **au hasard, dans les exercices ordinaires**, comme toute phrase certifiée. La
-règle est :
-*ce qui évalue reste accessible, ce qui enseigne peut être privé*. Les phrases mesurent les niveaux et règlent les
-exercices, elles servent donc à tous ; les leçons et les médias qu’un enseignant crée autour d’elles lui
-appartiennent.
 
 ## Votes : quelle version s’affiche
 

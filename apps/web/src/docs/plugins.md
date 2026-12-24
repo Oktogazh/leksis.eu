@@ -88,6 +88,16 @@ finished.
 
 The page of a public corpus shows its languages, how complete each one is, and its sentences.
 
+A plugin is **public** or **private**. The lessons of a public plugin can be read by anyone.
+
+A **private** plugin still appears in Plugins with its title, summary, price and the titles of its
+lessons, but the lessons can be opened by its owner only, and the course cannot
+be added. Its sentences are still served to everyone, **at random, inside normal play**, like any
+other certified sentence. The rule is:
+*what evaluates stays accessible, what teaches may be private*. Sentences measure levels and
+calibrate exercises, so they serve every learner; the lessons and media a teacher writes
+around them are theirs.
+
 ## Translating a corpus
 
 **Translate**, at the top of the app, shows your languages, then every public corpus with what is left to write and to
@@ -105,16 +115,6 @@ opens the same screens.
 
 The settings, behind the wheel, are remembered: sentences near your level or of any difficulty, mixed or in the order of
 the text, and the languages shown to help you. Anyone can prepare a translation; publishing it needs an account.
-
-A plugin is **public** or **private**. The lessons of a public plugin can be read by anyone.
-
-A **private** plugin still appears in Plugins with its title, summary, price and the titles of its
-lessons, but the lessons can be opened by its owner only, and the course cannot
-be added. Its sentences are still served to everyone, **at random, inside normal play**, like any
-other certified sentence. The rule is:
-*what evaluates stays accessible, what teaches may be private*. Sentences measure levels and
-calibrate exercises, so they serve every learner; the lessons and media a teacher writes
-around them are theirs.
 
 ## Votes: which version is shown
 

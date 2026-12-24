@@ -59,7 +59,7 @@ number in two files is the same sentence in two languages.
 {"address": 3, "text": "Brav eo an amzer."}
 ```
 
-`my-sentences/en.jsonl`, the translations, which learners may show as a hint:
+`my-sentences/en.jsonl`, the translations, shown to learners for a second try and after the answer:
 
 ```json
 {"address": 1, "text": "Hello!", "from": "br"}
@@ -519,10 +519,10 @@ changed. You can look at each as your learners had it, and **bring it back**:
   The sentences you ticked stay those of today's corpus: the check tells you if one is missing.
 
 **Learners** shows who has added the published course: how many they are, how many came since Monday, and for each the last lesson
-reached, the day of the last visit and the rating in the language taught. Only you can open this page, and your own visits while logged in are
+reached, the day of the last visit and the level in the language taught. Only you can open this page, and your own visits while logged in are
 not on it.
 
-- Those who agreed to it have the name of their account. The others have a number, which stays the same, and a rating rounded to
+- Those who agreed to it have the name of their account. The others have a number, which stays the same, and a level rounded to
   {{COURSE_LEARNERS.ratingStep}}. The [learners' page](/docs/courses#what-the-owner-of-a-course-sees) tells them what you see.
 - Someone without a name who uses several devices may count more than once. Someone who hides their name, or shows it, leaves the number they had for good.
 - Someone who removes the course from their Learn page is no longer listed.

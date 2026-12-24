@@ -23,10 +23,10 @@ Your courses are also at the top of Plugins, under **My library**.
 ### What the owner of a course sees
 
 As long as a course is on your Learn page, the account that owns it, and nobody else, sees a line about you: the last lesson you
-reached, the day you last opened a lesson or did an exercise in its language, and your rating in that language, unless you hid the
+reached, the day you last opened a lesson or did an exercise in its language, and your level in that language, unless you hid the
 language [on a device linked to your account](#a-language-you-hide).
 
-The line has **a number instead of a name**, such as "Learner 3", and a rating rounded to {{COURSE_LEARNERS.ratingStep}}. It has the name
+The line has **a number instead of a name**, such as "Learner 3", and a level rounded to {{COURSE_LEARNERS.ratingStep}}. It has the name
 of your account only if you save your progress there **and** agreed to that. Leksis tells you before asking to save your progress; if you
 agreed before this existed, or on another device, it asks you apart, and you keep a number until you say yes. You can hide your name again
 on the [progress page](/progress).
@@ -74,7 +74,7 @@ Days are those of your device, in your time zone.
 
 **Practise finished lessons**, in Learn and on the page of the course, gives you exercises made only from the
 sentences of the lessons you finished. They are the same exercises as everywhere else, and they move
-[your rating](/docs/rating) in the same way. When there are few sentences, all of them come round
+[your level](/docs/rating) in the same way. When there are few sentences, all of them come round
 before any comes back.
 
 Practice opens with your first finished lesson. **Practise everything instead** takes you back to
@@ -138,7 +138,7 @@ alone.
 
 ### A language you hide
 
-A language hidden on your progress page is in no leaderboard, and the owners of your courses do not see your rating in it. Your
+A language hidden on your progress page is in no leaderboard, and the owners of your courses do not see your level in it. Your
 progress on your account, if you save it there, still holds it.
 
 Leksis applies this to your whole account, but it only knows **the devices linked to it**: those where you opened the leaderboards logged

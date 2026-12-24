@@ -102,8 +102,8 @@ Les trous faits avec d’anciennes règles et que la règle actuelle n’admet p
 dans une proposition en japonais) restent dans leur document d’exercice pour l’historique, mais ne sont plus joués.
 
 Le corpus et l’adresse d’où vient une phrase ne sont montrés qu’**après** votre réponse, comme référence pour les
-corrections ; les pages des corpus montrent quelles langues ils ont et où en est la traduction de chacune, jamais leurs
-phrases, qui donneraient les réponses.
+corrections. La page d’un corpus public montre ses phrases à tout le monde. Celle d’une extension privée ne les montre
+pas : on ne les rencontre que par hasard.
 
 ## La difficulté de départ
 

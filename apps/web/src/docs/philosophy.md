@@ -7,8 +7,8 @@ few textbooks, few teachers, few people writing software for them. It is built o
 ## Learning first
 
 You come to Leksis to learn. You play short gap-filling exercises ("cloze") drawn from real
-sentences: some letters of one word are hidden, and you type what is missing.
-If you know another language, you may show a translation of the sentence as a hint.
+sentences: some letters of one word are hidden, and you type what is missing. If you do not find it, you get
+a second try, with a translation of the sentence in a language you know.
 
 Every answer does two things at once:
 
@@ -86,8 +86,8 @@ save it on your account. It then follows you to your other devices, and it is **
 everything on an AT Protocol account. Leksis asks before writing anything there, and you can remove
 it from the [progress page](/progress) at any time. The [leaderboards](/docs/courses#the-leaderboards) show only
 those who asked to appear there, which is another choice. The owner of a course sees how far its learners are, by
-[number unless they agreed to be named](/docs/courses#what-the-owner-of-a-course-sees). Otherwise, only things meant to be shared, such
-as translations, media, definitions and votes, will ever be published as records under your name.
+[number unless they agreed to be named](/docs/courses#what-the-owner-of-a-course-sees). Otherwise, only what is meant to be shared is
+published as records under your name: your translations, votes and comments, and your entries in the dictionary.
 
 Corpora (large collections of sentences, such as FLORES-200 or a Bible) are not published as
 records either: they are far too heavy. They are imported into Leksis as

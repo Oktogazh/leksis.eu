@@ -102,8 +102,8 @@ characters hidden in a Japanese clause) are kept in their exercise documents for
 but no longer played.
 
 The corpus and address a sentence comes from are shown only **after** you answer, as a
-reference for corrections; the corpus pages show which languages a corpus has and how far each
-is translated, never its sentences, which would give the answers away.
+reference for corrections. The page of a public corpus shows its sentences to anyone. That of a
+private plugin does not: its sentences are only met by chance.
 
 ## Starting difficulty
 

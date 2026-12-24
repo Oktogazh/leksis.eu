@@ -4,7 +4,7 @@
     "building-a-course": {
       "# Building a course": "0a3aeb6724",
       "## What you prepare": "0e22cf5a26",
-      "## The sentences": "4fc7acd829",
+      "## The sentences": "307bede5be",
       "## The course file": "020f43535a",
       "### The course": "4ea018bc2a",
       "### A lesson": "c03fd6c5b2",
@@ -19,7 +19,7 @@
       "## Checking your course": "1f0222784a",
       "## After publication": "1cde54cb1f",
       "## Starting a course in the app": "e44175c211",
-      "## Editing in the app": "5f18fd28d5",
+      "## Editing in the app": "cdee86e3a6",
       "### Sentences from a recording": "dd5fb44802"
     },
     "corpus-format": {
@@ -33,21 +33,21 @@
     "courses": {
       "# Learning with a course": "d4528d095e",
       "## Adding a course": "91b63fc579",
-      "### What the owner of a course sees": "0a1393088d",
+      "### What the owner of a course sees": "db36577d03",
       "### Any order, any pace": "cde5c1f690",
       "## Following a lesson": "87ecf5bee5",
       "## The lesson to take next": "a6e217153b",
-      "## Practising finished lessons": "7467cd6325",
+      "## Practising finished lessons": "0d63d76838",
       "## Practice days": "4107cf30fb",
       "## Saving your progress on your account": "99733df2fe",
-      "### A language you hide": "47ca86b18a",
+      "### A language you hide": "b965e46f75",
       "## The leaderboards": "39e9ba6860"
     },
     "exercise-settings": {
       "# The settings that build an exercise": "8870727023",
       "## Characters and words": "f405a25be2",
       "## How a gap is made": "face1d7f03",
-      "## How a gap is shown": "65a84a224c",
+      "## How a gap is shown": "58ee480e33",
       "## Starting difficulty": "f9d52f0499",
       "## The life of a mask": "cf8cd40934",
       "## Which gap you play": "efd1b3d8ac",
@@ -59,12 +59,12 @@
     },
     "philosophy": {
       "# Philosophy": "ccbd0741e2",
-      "## Learning first": "bba4bb13ab",
+      "## Learning first": "37e3775222",
       "## What Leksis measures, and why": "826f1d0c4e",
       "## One scale, across languages and across methods": "c6557a5e87",
       "## Learners and teachers are the same people": "c435ceba02",
       "## The dictionary": "3aa131c4f4",
-      "## What is published, and what is not": "559be20069",
+      "## What is published, and what is not": "650df0c7e0",
       "## What evaluates stays open, what teaches may be private": "8d558bda6f",
       "## Where to go next": "a5f7ea2164"
     },
@@ -72,8 +72,8 @@
       "# Plugins: building, loading, selling": "e638f27751",
       "## Building a plugin": "f96bb3258f",
       "## Loading a plugin": "a580e56fd0",
-      "## Public and private plugins": "6123245b4f",
-      "## Translating a corpus": "4c48d69fb1",
+      "## Public and private plugins": "0c1a6fb6c0",
+      "## Translating a corpus": "c4e94d3816",
       "## Votes: which version is shown": "7756fbdd58",
       "## Selling a plugin (later)": "ed199a0bde"
     },
