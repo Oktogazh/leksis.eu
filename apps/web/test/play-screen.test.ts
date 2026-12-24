@@ -457,6 +457,22 @@ test("a stored gap rejected by somebody else meanwhile: the verdict shows, no er
   }
 });
 
+test("offline with nothing left in reserve: it says so, and an exercise comes with the connection", async (t) => {
+  await open("en");
+  Object.defineProperty(dom.window.navigator, "onLine", { value: false, configurable: true });
+  t.after(() => Reflect.deleteProperty(dom.window.navigator, "onLine"));
+  // Those kept ahead, if any, are played first.
+  for (let i = 0; i < 5 && buttons().length; i++) {
+    await missTwice();
+    await click(buttons()[0]!);
+  }
+  assert.ok(text().includes("You are offline"));
+  Reflect.deleteProperty(dom.window.navigator, "onLine");
+  await page.act(async () => void dom.window.dispatchEvent(new dom.window.Event("online")));
+  await wait();
+  assert.deepEqual(buttons().map((b) => b.textContent), ["Skip"]);
+});
+
 test("an exercise too busy to take the answer: the verdict shows, and the answer is sent with Next", async () => {
   crowded = true;
   await answered("oant");

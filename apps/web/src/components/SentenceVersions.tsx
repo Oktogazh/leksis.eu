@@ -61,12 +61,15 @@ export function SentenceVersions({ sentence }: { sentence: SentenceState & { det
   const [error, setError] = useState("");
   /** The version one wrote and tried to vote for again. */
   const [already, setAlready] = useState<string | null>(null);
+  /** The version the owner has just settled for: the order on the page stays, so it is said. */
+  const [settled, setSettled] = useState<string | null>(null);
   const place = `${corpus}/${language}/${address}`;
   const since = useRef(0);
   useEffect(() => {
     since.current = Date.now();
     setError("");
     setAlready(null);
+    setSettled(null);
   }, [place]);
 
   const order = useRef<{ place: string; texts: string[] }>({ place, texts: [] });
@@ -89,10 +92,13 @@ export function SentenceVersions({ sentence }: { sentence: SentenceState & { det
   }
   async function settle(text: string) {
     if (!agent || busy) return;
+    const asked = since.current;
     setBusy(true);
     setError("");
+    setSettled(null);
     try {
       await settleSentence(agent, corpus, address, { language, text });
+      if (since.current === asked) setSettled(text);
       refresh();
     } catch (err) {
       setError(t("choosing.settleError", { message: errorText(err) }));
@@ -123,6 +129,7 @@ export function SentenceVersions({ sentence }: { sentence: SentenceState & { det
                 <Thumb side="against" pressed={v.side === "against"} disabled={closed} onPress={() => say(v, "against")} />
               </div>
             </div>
+            {settled === v.text && <p role="status" className="mt-2 text-sm text-content-muted">{t("choosing.shown")}</p>}
             {already === v.text && <p role="status" className="mt-2 text-sm text-content-muted">{t("choosing.own")}</p>}
           </li>
         ))}

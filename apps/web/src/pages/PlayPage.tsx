@@ -218,6 +218,14 @@ export function PlayPage({ course }: { course: string | null }) {
     if (found.current === null || found.current !== study) void load();
   }, [study, load, setPreference]);
 
+  // Nothing was left for want of a connection: once it is back, there is.
+  useEffect(() => {
+    if (phase !== "empty") return;
+    const again = () => (study ? void load() : loadLanguages());
+    window.addEventListener("online", again);
+    return () => window.removeEventListener("online", again);
+  }, [phase, study, load, loadLanguages]);
+
   // With the screen, not in a frame asked for before it: that frame could come first and find no button.
   const received = round?.receivedAt;
   useLayoutEffect(() => {
