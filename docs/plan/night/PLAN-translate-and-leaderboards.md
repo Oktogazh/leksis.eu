@@ -180,3 +180,5 @@ the number of rounds, would also remove the most played ones over time: use a sh
 - 24 Dec, 20:04: item 8 done except its browser part (4705c68, c059eed, bf5884c, 7b0524e). Typecheck, lint, tests, database suites and image build pass.
   **Both releases are blocked** until Alan approves the preview servers. To go on: `BROWSER-CHECKS-translate.md`, fix what it finds, then the release worker.
   Report: `REPORT-translate.md`.
+- 24 Dec, 20:54: Alan asked to start the preview servers; all five start. The browser checks run now, on a scratch database (`leksis_browser_checks`;
+  `ARANGO_DB` in `apps/api/.env` goes back to `leksis` afterwards).
