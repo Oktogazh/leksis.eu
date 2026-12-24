@@ -9,14 +9,14 @@ One item at a time, each leaving master deployable. If the run is too short, the
 
 | # | Item | Done when | Status |
 |---|---|---|---|
-| 1 | Votes for and against, weighted by level (below) | replaying the same records always gives the same scores | done, browser check pending |
-| 2 | Gap choice: sentence first (below) | the simulations keep success between 65 and 85 % | done, browser check pending |
-| 3 | Translate: home, write, correct from Play (the flow, below) | a first translation is sent from a phone, offline too; from Play and back, the exercise is as it was | done, browser check pending |
-| 4 | Translate: judge, and your history | a vote moves the score of that version only, and nobody's level | done, browser check pending |
-| 5 | Leaderboards, for those who chose to appear | nobody is listed without having said yes | done, browser check pending |
-| 6 | Learners screen in the course editor | only the owner can read it; code set aside in `set-aside/learners-screen.patch` | done, browser check pending |
-| 7 | Edit a language's keyboards in the app, and keep the last one for playing offline | today they can only be written in the record itself | done, browser check pending |
-| 8 | Docs and texts in English and French, whole test set, report | the release gates pass | blocked: the browser checks need the preview servers approved |
+| 1 | Votes for and against, weighted by level (below) | replaying the same records always gives the same scores | done |
+| 2 | Gap choice: sentence first (below) | the simulations keep success between 65 and 85 % | done |
+| 3 | Translate: home, write, correct from Play (the flow, below) | a first translation is sent from a phone, offline too; from Play and back, the exercise is as it was | done |
+| 4 | Translate: judge, and your history | a vote moves the score of that version only, and nobody's level | done |
+| 5 | Leaderboards, for those who chose to appear | nobody is listed without having said yes | done |
+| 6 | Learners screen in the course editor | only the owner can read it; code set aside in `set-aside/learners-screen.patch` | done |
+| 7 | Edit a language's keyboards in the app, and keep the last one for playing offline | today they can only be written in the record itself | done |
+| 8 | Docs and texts in English and French, whole test set, report | the release gates pass | partial: the release is left |
 
 ## 1. Validity of sentences, by weighted votes
 
@@ -182,3 +182,5 @@ the number of rounds, would also remove the most played ones over time: use a sh
   Report: `REPORT-translate.md`.
 - 24 Dec, 20:54: Alan asked to start the preview servers; all five start. The browser checks run now, on a scratch database (`leksis_browser_checks`;
   `ARANGO_DB` in `apps/api/.env` goes back to `leksis` afterwards).
+- 24 Dec, 21:27: the browser checks needed before a release all pass; five small faults fixed (5fb64ca, ab559c6, ba77d62). Not run: a real phone's keyboard (10), VoiceOver (19, 36).
+  Servers stopped, `.env` back to `leksis`, scratch database dropped. **Next: a review of what changed since the second review, then one release with everything.**
