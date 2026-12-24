@@ -39,7 +39,11 @@ alone if one is not listed. Until now what somebody plays was public only throug
    listed, nor that the list was cut (50 rows, *default*).
 7. **One's own place** is one more than the number of listed people above, told by `GET /leaderboards/me` to the holder of the session or of the
    account's token. It takes no DID: nobody's place can be asked for by another.
-8. **Languages hidden on the progress page of any of one's devices are in no list** (*default*), at once, "all languages" included.
+8. **Languages hidden on the progress page of any device linked to the account are in no list** (*default*), at once, "all languages" included.
+   Linked: by `board`, `did` (votes) or `named` (owners of courses), or by one of them before (`leftAccount`, ADR-0027 §4). Only `board` counts
+   exercises. **A device linked in none of these ways is unknown to the server**: what is hidden there stays in the lists until it is hidden on a linked
+   device too, or arrives there with the saved progress (ADR-0024). The text of the choice and the docs say so. One rule for the lists and for
+   the owners of courses (`hiddenByAccount`).
 9. **Names are not stored.** The browser reads each handle from the account's own server, so one that changes is right at the next visit.
 
 ### What is counted

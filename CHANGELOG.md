@@ -20,6 +20,8 @@ unharmed.
   again by itself.
 - **Your levels weigh in your votes once your progress is saved on your account and you agreed to it.** Those who had agreed to save
   their progress before are asked separately; until then their votes weigh 1.
+- **"Make my next votes weigh 1"**, on the progress page, takes that back alone, on every device: the saved progress, the name shown to the
+  owners of courses and the leaderboards stay. New route: `DELETE /learn/me/weight`; a new index, `learners [leftAccount]`.
 - **"Remove from my account" undoes it on every device**, whichever browser asks, and is tried again until the server has answered.
 - **What a vote weighs is told to its author only.** The scores are public: a level can be worked out from that of a version with a
   single vote, and the notices and the docs say so.
@@ -71,7 +73,8 @@ unharmed.
 - **Nobody is listed without having asked for it on that page**, whatever they agreed to before. The page says what becomes public first. One
   press stops it, at once; "Remove from my account" and a deleted account do too.
 - **One's own place always shows, to oneself alone if one is not listed.** Places are counted among those listed, and no total is given.
-- Most progress asks for 20 exercises in the period. Hidden languages are in no list.
+- Most progress asks for 20 exercises in the period. Languages hidden on any device linked to the account are in no list; Leksis cannot
+  know of the others, and the page says so.
 - New routes: `/leaderboards`, and `/leaderboards/me` (GET, PUT, DELETE). A new collection, `leaderboardMembers`, created by itself at the
   deploy and empty: nobody is entered in it.
 - The consumer also hears that an account was deleted or put out of use.
@@ -85,6 +88,7 @@ unharmed.
   Those who had agreed before, or on another device, are asked apart, once they follow a course: until they say yes, they keep a number.
 - **A name goes at once** when its learner hides it (Progress), removes their progress from their account, or when the account is closed.
 - Without a name, the rating is rounded to 50, and nothing sent leads to the account or the browser. Numbers stay the same, and are never given twice.
+- No rating is shown in a language hidden on any device linked to the account.
 - The owner's own visits are not listed. Nobody is told apart from the other devices of their account.
 - New routes: `GET /editor/:plugin/learners`, `PUT` and `DELETE /learn/me/name`. A new collection, `courseLearnerNumbers`, and an index, created
   by themselves at the deploy. No name is carried over from anything agreed before.

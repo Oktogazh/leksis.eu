@@ -23,7 +23,8 @@ Your courses are also at the top of Plugins, under **My library**.
 ### What the owner of a course sees
 
 As long as a course is on your Learn page, the account that owns it, and nobody else, sees a line about you: the last lesson you
-reached, the day you last opened a lesson or did an exercise in its language, and your rating in that language, unless you hid the language.
+reached, the day you last opened a lesson or did an exercise in its language, and your rating in that language, unless you hid the
+language [on a device linked to your account](#a-language-you-hide).
 
 The line has **a number instead of a name**, such as "Learner 3", and a rating rounded to {{COURSE_LEARNERS.ratingStep}}. It has the name
 of your account only if you save your progress there **and** agreed to that. Leksis tells you before asking to save your progress; if you
@@ -120,7 +121,8 @@ Your answers are never saved there, right or wrong.
 
 Leksis then also knows that this browser's levels are yours, and your [votes](/docs/plugins#votes-which-version-is-shown)
 weigh by them. If you agreed before votes had a weight, or on another device, it asks you first, and your votes weigh 1
-until you say yes.
+until you say yes. **Make my next votes weigh 1**, on the [progress page](/progress), takes that back alone, on all your
+devices: your progress stays on your account, and the votes already given keep their weight.
 
 If you agreed to it, the owners of your courses see [the name of your account](#what-the-owner-of-a-course-sees).
 
@@ -133,6 +135,18 @@ cannot take back a copy that someone else made while the records were public.
 
 "Delete all my records", on your contributor page, is for the dictionary: it leaves your progress
 alone.
+
+### A language you hide
+
+A language hidden on your progress page is in no leaderboard, and the owners of your courses do not see your rating in it. Your
+progress on your account, if you save it there, still holds it.
+
+Leksis applies this to your whole account, but it only knows **the devices linked to it**: those where you opened the leaderboards logged
+in after asking to appear, or agreed that your votes weigh by your levels, or that the owners of your courses see your name. If you hide
+a language on any other device, Leksis cannot know that it is you: hide it on a linked one too.
+
+If you take one of these agreements back, Leksis remembers that the device was linked to your account, only so that what you hid
+there stays hidden, and so that its levels cannot be lent to another account. **Remove from my account** erases that too.
 
 ## The leaderboards
 
@@ -150,7 +164,7 @@ weight of your votes: saying yes to one says nothing about the others.
 | Most votes | the versions you voted for or against, other than your own |
 
 **If you appear**, anyone can see the name of your account and these figures, what you did before you agreed included, even without
-an account. Languages you hid on the [progress page](/progress) are left out. Your exercises count on each device where you open
+an account. [Languages you hide](#a-language-you-hide) are left out. Your exercises count on each device where you open
 the leaderboards logged in.
 
 **If you do not**, you still see your own place, and nobody else does. Places are counted among those listed: the others leave no gap and no

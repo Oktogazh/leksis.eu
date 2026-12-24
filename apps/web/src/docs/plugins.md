@@ -139,6 +139,7 @@ The formula is 10 to the power of (level / {{VOTES.scale}}), minus 1. Five thing
 
 - **Your level counts once your progress is saved on your account** and you agreed that your votes weigh by it, both
   from the [progress page](/progress), and once exercises have settled it, which takes 15 to 60 of them for most people. Until then your votes weigh 1.
+  You can take that back alone, for your next votes, on the same page.
 - **The weight is fixed when Leksis receives the vote.** Playing afterwards does not change the votes you
   already gave; to give one again with your present level, take it back first.
 - **Leksis tells nobody else what your vote weighs, but scores are public.** Where you alone voted on a version, your

@@ -1834,7 +1834,7 @@
 {"address":1944,"text":"Vote against this version","label":"choosing.against"}
 {"address":1945,"text":"Score:","label":"choosing.score"}
 {"address":1946,"text":"Should your votes weigh by your levels?","label":"practice.askVotes.title"}
-{"address":1947,"text":"Your levels are saved on your account. If you agree, your votes on translations weigh by the levels of this browser. Otherwise they weigh 1, like a newcomer's.","label":"practice.askVotes.text"}
+{"address":1947,"text":"Your levels are saved on your account. If you agree, your votes on translations weigh by the levels of this browser. Otherwise they weigh 1, like a newcomer's. You can change this at any time on your progress page, for your next votes.","label":"practice.askVotes.text"}
 {"address":1948,"text":"The score of a version is public. Where nobody else has voted, your level can be worked out from it, even after you remove your progress from your account.","label":"practice.askVotes.public"}
 {"address":1949,"text":"Yes, by my levels","label":"practice.askVotes.agree"}
 {"address":1950,"text":"No, 1 each","label":"practice.askVotes.refuse"}
@@ -1863,7 +1863,7 @@
 {"address":1973,"text":"{{n}} exercise","label":"boards.exercises_one"}
 {"address":1974,"text":"{{n}} exercises","label":"boards.exercises_other"}
 {"address":1975,"text":"Only you can see this place.","label":"boards.onlyYou"}
-{"address":1976,"text":"Only you can see this place: this language is hidden on your progress page.","label":"boards.hidden"}
+{"address":1976,"text":"Only you can see this place: this language is hidden on your progress page, here or on another device.","label":"boards.hidden"}
 {"address":1977,"text":"Nothing to count in this period.","label":"boards.why.none"}
 {"address":1978,"text":"Your level is not settled yet. A few more exercises will do it.","label":"boards.why.unsettled"}
 {"address":1979,"text":"{{done}} of the {{needed}} exercises needed.","label":"boards.why.few"}
@@ -1872,7 +1872,7 @@
 {"address":1982,"text":"Your place cannot be loaded now.","label":"boards.ownFailed"}
 {"address":1983,"text":"Appear in the leaderboards?","label":"boards.ask.title"}
 {"address":1984,"text":"You are not listed: nobody is without having asked for it. This choice is apart from saving your progress and from the weight of your votes.","label":"boards.ask.text"}
-{"address":1985,"text":"If you appear, anyone can see, even without an account: the name of your account, and for each language your level, your progress, and how many exercises, translations and votes you did, by week, by month and in all. What you did before today counts too. Languages hidden on your progress page are left out.","label":"boards.ask.public"}
+{"address":1985,"text":"If you appear, anyone can see, even without an account: the name of your account, and for each language your level, your progress, and how many exercises, translations and votes you did, by week, by month and in all. What you did before today counts too. Languages hidden on your progress page are left out, whether you hid them here or on another device linked to your account: one where you opened this page logged in, or agreed that your votes weigh by your levels or that the owners of your courses see your name. Leksis cannot know what you hid on any other device: hide it here too.","label":"boards.ask.public"}
 {"address":1986,"text":"You can stop at any time, here, and are taken off every list at once.","label":"boards.ask.leave"}
 {"address":1987,"text":"Appear in the leaderboards","label":"boards.ask.agree"}
 {"address":1988,"text":"Log in to appear in the leaderboards, if you want to. You will be asked first.","label":"boards.ask.loginReason"}
@@ -1942,3 +1942,4 @@
 {"address":2052,"text":"Your changes are not published.","label":"keyboards.leave"}
 {"address":2053,"text":"Close without publishing","label":"keyboards.leaveConfirm"}
 {"address":2054,"text":"Keep editing","label":"keyboards.stay"}
+{"address":2055,"text":"Make my next votes weigh 1","label":"practice.place.weighOne"}

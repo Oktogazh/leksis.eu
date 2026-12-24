@@ -42,6 +42,8 @@ export const ACCOUNT_METHODS = {
   linkLearner: "eu.leksis.learn.linkAccount",
   /** DELETE /learn/me/account: no session is the account's any more, on any device. */
   unlinkLearner: "eu.leksis.learn.unlinkAccount",
+  /** DELETE /learn/me/weight: the account's next votes weigh 1, on any device. Nothing else changes. */
+  stopWeighing: "eu.leksis.learn.stopWeighing",
   /** PUT /learn/me/name: the owners of the courses this session follows see the account's name. DELETE: no owner does any more. */
   showLearnerName: "eu.leksis.learn.showName",
   hideLearnerName: "eu.leksis.learn.hideName",

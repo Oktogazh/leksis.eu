@@ -26,7 +26,7 @@ import { DocsPage } from "./pages/DocsPage";
 import { interfaceReady, subscribeInterface } from "./i18n";
 import { fetchLanguages } from "./lib/api";
 import { syncLessons } from "./lib/course-client";
-import { hideName, linkAccount, showName, unlinkAccount } from "./lib/account";
+import { hideName, linkAccount, showName, stopWeighing, unlinkAccount } from "./lib/account";
 import { connectLearner, disconnectLearner, exchangeProgress, localState, onLocalChange } from "./lib/learn-client";
 import { connectPractice, progressChanged } from "./lib/practice";
 import { fetchStatuses } from "./lib/corpus-client";
@@ -137,7 +137,7 @@ export default function App() {
       await syncLessons();
       return exchangeProgress(account, record);
     }, loggedOut, agent && did ? {
-      link: () => linkAccount(agent, did), unlink: () => unlinkAccount(agent), show: (before) => showName(agent, did, before), hide: () => hideName(agent),
+      link: (before) => linkAccount(agent, did, before), unweigh: () => stopWeighing(agent), unlink: () => unlinkAccount(agent), show: (before) => showName(agent, did, before), hide: () => hideName(agent),
     } : null);
     connectTranslations(agent, did, fetchStatuses);
     setWho(did);

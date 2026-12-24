@@ -66,13 +66,20 @@ for the owner's choices, only a copy of the database keeps them.
   ADR-0025 (`learners.did`). The app does it for those who agreed to it, and for them alone: the notice that asks
   whether to save one's progress says it since this ADR. Those who agreed before, or on another device, are **asked
   separately**; until they answer, their progress is saved as before and their votes weigh 1 (*default*).
+- **That agreement can be taken back alone** (*added on 24 December, after a review*): "Make my next votes weigh 1", on the progress page.
+  `DELETE /learn/me/weight`, on the account's word, clears `did` on every device and nothing else: the saved progress, the name and the
+  leaderboards stay, and so do the votes already given. A "no" to the separate question does the same. A device that finds it taken back
+  does not link itself again; its owner can, from the same place.
+- **What a session was linked to is remembered** in `learners.leftAccount`, once votes, the name (ADR-0031) or the leaderboards (ADR-0030) no
+  longer link it: so that what is hidden there stays hidden, that a level cannot be lent by unlinking first, and that the owner of a course
+  is not counted among its learners. It gives no weight, name or place. "Remove from my account" erases it.
 - **"Remove from my account" detaches all the sessions of the account**: `DELETE /learn/me/account`, on the word of the
   account itself, whichever browser asks. It comes before the record is deleted, and is tried again until the server has
   answered. A device that finds the record gone asks for it too. The guarantee of ADR-0024 stands: a request changes
   only the session whose secret it carries, except that detaching, which the account signs.
 - **Settled** (*default*): an RD of 110 or less, no round left to confirm, in the session last played in that
   language. That is 15 to 60 exercises for most people.
-- **A session that leaves an account** has its levels to confirm again (20 rounds), so that one strong session cannot
+- **A session that goes from one account to another**, or is removed from its account, has its levels to confirm again (20 rounds), so that one strong session cannot
   be lent to several accounts. A level taken up from the public record has to be confirmed too (ADR-0024).
 - **Levels are moved by exercises only.** Writing and voting never move them, whatever becomes of a version. `standings`
   is no longer read or written; it is left in the database.

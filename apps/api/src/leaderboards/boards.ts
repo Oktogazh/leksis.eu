@@ -11,13 +11,14 @@ import {
   LEADERBOARD, LEADERBOARDS, EXERCISE_BOARDS, LEKSIS_SEGMENT_COLLECTION, LEKSIS_VOTE_COLLECTION, periodStart, VOTES,
   type Leaderboard, type LeaderboardFigure, type LeaderboardPeriod, type LeaderboardResponse, type LeaderboardRow, type OwnPlace, type OwnPlacesResponse,
 } from "@leksis/types";
+import { hiddenByAccount } from "../learning/linked";
 
 /** Somebody as the lists count them. */
 interface Person {
   /** Null: a browser without an account. */
   did: string | null;
   sessions: string[];
-  /** Languages hidden on one of their devices: listed nowhere. */
+  /** Languages hidden on a device linked to their account in any way (`hiddenByAccount`): listed nowhere. */
   hidden: string[];
 }
 
@@ -140,11 +141,12 @@ export class Boards {
 
   /** The accounts that asked to appear, as they are at this moment. */
   private async members(): Promise<(Person & { did: string })[]> {
-    return (await (await this.db.query(aql`
+    const members = (await (await this.db.query(aql`
       FOR m IN leaderboardMembers
         FILTER m.inactive != true
-        LET mine = (FOR l IN learners FILTER l.board == m.did RETURN { key: l._key, hidden: l.hidden })
-        RETURN { did: m.did, sessions: mine[*].key, hidden: UNIQUE(FLATTEN(mine[*].hidden[*])) }`)).all()) as (Person & { did: string })[];
+        RETURN { did: m.did, sessions: (FOR l IN learners FILTER l.board == m.did RETURN l._key) }`)).all()) as { did: string; sessions: string[] }[];
+    const hidden = await hiddenByAccount(this.db, members.map((m) => m.did));
+    return members.map((m) => ({ ...m, hidden: hidden.get(m.did) ?? [] }));
   }
 
   /** One count at a time for a period; the accounts it did not hold yet are added to it. */
@@ -198,7 +200,8 @@ export class Boards {
       const [found] = (await (await this.db.query(aql`
         LET own = (FOR l IN learners FILTER l._key == ${learner} OR (${did} != null AND l.board == ${did}) RETURN { key: l._key, hidden: l.hidden })
         RETURN { sessions: own[*].key, hidden: UNIQUE(FLATTEN(own[*].hidden[*])) }`)).all()) as Omit<Person, "did">[];
-      me = { did, ...found! };
+      const linked = did === null ? [] : ((await hiddenByAccount(this.db, [did])).get(did) ?? []);
+      me = { did, sessions: found!.sessions, hidden: [...found!.hidden, ...linked] };
       [mine] = await count(this.db, [me], periodStart(period, this.now()));
     }
     const { hidden } = me;

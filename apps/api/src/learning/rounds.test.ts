@@ -328,6 +328,27 @@ test("rounds through the routes, on a small and a large corpus", { skip: !proces
     assert.equal((await ask("DELETE", bob, null)).status, 200, "again: nothing left to do");
     await ask("PUT", ana);
     assert.equal(await level(ana), null);
+    // "My votes weigh 1": the levels stay as settled for the account itself, and cannot be lent meanwhile.
+    const settle = () => db.collection("learners").update(learner, { languages: { fr: { unconfirmed: 0 } } });
+    await settle();
+    const stop = async (did?: string, method: string = ACCOUNT_METHODS.stopWeighing) =>
+      (await own.request("/me/weight", { method: "DELETE", headers: did ? { authorization: `${method} ${did}` } : { [LEARNER_SESSION_HEADER]: secret } })).status;
+    assert.deepEqual([await stop(), await stop(ana, ACCOUNT_METHODS.unlinkLearner), await stop(bob), await level(ana)], [401, 401, 200, 640], "the account's own word, for that");
+    await db.collection("learners").update(learner, { named: ana, board: ana });
+    assert.deepEqual([await stop(ana), await level(ana), await attached()], [200, null, 0]);
+    const [left] = await query<string[]>(aql`FOR l IN learners FILTER l._key == ${learner} RETURN [l.named, l.board]`);
+    assert.deepEqual(left, [ana, ana], "its name and the leaderboards are other agreements");
+    await ask("PUT", ana);
+    assert.equal(await level(ana), 640, "agreed to again");
+    await stop(ana);
+    await ask("PUT", bob);
+    assert.equal(await level(bob), null, "lent");
+    await ask("PUT", ana);
+    await settle();
+    await stop(ana);
+    await ask("DELETE", ana, null);
+    await ask("PUT", bob);
+    assert.equal(await level(bob), null, "nor after everything was removed");
     assert.equal((await app.request("/me/account", { method: "PUT", headers: { [LEARNER_SESSION_HEADER]: secret } })).status, 404, "without a verifier, no such route");
   });
 });

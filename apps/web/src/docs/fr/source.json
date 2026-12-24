@@ -33,14 +33,15 @@
     "courses": {
       "# Learning with a course": "d4528d095e",
       "## Adding a course": "91b63fc579",
-      "### What the owner of a course sees": "8b02e25d57",
+      "### What the owner of a course sees": "0a1393088d",
       "### Any order, any pace": "cde5c1f690",
       "## Following a lesson": "87ecf5bee5",
       "## The lesson to take next": "a6e217153b",
       "## Practising finished lessons": "7467cd6325",
       "## Practice days": "4107cf30fb",
-      "## Saving your progress on your account": "7c09b7c10e",
-      "## The leaderboards": "15683c90b4"
+      "## Saving your progress on your account": "99733df2fe",
+      "### A language you hide": "47ca86b18a",
+      "## The leaderboards": "39e9ba6860"
     },
     "exercise-settings": {
       "# The settings that build an exercise": "8870727023",
@@ -73,7 +74,7 @@
       "## Loading a plugin": "a580e56fd0",
       "## Public and private plugins": "6123245b4f",
       "## Translating a corpus": "4c48d69fb1",
-      "## Votes: which version is shown": "dab46bd124",
+      "## Votes: which version is shown": "7756fbdd58",
       "## Selling a plugin (later)": "ed199a0bde"
     },
     "rating": {

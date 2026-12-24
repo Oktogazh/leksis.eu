@@ -149,10 +149,10 @@ test("the learners of a course", { skip: !process.env.LEARNERS_TEST_DB }, async 
   });
 
   await t.test("the owner's own visits are left out", async () => {
-    for (const [key, more] of [["own1", { did: OWNER }], ["own2", { board: OWNER }], ["own3", {}]] as const) await learner(key, more);
+    for (const [key, more] of [["own1", { did: OWNER }], ["own2", { board: OWNER }], ["own4", { leftAccount: OWNER }], ["own3", {}]] as const) await learner(key, more);
     assert.deepEqual((await seen("own3")).learners.map((l) => "did" in l && l.did), [ANA]);
     assert.equal((await seen("not a session")).total, 2, "an unknown session is no matter");
-    await db.query(aql`FOR l IN learners FILTER l._key IN ["own1", "own2", "own3", "lent", "ana1"] REMOVE l IN learners`);
+    await db.query(aql`FOR l IN learners FILTER l._key IN ["own1", "own2", "own3", "own4", "lent", "ana1"] REMOVE l IN learners`);
   });
 
   await t.test("a name only for those who agreed to that", async () => {
@@ -178,6 +178,21 @@ test("the learners of a course", { skip: !process.env.LEARNERS_TEST_DB }, async 
     assert.ok(!(await text()).includes(BOB));
     assert.equal((await numbers()).length, 2);
     assert.ok((await numbers()).every((n) => before.includes(n)), "the others keep theirs");
+  });
+
+  await t.test("no rating in a language hidden on any linked device, even one that does not follow the course", async () => {
+    const ana = async () => (await seen()).learners.find((l) => "did" in l)!.rating;
+    assert.equal(await ana(), 523);
+    for (const link of ["did", "named", "board", "leftAccount"] as const) {
+      await db.collection("learners").save({ _key: "tablet", secretHash: "tablet", known: [], languages: {}, courses: {}, createdAt: at(1), did: null, [link]: ANA, hidden: [course.teaches] });
+      assert.equal(await ana(), null, link);
+      await db.collection("learners").remove("tablet");
+    }
+    assert.equal(await ana(), 523);
+    // Without a name too.
+    await db.collection("learners").save({ _key: "tablet", secretHash: "tablet", known: [], languages: {}, courses: {}, createdAt: at(1), did: BOB, hidden: [course.teaches] });
+    assert.equal((await seen()).learners.filter((l) => l.rating === null).length, 1);
+    await db.collection("learners").remove("tablet");
   });
 
   await t.test("the name goes at once: refused, removed from the account, account closed, session lent", async () => {

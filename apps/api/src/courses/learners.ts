@@ -7,6 +7,7 @@
 import { createHash, randomInt } from "node:crypto";
 import { aql, type Database } from "arangojs";
 import { COURSE_LEARNERS, ownEntry, periodStart, type CourseLearner, type CourseLearnersResponse, type CourseProgress, type LearnerDoc, type LearnerLanguage } from "@leksis/types";
+import { hiddenByAccount } from "../learning/linked";
 
 /** `language`: null when not played, or hidden by the learner. */
 export type LearnerRow = Pick<LearnerDoc, "_key" | "named"> & { did: string | null; course: CourseProgress; language: LearnerLanguage | null; hidden: boolean };
@@ -62,7 +63,7 @@ export function linesOf(people: readonly Person[], numbers: Readonly<Record<stri
   const today = now.toISOString().slice(0, 10);
   const lines = people.map(({ did, sessions }): CourseLearner => {
     const reached = Math.max(0, ...sessions.flatMap(({ course }) => Object.keys(course.lessons).map((id) => place.get(id) ?? 0)));
-    // Each session of an account takes up its level: the last one played has it. Hidden on one device, hidden.
+    // Each session of an account takes up its level: the last one played has it. Hidden on one linked device, hidden.
     const played = sessions.some((s) => s.hidden) ? [] : sessions.flatMap(({ language }) => (language?.lastPlayedAt ? [{ at: language.lastPlayedAt, r: language.rating.r }] : []));
     const level = played.sort((a, b) => (a.at < b.at ? 1 : -1))[0];
     const dates = sessions.flatMap(({ course }) => [course.addedAt, course.lastOpenedAt, ...Object.values(course.lessons).flatMap((l) => [l.openedAt, l.doneAt])]);
@@ -98,8 +99,12 @@ export async function courseLearners(db: Database, { plugin, teaches, lessons, o
     FOR l IN learners
       LET course = l.courses[${plugin}]
       FILTER course.addedAt != null
-      FILTER ${owner} NOT IN [l.did, l.named, l.board] AND l.secretHash != ${own}
-      RETURN { _key: l._key, did: l.did, named: l.named, course, language: l.languages[${teaches}], hidden: ${teaches} IN (l.hidden || []) }`)).all()) as LearnerRow[]);
+      LET accounts = [l.did, l.named, l.board, l.leftAccount]
+      FILTER ${owner} NOT IN accounts AND l.secretHash != ${own}
+      RETURN { _key: l._key, did: l.did, named: l.named, course, language: l.languages[${teaches}], hidden: ${teaches} IN (l.hidden || []), accounts: accounts[* FILTER CURRENT != null] }`)).all()) as (LearnerRow & { accounts: string[] })[]);
+  // Also on a device that does not follow the course.
+  const hidden = await hiddenByAccount(db, rows.flatMap((r) => r.accounts));
+  for (const row of rows) row.hidden ||= row.accounts.some((did) => hidden.get(did)?.includes(teaches));
   const people = peopleOf(rows);
   const all = linesOf(people, people.length ? (await keepNumbers(db, plugin, people)).numbers : {}, lessons, now);
   const monday = periodStart("week", now)!.toISOString().slice(0, 10);

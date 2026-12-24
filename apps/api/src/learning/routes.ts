@@ -24,7 +24,7 @@ import {
 import { AccountError, type AccountVerifier } from "../account/verify";
 import { saveLearnerCourse, saveLessonProgress } from "../courses/progress";
 import { logError } from "../log";
-import { hideName } from "./names";
+import { hideName, stopWeighing } from "./linked";
 import { LearnError, LearningService } from "./service";
 
 /** In-memory per-key limiter: at most `perHour` hits an hour and one per `minIntervalMs`. */
@@ -119,6 +119,12 @@ export function learnRoutes(db: Database, opts: { unlimited?: boolean; accounts?
     app.delete("/me/account", async (c) => {
       limit(removals, "ip:" + clientIp(c));
       await S.removeAccount(await accounts.verify(c.req.header("authorization"), ACCOUNT_METHODS.unlinkLearner));
+      return c.json({});
+    });
+    // The agreement about votes alone, as `/me/name` and `/leaderboards/me` for theirs.
+    app.delete("/me/weight", async (c) => {
+      limit(removals, "ip:" + clientIp(c));
+      await stopWeighing(db, await accounts.verify(c.req.header("authorization"), ACCOUNT_METHODS.stopWeighing));
       return c.json({});
     });
     app.put("/me/name", async (c) => {

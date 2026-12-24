@@ -202,6 +202,11 @@ export interface LearnerDoc {
   board?: string;
   /** The account whose name the owners of the courses followed here may see (ADR-0031). Neither `did` nor `board` allows it. */
   named?: string;
+  /**
+   * An account that one of the three above linked it to, and no longer does. What is hidden here stays hidden for that
+   * account, and levels that weighed for it are confirmed again before they weigh for another. Nothing else.
+   */
+  leftAccount?: string;
   /** One rating per studied language (ADR-0022 default: not per hint language). */
   languages: Record<string, LearnerLanguage>;
   /** Languages the learner already knows, offered as hint languages. */

@@ -3,7 +3,7 @@
 
 import type { Agent } from "@atproto/api";
 import { ACCOUNT_METHODS, LEKSIS_SERVICE_DID, type AccountMethod } from "@leksis/types";
-import { forgetAccount, forgetName, HttpError, localState, OfflineError, raw, setAccount } from "./learn-client";
+import { forgetAccount, forgetName, forgetWeighing, HttpError, localState, OfflineError, raw, setAccount } from "./learn-client";
 
 async function authorization(agent: Agent, method: AccountMethod, signal?: AbortSignal): Promise<string> {
   try {
@@ -24,16 +24,27 @@ export async function asAccount<T>(agent: Agent, method: AccountMethod, verb: st
 
 /**
  * This browser's learner session is the account's: its votes then weigh by the levels its exercises
- * settled (ADR-0027). Only for those who agreed to it (`practice.ts`). Without an answer, the next save of
- * their progress tries again.
+ * settled (ADR-0027). Only for those who agreed to it (`practice.ts`). `before`: the server already knew. If it no
+ * longer does, that was taken back from another device: it is not given again without asking. Null: not known, the
+ * next save of their progress tries again.
  */
-export async function linkAccount(agent: Agent, did: string): Promise<void> {
-  if (localState().me?.did === did) return;
+export async function linkAccount(agent: Agent, did: string, before: boolean): Promise<"done" | "gone" | null> {
+  const { me } = localState();
+  if (me?.did === did) return "done";
+  if (before) return me ? "gone" : null;
   try {
     await setAccount(await authorization(agent, ACCOUNT_METHODS.linkLearner));
+    return "done";
   } catch (err) {
     console.warn("learner session not attached to the account:", err);
+    return null;
   }
+}
+
+/** The account's next votes weigh 1, on any device. Throws when it could not be done. */
+export async function stopWeighing(agent: Agent): Promise<void> {
+  await asAccount(agent, ACCOUNT_METHODS.stopWeighing, "DELETE", "/learn/me/weight");
+  forgetWeighing();
 }
 
 /** None of the account's sessions is its own any more, on any device. Throws when it could not be done. */
@@ -47,14 +58,14 @@ export async function unlinkAccount(agent: Agent): Promise<void> {
  * (`practice.ts`). `before`: they already did. If they no longer do, the name was taken away from another device, or
  * the account was closed for a while: it is not given back without asking. Null: not known, to try again.
  */
-export async function showName(agent: Agent, did: string, before: boolean): Promise<"shown" | "gone" | null> {
+export async function showName(agent: Agent, did: string, before: boolean): Promise<"done" | "gone" | null> {
   const named = localState().me?.named;
-  if (named === did) return "shown";
+  if (named === did) return "done";
   // Undefined: the API is older than this page.
   if (before) return named === undefined ? null : "gone";
   try {
     await setAccount(await authorization(agent, ACCOUNT_METHODS.showLearnerName), "name");
-    return "shown";
+    return "done";
   } catch (err) {
     console.warn("name not shown to the owners of courses:", err);
     return null;

@@ -223,6 +223,18 @@ for (const language of ["en", "fr"] as const) {
     assert.ok(find(say(language, "practice.place.showName")));
   });
 
+  test(`${language}: votes weigh 1 again without removing anything from the account`, async () => {
+    dom.window.localStorage.clear();
+    saved = { $type: LEKSIS_PROGRESS_COLLECTION, ...NO_PROGRESS, createdAt: "2026-12-23T00:00:00.000Z" };
+    dom.window.localStorage.setItem("leksis.practice.v1", JSON.stringify({ unsaved: {}, last: ANA, accounts: { [ANA]: { choice: "agreed", progress: "agreed", weighing: "agreed", naming: "refused", progressSaved: true, saved: {} } } }));
+    await open("/progress", language);
+    assert.ok(!find(say(language, "practice.place.weigh")));
+    await press(say(language, "practice.place.weighOne"));
+    assert.deepEqual(asked.filter((a) => a.verb === "DELETE").map((a) => [a.path, a.word]), [["/learn/me/weight", `Bearer ${ACCOUNT_METHODS.stopWeighing}`]]);
+    assert.ok(find(say(language, "practice.place.weigh")) && find(say(language, "practice.place.withdraw")));
+    assert.ok(saved, "the record stays");
+  });
+
   test(`${language}: the first notice says it before anything is saved`, async () => {
     dom.window.localStorage.clear();
     await open("/progress", language);

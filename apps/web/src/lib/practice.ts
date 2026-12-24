@@ -70,8 +70,11 @@ interface Account {
    * they agree they are a number to them.
    */
   naming?: "agreed" | "refused";
-  /** The server has their agreement. */
+  /** The server has their agreement about their votes; about their name. */
+  weighed?: true;
   named?: true;
+  /** The server is still to be told that no levels weigh in their votes any more. Kept until it answers. */
+  unweigh?: true;
   /** The server is still to be told that no owner sees their name any more. Kept until it answers. */
   unname?: true;
   /** The server is still to be told that no session is this account's any more. Kept until it answers. */
@@ -140,13 +143,16 @@ const accountOf = (s: Store, did: string): Account => (s.accounts[did] ??= { sav
  */
 export type ExchangeProgress = (did: string, record: LearnerProgress | null) => Promise<LearnerProgress>;
 
-/** Tell the server that this browser's levels are the account's, or that no browser's are. Both may be said again. */
+/** What the server is told of this account's agreements (account.ts). All of it may be said again. */
 export interface LevelsOwner {
-  link: () => Promise<void>;
-  unlink: () => Promise<void>;
-  /** The same for the name shown to the owners of courses: see `showName` and `hideName` (account.ts). */
-  show: (before: boolean) => Promise<"shown" | "gone" | null>;
+  /** This browser's levels weigh in its votes: see `linkAccount`. No browser's do. */
+  link: (before: boolean) => Promise<"done" | "gone" | null>;
+  unweigh: () => Promise<void>;
+  /** The same for the name shown to the owners of courses. */
+  show: (before: boolean) => Promise<"done" | "gone" | null>;
   hide: () => Promise<void>;
+  /** No browser is linked to the account in any way. */
+  unlink: () => Promise<void>;
 }
 
 let session: { agent: Agent; did: string; exchange: ExchangeProgress | null; owner: LevelsOwner | null } | null = null;
@@ -248,6 +254,8 @@ export function connectPractice(agent: Agent | null, did: string | null, exchang
 /** The answer to a notice that also speaks of votes. */
 function answered(account: Account, choice: "agreed" | "refused"): void {
   account.weighing = choice;
+  delete account.weighed;
+  delete account.unweigh;
   if (choice === "agreed") delete account.detach;
 }
 
@@ -285,12 +293,17 @@ export function chooseProgress(choice: "agreed" | "refused"): void {
   if (choice === "agreed") void syncPractice();
 }
 
-/** The answer of someone whose progress was saved before the notice spoke of votes, or from another device. */
+/** The answer of someone whose progress was saved before the notice spoke of votes, or from another device, or a change of mind. */
 export function chooseWeighing(choice: "agreed" | "refused"): void {
   if (!session) return;
   const { did } = session;
-  update((s) => answered(accountOf(s, did), choice));
-  if (choice === "agreed") void syncPractice();
+  update((s) => {
+    const account = accountOf(s, did);
+    answered(account, choice);
+    // They may have agreed on another device: the last answer counts for all.
+    if (choice === "refused") account.unweigh = true;
+  });
+  void syncPractice();
 }
 
 /** The answer of someone whose progress was saved before the notice spoke of the owners of courses, or a change of mind. */
@@ -300,7 +313,7 @@ export function chooseNaming(choice: "agreed" | "refused"): void {
   update((s) => {
     const account = accountOf(s, did);
     nameAnswered(account, choice);
-    // They may have agreed on another device: the last answer counts for all.
+    // As above.
     if (choice === "refused") account.unname = true;
   });
   void syncPractice();
@@ -335,6 +348,7 @@ export function syncPractice(reread = true): Promise<void> {
         const connected = () => session === current;
         const { agent, did, exchange } = current;
         // First, and whatever becomes of the rest: they asked for it.
+        if (read().accounts[did]?.unweigh) await unweigh(current).catch((err: unknown) => console.warn("votes still weigh by levels:", err));
         if (read().accounts[did]?.unname) await unname(current).catch((err: unknown) => console.warn("name not hidden yet:", err));
         // Before anything is written: the records may have been removed from another device, the days
         // with them.
@@ -351,8 +365,8 @@ export function syncPractice(reread = true): Promise<void> {
         const now = read().accounts[did];
         if (now?.detach) return detach(current);
         if (now?.progress !== "agreed") return;
-        if (now.weighing === "agreed") await current.owner?.link();
-        if (now.naming === "agreed") await name(current, now.named === true);
+        if (now.weighing === "agreed") await agreement(current, "weighing", "weighed", (o) => o.link(now.weighed === true), answered);
+        if (now.naming === "agreed") await agreement(current, "naming", "named", (o) => o.show(now.named === true), nameAnswered);
       });
       failed = false;
     } catch (err) {
@@ -372,13 +386,21 @@ export function syncPractice(reread = true): Promise<void> {
 async function detach({ did, owner }: { did: string; owner: LevelsOwner | null }): Promise<void> {
   if (!owner) return;
   await owner.unlink();
-  // The name went with it.
+  // The rest went with it.
   update((s) => {
     const account = accountOf(s, did);
     delete account.detach;
     delete account.unname;
     delete account.named;
+    delete account.unweigh;
+    delete account.weighed;
   });
+}
+
+async function unweigh({ did, owner }: { did: string; owner: LevelsOwner | null }): Promise<void> {
+  if (!owner) return;
+  await owner.unweigh();
+  update((s) => void delete accountOf(s, did).unweigh);
 }
 
 async function unname({ did, owner }: { did: string; owner: LevelsOwner | null }): Promise<void> {
@@ -387,15 +409,19 @@ async function unname({ did, owner }: { did: string; owner: LevelsOwner | null }
   update((s) => void delete accountOf(s, did).unname);
 }
 
-async function name({ did, owner }: { did: string; owner: LevelsOwner | null }, before: boolean): Promise<void> {
-  const now = await owner?.show(before);
+/** Tell the server of a yes, about votes or the name. One taken back from another device is not given again. */
+async function agreement(
+  { did, owner }: { did: string; owner: LevelsOwner | null }, about: "weighing" | "naming", heard: "weighed" | "named",
+  say: (owner: LevelsOwner) => Promise<"done" | "gone" | null>, answer: (account: Account, choice: "refused") => void,
+): Promise<void> {
+  const now = owner && (await say(owner));
   if (!now) return;
   update((s) => {
     const account = accountOf(s, did);
     // Answered otherwise meanwhile.
-    if (account.naming !== "agreed") return;
-    if (now === "shown") account.named = true;
-    else nameAnswered(account, "refused");
+    if (account[about] !== "agreed") return;
+    if (now === "done") account[heard] = true;
+    else answer(account, "refused");
   });
 }
 
@@ -430,6 +456,8 @@ function removedElsewhere(account: Account): void {
   delete account.choice;
   delete account.progress;
   delete account.weighing;
+  delete account.weighed;
+  delete account.unweigh;
   delete account.naming;
   delete account.named;
   account.removed = true;

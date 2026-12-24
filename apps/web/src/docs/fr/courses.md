@@ -24,7 +24,7 @@ permet d’en changer. Vos cours sont aussi en haut de la page Extensions, sous 
 
 Tant qu’un cours est sur votre page Apprendre, le compte à qui il appartient, et personne d’autre, voit une ligne à votre sujet : la
 dernière leçon atteinte, le jour où vous avez ouvert une leçon ou fait un exercice dans sa langue pour la dernière fois, et votre niveau
-dans cette langue, sauf si vous l’avez masquée.
+dans cette langue, sauf si vous l’avez masquée [sur un appareil relié à votre compte](#a-language-you-hide).
 
 La ligne porte **un numéro à la place d’un nom**, comme « Apprenant 3 », et un niveau arrondi à {{COURSE_LEARNERS.ratingStep}}. Elle porte
 le nom de votre compte seulement si vous y enregistrez vos progrès **et** si vous l’avez accepté. Leksis vous le dit avant de proposer
@@ -123,6 +123,8 @@ Vos réponses n’y sont jamais enregistrées, justes ou fausses.
 Leksis sait alors aussi que les niveaux de ce navigateur sont les vôtres, et vos
 [votes](/docs/plugins#votes-which-version-is-shown) pèsent selon eux. Si vous avez accepté avant que les votes aient un
 poids, ou sur un autre appareil, Leksis vous le demande d’abord, et vos votes pèsent 1 tant que vous n’avez pas dit oui.
+**Donner un poids de 1 à mes prochains votes**, sur la [page Progrès](/progress), annule cet accord seul, sur tous vos
+appareils : vos progrès restent sur votre compte, et les votes déjà donnés gardent leur poids.
 
 Si vous l’avez accepté, les propriétaires de vos cours voient [le nom de votre compte](#what-the-owner-of-a-course-sees).
 
@@ -136,6 +138,19 @@ peut pas reprendre une copie que quelqu’un aurait faite pendant que les fiches
 
 « Supprimer toutes mes fiches », sur votre page de contribution, concerne le dictionnaire : ce bouton ne
 touche pas à vos progrès.
+
+### Une langue que vous masquez
+
+Une langue masquée sur votre page Progrès n’est dans aucun classement, et les propriétaires de vos cours n’y voient pas votre niveau.
+Les progrès enregistrés sur votre compte, si vous les y enregistrez, la contiennent toujours.
+
+Leksis l’applique à tout votre compte, mais ne connaît que **les appareils qui y sont reliés** : ceux où vous avez ouvert les classements
+avec votre compte après avoir demandé à y apparaître, ou accepté que vos votes pèsent selon vos niveaux, ou que les propriétaires de vos
+cours voient votre nom. Si vous masquez une langue sur un autre appareil, Leksis ne peut pas savoir que c’est vous : masquez-la aussi
+sur un appareil relié.
+
+Si vous revenez sur l’un de ces accords, Leksis se souvient que l’appareil était relié à votre compte, seulement pour que ce que vous y
+avez masqué le reste, et pour que ses niveaux ne puissent pas être prêtés à un autre compte. **Retirer de mon compte** efface cela aussi.
 
 ## Les classements
 
@@ -153,7 +168,7 @@ de vos votes : dire oui à l’un ne dit rien des autres.
 | Le plus de votes | les versions pour ou contre lesquelles vous avez voté, sauf les vôtres |
 
 **Si vous apparaissez**, tout le monde peut voir le nom de votre compte et ces chiffres, y compris pour ce que vous avez fait avant
-d’accepter, même sans compte. Les langues masquées sur la [page Progrès](/progress) n’y sont pas. Vos exercices comptent sur chaque
+d’accepter, même sans compte. [Les langues que vous masquez](#a-language-you-hide) n’y sont pas. Vos exercices comptent sur chaque
 appareil où vous ouvrez les classements avec votre compte.
 
 **Sinon**, vous voyez quand même votre place, et personne d’autre ne la voit. Les places se comptent parmi les personnes classées : les

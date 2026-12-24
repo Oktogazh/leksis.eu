@@ -546,6 +546,11 @@ export async function setAccount(authorization: string, what: "account" | "name"
 /** The server was told that this session is nobody's any more. */
 export function forgetAccount(): void {
   forgetName();
+  forgetWeighing();
+}
+
+/** …or that its levels weigh in no votes any more. */
+export function forgetWeighing(): void {
   if (!S.me?.did) return;
   S = { ...S, me: { ...S.me, did: null } };
   save();

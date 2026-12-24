@@ -46,7 +46,7 @@ test("leaving the account asks for all its sessions, even from a browser whose o
   calls = [];
   await A.unlinkAccount(agent);
   assert.deepEqual(calls, [{ method: "DELETE", path: "/learn/me/account", authorization: `Bearer ${ACCOUNT_METHODS.unlinkLearner}`, session: null }]);
-  await A.linkAccount(agent, ANA);
+  assert.equal(await A.linkAccount(agent, ANA, false), "done");
   assert.equal(L.localState().me!.did, ANA);
   await A.unlinkAccount(agent);
   assert.equal(L.localState().me!.did, null);
@@ -54,14 +54,31 @@ test("leaving the account asks for all its sessions, even from a browser whose o
   await assert.rejects(A.unlinkAccount(agent), "a failure is told: it is tried again");
 });
 
+test("votes weigh 1 again: asked with its own word; taken back elsewhere, never given back by itself", async () => {
+  await L.fetchMe();
+  calls = [];
+  assert.equal(await A.linkAccount(agent, ANA, true), "gone");
+  assert.deepEqual(calls, []);
+  assert.equal(await A.linkAccount(agent, ANA, false), "done");
+  assert.equal(await A.showName(agent, ANA, false), "done");
+  await A.linkAccount(agent, ANA, true);
+  assert.equal(calls.length, 2, "once");
+  await A.stopWeighing(agent);
+  assert.deepEqual(calls.at(-1), { method: "DELETE", path: "/learn/me/weight", authorization: `Bearer ${ACCOUNT_METHODS.stopWeighing}`, session: null });
+  assert.deepEqual([L.localState().me!.did, L.localState().me!.named], [null, ANA], "the name is another agreement");
+  asAna = () => 503;
+  assert.equal(await A.linkAccount(agent, ANA, false), null);
+  await assert.rejects(A.stopWeighing(agent), "tried again later");
+});
+
 test("the name shown to the owners of courses: asked with its own word and this session, never given back by itself", async () => {
   await L.fetchMe();
   calls = [];
   assert.equal(await A.showName(agent, ANA, true), "gone");
   assert.deepEqual(calls, []);
-  assert.equal(await A.showName(agent, ANA, false), "shown");
+  assert.equal(await A.showName(agent, ANA, false), "done");
   assert.deepEqual(calls, [{ method: "PUT", path: "/learn/me/name", authorization: `Bearer ${ACCOUNT_METHODS.showLearnerName}`, session: "s" }]);
-  assert.equal(await A.showName(agent, ANA, true), "shown");
+  assert.equal(await A.showName(agent, ANA, true), "done");
   assert.equal(calls.length, 1, "once");
   await A.hideName(agent);
   assert.deepEqual([calls.at(-1)!.method, calls.at(-1)!.path, calls.at(-1)!.authorization], ["DELETE", "/learn/me/name", `Bearer ${ACCOUNT_METHODS.hideLearnerName}`]);

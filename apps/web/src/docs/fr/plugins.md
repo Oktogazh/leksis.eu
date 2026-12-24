@@ -140,7 +140,7 @@ La formule est 10 à la puissance (niveau / {{VOTES.scale}}), moins 1. Cinq chos
 
 - **Votre niveau compte une fois vos progrès enregistrés sur votre compte** et votre accord donné pour que vos votes
   pèsent selon lui, les deux depuis la [page Progrès](/progress), et une fois qu’il est établi par les exercices, ce qui en demande de 15 à 60 pour la plupart des gens. D’ici là, vos
-  votes pèsent 1.
+  votes pèsent 1. Vous pouvez revenir sur ce seul accord, pour vos prochains votes, sur la même page.
 - **Le poids est fixé quand Leksis reçoit le vote.** Les exercices faits ensuite ne changent pas les votes déjà
   donnés ; pour en redonner un avec votre niveau actuel, retirez-le d’abord.
 - **Leksis ne dit à personne d’autre combien pèse votre vote, mais les scores sont publics.** Là où vous êtes la seule

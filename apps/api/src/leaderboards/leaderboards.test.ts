@@ -241,6 +241,35 @@ test("the leaderboards", { skip: !process.env.LEADERBOARDS_TEST_DB }, async (t) 
     assert.equal((await shown("rating"))[0]![1], ANA);
   });
 
+  await t.test("hidden on a device linked in any way, a language is in no list, even once that link is taken back", async () => {
+    const ana = async () => [(await shown("rating")).some(([, who]) => who === ANA), (await own({ account: ANA, session: "ana1" })).places.rating?.rank];
+    for (const link of ["did", "named", "leftAccount"]) {
+      // It never opened the leaderboards, and its exercises do not count.
+      await learner("phone", { br: level(990) }, { [link]: ANA, hidden: ["br"] });
+      assert.equal((await ana())[0], false, link);
+      assert.deepEqual((await own({ account: ANA, session: "ana1" })).places.rating, { rank: 1, value: 700, exercises: 30, language: "br", hidden: true }, link);
+      await db.collection("learners").remove("phone");
+      assert.equal((await ana())[0], true, link);
+    }
+    await learner("phone", { br: level(990) }, { hidden: ["br"] });
+    assert.equal((await ana())[0], true, "a device linked in no way is unknown");
+    const say = async (verb: string, path: string, method: string) => assert.equal((await call(verb, path, method, { account: ANA, session: "phone" })).status, 200);
+    await say("PUT", "/learn/me/account", ACCOUNT_METHODS.linkLearner);
+    assert.equal((await ana())[0], false);
+    await say("DELETE", "/learn/me/weight", ACCOUNT_METHODS.stopWeighing);
+    assert.equal((await ana())[0], false, "votes that weigh 1 show nothing that was hidden");
+    await say("PUT", "/learn/me/name", ACCOUNT_METHODS.showLearnerName);
+    await say("DELETE", "/learn/me/name", ACCOUNT_METHODS.hideLearnerName);
+    assert.equal((await ana())[0], false);
+    // Shown again there.
+    await db.collection("learners").update("phone", { hidden: [] });
+    assert.equal((await ana())[0], true);
+    // Somebody not listed is not told of a place in a language they hid either.
+    await db.collection("learners").update("phone", { did: BOB, hidden: ["br"] });
+    assert.deepEqual((await own({ account: BOB, session: "bob1" }, "week", null)).places.exercises, { rank: null, why: "none", exercises: 0 });
+    await db.collection("learners").remove("phone");
+  });
+
   await t.test("another browser of the account counts once the page is opened there, and for one account", async () => {
     await learner("ana2", { br: level(650, { lastPlayedAt: "2026-12-23T09:00:00.000Z" }) });
     await plays("ana2", "br", THIS_WEEK, 10, 600, 650);
@@ -276,6 +305,7 @@ test("the leaderboards", { skip: !process.env.LEADERBOARDS_TEST_DB }, async (t) 
     assert.equal((await call("DELETE", "/learn/me/account", ACCOUNT_METHODS.unlinkLearner, { account: CAT })).status, 200);
     assert.ok(!(await everything()).includes(CAT));
     assert.equal((await own({ account: CAT, session: "cat1" })).listed, false);
+    assert.deepEqual(await (await db.query(aql`FOR l IN learners FILTER ${CAT} IN [l.did, l.board, l.named, l.leftAccount] RETURN l._key`)).all(), [], "nothing is remembered");
   });
 
   await t.test("an account not in use is not listed meanwhile, and a deleted one leaves", async () => {

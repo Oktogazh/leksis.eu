@@ -5,7 +5,7 @@
 import { createHash } from "node:crypto";
 import { aql, type Database } from "arangojs";
 import type { LeaderboardMemberDoc } from "@leksis/types";
-import { hideName } from "../learning/names";
+import { hideName, unlinkBoards } from "../learning/linked";
 
 export const memberKey = (did: string): string => createHash("sha256").update(did).digest("hex").slice(0, 32);
 
@@ -18,7 +18,7 @@ export async function joinBoards(db: Database, did: string): Promise<void> {
 /** It no longer does: from this moment no list holds it, and no browser is linked to it here. */
 export async function leaveBoards(db: Database, did: string): Promise<void> {
   await db.query(aql`FOR m IN leaderboardMembers FILTER m._key == ${memberKey(did)} REMOVE m IN leaderboardMembers`);
-  await db.query(aql`FOR l IN learners FILTER l.board == ${did} UPDATE l WITH { board: null } IN learners OPTIONS { keepNull: false }`);
+  await unlinkBoards(db, did);
 }
 
 /**

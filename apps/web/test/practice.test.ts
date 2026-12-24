@@ -373,6 +373,8 @@ test("removed from the account: nothing goes back without asking, here or on ano
 /** What the server is told: whose session this is, or that no session is the account's. */
 let told: string[];
 let refuses = false;
+/** What it knows: these levels weigh in the account's votes. */
+let weighs = false;
 /** What it is told about the name the owners of courses see, and whether they see it. */
 let named: string[] = [];
 let inView = false;
@@ -382,8 +384,10 @@ const connectOwner = async () => {
     told.push(`${word}, ${pds.progress ? "record there" : "record gone"}`);
   };
   P.connectPractice(pds.agent(), "did:a", async (_did, record) => (mine = mergeProgress(mine, record ?? NO_PROGRESS)), false, {
-    link: say("link"), unlink: async () => { await say("unlink")(); inView = false; },
-    show: async (before) => { if (refuses) return null; if (before && !inView) return "gone"; named.push("show"); inView = true; return "shown"; },
+    link: async (before) => { if (refuses) return null; if (before && !weighs) return "gone"; await say("link")(); weighs = true; return "done"; },
+    unweigh: async () => { await say("unweigh")(); weighs = false; },
+    unlink: async () => { await say("unlink")(); inView = weighs = false; },
+    show: async (before) => { if (refuses) return null; if (before && !inView) return "gone"; named.push("show"); inView = true; return "done"; },
     hide: async () => { if (refuses) throw new Error("no answer"); named.push("hide"); inView = false; },
   });
   await P.syncPractice();
@@ -408,10 +412,39 @@ test("the levels weigh in votes for those who agreed to the notice that says so,
   assert.deepEqual([told, P.practiceView().progress, P.practiceView().weighing, rounds(pds.progress!.value)], [[], "agreed", "ask", 9]);
   P.chooseWeighing("refused");
   await P.syncPractice();
-  assert.deepEqual([told, P.practiceView().weighing, P.practiceView().progress], [[], "refused", "agreed"]);
+  assert.deepEqual([told, P.practiceView().weighing, P.practiceView().progress], [["unweigh, record there"], "refused", "agreed"], "for every device");
+  told = [];
   P.chooseWeighing("agreed");
   await P.syncPractice(false);
   assert.ok(told.length > 0 && !told.some((x) => x.startsWith("unlink")));
+});
+
+test("\"my votes weigh 1\", after a yes: that alone is taken back, on every device, until the server has heard it", async () => {
+  [mine, told, named, inView, weighs] = [played("a", 3), [], [], false, false];
+  P.noteRound();
+  await connectOwner();
+  P.choosePractice("agreed");
+  await P.syncPractice();
+  assert.deepEqual([weighs, inView], [true, true]);
+  told = [];
+  refuses = true;
+  P.chooseWeighing("refused");
+  await P.syncPractice();
+  assert.deepEqual([weighs, P.practiceView().weighing], [true, "refused"]);
+  refuses = false;
+  await P.syncPractice();
+  await P.syncPractice();
+  assert.deepEqual([told, weighs], [["unweigh, record there"], false], "once");
+  assert.deepEqual([P.practiceView().progress, P.practiceView().progressSaved, P.practiceView().naming, inView], ["agreed", true, "agreed", true], "the rest stays");
+  // A change of mind, then taken back from another device: this one does not link it again.
+  P.chooseWeighing("agreed");
+  await P.syncPractice();
+  assert.equal(weighs, true);
+  weighs = false;
+  told = [];
+  await P.syncPractice();
+  await P.syncPractice();
+  assert.deepEqual([told, weighs, P.practiceView().weighing, P.practiceView().naming], [[], false, "refused", "agreed"]);
 });
 
 test("a second device follows the record without its levels weighing before it is asked", async () => {

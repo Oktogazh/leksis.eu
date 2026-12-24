@@ -36,7 +36,8 @@ would see their name.
 
 5. **Those who added the course** and did not remove it (*default*). Opening a lesson without adding the course lists nobody.
 6. **One line per person**: sessions of one account are one, by `named` or `did`. The furthest published lesson opened or finished; the day, in UTC and without
-   the hour, of the last lesson or exercise in the language taught; the level last played, absent if the language is hidden on any device. "This week"
+   the hour, of the last lesson or exercise in the language taught; the level last played, absent if the language is hidden on any device linked to the
+   account, whether it follows the course or not (the rule of ADR-0030 §8; a device linked in no way is unknown). "This week"
    begins on Monday, as in the leaderboards.
 7. **The owner's own sessions are left out**: those linked to the account in any way, and that of the browser that asks.
 8. **1,000 lines at most**, the last to come first; the totals count everybody. The page shows 50 at a time, and asks each account's own server for its handle.

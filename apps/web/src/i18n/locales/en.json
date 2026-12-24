@@ -1264,7 +1264,7 @@
     },
     "askVotes": {
       "title": "Should your votes weigh by your levels?",
-      "text": "Your levels are saved on your account. If you agree, your votes on translations weigh by the levels of this browser. Otherwise they weigh 1, like a newcomer's.",
+      "text": "Your levels are saved on your account. If you agree, your votes on translations weigh by the levels of this browser. Otherwise they weigh 1, like a newcomer's. You can change this at any time on your progress page, for your next votes.",
       "public": "The score of a version is public. Where nobody else has voted, your level can be worked out from it, even after you remove your progress from your account.",
       "agree": "Yes, by my levels",
       "refuse": "No, 1 each"
@@ -1284,6 +1284,7 @@
       "daysOnly": "Your practice days are saved on your account, where anyone can see them. Your levels, courses and finished lessons are kept in this browser only.",
       "saveMore": "Save them on my account too",
       "weigh": "Let my votes weigh by my levels",
+      "weighOne": "Make my next votes weigh 1",
       "showName": "Show my name to the owners of my courses",
       "hideName": "Hide my name from the owners of my courses",
       "failed": "Your account cannot be reached: the latest days are kept in this browser and saved later.",
@@ -1997,7 +1998,7 @@
     "exercises_one": "{{n}} exercise",
     "exercises_other": "{{n}} exercises",
     "onlyYou": "Only you can see this place.",
-    "hidden": "Only you can see this place: this language is hidden on your progress page.",
+    "hidden": "Only you can see this place: this language is hidden on your progress page, here or on another device.",
     "why": {
       "none": "Nothing to count in this period.",
       "unsettled": "Your level is not settled yet. A few more exercises will do it.",
@@ -2009,7 +2010,7 @@
     "ask": {
       "title": "Appear in the leaderboards?",
       "text": "You are not listed: nobody is without having asked for it. This choice is apart from saving your progress and from the weight of your votes.",
-      "public": "If you appear, anyone can see, even without an account: the name of your account, and for each language your level, your progress, and how many exercises, translations and votes you did, by week, by month and in all. What you did before today counts too. Languages hidden on your progress page are left out.",
+      "public": "If you appear, anyone can see, even without an account: the name of your account, and for each language your level, your progress, and how many exercises, translations and votes you did, by week, by month and in all. What you did before today counts too. Languages hidden on your progress page are left out, whether you hid them here or on another device linked to your account: one where you opened this page logged in, or agreed that your votes weigh by your levels or that the owners of your courses see your name. Leksis cannot know what you hid on any other device: hide it here too.",
       "leave": "You can stop at any time, here, and are taken off every list at once.",
       "agree": "Appear in the leaderboards",
       "loginReason": "Log in to appear in the leaderboards, if you want to. You will be asked first.",

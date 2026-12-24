@@ -54,7 +54,7 @@ import { leaveBoards } from "../leaderboards/members";
 import { contestOutcome, contestReason, SENTENCE_KEPT } from "./contest";
 import { databaseSentences, drawSentence, ownRating, withDrafts, latelyIn, playedLately, recentLimit } from "./draw";
 import { thinHistory } from "./history";
-import { hideName } from "./names";
+import { hideName } from "./linked";
 import { newPart, progressOf, takeUp } from "./progress";
 import { checkProposal, fitsRules, maskId, nextState, scoreAnswer, summarize } from "./masks";
 
@@ -139,8 +139,9 @@ export class LearningService {
       l = { ...l, named: undefined };
     }
     if (did === l.did) return this.view(l);
-    if (l.did) await this.leaveAccount(aql`x._key == ${l._key}`, did);
-    else await this.db.collection("learners").update(l._key, { did });
+    const before = l.did ?? l.leftAccount;
+    if (before && before !== did) await this.leaveAccount(aql`x._key == ${l._key}`, did);
+    else await this.db.collection("learners").update(l._key, { did, leftAccount: null }, { keepNull: false });
     return this.view({ ...l, did });
   }
 
@@ -152,9 +153,11 @@ export class LearningService {
 
   /** No session is this account's any more (`did` verified by the caller), whatever the device. Its name goes too, and it leaves the leaderboards. */
   async removeAccount(did: string): Promise<void> {
+    // First the levels: only those that weighed, or may have, are to be confirmed again.
+    await this.leaveAccount(aql`x.did == ${did} OR (x.did == null AND x.leftAccount == ${did})`, null);
     await hideName(this.db, did);
     await leaveBoards(this.db, did);
-    await this.leaveAccount(aql`x.did == ${did}`, null);
+    await this.db.query(aql`FOR l IN learners FILTER l.leftAccount == ${did} UPDATE l WITH { leftAccount: null } IN learners OPTIONS { keepNull: false }`);
   }
 
   private async leaveAccount(which: ReturnType<typeof aql>, did: string | null): Promise<void> {
@@ -162,7 +165,7 @@ export class LearningService {
         FOR x IN learners
           FILTER ${which}
           LET played = (FOR k IN ATTRIBUTES(x.languages) FILTER x.languages[k].plays > 0 RETURN k)
-          UPDATE x WITH { did: ${did}, languages: ZIP(played, (FOR k IN played RETURN { unconfirmed: ${LEARNING_SETTINGS.confirmRounds} })) } IN learners`);
+          UPDATE x WITH { did: ${did}, leftAccount: null, languages: ZIP(played, (FOR k IN played RETURN { unconfirmed: ${LEARNING_SETTINGS.confirmRounds} })) } IN learners`);
   }
 
   /** Replace the lists of languages sent: `known` (hint languages), `hidden` (progress and language bar). */

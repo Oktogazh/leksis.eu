@@ -293,9 +293,9 @@ function Place({ onDone }: { onDone: () => void }) {
           {t("practice.place.saveMore")}
         </button>
       )}
-      {weighing === "refused" && (
-        <button type="button" onClick={() => chooseWeighing("agreed")} className={link}>
-          {t("practice.place.weigh")}
+      {(weighing === "refused" || weighing === "agreed") && (
+        <button type="button" onClick={() => chooseWeighing(weighing === "agreed" ? "refused" : "agreed")} className={link}>
+          {t(weighing === "agreed" ? "practice.place.weighOne" : "practice.place.weigh")}
         </button>
       )}
       {(naming === "refused" || naming === "agreed") && (

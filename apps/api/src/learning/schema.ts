@@ -17,6 +17,7 @@ const INDEXES: { collection: string; name: string; fields: string[]; unique?: bo
   { collection: "learners", name: "idx_learner_did", fields: ["did"], sparse: true },
   { collection: "learners", name: "idx_learner_board", fields: ["board"] },
   { collection: "learners", name: "idx_learner_named", fields: ["named"], sparse: true },
+  { collection: "learners", name: "idx_learner_left", fields: ["leftAccount"], sparse: true },
 ];
 
 /** Create the learning collections and indexes when missing. Idempotent. */

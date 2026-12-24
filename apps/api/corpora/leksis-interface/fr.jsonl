@@ -1715,7 +1715,7 @@
 {"address":1944,"text":"Voter contre cette version","from":"en","sourceHash":"adc662dc2a","state":"to-verify"}
 {"address":1945,"text":"Score :","from":"en","sourceHash":"9689a814f3","state":"to-verify"}
 {"address":1946,"text":"Vos votes doivent-ils peser selon vos niveaux ?","from":"en","sourceHash":"595b305bb3","state":"to-verify"}
-{"address":1947,"text":"Vos niveaux sont enregistrés sur votre compte. Si vous acceptez, vos votes sur les traductions pèsent selon les niveaux de ce navigateur. Sinon, ils pèsent 1, comme ceux d’une nouvelle personne.","from":"en","sourceHash":"d39f8048f0","state":"to-verify"}
+{"address":1947,"text":"Vos niveaux sont enregistrés sur votre compte. Si vous acceptez, vos votes sur les traductions pèsent selon les niveaux de ce navigateur. Sinon, ils pèsent 1, comme ceux d’une nouvelle personne. Vous pouvez changer ce choix à tout moment sur votre page Progrès, pour vos prochains votes.","from":"en","sourceHash":"4eeea65c6c","state":"to-verify"}
 {"address":1948,"text":"Le score d’une version est public. Là où personne d’autre n’a voté, on peut en déduire votre niveau, même après avoir retiré vos progrès de votre compte.","from":"en","sourceHash":"e49abe714d","state":"to-verify"}
 {"address":1949,"text":"Oui, selon mes niveaux","from":"en","sourceHash":"9133f7c1d0","state":"to-verify"}
 {"address":1950,"text":"Non, 1 chacun","from":"en","sourceHash":"c572667cac","state":"to-verify"}
@@ -1744,7 +1744,7 @@
 {"address":1973,"text":"{{n}} exercice","from":"en","sourceHash":"0f0be161fb","state":"to-verify"}
 {"address":1974,"text":"{{n}} exercices","from":"en","sourceHash":"f641fe87ac","state":"to-verify"}
 {"address":1975,"text":"Cette place n’est visible que par vous.","from":"en","sourceHash":"be030437f2","state":"to-verify"}
-{"address":1976,"text":"Cette place n’est visible que par vous : cette langue est masquée sur votre page Progrès.","from":"en","sourceHash":"f995713fcf","state":"to-verify"}
+{"address":1976,"text":"Cette place n’est visible que par vous : cette langue est masquée sur votre page Progrès, ici ou sur un autre appareil.","from":"en","sourceHash":"02db2e737b","state":"to-verify"}
 {"address":1977,"text":"Rien à compter dans cette période.","from":"en","sourceHash":"437b98fed2","state":"to-verify"}
 {"address":1978,"text":"Votre niveau n’est pas encore établi. Il faut encore quelques exercices.","from":"en","sourceHash":"b18b5ac4a1","state":"to-verify"}
 {"address":1979,"text":"{{done}} exercices sur les {{needed}} nécessaires.","from":"en","sourceHash":"32f4a17f6f","state":"to-verify"}
@@ -1753,7 +1753,7 @@
 {"address":1982,"text":"Impossible de charger votre place pour l’instant.","from":"en","sourceHash":"25504af0af","state":"to-verify"}
 {"address":1983,"text":"Apparaître dans les classements ?","from":"en","sourceHash":"1f856bf86b","state":"to-verify"}
 {"address":1984,"text":"Vous n’êtes pas dans les classements : personne n’y est sans l’avoir demandé. Ce choix est à part de l’enregistrement de vos progrès et du poids de vos votes.","from":"en","sourceHash":"d294914472","state":"to-verify"}
-{"address":1985,"text":"Si vous apparaissez, tout le monde peut voir, même sans compte : le nom de votre compte et, pour chaque langue, votre niveau, vos progrès et le nombre de vos exercices, traductions et votes, par semaine, par mois et en tout. Ce que vous avez fait avant aujourd’hui compte aussi. Les langues masquées sur votre page Progrès n’y sont pas.","from":"en","sourceHash":"93d60cc43c","state":"to-verify"}
+{"address":1985,"text":"Si vous apparaissez, tout le monde peut voir, même sans compte : le nom de votre compte et, pour chaque langue, votre niveau, vos progrès et le nombre de vos exercices, traductions et votes, par semaine, par mois et en tout. Ce que vous avez fait avant aujourd’hui compte aussi. Les langues masquées sur votre page Progrès n’y sont pas, que vous les ayez masquées ici ou sur un autre appareil relié à votre compte : un appareil où vous avez ouvert cette page avec votre compte, ou accepté que vos votes pèsent selon vos niveaux ou que les propriétaires de vos cours voient votre nom. Leksis ne peut pas savoir ce que vous avez masqué sur un autre appareil : masquez-le aussi ici.","from":"en","sourceHash":"c249dfdfe1","state":"to-verify"}
 {"address":1986,"text":"Vous pouvez arrêter à tout moment, ici : vous disparaissez aussitôt de tous les classements.","from":"en","sourceHash":"85c607ca23","state":"to-verify"}
 {"address":1987,"text":"Apparaître dans les classements","from":"en","sourceHash":"abae0e6468","state":"to-verify"}
 {"address":1988,"text":"Connectez-vous pour apparaître dans les classements, si vous le voulez. Rien ne se fera sans vous le demander.","from":"en","sourceHash":"5e96696b89","state":"to-verify"}
@@ -1817,3 +1817,4 @@
 {"address":2052,"text":"Vos modifications ne sont pas publiées.","from":"en","sourceHash":"cb62f8319f","state":"to-verify"}
 {"address":2053,"text":"Fermer sans publier","from":"en","sourceHash":"f766ec0641","state":"to-verify"}
 {"address":2054,"text":"Continuer à modifier","from":"en","sourceHash":"e76fd2add0","state":"to-verify"}
+{"address":2055,"text":"Donner un poids de 1 à mes prochains votes","from":"en","sourceHash":"8a169cc19d","state":"to-verify"}
