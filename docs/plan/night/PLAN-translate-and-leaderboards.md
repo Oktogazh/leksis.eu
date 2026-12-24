@@ -169,3 +169,5 @@ the number of rounds, would also remove the most played ones over time: use a sh
 - 24 Dec, 18:08: item 7 done except the browser check (0769825). The first keyboard of the last ten languages played is kept for playing offline.
   Question for Alan: Play offers only a language's first keyboard. Should one be able to switch between them?
   Browser checks to do: C-28, 375x667 and computer, combining signs and right-to-left, the phone's keyboard open, publishing on a quarantined tag then playing offline.
+- 24 Dec, 18:14: items 5 to 7 and the earlier fixes reviewed by a worker that had written none of it: seven findings, one to fix before a release.
+  Typecheck, lint, tests, the five database suites and the image build pass. **Next: a worker fixes the seven, then item 8.**
