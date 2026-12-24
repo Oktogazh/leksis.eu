@@ -1,6 +1,6 @@
 # ADR-0027 — Votes for and against, weighted by level
 
-- **Status:** **Accepted** on 2026-12-24; built, except the screens (items 3 and 4 of the plan).
+- **Status:** **Accepted** on 2026-12-24; built; the screens are in ADR-0029.
 - **Date:** 2026-12-24
 - **Deciders:** Alan Kersaudy (`docs/plan/night/PLAN-translate-and-leaderboards.md`, section 1). What is marked
   *default* was chosen in the build.
@@ -88,8 +88,10 @@ would only give the mean of the community. Levels not settled are left out.
   by the difficulty above, and **one in five from anywhere**, so that the first voter does not decide for good who sees a
   sentence. None near: one whose difficulty is unknown, then the nearest. `order=text`: the next near one in the corpus.
   `level` comes from the browser: it only chooses what is shown to it.
-- `GET /corpora/written?author=&language=`: what somebody wrote, with its score and the text shown instead.
-- A sentence's `versions` carry their `score`; `votes` are the account's own, with their addresses.
+- `GET /corpora/written?author=&language=&corpus=&with=`: what somebody wrote, with its sentence in the first language of `with`
+  that has it, its score and the text shown instead.
+- A sentence's `versions` carry their `score`; `votes` are what the account said that counts, its own texts included, each with its
+  address and its weight; `weight` is what a vote of that account would weigh now.
 
 ### 7. The app's English
 

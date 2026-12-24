@@ -1,7 +1,7 @@
 # ADR-0029 — Translate: a home, and three pages under one bar
 
 - **Status:** **Accepted** on 2026-12-24. Built: the home, the settings, Write, and the way from an exercise and back.
-  Judge and Yours are first versions.
+  Judge and Yours (decisions 8 to 11) are built too.
 - **Date:** 2026-12-24
 - **Deciders:** Alan Kersaudy (`docs/plan/night/PLAN-translate-and-leaderboards.md`, "The flow"). What is marked *default* was
   chosen in the build.
@@ -32,8 +32,22 @@ screen, a window over the game. One screen for each task is enough, wherever one
 7. **Settings are kept in the browser** with the drafts, and forgotten on logging out (*default*). Without a choice, the languages that
    help are the interface's, those the person knows and the browser's, three at most (*default*).
 
+8. **Judge lists every version but those their author replaced**, the best first. Those below 0 come last with their score, as in
+   the drawing, and can be voted on, since votes can bring them back (ADR-0027). They carry no other mark (*default*). A sentence
+   whose versions are all below 0 is not offered in Judge: it is to write again.
+9. **A vote shows at once, with the score it makes.** The browser takes out of the score what the account's last word weighed and adds
+   what the new one will: the API gives both (`votes[].weight`, `weight`). When the vote arrives nothing moves, unless
+   somebody else voted or the level changed in between. The order stays as long as the sentence is open, so that no version moves away
+   from under the finger (*default*).
+10. **The same thumb again takes the vote back.** On one's own version the vote for it is the text itself: it cannot be taken back, and
+    the page says so (*default*). One may vote against it.
+11. **Yours says "not shown" when no version is** (*default*), since "another one is shown" would be false. The list is read again when a
+    text or a vote arrives.
+
 ## Consequences
 
+- `weight` tells anyone who asks what an account's vote weighs now in a language, hence its settled level. It is only known for those who
+  saved their progress on their account, where it is public already (ADR-0027 §4).
 - A page loaded again without a network has no sentence to offer, as before: only the texts already kept are there.
 - The level sent with "Near my level" is the one the browser shows. It only orders sentences; the weight of a vote stays the server's.
 - Somebody else may write the same sentence between its fetch and Send. Both versions are kept, and votes decide.

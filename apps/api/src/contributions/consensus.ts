@@ -115,6 +115,9 @@ export interface Outcome {
 const ORDER: Version["status"][] = ["current", "waiting", "set-aside", "superseded"];
 const compare = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
+/** The order in which what one account said counts, the last word last: at the same moment, a text comes before a vote. */
+export const inTurn = (a: Submission | Vote, b: Submission | Vote): number => a.at - b.at || compare(a.kind, b.kind) || compare(a.uri, b.uri);
+
 const later = (a: Voice, b: Voice): boolean => (a.at - b.at || a.order - b.order || compare(a.uri, b.uri)) > 0;
 
 /** Added in the order of the accounts, so that the last digits do not depend on who came first. */

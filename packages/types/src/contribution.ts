@@ -391,26 +391,24 @@ export interface SentenceResponse extends SentenceRow {
   licence: string | null;
   owner: string | null;
   closed: boolean;
-  /** The votes of the account asked about (`voter=<did>`), oldest first. */
+  /** What the account asked about (`voter=<did>`) said that counts, oldest first. */
   votes: AccountVote[];
-  /** What a vote for each version would do, for that account; for a newcomer without `voter`. */
-  effects: VersionEffect[];
+  /** What a vote of that account would weigh now; without `voter`, a newcomer's. */
+  weight: number;
 }
 
-/** A vote of one account; `uri`: its record, to delete it. Several may be about one text: the last one counts. */
+/**
+ * What one account said for or against a version. `uri`: the record that says it, to delete a vote. Several
+ * may be about one text: the last one counts.
+ */
 export interface AccountVote {
   uri: string;
   text: string;
   vote: VoteSide;
-  /** The sentence as it was read. */
-  source: string;
-}
-
-/** What becomes of the sentence if this version gets the account's vote, the only one it then gives. */
-export interface VersionEffect {
-  text: string;
-  /** This version is then the one shown. */
-  shown: boolean;
+  /** What it adds to the score, or takes from it: fixed when it was received. */
+  weight: number;
+  /** It is the text they wrote, which counts as a vote for it, and not a vote. */
+  written?: true;
 }
 
 /** GET /corpora/work?language=&voter= : what is left to do in a language, by corpus. */
@@ -471,19 +469,24 @@ export interface SentenceLanguagesResponse {
   languages: { language: string; text: string }[];
 }
 
-/** GET /corpora/written?author=&language=&before= : what an account wrote, the last first. */
+/**
+ * GET /corpora/written?author=&language=&corpus=&with=&before= : what an account wrote, the last first.
+ * `with=fr,cy`: the languages to give each sentence in.
+ */
 export interface WrittenResponse {
   texts: {
     uri: string;
     corpus: string;
     address: number;
     language: string;
+    /** The sentence in the first of the languages asked for that has it, else in the corpus's own; null when only this one has it. */
+    source: { language: string; text: string } | null;
     text: string;
     at: string;
     /** Null when it was refused: `reason` says why. */
     version: Pick<SentenceVersion, "status" | "score"> | null;
     reason?: ContributionRefusal;
-    /** The text shown now, when it is another one. */
+    /** The text shown now, when it is another one. Null too when none is, every version being below 0. */
     shown: string | null;
   }[];
   /** Send it as `before` for the following ones; null at the end. */

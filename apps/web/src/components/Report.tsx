@@ -8,7 +8,7 @@ import { onTranslationsChange, translations } from "../lib/translations";
 import { useSession } from "../auth/SessionProvider";
 import { useSentence } from "../lib/use-sentence";
 import { Dialog } from "./Dialog";
-import { SentenceChoice } from "./SentenceChoice";
+import { SentenceVersions } from "./SentenceVersions";
 import { TranslationsStatus } from "./TranslationsStatus";
 
 export type Correctable = Extract<ContestReason, "sentence" | "translation">;
@@ -124,6 +124,7 @@ export function AskWhichIsBetter({ round }: { round: Round }) {
 }
 
 function Asked({ round, origin }: { round: Round; origin: { corpus: string; address: number } }) {
+  const { t } = useTranslation();
   const { did } = useSession();
   const { language } = round.item;
   const translation = translationOf(round);
@@ -136,10 +137,12 @@ function Asked({ round, origin }: { round: Round; origin: { corpus: string; addr
   useEffect(() => {
     if (which) setAsked((a) => a ?? which);
   }, [which]);
-  if (!asked) return null;
+  const { details, ...state } = asked === "translated" ? translated : played;
+  if (!asked || !details) return null;
   return (
     <div className="border-t pt-4">
-      <SentenceChoice sentence={asked === "played" ? played : translated} />
+      <p className="text-sm font-medium text-content">{t("choosing.title")}</p>
+      <SentenceVersions sentence={{ ...state, details }} />
     </div>
   );
 }

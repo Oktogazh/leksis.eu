@@ -1666,35 +1666,25 @@
     "refusedText": "not accepted",
     "theOneShown": "the one shown",
     "anotherShown": "another one is shown",
-    "noneYours": "You have not written anything here yet."
+    "noneYours": "You have not written anything here yet.",
+    "nothingToJudge": "Nothing is left to judge here.",
+    "notShown": "not shown",
+    "votesToo": "Your votes are kept too."
   },
   "choosing": {
     "title": "Which one is better?",
-    "titleOne": "Is this right?",
     "shown": "Shown now",
-    "proposed": "Proposed",
-    "prefer": "I prefer this one",
-    "right": "This is right",
     "own": "You wrote this one: that already counts as your vote for it.",
-    "chosen": "Your choice",
-    "chosenRight": "You said this is right",
-    "yourChoice": "Your choice:",
-    "withdraw": "Take it back",
-    "effect": {
-      "right": "One agreement is enough: it will no longer be “to verify”.",
-      "stays": "It will stay the one shown, as long as no other has a higher score.",
-      "replaces": "Your vote is enough: it will be shown instead of the other one.",
-      "counts": "Your vote will raise its score, but the other one is still higher."
-    },
+    "yourChoice": "Your vote:",
     "settle": "Settle for this one (owner)",
     "settleError": "This could not be settled: {{message}}",
-    "loginReason": "Your choice is kept. Log in to publish it: choices are public, under your account’s name.",
-    "offline": "No connection. Your choice is kept here and will be sent by itself.",
-    "loggedOut": "Your choice is kept in this browser: log in to publish it.",
-    "unclaimed": "A choice was made on this browser without an account.",
+    "loginReason": "Your vote is kept. Log in to publish it: votes are public, under your account’s name.",
+    "offline": "No connection. Your votes are kept here and will be sent by themselves.",
+    "loggedOut": "Your votes are kept in this browser: log in to publish them.",
+    "unclaimed": "Votes were cast on this browser without an account.",
     "refused": {
       "unknown-version": "This text was withdrawn by its author.",
-      "other": "Leksis did not accept this choice."
+      "other": "Leksis did not accept this vote."
     },
     "you": "you",
     "someone": "an account",
@@ -1725,13 +1715,16 @@
     "closeDialog": "Close",
     "chooseInTurn": "Choose, one after the other",
     "verifyInTurn": "Verify, one after the other",
-    "end": "Nothing is left to choose here.",
     "tableNotice": "These are the original sentences. Open one to correct it.",
     "owner": "You own this corpus",
     "openNow": "Anyone can translate and correct it.",
     "closedNow": "Only you can change it. What others send meanwhile is refused.",
     "close": "Close it to changes",
-    "reopen": "Open it again"
+    "reopen": "Open it again",
+    "versions": "Versions, the best first",
+    "for": "Vote for this version",
+    "against": "Vote against this version",
+    "score": "Score:"
   },
   "comments": {
     "title": "Comments",

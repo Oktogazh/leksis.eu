@@ -53,8 +53,9 @@ export const fetchJudge = (q: NextQuery): Promise<JudgeResponse> => raw("GET", `
 export const fetchWrite = (q: NextQuery & { help: readonly string[]; limit: number }): Promise<WriteResponse> =>
   raw("GET", `/corpora/write?${new URLSearchParams({ ...nextQuery(q), limit: String(q.limit), ...(q.help.length && { with: q.help.slice(0, 10).join(",") }) })}`, undefined, false);
 
-export const fetchWritten = (author: string, language: string, before: number | null): Promise<WrittenResponse> =>
-  raw("GET", `/corpora/written?${new URLSearchParams({ author, language, ...(before !== null && { before: String(before) }) })}`, undefined, false);
+/** `help`: the languages to give each sentence in, the first that has it. */
+export const fetchWritten = (q: { author: string; language: string; corpus: string | null; help: readonly string[]; before: number | null }): Promise<WrittenResponse> =>
+  raw("GET", `/corpora/written?${new URLSearchParams({ author: q.author, language: q.language, ...(q.corpus && { corpus: q.corpus }), ...(q.help.length && { with: q.help.slice(0, 10).join(",") }), ...(q.before !== null && { before: String(q.before) }) })}`, undefined, false);
 
 export async function fetchStatuses(uris: string[]): Promise<ContributionStatus[]> {
   const query = new URLSearchParams(uris.slice(0, CONTRIBUTIONS_LIMIT).map((uri) => ["uri", uri]));

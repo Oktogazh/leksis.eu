@@ -287,22 +287,25 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
     assert.deepEqual([(await sentence("fr", 3)).text, (await sentence("fr", 3)).disputed], ["Trois toutous.", false]);
   });
 
-  await t.test("choosing: what a vote would do is said before, happens after, and can be changed or withdrawn", async () => {
+  await t.test("votes: what somebody said and what their next vote weighs, changed or withdrawn", async () => {
     const R = ref("inv", 4, "en", "Four dogs.");
     const see = async (who: string | null) => sentence("gv", 4, who ? `&voter=${who}` : "");
     const scores = (s: SentenceResponse) => s.versions.map((v) => [v.text, v.score, v.status]);
     const a = await write(ANA, "gv", "A.", R);
     let s = await see(BOB);
-    assert.deepEqual([s.effects, s.votes, s.owner, s.closed], [[{ text: "A.", shown: true }], [], OWNER, false]);
-    assert.deepEqual((await see(ANA)).effects, [], "not for one's own text");
+    assert.deepEqual([s.votes, s.weight, s.owner, s.closed], [[], 1, OWNER, false]);
+    assert.deepEqual((await see(ANA)).votes, [{ uri: a, text: "A.", vote: "for", weight: 1, written: true }], "writing it is voting for it");
     const b = await write(BOB, "gv", "B.", R, "A.");
-    assert.deepEqual((await see(BOB)).effects.map((e) => e.text), ["A."]);
-    s = await see(CAT);
-    assert.deepEqual(s.effects, [{ text: "A.", shown: true }, { text: "B.", shown: true }]);
-    assert.deepEqual((await see(null)).effects, s.effects, "a newcomer weighs as much");
+    assert.deepEqual([(await see(null)).votes, (await see(null)).weight], [[], 1], "nobody asked about");
     const forB = await vote(CAT, "gv", "B.", R);
     s = await see(CAT);
-    assert.deepEqual([s.text, s.disputed, s.votes], ["B.", true, [{ uri: forB, text: "B.", vote: "for", source: "Four dogs." }]]);
+    assert.deepEqual([s.text, s.disputed, s.votes], ["B.", true, [{ uri: forB, text: "B.", vote: "for", weight: 1 }]]);
+    // An author may change their mind too; taking that vote back leaves the one that writing was.
+    const notMine = await vote(BOB, "gv", "B.", R, "against");
+    assert.deepEqual((await see(BOB)).votes.map((v) => [v.vote, v.written === true]), [["for", true], ["against", false]]);
+    assert.deepEqual(scores(await see(BOB)), [["A.", 1, "current"], ["B.", 0, "waiting"]]);
+    await remove(notMine);
+    assert.deepEqual(scores(await see(BOB))[0], ["B.", 2, "current"]);
     // Changing one's mind writes over the same record; several versions can be voted on.
     await vote(CAT, "gv", "B.", R, "against");
     const forA = await vote(CAT, "gv", "A.", R);
@@ -315,6 +318,40 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
     for (const u of [a, b]) await remove(u);
     assert.equal(await text("gv", 4), null);
     assert.equal((await app.request("/corpora/inv/sentences/4?language=gv&voter=me")).status, 400);
+  });
+
+  await t.test("a vote moves the score of that version only, and nobody's level", async () => {
+    const R = ref("inv", 4, "en", "Four dogs.");
+    await level(ANA, "gv", 500);
+    await level(BOB, "gv", 300);
+    await level(CAT, "gv", 412);
+    const written = [await write(ANA, "gv", "A.", R), await write(BOB, "gv", "B.", R), await write(OWNER, "gv", "C.", R)];
+    const scores = async () => new Map((await sentence("gv", 4)).versions.map((v) => [v.text, v.score]));
+    /** Every score of every other sentence, and every level there is. */
+    const rest = async () => canonical(await (await db.query(aql`RETURN [
+      (FOR v IN sentenceVersions FILTER v._key != "inv.gv.4" SORT v._key RETURN [v._key, v.versions[*].score]),
+      (FOR l IN learners SORT l._key RETURN [l._key, l.did, l.languages])]`)).all());
+    const [was, others] = [await scores(), await rest()];
+    assert.deepEqual([...was], [["A.", 16.8], ["B.", 4.6], ["C.", 1]]);
+    // From the last to the first, and below 0; then the other way, and taken back.
+    let uri = "";
+    for (const [text, side, moved] of [["C.", "for", 9.7], ["C.", "against", -9.7], ["A.", "against", -9.7], ["B.", "for", 9.7]] as const) {
+      uri = await vote(CAT, "gv", text, R, side);
+      const now = await scores();
+      for (const [other, score] of was) assert.equal(now.get(other), other === text ? Math.round((score + moved) * 10) / 10 : score, `${side} ${text}: ${other}`);
+      assert.deepEqual((await sentence("gv", 4, `&voter=${CAT}`)).votes.map((v) => [v.text, v.vote, Math.round(v.weight * 10) / 10]), [[text, side, 9.7]]);
+      assert.equal(await rest(), others, `${side} ${text}`);
+      if (side === "against" || text !== "C.") await remove(uri);
+    }
+    assert.deepEqual(await scores(), was);
+    assert.equal(await rest(), others);
+    // What it would weigh today, and what it weighed: not the same once the level has changed.
+    uri = await vote(CAT, "gv", "B.", R);
+    await level(CAT, "gv", 800);
+    const s = await sentence("gv", 4, `&voter=${CAT}`);
+    assert.deepEqual([Math.round(s.weight), Math.round(s.votes[0]!.weight * 10) / 10], [99, 9.7]);
+    for (const u of [uri, ...written]) await remove(u);
+    await db.query(aql`FOR l IN learners FILTER l.did != null REMOVE l IN learners`);
   });
 
   await t.test("a vote weighs by its author's level when it was received, for good", async () => {
@@ -412,7 +449,16 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
     const b = await write(BOB, "gv", "Kiare moddee vooar.", en[3]);
     const [his] = (await get<WrittenResponse>(`/corpora/written?author=${BOB}&language=gv`)).texts;
     assert.deepEqual([his!.version, his!.shown], [{ status: "waiting", score: 99 }, "Kiare."]);
-    for (const path of ["/corpora/work", "/corpora/judge?language=gv&order=x", "/corpora/judge?language=gv&level=x", "/corpora/judge?language=gv&order=text&after=3", "/corpora/write?language=gv&limit=11", "/corpora/written", "/corpora/work?language=gv&voter=me"]) assert.equal((await app.request(path)).status, 400, path);
+    // Each with its sentence: in the first language asked for that has it, else the corpus's own.
+    const his1 = async (more: string) => (await get<WrittenResponse>(`/corpora/written?author=${BOB}&language=gv${more}`)).texts;
+    assert.deepEqual([his!.source, (await his1("&with=cy,gv,fr,en"))[0]!.source], [{ language: "en", text: "Four dogs." }, { language: "fr", text: "Quatre chiens." }]);
+    assert.deepEqual([(await his1("&corpus=inv"))[0]!.text, (await his1("&corpus=leksis-interface")).length], ["Kiare moddee vooar.", 0]);
+    // Below 0 with nothing else to show: said by its status, not by another text.
+    await remove(a);
+    const down = await vote(ANA, "gv", "Kiare moddee vooar.", en[3], "against");
+    assert.deepEqual([(await his1(""))[0]!.version, (await his1(""))[0]!.shown], [{ status: "set-aside", score: -77.8 }, null]);
+    await remove(down);
+    for (const path of ["/corpora/work", "/corpora/judge?language=gv&order=x", "/corpora/judge?language=gv&level=x", "/corpora/judge?language=gv&order=text&after=3", "/corpora/write?language=gv&limit=11", "/corpora/written", `/corpora/written?author=${ANA}&corpus=X`, "/corpora/work?language=gv&voter=me"]) assert.equal((await app.request(path)).status, 400, path);
     for (const u of [a, b, v]) await remove(u);
     await db.query(aql`FOR l IN learners FILTER l.did != null REMOVE l IN learners`);
   });
@@ -610,7 +656,6 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
     assert.equal((await status(await write(BOB, "gv", "Kiare moddee.", en[3]))).state, "indexed");
     await send({ did: CAT, uri: uris[0]!, record: segmentRecord({ text: "Flood, corrected", language: "gv", renders: en[3], at: new Date(clock) }) });
     assert.equal((await status(uris[0]!)).state, "indexed", "one already there can still be corrected");
-    assert.ok((await sentence("gv", 4)).effects.length <= 10);
 
     // A vote names a text: alone, it adds no language. It counts once the text is there.
     clock += 2 * 86_400_000;

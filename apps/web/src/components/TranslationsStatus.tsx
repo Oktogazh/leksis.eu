@@ -14,7 +14,7 @@ export function TranslationsStatus() {
   const { t } = useTranslation();
   const { requestLogin } = useLoginPrompt();
   const { waiting, unclaimed, problems, votes, obstacle, connected } = useSyncExternalStore(onTranslationsChange, translations);
-  // Texts are counted; votes are only named, and only when they are alone.
+  // Texts are counted; votes are only named.
   const [kept, unsigned] = [waiting.length + votes.waiting.length, unclaimed.length + votes.unclaimed.length];
   const loggedOut = kept > 0 && (!connected || obstacle === "expired");
 
@@ -24,6 +24,7 @@ export function TranslationsStatus() {
     loginAsked();
     requestLogin(t("translating.loginReason"), loginDropped);
   };
+  const count = (text: string, votes: readonly SentVote[]) => (votes.length ? `${text} ${t("translating.votesToo")}` : text);
   const why = (x: Sent | SentVote) => {
     const known = REFUSALS.find((r) => r === x.reason);
     return x.state === "failed" ? t("translating.failed", { message: x.reason ?? "" }) : known ? t(`translating.refused.${known}`) : t("translating.refused.other");
@@ -33,7 +34,7 @@ export function TranslationsStatus() {
     <div role="status" className="space-y-2 empty:hidden">
       {kept > 0 && !loggedOut && obstacle === "offline" && (
         <div className={box}>
-          <p className="min-w-0 flex-1 basis-60">{waiting.length ? t("translating.offline", { count: waiting.length }) : t("choosing.offline")}</p>
+          <p className="min-w-0 flex-1 basis-60">{waiting.length ? count(t("translating.offline", { count: waiting.length }), votes.waiting) : t("choosing.offline")}</p>
           <button type="button" onClick={() => void send()} className={button}>
             {t("translating.sendNow")}
           </button>
@@ -41,7 +42,7 @@ export function TranslationsStatus() {
       )}
       {loggedOut && (
         <div className={box}>
-          <p className="min-w-0 flex-1 basis-60">{waiting.length ? t(connected ? "translating.expired" : "translating.loggedOut", { count: waiting.length }) : t("choosing.loggedOut")}</p>
+          <p className="min-w-0 flex-1 basis-60">{waiting.length ? count(t(connected ? "translating.expired" : "translating.loggedOut", { count: waiting.length }), votes.waiting) : t("choosing.loggedOut")}</p>
           <button type="button" onClick={login} className={button}>
             {t("auth.logIn")}
           </button>
@@ -49,7 +50,7 @@ export function TranslationsStatus() {
       )}
       {unsigned > 0 && (
         <div className={box}>
-          <p className="min-w-0 flex-1 basis-60">{unclaimed.length ? t("translating.unclaimed", { count: unclaimed.length }) : t("choosing.unclaimed")}</p>
+          <p className="min-w-0 flex-1 basis-60">{unclaimed.length ? count(t("translating.unclaimed", { count: unclaimed.length }), votes.unclaimed) : t("choosing.unclaimed")}</p>
           <button type="button" onClick={claimTranslations} className={button}>
             {t("translating.publish")}
           </button>

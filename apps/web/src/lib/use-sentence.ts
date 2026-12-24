@@ -4,7 +4,7 @@ import { useSession } from "../auth/SessionProvider";
 import { fetchSentence } from "./corpus-client";
 import { HttpError } from "./learn-client";
 import { useOwnLanguages } from "./own-languages";
-import { onItsWay, onTranslationsChange, ownVotes, type SentVote } from "./translations";
+import { onItsWay, onTranslationsChange, ownVotes, translations, type SentVote } from "./translations";
 
 /** Someone who reads one language only still sees what the sentence says elsewhere. */
 const OTHERS = 3;
@@ -33,7 +33,7 @@ export function useSentence(corpus: string, language: string, address: number | 
   const [again, setAgain] = useState(0);
   const going = useSyncExternalStore(onTranslationsChange, () => (address === null ? "" : onItsWay(corpus, language, address)));
   const key = `${corpus}/${language}/${address}/${from}/${did}`;
-  /** Votes that arrived, until the sentence has been read with them: the choice must not blink. */
+  /** Votes that arrived, until the sentence has been read with them: the thumbs and scores must not blink. */
   const held = useRef<{ key: string; votes: SentVote[] } | null>(null);
   const arrived = going === "";
 
@@ -56,7 +56,12 @@ export function useSentence(corpus: string, language: string, address: number | 
   }, [corpus, language, address, from, did, others, atLeast, again, key, arrived]);
 
   const votes = address === null ? [] : ownVotes(corpus, language, address);
-  if (votes.length) held.current = { key, votes };
+  if (held.current?.key !== key) held.current = null;
+  // One may have arrived before another left; one that was not accepted counts no more.
+  const { problems } = translations().votes;
+  const before = held.current?.votes.filter((x) => !votes.some((v) => v.key === x.key) && !problems.some((p) => p.id === x.id)) ?? [];
+  const own = [...before, ...votes];
+  if (own.length) held.current = { key, votes: own };
   const refresh = useCallback(() => setAgain((n) => n + 1), []);
-  return { details: found?.key === key ? found.details : null, failed: failed !== null, gone: failed === "gone", own: votes.length ? votes : held.current?.key === key ? held.current.votes : [], refresh };
+  return { details: found?.key === key ? found.details : null, failed: failed !== null, gone: failed === "gone", own, refresh };
 }

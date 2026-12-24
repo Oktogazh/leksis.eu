@@ -37,6 +37,7 @@
     --color-primary-fg: 255 255 255; /* text on primary  (#ffffff) */
 
     --color-ring: 17 133 254; /* focus ring             (#1185fe) */
+    --color-success: 15 122 61; /* a vote for, a score above 0 (#0f7a3d) */
     --color-danger: 190 18 33; /* errors                (#be1221) */
     --color-warning: 146 84 0; /* needs attention       (#925400) */
   }
@@ -76,6 +77,7 @@
     --color-primary-fg: 11 11 12; /* text on primary (#0b0b0c) */
 
     --color-ring: 74 158 255; /* focus ring         (#4a9eff) */
+    --color-success: 74 201 126; /* a vote for      (#4ac97e) */
     --color-danger: 255 107 107; /* errors          (#ff6b6b) */
     --color-warning: 230 170 70; /* needs attention (#e6aa46) */
   }

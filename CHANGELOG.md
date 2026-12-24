@@ -40,15 +40,21 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 - **Settings, remembered**: sentences near one's level or any, mixed or as in the text, and the languages shown to help.
 - **One writing screen**: the field, then the sentence in the languages that help, and in all the others on demand. Nobody else's
   version is shown. A text begun is kept.
-- **Send always leads to Judge**, on the sentence just written. Judge and Yours are first versions: the thumbs, the scores and the
-  sentence beside each of one's texts come next.
+- **Send always leads to Judge**, on the sentence just written.
+- **Judge shows every version of a sentence, the best first**, each with its score between a thumb up and a thumb down. A vote shows at
+  once with the score it makes, before the server has it; the same thumb again takes it back. One's own is marked "yours", with one's vote
+  for it. Versions below 0 come last and can still be voted on. No reason is asked.
+- **"Judge another" and "Write another"** stay in the same place; the one that continues what one was doing is filled.
+- **Yours shows each text with its sentence, its score, and whether it is the one shown**; a tap opens it in Judge.
+- **Votes without a connection or a login are kept, and said to be**; one that is refused says so and no longer counts on the page.
 - **Offline, one goes on writing** with the sentences fetched ahead (up to ten); each text is sent once, when the network is back.
 - **"The sentence is wrong" and "The translation is wrong" open Write** on that text instead of a window over the game. "Back to
   Breton practice" and Play lead back to the end of the exercise as it was, even after a login or a reload.
 - **The app's name leaves the top bar on phones**, where the switch takes its place; it stays in the menu.
 - Old addresses (`/corpus/…/translate/…`) open the same sentence at the new one.
-- New routes: `/corpora/write`, and `/corpora/:corpus/sentences/:address/languages`.
-- The docs follow (Plugins, The settings), in English and French. Interface corpus 1.36.0.
+- New routes: `/corpora/write`, and `/corpora/:corpus/sentences/:address/languages`. A sentence gives the weight of one's votes
+  (`weight`) instead of what each would do (`effects`); `/corpora/written` gives the source sentences, and takes `corpus=` and `with=`.
+- The docs follow (Plugins, The settings), in English and French. Interface corpus 1.37.0.
 
 *The section below is v0.40.0, released on 24 December 2026.*
 

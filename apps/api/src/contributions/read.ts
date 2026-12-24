@@ -22,7 +22,7 @@ import {
 } from "@leksis/types";
 import { editionKey } from "../corpus/keys";
 import { commentStatuses } from "./comments";
-import { contributionKey, corpusSentences, direct, foresee, isClosed, sentenceKey, type CorpusInfo, type SentenceDoc } from "./settle";
+import { accountVotes, contributionKey, corpusSentences, direct, isClosed, sentenceKey, type CorpusInfo, type SentenceDoc } from "./settle";
 
 type Rows = Record<string, EditionRow>;
 
@@ -159,8 +159,7 @@ export async function getSentence(
     licence: corpus.licence,
     owner: corpus.owner,
     closed: isClosed(corpus),
-    // A sentence without a text may have versions below 0, and votes on them.
-    ...(row.text === null && !doc ? { votes: [], effects: [] } : await foresee(db, corpus, place, row.source, voter)),
+    ...(await accountVotes(db, corpus, place, voter)),
   };
 }
 
@@ -186,13 +185,16 @@ export async function getContributions(db: Database, uris: string[]): Promise<Co
 }
 
 /** What an account wrote, the last first, with the score each text has now. */
-export async function getWritten(db: Database, author: string, language: string | null, before: number): Promise<WrittenResponse> {
+export async function getWritten(
+  db: Database, { author, language, corpus: only, help, before }: { author: string; language: string | null; corpus: string | null; help: readonly string[]; before: number },
+): Promise<WrittenResponse> {
   type Row = Omit<WrittenResponse["texts"][number], "at"> & { at: number };
   // Not those of a private plugin: its sentences are read by nobody here.
   const rows = await direct(db)<Row>(aql`
     FOR c IN contributions
       FILTER c.did == ${author} AND c.at < ${before} AND c.sentence != null AND c.record.$type == ${LEKSIS_SEGMENT_COLLECTION}
       FILTER ${language} == null OR c.language == ${language}
+      FILTER ${only} == null OR c.record.renders.corpus == ${only}
       LET corpus = DOCUMENT("corpora", c.record.renders.corpus)
       FILTER corpus != null AND DOCUMENT("plugins", corpus.plugin).visibility != "private"
       SORT c.at DESC
@@ -200,7 +202,15 @@ export async function getWritten(db: Database, author: string, language: string 
       LET s = DOCUMENT("sentenceVersions", c.sentence)
       LET v = FIRST(FOR x IN s.versions || [] FILTER x.text == c.record.text RETURN x)
       LET shown = FIRST(FOR x IN s.versions || [] FILTER x.status == "current" RETURN x.text)
-      RETURN { uri: c.uri, corpus: corpus._key, address: c.record.renders.address, language: c.language, text: c.record.text, at: c.at,
+      LET source = FIRST(FOR l IN PUSH(${help}, corpus.sourceLanguage)
+        FILTER l != c.language
+        LET text = FIRST(FOR x IN segments
+          FILTER x.origin.corpus == corpus._key AND x.language == l AND x.origin.address == c.record.renders.address AND x.current == true
+          RETURN x.text)
+        FILTER text != null
+        LIMIT 1
+        RETURN { language: l, text })
+      RETURN { uri: c.uri, corpus: corpus._key, address: c.record.renders.address, language: c.language, source, text: c.record.text, at: c.at,
         version: v == null ? null : { status: v.status, score: v.score || 0 }, reason: s.refused[c._key],
         shown: shown == c.record.text ? null : shown }`);
   const page = rows.slice(0, WRITTEN_PAGE);

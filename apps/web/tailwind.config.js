@@ -33,6 +33,7 @@ export default {
           hover: token("--color-primary-hover"),
           fg: token("--color-primary-fg"),
         },
+        success: token("--color-success"),
         danger: token("--color-danger"),
         // Not an error: a state a contributor should notice and may well
         // choose to leave alone — an unbound tag, a coarse translation, a

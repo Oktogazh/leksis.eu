@@ -1434,28 +1434,17 @@
 {"address":1513,"text":"{{count}} texts were written on this browser without an account.","label":"translating.unclaimed_few","tags":["plural:few"]}
 {"address":1514,"text":"{{count}} texts were written on this browser without an account.","label":"translating.unclaimed_many","tags":["plural:many"]}
 {"address":1520,"text":"Which one is better?","label":"choosing.title"}
-{"address":1521,"text":"Is this right?","label":"choosing.titleOne"}
 {"address":1522,"text":"Shown now","label":"choosing.shown"}
-{"address":1523,"text":"Proposed","label":"choosing.proposed"}
-{"address":1524,"text":"I prefer this one","label":"choosing.prefer"}
-{"address":1525,"text":"This is right","label":"choosing.right"}
 {"address":1526,"text":"You wrote this one: that already counts as your vote for it.","label":"choosing.own"}
-{"address":1527,"text":"Your choice","label":"choosing.chosen"}
-{"address":1528,"text":"You said this is right","label":"choosing.chosenRight"}
-{"address":1529,"text":"Your choice:","label":"choosing.yourChoice"}
-{"address":1530,"text":"Take it back","label":"choosing.withdraw"}
-{"address":1533,"text":"One agreement is enough: it will no longer be “to verify”.","label":"choosing.effect.right"}
-{"address":1534,"text":"It will stay the one shown, as long as no other has a higher score.","label":"choosing.effect.stays"}
-{"address":1536,"text":"Your vote is enough: it will be shown instead of the other one.","label":"choosing.effect.replaces"}
-{"address":1537,"text":"Your vote will raise its score, but the other one is still higher.","label":"choosing.effect.counts"}
+{"address":1529,"text":"Your vote:","label":"choosing.yourChoice"}
 {"address":1538,"text":"Settle for this one (owner)","label":"choosing.settle"}
 {"address":1539,"text":"This could not be settled: {{message}}","label":"choosing.settleError"}
-{"address":1540,"text":"Your choice is kept. Log in to publish it: choices are public, under your account’s name.","label":"choosing.loginReason"}
-{"address":1541,"text":"No connection. Your choice is kept here and will be sent by itself.","label":"choosing.offline"}
-{"address":1542,"text":"Your choice is kept in this browser: log in to publish it.","label":"choosing.loggedOut"}
-{"address":1543,"text":"A choice was made on this browser without an account.","label":"choosing.unclaimed"}
+{"address":1540,"text":"Your vote is kept. Log in to publish it: votes are public, under your account’s name.","label":"choosing.loginReason"}
+{"address":1541,"text":"No connection. Your votes are kept here and will be sent by themselves.","label":"choosing.offline"}
+{"address":1542,"text":"Your votes are kept in this browser: log in to publish them.","label":"choosing.loggedOut"}
+{"address":1543,"text":"Votes were cast on this browser without an account.","label":"choosing.unclaimed"}
 {"address":1545,"text":"This text was withdrawn by its author.","label":"choosing.refused.unknown-version"}
-{"address":1546,"text":"Leksis did not accept this choice.","label":"choosing.refused.other"}
+{"address":1546,"text":"Leksis did not accept this vote.","label":"choosing.refused.other"}
 {"address":1547,"text":"you","label":"choosing.you"}
 {"address":1548,"text":"an account","label":"choosing.someone"}
 {"address":1549,"text":"the corpus","label":"choosing.corpus"}
@@ -1485,7 +1474,6 @@
 {"address":1582,"text":"Only you can change it. What others send meanwhile is refused.","label":"choosing.closedNow"}
 {"address":1583,"text":"Close it to changes","label":"choosing.close"}
 {"address":1584,"text":"Open it again","label":"choosing.reopen"}
-{"address":1585,"text":"Nothing is left to choose here.","label":"choosing.end"}
 {"address":1587,"text":"Comments: they are no longer shown under their sentence.","label":"deleteRecords.consequenceComment"}
 {"address":1588,"text":"Comments","label":"repoFeed.filterComments"}
 {"address":1589,"text":"A comment","label":"repoFeed.comment"}
@@ -1838,3 +1826,10 @@
 {"address":1936,"text":"{{count}} more languages","label":"translating.moreLanguages_two","tags":["plural:two"]}
 {"address":1937,"text":"{{count}} more languages","label":"translating.moreLanguages_few","tags":["plural:few"]}
 {"address":1938,"text":"{{count}} more languages","label":"translating.moreLanguages_many","tags":["plural:many"]}
+{"address":1939,"text":"Nothing is left to judge here.","label":"translating.nothingToJudge"}
+{"address":1940,"text":"not shown","label":"translating.notShown"}
+{"address":1941,"text":"Your votes are kept too.","label":"translating.votesToo"}
+{"address":1942,"text":"Versions, the best first","label":"choosing.versions"}
+{"address":1943,"text":"Vote for this version","label":"choosing.for"}
+{"address":1944,"text":"Vote against this version","label":"choosing.against"}
+{"address":1945,"text":"Score:","label":"choosing.score"}

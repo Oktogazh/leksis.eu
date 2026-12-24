@@ -117,12 +117,17 @@ export function contributionRoutes(db: Database, accounts: AccountVerifier): Hon
     return c.json(await getWork(db, tag(c.req.query("language"), "language"), account(c, "voter")));
   });
 
+  const oneCorpus = (c: Context): string | null => {
+    const corpus = c.req.query("corpus") ?? null;
+    if (corpus !== null && !KEY.test(corpus)) throw new RouteError(400, "invalid corpus key");
+    return corpus;
+  };
+
   /** What both choices ask. The level comes from the browser: it only chooses what is shown to it. */
   const wanted = (c: Context): JudgeQuery => {
     const order = c.req.query("order") ?? "mixed";
     if (!(JUDGE_ORDERS as readonly string[]).includes(order)) throw new RouteError(400, `order: ${JUDGE_ORDERS.join(", ")}`);
-    const corpus = c.req.query("corpus") ?? null;
-    if (corpus !== null && !KEY.test(corpus)) throw new RouteError(400, "invalid corpus key");
+    const corpus = oneCorpus(c);
     const after = c.req.query("after") ?? null;
     if (after !== null && !/^[a-z0-9][a-z0-9-]{0,63}\.\d{1,15}$/.test(after)) throw new RouteError(400, "invalid after");
     c.header("Cache-Control", "no-store");
@@ -144,7 +149,10 @@ export function contributionRoutes(db: Database, accounts: AccountVerifier): Hon
     if (author === null) throw new RouteError(400, "send author");
     const language = c.req.query("language");
     c.header("Cache-Control", "no-store");
-    return c.json(await getWritten(db, author, language === undefined ? null : tag(language, "language"), whole(c.req.query("before"), "before", Number.MAX_SAFE_INTEGER, 0, Number.MAX_SAFE_INTEGER)));
+    return c.json(await getWritten(db, {
+      author, language: language === undefined ? null : tag(language, "language"), corpus: oneCorpus(c), help: languages(c),
+      before: whole(c.req.query("before"), "before", Number.MAX_SAFE_INTEGER, 0, Number.MAX_SAFE_INTEGER),
+    }));
   });
 
   app.get("/:corpus/sentences", async (c) => {

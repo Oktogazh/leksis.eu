@@ -12,9 +12,10 @@ import {
   interfaceTextProblem,
   LEKSIS_SEGMENT_COLLECTION,
   neededIn,
-  openVersions,
   parseVoteRecord,
   VOTES,
+  voteWeight,
+  type AccountVote,
   type ContributionDoc,
   type ContributionRefusal,
   type SegmentDoc,
@@ -23,7 +24,7 @@ import {
   type SentenceVersion,
 } from "@leksis/types";
 import { editionKey, segmentKey, translationKey } from "../corpus/keys";
-import { IMPORT, tally, type Base, type Filed, type Outcome, type Ruling, type Sentence } from "./consensus";
+import { IMPORT, inTurn, tally, type Base, type Filed, type Outcome, type Ruling, type Sentence } from "./consensus";
 
 export type Query = <T>(q: ReturnType<typeof aql>) => Promise<T[]>;
 
@@ -224,33 +225,26 @@ async function gather(query: Query, docs: SentenceDoc[], infos: Map<string, Corp
 }
 
 /**
- * What an account said about a sentence, and what its vote for each version would do: tried with the
- * rules themselves, as the only vote for one it then gives. Without an account, for a newcomer.
- * `source`: the sentence as it is read. Writes nothing.
+ * What an account said about a sentence that counts, each with the weight it was given on arrival, and what
+ * a vote of theirs would weigh now. Without an account, for a newcomer.
  */
-export async function foresee(db: Database, info: CorpusInfo, p: Place, source: Base, voter: string | null): Promise<Pick<SentenceResponse, "votes" | "effects">> {
+export async function accountVotes(db: Database, info: CorpusInfo, p: Place, voter: string | null): Promise<Pick<SentenceResponse, "votes" | "weight">> {
+  if (voter === null) return { votes: [], weight: voteWeight(null) };
   const query = direct(db);
+  const weight = voteWeight(await levelOf(query, voter, p.language));
   const [doc] = await query<SentenceDoc>(aql`FOR v IN sentenceVersions FILTER v._key == ${sentenceKey(p)} RETURN v`);
-  // Nothing to say about a sentence without a text.
-  const [sentence] = await gather(query, [doc ?? (await blank(query, p))], new Map([[p.corpus, info]]));
-  const did = voter ?? "did:none";
-  const mine = sentence!.records.flatMap((r) => (r.kind === "vote" && r.did === did ? [r] : [])).sort((a, b) => a.at - b.at || (a.uri < b.uri ? -1 : 1));
-  const votes = mine.map(({ uri, text, side, source: read }) => ({ uri, text, vote: side > 0 ? ("for" as const) : ("against" as const), source: read ?? "" }));
-  if (isClosed(info) && info.owner !== did) return { votes, effects: [] };
-
-  const level = voter === null ? null : await levelOf(query, did, p.language);
-  const at = Math.max(Date.now(), ...sentence!.records.map((r) => r.at + 1), ...sentence!.rulings.map((r) => r.at + 1));
-  const base = baseOf(p.language, source);
-  // Each is worked out anew, so only for the first ones.
-  const open = openVersions(tally(sentence!).versions).slice(0, MAX_EFFECTS);
-  const effects = open.filter((v) => !v.authors.includes(did)).map(({ text }) => {
-    const others = sentence!.records.filter((r) => !(r.kind === "vote" && r.did === did && (r.text === text || (r.side > 0 && open.some((v) => v.text === r.text)))));
-    const then = tally({ ...sentence!, records: [...others, { kind: "vote", uri: "at://new", did, at, level, text, side: 1, base, source: source.text }] });
-    return { text, shown: then.current?.text === text };
-  });
-  return { votes, effects };
+  // Nobody has said anything about it.
+  if (!doc) return { votes: [], weight };
+  const [sentence] = await gather(query, [doc], new Map([[p.corpus, info]]));
+  const { refused } = tally(sentence!);
+  const votes = sentence!.records
+    .filter((r) => r.did === voter && !refused.has(r.uri))
+    .sort(inTurn)
+    .map((r): AccountVote => ({
+      uri: r.uri, text: r.text, vote: r.kind === "segment" || r.side > 0 ? "for" : "against", weight: voteWeight(r.level), ...(r.kind === "segment" && { written: true }),
+    }));
+  return { votes, weight };
 }
-const MAX_EFFECTS = 10;
 
 /** The texts shown now at some addresses of a corpus: `language:address` → the segment. */
 async function shownTexts(query: Query, corpus: string, languages: string[], addresses: number[]): Promise<Map<string, { key: string; text: string }>> {

@@ -204,6 +204,12 @@ export function onItsWay(corpus: string, language: string, address: number): str
   return [...s.outbox, ...s.votes].filter((x) => placeOfRecord(x.record) === place && (x.state === "waiting" || x.state === "written")).map((x) => x.id).join(" ");
 }
 
+/** How many texts and votes the API has not heard of yet. */
+export function leftToArrive(): number {
+  const { outbox, votes } = read();
+  return [...outbox, ...votes].filter((x) => x.state === "waiting" || x.state === "written").length;
+}
+
 // ---- the field, and where the person is --------------------------------------------------------
 
 export const draft = (place: string): string | null => read().drafts[place] ?? null;

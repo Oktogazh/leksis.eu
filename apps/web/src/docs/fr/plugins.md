@@ -95,9 +95,12 @@ mêmes écrans.
   votre propre compte, publiquement, sous la licence du corpus, puis montre la phrase dans Juger. Un texte commencé est
   gardé. Sans connexion, vous pouvez continuer avec quelques phrases : ce que vous envoyez est gardé dans le navigateur
   et part tout seul plus tard.
-- **Juger** : les versions d’une phrase. Une première traduction s’affiche tout de suite, à vérifier. Quand il y en a
-  plusieurs, les [votes](#votes-which-version-is-shown) décident de celle qui s’affiche.
-- **Vos textes** : ce que vous avez écrit.
+- **Juger** : les versions d’une phrase, la meilleure d’abord, chacune avec son score entre deux pouces. Le pouce levé
+  vote pour, le pouce baissé vote contre, et le même pouce une seconde fois retire le vote. Les
+  [votes](#votes-which-version-is-shown) décident de la version qui s’affiche. Celles au-dessous de 0 viennent en dernier,
+  et on peut encore voter pour elles. **Écrire une meilleure version** ouvre la phrase dans Écrire.
+- **Vos textes** : ce que vous avez écrit, le plus récent d’abord, chaque texte avec sa phrase, son score, et s’il est
+  celui qui s’affiche. Un appui l’ouvre dans Juger.
 
 Les réglages, derrière la roue, sont gardés : phrases proches de votre niveau ou de toute difficulté, mélangées ou dans
 l’ordre du texte, et langues affichées pour vous aider. Tout le monde peut préparer une traduction ; il faut un compte

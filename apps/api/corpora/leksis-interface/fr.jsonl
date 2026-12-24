@@ -1324,28 +1324,17 @@
 {"address":1510,"text":"{{count}} de textes sont gardés dans ce navigateur : connectez-vous pour les publier.","from":"en","sourceHash":"956d3820b3","state":"to-verify"}
 {"address":1514,"text":"{{count}} de textes ont été écrits sur ce navigateur sans compte.","from":"en","sourceHash":"b4534efdcf","state":"to-verify"}
 {"address":1520,"text":"Laquelle est la meilleure ?","from":"en","sourceHash":"2a5ead1aea","state":"to-verify"}
-{"address":1521,"text":"Est-ce juste ?","from":"en","sourceHash":"2180cc4c28","state":"to-verify"}
 {"address":1522,"text":"Affichée","from":"en","sourceHash":"746c248988","state":"to-verify"}
-{"address":1523,"text":"Proposée","from":"en","sourceHash":"9b0c660bb1","state":"to-verify"}
-{"address":1524,"text":"Je préfère celle-ci","from":"en","sourceHash":"c62b3c9b79","state":"to-verify"}
-{"address":1525,"text":"C’est juste","from":"en","sourceHash":"5771e5ca7a","state":"to-verify"}
 {"address":1526,"text":"C’est vous qui l’avez écrite : cela compte déjà comme votre vote pour elle.","from":"en","sourceHash":"2bcd0a06c4","state":"to-verify"}
-{"address":1527,"text":"Votre choix","from":"en","sourceHash":"5bf4a92fb6","state":"to-verify"}
-{"address":1528,"text":"Vous avez dit que c’est juste","from":"en","sourceHash":"f93f60ba76","state":"to-verify"}
-{"address":1529,"text":"Votre choix :","from":"en","sourceHash":"ea02bcee72","state":"to-verify"}
-{"address":1530,"text":"Annuler ce choix","from":"en","sourceHash":"e7dd2b1962","state":"to-verify"}
-{"address":1533,"text":"Un seul accord suffit : elle ne sera plus « à vérifier ».","from":"en","sourceHash":"5128d1f00f","state":"to-verify"}
-{"address":1534,"text":"Elle restera affichée, tant qu’aucune autre n’a un score plus haut.","from":"en","sourceHash":"dd4a4e3fed","state":"to-verify"}
-{"address":1536,"text":"Votre vote suffit : elle sera affichée à la place de l’autre.","from":"en","sourceHash":"886daa8910","state":"to-verify"}
-{"address":1537,"text":"Votre vote augmentera son score, mais l’autre reste plus haut.","from":"en","sourceHash":"d8fc204167","state":"to-verify"}
+{"address":1529,"text":"Votre vote :","from":"en","sourceHash":"3a9ce2ec7a","state":"to-verify"}
 {"address":1538,"text":"Trancher pour celle-ci (propriétaire)","from":"en","sourceHash":"38e1b03dc2","state":"to-verify"}
 {"address":1539,"text":"L’opération n’a pas abouti : {{message}}","from":"en","sourceHash":"681e38792f","state":"to-verify"}
-{"address":1540,"text":"Votre choix est gardé. Connectez-vous pour le publier : les choix sont publics, sous le nom de votre compte.","from":"en","sourceHash":"26ac245087","state":"to-verify"}
-{"address":1541,"text":"Pas de connexion. Votre choix est gardé ici et partira de lui-même.","from":"en","sourceHash":"bdbd190361","state":"to-verify"}
-{"address":1542,"text":"Votre choix est gardé dans ce navigateur : connectez-vous pour le publier.","from":"en","sourceHash":"60693dc2c4","state":"to-verify"}
-{"address":1543,"text":"Un choix a été fait sur ce navigateur sans compte.","from":"en","sourceHash":"18146a3e69","state":"to-verify"}
+{"address":1540,"text":"Votre vote est gardé. Connectez-vous pour le publier : les votes sont publics, sous le nom de votre compte.","from":"en","sourceHash":"d98eb646f2","state":"to-verify"}
+{"address":1541,"text":"Pas de connexion. Vos votes sont gardés ici et partiront d’eux-mêmes.","from":"en","sourceHash":"9787e40f77","state":"to-verify"}
+{"address":1542,"text":"Vos votes sont gardés dans ce navigateur : connectez-vous pour les publier.","from":"en","sourceHash":"63139faa57","state":"to-verify"}
+{"address":1543,"text":"Des votes ont été donnés sur ce navigateur sans compte.","from":"en","sourceHash":"fab02a5bce","state":"to-verify"}
 {"address":1545,"text":"Ce texte a été retiré par son auteur.","from":"en","sourceHash":"91117b88cf","state":"to-verify"}
-{"address":1546,"text":"Leksis n’a pas accepté ce choix.","from":"en","sourceHash":"e44612e27a","state":"to-verify"}
+{"address":1546,"text":"Leksis n’a pas accepté ce vote.","from":"en","sourceHash":"81592dc063","state":"to-verify"}
 {"address":1547,"text":"vous","from":"en","sourceHash":"bb0347a468","state":"to-verify"}
 {"address":1548,"text":"un compte","from":"en","sourceHash":"9ae35f75cd","state":"to-verify"}
 {"address":1549,"text":"le corpus","from":"en","sourceHash":"030f99ae87","state":"to-verify"}
@@ -1375,7 +1364,6 @@
 {"address":1582,"text":"Vous seul pouvez le modifier. Ce que d’autres envoient entre-temps est refusé.","from":"en","sourceHash":"9cbdb584b9","state":"to-verify"}
 {"address":1583,"text":"Le fermer aux modifications","from":"en","sourceHash":"d1e27ded52","state":"to-verify"}
 {"address":1584,"text":"Le rouvrir","from":"en","sourceHash":"78442f41b8","state":"to-verify"}
-{"address":1585,"text":"Il n’y a plus rien à choisir ici.","from":"en","sourceHash":"5da06bc348","state":"to-verify"}
 {"address":1587,"text":"Commentaires : ils ne s’affichent plus sous leur phrase.","from":"en","sourceHash":"6ea5088266","state":"to-verify"}
 {"address":1588,"text":"Commentaires","from":"en","sourceHash":"355f79f29d","state":"to-verify"}
 {"address":1589,"text":"Un commentaire","from":"en","sourceHash":"40ea0a03d0","state":"to-verify"}
@@ -1719,3 +1707,10 @@
 {"address":1930,"text":"{{count}} à écrire","from":"en","sourceHash":"d518922e12","state":"to-verify"}
 {"address":1934,"text":"{{count}} à juger","from":"en","sourceHash":"916a6ea8fd","state":"to-verify"}
 {"address":1938,"text":"{{count}} autres langues","from":"en","sourceHash":"857a107383","state":"to-verify"}
+{"address":1939,"text":"Il ne reste rien à juger ici.","from":"en","sourceHash":"bcf67180b1","state":"to-verify"}
+{"address":1940,"text":"pas affiché","from":"en","sourceHash":"0bedd95628","state":"to-verify"}
+{"address":1941,"text":"Vos votes sont gardés aussi.","from":"en","sourceHash":"67a41467b3","state":"to-verify"}
+{"address":1942,"text":"Versions, la meilleure d’abord","from":"en","sourceHash":"aa10755e70","state":"to-verify"}
+{"address":1943,"text":"Voter pour cette version","from":"en","sourceHash":"3fa79c264c","state":"to-verify"}
+{"address":1944,"text":"Voter contre cette version","from":"en","sourceHash":"adc662dc2a","state":"to-verify"}
+{"address":1945,"text":"Score :","from":"en","sourceHash":"9689a814f3","state":"to-verify"}

@@ -145,7 +145,7 @@ const answers = (path: string, body: string | undefined): unknown => {
     return {
       corpus: "br-fluens", language, address: 1, source: { language: source, text: texts[source] }, text: texts[language], state: "translated", outdated: false, disputed: false,
       neighbours: [], versions: [], history: [], others: Object.keys(texts).map((l) => ({ language: l, text: texts[l], state: "translated" })),
-      sourceLanguage: "br", licence: null, owner: null, closed: false, votes: [], effects: [],
+      sourceLanguage: "br", licence: null, owner: null, closed: false, votes: [], weight: 1,
     };
   }
   return undefined;

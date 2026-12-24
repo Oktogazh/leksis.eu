@@ -1,5 +1,6 @@
 // Translate, in the whole app rendered by jsdom, in English and in French: its home, its settings, Write,
-// what Send does with and without a network, and the way from an exercise and back (ADR-0029).
+// what Send does with and without a network, Judge and its votes, Yours, and the way from an exercise and
+// back (ADR-0029).
 // Layout, a phone's keyboard and scrolling need a browser.
 import { readFileSync, rmSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -7,7 +8,7 @@ import { after, before, beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { JSDOM } from "jsdom";
 import { build } from "vite";
-import { learnerTarget, type LeksisSegmentRecord } from "@leksis/types";
+import { learnerTarget, type LeksisSegmentRecord, type LeksisVoteRecord, type SentenceVersion } from "@leksis/types";
 import en from "../src/i18n/locales/en.json";
 
 const web = fileURLToPath(new URL("..", import.meta.url));
@@ -28,6 +29,18 @@ let texts: Record<string, Record<string, string>>;
 /** No answer from anything. */
 let down = false;
 let written: { key: string; record: LeksisSegmentRecord }[] = [];
+/** What others wrote of some sentences, `corpus.address` → their versions, the best first. */
+let people: Record<string, { text: string; score: number }[]> = {};
+/** The votes of ANA on her PDS, by key. */
+let votes: Map<string, LeksisVoteRecord>;
+/** The API has not received what was written since. */
+let lagging = false;
+/** What it knew when it began to. */
+let knownVotes: Map<string, LeksisVoteRecord>;
+let refusesVotes = false;
+let closed = false;
+/** What a vote of ANA weighs. */
+const WEIGHT = 9.7;
 let asked: { path: string; q: URLSearchParams; body: unknown }[] = [];
 let answersContest: (() => void) | null = null;
 let slowContest = false;
@@ -37,6 +50,27 @@ const missing = (language: string, corpus: string | null) =>
   Object.keys(texts).filter((p) => !texts[p]![language] && (!corpus || p.startsWith(`${corpus}.`))).map((p) => ({ corpus: p.split(".")[0] as Corpus, address: Number(p.split(".")[1]) }));
 const mask = { id: "word-part:17-21", kind: "word-part", start: 17, end: 21, answers: ["oant"], rating: { r: learnerTarget(300), rd: 90, vol: 0.06 }, plays: 3, correct: 2, draws: 0, relevance: 1, state: "proven", createdAt: "2026-12-01T00:00:00Z" };
 const rating = (r: number) => ({ r, rd: 90, vol: 0.06 });
+
+/** A sentence's versions as the API tallies them, for the sentences in `people`. */
+function tallied(place: string, language: string) {
+  const by = [...knownVotes].filter(([, v]) => `${v.renders.corpus}.${v.renders.address}` === place && v.language === language);
+  const mine = lagging ? undefined : written.findLast((w) => `${w.record.renders.corpus}.${w.record.renders.address}` === place && w.record.language === language)?.record.text;
+  const all = [...(people[place] ?? []).map((v) => ({ ...v, author: BOB })), ...(mine === undefined ? [] : [{ text: mine, score: WEIGHT, author: ANA }])].map((v) => {
+    const vote = by.find(([, x]) => x.text === v.text)?.[1].vote;
+    const score = vote === undefined ? v.score : v.author === ANA ? (vote === "for" ? WEIGHT : -WEIGHT) : v.score + (vote === "for" ? WEIGHT : -WEIGHT);
+    return { ...v, score: Math.round(score * 10) / 10 };
+  }).sort((a, b) => b.score - a.score);
+  const versions = all.map((v, i): SentenceVersion => ({
+    text: v.text, authors: [v.author], uri: null, createdAt: "2026-12-01T00:00:00Z", status: v.score < 0 ? "set-aside" : i ? "waiting" : "current", score: v.score, agreements: 0, from: "en", outdated: false,
+  }));
+  return {
+    versions, text: versions[0] && versions[0].score >= 0 ? versions[0].text : null, weight: did() === ANA ? WEIGHT : 1,
+    votes: did() !== ANA ? [] : [
+      ...(mine === undefined ? [] : [{ uri: `at://${ANA}/eu.leksis.segment/s`, text: mine, vote: "for", weight: WEIGHT, written: true }]),
+      ...by.map(([k, v]) => ({ uri: `at://${ANA}/eu.leksis.vote/${k}`, text: v.text, vote: v.vote, weight: WEIGHT })),
+    ],
+  };
+}
 
 function answer(path: string, q: URLSearchParams, body: unknown): unknown {
   const language = q.get("language")!;
@@ -66,8 +100,28 @@ function answer(path: string, q: URLSearchParams, body: unknown): unknown {
     return { next: corpus ? { corpus, address: Number(address), difficulty: null } : null, left: all.length };
   }
   if (path === "/corpora/written")
-    return { texts: written.map((w) => ({ uri: `at://${ANA}/eu.leksis.segment/${w.key}`, corpus: w.record.renders.corpus, address: w.record.renders.address, language, text: w.record.text, at: "", version: { status: "current", score: 0 }, shown: null })), next: null };
-  if (path === "/corpora/contributions") return { contributions: q.getAll("uri").map((uri) => ({ uri, state: "indexed", version: "current" })) };
+    return {
+      texts: lagging ? [] : written.filter((w) => w.record.language === language).reverse().map((w) => {
+        const place = `${w.record.renders.corpus}.${w.record.renders.address}`;
+        const { versions, text } = tallied(place, language);
+        const v = versions.find((x) => x.text === w.record.text)!;
+        const has = others(w.record.renders.corpus, w.record.renders.address, language);
+        return {
+          uri: `at://${ANA}/eu.leksis.segment/${w.key}`, corpus: w.record.renders.corpus, address: w.record.renders.address, language, text: w.record.text, at: "",
+          source: (q.get("with") ?? "").split(",").flatMap((l) => has.filter((x) => x.language === l))[0] ?? has[0], version: { status: v.status, score: v.score }, shown: text === v.text ? null : text,
+        };
+      }),
+      next: null,
+    };
+  if (path === "/corpora/contributions")
+    return {
+      contributions: q.getAll("uri").map((uri) => {
+        if (lagging) return { uri, state: "unknown" };
+        if (!uri.includes("/eu.leksis.vote/")) return { uri, state: "indexed", version: "current" };
+        if (refusesVotes) return { uri, state: "refused", reason: "unknown-version" };
+        return { uri, state: votes.has(uri.split("/").at(-1)!) ? "indexed" : "removed" };
+      }),
+    };
   const sentence = /^\/corpora\/([^/]+)\/sentences\/(\d+)(\/languages)?$/.exec(path);
   if (sentence) {
     const [, corpus, n] = sentence as unknown as [string, Corpus, string];
@@ -76,12 +130,13 @@ function answer(path: string, q: URLSearchParams, body: unknown): unknown {
     const has = texts[`${corpus}.${address}`];
     if (!has) return undefined;
     const from = q.get("from") ?? CORPORA[corpus].source;
-    const text = has[language] ?? null;
+    const judged = people[`${corpus}.${address}`] && language === "gv" ? tallied(`${corpus}.${address}`, language) : null;
+    const text = judged ? judged.text : (has[language] ?? null);
     return {
       corpus, language, address, label: null, source: { language: from, text: has[from] }, text, state: text ? "translated" : "to-translate", outdated: false, disputed: false,
       neighbours: [], versions: text ? [{ text, authors: ["did:plc:bob"], uri: null, createdAt: "2026-12-01T00:00:00Z", status: "current", score: 1, agreements: 0, from: null, outdated: false }] : [],
       history: [], others: Object.entries(has).map(([l, x]) => ({ language: l, text: x, state: "translated" })), languages: others(corpus, address, language).length,
-      sourceLanguage: CORPORA[corpus].source, licence: "CC-BY-4.0", owner: null, closed: false, votes: [], effects: [],
+      sourceLanguage: CORPORA[corpus].source, licence: "CC-BY-4.0", owner: null, closed, votes: [], weight: WEIGHT, ...judged,
     };
   }
   if (path === "/learn/sessions") return { learner: "l1", secret: "s1" };
@@ -115,18 +170,27 @@ type Page = {
 let page: Page;
 let dom: JSDOM;
 let root: ReturnType<Page["createRoot"]> | undefined;
-const ANA = "did:plc:ana";
+const [ANA, BOB] = ["did:plc:ana", "did:plc:bob"];
+const did = () => (globalThis as unknown as { testSession: { did: string | null } }).testSession.did;
 const agent = { com: { atproto: {
   server: { getServiceAuth: async () => ({ data: { token: "a.b.c" } }) },
   repo: {
     getRecord: async () => Promise.reject(new Error("no account in this test")),
-    putRecord: async ({ collection, rkey, record }: { collection: string; rkey: string; record: LeksisSegmentRecord }) => {
+    putRecord: async ({ collection, rkey, record }: { collection: string; rkey: string; record: LeksisSegmentRecord | LeksisVoteRecord }) => {
       if (down) throw Object.assign(new Error("fetch failed"), { status: 1 });
-      if (collection === "eu.leksis.segment") {
+      if (record.$type === "eu.leksis.vote") {
+        votes.set(rkey, record);
+        if (!lagging && !refusesVotes) knownVotes.set(rkey, record);
+      } else if (collection === "eu.leksis.segment") {
         written.push({ key: rkey, record });
         texts[`${record.renders.corpus}.${record.renders.address}`]![record.language] = record.text;
       }
       return { data: { cid: "c1" } };
+    },
+    deleteRecord: async ({ rkey }: { rkey: string }) => {
+      if (down) throw Object.assign(new Error("fetch failed"), { status: 1 });
+      votes.delete(rkey);
+      if (!lagging) knownVotes.delete(rkey);
     },
   },
 } } };
@@ -184,7 +248,10 @@ after(async () => {
 beforeEach(async () => {
   await page.act(async () => root?.unmount());
   root = undefined;
-  down = slowContest = false;
+  down = slowContest = lagging = refusesVotes = closed = false;
+  people = {};
+  votes = new Map();
+  knownVotes = new Map();
   Object.defineProperty(dom.window.navigator, "onLine", { value: true, configurable: true });
   written = [];
   texts = { "br-fluens.1": { br: SENTENCE, fr: FRENCH, cy: "Nawr dw i eisiau dysgu." } };
@@ -421,19 +488,183 @@ test("a first visit without a network says so, and the page fills once it is bac
   assert.ok(field());
 });
 
-test("Judge goes from sentence to sentence, to the end; Yours lists what one wrote", async () => {
+// ---- Judge and Yours ---------------------------------------------------------------------------
+
+/** Past the moment when a tap could still be meant for the sentence before, and what the API is asked. */
+const settled = () => wait(450);
+const arrived = () => wait(1_700);
+/** What Judge shows: each version, its score, the thumb pressed, and whether it is one's own. */
+const judged = (language: Language = "en") =>
+  [...doc().querySelectorAll<HTMLElement>("main section ul > li")].map((li) => {
+    const [up, down] = [...li.querySelectorAll("[role=group] button")];
+    assert.deepEqual([up, down].map((b) => b!.getAttribute("aria-label")), [say(language, "choosing.for"), say(language, "choosing.against")]);
+    assert.equal(li.querySelector("[role=group]")!.getAttribute("aria-labelledby"), li.querySelector("p")!.id, "a thumb says of which version it is");
+    const pressed = [up, down].map((b) => b!.getAttribute("aria-pressed") === "true");
+    return [li.querySelector("p")!.textContent, li.querySelector("bdi")!.textContent, pressed[0] ? "for" : pressed[1] ? "against" : "", li.textContent!.includes(say(language, "translating.yoursTag"))];
+  });
+const thumb = (n: number, side: "for" | "against") => doc().querySelectorAll<HTMLButtonElement>("main section ul > li")[n]!.querySelectorAll<HTMLButtonElement>("[role=group] button")[side === "for" ? 0 : 1]!;
+const MARKET = [{ text: "Fosley ec hoght.", score: 31.4 }, { text: "Ec hoght fosley.", score: 12.9 }, { text: "Foshlit ec 8.", score: 7.4 }];
+const firsts = () => [say("en", "translating.judgeAnother"), say("en", "translating.writeAnother"), say("fr", "translating.judgeAnother"), say("fr", "translating.writeAnother")]
+  .flatMap((x) => [...doc().querySelectorAll("main a, main button")].filter((b) => b.textContent === x && b.className.includes("bg-primary "))).map((b) => b.textContent);
+
+for (const language of LANGUAGES) {
+  const score = (x: string) => (language === "fr" ? x.replace(".", ",") : x);
+
+  test(`${language}: Judge shows the versions best first; a vote moves that one's score, at once, and can be changed or taken back`, async () => {
+    people["inv.14"] = MARKET;
+    await open("/translate/gv/judge?corpus=inv", language);
+    assert.ok(quotes().some(([l]) => l === "fr"), "in the languages that help");
+    assert.deepEqual(judged(language), [["Fosley ec hoght.", score("+31.4"), "", false], ["Ec hoght fosley.", score("+12.9"), "", false], ["Foshlit ec 8.", score("+7.4"), "", false]]);
+    assert.deepEqual(firsts(), [say(language, "translating.judgeAnother")], "what one was doing comes first");
+    await click(thumb(2, "against"));
+    assert.equal(judged(language)[2]![2], "", "a second tap meant for the page before does nothing");
+    await settled();
+
+    // The server has not received it: it shows all the same.
+    lagging = true;
+    await click(thumb(2, "against"));
+    const down = [["Fosley ec hoght.", score("+31.4"), "", false], ["Ec hoght fosley.", score("+12.9"), "", false], ["Foshlit ec 8.", score("−2.3"), "against", false]];
+    assert.deepEqual(judged(language), down);
+    assert.deepEqual([...votes.values()].map((v) => [v.text, v.vote, v.language, v.renders.address]), [["Foshlit ec 8.", "against", "gv", 14]]);
+    lagging = false;
+    knownVotes = new Map(votes);
+    await arrived();
+    assert.deepEqual(judged(language), down, "nothing moves once it has");
+    // The other way: up it goes, but not away from under the finger.
+    await click(thumb(1, "for"));
+    await click(thumb(2, "for"));
+    const up = [["Fosley ec hoght.", score("+31.4"), "", false], ["Ec hoght fosley.", score("+22.6"), "for", false], ["Foshlit ec 8.", score("+17.1"), "for", false]];
+    assert.deepEqual(judged(language), up);
+    await click(thumb(0, "against"));
+    assert.deepEqual(judged(language)[0], ["Fosley ec hoght.", score("+21.7"), "against", false]);
+    assert.deepEqual(judged(language).slice(1), up.slice(1), "below another one now, it stays where it was");
+    await arrived();
+    assert.deepEqual(judged(language).map((x) => x[0]), up.map((x) => x[0]));
+    await click(thumb(1, "for"));
+    await click(thumb(0, "against"));
+    assert.deepEqual([...votes.values()].map((v) => v.text), ["Foshlit ec 8."], "taken back");
+    assert.ok(!/choosing\.|translating\./.test(main()), "a key is shown instead of its text");
+    // Opened again: the best first, those below 0 last.
+    people["inv.14"] = [...MARKET, { text: "Gyn vree.", score: -3 }];
+    await open("/translate/gv/judge?n=inv.14", language);
+    assert.deepEqual(judged(language).map((x) => x.slice(0, 3)), [["Fosley ec hoght.", score("+31.4"), ""], ["Foshlit ec 8.", score("+17.1"), "for"], ["Ec hoght fosley.", score("+12.9"), ""], ["Gyn vree.", score("−3.0"), ""]]);
+  });
+
+  test(`${language}: after Send, one's own is among the others with one's vote for it; Yours says what became of it`, async () => {
+    people["inv.14"] = MARKET;
+    await open("/translate/gv/judge?corpus=inv", language);
+    await follow(say(language, "translating.better"));
+    assert.equal(field().value, "", "nobody else's version is in the field");
+    assert.ok(!main().includes("Fosley"));
+    lagging = true;
+    await type("Fosley ec hoght er y chlag.");
+    await follow(say(language, "translating.send"));
+    const mine = ["Fosley ec hoght er y chlag.", score("+9.7"), "for", true];
+    const all = [["Fosley ec hoght.", score("+31.4"), "", false], ["Ec hoght fosley.", score("+12.9"), "", false], mine, ["Foshlit ec 8.", score("+7.4"), "", false]];
+    assert.deepEqual(judged(language), all, "before the API has it");
+    assert.deepEqual(firsts(), [say(language, "translating.writeAnother")]);
+    await settled();
+    await click(thumb(2, "for"));
+    assert.ok(main().includes(say(language, "choosing.own")), "there is nothing to take back, and it says why");
+    assert.equal(votes.size, 0);
+    await follow(say(language, "translating.yours"));
+    assert.ok($("main ul a")!.textContent!.includes(say(language, "translating.sent")), main());
+    lagging = false;
+    await wait(4_000);
+    const row = $("main ul a")!;
+    assert.equal(doc().querySelectorAll("main ul a").length, 1);
+    assert.equal(row.textContent, `${language === "fr" ? "Phrase" : "Sentence"} 14.Fosley ec hoght er y chlag.${say(language, "translating.anotherShown")}${say(language, "choosing.score")} ${score("+9.7")}`);
+    await click(row);
+    assert.match(at(), /^\/translate\/gv\/judge\?corpus=inv&n=inv\.14$/);
+    assert.deepEqual(judged(language), all);
+    // An author may change their mind.
+    await settled();
+    await click(thumb(2, "against"));
+    assert.deepEqual(judged(language)[2], [mine[0], score("−9.7"), "against", true]);
+    people["inv.14"] = [];
+    await follow(say(language, "translating.yours"));
+    assert.ok($("main ul a")!.textContent!.includes(say(language, "translating.notShown")), "none is shown: not \"another one\"");
+    await click($("main ul a")!);
+    await settled();
+    await click(thumb(0, "against"));
+    await follow(say(language, "translating.yours"));
+    assert.ok($("main ul a")!.textContent!.includes(say(language, "translating.theOneShown")), main());
+  });
+
+  test(`${language}: a vote without a network is kept, said, and sent once later; logged out, it waits for a login`, async () => {
+    people["inv.14"] = MARKET;
+    await open("/translate/gv/judge?corpus=inv", language);
+    await settled();
+    await online(false);
+    await click(thumb(1, "for"));
+    assert.deepEqual(judged(language)[1], ["Ec hoght fosley.", score("+22.6"), "for", false]);
+    assert.ok(main().includes(say(language, "choosing.offline")), main());
+    await online(true);
+    assert.deepEqual([...votes.values()].map((v) => [v.text, v.vote]), [["Ec hoght fosley.", "for"]]);
+    assert.ok(!main().includes(say(language, "choosing.offline")));
+
+    votes.clear();
+    knownVotes.clear();
+    dom.window.localStorage.setItem("leksis.translations.v1", "{}");
+    session(NOBODY);
+    await open("/translate/gv/judge?corpus=inv", language);
+    await settled();
+    await click(thumb(0, "for"));
+    if (language === "en") {
+      assert.ok($("[role=dialog]")!.textContent!.includes(say(language, "choosing.loginReason")));
+      await key(doc().activeElement!, "Escape");
+    }
+    assert.ok(!$("[role=dialog]"), "asked once a visit");
+    assert.deepEqual(judged(language)[0], ["Fosley ec hoght.", score("+32.4"), "for", false], "a newcomer's weighs 1");
+    assert.ok(main().includes(say(language, "choosing.loggedOut")));
+    assert.equal(votes.size, 0);
+  });
+
+  test(`${language}: a vote that is refused says so and no longer counts; a closed corpus has no vote`, async () => {
+    people["inv.14"] = MARKET;
+    refusesVotes = true;
+    await open("/translate/gv/judge?corpus=inv", language);
+    await settled();
+    await click(thumb(0, "against"));
+    await arrived();
+    assert.ok(main().includes(say(language, "choosing.refused.unknown-version")), main());
+    assert.deepEqual(judged(language)[0], ["Fosley ec hoght.", score("+31.4"), "", false]);
+    closed = true;
+    await open("/translate/gv/judge?corpus=inv", language);
+    assert.ok(thumb(0, "for").disabled && thumb(0, "against").disabled);
+    assert.ok(main().includes(say(language, "translating.refused.closed")));
+  });
+
+  test(`${language}: no sentence left to judge, and one that left its corpus`, async () => {
+    delete texts["inv.14"];
+    await open("/translate/gv/judge?corpus=inv", language);
+    assert.ok(main().includes(say(language, "translating.nothingToJudge")), main());
+    assert.deepEqual(firsts(), [say(language, "translating.writeAnother")]);
+    await open("/translate/gv/judge?n=inv.14", language);
+    assert.ok(main().includes(say(language, "translating.refused.unknown-sentence")), main());
+  });
+}
+
+test("one vote arrives while another is on its way: neither thumb blinks", async () => {
+  people["inv.14"] = MARKET;
   await open("/translate/gv/judge?corpus=inv", "en");
-  assert.ok(main().includes("Raa 14."));
-  await follow("Write a better one");
-  assert.equal(field().value, "", "nobody else's version is in the field");
-  assert.ok(!main().includes("Raa 14."));
-  await type("Raa jeig as kiare.");
-  await follow("Send");
-  assert.equal(written[0]!.record.replaces, "Raa 14.");
-  await follow("Yours");
-  assert.ok(main().includes("Raa jeig as kiare."));
-  await click($("main ul a")!);
-  assert.match(at(), /^\/translate\/gv\/judge\?corpus=inv&n=inv\.14$/);
+  await settled();
+  await click(thumb(0, "for"));
+  await wait(1_000);
+  await online(false);
+  await click(thumb(1, "for"));
+  down = false; // The API answers again; the vote is still waiting.
+  await wait(1_000);
+  assert.deepEqual(judged().map((x) => x.slice(1, 3)), [["+41.1", "for"], ["+22.6", "for"], ["+7.4", ""]]);
+  await online(true);
+  await arrived();
+  assert.deepEqual(judged().map((x) => x.slice(1, 3)), [["+41.1", "for"], ["+22.6", "for"], ["+7.4", ""]]);
+});
+
+test("Yours, logged out, asks to log in", async () => {
+  session(NOBODY);
+  await open("/translate/gv/yours", "en");
+  assert.ok(main().includes("Log in to see what you wrote."));
 });
 
 // ---- from an exercise, and back ----------------------------------------------------------------

@@ -97,9 +97,11 @@ opens the same screens.
 - **Write**: a sentence in the languages that help you, and a field for your version. **Send** publishes it on your own
   account, in public, under the licence of the corpus, then shows the sentence in Judge. A text begun is kept. Without
   a connection you can go on with a few more sentences: what you send is kept in the browser and leaves by itself later.
-- **Judge**: the versions of a sentence. A first translation shows at once, to verify. When there are several,
-  [votes](#votes-which-version-is-shown) decide which one shows.
-- **Yours**: what you wrote.
+- **Judge**: the versions of a sentence, the best first, each with its score between two thumbs. Thumb up votes for it,
+  thumb down against it, and the same thumb again takes the vote back. [Votes](#votes-which-version-is-shown) decide which
+  version shows. Those below 0 come last, and can still be voted on. **Write a better one** opens the sentence in Write.
+- **Yours**: what you wrote, the last first, each with its sentence, its score, and whether it is the one shown. A tap opens
+  it in Judge.
 
 The settings, behind the wheel, are remembered: sentences near your level or of any difficulty, mixed or in the order of
 the text, and the languages shown to help you. Anyone can prepare a translation; publishing it needs an account.
