@@ -1,28 +1,23 @@
 # Report, 24 December 2026: Translate, leaderboards, learners
 
-**Nothing new is live: leksis.eu is still on version 0.40.0.** Everything in the plan is built, reviewed and pushed to master, but nobody
-has seen the new screens in a browser, so there was no release. The app asks for your approval before starting the preview servers, and a
-scheduled run cannot ask you.
+**Version 0.41.0 is live on leksis.eu since 21:57, with everything in the plan.** It works logged out, and no sentence or translation
+was lost. Not proven yet: anything that needs a real account there. Your first sentence and your first vote are the test.
 
-## What you must do first
+## What to try first, on your phone
 
-1. In the run's conversation, write: "Start the preview servers, do the browser checks, then release."
-2. Approve each server when the app asks: `api`, `web-local-api`, `stand-in-pds`, `api-stand-in`, `web-stand-in`.
-
-The 38 checks are in [BROWSER-CHECKS-translate.md](BROWSER-CHECKS-translate.md), those needed before a release marked "[first]".
-
-## What to try on your phone, once it is released
-
-1. **Translate**, in the top switch: choose Breton, write one sentence, press Send. You arrive in Judge, your text marked "yours".
-2. **Vote** for or against another version. Its score moves, and nobody's level does.
-3. **From Play**, press "The sentence is wrong", then go back. The exercise is as you left it.
-4. **Leaderboards**, in the menu. You are not listed until you press the button.
-5. **Learners**, in the editor of your Breton course.
-6. **Edit the on-screen keyboards**, on a language's page.
+1. **Log in and open Translate**, in the top switch. Choose Breton, write one sentence, press Send. You should arrive in Judge, your text marked "yours".
+   If it is not in "Yours" after a minute, stop and tell us.
+2. **Vote on sentence 41 of the Breton course.** Your correction and the original are level at +1.0, so the original is still the one shown.
+   The score of the version you vote on should move, and your level should not.
+3. **From Play**, press "The sentence is wrong", then go back. The exercise should be as you left it.
+4. **Answer the questions under the exercise**: whether your votes weigh by your level, then whether the owners of your courses see your name.
+   Each other device asks again.
+5. **Leaderboards**, in the menu. They are empty: nobody is listed without pressing the button.
+6. **Learners**, in the editor of your Breton course, and **Edit the on-screen keyboards**, on a language's page.
 
 ## Not done, and why
 
-- **Both releases, and every browser check**: the approval above.
+- **Two releases**: there was one, with everything. The first had to wait until you approved the preview servers, in the evening.
 - **Switching between a language's keyboards in Play**: only the first one is offered, as before.
 
 ## Your decisions
@@ -48,25 +43,26 @@ Smaller ones. Say nothing to keep them:
 - A page reloaded offline has no new sentence to translate. Texts already written are kept.
 - In a small course, the owner may guess who a number is. A second device that is not linked to an account counts as another learner.
 - After removing one's progress and appearing again in the leaderboards, another device may take one off once.
-- After the release, one fixes forward: going back to 0.40.0 would spoil the computed results.
+- One fixes forward from here: going back to 0.40.0 would spoil the computed results.
+- The French leaderboards say "1 décembre" instead of "1er décembre".
 
 ## Not tested
 
-- Anything in a browser, on a phone or with a screen reader. The tests drive the screens without showing them.
+- On leksis.eu with an account: sending, voting, joining the leaderboards, the learners screen. All were tried on this computer with made-up accounts.
+- A real phone and its keyboard, a screen reader, Safari and Firefox.
 - The French texts: no native speaker has read them.
-- The upgrade on the real data. On made-up data in the format of 0.40.0, interrupted halfway and run again, it lost nothing.
 
 ## The run
 
-**Start** 15:06, **end** about 20:15, with a pause from 18:41 to 19:52 for the usage limit. **Usage**: weekly limit from 0 % to 18 %.
+**Start** 15:06, **end** about 22:05, with a pause from 18:41 to 19:52 for the usage limit, and a wait for the approval of the servers until 20:50.
 
-- 1 Weighted votes: built (ADR-0027)
-- 2 Gap choice, sentence first: built (ADR-0028)
-- 3 Translate, home and Write: built (ADR-0029)
-- 4 Judge and Yours: built
-- 5 Leaderboards: built (ADR-0030)
-- 6 Learners: built (ADR-0031)
-- 7 Keyboards: built
-- 8 Docs, texts, checks: done, except in the browser
-- Two reviews: 13 findings, all fixed
-- Releases: blocked, waiting for your approval of the servers
+- 1 Weighted votes: live (ADR-0027)
+- 2 Gap choice, sentence first: live (ADR-0028)
+- 3 Translate, home and Write: live (ADR-0029)
+- 4 Judge and Yours: live
+- 5 Leaderboards: live (ADR-0030)
+- 6 Learners: live (ADR-0031)
+- 7 Keyboards: live
+- 8 Docs, texts, checks: done
+- Three reviews: 17 findings, all fixed. Browser checks: the 15 needed before the release pass, five small faults fixed
+- Release: 0.41.0, at 21:57, in one go. One health check in 44 failed during the switch

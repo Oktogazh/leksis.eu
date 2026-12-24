@@ -16,7 +16,7 @@ One item at a time, each leaving master deployable. If the run is too short, the
 | 5 | Leaderboards, for those who chose to appear | nobody is listed without having said yes | done |
 | 6 | Learners screen in the course editor | only the owner can read it; code set aside in `set-aside/learners-screen.patch` | done |
 | 7 | Edit a language's keyboards in the app, and keep the last one for playing offline | today they can only be written in the record itself | done |
-| 8 | Docs and texts in English and French, whole test set, report | the release gates pass | partial: the release is left |
+| 8 | Docs and texts in English and French, whole test set, report | the release gates pass | done |
 
 ## 1. Validity of sentences, by weighted votes
 
@@ -185,3 +185,5 @@ the number of rounds, would also remove the most played ones over time: use a sh
 - 24 Dec, 21:27: the browser checks needed before a release all pass; five small faults fixed (5fb64ca, ab559c6, ba77d62). Not run: a real phone's keyboard (10), VoiceOver (19, 36).
   Servers stopped, `.env` back to `leksis`, scratch database dropped. **Next: a review of what changed since the second review, then one release with everything.**
 - 24 Dec, 21:39: the third review found four things, one to fix before the release (an untrue consent text); all fixed (aed2912, 45b2459). **Next: the release, one version for everything.**
+- 24 Dec, 22:02: **0.41.0 is live** since 21:57 (71a681a), with items 1 to 8. All gates passed; the live site was checked logged out, and nothing was lost.
+  Not checked there: anything with an account. Report: `REPORT-translate.md`. Usage: week 22 %. **The run is over.**
