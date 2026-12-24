@@ -932,28 +932,28 @@
 {"address":971,"text":"the answer was","label":"learn.answerWas"}
 {"address":976,"text":"The answer was","label":"learn.theAnswerWas"}
 {"address":977,"text":"Your progress","label":"progress.title"}
-{"address":978,"text":"One ray per language you play. The centre is 0; the further out a point sits, the higher your rating in that language. The thin bar across each point is its uncertainty (± RD): it shrinks as you play. Click a language to see how your rating evolved.","label":"progress.lede"}
-{"address":979,"text":"Loading your ratings…","label":"progress.loading"}
-{"address":980,"text":"Could not load your ratings: {{message}}","label":"progress.error"}
+{"address":978,"text":"One ray per language you play. The centre is 0; the further out a point sits, the higher your level in that language. The thin bar across each point is its uncertainty (± RD): it shrinks as you play. Click a language to see how your level evolved.","label":"progress.lede"}
+{"address":979,"text":"Loading your levels…","label":"progress.loading"}
+{"address":980,"text":"Could not load your levels: {{message}}","label":"progress.error"}
 {"address":981,"text":"Play a few rounds first: each language you play gets its own ray.","label":"progress.none"}
-{"address":982,"text":"A polygon needs three languages: with fewer, each rating is shown on its own ray.","label":"progress.fewNote"}
-{"address":983,"text":"Ratings by language, from 0 at the centre to {{max}} at the edge","label":"progress.chartLabel"}
+{"address":982,"text":"A polygon needs three languages: with fewer, each level is shown on its own ray.","label":"progress.fewNote"}
+{"address":983,"text":"Levels by language, from 0 at the centre to {{max}} at the edge","label":"progress.chartLabel"}
 {"address":984,"text":"As a table","label":"progress.tableTitle"}
 {"address":985,"text":"Language","label":"progress.language"}
-{"address":986,"text":"Rating","label":"progress.rating"}
+{"address":986,"text":"Level","label":"progress.rating"}
 {"address":987,"text":"± RD","label":"progress.rd"}
 {"address":988,"text":"Rounds","label":"progress.plays"}
 {"address":989,"text":"Last played","label":"progress.lastPlayed"}
 {"address":990,"text":"{{language}}: {{rating}} ± {{rd}} · {{plays}} rounds","label":"progress.tooltip"}
 {"address":992,"text":"Languages you practise","label":"learn.barLabel"}
-{"address":994,"text":"See your rating in {{language}} over time","label":"progress.open"}
+{"address":994,"text":"See your level in {{language}} over time","label":"progress.open"}
 {"address":995,"text":"Practise","label":"progress.practise"}
 {"address":996,"text":"Close","label":"progress.close"}
 {"address":997,"text":"{{count}} rated round","label":"progress.rounds_one"}
 {"address":998,"text":"{{count}} rated rounds","label":"progress.rounds_other"}
 {"address":999,"text":"Date","label":"progress.date"}
-{"address":1000,"text":"The line is your rating after each round; the band around it is its uncertainty (± RD). Rounds taken back by a contest are left out.","label":"progress.historyNote"}
-{"address":1001,"text":"Your rating in {{language}} over time, with its uncertainty","label":"progress.historyLabel"}
+{"address":1000,"text":"The line is your level after each round; the band around it is its uncertainty (± RD). Rounds taken back by a contest are left out.","label":"progress.historyNote"}
+{"address":1001,"text":"Your level in {{language}} over time, with its uncertainty","label":"progress.historyLabel"}
 {"address":1002,"text":"No rated round in this language yet.","label":"progress.historyNone"}
 {"address":1003,"text":"Hide","label":"progress.hide"}
 {"address":1004,"text":"Show","label":"progress.show"}
@@ -961,7 +961,7 @@
 {"address":1006,"text":"Show {{language}} again","label":"progress.showLanguage"}
 {"address":1007,"text":"Could not save this change: {{message}}","label":"progress.hideError"}
 {"address":1008,"text":"Hidden languages","label":"progress.hiddenTitle"}
-{"address":1009,"text":"Kept out of this page and of the language bar until you play them again. Their ratings are kept.","label":"progress.hiddenNote"}
+{"address":1009,"text":"Kept out of this page and of the language bar until you play them again. Their levels are kept.","label":"progress.hiddenNote"}
 {"address":1010,"text":"Every language you play is hidden.","label":"progress.allHidden"}
 {"address":1011,"text":"Searching the dictionary…","label":"search.searching"}
 {"address":1013,"text":"Course · {{count}} lesson","label":"store.course_one"}
@@ -1045,7 +1045,7 @@
 {"address":1095,"text":"{{count}} sentence","label":"course.sentences_one"}
 {"address":1096,"text":"{{count}} sentences","label":"course.sentences_other"}
 {"address":1097,"text":"Add this course","label":"course.add"}
-{"address":1098,"text":"Learn will then show your next lesson, and you can practise the sentences of the lessons you finish. The owner of the course sees the last lesson you reached, the day of your last visit and your rating, under a number, or under your account name if you agreed to that.","label":"course.addNote"}
+{"address":1098,"text":"Learn will then show your next lesson, and you can practise the sentences of the lessons you finish. The owner of the course sees the last lesson you reached, the day of your last visit and your level, under a number, or under your account name if you agreed to that.","label":"course.addNote"}
 {"address":1099,"text":"The lesson you finished is still counted.","label":"course.kept_one"}
 {"address":1100,"text":"The {{count}} lessons you finished are still counted.","label":"course.kept_other"}
 {"address":1101,"text":"Remove course","label":"course.remove"}
@@ -1385,7 +1385,7 @@
 {"address":1457,"text":"This address does not name a language.","label":"translating.notALanguage"}
 {"address":1459,"text":"Translation:","label":"translating.stateLabel"}
 {"address":1460,"text":"Yours","label":"translating.state.yours"}
-{"address":1461,"text":"Your proposal is shown once its score is the highest","label":"translating.state.proposed"}
+{"address":1461,"text":"Your version is shown once its score is the highest","label":"translating.state.proposed"}
 {"address":1462,"text":"To verify again: the original changed","label":"translating.state.outdated"}
 {"address":1463,"text":"Several versions","label":"translating.state.disputed"}
 {"address":1464,"text":"To verify","label":"translating.state.to-verify"}
@@ -1466,8 +1466,8 @@
 {"address":1565,"text":"Correct the sentence read ({{language}})","label":"choosing.correctOriginal"}
 {"address":1566,"text":"This is the original sentence. If it changes, its translations go back “to verify” in every language.","label":"choosing.originalNotice"}
 {"address":1567,"text":"Close","label":"choosing.closeDialog"}
-{"address":1572,"text":"Choose, one after the other","label":"choosing.chooseInTurn"}
-{"address":1573,"text":"Verify, one after the other","label":"choosing.verifyInTurn"}
+{"address":1572,"text":"Judge them one by one","label":"choosing.chooseInTurn"}
+{"address":1573,"text":"Judge them one by one","label":"choosing.verifyInTurn"}
 {"address":1574,"text":"These are the original sentences. Open one to correct it.","label":"choosing.tableNotice"}
 {"address":1580,"text":"You own this corpus","label":"choosing.owner"}
 {"address":1581,"text":"Anyone can translate and correct it.","label":"choosing.openNow"}
@@ -1539,7 +1539,7 @@
 {"address":1649,"text":"Thank you. This gap will not be played again.","label":"learn.report.doneGap"}
 {"address":1650,"text":"Thank you. Another gap of this sentence had been reported: the sentence leaves the exercises.","label":"learn.report.doneItem"}
 {"address":1651,"text":"Thank you. The translation is reported, and the gap stays in the exercises.","label":"learn.report.doneTranslation"}
-{"address":1652,"text":"Your rating is back to {{rating}}.","label":"learn.report.takenBack"}
+{"address":1652,"text":"Your level is back to {{rating}}.","label":"learn.report.takenBack"}
 {"address":1653,"text":"Correct the sentence","label":"learn.report.correctSentence"}
 {"address":1654,"text":"Correct the translation","label":"learn.report.correctTranslation"}
 {"address":1655,"text":"Your correction is saved, thank you.","label":"learn.report.saved"}
@@ -1872,7 +1872,7 @@
 {"address":1982,"text":"Your place cannot be loaded now.","label":"boards.ownFailed"}
 {"address":1983,"text":"Appear in the leaderboards?","label":"boards.ask.title"}
 {"address":1984,"text":"You are not listed: nobody is without having asked for it. This choice is apart from saving your progress and from the weight of your votes.","label":"boards.ask.text"}
-{"address":1985,"text":"If you appear, anyone can see, even without an account: the name of your account, and for each language your level, your progress, and how many exercises, translations and votes you did, by week, by month and in all. What you did before today counts too. Languages hidden on your progress page are left out, whether you hid them here or on another device linked to your account: one where you opened this page logged in, or agreed that your votes weigh by your levels or that the owners of your courses see your name. Leksis cannot know what you hid on any other device: hide it here too.","label":"boards.ask.public"}
+{"address":1985,"text":"If you appear, anyone can see, even without an account: your account name and, for each language, your level, your progress, and how many exercises, translations and votes you did, by week, by month and in all, from before today too. Languages hidden on your progress page are left out, if you hid them here or on a device linked to your account: one where you opened this page logged in, or agreed that your votes weigh by your levels or that the owners of your courses see your name. Leksis cannot know what you hid elsewhere: hide it here too.","label":"boards.ask.public"}
 {"address":1986,"text":"You can stop at any time, here, and are taken off every list at once.","label":"boards.ask.leave"}
 {"address":1987,"text":"Appear in the leaderboards","label":"boards.ask.agree"}
 {"address":1988,"text":"Log in to appear in the leaderboards, if you want to. You will be asked first.","label":"boards.ask.loginReason"}
@@ -1885,9 +1885,9 @@
 {"address":1995,"text":"{{n}} exercises","label":"boards.exercises_two","tags":["plural:two"]}
 {"address":1996,"text":"{{n}} exercises","label":"boards.exercises_few","tags":["plural:few"]}
 {"address":1997,"text":"{{n}} exercises","label":"boards.exercises_many","tags":["plural:many"]}
-{"address":1998,"text":"The owner of a course you follow sees your account name, the last lesson you reached, the day of your last visit and your rating. You can hide your name again at any time.","label":"practice.ask.owners"}
+{"address":1998,"text":"The owner of a course you follow sees your account name, the last lesson you reached, the day of your last visit and your level. You can hide your name again at any time.","label":"practice.ask.owners"}
 {"address":1999,"text":"Should the owners of your courses see your name?","label":"practice.askName.title"}
-{"address":2000,"text":"They see how far each learner is: the last lesson reached, the day of the last visit and the rating. To them you are now a number, with a rounded rating.","label":"practice.askName.text"}
+{"address":2000,"text":"They see how far each learner is: the last lesson reached, the day of the last visit and the level. To them you are now a number, with a rounded level.","label":"practice.askName.text"}
 {"address":2001,"text":"If you agree, the owner of each course you follow sees your account name instead. You can hide it again at any time, but not make them forget what they saw.","label":"practice.askName.public"}
 {"address":2002,"text":"Yes, show my name","label":"practice.askName.agree"}
 {"address":2003,"text":"No, keep a number","label":"practice.askName.refuse"}
@@ -1903,11 +1903,11 @@
 {"address":2013,"text":"no lesson opened","label":"learners.noLesson"}
 {"address":2014,"text":"today","label":"learners.today"}
 {"address":2015,"text":"yesterday","label":"learners.yesterday"}
-{"address":2016,"text":"Rating:","label":"learners.rating"}
-{"address":2017,"text":"No rating","label":"learners.noRating"}
+{"address":2016,"text":"Level:","label":"learners.rating"}
+{"address":2017,"text":"No level","label":"learners.noRating"}
 {"address":2018,"text":"Show more","label":"learners.more"}
 {"address":2019,"text":"Only the last {{n}} to come are listed.","label":"learners.latest"}
-{"address":2020,"text":"Only you see this page. Learners have a name here if they agreed to it. The others have a number, and a rating rounded to 50; one who uses several devices may count more than once. Days are in universal time (UTC).","label":"learners.about"}
+{"address":2020,"text":"Only you see this page. Learners have a name here if they agreed to it. The others have a number, and a level rounded to 50; one who uses several devices may count more than once. Days are in universal time (UTC).","label":"learners.about"}
 {"address":2021,"text":"{{count}} learners","label":"learners.count_zero","tags":["plural:zero"]}
 {"address":2022,"text":"{{count}} learners","label":"learners.count_two","tags":["plural:two"]}
 {"address":2023,"text":"{{count}} learners","label":"learners.count_few","tags":["plural:few"]}

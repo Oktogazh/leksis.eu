@@ -932,28 +932,28 @@
 {"address":971,"text":"la réponse était","from":"en","sourceHash":"ffb1d7c082","state":"to-verify"}
 {"address":976,"text":"La réponse était","from":"en","sourceHash":"8d3be2275a","state":"to-verify"}
 {"address":977,"text":"Vos progrès","from":"en","sourceHash":"433a720b7e","state":"to-verify"}
-{"address":978,"text":"Un rayon par langue pratiquée. Le centre vaut 0 ; plus un point en est loin, plus votre niveau dans cette langue est élevé. La fine barre qui traverse chaque point est son incertitude (± RD) : elle se réduit à mesure que vous jouez. Cliquez sur une langue pour voir l’évolution de votre niveau.","from":"en","sourceHash":"8745c41564","state":"to-verify"}
-{"address":979,"text":"Chargement de vos niveaux…","from":"en","sourceHash":"7b0c7aa181","state":"to-verify"}
-{"address":980,"text":"Vos niveaux n’ont pas pu être chargés : {{message}}","from":"en","sourceHash":"448736da3a","state":"to-verify"}
+{"address":978,"text":"Un rayon par langue pratiquée. Le centre vaut 0 ; plus un point en est loin, plus votre niveau dans cette langue est élevé. La fine barre qui traverse chaque point est son incertitude (± RD) : elle se réduit à mesure que vous jouez. Cliquez sur une langue pour voir l’évolution de votre niveau.","from":"en","sourceHash":"6185b8bf05","state":"to-verify"}
+{"address":979,"text":"Chargement de vos niveaux…","from":"en","sourceHash":"b8b73bb0c0","state":"to-verify"}
+{"address":980,"text":"Vos niveaux n’ont pas pu être chargés : {{message}}","from":"en","sourceHash":"0f7b6125d2","state":"to-verify"}
 {"address":981,"text":"Faites d’abord quelques exercices : chaque langue pratiquée aura son rayon.","from":"en","sourceHash":"b6f5a0368e","state":"to-verify"}
-{"address":982,"text":"Il faut trois langues pour former un polygone : avec moins, chaque niveau est montré sur son rayon.","from":"en","sourceHash":"74e0702553","state":"to-verify"}
-{"address":983,"text":"Niveaux par langue, de 0 au centre à {{max}} au bord","from":"en","sourceHash":"734c18a428","state":"to-verify"}
+{"address":982,"text":"Il faut trois langues pour former un polygone : avec moins, chaque niveau est montré sur son rayon.","from":"en","sourceHash":"28522938b3","state":"to-verify"}
+{"address":983,"text":"Niveaux par langue, de 0 au centre à {{max}} au bord","from":"en","sourceHash":"9b2e7de138","state":"to-verify"}
 {"address":984,"text":"En tableau","from":"en","sourceHash":"95965bc243","state":"to-verify"}
 {"address":985,"text":"Langue","from":"en","sourceHash":"a4fe65264e","state":"to-verify"}
-{"address":986,"text":"Niveau","from":"en","sourceHash":"9f29530464","state":"to-verify"}
+{"address":986,"text":"Niveau","from":"en","sourceHash":"1709305c9f","state":"to-verify"}
 {"address":987,"text":"± RD","from":"en","sourceHash":"8efc588a49","state":"to-verify"}
 {"address":988,"text":"Exercices","from":"en","sourceHash":"e9af9cdec8","state":"to-verify"}
 {"address":989,"text":"Dernière fois","from":"en","sourceHash":"63abe4ec7c","state":"to-verify"}
 {"address":990,"text":"{{language}} : {{rating}} ± {{rd}} · exercices : {{plays}}","from":"en","sourceHash":"c27498203d","state":"to-verify"}
 {"address":992,"text":"Langues que vous pratiquez","from":"en","sourceHash":"0db8380083","state":"to-verify"}
-{"address":994,"text":"Voir l’évolution de votre niveau en {{language}}","from":"en","sourceHash":"50a0dd73e9","state":"to-verify"}
+{"address":994,"text":"Voir l’évolution de votre niveau en {{language}}","from":"en","sourceHash":"db2e7c40b8","state":"to-verify"}
 {"address":995,"text":"Pratiquer","from":"en","sourceHash":"cb93da9e26","state":"to-verify"}
 {"address":996,"text":"Fermer","from":"en","sourceHash":"7d9eb7acb1","state":"to-verify"}
 {"address":997,"text":"{{count}} exercice compté","from":"en","sourceHash":"041046db7c","state":"to-verify"}
 {"address":998,"text":"{{count}} exercices comptés","from":"en","sourceHash":"b153064095","state":"to-verify"}
 {"address":999,"text":"Date","from":"en","sourceHash":"99c40ab405","state":"to-verify"}
-{"address":1000,"text":"La ligne est votre niveau après chaque exercice ; la bande qui l’entoure est son incertitude (± RD). Les exercices annulés par une contestation n’y figurent pas.","from":"en","sourceHash":"4d957928fb","state":"to-verify"}
-{"address":1001,"text":"L’évolution de votre niveau en {{language}}, avec son incertitude","from":"en","sourceHash":"3f2e6c557c","state":"to-verify"}
+{"address":1000,"text":"La ligne est votre niveau après chaque exercice ; la bande qui l’entoure est son incertitude (± RD). Les exercices annulés par une contestation n’y figurent pas.","from":"en","sourceHash":"6fab93215e","state":"to-verify"}
+{"address":1001,"text":"L’évolution de votre niveau en {{language}}, avec son incertitude","from":"en","sourceHash":"7cb2719cc2","state":"to-verify"}
 {"address":1002,"text":"Aucun exercice compté dans cette langue pour l’instant.","from":"en","sourceHash":"ddeee257f7","state":"to-verify"}
 {"address":1003,"text":"Masquer","from":"en","sourceHash":"ac20a57bfd","state":"to-verify"}
 {"address":1004,"text":"Afficher","from":"en","sourceHash":"0df6f1cad3","state":"to-verify"}
@@ -961,7 +961,7 @@
 {"address":1006,"text":"Afficher à nouveau {{language}}","from":"en","sourceHash":"7b74a5e656","state":"to-verify"}
 {"address":1007,"text":"Ce changement n’a pas pu être enregistré : {{message}}","from":"en","sourceHash":"9b287830a0","state":"to-verify"}
 {"address":1008,"text":"Langues masquées","from":"en","sourceHash":"c5e66b7e2f","state":"to-verify"}
-{"address":1009,"text":"Absentes de cette page et de la barre des langues jusqu’à ce que vous les pratiquiez à nouveau. Leurs niveaux sont conservés.","from":"en","sourceHash":"bbcd3fc7e9","state":"to-verify"}
+{"address":1009,"text":"Absentes de cette page et de la barre des langues jusqu’à ce que vous les pratiquiez à nouveau. Leurs niveaux sont conservés.","from":"en","sourceHash":"5b9150f532","state":"to-verify"}
 {"address":1010,"text":"Toutes les langues que vous pratiquez sont masquées.","from":"en","sourceHash":"60f1c2c6a0","state":"to-verify"}
 {"address":1011,"text":"Recherche dans le dictionnaire…","from":"en","sourceHash":"146cb7edd1","state":"to-verify"}
 {"address":1013,"text":"Cours · {{count}} leçon","from":"en","sourceHash":"f24303dd70","state":"to-verify"}
@@ -1045,7 +1045,7 @@
 {"address":1095,"text":"{{count}} phrase","from":"en","sourceHash":"d896b7fced","state":"to-verify"}
 {"address":1096,"text":"{{count}} phrases","from":"en","sourceHash":"074f33381b","state":"to-verify"}
 {"address":1097,"text":"Ajouter ce cours","from":"en","sourceHash":"8229e593c4","state":"to-verify"}
-{"address":1098,"text":"La page Apprendre affichera alors votre prochaine leçon, et vous pourrez pratiquer les phrases des leçons terminées. Le propriétaire du cours voit la dernière leçon atteinte, le jour de votre dernière visite et votre niveau, sous un numéro, ou sous le nom de votre compte si vous l’avez accepté.","from":"en","sourceHash":"d66fe67e12","state":"to-verify"}
+{"address":1098,"text":"La page Apprendre affichera alors votre prochaine leçon, et vous pourrez pratiquer les phrases des leçons terminées. Le propriétaire du cours voit la dernière leçon atteinte, le jour de votre dernière visite et votre niveau, sous un numéro, ou sous le nom de votre compte si vous l’avez accepté.","from":"en","sourceHash":"d10329892b","state":"to-verify"}
 {"address":1099,"text":"Votre leçon terminée ({{count}}) compte toujours.","from":"en","sourceHash":"2ca7f13f5d","state":"to-verify"}
 {"address":1100,"text":"Vos {{count}} leçons terminées comptent toujours.","from":"en","sourceHash":"fb05d978d0","state":"to-verify"}
 {"address":1101,"text":"Retirer le cours","from":"en","sourceHash":"74e604daff","state":"to-verify"}
@@ -1081,7 +1081,7 @@
 {"address":1131,"text":"L’éditeur n’a pas pu s’ouvrir : {{message}}","from":"en","sourceHash":"1d8f620100","state":"to-verify"}
 {"address":1132,"text":"Réessayer","from":"en","sourceHash":"d8b8392e2c","state":"to-verify"}
 {"address":1133,"text":"Version {{version}}, publiée le {{date}}.","from":"en","sourceHash":"c561f9a347","state":"to-verify"}
-{"address":1134,"text":"Ce que vous changez ici est enregistré dans un brouillon que vous seul voyez, jusqu’à la publication.","from":"en","sourceHash":"ceff4ebb6e","state":"to-verify"}
+{"address":1134,"text":"Ce que vous changez ici est enregistré dans un brouillon que personne d’autre ne voit, jusqu’à la publication.","from":"en","sourceHash":"ceff4ebb6e","state":"to-verify"}
 {"address":1135,"text":"Modifications non publiées","from":"en","sourceHash":"1a020bb7c6","state":"to-verify"}
 {"address":1136,"text":"Rien à publier","from":"en","sourceHash":"f7f99dc0a3","state":"to-verify"}
 {"address":1137,"text":"Enregistré","from":"en","sourceHash":"b5c120b316","state":"to-verify"}
@@ -1299,7 +1299,7 @@
 {"address":1457,"text":"Cette adresse ne désigne pas une langue.","from":"en","sourceHash":"bd17e44dd0","state":"to-verify"}
 {"address":1459,"text":"Traduction :","from":"en","sourceHash":"3dca6555c3","state":"to-verify"}
 {"address":1460,"text":"La vôtre","from":"en","sourceHash":"54b26f7d3d","state":"to-verify"}
-{"address":1461,"text":"Votre proposition s’affiche dès que son score est le plus haut","from":"en","sourceHash":"d10a32ee9a","state":"to-verify"}
+{"address":1461,"text":"Votre version s’affiche dès que son score est le plus haut","from":"en","sourceHash":"4bcedcdf47","state":"to-verify"}
 {"address":1462,"text":"À vérifier à nouveau : l’original a changé","from":"en","sourceHash":"4a9e90cd63","state":"to-verify"}
 {"address":1463,"text":"Plusieurs versions","from":"en","sourceHash":"c804114865","state":"to-verify"}
 {"address":1464,"text":"À vérifier","from":"en","sourceHash":"a5beb36e1f","state":"to-verify"}
@@ -1356,12 +1356,12 @@
 {"address":1565,"text":"Corriger la phrase lue ({{language}})","from":"en","sourceHash":"acd9b540c3","state":"to-verify"}
 {"address":1566,"text":"C’est la phrase d’origine. Si elle change, ses traductions redeviennent « à vérifier » dans toutes les langues.","from":"en","sourceHash":"030a96cb9c","state":"to-verify"}
 {"address":1567,"text":"Fermer","from":"en","sourceHash":"7d9eb7acb1","state":"to-verify"}
-{"address":1572,"text":"Choisir, l’une après l’autre","from":"en","sourceHash":"5b3f6cc82c","state":"to-verify"}
-{"address":1573,"text":"Vérifier, l’une après l’autre","from":"en","sourceHash":"996df70137","state":"to-verify"}
+{"address":1572,"text":"Les juger une par une","from":"en","sourceHash":"2cd5b52609","state":"to-verify"}
+{"address":1573,"text":"Les juger une par une","from":"en","sourceHash":"2cd5b52609","state":"to-verify"}
 {"address":1574,"text":"Ce sont les phrases d’origine. Ouvrez-en une pour la corriger.","from":"en","sourceHash":"85db85e3b0","state":"to-verify"}
 {"address":1580,"text":"Ce corpus est à vous","from":"en","sourceHash":"52c41f2bc9","state":"to-verify"}
 {"address":1581,"text":"Tout le monde peut le traduire et le corriger.","from":"en","sourceHash":"f99fd65fd2","state":"to-verify"}
-{"address":1582,"text":"Vous seul pouvez le modifier. Ce que d’autres envoient entre-temps est refusé.","from":"en","sourceHash":"9cbdb584b9","state":"to-verify"}
+{"address":1582,"text":"Personne d’autre que vous ne peut le modifier. Ce que d’autres envoient entre-temps est refusé.","from":"en","sourceHash":"9cbdb584b9","state":"to-verify"}
 {"address":1583,"text":"Le fermer aux modifications","from":"en","sourceHash":"d1e27ded52","state":"to-verify"}
 {"address":1584,"text":"Le rouvrir","from":"en","sourceHash":"78442f41b8","state":"to-verify"}
 {"address":1587,"text":"Commentaires : ils ne s’affichent plus sous leur phrase.","from":"en","sourceHash":"6ea5088266","state":"to-verify"}
@@ -1429,7 +1429,7 @@
 {"address":1649,"text":"Merci. Ce trou ne sera plus proposé.","from":"en","sourceHash":"67d2fc37e4","state":"to-verify"}
 {"address":1650,"text":"Merci. Un autre trou de cette phrase avait été signalé : la phrase quitte les exercices.","from":"en","sourceHash":"9ea44eb886","state":"to-verify"}
 {"address":1651,"text":"Merci. La traduction est signalée, et le trou reste dans les exercices.","from":"en","sourceHash":"18e5e2f3ee","state":"to-verify"}
-{"address":1652,"text":"Votre niveau revient à {{rating}}.","from":"en","sourceHash":"c0a36acf1e","state":"to-verify"}
+{"address":1652,"text":"Votre niveau revient à {{rating}}.","from":"en","sourceHash":"52d861786a","state":"to-verify"}
 {"address":1653,"text":"Corriger la phrase","from":"en","sourceHash":"3f3dc27863","state":"to-verify"}
 {"address":1654,"text":"Corriger la traduction","from":"en","sourceHash":"1e2d60dfc4","state":"to-verify"}
 {"address":1655,"text":"Votre correction est enregistrée, merci.","from":"en","sourceHash":"9bd10954f8","state":"to-verify"}
@@ -1544,7 +1544,7 @@
 {"address":1764,"text":"Apprenez le breton avec une leçon enregistrée par jour : écoutez, lisez, puis pratiquez ses phrases. En français, par Alan Kersaudy.","from":"en","sourceHash":"dde7301348","state":"to-verify"}
 {"address":1765,"text":"Voir comme un apprenant","from":"en","sourceHash":"5939cc8076","state":"to-verify"}
 {"address":1766,"text":"Aperçu","from":"en","sourceHash":"324b134f57","state":"to-verify"}
-{"address":1767,"text":"C’est votre brouillon, tel que les apprenants le verront une fois publié. Vous seul voyez cette page, et rien de ce que vous y faites n’est gardé : ni progrès, ni niveau, ni exercice.","from":"en","sourceHash":"fe5bedf496","state":"to-verify"}
+{"address":1767,"text":"C’est votre brouillon, tel que les apprenants le verront une fois publié. Personne d’autre que vous ne voit cette page, et rien de ce que vous y faites n’est gardé : ni progrès, ni niveau, ni exercice.","from":"en","sourceHash":"fe5bedf496","state":"to-verify"}
 {"address":1768,"text":"Certaines de vos modifications ne sont pas encore enregistrées : elles n’apparaissent pas ici.","from":"en","sourceHash":"718db14cab","state":"to-verify"}
 {"address":1769,"text":"Retour à l’éditeur","from":"en","sourceHash":"3ce903612c","state":"to-verify"}
 {"address":1770,"text":"Cette leçon mène à Jouer, avec n’importe quelle phrase dans cette langue ({{language}}) : elle n’a pas de phrases à elle, ou le cours n’est pas ajouté. Les exercices n’y dépendent pas de votre cours, donc l’aperçu s’arrête ici.","from":"en","sourceHash":"a83c1f2a78","state":"to-verify"}
@@ -1575,7 +1575,7 @@
 {"address":1795,"text":"La version {{version}} est maintenant votre brouillon. Relisez-la, puis vérifiez-la et publiez-la : d’ici là, rien ne change pour les apprenants.","from":"en","sourceHash":"6513000c59","state":"to-verify"}
 {"address":1796,"text":"La version {{version}} dit la même chose que ce qui est publié : votre brouillon ne contient aucune modification.","from":"en","sourceHash":"0e87885fe6","state":"to-verify"}
 {"address":1797,"text":"Impossible de la faire revenir : {{message}}.","from":"en","sourceHash":"8dd52d8b92","state":"to-verify"}
-{"address":1798,"text":"C’est la version {{version}}, telle que les apprenants l’ont vue. Vous seul voyez cette page, et rien de ce que vous y faites n’est gardé : ni progrès, ni niveau, ni exercice.","from":"en","sourceHash":"d1486baffd","state":"to-verify"}
+{"address":1798,"text":"C’est la version {{version}}, telle que les apprenants l’ont vue. Personne d’autre que vous ne voit cette page, et rien de ce que vous y faites n’est gardé : ni progrès, ni niveau, ni exercice.","from":"en","sourceHash":"d1486baffd","state":"to-verify"}
 {"address":1799,"text":"Retour aux versions","from":"en","sourceHash":"ac87c1f24b","state":"to-verify"}
 {"address":1800,"text":"le cours a changé depuis que cette page a été lue","from":"en","sourceHash":"126da6dbda","state":"to-verify"}
 {"address":1801,"text":"version introuvable","from":"en","sourceHash":"69c47e86f0","state":"to-verify"}
@@ -1597,7 +1597,7 @@
 {"address":1817,"text":"L’ouvrir","from":"en","sourceHash":"acfe1b4061","state":"to-verify"}
 {"address":1818,"text":"Vos cours","from":"en","sourceHash":"e7767d318d","state":"to-verify"}
 {"address":1819,"text":"Écrivez un cours ici : personne d’autre ne le voit tant que vous ne l’avez pas publié.","from":"en","sourceHash":"48dae2410e","state":"to-verify"}
-{"address":1820,"text":"Pas encore publiés : vous seul les voyez.","from":"en","sourceHash":"c8d3da7c4e","state":"to-verify"}
+{"address":1820,"text":"Pas encore publiés : personne d’autre ne les voit.","from":"en","sourceHash":"c8d3da7c4e","state":"to-verify"}
 {"address":1821,"text":"Continuer","from":"en","sourceHash":"31fbef1625","state":"to-verify"}
 {"address":1822,"text":"Ce cours n’a jamais été publié.","from":"en","sourceHash":"a5fb63cfcb","state":"to-verify"}
 {"address":1823,"text":"Supprimer ce cours","from":"en","sourceHash":"fc9a0292cc","state":"to-verify"}
@@ -1753,7 +1753,7 @@
 {"address":1982,"text":"Impossible de charger votre place pour l’instant.","from":"en","sourceHash":"25504af0af","state":"to-verify"}
 {"address":1983,"text":"Apparaître dans les classements ?","from":"en","sourceHash":"1f856bf86b","state":"to-verify"}
 {"address":1984,"text":"Vous n’êtes pas dans les classements : personne n’y est sans l’avoir demandé. Ce choix est à part de l’enregistrement de vos progrès et du poids de vos votes.","from":"en","sourceHash":"d294914472","state":"to-verify"}
-{"address":1985,"text":"Si vous apparaissez, tout le monde peut voir, même sans compte : le nom de votre compte et, pour chaque langue, votre niveau, vos progrès et le nombre de vos exercices, traductions et votes, par semaine, par mois et en tout. Ce que vous avez fait avant aujourd’hui compte aussi. Les langues masquées sur votre page Progrès n’y sont pas, que vous les ayez masquées ici ou sur un autre appareil relié à votre compte : un appareil où vous avez ouvert cette page avec votre compte, ou accepté que vos votes pèsent selon vos niveaux ou que les propriétaires de vos cours voient votre nom. Leksis ne peut pas savoir ce que vous avez masqué sur un autre appareil : masquez-le aussi ici.","from":"en","sourceHash":"c249dfdfe1","state":"to-verify"}
+{"address":1985,"text":"Si vous apparaissez, tout le monde peut voir, même sans compte : le nom de votre compte et, pour chaque langue, votre niveau, vos progrès et le nombre de vos exercices, traductions et votes, par semaine, par mois et en tout, y compris avant aujourd’hui. Les langues masquées sur votre page Progrès n’y sont pas, si vous les avez masquées ici ou sur un appareil relié à votre compte : là où vous avez ouvert cette page avec votre compte, ou accepté que vos votes pèsent selon vos niveaux ou que les propriétaires de vos cours voient votre nom. Leksis ne peut pas savoir ce que vous avez masqué ailleurs : masquez-le aussi ici.","from":"en","sourceHash":"d986bfba32","state":"to-verify"}
 {"address":1986,"text":"Vous pouvez arrêter à tout moment, ici : vous disparaissez aussitôt de tous les classements.","from":"en","sourceHash":"85c607ca23","state":"to-verify"}
 {"address":1987,"text":"Apparaître dans les classements","from":"en","sourceHash":"abae0e6468","state":"to-verify"}
 {"address":1988,"text":"Connectez-vous pour apparaître dans les classements, si vous le voulez. Rien ne se fera sans vous le demander.","from":"en","sourceHash":"5e96696b89","state":"to-verify"}
@@ -1763,9 +1763,9 @@
 {"address":1992,"text":"Ne plus apparaître","from":"en","sourceHash":"32a3317d94","state":"to-verify"}
 {"address":1993,"text":"Pas de réponse claire : vous êtes peut-être encore dans les classements. Réessayez.","from":"en","sourceHash":"2dafc90439","state":"to-verify"}
 {"address":1997,"text":"{{n}} d’exercices","from":"en","sourceHash":"f641fe87ac","state":"to-verify"}
-{"address":1998,"text":"Le propriétaire d’un cours que vous suivez voit le nom de votre compte, la dernière leçon atteinte, le jour de votre dernière visite et votre niveau. Vous pouvez à tout moment masquer à nouveau votre nom.","from":"en","sourceHash":"dc4e3786eb","state":"to-verify"}
+{"address":1998,"text":"Le propriétaire d’un cours que vous suivez voit le nom de votre compte, la dernière leçon atteinte, le jour de votre dernière visite et votre niveau. Vous pouvez à tout moment masquer à nouveau votre nom.","from":"en","sourceHash":"e91db9e18a","state":"to-verify"}
 {"address":1999,"text":"Montrer votre nom aux propriétaires de vos cours ?","from":"en","sourceHash":"ded58d05ee","state":"to-verify"}
-{"address":2000,"text":"Ils voient où en est chaque personne : la dernière leçon atteinte, le jour de la dernière visite et le niveau. Pour eux, vous êtes maintenant un numéro, avec un niveau arrondi.","from":"en","sourceHash":"676af1368f","state":"to-verify"}
+{"address":2000,"text":"Ils voient où en est chaque personne : la dernière leçon atteinte, le jour de la dernière visite et le niveau. Pour eux, vous êtes maintenant un numéro, avec un niveau arrondi.","from":"en","sourceHash":"05b9e0bc48","state":"to-verify"}
 {"address":2001,"text":"Si vous acceptez, le propriétaire de chaque cours que vous suivez voit à la place le nom de votre compte. Vous pouvez à tout moment le masquer à nouveau, mais pas faire oublier ce qui a été vu.","from":"en","sourceHash":"c8abbfa438","state":"to-verify"}
 {"address":2002,"text":"Oui, montrer mon nom","from":"en","sourceHash":"35f0f27fb7","state":"to-verify"}
 {"address":2003,"text":"Non, garder un numéro","from":"en","sourceHash":"b08c9a182b","state":"to-verify"}
@@ -1781,11 +1781,11 @@
 {"address":2013,"text":"aucune leçon ouverte","from":"en","sourceHash":"76418b1714","state":"to-verify"}
 {"address":2014,"text":"aujourd’hui","from":"en","sourceHash":"e0f4f767ac","state":"to-verify"}
 {"address":2015,"text":"hier","from":"en","sourceHash":"9523d9fbe7","state":"to-verify"}
-{"address":2016,"text":"Niveau :","from":"en","sourceHash":"59cbcbca70","state":"to-verify"}
-{"address":2017,"text":"Pas de niveau","from":"en","sourceHash":"936f84ca44","state":"to-verify"}
+{"address":2016,"text":"Niveau :","from":"en","sourceHash":"7cc6078a35","state":"to-verify"}
+{"address":2017,"text":"Pas de niveau","from":"en","sourceHash":"562cbc4bc9","state":"to-verify"}
 {"address":2018,"text":"En afficher plus","from":"en","sourceHash":"f5c9bd1314","state":"to-verify"}
 {"address":2019,"text":"Seules les {{n}} dernières personnes venues sont affichées.","from":"en","sourceHash":"3d1c8e0eb4","state":"to-verify"}
-{"address":2020,"text":"Vous seul voyez cette page. Une personne a un nom ici si elle l’a accepté. Les autres ont un numéro, et un niveau arrondi à 50 ; qui utilise plusieurs appareils peut compter plusieurs fois. Les jours sont en temps universel (UTC).","from":"en","sourceHash":"633e8f662e","state":"to-verify"}
+{"address":2020,"text":"Personne d’autre que vous ne voit cette page. Une personne a un nom ici si elle l’a accepté. Les autres ont un numéro, et un niveau arrondi à 50 ; qui utilise plusieurs appareils peut compter plusieurs fois. Les jours sont en temps universel (UTC).","from":"en","sourceHash":"bb741d01b7","state":"to-verify"}
 {"address":2024,"text":"{{count}} d’apprenants","from":"en","sourceHash":"c074c56570","state":"to-verify"}
 {"address":2025,"text":"Les claviers d’une langue font partie de sa fiche, que vous publiez à votre nom. Connectez un compte pour les modifier.","from":"en","sourceHash":"90958714f5","state":"to-verify"}
 {"address":2026,"text":"Modifier les claviers à l’écran","from":"en","sourceHash":"9495727c01","state":"to-verify"}

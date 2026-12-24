@@ -419,7 +419,7 @@ test("a lost round comes back once the right to it is earned, and the reason cou
     }
     await click(reasons()[0]!);
     assert.deepEqual(said.at(-1), { reason: "alternative" });
-    assert.ok(text().includes("Your rating is back to 300."));
+    assert.ok(text().includes("Your level is back to 300."));
     assert.ok(!report(), "once a round");
     assert.ok(dom.window.document.activeElement === buttons()[0], "on Next");
     await earned(n - 1);
@@ -429,7 +429,7 @@ test("a lost round comes back once the right to it is earned, and the reason cou
   await click(reasons()[3]!);
   assert.deepEqual(said.at(-1), { reason: "guess", keep: true });
   assert.ok(text().includes("This gap will not be played again."));
-  assert.ok(!text().includes("Your rating is back"));
+  assert.ok(!text().includes("Your level is back"));
 });
 
 test("a wrong translation leaves the gap in play; a refused reason can be sent again", async () => {
