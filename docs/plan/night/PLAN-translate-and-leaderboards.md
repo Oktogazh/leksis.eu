@@ -171,3 +171,9 @@ the number of rounds, would also remove the most played ones over time: use a sh
   Browser checks to do: C-28, 375x667 and computer, combining signs and right-to-left, the phone's keyboard open, publishing on a quarantined tag then playing offline.
 - 24 Dec, 18:14: items 5 to 7 and the earlier fixes reviewed by a worker that had written none of it: seven findings, one to fix before a release.
   Typecheck, lint, tests, the five database suites and the image build pass. **Next: a worker fixes the seven, then item 8.**
+- 24 Dec, 18:41: the seven findings fixed (71942de, 1a8c9ee, 1cebfa1, ac1881b). The upgrade from v0.40.0 was rehearsed on a scratch database, interrupted
+  halfway and run again twice: no error, nothing lost.
+  Question for Alan: after somebody withdraws the agreement on votes, the link to the account is remembered (so that hidden languages stay hidden)
+  until "Remove from my account". Is that acceptable?
+  Browser checks to do: the votes button from two browsers, the consent text of the leaderboards, the three language editors on a quarantined tag from two tabs.
+- **Next: item 8**, without its browser part.
