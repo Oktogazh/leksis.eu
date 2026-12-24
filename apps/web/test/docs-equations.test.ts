@@ -189,7 +189,7 @@ test("where a new gap starts, the target, the range, the chance of finding it, t
   assert.equal(rest.length, 0);
   for (let i = 0; i < 500; i++) {
     const r = between(0, 2200);
-    const r_mask = r - between(100, 300);
+    const r_mask = r - between(200, 400);
     const values = settings.from({ r, r_mask, L: 10 });
     const target = learnerTarget(r);
     assert.equal(values.get("r_target"), target);
@@ -254,9 +254,9 @@ test("the figures given in the text", () => {
   const cost = (recent: number[]) => GLICKO2.learnerRating - playRound2(newLearnerRating(), newMaskRating(learnerTarget(GLICKO2.learnerRating)), 0, recent).learner.after.r;
   let learner = newLearnerRating();
   const levels = Array.from({ length: 7 }, (_, i) => (learner = playRound2(learner, newMaskRating(learnerTarget(learner.r)), 1, Array<number>(i).fill(1)).learner.after).r);
-  says("rating", `gains about ${Math.round(levels[0]! - GLICKO2.learnerRating)} points`, `to about ${Math.round(levels[6]! / 50) * 50}.`,
+  says("rating", `gains about ${Math.round(levels[0]! - GLICKO2.learnerRating)} points`, `to about ${Math.round(levels[6]! / 25) * 25}.`,
     `costs about ${Math.round(cost([]))}, a second one right after about ${Math.round(cost([0]))}.`);
-  const certainty = (rd: number) => round(byThePage({ r: 700, rd, vol: 0.06 }, newMaskRating(500), 1).own.get("c"), 2);
+  const certainty = (rd: number) => round(byThePage({ r: 700, rd, vol: 0.06 }, newMaskRating(learnerTarget(700)), 1).own.get("c"), 2);
   says("rating", `$c = ${certainty(GLICKO2.rdNew)}$ for a new learner, and $c = ${certainty(GLICKO2.rdMinLearner)}$ for a settled one`);
   const chance = (d: number) => Math.round(settings.from({ r: 700, r_mask: learnerTarget(700) + d }).get("P") * 100);
   const { nearMask } = LEARNING_SETTINGS;

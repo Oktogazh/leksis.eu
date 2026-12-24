@@ -115,10 +115,11 @@ r_\text{start} = D + {{LEARNING_SETTINGS.gapSpan}} \cdot \left(\frac{h - 1}{L - 
 ```
 
 rounded to a whole number, where $h$ is the number of hidden letters, $L$ the number of letters of the word, and $D$ the
-sentence's difficulty: the one its corpus gives (`difficulty`, see
-[the corpus format](/docs/corpus-format)), or {{LEARNING_SETTINGS.ungraded}} when it gives none. One
+sentence's own rating. That comes from the people who [voted](/docs/plugins#votes-which-version-is-shown) on the text shown, once the
+exercises have settled the level of some of them (the mean level of the lowest quarter); else from its corpus (`difficulty`, see
+[the corpus format](/docs/corpus-format)); else it is {{LEARNING_SETTINGS.ungraded}}. One
 hidden letter starts {{LEARNING_SETTINGS.gapSpan}} / 2 points under the sentence, and the start rises
-as fewer letters are left to help. In a sentence without a difficulty:
+as fewer letters are left to help. In a sentence without a rating:
 
 | Hidden | Start |
 |---|---|
@@ -143,8 +144,8 @@ Every mask is in one of three states.
   {{LEARNING_SETTINGS.provenPlays}} rated rounds once its RD is {{LEARNING_SETTINGS.provenRd}}
   or less.
 - **failed**: kept only as "do not retry". A mask fails, at any time, once it has had at least
-  {{LEARNING_SETTINGS.failMinRounds}} rounds (rated rounds plus draws) and its relevance is
-  {{LEARNING_SETTINGS.failRelevance}} or lower, or as soon as one learner
+  {{LEARNING_SETTINGS.failMinRounds}} rounds (rated rounds plus draws) and its relevance, divided by the number of those
+  rounds, is −{{LEARNING_SETTINGS.failShare}} or lower, or as soon as one learner
   [reports it](#saying-what-is-wrong). A failed mask is never played and never re-created.
 
 Trial and proven masks are played alike: what counts is how often a mask was played.
@@ -153,7 +154,8 @@ Trial and proven masks are played alike: what counts is how often a mask was pla
 found the gap only at the second try, with the translation (the gap was guessed from the meaning), +1
 each time a learner missed it even with the translation (it tested real knowledge of
 the language). A mask that keeps being guessed from the translation teaches nothing, so it
-fails.
+fails. Until 2026-12-24 a relevance of −3 was enough, whatever the number of rounds, which would have ended up removing
+the most played masks.
 
 An exercise document holds at most {{LEARNING_SETTINGS.maxMasks}} masks. Its own rating, used
 as a rough guide only, is the mean rating (and mean RD) of its masks that have not failed. It
@@ -179,8 +181,13 @@ Between two well-known ratings, your chance $P$ of finding a gap is
 P = \frac{1}{1 + 10^{-(r - r_\text{mask}) / 400}}
 ```
 
-which gives 76 % at the target, 68 % at the hard end of the range and 83 % at the easy one. (It is the
+which gives 85 % at the target, 79 % at the hard end of the range and 89 % at the easy one. (It is the
 [expected score](/docs/rating#glicko-2-step-by-step) $E$ with $g = 1$.)
+
+**On the first try you find fewer: about 68 to 73 % of the gaps**, when the sentences have a translation. A gap you find only
+with it costs nothing, so your rating settles higher than your first tries alone would put it: about 120 points, if half of
+the gaps missed at first are then found. That half is an assumption, not a measure. Without translations, you find 75 to 83 % of
+the gaps once your level is settled.
 
 **The lowered level only serves to choose the gap.** What a round is worth is computed from your real rating $r$, never from
 $r_\text{target}$: see [the worked rounds](/docs/rating#once-your-level-is-settled).
@@ -200,15 +207,15 @@ You play, in this order:
    range (see *How a gap is made*), at a place no mask of the sentence ever had.
 3. **The closest there is**, mask or new gap, when nothing at all is in your range.
 
-So the length of a new gap follows your level. On ordinary French sentences without a difficulty:
+So the length of a new gap follows your level. On ordinary French sentences without a rating:
 
 | Level | 1 letter | 2 | 3 | 4 or more | holding the first letter |
 |---|---|---|---|---|---|
-| 200 | 92 % | 8 % | 0 % | 0 % | 24 % |
-| 300 | 0 % | 74 % | 24 % | 3 % | 21 % |
-| 400 | 0 % | 20 % | 46 % | 34 % | 30 % |
-| 500 | 0 % | 0 % | 10 % | 90 % | 42 % |
-| 600 | 0 % | 0 % | 0 % | 100 % | 49 % |
+| 300 | 92 % | 8 % | 0 % | 0 % | 24 % |
+| 400 | 0 % | 73 % | 24 % | 3 % | 21 % |
+| 500 | 0 % | 19 % | 46 % | 35 % | 30 % |
+| 600 | 0 % | 0 % | 10 % | 90 % | 42 % |
+| 700 | 0 % | 0 % | 0 % | 100 % | 49 % |
 
 One round moves a new mask far, often out of your range: it then serves learners of another level. So each
 sentence gathers masks of many difficulties.
@@ -257,15 +264,19 @@ only take an exercise away, and taking away exercises that are not worth playing
 The server looks for a sentence in this order, and stops at the first it finds:
 
 1. **A sentence with a relevant mask**: the one whose mask was played most; chance decides between equals.
-2. **A sentence where a new gap can be made in your range.** First, at random, one that holds no mask in your
+2. **A sentence without a gap whose own rating is near your target**, at most {{LEARNING_SETTINGS.nearSentence}} points away, the
+   closest first (rejected gaps do not count). Its rating is the one new gaps [start around](#starting-difficulty): its voters',
+   else its corpus's. A sentence that nothing rates is not one of these.
+3. **A sentence where a new gap can be made in your range.** First, at random, one that holds no mask in your
    range (rejected ones do not count); when each holds some, one of those with the fewest. The goal is to
    get as many relevant masks as possible out of every sentence.
-3. **The closest**, when no sentence has anything in your range: 50 sentences near your target are compared,
+4. **The closest**, when no sentence has anything in your range: 50 sentences near your target are compared,
    and the one with the closest gap is given.
 
-In step 2, a sentence that is too easy or too hard to give a gap in your range is passed over, so the choice
-is random only among the others. Taken at random whatever their difficulty, sentences would leave a
-beginner with 49 % of right answers.
+In step 3, a sentence that is too easy or too hard to give a gap in your range is passed over, so the choice
+is random only among the others.
+
+Step 2 dates from 2026-12-24, and so does the target of {{LEARNING_SETTINGS.targetOffset}} points under your rating: it was 200 before.
 
 A sentence you were given is left out for {{LEARNING_SETTINGS.recentWindow}} rounds, or for half as many rounds
 as the language has sentences when that is fewer: 30 for a corpus of 60. If nothing else can be played, the one
@@ -281,17 +292,22 @@ The sentences are the current ones of the certified corpora.
 
 Everyone starts at {{GLICKO2.learnerRating}}: it is better to begin by succeeding. A simulation in
 the tests (`apps/api/src/learning/levels.test.ts`) plays learners of several true levels from
-there, 40 learners each, in a language that has proven masks at every level:
+there, 40 learners each, in a language that has proven masks at every level. Success is that of the first try, and half of the
+gaps missed are then found with the translation:
 
 | True level | Success over the first 10 rounds | Stays between 65 % and 85 % from about | Success after round 100 |
 |---|---|---|---|
-| 200 | 70 % | the first rounds | 73 % |
-| 500 | 82 % | the first rounds | 75 % |
-| 900 | 92 % | the first rounds | 74 % |
-| 1300 | 99 % | round 10 | 74 % |
+| 200 | 72 % | the first rounds | 71 % |
+| 500 | 84 % | the first rounds | 72 % |
+| 900 | 98 % | the first rounds | 71 % |
+| 1300 | 100 % | round 10 | 72 % |
+
+Where no gap has been played yet, but the sentences are rated, success may fall to 55 to 65 % between rounds 10 and 50, while
+the level found by the first right answers is too high; it then comes back. If learners found many more gaps with the
+translation than assumed, 70 % of those missed, the first try would succeed only 56 to 63 % of the time.
 
 This needs masks at the learner's level. In a language nobody has played yet, whose corpus gives
-no difficulties, all new gaps start low: a strong learner keeps succeeding almost every time until
+no difficulties and whose sentences nobody has voted on, all new gaps start low: a strong learner keeps succeeding almost every time until
 harder gaps are known.
 
 Normal play draws from every **certified** corpus that has your studied language, including

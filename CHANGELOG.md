@@ -21,6 +21,18 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
   (one in five from anywhere), and lists what somebody wrote with its scores. No screen uses these yet.
 - The docs explain votes and their weights (Plugins), in English and French.
 
+### Choosing a gap: the sentence first (ADR-0028)
+
+- **Without a known gap at your level, the exercise takes a sentence nobody has played whose own rating is near it**: the one its
+  voters give it, else its corpus's. Its new gaps start around that rating.
+- **Gaps are easier**: they aim 300 points under your level instead of 200. Since a gap found with the translation costs nothing, the first
+  try succeeded only 57 to 60 % of the time in simulations; it now succeeds 68 to 73 % of the time, and 75 to 83 % without a translation. This
+  assumes that half of the misses are found with the translation, which nobody has measured.
+- **A settled win is worth about 5 points instead of 7 to 9**, since the gap is easier. No level or gap already rated changes.
+- **A gap fails by the share of its rounds that the translation decided**, no longer at a fixed −3 that would have removed the most
+  played gaps in the end.
+- The docs give the new figures (The settings, The rating algorithm), in English and French.
+
 *The section below is v0.40.0, released on 24 December 2026.*
 
 ## Read and write Tamil (v0.40.0)

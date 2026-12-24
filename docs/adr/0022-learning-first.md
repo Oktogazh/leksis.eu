@@ -3,7 +3,8 @@
 - **Status:** **Accepted** on 2026-12-20; built (v0.31.0); **amended 2026-12-21, 2026-12-22 and 2026-12-23** (below),
   and by [ADR-0023](0023-courses.md) (decisions 9 and 18: courses, practice on the PDS) and
   [ADR-0024](0024-progress-follows-the-account.md) (decision 18: levels on the PDS too). Decision 12 is
-  carried out by [ADR-0026](0026-contributed-segments.md).
+  carried out by [ADR-0026](0026-contributed-segments.md). The target, the choice of the sentence and the failing of a
+  mask are amended by [ADR-0028](0028-sentence-first.md).
 - **Date:** 2026-12-20
 - **Deciders:** Alan Kersaudy
 - **Supersedes:** ADR-0021's shape — the separate `apps/elo-api` and `apps/elo-web`, the separate
@@ -389,7 +390,7 @@ more. Amends decision 19 and "levels, and who measures whom". The way to reach t
 the build. Algorithm `glicko2-weighted-1.3.0`; no stored rating is rewritten.
 
 1. **A new learner starts at 300.** Existing levels are kept.
-2. **The target is the level minus 200** (`targetOffset`), and a mask is near within ±70 (`nearMask`). Only
+2. **The target is the level minus 200** (`targetOffset`; **300 since [ADR-0028](0028-sentence-first.md)**), and a mask is near within ±70 (`nearMask`). Only
    the choice uses it: points are computed from the real level.
 3. **The learner's RD floor is 90** (was 60; **80 since the amendment "levels waver less"** below). The order said about 80, which gives 8.6 on a known mask but
    only 6.4 on a new one, and most masks will be new.
@@ -423,6 +424,8 @@ What the choice of sentences must respect: a new gap has to be drawn within the 
 one there. On a sentence taken at random whatever its difficulty, a true level of 200 succeeds 49 % of the time.
 
 ## Amendment — 2026-12-23: choosing the sentence
+
+*Amended by [ADR-0028](0028-sentence-first.md): before point 3, a sentence without a gap whose own rating is near the target.*
 
 Ordered by Alan Kersaudy on 2026-12-23 (`docs/plan/night/QUEUE-2026-12-23.md`, item D2). Replaces "who
 measures whom" (points 2 to 4 of the amendment of 2026-12-22 on levels), the one-letter variation and the bias
@@ -709,4 +712,4 @@ Ordered by Alan Kersaudy on 2026-12-24. Points marked (default) were taken in th
    bar). A stored gap on a name is not relevant any more, and is kept (default).
 5. **Expected, not measured**: a round found with the translation costs nothing any more, so ratings settle higher and the first try
    succeeds less often than the 76 % aimed at; and relevance falls faster, so more gaps end as failed. To be measured and set again
-   with the masking algorithm.
+   with the masking algorithm. **Done in [ADR-0028](0028-sentence-first.md).**

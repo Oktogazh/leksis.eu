@@ -147,7 +147,7 @@ test("longer words are likelier as the level rises", (t) => {
     let [seed, letters] = [1, 0];
     const rng = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
     for (let i = 0; i < 4000; i++) {
-      const pick = chooseGap({ ...item, difficulty: level - 200 }, [], learnerTarget(level), [], rng)!;
+      const pick = chooseGap({ ...item, difficulty: learnerTarget(level) }, [], learnerTarget(level), [], rng)!;
       assert.ok("gap" in pick);
       const run = wordRuns(item.text, "fr").find((r) => r.start <= pick.gap.start && pick.gap.end <= r.end)!;
       letters += run.end - run.start;
@@ -241,6 +241,12 @@ test("life cycle: trial → proven; guessed masks fail and never come back", () 
   assert.equal(nextState(m({ plays: 5, rating: { r: 1000, rd: 150, vol: 0.06 } })), "proven");
   assert.equal(nextState(m({ plays: 5, rating: { r: 1000, rd: 250, vol: 0.06 } })), "trial");
   assert.equal(nextState(m({ plays: 2, draws: 4, relevance: -4 })), "failed");
+  // A share of the rounds, not a number of them: played enough, any mask reaches −3 (ADR-0028).
+  assert.equal(nextState(m({ plays: 4, draws: 2, relevance: -2 })), "trial");
+  assert.equal(nextState(m({ plays: 3, draws: 3, relevance: -3 })), "failed");
+  assert.notEqual(nextState(m({ plays: 90, draws: 20, relevance: -10 })), "failed");
+  assert.equal(nextState(m({ plays: 55, draws: 45, relevance: -39 })), "trial");
+  assert.equal(nextState(m({ plays: 55, draws: 45, relevance: -40 })), "failed");
   assert.equal(nextState(m({ state: "failed", plays: 50, rating: { r: 1000, rd: 50, vol: 0.06 } })), "failed");
 });
 

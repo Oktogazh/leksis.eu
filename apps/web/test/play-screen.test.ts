@@ -6,6 +6,7 @@ import { after, before, beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { JSDOM } from "jsdom";
 import { build } from "vite";
+import { learnerTarget } from "@leksis/types";
 import { foreignLetters } from "../src/lib/alphabet";
 import { phoneSystem } from "../src/lib/device";
 import { gapPlaces, joinAt, joinsLetters } from "../src/lib/gap-text";
@@ -83,7 +84,7 @@ const french = Object.fromEntries(corpus("fr.jsonl").map((l) => [labels.get(l.ad
 const SENTENCE = "Bremañ em eus c'hoant deskiñ.";
 const rating = (r: number) => ({ r, rd: 90, vol: 0.06 });
 const mask = {
-  id: "word-part:17-21", kind: "word-part", start: 17, end: 21, answers: ["oant"], rating: rating(100),
+  id: "word-part:17-21", kind: "word-part", start: 17, end: 21, answers: ["oant"], rating: rating(learnerTarget(300)),
   plays: 3, correct: 2, draws: 0, relevance: 1, state: "proven", createdAt: "2026-12-01T00:00:00Z",
 };
 // Not by code, and one no browser has a name for.

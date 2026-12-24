@@ -70,7 +70,7 @@ export function scoreAnswer(
 export function nextState(m: Pick<Mask, "state" | "plays" | "draws" | "relevance" | "rating">): Mask["state"] {
   const S = LEARNING_SETTINGS;
   if (m.state === "failed") return "failed";
-  if (m.plays + m.draws >= S.failMinRounds && m.relevance <= S.failRelevance) return "failed";
+  if (m.plays + m.draws >= S.failMinRounds && m.relevance <= -S.failShare * (m.plays + m.draws)) return "failed";
   if (m.state === "trial" && m.plays >= S.provenPlays && m.rating.rd <= S.provenRd) return "proven";
   return m.state;
 }

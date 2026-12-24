@@ -58,7 +58,7 @@ export interface Mask extends MaskProposal {
   draws: number;
   /**
    * Relevance tally (ADR-0021 scoring, kept): −1 for a round found only with the translation,
-   * +1 for a round missed even with it. A mask too low here is guessed, not known: it fails.
+   * +1 for a round missed even with it. A mask too low here for its rounds is guessed, not known: it fails.
    */
   relevance: number;
   state: MaskState;
@@ -215,7 +215,7 @@ export interface LearnerDoc {
 
 /** Tunable thresholds of the mask life cycle and the draw, shown by the docs. */
 export const LEARNING_SETTINGS = {
-  /** The difficulty of a sentence its corpus does not grade. */
+  /** The difficulty of a sentence that nothing rates, neither its voters nor its corpus. */
   ungraded: 200,
   /**
    * New gaps of a sentence start over this many points, centred on its difficulty: the lowest for
@@ -226,8 +226,11 @@ export const LEARNING_SETTINGS = {
   provenPlays: 5,
   /** …and once its RD is at most this. */
   provenRd: 200,
-  /** A mask fails once its relevance is at or below this, after at least `failMinRounds` rounds. */
-  failRelevance: -3,
+  /**
+   * A mask fails once its relevance is minus this share of its rounds, or less, after at least `failMinRounds`. A fixed
+   * number would end up failing every mask played often enough.
+   */
+  failShare: 0.4,
   failMinRounds: 6,
   /** At most this many masks per exercise document. */
   maxMasks: 40,
@@ -251,10 +254,16 @@ export const LEARNING_SETTINGS = {
   confirmRounds: 20,
   /** The range played: gaps at most this far from the learner's target. */
   nearMask: 70,
+  /** Without such a gap: a sentence that has none yet and whose own rating is at most this far from the target. */
+  nearSentence: 90,
   /** A correct answer (not a draw) earns the right to contest one exercise; at most this many banked. */
   maxContests: 3,
-  /** The draw aims this far under the learner's rating: 76 % of right answers. Points are counted from the real rating. */
-  targetOffset: 200,
+  /**
+   * The draw aims this far under the learner's rating. Without a translation, 85 % of right answers. With one, half of the
+   * misses cost nothing (assumed), ratings settle about 120 points higher, and the first try succeeds 68 to 73 % of the
+   * time in the simulations. Points are counted from the real rating.
+   */
+  targetOffset: 300,
   /**
    * New gaps prefer longer words as the level rises: not at all up to `from`, then a word's chance grows as
    * its number of letters to a power that gains 1 every `step` points, up to `most`.
@@ -328,7 +337,7 @@ export interface LearnItem {
   text: string;
   /** Corpus and address, for a segment. */
   origin: { corpus: string; address: number } | null;
-  /** The corpus's own starting difficulty, when it gives one: where a new gap here would start. */
+  /** The sentence's own rating, from its voters or else its corpus, when it has one: new gaps here start around it. */
   difficulty?: number | null;
 }
 

@@ -33,7 +33,7 @@ On commençait à 1000 jusqu’au 22 décembre 2026, puis à 200 jusqu’au 23 d
 existaient déjà ont été conservés.
 
 **C’est votre vrai niveau qui compte les points.** Les trous qu’on vous donne sont choisis environ
-{{LEARNING_SETTINGS.targetOffset}} points sous votre niveau, pour que vous en trouviez à peu près trois sur quatre (voir
+{{LEARNING_SETTINGS.targetOffset}} points sous votre niveau, pour que vous en trouviez environ sept sur dix au premier essai (voir
 [Quel trou vous jouez](/docs/exercise-settings#which-gap-you-play)). Ce niveau abaissé ne sert qu’à choisir le trou. Partout
 sur cette page, $r$ est votre vrai niveau.
 
@@ -233,9 +233,9 @@ r_\text{nouveau} &= r + w \cdot (r' - r) \\
 
 Deux limites, plus bas, s’appliquent ensuite à $r_\text{nouveau}$ et à $\mathrm{RD}_\text{nouveau}$.
 
-Par exemple, une nouvelle personne qui trouve un nouveau trou placé 200 points sous son niveau gagne environ 21 points ; sept
-de suite, sur des trous qui suivent son niveau, la mènent de {{GLICKO2.learnerRating}} à environ 750. Une première erreur sur
-un tel trou coûte environ 23 points, une deuxième juste après environ 116.
+Par exemple, une nouvelle personne qui trouve un nouveau trou placé 300 points sous son niveau gagne environ 17 points ; sept
+de suite, sur des trous qui suivent son niveau, la mènent de {{GLICKO2.learnerRating}} à environ 675. Une première erreur sur
+un tel trou coûte environ 27 points, une deuxième juste après environ 135.
 
 ## Deuxième changement : un niveau ne descend jamais sous 0
 
@@ -259,8 +259,8 @@ Après l’exercice, $\mathrm{RD}$ est maintenu entre un plancher et {{GLICKO2.r
 
 Grâce au plancher, un niveau peut toujours bouger : un écart réduit à rien le figerait. Celui des personnes décide de ce que
 vaut un exercice une fois votre niveau établi ([calculé plus bas](#once-your-level-is-settled)). Avec un plancher plus haut,
-chaque exercice vaudrait plus, mais les niveaux oscilleraient davantage : dans les simulations, le vôtre est d’ordinaire à
-environ ±57 du vrai.
+chaque exercice vaudrait plus, mais les niveaux oscilleraient davantage : dans les simulations, le vôtre reste d’ordinaire à
+environ ±60 de la valeur où il s’établit.
 
 ## Le temps sans jouer
 
@@ -334,7 +334,7 @@ résultat attendu est de 0,5 des deux côtés.
 ### Une fois votre niveau établi
 
 Une personne au niveau établi ($r = 700$, $\mathrm{RD} = {{GLICKO2.rdMinLearner}}$, $\sigma = 0{,}06$) joue un trou de difficulté
-500, celle qu’on lui propose. Ce que l’exercice vaut pour elle est
+400, celle qu’on lui propose. Ce que l’exercice vaut pour elle est
 
 ```math
 r_\text{nouveau} - r = w \cdot {{GLICKO2.scale}} \cdot \varphi'^2 \cdot g(\varphi_j) \cdot (s - E)
@@ -344,18 +344,19 @@ Tout sauf $s - E$ est identique pour une réussite et pour une erreur :
 
 | Trou | $\mathrm{RD}_\text{lu}$ | $g(\varphi_j)$ | $E$ | $\varphi'$ | $w$ |
 |---|---|---|---|---|---|
-| connu (RD 80) | 80 | 0,969 | 0,753 | 0,456 | 1 |
-| nouveau (RD 350) | 140 | 0,914 | 0,741 | 0,457 | 0,8 |
+| connu (RD 80) | 80 | 0,969 | 0,842 | 0,458 | 1 |
+| nouveau (RD 350) | 140 | 0,914 | 0,829 | 0,459 | 0,8 |
 
 ce qui donne :
 
 | Trou | Gagné | Perdu | Le trou après une réussite | Le trou après une erreur |
 |---|---|---|---|---|
-| connu (RD 80) | **+8,6** (708,6) | **−26,4** (673,6) | 491,4, RD 79,2 | 526,4, RD 79,2 |
-| nouveau (RD 350) | **+6,9** (706,9) | **−19,6** (680,4) | 401,2, RD 267,8 | 801,4, RD 267,8 |
+| connu (RD 80) | **+5,6** (705,6) | **−29,8** (670,2) | 394,4, RD 79,6 | 429,8, RD 79,6 |
+| nouveau (RD 350) | **+4,6** (704,6) | **−22,1** (677,9) | 328,3, RD 285,2 | 782,1, RD 285,2 |
 
-Une erreur coûte environ trois fois ce que rapporte une réussite parce qu’on s’attendait à une réussite environ trois fois sur
-quatre : à ce taux de réussite, les deux s’équilibrent et le niveau reste où il est. Un exercice sur un nouveau trou vaut moins,
+Une erreur coûte environ cinq fois ce que rapporte une réussite parce qu’on s’attendait à une réussite environ cinq fois sur
+six : à ce taux, les deux s’équilibrent et le niveau reste où il est. Seuls les exercices qui comptent entrent dans ce calcul,
+pas les trous d’abord manqués puis trouvés avec la traduction. Un exercice sur un nouveau trou vaut moins,
 dans les deux sens, parce que la difficulté du trou est moins certaine. Pendant ce temps, le nouveau trou bouge beaucoup : c’est
 lui que l’on est encore en train de mesurer.
 

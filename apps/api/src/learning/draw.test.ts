@@ -16,7 +16,7 @@ test("the most played mask of the range is played, however close the others are"
 });
 
 test("a rejected mask is never played nor made again, and one played lately only when nothing else is left", () => {
-  const one = { text: "où", language: "fr", difficulty: 300 }; // two gaps, both starting at 100
+  const one = { text: "où", language: "fr", difficulty: 100 }; // two gaps, both starting at 100
   const [a, b] = [simMask(100, 0), simMask(100, 1)];
   const rejected = { ...a, contested: 1 };
   assert.ok(isRejected(rejected) && isRejected({ ...a, state: "failed" }));
@@ -74,9 +74,38 @@ test("without a relevant mask: a sentence that has none, among those where a gap
   assert.equal(fewest!.item.key, "full", "then the sentence with the fewest");
 });
 
+test("then a sentence without a gap, rated near the target, the closest first; the gap falls in the range", async () => {
+  const rng = mulberry(3);
+  const world: SimSentence[] = [
+    { ...freshSentence(0, 100 + S.nearSentence), key: "edge" },
+    { ...freshSentence(1, 100 - 40), key: "near" },
+    { ...freshSentence(2, 100 + S.nearSentence + 1), key: "beyond" },
+    { ...freshSentence(3, 105), key: "played", masks: [simMask(900, 3)] },
+    { ...freshSentence(4, null), key: "unrated" },
+  ];
+  const given = async (over: Partial<Draw> = {}) => {
+    const { item, exercise } = (await drawSentence(arraySentences(world, rng), draw(over), rng))!;
+    const pick = chooseGap(item, exercise?.masks ?? [], 100, [], rng)!;
+    if ("gap" in pick && item.difficulty !== null) {
+      assert.ok(inRange(gapStart(item.text, "fr", pick.gap, item.difficulty)!, 100));
+    }
+    return item.key;
+  };
+  for (let i = 0; i < 20; i++) {
+    assert.equal(await given(), "near");
+    assert.equal(await given({ recent: ["s:near"] }), "edge", "up to 90 points away");
+    assert.ok(["beyond", "played", "unrated"].includes(await given({ recent: ["s:near", "s:edge"] })), "91 is too far to come first: then any with a gap in the range");
+  }
+  world.push({ ...freshSentence(5, 700), key: "stored", masks: [simMask(100 + S.nearMask, 3)] });
+  assert.equal(await given(), "stored", "a stored mask in the range comes before");
+  world.pop();
+  world.push({ ...freshSentence(5, 100), key: "reported", masks: [simMask(100, 3, { contested: 1, state: "failed" })] });
+  assert.equal(await given(), "reported", "a rejected mask does not count");
+});
+
 test("a sentence comes back only when no other can be played, the one given longest ago first", async () => {
   const rng = mulberry(2);
-  const world: SimSentence[] = [freshSentence(0, null), freshSentence(1, null), { key: "numbers", text: "12 3", difficulty: null, masks: [] }];
+  const world: SimSentence[] = [freshSentence(0, null), freshSentence(1, null), { ...freshSentence(2, null), key: "numbers", text: "12 3" }];
   for (let i = 0; i < 20; i++) {
     const back = await drawSentence(arraySentences(world, rng), draw({ recent: ["s:fresh-1", "s:fresh-0"] }), rng);
     assert.equal(back!.item.key, "fresh-1");
@@ -104,7 +133,7 @@ for (const [name, sentences, graded] of [["small corpus", 60, false], ["small gr
     const targets = [200, 300, 400, 500].map(learnerTarget);
     const grown = [relevantPerSentence(world, targets)];
     for (let k = 0; k < 4; k++) {
-      await play(players, world, 100, rng, 0.2);
+      await play(players, world, 100, rng, { reject: 0.2 });
       grown.push(relevantPerSentence(world, targets));
     }
     t.diagnostic(`relevant masks per sentence after 0, 100, 200, 300, 400 rounds each: ${grown.map((x) => x.toFixed(3)).join(", ")}`);

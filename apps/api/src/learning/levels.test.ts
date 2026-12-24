@@ -5,7 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { chooseGap, gapsByWord, gapStart, inRange, learnerTarget, LEARNING_SETTINGS as S, pickGap, wordRuns } from "@leksis/types";
-import { freshSentence, knownSentence, mean, mulberry, newPlayer, play, TEXTS, type Player, type Round, type SimSentence } from "./simulation";
+import { above, freshSentence, knownSentence, mean, mulberry, newPlayer, play, TEXTS, type Player, type Round, type SimSentence } from "./simulation";
 
 const RUNS = Number(process.env.SIM_RUNS ?? 12);
 
@@ -15,7 +15,7 @@ test("a new gap starts by the share of its word that it hides", () => {
   assert.equal(start(9, 11), 133, "two letters of four");
   assert.equal(start(0, 2), 57, "two letters of eight: easier");
   assert.equal(start(1, 8), 343, "all but one of eight");
-  assert.equal(start(3, 4, 700), 500, "a graded sentence is the centre");
+  assert.equal(start(3, 4, 700), 500, "a rated sentence is the centre");
   assert.equal(start(0, 8), null, "not a gap the rules allow");
   assert.equal(gapStart("私は学生です。", "ja", { start: 2, end: 3 }, null), 0, "one character, in a script without spaces");
 });
@@ -30,7 +30,7 @@ test("the fewer letters a gap hides, the likelier it is", () => {
 });
 
 test("the gaps a level is given: longer ones as it rises, and first letters at every level", (t) => {
-  for (const [level, most] of [[200, 1], [300, 2], [400, 3], [500, 4], [600, 4]] as const) {
+  for (const [level, most] of [[200, 1], [300, 1], [400, 2], [500, 3], [600, 4], [700, 4]] as const) {
     const rng = mulberry(5);
     const n = [0, 0, 0, 0];
     let [first, within] = [0, 0];
@@ -77,7 +77,7 @@ test("simulation: from the start, success settles at 65 to 85 % for learners of 
   for (const [level, limit] of [[200, 30], [500, 20], [900, 60], [1300, 120]] as const) {
     const { logs } = await alone(level, ROUNDS, level * 1000, (rng) => world(400, 200, rng));
     // Success of the whole cohort, by block of 10 rounds.
-    const blocks = Array.from({ length: ROUNDS / 10 }, (_, b) => mean(logs.flatMap((l) => l.slice(b * 10, b * 10 + 10).map((p) => p.score))));
+    const blocks = Array.from({ length: ROUNDS / 10 }, (_, b) => mean(logs.flatMap((l) => l.slice(b * 10, b * 10 + 10).map((p) => Number(p.right)))));
     // Settled: the first block from which the mean of every following 50 rounds is in the band.
     const ok = blocks.map((_, b) => {
       const w = mean(blocks.slice(b, b + 5));
@@ -85,7 +85,7 @@ test("simulation: from the start, success settles at 65 to 85 % for learners of 
     });
     const from = ok.lastIndexOf(false) + 1;
     const settled = logs.flatMap((l) => l.slice(100));
-    const late = mean(settled.map((p) => p.score));
+    const late = mean(settled.map((p) => Number(p.right)));
     const rating = mean(settled.map((p) => p.before));
     const near = settled.filter((p) => inRange(p.rated, learnerTarget(p.before))).length / settled.length;
     t.diagnostic(
@@ -95,7 +95,7 @@ test("simulation: from the start, success settles at 65 to 85 % for learners of 
     );
     assert.ok(late >= 0.65 && late <= 0.85, `level ${level}: ${late}`);
     assert.ok(from * 10 <= limit, `level ${level}: settled only from round ${from * 10 + 1}`);
-    assert.ok(Math.abs(rating - level) < 100, `level ${level}: rated ${rating}`);
+    assert.ok(Math.abs(rating - level - above()) < 100, `level ${level}: rated ${rating}`);
     // Few sentences of this world are hard enough for the higher levels; the closest gap is given then.
     assert.ok(near > (level > 500 ? 0.6 : 0.9), `level ${level}: ${near} in the range`);
   }
@@ -104,10 +104,13 @@ test("simulation: from the start, success settles at 65 to 85 % for learners of 
 test("simulation: a beginner in a language whose known masks all sit near 1000 meets easy gaps", async (t) => {
   const { logs } = await alone(200, 100, 77_000, (rng) => world(100, 400, rng, 900, 1150));
   const first = logs.flatMap((l) => l.slice(0, 20));
-  const success = mean(logs.flatMap((l) => l.map((p) => p.score)));
+  const success = mean(logs.flatMap((l) => l.map((p) => Number(p.right))));
   t.diagnostic(`success ${(success * 100).toFixed(1)} % over 100 rounds; hardest gap served in the first 20: ${Math.round(Math.max(...first.map((p) => p.rated)))}`);
   assert.ok(first.every((p) => p.rated < 800), "no gap near 1000 is served");
-  assert.ok(success >= 0.65 && success <= 0.8, `${success}`);
+  // While the level is being found, the first try succeeds less often: ADR-0028.
+  const late = mean(logs.flatMap((l) => l.slice(50).map((p) => Number(p.right))));
+  t.diagnostic(`${(late * 100).toFixed(1)} % after round 50`);
+  assert.ok(success >= 0.6 && late >= 0.65 && late <= 0.85, `${success}, ${late}`);
 });
 
 /** Mean and 5th to 95th centile of the players' levels before round `n`. */
@@ -120,7 +123,7 @@ test("simulation: a language nobody has played (French on FLORES)", async (t) =>
   const at: Record<number, Record<number, number>> = {};
   for (const level of [200, 500, 900, 1300, 1800]) {
     const { logs, worlds } = await alone(level, 200, level * 1000, () => Array.from({ length: 600 }, (_, i) => freshSentence(i, null)));
-    const success = (a: number, b: number) => mean(logs.flatMap((l) => l.slice(a, b).map((p) => p.score)));
+    const success = (a: number, b: number) => mean(logs.flatMap((l) => l.slice(a, b).map((p) => Number(p.right))));
     const played = worlds.flatMap((w) => w.flatMap((it) => it.masks)).filter((m) => m.plays > 0);
     const bias = mean(played.map((m) => m.rating.r - m.truth));
     at[level] = Object.fromEntries([7, 10, 50, 199].map((n) => [n, levelsAt(logs, n).mean]));
@@ -131,7 +134,7 @@ test("simulation: a language nobody has played (French on FLORES)", async (t) =>
     assert.ok(Math.abs(bias) < 40, `level ${level}: the gaps are dragged by ${bias}`);
     if (level === 200) assert.ok(success(0, 10) >= 0.6 && success(0, 200) >= 0.65, "a beginner keeps succeeding");
   }
-  assert.ok(Math.abs(at[200]![199]! - 200) < 60, "no inflation: a beginner's level stays theirs");
+  assert.ok(Math.abs(at[200]![199]! - 200 - above()) < 60, "no inflation beyond that of the misses that cost nothing");
   assert.ok(at[1800]![7]! > 500 && at[1800]![10]! > 600, "a fluent player gets every gap the corpus has within ten rounds");
   assert.ok(at[1800]![199]! < 1100 && at[1800]![199]! - at[1800]![50]! < 100, "and levels off, for want of harder gaps");
 });

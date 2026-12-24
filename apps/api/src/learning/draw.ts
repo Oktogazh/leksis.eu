@@ -5,6 +5,14 @@
 import { aql, type Database } from "arangojs";
 import { chooseGap, gapStarts, LEARNING_SETTINGS, UNFINISHED, type ExerciseDoc, type LearnItem, type Mask } from "@leksis/types";
 
+/**
+ * The sentence `s`'s own rating (ADR-0027 §5, ADR-0028), null without one: from those who voted on the text shown, else from its
+ * corpus. The ratings of its gaps, which count before both, are read for themselves here.
+ */
+export const ownRating = aql`(s.current == true
+  ? NOT_NULL(DOCUMENT("sentenceVersions", CONCAT_SEPARATOR(".", s.origin.corpus, s.language, s.origin.address)).difficulty, s.difficulty)
+  : s.difficulty)`;
+
 /** A sentence that may be drawn, with its exercise document when it has one. */
 export interface Drawn {
   item: LearnItem;
@@ -26,6 +34,8 @@ export const latelyKey = (exercise: string, mask: string): string => `${exercise
 export interface Sentences {
   /** Those holding a relevant mask, the most played mask first. */
   known(d: Draw): AsyncIterable<Drawn>;
+  /** Those without a gap yet (rejected ones do not count) whose own rating is near the target (`nearSentence`), the closest first. */
+  rated(d: Draw): AsyncIterable<Drawn>;
   /** Those whose difficulty may allow a new gap in the range, by how many masks in it they hold, never rejected: fewest first, then random. */
   open(d: Draw): AsyncIterable<Drawn>;
   /** All of them: the closest to the target first; then the recent ones, the one given longest ago first. */
@@ -46,19 +56,22 @@ export const latelyIn = (d: Pick<Draw, "lately">, item: LearnItem): string[] => 
 export const recentLimit = (count: number): number => Math.min(LEARNING_SETTINGS.recentWindow, Math.floor(count / 2));
 
 /**
- * The next sentence: one with a relevant mask, else one where a new gap in the range can be made,
- * else the closest there is. A sentence without a gap in the range is passed over, however few masks it has:
- * a gap made there would not be relevant. `chooseGap` then finds the same gap in the browser.
+ * The next sentence: one with a relevant mask, else one without a gap whose own rating is near the target
+ * (ADR-0028), else one where a new gap in the range can be made, else the closest there is. A sentence whose
+ * gaps are all out of the range is passed over, however few masks it has: a gap made there would not be
+ * relevant. `chooseGap`, in the browser, then chooses among the same gaps.
  */
 export async function drawSentence(from: Sentences, d: Draw, rng: () => number = Math.random): Promise<Drawn | null> {
   const chosen = ({ item, exercise }: Drawn) => chooseGap(item, exercise?.masks ?? [], d.target, latelyIn(d, item), rng);
   const known = from.known(d);
-  for (const s of [known, from.open(d)]) {
+  const rated = from.rated(d);
+  for (const s of [known, rated, from.open(d)]) {
+    const near = s === rated ? LEARNING_SETTINGS.nearSentence : LEARNING_SETTINGS.nearMask;
     let tried = 0;
     for await (const x of s) {
       const gap = chosen(x);
       // The mask that put it among the known ones may be on a name, and then it is not the one played.
-      if (gap && gap.far <= LEARNING_SETTINGS.nearMask && (s !== known || "mask" in gap)) return x;
+      if (gap && gap.far <= near && (s !== known || "mask" in gap)) return x;
       if (++tried >= TRIED) break;
     }
   }
@@ -79,7 +92,7 @@ export async function drawSentence(from: Sentences, d: Draw, rng: () => number =
  * every certified corpus (`corpora`). Every read is lazy: the choice mostly stops at the first.
  */
 export function databaseSentences(db: Database, language: string, corpora: string[], pool: string[] | null): Sentences & { count(): Promise<number> } {
-  const { nearMask, recentWindow, ungraded } = LEARNING_SETTINGS;
+  const { nearMask, nearSentence, recentWindow, ungraded } = LEARNING_SETTINGS;
   const { low, high } = gapStarts(0);
   /** Every playable sentence, as `s`, with its exercise `e` (null when it has none) and its key `k`. */
   const sentences = aql`
@@ -88,10 +101,13 @@ export function databaseSentences(db: Database, language: string, corpora: strin
       LET k = CONCAT("s:", s._key)
       FILTER ${pool} == null OR k IN ${pool}
       LET e = DOCUMENT("exercises", k)
-      FILTER e == null OR e.excluded != true`;
+      FILTER e == null OR e.excluded != true
+      LET own = ${ownRating}`;
   const live = aql`(FOR m IN (e.masks || []) FILTER m.state != "failed" AND !(m.contested > 0) RETURN m)`;
-  const item = aql`{ kind: "segment", key: s._key, language: s.language, text: s.text, difficulty: s.difficulty,
+  const item = aql`{ kind: "segment", key: s._key, language: s.language, text: s.text, difficulty: own,
                      origin: { corpus: s.origin.corpus, address: s.origin.address } }`;
+  /** The easiest and hardest starts of a new gap, as `gapStarts` gives them. */
+  const starts = aql`LET low = NOT_NULL(own, ${ungraded}) + ${low} LET high = NOT_NULL(own, ${ungraded}) + ${high}`;
   // Few sentences at a time: a language may hold thousands, and one is wanted.
   async function* read<T>(query: ReturnType<typeof aql>): AsyncGenerator<T> {
     const cursor = await db.query(query, { batchSize: 20 });
@@ -114,18 +130,22 @@ export function databaseSentences(db: Database, language: string, corpora: strin
       FILTER plays != null
       SORT plays DESC, RAND()
       RETURN { item: ${item}, exercise: e }`),
+    rated: ({ target, recent }) => read(aql`${sentences}
+      FILTER own != null AND ABS(own - ${target}) <= ${nearSentence} AND k NOT IN ${recent} AND LENGTH(${live}) == 0
+      SORT ABS(own - ${target}), RAND()
+      RETURN { item: ${item}, exercise: e }`),
     open: ({ target, recent }) => read(aql`${sentences}
       FILTER k NOT IN ${recent}
-      LET d = NOT_NULL(s.difficulty, ${ungraded})
-      FILTER d + ${low - nearMask} <= ${target} AND ${target} <= d + ${high + nearMask}
+      ${starts}
+      FILTER low - ${nearMask} <= ${target} AND ${target} <= high + ${nearMask}
       LET near = LENGTH(FOR m IN ${live} FILTER ABS(m.rating.r - ${target}) <= ${nearMask} RETURN 1)
       SORT near, RAND()
       RETURN { item: ${item}, exercise: e }`),
     all: ({ target, recent, lately }) => read(aql`${sentences}
       LET seen = POSITION(${recent}, k, true)
-      LET d = NOT_NULL(s.difficulty, ${ungraded})
+      ${starts}
       LET mask = MIN(FOR m IN ${live} FILTER CONCAT(k, "|", m.id) NOT IN ${lately} RETURN ABS(m.rating.r - ${target}))
-      SORT seen, MIN([mask, MAX([0, d + ${low} - ${target}, ${target} - d - ${high}])]), RAND()
+      SORT seen, MIN([mask, MAX([0, low - ${target}, ${target} - high])]), RAND()
       RETURN { item: ${item}, exercise: e, recent: seen >= 0 }`),
   };
 }
@@ -134,10 +154,16 @@ export function databaseSentences(db: Database, language: string, corpora: strin
 export function withDrafts(from: Sentences, drafts: readonly LearnItem[]): Sentences {
   const fresh = drafts.map((item) => ({ item, exercise: null }));
   const seen = (d: Draw, { item }: Drawn) => d.recent.indexOf(`s:${item.key}`);
+  const unseen = (d: Draw) => fresh.filter((x) => seen(d, x) < 0).sort(() => Math.random() - 0.5);
   return {
     known: (d) => from.known(d),
+    // The drafts first: they are what the preview is for.
+    async *rated(d) {
+      yield* unseen(d);
+      yield* from.rated(d);
+    },
     async *open(d) {
-      yield* fresh.filter((x) => seen(d, x) < 0).sort(() => Math.random() - 0.5);
+      yield* unseen(d);
       yield* from.open(d);
     },
     async *all(d) {

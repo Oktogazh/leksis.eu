@@ -8,10 +8,10 @@ import { checkGap, gapsByWord, pickGap, type DrawnGap } from "./segmentation.js"
 /** The difficulty of the gaps for a learner rated `r`. Only the choice uses it: points are counted from `r`. */
 export const learnerTarget = (r: number): number => r - LEARNING_SETTINGS.targetOffset;
 
-/** The share of right answers expected at that difficulty: 76 % for 200 points. */
+/** The share of rated rounds won at that difficulty: 85 % for 300 points. Rounds found with the translation are not rated. */
 export const targetSuccess = (): number => 1 / (1 + 10 ** (-LEARNING_SETTINGS.targetOffset / 400));
 
-/** The easiest and hardest starts of a new gap in an item: its difficulty, half the span either way. */
+/** The easiest and hardest starts of a new gap in an item: its rating, from its voters or its corpus, half the span either way. */
 export function gapStarts(itemDifficulty: number | null | undefined): { low: number; high: number } {
   const { ungraded, gapSpan } = LEARNING_SETTINGS;
   const centre = typeof itemDifficulty === "number" && Number.isFinite(itemDifficulty) ? itemDifficulty : ungraded;
@@ -19,9 +19,10 @@ export function gapStarts(itemDifficulty: number | null | undefined): { low: num
 }
 
 /**
- * Starting difficulty of a gap hiding `hidden` of its word's `letters`: the easiest start for one
- * hidden letter, then harder with the share of the word's other letters that is hidden too. In a
- * script without spaces a gap is one character, so it takes the easiest start.
+ * Starting difficulty of a gap hiding `hidden` of its word's `letters`: the item's rating, shifted by what
+ * is hidden (without the shift, the simulations leave the band: ADR-0028). The easiest start for one hidden
+ * letter, then harder with the share of the word's other letters that is hidden too. In a script without
+ * spaces a gap is one character, so it takes the easiest start.
  */
 function startIn({ hidden, letters }: { hidden: number; letters: number }, itemDifficulty: number | null | undefined): number {
   const { low, high } = gapStarts(itemDifficulty);

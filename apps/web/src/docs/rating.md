@@ -32,7 +32,7 @@ A new learner started at 1000 until 2026-12-22, then at 200 until 2026-12-23; wh
 rating kept it.
 
 **Your real level counts the points.** The gaps you are given are chosen about {{LEARNING_SETTINGS.targetOffset}} points
-under your level, so that you find about three in four (see [Which gap you play](/docs/exercise-settings#which-gap-you-play)).
+under your level, so that you find about seven in ten on the first try (see [Which gap you play](/docs/exercise-settings#which-gap-you-play)).
 That lowered level only chooses the gap. Everywhere on this page, $r$ is your real level.
 
 ## How a round is scored
@@ -230,9 +230,9 @@ r_\text{new} &= r + w \cdot (r' - r) \\
 
 Two limits, below, then apply to $r_\text{new}$ and $\mathrm{RD}_\text{new}$.
 
-For example, a new learner who finds a new gap 200 points under their level gains about 21 points; seven in a row, on gaps
-that follow the level, take them from {{GLICKO2.learnerRating}} to about 750. A first miss on such a gap costs about 23, a
-second one right after about 116.
+For example, a new learner who finds a new gap 300 points under their level gains about 17 points; seven in a row, on gaps
+that follow the level, take them from {{GLICKO2.learnerRating}} to about 675. A first miss on such a gap costs about 27, a
+second one right after about 135.
 
 ## Change 2: a learner's rating never drops below 0
 
@@ -256,7 +256,8 @@ and {{GLICKO2.rdMinMask}} for a mask, whose update is not weighted:
 
 The floor keeps a rating able to move: a deviation that shrank to nothing would freeze it. The learner's decides what a round
 is worth once your level is settled ([worked out below](#once-your-level-is-settled)). A higher floor would make each round
-worth more, but levels would waver more: in simulations, yours is usually within about ±57 of the true one.
+worth more, but levels would waver more: in simulations, yours usually stays within about ±60 of the
+value where it settles.
 
 ## Time away
 
@@ -330,7 +331,7 @@ score is 0.5 either way.
 
 ### Once your level is settled
 
-A settled learner ($r = 700$, $\mathrm{RD} = {{GLICKO2.rdMinLearner}}$, $\sigma = 0.06$) plays a mask rated 500, which is the
+A settled learner ($r = 700$, $\mathrm{RD} = {{GLICKO2.rdMinLearner}}$, $\sigma = 0.06$) plays a mask rated 400, which is the
 difficulty they are given. What the round is worth to them is
 
 ```math
@@ -341,18 +342,19 @@ Everything but $s - E$ is the same for a win and for a miss:
 
 | Mask | $\mathrm{RD}_\text{seen}$ | $g(\varphi_j)$ | $E$ | $\varphi'$ | $w$ |
 |---|---|---|---|---|---|
-| known (RD 80) | 80 | 0.969 | 0.753 | 0.456 | 1 |
-| new (RD 350) | 140 | 0.914 | 0.741 | 0.457 | 0.8 |
+| known (RD 80) | 80 | 0.969 | 0.842 | 0.458 | 1 |
+| new (RD 350) | 140 | 0.914 | 0.829 | 0.459 | 0.8 |
 
 which gives:
 
 | Mask | Won | Lost | Mask after a win | Mask after a miss |
 |---|---|---|---|---|
-| known (RD 80) | **+8.6** (708.6) | **−26.4** (673.6) | 491.4, RD 79.2 | 526.4, RD 79.2 |
-| new (RD 350) | **+6.9** (706.9) | **−19.6** (680.4) | 401.2, RD 267.8 | 801.4, RD 267.8 |
+| known (RD 80) | **+5.6** (705.6) | **−29.8** (670.2) | 394.4, RD 79.6 | 429.8, RD 79.6 |
+| new (RD 350) | **+4.6** (704.6) | **−22.1** (677.9) | 328.3, RD 285.2 | 782.1, RD 285.2 |
 
-A miss costs about three times what a win brings because a win was expected about three times out of four: at that rate of
-success, the two balance and the level stays where it is. A round on a new mask is worth less, both ways, because the mask's
+A miss costs about five times what a win brings because a win was expected about five times out of six: at that rate, the two
+balance and the level stays where it is. Only rated rounds are in this count, not the gaps missed at first and then found with
+the translation. A round on a new mask is worth less, both ways, because the mask's
 difficulty is less certain. Meanwhile the new mask moves a long way: it is the one still being measured.
 
 ## Replaying

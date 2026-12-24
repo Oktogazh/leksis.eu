@@ -1,12 +1,12 @@
 // What a round is worth, and how much levels waver, once most masks are new (ADR-0022, amendments of 2026-12-23, "level rules" and
-// "choosing the sentence"). The figures of the docs come from:
+// "choosing the sentence", and ADR-0028). The figures of the docs come from:
 //   cd apps/api && SIM_RUNS=60 node --import tsx --test src/learning/mix.test.ts
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { GLICKO2, newMaskRating, playRound2 } from "@leksis/glicko";
-import { LEARNING_SETTINGS as S, targetSuccess, type Rating } from "@leksis/types";
-import { freshSentence, knownSentence, mean, mulberry, newPlayer, play as playRounds, type Player, type Round } from "./simulation";
+import { LEARNING_SETTINGS as S, type Rating } from "@leksis/types";
+import { above, FOUND, freshSentence, knownSentence, mean, mulberry, newPlayer, play as playRounds, votedDifficulty, type Player, type Round } from "./simulation";
 
 const RUNS = Number(process.env.SIM_RUNS ?? 20);
 const LEVELS = [200, 500, 900, 1300];
@@ -17,6 +17,10 @@ interface World {
   known?: number;
   /** Sentence difficulties from 0 to 1500, given by the corpus; otherwise none is graded. */
   graded: boolean;
+  /** Rated by voters instead, less exactly. */
+  voted?: boolean;
+  /** The share of the misses found with the translation; 0 without translations. */
+  found?: number;
 }
 
 /** Players of these true levels, taking turns in one world. */
@@ -24,10 +28,11 @@ async function play(levels: number[], w: World, rounds: number, seed: number): P
   const rng = mulberry(seed);
   const world = Array.from({ length: w.sentences }, (_, i) => {
     const difficulty = w.graded ? rng() * 1500 : null;
+    if (w.voted) return freshSentence(i, votedDifficulty(difficulty!, rng), difficulty!);
     return i < (w.known ?? 0) ? knownSentence(i, difficulty, rng) : freshSentence(i, difficulty);
   });
   const players = levels.map((level) => newPlayer(level));
-  await playRounds(players, world, rounds, rng);
+  await playRounds(players, world, rounds, rng, { found: w.found });
   return players;
 }
 
@@ -36,6 +41,9 @@ const WORLDS: [string, World, number[][]][] = [
   ["alone, 200 known masks", { sentences: 600, known: 100, graded: true }, LEVELS.map((l) => [l])],
   ["alone, 800 known masks", { sentences: 600, known: 400, graded: true }, LEVELS.map((l) => [l])],
   ["12 players, no mask yet", { sentences: 600, graded: true }, [[...LEVELS, ...LEVELS, ...LEVELS]]],
+  ["alone, rated by voters", { sentences: 600, graded: true, voted: true }, LEVELS.map((l) => [l])],
+  ["alone, no translation", { sentences: 600, graded: true, found: 0 }, LEVELS.map((l) => [l])],
+  ["alone, rated by voters, no translation", { sentences: 600, graded: true, voted: true, found: 0 }, LEVELS.map((l) => [l])],
 ];
 
 /** A gap whose difficulty is well measured. */
@@ -47,7 +55,7 @@ const worth = (rounds: Round[]) => [1, 0].map((s) => {
 }).join(", ");
 
 for (const [name, world, groups] of WORLDS) {
-  test(`simulation: a settled win on a known gap is worth 8 or more, and success stays near 76 % (${name})`, async (t) => {
+  test(`simulation: the first try succeeds 65 to 85 % of the time once settled (${name})`, async (t) => {
     const runs = groups.length === 1 ? Math.ceil(RUNS / 5) : RUNS;
     const all: Round[] = [];
     const errors: number[] = [];
@@ -55,21 +63,22 @@ for (const [name, world, groups] of WORLDS) {
     for (const [k, g] of groups.entries()) for (let i = 0; i < runs; i++) players.push(...(await play(g, world, 300, 1000 * k + i)));
     for (const level of LEVELS) {
       const settled = players.filter((p) => p.level === level).flatMap((p) => p.log.slice(100));
-      const success = mean(settled.map((r) => r.score));
-      const error = Math.sqrt(mean(settled.map((r) => (r.before - level) ** 2)));
+      const success = mean(settled.map((r) => Number(r.right)));
+      const error = Math.sqrt(mean(settled.map((r) => (r.before - level - above(world.found ?? FOUND)) ** 2)));
       all.push(...settled);
       errors.push(error);
       t.diagnostic(
         `true level ${level}: success ${(success * 100).toFixed(1)} %, ${worth(settled)}, ` +
         `${Math.round((settled.filter((r) => r.fresh).length / settled.length) * 100)} % new masks, usual error ±${Math.round(error)}`,
       );
-      assert.ok(Math.abs(success - targetSuccess()) < 0.06, `level ${level}: ${success}`);
+      assert.ok(success >= 0.65 && success <= 0.85, `level ${level}: ${success}`);
     }
     const known = all.filter(isKnown);
     t.diagnostic(`all levels: ${worth(all)}; on a known gap ${worth(known)}; on a new one ${worth(all.filter((r) => r.fresh))}; usual error ±${Math.round(mean(errors))}`);
-    // A world that starts without masks has none well known yet.
-    if (world.known) assert.ok(mean(known.filter((r) => r.score === 1).map((r) => r.gain)) >= 8, worth(known));
-    assert.ok(mean(errors) < 70, `${mean(errors)}`);
+    // A world that starts without masks has none well known yet. Easier gaps are worth less: 8 or more before ADR-0028.
+    if (world.known) assert.ok(mean(known.filter((r) => r.score === 1).map((r) => r.gain)) >= 4, worth(known));
+    // Voters rate the easy sentences too high, and the levels follow.
+    assert.ok(mean(errors) < (world.voted ? 140 : 70), `${mean(errors)}`);
   });
 }
 

@@ -113,10 +113,11 @@ Un nouveau trou part avec un $\mathrm{RD}$ (à quel point sa difficulté est inc
 r_\text{départ} = D + {{LEARNING_SETTINGS.gapSpan}} \cdot \left(\frac{h - 1}{L - 1} - \frac{1}{2}\right)
 ```
 
-arrondie à l’entier, où $h$ est le nombre de lettres cachées, $L$ le nombre de lettres du mot, et $D$ la difficulté de la phrase : celle que
-donne son corpus (`difficulty`, voir [le format des corpus](/docs/corpus-format)), ou
-{{LEARNING_SETTINGS.ungraded}} s’il n’en donne pas. Une seule lettre cachée part {{LEARNING_SETTINGS.gapSpan}} / 2 points
-sous la phrase, et le départ monte à mesure qu’il reste moins de lettres pour aider. Dans une phrase sans difficulté :
+arrondie à l’entier, où $h$ est le nombre de lettres cachées, $L$ le nombre de lettres du mot, et $D$ la difficulté propre de la phrase. Elle
+vient des personnes qui ont [voté](/docs/plugins#votes-which-version-is-shown) sur le texte affiché, une fois que les exercices ont
+établi le niveau de certaines d’entre elles (le niveau moyen du quart le plus bas) ; sinon de son corpus (`difficulty`, voir
+[le format des corpus](/docs/corpus-format)) ; sinon elle est de {{LEARNING_SETTINGS.ungraded}}. Une seule lettre cachée part {{LEARNING_SETTINGS.gapSpan}} / 2 points
+sous la phrase, et le départ monte à mesure qu’il reste moins de lettres pour aider. Dans une phrase dont rien ne dit la difficulté :
 
 | Lettres cachées | Départ |
 |---|---|
@@ -140,8 +141,8 @@ Chaque trou est dans l’un de ces trois états :
 - **éprouvé** : jouable et digne de confiance. Un trou à l’essai devient éprouvé après
   {{LEARNING_SETTINGS.provenPlays}} exercices comptés, une fois son RD à {{LEARNING_SETTINGS.provenRd}} ou moins.
 - **écarté** : gardé seulement pour ne pas être essayé à nouveau. Un trou est écarté, à n’importe quel moment, quand il a
-  eu au moins {{LEARNING_SETTINGS.failMinRounds}} exercices (ceux qui ne comptent pas inclus) et que sa pertinence est de
-  {{LEARNING_SETTINGS.failRelevance}} ou moins, ou dès qu’une personne [le signale](#saying-what-is-wrong). Un trou écarté
+  eu au moins {{LEARNING_SETTINGS.failMinRounds}} exercices (ceux qui ne comptent pas inclus) et que sa pertinence, divisée par le nombre
+  de ces exercices, est de −{{LEARNING_SETTINGS.failShare}} ou moins, ou dès qu’une personne [le signale](#saying-what-is-wrong). Un trou écarté
   n’est plus jamais joué ni recréé.
 
 Les trous à l’essai et les trous éprouvés sont joués de la même façon : ce qui compte, c’est le nombre de fois où un trou
@@ -150,7 +151,8 @@ a été joué.
 La **pertinence** compte combien de fois la traduction a décidé de l’exercice : −1 chaque fois que l’on ne trouve le trou
 qu’au deuxième essai, avec la traduction (il a été deviné d’après le sens), +1 chaque fois qu’on le manque même avec la
 traduction (il testait une vraie connaissance de la langue). Un trou que l’on devine toujours grâce à la
-traduction n’apprend rien : il est écarté.
+traduction n’apprend rien : il est écarté. Jusqu’au 24 décembre 2026, une pertinence de −3 suffisait, quel que soit le
+nombre d’exercices, ce qui aurait fini par retirer les trous les plus joués.
 
 Un document d’exercice contient au plus {{LEARNING_SETTINGS.maxMasks}} trous. Sa propre difficulté, qui ne sert que de
 repère, est la moyenne des difficultés (et des RD) de ses trous non écartés. Il est créé par le premier exercice compté
@@ -177,8 +179,13 @@ Entre deux valeurs bien connues, votre chance $P$ de trouver un trou est
 P = \frac{1}{1 + 10^{-(r - r_\text{trou}) / 400}}
 ```
 
-soit 76 % sur la cible, 68 % du côté difficile de la zone et 83 % du côté facile. (C’est le
+soit 85 % sur la cible, 79 % du côté difficile de la zone et 89 % du côté facile. (C’est le
 [résultat attendu](/docs/rating#glicko-2-step-by-step) $E$ avec $g = 1$.)
+
+**Au premier essai, vous en trouvez moins : environ 68 à 73 %**, quand les phrases ont une traduction. Un trou que vous ne
+trouvez qu’avec elle ne coûte rien, donc votre niveau s’établit plus haut que ne le voudraient vos premiers essais seuls :
+d’environ 120 points, si la moitié des trous d’abord manqués sont ensuite trouvés. Cette moitié est une supposition, pas une mesure.
+Sans traductions, vous trouvez 75 à 83 % des trous une fois votre niveau établi.
 
 **Le niveau abaissé ne sert qu’à choisir le trou.** Ce que vaut un exercice est calculé avec votre vrai niveau $r$, jamais avec
 $r_\text{cible}$ : voir [les exemples chiffrés](/docs/rating#once-your-level-is-settled).
@@ -198,15 +205,15 @@ Vous jouez, dans cet ordre :
    *Comment un trou est fait*), à un endroit où la phrase n’a jamais eu de trou.
 3. **Ce qu’il y a de plus proche**, trou enregistré ou nouveau, quand il n’y a rien du tout dans votre zone.
 
-La longueur d’un nouveau trou suit donc votre niveau. Sur des phrases françaises ordinaires, sans difficulté indiquée :
+La longueur d’un nouveau trou suit donc votre niveau. Sur des phrases françaises ordinaires, dont rien ne dit la difficulté :
 
 | Niveau | 1 lettre | 2 | 3 | 4 ou plus | cachant la première lettre |
 |---|---|---|---|---|---|
-| 200 | 92 % | 8 % | 0 % | 0 % | 24 % |
-| 300 | 0 % | 74 % | 24 % | 3 % | 21 % |
-| 400 | 0 % | 20 % | 46 % | 34 % | 30 % |
-| 500 | 0 % | 0 % | 10 % | 90 % | 42 % |
-| 600 | 0 % | 0 % | 0 % | 100 % | 49 % |
+| 300 | 92 % | 8 % | 0 % | 0 % | 24 % |
+| 400 | 0 % | 73 % | 24 % | 3 % | 21 % |
+| 500 | 0 % | 19 % | 46 % | 35 % | 30 % |
+| 600 | 0 % | 0 % | 10 % | 90 % | 42 % |
+| 700 | 0 % | 0 % | 0 % | 100 % | 49 % |
 
 Un seul exercice déplace beaucoup un nouveau trou, souvent hors de votre zone : il sert alors à des personnes d’un autre
 niveau. Chaque phrase rassemble ainsi des trous de difficultés variées.
@@ -257,15 +264,21 @@ exactement son but.
 Le serveur cherche une phrase dans cet ordre, et s’arrête à la première qu’il trouve :
 
 1. **Une phrase avec un trou pertinent** : celle dont le trou a été le plus joué ; à égalité, le hasard décide.
-2. **Une phrase où l’on peut faire un nouveau trou dans votre zone.** D’abord, au hasard, une phrase qui n’a aucun trou
+2. **Une phrase sans trou dont la difficulté propre est proche de votre cible**, à {{LEARNING_SETTINGS.nearSentence}} points au
+   plus, la plus proche d’abord (les trous rejetés ne comptent pas). C’est la difficulté autour de laquelle
+   [partent les nouveaux trous](#starting-difficulty) : celle que donnent ses votes, sinon son corpus. Une phrase dont rien ne dit
+   la difficulté n’en fait pas partie.
+3. **Une phrase où l’on peut faire un nouveau trou dans votre zone.** D’abord, au hasard, une phrase qui n’a aucun trou
    dans votre zone (les trous rejetés ne comptent pas) ; quand toutes en ont, une de celles qui en ont le moins. Le but est
    d’obtenir le plus de trous pertinents possible de chaque phrase.
-3. **La plus proche**, quand aucune phrase n’a rien dans votre zone : 50 phrases proches de votre cible sont comparées, et
+4. **La plus proche**, quand aucune phrase n’a rien dans votre zone : 50 phrases proches de votre cible sont comparées, et
    celle qui a le trou le plus proche est donnée.
 
-À l’étape 2, une phrase trop facile ou trop difficile pour donner un trou dans votre zone est laissée de côté : le hasard ne
-choisit donc que parmi les autres. Tirées au hasard sans regarder leur difficulté, les phrases ne laisseraient à une
-personne qui débute que 49 % de bonnes réponses.
+À l’étape 3, une phrase trop facile ou trop difficile pour donner un trou dans votre zone est laissée de côté : le hasard ne
+choisit donc que parmi les autres.
+
+L’étape 2 date du 24 décembre 2026, tout comme la cible à {{LEARNING_SETTINGS.targetOffset}} points sous votre niveau : elle était
+à 200 avant.
 
 Une phrase qui vous a été donnée est mise de côté pendant {{LEARNING_SETTINGS.recentWindow}} exercices, ou pendant moitié
 moins d’exercices que la langue n’a de phrases quand cela fait moins : 30 pour un corpus de 60. Si rien d’autre ne peut être
@@ -280,17 +293,23 @@ Les phrases sont les versions actuelles de celles des corpus certifiés.
 
 Tout le monde commence à {{GLICKO2.learnerRating}} : il vaut mieux commencer par réussir. Une simulation dans les tests
 (`apps/api/src/learning/levels.test.ts`) fait jouer à partir de là des personnes de plusieurs vrais niveaux, 40 pour chacun,
-dans une langue qui a des trous éprouvés à tous les niveaux :
+dans une langue qui a des trous éprouvés à tous les niveaux. La réussite est celle du premier essai, et la moitié des trous
+manqués sont ensuite trouvés avec la traduction :
 
 | Vrai niveau | Réussite sur les 10 premiers exercices | Reste entre 65 % et 85 % à partir d’environ | Réussite après l’exercice 100 |
 |---|---|---|---|
-| 200 | 70 % | les premiers exercices | 73 % |
-| 500 | 82 % | les premiers exercices | 75 % |
-| 900 | 92 % | les premiers exercices | 74 % |
-| 1300 | 99 % | l’exercice 10 | 74 % |
+| 200 | 72 % | les premiers exercices | 71 % |
+| 500 | 84 % | les premiers exercices | 72 % |
+| 900 | 98 % | les premiers exercices | 71 % |
+| 1300 | 100 % | l’exercice 10 | 72 % |
+
+Là où aucun trou n’a encore été joué, mais où la difficulté des phrases est connue, la réussite peut descendre entre 55 et 65 %
+entre les exercices 10 et 50, tant que le niveau trouvé grâce aux premières bonnes réponses est trop haut ; elle remonte ensuite.
+Si l’on trouvait avec la traduction bien plus de trous que supposé, 70 % de ceux qu’on a manqués, le premier essai ne
+réussirait que 56 à 63 % du temps.
 
 Il faut pour cela des trous au niveau de la personne. Dans une langue que personne n’a encore jouée, et dont le corpus ne
-donne pas de difficultés, tous les nouveaux trous partent bas : une personne de bon niveau réussit presque à chaque fois,
+donne pas de difficultés et les phrases n’ont pas de votes, tous les nouveaux trous partent bas : une personne de bon niveau réussit presque à chaque fois,
 jusqu’à ce que des trous plus difficiles soient connus.
 
 Les exercices ordinaires puisent dans tous les corpus **certifiés** qui ont la langue que vous étudiez, y compris les phrases

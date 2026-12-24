@@ -36,13 +36,14 @@ test("rounds through the routes, on a small and a large corpus", { skip: !proces
   const db = system.database(name);
   await ensureLearningCollections(db);
   await ensureCorpusCollections(db);
-  for (const [id, language, n] of [["small", "fr", 60], ["large", "fr-ca", 2000]] as const) {
+  for (const [id, language, n] of [["small", "fr", 60], ["large", "fr-ca", 2000], ["voted", "fr-be", 60]] as const) {
     await writeCorpus(db, {
       manifest: {
         format: 1, id, title: id, summary: "s", citation: "c", version: "1.0.0", sourceLanguage: language, addresses: n,
         plugin: { id: `p-${id}`, title: id, summary: "s", visibility: "public", price: null }, files: { [language]: `${language}.jsonl` },
       },
-      lines: new Map([[language, lines(n, id === "large")]]),
+      // The corpus says that all of `voted` are far too hard for a new learner.
+      lines: new Map([[language, id === "voted" ? lines(n, false).map((l) => ({ ...l, difficulty: 900 })) : lines(n, id === "large")]]),
     }, { ownerDID: `did:plc:${"a".repeat(24)}`, certified: true, now: "2026-12-23T00:00:00.000Z" });
   }
 
@@ -114,6 +115,31 @@ test("rounds through the routes, on a small and a large corpus", { skip: !proces
     assert.ok(near / (3 * rounds) > 0.8 && failed > 0 && draws > 0);
     assert.ok(relevant.every((x, i) => i === 0 || x > relevant[i - 1]!), `${relevant}`);
   }
+
+  await t.test("a sentence without a gap, rated by its voters near the target, comes first, and its gap starts around that rating", async () => {
+    const language = "fr-be";
+    const target = learnerTarget(300);
+    const voters = { 7: target + 85, 8: target + 40, 9: target + 95 };
+    for (const [address, difficulty] of Object.entries(voters))
+      await db.collection("sentenceVersions").save({ _key: `voted.${language}.${address}`, corpus: "voted", language, address: Number(address), difficulty, versions: [] });
+    const { secret } = await call<LearnerSessionResponse>("", "POST", "/sessions");
+    const next = () => call<NextItemResponse>(secret, "GET", `/next?language=${language}`);
+    const first = await next();
+    assert.deepEqual([first.item.origin?.address, first.item.difficulty, first.exercise], [8, voters[8], null]);
+
+    const pick = chooseGap(first.item, [], target, first.lately, rng)!;
+    assert.ok("gap" in pick && inRange(gapStart(first.item.text, language, pick.gap, first.item.difficulty)!, target));
+    const res = await call<AttemptResponse>(secret, "POST", "/attempts", { item: { kind: "segment", key: first.item.key }, proposal: pick.gap, answer: "zzzz", try: 1, hintShown: false });
+    assert.equal(res.mask.before.r, gapStart(first.item.text, language, pick.gap, voters[8]), "the server starts the gap where the browser placed it");
+
+    // Later votes move the sentence, never a gap already played; a sentence that has one is no longer among those without.
+    const stored = await db.collection("exercises").document(`s:${first.item.key}`);
+    await db.collection("sentenceVersions").update(`voted.${language}.8`, { difficulty: target + 10 });
+    const { secret: other } = await call<LearnerSessionResponse>("", "POST", "/sessions");
+    const second = await call<NextItemResponse>(other, "GET", `/next?language=${language}`);
+    assert.equal(second.item.origin?.address, 7, "the next one within 90 points");
+    assert.deepEqual(await db.collection("exercises").document(`s:${first.item.key}`), stored);
+  });
 
   await t.test("a miss gives a second try with the translation: found then, no points; missed again, the level goes down and the gap's up", async () => {
     const { secret } = await call<LearnerSessionResponse>("", "POST", "/sessions");

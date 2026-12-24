@@ -51,7 +51,7 @@ import {
 } from "@leksis/types";
 import { courseAccess, practicePool, practiceSegments } from "../courses/read";
 import { contestOutcome, contestReason, SENTENCE_KEPT } from "./contest";
-import { databaseSentences, drawSentence, withDrafts, latelyIn, playedLately, recentLimit } from "./draw";
+import { databaseSentences, drawSentence, ownRating, withDrafts, latelyIn, playedLately, recentLimit } from "./draw";
 import { thinHistory } from "./history";
 import { newPart, progressOf, takeUp } from "./progress";
 import { checkProposal, fitsRules, maskId, nextState, scoreAnswer, summarize } from "./masks";
@@ -234,9 +234,12 @@ export class LearningService {
     if (!ref || (ref.kind !== "segment" && ref.kind !== "entry") || typeof ref.key !== "string" || !ITEM_KEY.test(ref.key))
       throw new LearnError(400, "invalid item");
     if (ref.kind === "segment") {
-      const s = (await this.db.collection("segments").document(ref.key, { graceful: true })) as {
-        text: string; language: string; current: boolean; origin: { corpus: string; address: number }; difficulty?: number;
-      } | null;
+      const cursor = await this.db.query(aql`
+        LET s = DOCUMENT("segments", ${ref.key}) FILTER s != null
+        RETURN { text: s.text, language: s.language, current: s.current, origin: s.origin, difficulty: ${ownRating} }`);
+      const s = (await cursor.next()) as {
+        text: string; language: string; current: boolean; origin: { corpus: string; address: number }; difficulty: number | null;
+      } | undefined;
       if (!s || (!s.current && !replaced)) throw new LearnError(404, "segment not found");
       if (!(await this.certifiedCorpora()).includes(s.origin.corpus)) throw new LearnError(403, "segment is not in a certified corpus");
       return { kind: "segment", key: ref.key, language: s.language, text: s.text, origin: { corpus: s.origin.corpus, address: s.origin.address }, difficulty: s.difficulty };
