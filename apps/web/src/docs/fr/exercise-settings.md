@@ -341,10 +341,14 @@ deuxième essai qui valait un demi-point.
 - Un niveau par **langue étudiée**, et non par couple de langue étudiée et de langue d’aide.
 - Un clavier à l’écran est proposé pour les langues qui ont une disposition (ukrainien, russe, français et breton pour
   l’instant), et pour toute langue dont la fiche déclare son propre clavier.
+- Toute personne qui a un compte peut écrire les claviers d’une langue, ou les corriger : dans le dictionnaire, sur la page de
+  la langue, « Modifier les claviers à l’écran ». Chaque ligne écrite est une rangée de touches, avec une espace entre deux
+  touches. Une langue peut en avoir quatre ; Jouer affiche le premier.
 - Sur un ordinateur, il s’affiche tout de suite. Sur un écran tactile, le clavier de l’appareil passe en premier : touchez la
   phrase pour l’ouvrir. Le nôtre reste fermé jusqu’à ce que vous le demandiez, ce qui est retenu pour cette langue sur cet
   appareil ; les deux ne s’affichent jamais ensemble.
 - Quand les lettres tapées viennent d’un autre alphabet que celui de la phrase, la page explique comment changer de clavier,
   et propose le nôtre si la langue en a un.
 - Votre navigateur garde trois exercices prêts par langue. Si la connexion est coupée, vous continuez à jouer avec eux, et vos
-  réponses sont envoyées quand elle revient.
+  réponses sont envoyées quand elle revient. Il garde aussi le dernier clavier avec lequel vous avez joué dans chacune de vos dix
+  dernières langues, et le remplace quand il a changé.

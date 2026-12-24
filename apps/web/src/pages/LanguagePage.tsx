@@ -15,6 +15,7 @@ import { ActivityGrid } from "../components/ActivityGrid";
 import { endonym, endonymIn } from "../lib/language-names";
 import { GrammarBindingDialog } from "../components/GrammarBindingDialog";
 import { LabelShelf } from "../components/LabelShelf";
+import { KeyboardsDialog } from "../components/KeyboardsDialog";
 import { LanguageRecordDialog, type LanguageRecordMode } from "../components/LanguageRecordDialog";
 import { LanguageSearchBar } from "../components/LanguageSearchBar";
 import { SourceEditorDialog } from "../components/SourceEditorDialog";
@@ -94,6 +95,7 @@ export function LanguagePage({ tag, languages, onOpenEntry }: LanguagePageProps)
   const [codesOpen, setCodesOpen] = useState(false);
   /** The binding editor — this language's own grammar declaration. */
   const [grammarOpen, setGrammarOpen] = useState(false);
+  const [keyboardsOpen, setKeyboardsOpen] = useState(false);
   // A row with no `long` is a tag entries use that nothing has named here yet:
   // the naming worklist, kept out of the shelf proper.
   const unboundTags = labels.filter((a) => a.long === undefined && a.tag !== undefined);
@@ -120,6 +122,7 @@ export function LanguagePage({ tag, languages, onOpenEntry }: LanguagePageProps)
     setRecord(null);
     setDialog(null);
     setCodesOpen(false);
+    setKeyboardsOpen(false);
     setTodoOpen(false);
 
     (async () => {
@@ -242,6 +245,7 @@ export function LanguagePage({ tag, languages, onOpenEntry }: LanguagePageProps)
   function onPublished(uri: string) {
     setDialog(null);
     setCodesOpen(false);
+    setKeyboardsOpen(false);
     setSyncingURI(uri);
   }
 
@@ -360,7 +364,7 @@ export function LanguagePage({ tag, languages, onOpenEntry }: LanguagePageProps)
 
           {/* What a contributor can do to this language's own record. Visible
               logged out, and prompting — see `guarded`. */}
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <div className="mt-3 grid gap-3 sm:grid-cols-3">
             <button
               type="button"
               onClick={guarded(t("auth.reasonLanguage"), openEditRecord)}
@@ -381,6 +385,18 @@ export function LanguagePage({ tag, languages, onOpenEntry }: LanguagePageProps)
               <p className="mt-1 text-xs text-content-muted">
                 {t("languagePage.codesCardHint", { language: languageName })}
               </p>
+            </button>
+            {/* Not while a version published from here is on its way to the index: this one would start from the version before
+                it. `aria-disabled` keeps the focus the closing window gives back. */}
+            <button
+              type="button"
+              onClick={syncingURI === null ? guarded(t("auth.reasonKeyboards"), () => setKeyboardsOpen(true)) : undefined}
+              disabled={record === null}
+              aria-disabled={syncingURI !== null}
+              className="rounded-lg border bg-surface p-4 text-left hover:border-primary disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+            >
+              <p className="text-sm font-medium text-content">{t("keyboards.card")}</p>
+              <p className="mt-1 text-xs text-content-muted">{t("keyboards.cardHint")}</p>
             </button>
           </div>
 
@@ -567,6 +583,10 @@ export function LanguagePage({ tag, languages, onOpenEntry }: LanguagePageProps)
             </p>
           </footer>
         </article>
+      )}
+
+      {keyboardsOpen && (
+        <KeyboardsDialog tag={tag} languageName={languageName} onClose={() => setKeyboardsOpen(false)} onPublished={onPublished} />
       )}
 
       {/* The parked-relations queue. A parked relation lists on BOTH sides'

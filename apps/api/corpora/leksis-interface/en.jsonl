@@ -1912,3 +1912,33 @@
 {"address":2022,"text":"{{count}} learners","label":"learners.count_two","tags":["plural:two"]}
 {"address":2023,"text":"{{count}} learners","label":"learners.count_few","tags":["plural:few"]}
 {"address":2024,"text":"{{count}} learners","label":"learners.count_many","tags":["plural:many"]}
+{"address":2025,"text":"A language's keyboards are part of its record, which you publish under your name. Connect an account to edit them.","label":"auth.reasonKeyboards"}
+{"address":2026,"text":"Edit the on-screen keyboards","label":"keyboards.card"}
+{"address":2027,"text":"The keys Play offers to write this language.","label":"keyboards.cardHint"}
+{"address":2028,"text":"On-screen keyboards: {{language}}","label":"keyboards.title"}
+{"address":2029,"text":"The keys Play offers to write this language. If there are several keyboards, Play shows the first. Publishing writes a new version of the language's record on your own PDS; the rest of the record is kept.","label":"keyboards.intro"}
+{"address":2030,"text":"One line per row, from the top. Put a space between two keys. A key can hold several letters, like c'h. The first key of a line is on the left of the keyboard, in every script. The space, delete and Enter keys are added by themselves.","label":"keyboards.keysNote"}
+{"address":2031,"text":"No keyboard here yet. Play uses the one built into Leksis if there is one, or the device's.","label":"keyboards.none"}
+{"address":2032,"text":"Keyboard {{n}}","label":"keyboards.number"}
+{"address":2033,"text":"shown in Play","label":"keyboards.first"}
+{"address":2034,"text":"Name, in the language itself (optional)","label":"keyboards.name"}
+{"address":2035,"text":"Keys","label":"keyboards.keys"}
+{"address":2036,"text":"Preview","label":"keyboards.preview"}
+{"address":2037,"text":"Add a keyboard","label":"keyboards.add"}
+{"address":2038,"text":"{{max}} keyboards at most.","label":"keyboards.most"}
+{"address":2039,"text":"Move keyboard {{n}} up","label":"keyboards.up"}
+{"address":2040,"text":"Move keyboard {{n}} down","label":"keyboards.down"}
+{"address":2041,"text":"Remove","label":"keyboards.remove"}
+{"address":2042,"text":"Remove keyboard {{n}}","label":"keyboards.removeLabel"}
+{"address":2043,"text":"Now keyboard {{n}}.","label":"keyboards.moved"}
+{"address":2044,"text":"Keyboard {{n}} removed. Nothing changes for others until you publish.","label":"keyboards.removed"}
+{"address":2045,"text":"The name is too long: {{max}} characters at most.","label":"keyboards.problem.nameTooLong"}
+{"address":2046,"text":"This keyboard has no key yet. Write some, or remove it.","label":"keyboards.problem.noKey"}
+{"address":2047,"text":"{{n}} rows: {{max}} at most.","label":"keyboards.problem.tooManyRows"}
+{"address":2048,"text":"Row {{row}} has {{n}} keys: {{max}} at most.","label":"keyboards.problem.tooManyKeys"}
+{"address":2049,"text":"Row {{row}} has the key “{{key}}” twice.","label":"keyboards.problem.keyTwice"}
+{"address":2050,"text":"Row {{row}} is too long: make its keys shorter.","label":"keyboards.problem.rowTooLong"}
+{"address":2051,"text":"Somebody changed these keyboards while you were editing. Copy what you want to keep, close this window and open it again to start from theirs.","label":"keyboards.stale"}
+{"address":2052,"text":"Your changes are not published.","label":"keyboards.leave"}
+{"address":2053,"text":"Close without publishing","label":"keyboards.leaveConfirm"}
+{"address":2054,"text":"Keep editing","label":"keyboards.stay"}

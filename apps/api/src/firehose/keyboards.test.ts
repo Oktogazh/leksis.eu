@@ -13,4 +13,6 @@ test("well-formed keyboards pass, others refuse the record", () => {
 test("the lexicon says the same limits", () => {
   const { defs } = JSON.parse(readFileSync(new URL("../../../../lexicons/eu.leksis.language.json", import.meta.url), "utf-8"));
   assert.deepEqual([defs.main.record.properties.keyboards.maxLength, defs.keyboard.properties.rows.maxLength], [L.keyboards, L.rows]);
+  const { name, rows } = defs.keyboard.properties;
+  assert.deepEqual([name.maxGraphemes, name.maxLength, rows.items.maxGraphemes, rows.items.maxLength], [L.nameCharacters, L.bytes, L.rowCharacters, L.bytes]);
 });

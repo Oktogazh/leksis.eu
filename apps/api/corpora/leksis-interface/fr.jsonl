@@ -1787,3 +1787,33 @@
 {"address":2019,"text":"Seules les {{n}} dernières personnes venues sont affichées.","from":"en","sourceHash":"3d1c8e0eb4","state":"to-verify"}
 {"address":2020,"text":"Vous seul voyez cette page. Une personne a un nom ici si elle l’a accepté. Les autres ont un numéro, et un niveau arrondi à 50 ; qui utilise plusieurs appareils peut compter plusieurs fois. Les jours sont en temps universel (UTC).","from":"en","sourceHash":"633e8f662e","state":"to-verify"}
 {"address":2024,"text":"{{count}} d’apprenants","from":"en","sourceHash":"c074c56570","state":"to-verify"}
+{"address":2025,"text":"Les claviers d’une langue font partie de sa fiche, que vous publiez à votre nom. Connectez un compte pour les modifier.","from":"en","sourceHash":"90958714f5","state":"to-verify"}
+{"address":2026,"text":"Modifier les claviers à l’écran","from":"en","sourceHash":"9495727c01","state":"to-verify"}
+{"address":2027,"text":"Les touches que Jouer propose pour écrire cette langue.","from":"en","sourceHash":"63decc7a33","state":"to-verify"}
+{"address":2028,"text":"Claviers à l’écran : {{language}}","from":"en","sourceHash":"5fe9647cfc","state":"to-verify"}
+{"address":2029,"text":"Les touches que Jouer propose pour écrire cette langue. S’il y a plusieurs claviers, Jouer affiche le premier. Publier écrit une nouvelle version de la fiche de la langue sur votre PDS ; le reste de la fiche est conservé.","from":"en","sourceHash":"3d4ad0e12e","state":"to-verify"}
+{"address":2030,"text":"Une ligne par rangée, en partant du haut. Mettez une espace entre deux touches. Une touche peut écrire plusieurs lettres, comme ch. La première touche d’une ligne est à gauche du clavier, dans toutes les écritures. Les touches espace, effacer et Entrée s’ajoutent d’elles-mêmes.","from":"en","sourceHash":"2027cb6404","state":"to-verify"}
+{"address":2031,"text":"Pas encore de clavier ici. Jouer utilise celui intégré à Leksis s’il y en a un, sinon celui de l’appareil.","from":"en","sourceHash":"3cd36ff421","state":"to-verify"}
+{"address":2032,"text":"Clavier {{n}}","from":"en","sourceHash":"1f773a7d1f","state":"to-verify"}
+{"address":2033,"text":"affiché dans Jouer","from":"en","sourceHash":"504c667f16","state":"to-verify"}
+{"address":2034,"text":"Nom, dans la langue elle-même (facultatif)","from":"en","sourceHash":"70854da55e","state":"to-verify"}
+{"address":2035,"text":"Touches","from":"en","sourceHash":"f0d66a79c1","state":"to-verify"}
+{"address":2036,"text":"Aperçu","from":"en","sourceHash":"324b134f57","state":"to-verify"}
+{"address":2037,"text":"Ajouter un clavier","from":"en","sourceHash":"969cedf7e6","state":"to-verify"}
+{"address":2038,"text":"{{max}} claviers au plus.","from":"en","sourceHash":"847193d56f","state":"to-verify"}
+{"address":2039,"text":"Monter le clavier {{n}}","from":"en","sourceHash":"ca4192043b","state":"to-verify"}
+{"address":2040,"text":"Descendre le clavier {{n}}","from":"en","sourceHash":"b14e0e0eb6","state":"to-verify"}
+{"address":2041,"text":"Retirer","from":"en","sourceHash":"c3812fc4ac","state":"to-verify"}
+{"address":2042,"text":"Retirer le clavier {{n}}","from":"en","sourceHash":"550daeb7ae","state":"to-verify"}
+{"address":2043,"text":"C’est maintenant le clavier {{n}}.","from":"en","sourceHash":"5d612e8939","state":"to-verify"}
+{"address":2044,"text":"Clavier {{n}} retiré. Rien ne change pour les autres tant que vous n’avez pas publié.","from":"en","sourceHash":"f07dc105f0","state":"to-verify"}
+{"address":2045,"text":"Le nom est trop long : {{max}} caractères au plus.","from":"en","sourceHash":"a4427fde31","state":"to-verify"}
+{"address":2046,"text":"Ce clavier n’a pas encore de touche. Écrivez-en, ou retirez-le.","from":"en","sourceHash":"4396625475","state":"to-verify"}
+{"address":2047,"text":"{{n}} rangées : {{max}} au plus.","from":"en","sourceHash":"e289c8780e","state":"to-verify"}
+{"address":2048,"text":"La rangée {{row}} a {{n}} touches : {{max}} au plus.","from":"en","sourceHash":"42cc516a88","state":"to-verify"}
+{"address":2049,"text":"La rangée {{row}} a deux fois la touche « {{key}} ».","from":"en","sourceHash":"21caf140a0","state":"to-verify"}
+{"address":2050,"text":"La rangée {{row}} est trop longue : raccourcissez ses touches.","from":"en","sourceHash":"c3b9d365e9","state":"to-verify"}
+{"address":2051,"text":"Quelqu’un a changé ces claviers pendant que vous les modifiiez. Copiez ce que vous voulez garder, fermez cette fenêtre et rouvrez-la pour partir des siens.","from":"en","sourceHash":"2712776bc6","state":"to-verify"}
+{"address":2052,"text":"Vos modifications ne sont pas publiées.","from":"en","sourceHash":"cb62f8319f","state":"to-verify"}
+{"address":2053,"text":"Fermer sans publier","from":"en","sourceHash":"f766ec0641","state":"to-verify"}
+{"address":2054,"text":"Continuer à modifier","from":"en","sourceHash":"e76fd2add0","state":"to-verify"}

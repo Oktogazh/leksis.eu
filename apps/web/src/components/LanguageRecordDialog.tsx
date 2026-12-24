@@ -159,7 +159,11 @@ export function LanguageRecordDialog({
     const merged: LanguageTranslation[] = record.translations
       .filter((tr) => !edits.has(tr.languageID) && !blanked.has(tr.languageID))
       .concat(
-        [...edits].map(([languageID, translation]) => ({ languageID, translation })),
+        [...edits].map(([languageID, translation]) => ({
+          ...record.translations.find((tr) => tr.languageID === languageID),
+          languageID,
+          translation,
+        })),
       );
 
     setSubmitting(true);

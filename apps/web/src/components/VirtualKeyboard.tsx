@@ -18,14 +18,14 @@ export function VirtualKeyboard({
   onHide: () => void;
 }) {
   const { t } = useTranslation();
-  const key = "h-10 min-w-0 flex-1 rounded-md bg-surface-muted text-lg text-content shadow-sm active:bg-primary active:text-primary-fg";
+  const key = "h-10 min-w-0 flex-1 overflow-x-clip rounded-md bg-surface-muted text-lg text-content shadow-sm active:bg-primary active:text-primary-fg";
   const keep = (e: React.MouseEvent) => e.preventDefault();
   return (
     <div role="group" aria-label={t("learn.keyboard")} lang={language} className="select-none space-y-1.5 rounded-xl border bg-surface p-2">
       {layout.map((row, i) => (
         <div key={i} className="mx-auto flex max-w-xl gap-1">
-          {row.map((k) => (
-            <button key={k} type="button" tabIndex={-1} onMouseDown={keep} onClick={() => onKey(k)} className={key}>
+          {row.map((k, j) => (
+            <button key={j} type="button" tabIndex={-1} onMouseDown={keep} onClick={() => onKey(k)} className={key}>
               {k}
             </button>
           ))}

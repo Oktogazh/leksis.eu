@@ -415,16 +415,18 @@ export async function fetchLanguageRecord(
       }
       const languageID = normalizeLanguageTag(entry.languageID);
       if (!isValidLanguageTag(languageID) || entry.translation.trim() === "") continue;
-      translations.push({ languageID, translation: entry.translation });
+      translations.push({ ...entry, languageID, translation: entry.translation });
     }
   }
 
   return {
+    // What this version does not know stays too: the editors write the record back whole.
+    ...r,
     $type: LEKSIS_LANGUAGE_COLLECTION,
     tag,
     translations,
     ...(r.grammar !== undefined ? { grammar: r.grammar as Grammar } : {}),
-    // As they stand: the editors write the record back whole. Play checks them before showing one.
+    // As they stand: Play checks them before showing one.
     ...(r.keyboards !== undefined ? { keyboards: r.keyboards as LanguageKeyboard[] } : {}),
     createdAt: typeof r.createdAt === "string" ? r.createdAt : "",
   };

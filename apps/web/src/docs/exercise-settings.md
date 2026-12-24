@@ -341,10 +341,14 @@ a point.
 - One rating per **studied language**, not per pair of studied and hint languages.
 - A virtual keyboard is offered for languages that have a layout (Ukrainian, Russian, French
   and Breton for now), and for any language whose record declares its own keyboard.
+- Anyone with an account can write a language's keyboards, or correct them: in the dictionary, on the page of the
+  language, "Edit the on-screen keyboards". Each line you write is a row of keys, with a space between two keys. A language
+  can have four; Play shows the first.
 - On a computer it shows at once. On a touch screen the device's own keyboard comes first: tap the
   sentence to open it. Ours stays closed until you ask for it, which is remembered for that language on that
   device; the two never show together.
 - When the letters typed are from another alphabet than the sentence, the page says how to change keyboard,
   and offers ours if the language has one.
 - Your browser keeps three ready rounds per language. If the network drops, you keep
-  playing from them, and your answers are sent when it comes back.
+  playing from them, and your answers are sent when it comes back. It also keeps the last keyboard you played with in
+  each of your last ten languages, and replaces it when it has changed.

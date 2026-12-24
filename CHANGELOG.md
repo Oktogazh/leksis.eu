@@ -90,6 +90,19 @@ unharmed.
   by themselves at the deploy. No name is carried over from anything agreed before.
 - The docs explain it (Learning with a course, Building a course, Philosophy), in English and French. Interface corpus 1.40.0.
 
+### A language's keyboards, edited in the app and kept for playing offline
+
+- **"Edit the on-screen keyboards" on a language's page**, for anyone with an account, like its names and its grammar: up to four
+  keyboards, named, ordered and removed; each line of text is a row of keys, with a space between two keys, and the keyboard shows below as
+  Play draws it. What the record would not allow is said row by row before publishing. Closing with changes asks first.
+- **Publishing changes the keyboards only**: the record is read again just before, so that names and grammar published meanwhile stay, and
+  keyboards somebody else changed meanwhile are never written over.
+- **Editing a language no longer drops what this version of the app does not know of its record**, whether its names, its grammar or its
+  keyboards are edited.
+- **The keyboard of the last ten languages played stays on the device**, for playing offline. It is replaced when it has changed, and goes when the
+  language no longer has one.
+- The lexicon does not change. The docs explain it (The settings), in English and French. Interface corpus 1.41.0.
+
 ### The API
 
 - **Choosing a sentence is quicker on large corpora**: what is left to do is kept in memory, and a call never rates a whole corpus. On 2,000

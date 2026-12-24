@@ -15,8 +15,11 @@ export interface LanguageKeyboard {
   rows: string[];
 }
 
-/** What the lexicon allows; `keys` is the most a phone can show in one row. */
-export const KEYBOARD_LIMITS = { keyboards: 4, rows: 8, keys: 16 } as const;
+/**
+ * What the lexicon allows; `keys` is the most a phone can show in one row. A name and a row also have a length, in
+ * characters and in bytes of UTF-8: the editor holds to it, `isValidKeyboards` leaves it to the lexicon.
+ */
+export const KEYBOARD_LIMITS = { keyboards: 4, rows: 8, keys: 16, nameCharacters: 64, rowCharacters: 128, bytes: 640 } as const;
 
 /** Whether a record's `keyboards` can be shown as they are. Absent is not asked here. */
 export function isValidKeyboards(value: unknown): value is LanguageKeyboard[] {
