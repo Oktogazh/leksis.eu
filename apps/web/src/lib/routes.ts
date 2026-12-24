@@ -1,4 +1,4 @@
-import { normalizeLanguageTag, normalizeOclc, type SentenceFilter } from "@leksis/types";
+import { normalizeLanguageTag, normalizeOclc } from "@leksis/types";
 
 // Path-based routing: one canonical URL per resource page — /entry/<key>,
 // /language/<tag> — while the query string stays reserved for parameterized
@@ -46,17 +46,38 @@ export type Section =
   | { kind: "preview"; plugin: string; page: PreviewKind; lesson: string | null; revision?: number }
   /** `language`: the one whose sentences are listed. */
   | { kind: "corpus"; key: string; language: string | null }
-  /** Translating a corpus into a language, one sentence at a time. */
-  | { kind: "translate"; corpus: string; language: string }
+  /** Translating (ADR-0029): the home, or one of its three pages in a language. */
+  | TranslateSection
   /** `page` is a docs page slug; null opens the first page. */
   | { kind: "docs"; page: string | null }
   | { kind: "dictionary" };
+
+export const TRANSLATE_TABS = ["write", "judge", "yours"] as const;
+export type TranslateTab = (typeof TRANSLATE_TABS)[number];
+
+export interface TranslateSection {
+  kind: "translate";
+  /** Null: the home. */
+  tab: TranslateTab | null;
+  /** Null on the home alone: nothing chosen. */
+  language: string | null;
+  /** Null: every corpus together. */
+  corpus: string | null;
+  /** The sentence open; null: the page chooses one. */
+  sentence: { corpus: string; address: number } | null;
+  /** Write: the field holds the text there is, to correct it. */
+  fix: boolean;
+  /** Judge: one's own text was just sent, so writing another comes first. */
+  sent: boolean;
+}
 
 /**
  * The pages of a preview: the course on its plugin's page, the course in Learn, a lesson, the practice of
  * its lessons, and Play at large, which holds nothing of the course.
  */
 export type PreviewKind = "course" | "learn" | "lesson" | "practice" | "play";
+
+const isAddress = (n: number): boolean => Number.isSafeInteger(n) && n > 0;
 
 export function sectionFromLocation(): Section {
   const segments = window.location.pathname.split("/").filter((s) => s !== "");
@@ -89,8 +110,27 @@ export function sectionFromLocation(): Section {
     if (page === "lesson" && lesson) return { ...of, page, lesson: decodeURIComponent(lesson) };
     return { ...of, page: page === "learn" || page === "practice" || page === "play" ? page : "course", lesson: null };
   }
+  // /corpus/<corpus>/translate/<language>?n=&filter= is the address it had until v0.40.0.
   if (head === "corpus" && segments.length === 4 && segments[2] === "translate") {
-    return { kind: "translate", corpus: decodeURIComponent(second!), language: normalizeLanguageTag(decodeURIComponent(segments[3]!)) };
+    const query = new URLSearchParams(window.location.search);
+    const [corpus, address] = [decodeURIComponent(second!), Number(query.get("n"))];
+    return {
+      kind: "translate", tab: ["to-verify", "disputed"].includes(query.get("filter") ?? "") ? "judge" : "write", language: normalizeLanguageTag(decodeURIComponent(segments[3]!)), corpus,
+      sentence: isAddress(address) ? { corpus, address } : null, fix: false, sent: false,
+    };
+  }
+  if (head === "translate") {
+    const query = new URLSearchParams(window.location.search);
+    const tab = TRANSLATE_TABS.find((x) => x === segments[2]);
+    if (!tab || segments.length > 3) {
+      const language = second ? decodeURIComponent(second) : query.get("l");
+      return { kind: "translate", tab: null, language: language && normalizeLanguageTag(language), corpus: null, sentence: null, fix: false, sent: false };
+    }
+    const n = /^([a-z0-9][a-z0-9-]{0,63})\.(\d+)$/.exec(query.get("n") ?? "");
+    return {
+      kind: "translate", tab, language: normalizeLanguageTag(decodeURIComponent(second!)), corpus: query.get("corpus"),
+      sentence: n && isAddress(Number(n[2])) ? { corpus: n[1]!, address: Number(n[2]) } : null, fix: query.has("fix"), sent: query.has("sent"),
+    };
   }
   if (head === "corpus" && segments.length === 2) {
     return { kind: "corpus", key: decodeURIComponent(second!), language: new URLSearchParams(window.location.search).get("l") };
@@ -113,11 +153,13 @@ export const previewPath = (plugin: string, page: PreviewKind = "course", lesson
   `${revision === undefined ? `${pluginPath(plugin)}/preview` : `${versionsPath(plugin)}/${revision}`}${page === "course" ? "" : `/${page}`}${lesson ? `/${encodeURIComponent(lesson)}` : ""}${typeof second === "number" ? `#${second}` : ""}`;
 export const corpusPath = (key: string, language?: string | null): string =>
   `/corpus/${encodeURIComponent(key)}${language ? `?l=${encodeURIComponent(language)}` : ""}`;
-/** `address`: open at this sentence. `filter`: which sentences follow it, those to translate by default. */
-export const translatePath = (corpus: string, language: string, address?: number | null, filter: SentenceFilter = "to-translate"): string => {
-  const query = [...(address ? [`n=${address}`] : []), ...(filter === "to-translate" ? [] : [`filter=${filter}`])].join("&");
-  return `/corpus/${encodeURIComponent(corpus)}/translate/${encodeURIComponent(language)}${query ? `?${query}` : ""}`;
-};
+export const translateHomePath = (language?: string | null): string => (language ? `/translate?l=${encodeURIComponent(language)}` : "/translate");
+/** `corpus`: null for every corpus together. */
+export function translatePath(tab: TranslateTab, language: string, corpus: string | null, more: Partial<Pick<TranslateSection, "sentence" | "fix" | "sent">> = {}): string {
+  const { sentence, fix, sent } = more;
+  const query = [...(corpus ? [`corpus=${encodeURIComponent(corpus)}`] : []), ...(sentence ? [`n=${sentence.corpus}.${sentence.address}`] : []), ...(fix ? ["fix=1"] : []), ...(sent ? ["sent=1"] : [])].join("&");
+  return `/translate/${encodeURIComponent(language)}/${tab}${query ? `?${query}` : ""}`;
+}
 export const docsPath = (page?: string | null): string => (page ? `/docs/${encodeURIComponent(page)}` : "/docs");
 export const learnPath = (course?: string | null): string => (course ? `/learn?course=${encodeURIComponent(course)}` : "/learn");
 export const learnLanguagePath = (language: string): string => `/learn?language=${encodeURIComponent(language)}`;
@@ -194,6 +236,9 @@ export function normalizeLegacyRoutes(): void {
   if (/^\/store(\/|$)/.test(path)) {
     // Plugins was the Store. The hash may hold a second of a recording.
     window.history.replaceState(null, "", `/plugins${path.slice("/store".length)}${window.location.search}${window.location.hash}`);
+  } else if (/^\/corpus\/[^/]+\/translate\/[^/]+\/?$/.test(path)) {
+    const at = sectionFromLocation();
+    if (at.kind === "translate" && at.tab && at.language) window.history.replaceState(null, "", translatePath(at.tab, at.language, at.corpus, at));
   } else if (path === "/" && params.has("q")) {
     window.history.replaceState(null, "", `${DICTIONARY_BASE}${window.location.search}`);
   } else if (head !== undefined && DICTIONARY_RESOURCES.has(head)) {

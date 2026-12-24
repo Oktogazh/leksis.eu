@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import type { SentenceResponse } from "@leksis/types";
 import { useSession } from "../auth/SessionProvider";
 import { fetchSentence } from "./corpus-client";
+import { HttpError } from "./learn-client";
 import { useOwnLanguages } from "./own-languages";
 import { onItsWay, onTranslationsChange, ownVotes, type SentVote } from "./translations";
 
@@ -11,6 +12,8 @@ const OTHERS = 3;
 export interface SentenceState {
   details: SentenceResponse | null;
   failed: boolean;
+  /** Not in the corpus, or no longer. */
+  gone: boolean;
   /** What the person said that `details` does not know yet. */
   own: SentVote[];
   refresh: () => void;
@@ -26,7 +29,7 @@ export function useSentence(corpus: string, language: string, address: number | 
   const others = [...new Set([...(also ?? []), ...useOwnLanguages()])].join(",");
   const atLeast = also ? OTHERS : 0;
   const [found, setFound] = useState<{ key: string; details: SentenceResponse } | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<"gone" | "yes" | null>(null);
   const [again, setAgain] = useState(0);
   const going = useSyncExternalStore(onTranslationsChange, () => (address === null ? "" : onItsWay(corpus, language, address)));
   const key = `${corpus}/${language}/${address}/${from}/${did}`;
@@ -37,14 +40,14 @@ export function useSentence(corpus: string, language: string, address: number | 
   useEffect(() => {
     if (address === null) return;
     let stale = false;
-    setFailed(false);
+    setFailed(null);
     fetchSentence(corpus, language, address, from, others ? others.split(",") : [], did, atLeast).then(
       (details) => {
         if (stale) return;
         if (arrived) held.current = null;
         setFound({ key, details });
       },
-      () => !stale && setFailed(true),
+      (err: unknown) => !stale && setFailed(err instanceof HttpError && err.status === 404 ? "gone" : "yes"),
     );
     return () => {
       stale = true;
@@ -55,5 +58,5 @@ export function useSentence(corpus: string, language: string, address: number | 
   const votes = address === null ? [] : ownVotes(corpus, language, address);
   if (votes.length) held.current = { key, votes };
   const refresh = useCallback(() => setAgain((n) => n + 1), []);
-  return { details: found?.key === key ? found.details : null, failed, own: votes.length ? votes : held.current?.key === key ? held.current.votes : [], refresh };
+  return { details: found?.key === key ? found.details : null, failed: failed !== null, gone: failed === "gone", own: votes.length ? votes : held.current?.key === key ? held.current.votes : [], refresh };
 }

@@ -10,7 +10,7 @@ import { createServiceJwt } from "@atproto/xrpc-server";
 import {
   ACCOUNT_METHODS, commentRecord, LEKSIS_COMMENT_COLLECTION, LEKSIS_SEGMENT_COLLECTION, LEKSIS_SERVICE_DID, LEKSIS_VOTE_COLLECTION, segmentRecord, voteKey, voteRecord,
   type AccountMethod, type CommentsResponse, type ContributionsResponse, type CorpusLine, type CorpusManifest, type CorpusViewResponse, type EditionDoc, type InterfaceResponse,
-  type JudgeResponse, type SentenceResponse, type SentencesResponse, type SentenceRef, type VoteSide, type WorkResponse, type WrittenResponse,
+  type JudgeResponse, type SentenceLanguagesResponse, type SentenceResponse, type SentencesResponse, type SentenceRef, type VoteSide, type WorkResponse, type WriteResponse, type WrittenResponse,
 } from "@leksis/types";
 import { aql, Database } from "arangojs";
 import { Hono } from "hono";
@@ -373,27 +373,46 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
   await t.test("what is left to do, a sentence to judge, and one's own texts", async () => {
     const work = async (who: string | null, language = "gv") => (await get<WorkResponse>(`/corpora/work?language=${language}${who ? `&voter=${who}` : ""}`)).corpora.find((c) => c.corpus === "inv")!;
     const judge = (more: string) => get<JudgeResponse>(`/corpora/judge?language=gv${more}`);
-    assert.deepEqual(await work(null, "cy"), { corpus: "inv", title: "inv", toWrite: 4, toJudge: 0 }, "a language it does not have yet");
+    assert.deepEqual(await work(null, "cy"), { corpus: "inv", title: "inv", total: 4, toWrite: 4, toJudge: 0 }, "a language it does not have yet");
     const before = await work(CAT);
     const a = await write(ANA, "gv", "Kiare.", en[3]);
     const after = await work(CAT);
     assert.deepEqual([after.toWrite, after.toJudge], [before.toWrite - 1, before.toJudge + 1]);
-    assert.equal((await judge(`&voter=${ANA}&corpus=inv&order=text&after=3`)).next, null, "not one's own");
+    assert.equal((await judge(`&voter=${ANA}&corpus=inv&order=text&after=inv.3`)).next, null, "not one's own");
     const seen = new Set<number>();
     for (let i = 0; i < 40; i++) seen.add((await judge(`&voter=${CAT}`)).next!.address);
     assert.ok(seen.has(4));
-    const first = await judge(`&voter=${CAT}&corpus=inv&order=text&after=3&level=400`);
+    const first = await judge(`&voter=${CAT}&corpus=inv&order=text&after=inv.3&level=400`);
     // ANA, at 900 in this language, is the only one to have judged it.
     assert.deepEqual(first.next, { corpus: "inv", address: 4, difficulty: 900 });
-    assert.equal((await judge(`&voter=${CAT}&corpus=inv&order=text&after=3&not=inv.4`)).next, null);
+    assert.equal((await judge(`&voter=${CAT}&corpus=inv&order=text&after=inv.3&not=inv.4`)).next, null);
+    // To write: with the help asked for, in its order, else the corpus's own language.
+    const toWrite = (more: string) => get<WriteResponse>(`/corpora/write?language=cy${more}`);
+    const all = await toWrite("&corpus=inv&order=text&with=gv,fr&limit=10");
+    assert.deepEqual([all.left, all.next.map((s) => s.address)], [4, [1, 2, 3, 4]]);
+    const has = (await get<SentenceLanguagesResponse>("/corpora/inv/sentences/4/languages?language=cy")).languages;
+    assert.deepEqual(new Map(has.map((l) => [l.language, l.text])).get("gv"), "Kiare.");
+    assert.ok(!has.some((l) => l.language === "cy"));
+    assert.deepEqual(all.next[3], { corpus: "inv", address: 4, label: "x 4", licence: null, sourceLanguage: "en", texts: [{ language: "gv", text: "Kiare." }, { language: "fr", text: "Quatre chiens." }], languages: has.length });
+    assert.deepEqual(all.next[1]!.texts.map((x) => x.language).at(-1), "fr");
+    assert.deepEqual((await toWrite("&corpus=inv&order=text&with=de&limit=1")).next[0]!.texts, [{ language: "en", text: "One dog." }]);
+    assert.equal((await sentence("cy", 4)).languages, has.length);
+    // Every corpus together, in the order of the text: one after the other.
+    const [any, corpora] = [(await toWrite("&order=text&limit=10")).next, (await get<WorkResponse>("/corpora/work?language=cy")).corpora];
+    assert.deepEqual([...new Set(any.map((s) => s.corpus))], corpora.map((c) => c.corpus));
+    const later = (await toWrite(`&order=text&limit=10&after=${any[3]!.corpus}.${any[3]!.address}`)).next;
+    assert.deepEqual(later.map((s) => [s.corpus, s.address]), any.slice(4).map((s) => [s.corpus, s.address]));
+    const mixed = (await toWrite("&corpus=inv&level=400&limit=10&not=inv.2")).next.map((s) => s.address);
+    assert.deepEqual([...mixed].sort(), [1, 3, 4], "each once, without the one skipped");
+    assert.equal((await toWrite("&corpus=inv&order=text&after=inv.4")).next.length, 0);
     const v = await vote(CAT, "gv", "Kiare.", en[3], "against");
-    assert.equal((await judge(`&voter=${CAT}&corpus=inv&order=text&after=3`)).next, null, "judged already");
+    assert.equal((await judge(`&voter=${CAT}&corpus=inv&order=text&after=inv.3`)).next, null, "judged already");
     const own = await get<WrittenResponse>(`/corpora/written?author=${ANA}&language=gv`);
     assert.deepEqual([own.texts[0]!.text, own.texts[0]!.version, own.texts[0]!.shown], ["Kiare.", { status: "current", score: 175.8 }, null]);
     const b = await write(BOB, "gv", "Kiare moddee vooar.", en[3]);
     const [his] = (await get<WrittenResponse>(`/corpora/written?author=${BOB}&language=gv`)).texts;
     assert.deepEqual([his!.version, his!.shown], [{ status: "waiting", score: 99 }, "Kiare."]);
-    for (const path of ["/corpora/work", "/corpora/judge?language=gv&order=x", "/corpora/judge?language=gv&level=x", "/corpora/written", "/corpora/work?language=gv&voter=me"]) assert.equal((await app.request(path)).status, 400, path);
+    for (const path of ["/corpora/work", "/corpora/judge?language=gv&order=x", "/corpora/judge?language=gv&level=x", "/corpora/judge?language=gv&order=text&after=3", "/corpora/write?language=gv&limit=11", "/corpora/written", "/corpora/work?language=gv&voter=me"]) assert.equal((await app.request(path)).status, 400, path);
     for (const u of [a, b, v]) await remove(u);
     await db.query(aql`FOR l IN learners FILTER l.did != null REMOVE l IN learners`);
   });

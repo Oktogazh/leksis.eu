@@ -1,0 +1,594 @@
+// Translate, in the whole app rendered by jsdom, in English and in French: its home, its settings, Write,
+// what Send does with and without a network, and the way from an exercise and back (ADR-0029).
+// Layout, a phone's keyboard and scrolling need a browser.
+import { readFileSync, rmSync } from "node:fs";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { after, before, beforeEach, test } from "node:test";
+import assert from "node:assert/strict";
+import { JSDOM } from "jsdom";
+import { build } from "vite";
+import { learnerTarget, type LeksisSegmentRecord } from "@leksis/types";
+import en from "../src/i18n/locales/en.json";
+
+const web = fileURLToPath(new URL("..", import.meta.url));
+const outDir = `${web}node_modules/.translate-test`;
+const lines = (file: string) =>
+  readFileSync(new URL(`../../api/corpora/leksis-interface/${file}`, import.meta.url), "utf-8").trim().split("\n").map((l) => JSON.parse(l) as { address: number; text: string; label?: string });
+const labels = new Map(lines("en.jsonl").map((l) => [l.address, l.label!]));
+const french = Object.fromEntries(lines("fr.jsonl").map((l) => [labels.get(l.address)!, l.text]));
+
+// ---- the API -----------------------------------------------------------------------------------
+
+const LONG = "Leksis-ha-geriadurioù-brezhonek-ha-saozneg-an-oabl-ledan";
+const CORPORA = { inv: { title: "Good readings", source: "en" }, "br-fluens": { title: LONG, source: "br" } } as const;
+type Corpus = keyof typeof CORPORA;
+const SENTENCE = "Bremañ em eus c'hoant deskiñ.";
+const FRENCH = "Maintenant j’ai envie d’apprendre.";
+let texts: Record<string, Record<string, string>>;
+/** No answer from anything. */
+let down = false;
+let written: { key: string; record: LeksisSegmentRecord }[] = [];
+let asked: { path: string; q: URLSearchParams; body: unknown }[] = [];
+let answersContest: (() => void) | null = null;
+let slowContest = false;
+
+const others = (corpus: string, address: number, language: string) => Object.entries(texts[`${corpus}.${address}`] ?? {}).filter(([l]) => l !== language).map(([l, text]) => ({ language: l, text }));
+const missing = (language: string, corpus: string | null) =>
+  Object.keys(texts).filter((p) => !texts[p]![language] && (!corpus || p.startsWith(`${corpus}.`))).map((p) => ({ corpus: p.split(".")[0] as Corpus, address: Number(p.split(".")[1]) }));
+const mask = { id: "word-part:17-21", kind: "word-part", start: 17, end: 21, answers: ["oant"], rating: { r: learnerTarget(300), rd: 90, vol: 0.06 }, plays: 3, correct: 2, draws: 0, relevance: 1, state: "proven", createdAt: "2026-12-01T00:00:00Z" };
+const rating = (r: number) => ({ r, rd: 90, vol: 0.06 });
+
+function answer(path: string, q: URLSearchParams, body: unknown): unknown {
+  const language = q.get("language")!;
+  if (path === "/corpora/languages") return { languages: ["br", "fr", "gv", "ar"].map((l) => ({ language: l, segments: 60 })) };
+  if (path === "/corpora/work")
+    return {
+      language, corpora: (Object.keys(CORPORA) as Corpus[]).map((corpus) => {
+        const total = Object.keys(texts).filter((p) => p.startsWith(`${corpus}.`)).length;
+        const toWrite = missing(language, corpus).length;
+        return { corpus, title: CORPORA[corpus].title, total, toWrite, toJudge: total - toWrite };
+      }),
+    };
+  if (path === "/corpora/write") {
+    const not = (q.get("not") ?? "").split(",");
+    const all = missing(language, q.get("corpus"));
+    const next = all.filter((p) => !not.includes(`${p.corpus}.${p.address}`)).slice(0, Number(q.get("limit"))).map((p) => {
+      const has = others(p.corpus, p.address, language);
+      const help = (q.get("with") ?? "").split(",").flatMap((l) => has.filter((x) => x.language === l));
+      return { ...p, label: null, licence: "CC-BY-4.0", sourceLanguage: CORPORA[p.corpus].source, texts: help.length ? help : has.filter((x) => x.language === CORPORA[p.corpus].source), languages: has.length };
+    });
+    return { next, left: all.length };
+  }
+  if (path === "/corpora/judge") {
+    const not = (q.get("not") ?? "").split(",");
+    const all = Object.keys(texts).filter((p) => texts[p]![language]);
+    const [corpus, address] = all.find((p) => !not.includes(p))?.split(".") ?? [];
+    return { next: corpus ? { corpus, address: Number(address), difficulty: null } : null, left: all.length };
+  }
+  if (path === "/corpora/written")
+    return { texts: written.map((w) => ({ uri: `at://${ANA}/eu.leksis.segment/${w.key}`, corpus: w.record.renders.corpus, address: w.record.renders.address, language, text: w.record.text, at: "", version: { status: "current", score: 0 }, shown: null })), next: null };
+  if (path === "/corpora/contributions") return { contributions: q.getAll("uri").map((uri) => ({ uri, state: "indexed", version: "current" })) };
+  const sentence = /^\/corpora\/([^/]+)\/sentences\/(\d+)(\/languages)?$/.exec(path);
+  if (sentence) {
+    const [, corpus, n] = sentence as unknown as [string, Corpus, string];
+    const address = Number(n);
+    if (sentence[3]) return { languages: others(corpus, address, language) };
+    const has = texts[`${corpus}.${address}`];
+    if (!has) return undefined;
+    const from = q.get("from") ?? CORPORA[corpus].source;
+    const text = has[language] ?? null;
+    return {
+      corpus, language, address, label: null, source: { language: from, text: has[from] }, text, state: text ? "translated" : "to-translate", outdated: false, disputed: false,
+      neighbours: [], versions: text ? [{ text, authors: ["did:plc:bob"], uri: null, createdAt: "2026-12-01T00:00:00Z", status: "current", score: 1, agreements: 0, from: null, outdated: false }] : [],
+      history: [], others: Object.entries(has).map(([l, x]) => ({ language: l, text: x, state: "translated" })), languages: others(corpus, address, language).length,
+      sourceLanguage: CORPORA[corpus].source, licence: "CC-BY-4.0", owner: null, closed: false, votes: [], effects: [],
+    };
+  }
+  if (path === "/learn/sessions") return { learner: "l1", secret: "s1" };
+  if (path === "/learn/me") return { learner: "l1", did: null, known: [], hidden: [], languages: { gv: { rating: rating(790), plays: 9 }, br: { rating: rating(300), plays: 3 } }, courses: {} };
+  if (path.startsWith("/learn/next"))
+    return {
+      item: { kind: "segment", key: "k1", language: "br", text: SENTENCE, origin: { corpus: "br-fluens", address: 1 }, difficulty: null },
+      exercise: { text: SENTENCE, masks: [mask] }, hint: { language: "fr", text: FRENCH }, learner: { rating: rating(300), plays: 0 }, lately: [],
+    };
+  if (path === "/learn/attempts") {
+    const right = (body as { answer: string }).answer === "oant";
+    return {
+      attempt: "a1", exercise: "s:k1", maskId: mask.id, stored: true, verdict: right ? "correct" : "wrong", score: right ? 1 : 0, solution: "oant",
+      learner: { before: rating(300), after: rating(right ? 309 : 273), weight: 1 }, mask: { before: rating(100), after: rating(95), state: "proven" },
+    };
+  }
+  if (path === "/learn/attempts/a1/contest") return { scope: (body as { reason: string }).reason === "translation" ? "none" : "mask", learner: rating(300), takenBack: false };
+  return undefined;
+}
+
+// ---- the page ----------------------------------------------------------------------------------
+
+type Page = {
+  App: unknown; ThemeProvider: unknown; StrictMode: unknown;
+  createElement: (type: unknown, props: unknown) => unknown;
+  createRoot: (el: Element) => { render: (node: unknown) => void; unmount: () => void };
+  act: (f: () => unknown) => Promise<void>;
+  forgetExercise: () => void; forgetNext: () => void; send: () => Promise<void>;
+  i18n: { addResource: (l: string, ns: string, key: string, text: string) => void; changeLanguage: (l: string) => Promise<unknown> };
+};
+let page: Page;
+let dom: JSDOM;
+let root: ReturnType<Page["createRoot"]> | undefined;
+const ANA = "did:plc:ana";
+const agent = { com: { atproto: {
+  server: { getServiceAuth: async () => ({ data: { token: "a.b.c" } }) },
+  repo: {
+    getRecord: async () => Promise.reject(new Error("no account in this test")),
+    putRecord: async ({ collection, rkey, record }: { collection: string; rkey: string; record: LeksisSegmentRecord }) => {
+      if (down) throw Object.assign(new Error("fetch failed"), { status: 1 });
+      if (collection === "eu.leksis.segment") {
+        written.push({ key: rkey, record });
+        texts[`${record.renders.corpus}.${record.renders.address}`]![record.language] = record.text;
+      }
+      return { data: { cid: "c1" } };
+    },
+  },
+} } };
+const CONNECTED = { status: "connected", did: ANA, handle: "ana.test", agent, profile: { interfaceLanguage: "en", languages: ["fr", "gv"] } };
+const NOBODY = { status: "disconnected", did: null, handle: null, agent: null, profile: null };
+const session = (s: unknown) => Object.defineProperty(globalThis, "testSession", { value: s, configurable: true });
+
+before(async () => {
+  console.warn = () => undefined; // Failures are provoked here.
+  dom = new JSDOM("<!doctype html><div id=root></div>", { url: "https://leksis.test/", pretendToBeVisual: true });
+  const w = dom.window;
+  w.scrollTo = ((_x: number, y: number) => Object.defineProperty(w, "scrollY", { value: y, configurable: true })) as typeof w.scrollTo;
+  w.HTMLElement.prototype.scrollTo = () => undefined;
+  w.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof w.matchMedia;
+  const globals = {
+    window: w, document: w.document, navigator: w.navigator, localStorage: w.localStorage, sessionStorage: w.sessionStorage, PopStateEvent: w.PopStateEvent,
+    requestAnimationFrame: w.requestAnimationFrame.bind(w), IS_REACT_ACT_ENVIRONMENT: true,
+  };
+  for (const [k, value] of Object.entries(globals)) Object.defineProperty(globalThis, k, { value, configurable: true });
+  globalThis.fetch = (async (address: string, init?: RequestInit) => {
+    if (down) throw new TypeError("fetch failed");
+    const url = new URL(address, "https://leksis.test");
+    const path = url.pathname.replace(/^\/api/, "");
+    const body = init?.body ? JSON.parse(init.body as string) : null;
+    asked.push({ path, q: url.searchParams, body });
+    if (slowContest && path.endsWith("/contest")) await new Promise<void>((r) => (answersContest = r));
+    const found = answer(path, url.searchParams, body);
+    return new Response(JSON.stringify(found ?? { error: "not in this test" }), { status: found ? 200 : 404 });
+  }) as typeof fetch;
+  const ENTRY = "virtual:translate";
+  const virtual: Record<string, string> = {
+    [ENTRY]: `export { default as App } from "/src/App.tsx"; export { ThemeProvider } from "/src/theme/ThemeProvider.tsx"; export { default as i18n } from "/src/i18n/index.ts";
+      export { forgetExercise } from "/src/lib/play-return.ts"; export { forgetNext } from "/src/lib/translate-next.ts"; export { send } from "/src/lib/translations.ts";
+      export { act, createElement, StrictMode } from "react"; export { createRoot } from "react-dom/client";`,
+    session: `export const useSession = () => globalThis.testSession;`,
+  };
+  await build({
+    root: web, configFile: false, logLevel: "error",
+    plugins: [{
+      name: "translate-test", enforce: "pre",
+      resolveId: (id) => (id === ENTRY ? `\0${ENTRY}` : /\/SessionProvider$/.test(id) ? "\0session" : null),
+      load: (id) => virtual[id.slice(1)] ?? null,
+    }],
+    build: { ssr: true, outDir, emptyOutDir: true, rollupOptions: { input: ENTRY, output: { entryFileNames: "app.mjs" } } },
+  });
+  process.env.NODE_ENV = "test";
+  page = (await import(pathToFileURL(`${outDir}/app.mjs`).href)) as Page;
+  for (const [key, text] of Object.entries(french)) page.i18n.addResource("fr", "translation", key, text);
+});
+after(async () => {
+  await page?.act(async () => root?.unmount());
+  rmSync(outDir, { recursive: true, force: true });
+  dom.window.close();
+});
+beforeEach(async () => {
+  await page.act(async () => root?.unmount());
+  root = undefined;
+  down = slowContest = false;
+  Object.defineProperty(dom.window.navigator, "onLine", { value: true, configurable: true });
+  written = [];
+  texts = { "br-fluens.1": { br: SENTENCE, fr: FRENCH, cy: "Nawr dw i eisiau dysgu." } };
+  for (let i = 1; i <= 14; i++) texts[`inv.${i}`] = { en: `Sentence ${i}.`, fr: `Phrase ${i}.`, cy: `Brawddeg ${i}.`, de: `Satz ${i}.` };
+  texts["inv.14"]!.gv = "Raa 14.";
+  // Not cleared: an empty storage would leave what the page holds in memory.
+  dom.window.localStorage.setItem("leksis.translations.v1", "{}");
+  dom.window.sessionStorage.clear();
+  page.forgetExercise();
+  page.forgetNext();
+  touch(false);
+  session(CONNECTED);
+});
+
+const doc = () => dom.window.document;
+const $ = <T extends Element = HTMLElement>(selector: string) => doc().querySelector<T>(selector);
+const wait = (ms = 80) => page.act(() => new Promise((r) => setTimeout(r, ms)));
+const main = () => $("main")!.textContent!;
+const at = () => dom.window.location.pathname + dom.window.location.search;
+type Language = "en" | "fr";
+const LANGUAGES = ["en", "fr"] as const;
+const say = (language: Language, key: string, values: Record<string, unknown> = {}): string =>
+  Object.entries(values).reduce((s, [k, v]) => s.replace(`{{${k}}}`, String(v)), language === "fr" ? french[key]! : (key.split(".").reduce<unknown>((o, k) => (o as Record<string, unknown>)[k], en) as string));
+function touch(on: boolean) {
+  dom.window.matchMedia = ((q: string) => ({ matches: on && /coarse|hover: none/.test(q), addEventListener() {}, removeEventListener() {} })) as unknown as typeof dom.window.matchMedia;
+}
+async function mount() {
+  root = page.createRoot($("#root")!);
+  await page.act(async () => root!.render(page.createElement(page.StrictMode, { children: page.createElement(page.ThemeProvider, { children: page.createElement(page.App, {}) }) })));
+  await wait();
+}
+async function open(address: string, language: Language) {
+  await page.act(async () => root?.unmount());
+  dom.window.history.replaceState(null, "", address);
+  await page.i18n.changeLanguage(language);
+  await mount();
+}
+const click = async (el: Element) => {
+  await page.act(async () => void el.dispatchEvent(new dom.window.MouseEvent("click", { bubbles: true, cancelable: true })));
+  await wait();
+};
+/** The first link or button with this text or this name. */
+function named(text: string, within = "#root"): HTMLElement {
+  const all = [...doc().querySelectorAll<HTMLElement>(`${within} a, ${within} button`)];
+  const el = all.find((x) => x.textContent!.trim() === text || x.getAttribute("aria-label") === text) ?? all.find((x) => x.textContent!.includes(text));
+  assert.ok(el, `no "${text}" on ${at()}: ${$("#root")!.textContent}`);
+  return el;
+}
+const follow = (text: string, within = "main") => click(named(text, within));
+const field = () => $<HTMLTextAreaElement>("main textarea")!;
+async function type(value: string) {
+  const el = field();
+  await page.act(async () => {
+    Object.getOwnPropertyDescriptor(dom.window.HTMLTextAreaElement.prototype, "value")!.set!.call(el, value);
+    el.dispatchEvent(new dom.window.Event("input", { bubbles: true }));
+  });
+}
+const key = async (el: Element, name: string, more: object = {}) => {
+  await page.act(async () => void el.dispatchEvent(new dom.window.KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true, ...more })));
+  await wait();
+};
+const quotes = () => [...doc().querySelectorAll<HTMLElement>("main dd")].map((d) => [d.lang, d.textContent]);
+async function online(yes: boolean) {
+  down = !yes;
+  Object.defineProperty(dom.window.navigator, "onLine", { value: yes, configurable: true });
+  if (yes) await page.act(async () => void dom.window.dispatchEvent(new dom.window.Event("online")));
+  await page.act(() => page.send());
+  await wait();
+}
+
+// ---- the home ----------------------------------------------------------------------------------
+
+for (const language of LANGUAGES) {
+  test(`${language}: the home has the languages with their levels, "Any" first, then what is left in each corpus`, async () => {
+    await open("/?study=br", language); // Where the levels come from.
+    await open("/translate?l=gv", language);
+    const chips = [...doc().querySelectorAll<HTMLElement>("main ul button[aria-pressed]")];
+    const here = chips.find((c) => c.getAttribute("aria-pressed") === "true")!;
+    assert.match(here.textContent!, /790$/);
+    const cards = [...doc().querySelectorAll<HTMLElement>("main section[aria-label]")];
+    assert.deepEqual(cards.map((c) => c.getAttribute("aria-label")), [say(language, "translating.any"), "Good readings", LONG]);
+    assert.ok(cards[1]!.textContent!.includes(`${say(language, "translating.toWrite_other", { count: 13 })} · ${say(language, "translating.toJudge_one", { count: 1 })}`), cards[1]!.textContent!);
+    assert.match(cards[1]!.textContent!, /7\s?%/);
+    for (const card of cards) assert.deepEqual([...card.querySelectorAll("a")].map((a) => a.firstChild!.textContent), [say(language, "translating.write"), say(language, "translating.judge")]);
+    assert.equal(cards[1]!.querySelector("a")!.getAttribute("href"), "/translate/gv/write?corpus=inv");
+    assert.equal($("header nav [aria-current]")!.textContent, say(language, "nav.translate"));
+  });
+
+  test(`${language}: the settings hold at once, are remembered, and close by the cross, Escape or a tap beside`, async () => {
+    const dialog = () => $("[role=dialog]");
+    const opener = say(language, "translating.settings");
+    await open("/translate?l=gv", language);
+    await follow(opener);
+    assert.ok(dialog()!.contains(doc().activeElement));
+    await follow(say(language, "translating.anyLevel"), "[role=dialog]");
+    await follow(say(language, "translating.asInText"), "[role=dialog]");
+    const help = () => [...dialog()!.querySelectorAll("ul button bdi")].map((b) => (b as HTMLElement).lang);
+    const before = help();
+    assert.ok(before.length > 0 && before.length <= 3, before.join());
+    await click(dialog()!.querySelector("ul button")!);
+    assert.deepEqual(help(), before.slice(1));
+    await follow(say(language, "choosing.closeDialog"), "[role=dialog]");
+    assert.ok(!dialog());
+    assert.ok(doc().activeElement === named(opener, "main"));
+
+    await open("/translate?l=gv", language);
+    await follow(opener);
+    assert.deepEqual([...dialog()!.querySelectorAll("[aria-pressed=true]")].map((b) => b.textContent), [say(language, "translating.anyLevel"), say(language, "translating.asInText")]);
+    assert.deepEqual(help(), before.slice(1));
+    await key(doc().activeElement!, "Escape");
+    assert.ok(!dialog(), "Escape");
+    await follow(opener);
+    await page.act(async () => void $(".fixed.inset-0")!.dispatchEvent(new dom.window.MouseEvent("mousedown", { bubbles: true })));
+    assert.ok(!dialog(), "a tap beside");
+    await follow(say(language, "translating.write"));
+    const q = asked.findLast((a) => a.path === "/corpora/write")!.q;
+    assert.deepEqual([q.get("level"), q.get("order"), q.get("with")], [null, "text", before.slice(1).filter((l) => l !== "gv").join(",") || null]);
+  });
+}
+
+// ---- Write -------------------------------------------------------------------------------------
+
+for (const language of LANGUAGES) {
+  test(`${language}: a first translation from a phone: written, sent once, then judged`, async () => {
+    touch(true);
+    await open("/translate?l=gv", language);
+    await follow(say(language, "translating.write"));
+    assert.equal(field().value, "");
+    assert.equal(field().getAttribute("aria-label"), say(language, "translating.field", { language: "Gaelg" }).replace("Gaelg", field().getAttribute("aria-label")!.split(" ").at(-1)!));
+    assert.ok(field().compareDocumentPosition($("main dl")!) & 4, "what it says elsewhere is under the field");
+    assert.ok(quotes().every(([l]) => l !== "gv"));
+    const button = named(say(language, "translating.send"), "main") as HTMLButtonElement;
+    assert.ok(button.disabled);
+    const place = new URLSearchParams(at().split("?")[1]).get("n")!;
+    const read = quotes().map(([l]) => l!);
+    await type("Raa noa.");
+    await key(field(), "Enter", { isComposing: true });
+    assert.equal(written.length, 0, "Enter ends a composition");
+    await key(field(), "Enter");
+    assert.deepEqual(written.map((w) => [w.record.text, w.record.language, `${w.record.renders.corpus}.${w.record.renders.address}`, w.record.replaces]), [["Raa noa.", "gv", place, undefined]]);
+    const [corpus, address] = place.split(".");
+    const from = CORPORA[corpus as Corpus].source;
+    const shown = [from, "fr", "en"].find((l) => read.includes(l))!;
+    assert.deepEqual(written[0]!.record.renders, { corpus, address: Number(address), language: shown, text: texts[place]![shown], url: `https://leksis.test/corpus/${corpus}` }, "nothing else is published");
+    assert.equal(at(), `/translate/gv/judge?n=${place}&sent=1`);
+    assert.ok(main().includes("Raa noa.") && main().includes(say(language, "translating.yoursTag")), main());
+    assert.ok($("main section")!.contains(doc().activeElement) && doc().activeElement!.tagName !== "BUTTON", "Enter held down presses nothing");
+    await follow(say(language, "translating.writeAnother"));
+    assert.equal(field().value, "");
+    assert.notEqual(new URLSearchParams(at().split("?")[1]).get("n"), place);
+  });
+
+  test(`${language}: without a network one goes on, and each text is sent once, later`, async () => {
+    await open("/translate/gv/write?corpus=inv", language);
+    await online(false);
+    const said: string[] = [];
+    for (let i = 1; i <= 3; i++) {
+      said.push(`Raa ${i}.`);
+      await type(`Raa ${i}.`);
+      await follow(say(language, "translating.send"));
+      assert.ok(main().includes(`Raa ${i}.`) && main().includes(say(language, "translating.waitingHere")), main());
+      assert.ok(quotes().length > 0, "what it says elsewhere is still there");
+      assert.ok(main().includes(say(language, "translating.othersLater")));
+      await follow(say(language, "translating.writeAnother"));
+      assert.ok(field(), "another sentence is there");
+    }
+    assert.equal(written.length, 0);
+    // The page is closed and opened again, still without a network.
+    await open("/translate/gv/yours?corpus=inv", language);
+    for (const text of said) assert.ok(main().includes(text));
+    await online(true);
+    await online(true);
+    assert.deepEqual(written.map((w) => w.record.text), said, "once each, in order");
+    assert.equal(new Set(written.map((w) => w.record.renders.address)).size, 3);
+  });
+
+  test(`${language}: logged out, the text is kept and the login asked for once`, async () => {
+    session(NOBODY);
+    await open("/translate/gv/write?corpus=inv", language);
+    await type("Raa.");
+    await follow(say(language, "translating.send"));
+    const asks = $("[role=dialog]");
+    if (language === "en") {
+      assert.ok(asks!.textContent!.includes(say(language, "translating.loginReason")));
+      await key(doc().activeElement!, "Escape");
+    }
+    assert.ok(!$("[role=dialog]"), "once a visit");
+    assert.ok(main().includes("Raa."));
+    assert.ok(main().includes(say(language, "translating.loggedOut_one", { count: 1 })), main());
+  });
+}
+
+test("a text begun is there again after leaving, and Skip goes on without it", async () => {
+  await open("/translate/gv/write", "en");
+  const first = at();
+  await type("Half a sent");
+  await follow("Yours");
+  await follow("Write");
+  assert.deepEqual([at(), field().value], [first, "Half a sent"]);
+  await open("/translate/gv/write", "en");
+  assert.deepEqual([at(), field().value], [first, "Half a sent"], "after the page is loaded again");
+  await follow("Skip");
+  assert.notEqual(at(), first);
+  assert.equal(field().value, "");
+  await click(named("Back to the corpora"));
+  assert.equal(at(), "/translate?l=gv");
+});
+
+test("the other languages come on demand, and one is found by its name", async () => {
+  await open("/translate/gv/write?corpus=inv", "en");
+  const few = quotes().length;
+  await follow("more language");
+  assert.ok(quotes().length > few);
+  assert.deepEqual(quotes().map(([l]) => l).sort(), ["cy", "de", "en", "fr"]);
+  const search = $<HTMLInputElement>("main input[type=search]")!;
+  await page.act(async () => {
+    Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, "value")!.set!.call(search, "wel");
+    search.dispatchEvent(new dom.window.Event("input", { bubbles: true }));
+  });
+  assert.deepEqual(quotes().map(([l]) => l), ["cy"]);
+});
+
+test("a right-to-left language is written right to left, its helpers their own way", async () => {
+  await open("/translate/ar/write?corpus=inv", "en");
+  assert.equal(field().dir, "rtl");
+  assert.ok([...doc().querySelectorAll<HTMLElement>("main dd")].every((d) => d.dir !== "rtl"));
+});
+
+test("a first visit without a network says so, and the page fills once it is back", async () => {
+  down = true;
+  await open("/translate/gv/write?corpus=inv", "en");
+  assert.ok(main().includes("This cannot be loaded now."));
+  await online(true);
+  assert.ok(field());
+});
+
+test("Judge goes from sentence to sentence, to the end; Yours lists what one wrote", async () => {
+  await open("/translate/gv/judge?corpus=inv", "en");
+  assert.ok(main().includes("Raa 14."));
+  await follow("Write a better one");
+  assert.equal(field().value, "", "nobody else's version is in the field");
+  assert.ok(!main().includes("Raa 14."));
+  await type("Raa jeig as kiare.");
+  await follow("Send");
+  assert.equal(written[0]!.record.replaces, "Raa 14.");
+  await follow("Yours");
+  assert.ok(main().includes("Raa jeig as kiare."));
+  await click($("main ul a")!);
+  assert.match(at(), /^\/translate\/gv\/judge\?corpus=inv&n=inv\.14$/);
+});
+
+// ---- from an exercise, and back ----------------------------------------------------------------
+
+async function play(language: Language) {
+  await open("/?study=br", language);
+  const input = $<HTMLInputElement>("main form input")!;
+  await page.act(async () => {
+    Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, "value")!.set!.call(input, "oant");
+    input.dispatchEvent(new dom.window.Event("input", { bubbles: true }));
+  });
+  await page.act(async () => void $("main form")!.dispatchEvent(new dom.window.Event("submit", { bubbles: true, cancelable: true })));
+  await wait();
+  assert.ok(main().includes(say(language, "learn.correct")));
+}
+async function report(language: Language, reason: "sentence" | "translation") {
+  await follow(say(language, "learn.report.open"));
+  await follow(say(language, `learn.report.reasons.${reason}.name`), "[role=dialog]");
+}
+const exercise = () => $("main form p[lang=br]")!.textContent;
+const nexts = () => asked.filter((a) => a.path.startsWith("/learn/next")).length;
+
+for (const language of LANGUAGES) {
+  for (const reason of ["sentence", "translation"] as const) {
+    test(`${language}: "the ${reason} is wrong" opens it in Write, and the exercise is found again as it was`, async () => {
+      await play(language);
+      const [path, was, verdict] = [at(), exercise(), $("main form")!.textContent!];
+      dom.window.scrollTo(0, 120);
+      await report(language, reason);
+      const [target, text, beside] = reason === "sentence" ? ["br", SENTENCE, "fr"] : ["fr", FRENCH, "br"];
+      assert.equal(at(), `/translate/${target}/write?corpus=br-fluens&n=br-fluens.1&fix=1`);
+      assert.deepEqual([field().lang, field().value], [target, text]);
+      assert.equal(quotes()[0]![0], beside, "what was read beside it there comes first");
+      assert.ok((named(say(language, "translating.send"), "main") as HTMLButtonElement).disabled, "nothing changed yet");
+      const back = say(language, "translating.back", { language: language === "fr" ? "breton" : "Breton" });
+      assert.ok(named(back, "main"));
+
+      // Back without a word: nothing moved.
+      const count = nexts();
+      await follow(back);
+      assert.equal(at(), path);
+      assert.equal(exercise(), was);
+      assert.ok(main().includes(say(language, "learn.correct")) && main().includes("+9"), verdict);
+      assert.equal(dom.window.scrollY, 120);
+      assert.equal(nexts(), count, "no other exercise was asked for");
+
+      // Again, and corrected this time.
+      await follow(say(language, reason === "sentence" ? "learn.report.correctSentence" : "learn.report.correctTranslation"));
+      assert.equal(field().value, text);
+      await type(`${text} Ya.`);
+      assert.ok(doc().querySelector("main mark"), "what changed is marked");
+      await follow(say(language, "translating.send"));
+      assert.deepEqual(written.map((w) => [w.record.language, w.record.text, w.record.replaces]), [[target, `${text} Ya.`, text]]);
+      assert.deepEqual([written[0]!.record.renders.language, written[0]!.record.renders.text], ["br", SENTENCE], "the original, corrected or not");
+      assert.match(at(), new RegExp(`^/translate/${target}/judge`));
+      assert.ok(named(back, "main"), "in Judge too");
+      await follow(say(language, "nav.play"), "header");
+      assert.equal(at(), path);
+      assert.equal(exercise(), was);
+      assert.ok(main().includes(say(language, "learn.report.saved")));
+      assert.equal(asked.filter((a) => a.path.endsWith("/contest")).length > 0, true);
+
+      // Going on forgets it.
+      await click($("main form p[lang=br] button")!);
+      assert.equal(nexts(), count + 1);
+      assert.ok(!main().includes(say(language, "learn.report.saved")));
+    });
+  }
+}
+
+test("from an exercise without a network: the text is there, kept once corrected, and the way back works", async () => {
+  await play("en");
+  await online(false);
+  await report("en", "translation");
+  assert.deepEqual([field().value, quotes()], [FRENCH, [["br", SENTENCE]]]);
+  await type("Maintenant, je veux apprendre.");
+  await follow("Send");
+  assert.ok(main().includes("Maintenant, je veux apprendre.") && main().includes("kept here, not sent yet"));
+  await follow("Back to Breton practice");
+  assert.ok(main().includes("Right!"));
+  assert.ok(main().includes("1 text is kept here"), main());
+  await online(true);
+  assert.deepEqual(written.map((w) => w.record.text), ["Maintenant, je veux apprendre."]);
+});
+
+test("the answer to a reason comes while one writes, and is there on the way back", async () => {
+  slowContest = true;
+  await play("en");
+  await report("en", "sentence");
+  assert.ok(field(), "one does not wait for it");
+  await page.act(async () => answersContest!());
+  await wait();
+  await follow("Back to Breton practice");
+  assert.ok(main().includes("This gap will not be played again."));
+});
+
+test("the exercise survives a page loaded again; the Translate home ends the way back, not the exercise", async () => {
+  await play("en");
+  const path = at();
+  await report("en", "sentence");
+  assert.ok(dom.window.sessionStorage.getItem("leksis.playReturn"));
+  await follow("Translate", "header");
+  await follow("Write");
+  assert.ok(!main().includes("Back to Breton practice"));
+  await follow("Play", "header");
+  assert.equal(at(), path);
+  assert.ok(main().includes("Right!"));
+});
+
+test("a login that cannot be checked keeps the exercise; another account does not see it", async () => {
+  await play("en");
+  await report("en", "sentence");
+  session(NOBODY);
+  await mount();
+  assert.ok(named("Back to Breton practice", "main"));
+  session({ ...CONNECTED, did: "did:plc:bob" });
+  await page.act(async () => root?.unmount());
+  await mount();
+  assert.equal(dom.window.sessionStorage.getItem("leksis.playReturn"), null);
+});
+
+test("a page loaded again on one sentence still has the next ones once the network is gone", async () => {
+  await open("/translate/gv/write?corpus=inv&n=inv.3", "en");
+  await online(false);
+  await type("Raa 3.");
+  await follow("Send");
+  await follow("Write another");
+  assert.ok(field());
+});
+
+test("a text that was not accepted goes back to the field, even on the same page", async () => {
+  await open("/translate/gv/write?corpus=inv", "en");
+  const [, n] = at().split("n=inv.");
+  const record = { text: "Raa vrisht.", language: "gv", renders: { corpus: "inv", address: Number(n), language: "en", text: "x" }, createdAt: "2026-12-24T00:00:00Z" };
+  const stored = { outbox: [{ id: "a", did: ANA, record, first: true, state: "refused", reason: "placeholders" }] };
+  dom.window.localStorage.setItem("leksis.translations.v1", JSON.stringify(stored));
+  await page.act(async () => void dom.window.dispatchEvent(new dom.window.StorageEvent("storage", { key: "leksis.translations.v1" })));
+  await follow("Correct");
+  assert.equal(field().value, "Raa vrisht.");
+});
+
+test("a sentence that left the corpus, with a text begun: said so, and Skip goes on", async () => {
+  dom.window.localStorage.setItem("leksis.translations.v1", JSON.stringify({ drafts: { "inv/gv/99": "Half" } }));
+  await open("/translate/gv/write?corpus=inv", "en");
+  assert.ok(main().includes("no longer in the corpus"));
+  await follow("Skip");
+  assert.ok(field());
+  await open("/translate/gv/write?corpus=inv", "en");
+  assert.ok(field(), "not asked again");
+});
+
+test("logging out forgets the exercise and the settings", async () => {
+  await play("en");
+  await report("en", "sentence");
+  session({ ...NOBODY, loggedOut: true });
+  await mount();
+  assert.equal(dom.window.sessionStorage.getItem("leksis.playReturn"), null);
+});

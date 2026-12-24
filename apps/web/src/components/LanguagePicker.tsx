@@ -76,7 +76,7 @@ export function LanguagePicker({ view }: { view: CorpusViewResponse }) {
         console.warn("language not added yet, its first sentence will:", err);
       }
     }
-    navigateTo(translatePath(corpus.key, tag));
+    navigateTo(translatePath("write", tag, corpus.key));
   }
 
   const row = (tag: string, match: string | null = null) => {
@@ -112,7 +112,7 @@ export function LanguagePicker({ view }: { view: CorpusViewResponse }) {
           </Link>
         )}
         {mayTranslate && p && !isSource && p.share < 1 && (
-          <Link href={translatePath(corpus.key, tag)} className={primary}>
+          <Link href={translatePath("write", tag, corpus.key)} className={primary}>
             {t("store.translate")}
           </Link>
         )}

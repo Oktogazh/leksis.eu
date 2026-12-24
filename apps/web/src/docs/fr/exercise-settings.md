@@ -246,9 +246,9 @@ seule ne retire jamais une phrase, quel que soit le nombre de trous qu’elle y 
 compte jamais pour cela, puisque cette raison dit que la phrase est bonne, et une traduction fausse non plus. Comme une
 phrase est identifiée par son texte exact, sa version corrigée est une nouvelle phrase, qui n’est pas exclue.
 
-Une correction montre le texte dans d’autres langues au-dessus du champ : les vôtres d’abord, puis d’autres langues du
-corpus quand il y en a moins de trois. Elle suit le chemin habituel d’un texte proposé, et il faut un compte pour la
-publier.
+Une correction s’ouvre dans [Traduire](/docs/plugins#translating-a-corpus), avec le texte dans le champ et, à côté, ce que
+l’exercice montrait. Elle suit le chemin habituel d’un texte proposé, et il faut un compte pour la publier. « Retour aux
+exercices en … », ou Jouer, ramène à l’exercice tel que vous l’avez laissé.
 
 **Vos points.** Ce qu’une bonne réponse a gagné reste gagné. Un exercice perdu est annulé, et votre niveau revient avec
 lui, si vous en avez gagné le droit : chaque trou trouvé sans la traduction donne droit à une **contestation**, on en garde

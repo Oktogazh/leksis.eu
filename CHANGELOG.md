@@ -18,7 +18,7 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
   those people only, and "Remove from my account" undoes it.
 - **The app's English can be corrected like its other languages**, from the corpus of the interface, and shows without a release.
 - **The API says what is left to write and to judge** in a language, by corpus, chooses a sentence to judge near the person's level
-  (one in five from anywhere), and lists what somebody wrote with its scores. No screen uses these yet.
+  (one in five from anywhere), and lists what somebody wrote with its scores.
 - The docs explain votes and their weights (Plugins), in English and French.
 
 ### Choosing a gap: the sentence first (ADR-0028)
@@ -32,6 +32,23 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 - **A gap fails by the share of its rounds that the translation decided**, no longer at a fixed −3 that would have removed the most
   played gaps in the end.
 - The docs give the new figures (The settings, The rating algorithm), in English and French.
+
+### Translate: a home, Write, and the way from an exercise and back (ADR-0029)
+
+- **Translate is in the top switch and in the menu**, for everybody. Its home shows one's languages with their levels, then what is
+  left to write and to judge in each corpus, "Any" (every corpus together) first.
+- **Settings, remembered**: sentences near one's level or any, mixed or as in the text, and the languages shown to help.
+- **One writing screen**: the field, then the sentence in the languages that help, and in all the others on demand. Nobody else's
+  version is shown. A text begun is kept.
+- **Send always leads to Judge**, on the sentence just written. Judge and Yours are first versions: the thumbs, the scores and the
+  sentence beside each of one's texts come next.
+- **Offline, one goes on writing** with the sentences fetched ahead (up to ten); each text is sent once, when the network is back.
+- **"The sentence is wrong" and "The translation is wrong" open Write** on that text instead of a window over the game. "Back to
+  Breton practice" and Play lead back to the end of the exercise as it was, even after a login or a reload.
+- **The app's name leaves the top bar on phones**, where the switch takes its place; it stays in the menu.
+- Old addresses (`/corpus/…/translate/…`) open the same sentence at the new one.
+- New routes: `/corpora/write`, and `/corpora/:corpus/sentences/:address/languages`.
+- The docs follow (Plugins, The settings), in English and French. Interface corpus 1.36.0.
 
 *The section below is v0.40.0, released on 24 December 2026.*
 

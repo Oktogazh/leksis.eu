@@ -8,7 +8,7 @@ import { LanguageBar } from "../components/LanguageBar";
 import { LanguageChooser } from "../components/LanguageChooser";
 import { Link } from "../components/Link";
 import { PracticeNotice } from "../components/Practice";
-import { AskWhichIsBetter, Report } from "../components/Report";
+import { AskWhichIsBetter, Report, translationOf, type Correctable } from "../components/Report";
 import { VirtualKeyboard } from "../components/VirtualKeyboard";
 import {
   fetchPlayableLanguages,
@@ -28,7 +28,9 @@ import { foreignLetters } from "../lib/alphabet";
 import { joinAt, ZWJ } from "../lib/gap-text";
 import { graphemes, splitAtMaskWord } from "../lib/learn-masks";
 import { roundAction, sentenceSize, WIDE } from "../lib/play-screen";
-import { navigateTo } from "../lib/routes";
+import { exerciseLeft, forgetExercise, leaveExercise } from "../lib/play-return";
+import { navigateTo, translatePath } from "../lib/routes";
+import { knownSentence, noteSentence } from "../lib/translate-next";
 import { useLanguageKeyboards } from "../lib/language-keyboards";
 import { useVirtualKeyboard } from "../lib/virtual-keyboard";
 import { usePageTitle } from "../lib/page-title";
@@ -48,6 +50,8 @@ const CLOSED: Record<number, "notAdded" | "noLessonDone" | "noSentence"> = { 403
  * Three steps: the sentence alone; after a miss or a skip, a second try with the translation; then the
  * answer, and only there what may be wrong with the exercise. Without a translation there is no second try.
  *
+ * Left to correct its sentence or its translation, the exercise is found again as it was (lib/play-return.ts).
+ *
  * `course`: practise only the sentences of the lessons done in that course (plugin plan §4).
  */
 export function PlayPage({ course }: { course: string | null }) {
@@ -56,21 +60,22 @@ export function PlayPage({ course }: { course: string | null }) {
   /** Null until the list has come. */
   const [languages, setLanguages] = useState<PlayableLanguage[] | null>(null);
   const [listError, setListError] = useState("");
-  const [study, setStudy] = useState<string | null>(() => new URLSearchParams(window.location.search).get("study") ?? localState().study);
-  const { profile } = useSession();
+  const [left] = useState(() => (preview ? null : exerciseLeft(window.location.pathname + window.location.search)));
+  const [study, setStudy] = useState<string | null>(() => left?.study ?? new URLSearchParams(window.location.search).get("study") ?? localState().study);
+  const { profile, did } = useSession();
   /** The language the lessons of the course are written in. */
-  const [lessons, setLessons] = useState<string | null>(null);
-  const [round, setRound] = useState<Round | null>(null);
-  const [phase, setPhase] = useState<Phase>("loading");
+  const [lessons, setLessons] = useState<string | null>(left?.lessons ?? null);
+  const [round, setRound] = useState<Round | null>(left?.round ?? null);
+  const [phase, setPhase] = useState<Phase>(left ? "done" : "loading");
   const [error, setError] = useState("");
   const [closed, setClosed] = useState<(typeof CLOSED)[number]>("noSentence");
   const [ofCourse, setOfCourse] = useState(() => (course ? knownCourse(course) : undefined));
   const [value, setValue] = useState("");
   /** On the second try, the translation is shown. */
-  const [helped, setHelped] = useState(false);
-  const [result, setResult] = useState<AnswerResult | null>(null);
+  const [helped, setHelped] = useState(left?.helped ?? false);
+  const [result, setResult] = useState<AnswerResult | null>(left?.result ?? null);
   /** What the learner submitted last, shown beside the correction. */
-  const [given, setGiven] = useState("");
+  const [given, setGiven] = useState(left?.given ?? "");
   const [busy, setBusy] = useState(false);
   const [contests, setContests] = useState(() => localState().contests);
   const input = useRef<HTMLInputElement>(null);
@@ -133,11 +138,11 @@ export function PlayPage({ course }: { course: string | null }) {
   }, [preview, localState]);
   useEffect(loadLanguages, [loadLanguages]);
 
-  // From the end of a lesson, the exercise is at the top.
+  // From the end of a lesson, the exercise is at the top; one left is where it was.
   // Braces matter: scrollTo returns a Promise in recent Chrome, and React would call it as a clean-up.
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
+    window.scrollTo(0, left?.scroll ?? 0);
+  }, [left]);
 
   useEffect(() => {
     if (course) fetchCourse(course).then(setOfCourse, () => undefined);
@@ -166,19 +171,14 @@ export function PlayPage({ course }: { course: string | null }) {
   const hintsRef = useRef(hints);
   hintsRef.current = hints;
   const loadId = useRef(0);
-  /** The next round, asked for while a sentence is being corrected: it is there on the way back. */
-  const ahead = useRef<{ source: string; hint: string | undefined; round: Promise<Round | null> } | null>(null);
-  const source = `${study}/${course ?? ""}`;
-  const prepareNext = useCallback(() => {
-    if (!study || ahead.current?.source === source) return;
-    const round = nextRound({ language: study, course }, hintsRef.current);
-    round.catch(() => undefined);
-    ahead.current = { source, hint: hintsRef.current[0], round };
-  }, [study, course, source, nextRound]);
+  /** The language of an exercise found again, until another one is asked for. */
+  const found = useRef(left?.study ?? null);
   const load = useCallback(async () => {
     if (!study) return;
     // A newer load (language changed meanwhile) wins over a slower older one.
     const id = ++loadId.current;
+    found.current = null;
+    if (!preview) forgetExercise();
     setPhase("loading");
     setPicking((p) => (p === "hint" ? null : p));
     setValue("");
@@ -198,10 +198,7 @@ export function PlayPage({ course }: { course: string | null }) {
           if (localState().hint === null) hintsRef.current = [own, ...hintsRef.current.filter((l) => l !== own)];
         }
       }
-      const kept = ahead.current;
-      const ready = kept?.source === source && kept.hint === hintsRef.current[0] ? await kept.round.catch(() => null) : null;
-      ahead.current = null;
-      const r = ready ?? (await nextRound({ language: study, course }, hintsRef.current));
+      const r = await nextRound({ language: study, course }, hintsRef.current);
       if (id !== loadId.current) return;
       setRound(r);
       setPhase(r ? "answer" : "empty");
@@ -214,11 +211,11 @@ export function PlayPage({ course }: { course: string | null }) {
       setPhase(why ? "closed" : "error");
       holder.current?.blur();
     }
-  }, [study, course, source, fetchCourse, localState, nextRound, syncLessons]);
+  }, [study, course, preview, fetchCourse, localState, nextRound, syncLessons]);
 
   useEffect(() => {
     if (study) setPreference({ study });
-    void load();
+    if (found.current === null || found.current !== study) void load();
   }, [study, load, setPreference]);
 
   // With the screen, not in a frame asked for before it: that frame could come first and find no button.
@@ -265,6 +262,27 @@ export function PlayPage({ course }: { course: string | null }) {
       holder.current.focus({ preventScroll: true });
     }
     void load();
+  }
+
+  /** To Write, on the sentence or its translation, and back here. What the round knows is there without a network. */
+  function correct(which: Correctable) {
+    if (!round?.item.origin || !result || !study) return;
+    const { origin, language, text } = round.item;
+    const { corpus, address } = origin;
+    const other = translationOf(round);
+    const [target, beside] = which === "translation" && other ? [other, language] : [language, other];
+    const texts = { [language]: text, ...(other && round.hint && { [other]: round.hint.text }) };
+    if (!knownSentence(target, origin)?.readWith) {
+      noteSentence(target, {
+        corpus, address, label: null, licence: undefined, texts: beside ? [{ language: beside, text: texts[beside]! }] : [], languages: 0,
+        text: texts[target]!, sourceLanguage: null, closed: false, owner: null, readWith: null,
+      });
+    }
+    leaveExercise({
+      path: window.location.pathname + window.location.search, course, did, study, lessons, round, result, given, helped, scroll: window.scrollY,
+      place: { corpus, address, language: target }, beside,
+    });
+    navigateTo(translatePath("write", target, corpus, { sentence: { corpus, address }, fix: true }));
   }
 
   /** On a touch screen, a tap anywhere on the sentence opens the keyboard: a gap of one letter is a small target. */
@@ -502,7 +520,7 @@ export function PlayPage({ course }: { course: string | null }) {
 
               {/* A report or a vote would count for everybody. */}
               {!preview && phase === "done" && result && (
-                <Report key={`report ${round.receivedAt}`} round={round} result={result} given={given} contests={contests} onCorrecting={prepareNext} onDone={() => requestAnimationFrame(() => nextButton.current?.focus({ preventScroll: true }))} />
+                <Report key={`report ${round.receivedAt}`} round={round} result={result} given={given} contests={contests} onCorrect={correct} onDone={() => requestAnimationFrame(() => nextButton.current?.focus({ preventScroll: true }))} />
               )}
               {answering && keyboard.layout && !keyboard.shown && foreign.length === 0 && (
                 <button type="button" onClick={() => keyboard.setShown(true)} className="rounded-lg border px-3 py-1.5 text-sm text-content-muted">

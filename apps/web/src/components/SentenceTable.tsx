@@ -6,13 +6,12 @@ import { textDirection } from "../lib/language-search";
 import { translatePath } from "../lib/routes";
 import { onTranslationsChange, ownText, translations } from "../lib/translations";
 import { Link } from "./Link";
-import { SentenceDialog } from "./SentenceDialog";
 import { ReadLanguageSelect, readingLanguage } from "./ReadLanguageSelect";
 import { useSentenceState } from "./SentenceDetails";
 
 const PAGE = 50;
 
-/** A corpus in one language, sentence by sentence; each opens in the Translate screen. */
+/** A corpus in one language, sentence by sentence; each opens in Translate. */
 export function SentenceTable({ view, language, mayTranslate }: { view: CorpusViewResponse; language: string; mayTranslate: boolean }) {
   const { t, i18n } = useTranslation();
   useSyncExternalStore(onTranslationsChange, translations);
@@ -25,8 +24,6 @@ export function SentenceTable({ view, language, mayTranslate }: { view: CorpusVi
   const [total, setTotal] = useState<number | null>(null);
   const [next, setNext] = useState<number | null>(null);
   const [failed, setFailed] = useState(false);
-  /** The sentence of the corpus's own language being corrected. */
-  const [open, setOpen] = useState<number | null>(null);
   const run = useRef(0);
 
   const load = useCallback(
@@ -82,7 +79,7 @@ export function SentenceTable({ view, language, mayTranslate }: { view: CorpusVi
         <ReadLanguageSelect view={view} language={language} value={from} onChange={setFrom} />
       </div>
       {inTurn && (
-        <Link href={translatePath(corpus, language, inTurn.address, filter)} className="mt-4 inline-block rounded-lg bg-primary px-4 py-2 font-medium text-primary-fg hover:bg-primary-hover">
+        <Link href={translatePath("judge", language, corpus, { sentence: { corpus, address: inTurn.address } })} className="mt-4 inline-block rounded-lg bg-primary px-4 py-2 font-medium text-primary-fg hover:bg-primary-hover">
           {t(filter === "disputed" ? "choosing.chooseInTurn" : "choosing.verifyInTurn")}
         </Link>
       )}
@@ -118,14 +115,11 @@ export function SentenceTable({ view, language, mayTranslate }: { view: CorpusVi
             const grid = "grid gap-x-4 gap-y-1 px-4 py-3 sm:grid-cols-[2.5rem_minmax(0,1fr)_minmax(0,1fr)]";
             return (
               <li key={r.address}>
-                {mayTranslate && !isSource ? (
-                  <Link href={translatePath(corpus, language, r.address, filter)} className={`${grid} hover:bg-surface-muted`}>
+                {mayTranslate ? (
+                  // An original is corrected; a sentence that has a text is judged, one that has none is written.
+                  <Link href={translatePath(isSource || text === null ? "write" : "judge", language, corpus, { sentence: { corpus, address: r.address }, fix: isSource })} className={`${grid} hover:bg-surface-muted`}>
                     {content}
                   </Link>
-                ) : mayCorrect ? (
-                  <button type="button" onClick={() => setOpen(r.address)} className={`${grid} w-full text-left hover:bg-surface-muted`}>
-                    {content}
-                  </button>
                 ) : (
                   <div className={grid}>{content}</div>
                 )}
@@ -134,7 +128,6 @@ export function SentenceTable({ view, language, mayTranslate }: { view: CorpusVi
           })}
         </ul>
       )}
-      {open !== null && <SentenceDialog corpus={corpus} address={open} text={{ language, from: null }} title={t("translating.number", { number: n(open) })} onClose={() => setOpen(null)} />}
       {next !== null && (
         <button type="button" onClick={() => void load(next)} className="mt-3 rounded-lg border bg-surface px-4 py-2 text-sm text-content hover:border-primary">
           {t("translating.showMore")}

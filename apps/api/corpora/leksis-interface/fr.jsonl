@@ -1260,28 +1260,15 @@
 {"address":1398,"text":"Ajout…","from":"en","sourceHash":"c6de6f45c8","state":"to-verify"}
 {"address":1399,"text":"Aucune langue trouvée sous ce nom. Vous pouvez aussi taper son code, par exemple br ou gcf.","from":"en","sourceHash":"a2c2f84d41","state":"to-verify"}
 {"address":1400,"text":"Vous avez ajouté plusieurs langues qui n’ont encore aucune phrase. Traduisez une première phrase dans l’une d’elles avant d’en ajouter une autre.","from":"en","sourceHash":"9514c2bb50","state":"to-verify"}
-{"address":1401,"text":"Traduire : {{language}}","from":"en","sourceHash":"6ce91ff7b6","state":"to-verify"}
 {"address":1402,"text":"Depuis","from":"en","sourceHash":"2181976934","state":"to-verify"}
 {"address":1403,"text":"Autres langues","from":"en","sourceHash":"dcd60fdbea","state":"to-verify"}
-{"address":1404,"text":"Phrase {{number}}","from":"en","sourceHash":"688d4806c7","state":"to-verify"}
-{"address":1405,"text":"Phrase précédente","from":"en","sourceHash":"ce81485760","state":"to-verify"}
-{"address":1406,"text":"Votre traduction","from":"en","sourceHash":"9f4ffbc37f","state":"to-verify"}
-{"address":1407,"text":"Enregistrer","from":"en","sourceHash":"4c163a04e5","state":"to-verify"}
 {"address":1408,"text":"Passer","from":"en","sourceHash":"28d03596d2","state":"to-verify"}
 {"address":1409,"text":"Plus","from":"en","sourceHash":"d47d7cb0e4","state":"to-verify"}
-{"address":1410,"text":"Modifier","from":"en","sourceHash":"464c4ffd01","state":"to-verify"}
 {"address":1411,"text":"Enregistrement…","from":"en","sourceHash":"23e39291d6","state":"to-verify"}
-{"address":1412,"text":"Enregistré :","from":"en","sourceHash":"b6199040d9","state":"to-verify"}
-{"address":1413,"text":"Enregistré, affiché dès que son score est le plus haut :","from":"en","sourceHash":"29f507605c","state":"to-verify"}
-{"address":1414,"text":"Entrée : enregistrer et continuer · Alt + ↓ : passer · Alt + ↑ : phrase précédente","from":"en","sourceHash":"0a65d50477","state":"to-verify"}
 {"address":1415,"text":"Phrases : {{done}} sur {{total}}","from":"en","sourceHash":"32d9054d33","state":"to-verify"}
-{"address":1416,"text":"{{count}} traduite !","from":"en","sourceHash":"00004bafa1","state":"to-verify"}
-{"address":1417,"text":"{{count}} traduites !","from":"en","sourceHash":"00004bafa1","state":"to-verify"}
 {"address":1418,"text":"Vos traductions sont publiques, sous le nom de votre compte.","from":"en","sourceHash":"9679f10db6","state":"to-verify"}
 {"address":1419,"text":"Elles portent la licence de ce corpus :","from":"en","sourceHash":"337499366c","state":"to-verify"}
 {"address":1420,"text":"Votre texte est gardé, et votre place aussi. Connectez-vous pour le publier : les traductions sont publiques, sous le nom de votre compte.","from":"en","sourceHash":"ee51edcfa1","state":"to-verify"}
-{"address":1421,"text":"Modifiez-la si vous avez mieux.","from":"en","sourceHash":"34b52b789c","state":"to-verify"}
-{"address":1422,"text":"Pas encore traduite ({{language}}) : affichée en version {{shown}}.","from":"en","sourceHash":"c8580010bb","state":"to-verify"}
 {"address":1423,"text":"À garder tels quels :","from":"en","sourceHash":"80efd93962","state":"to-verify"}
 {"address":1424,"text":"L’insérer dans votre texte","from":"en","sourceHash":"0f8fdd6a56","state":"to-verify"}
 {"address":1425,"text":"Écrivez au moins une lettre.","from":"en","sourceHash":"a748f0e3e9","state":"to-verify"}
@@ -1308,15 +1295,8 @@
 {"address":1447,"text":"Corriger","from":"en","sourceHash":"aca01a1a3a","state":"to-verify"}
 {"address":1448,"text":"Abandonner","from":"en","sourceHash":"eb1a70e392","state":"to-verify"}
 {"address":1449,"text":"Les phrases n’ont pas pu être chargées. Elles reviendront avec la connexion.","from":"en","sourceHash":"4ad2a181af","state":"to-verify"}
-{"address":1450,"text":"Vous êtes à la fin du corpus.","from":"en","sourceHash":"68a84012fe","state":"to-verify"}
-{"address":1451,"text":"Toutes les phrases ont une traduction.","from":"en","sourceHash":"67b4994211","state":"to-verify"}
-{"address":1452,"text":"{{count}} phrase reste à traduire.","from":"en","sourceHash":"a09f7d7bc5","state":"to-verify"}
-{"address":1453,"text":"{{count}} phrases restent à traduire.","from":"en","sourceHash":"c8c93c76b1","state":"to-verify"}
-{"address":1454,"text":"Reprendre depuis la première","from":"en","sourceHash":"b1c856dc59","state":"to-verify"}
-{"address":1455,"text":"Voir toutes les phrases","from":"en","sourceHash":"de4f344e4a","state":"to-verify"}
 {"address":1456,"text":"En voir plus","from":"en","sourceHash":"f5c9bd1314","state":"to-verify"}
 {"address":1457,"text":"Cette adresse ne désigne pas une langue.","from":"en","sourceHash":"bd17e44dd0","state":"to-verify"}
-{"address":1458,"text":"Les phrases de ce corpus ont été écrites dans cette langue.","from":"en","sourceHash":"5edb11ef14","state":"to-verify"}
 {"address":1459,"text":"Traduction :","from":"en","sourceHash":"3dca6555c3","state":"to-verify"}
 {"address":1460,"text":"La vôtre","from":"en","sourceHash":"54b26f7d3d","state":"to-verify"}
 {"address":1461,"text":"Votre proposition s’affiche dès que son score est le plus haut","from":"en","sourceHash":"d10a32ee9a","state":"to-verify"}
@@ -1335,18 +1315,14 @@
 {"address":1474,"text":"À vérifier","from":"en","sourceHash":"a5beb36e1f","state":"to-verify"}
 {"address":1475,"text":"Plusieurs versions","from":"en","sourceHash":"c804114865","state":"to-verify"}
 {"address":1476,"text":"Aucune phrase ici.","from":"en","sourceHash":"5b6abd7ff6","state":"to-verify"}
-{"address":1477,"text":"prochain objectif : {{goal}}","from":"en","sourceHash":"c7ffd07c86","state":"to-verify"}
-{"address":1478,"text":"Gardé ici :","from":"en","sourceHash":"de32a50611","state":"to-verify"}
 {"address":1482,"text":"{{count}} de phrases tirées d’actualités, d’encyclopédies et de guides de voyage","from":"en","sourceHash":"403196596f","state":"to-verify"}
 {"address":1486,"text":"{{corpus}}, déjà en {{count}} de langues.","from":"en","sourceHash":"d654076028","state":"to-verify"}
 {"address":1490,"text":"{{count}} de phrases, les mêmes dans toutes les langues. Choisissez la vôtre et traduisez.","from":"en","sourceHash":"b321dc23b3","state":"to-verify"}
 {"address":1494,"text":"{{count}} d’autres langues","from":"en","sourceHash":"efbb6606dc","state":"to-verify"}
-{"address":1498,"text":"{{count}} traduites !","from":"en","sourceHash":"00004bafa1","state":"to-verify"}
 {"address":1502,"text":"Pas de connexion. {{count}} de textes sont gardés ici et partiront d’eux-mêmes.","from":"en","sourceHash":"46384fd140","state":"to-verify"}
 {"address":1506,"text":"Votre connexion a expiré. {{count}} de textes sont gardés ici : connectez-vous pour les publier.","from":"en","sourceHash":"a147d19861","state":"to-verify"}
 {"address":1510,"text":"{{count}} de textes sont gardés dans ce navigateur : connectez-vous pour les publier.","from":"en","sourceHash":"956d3820b3","state":"to-verify"}
 {"address":1514,"text":"{{count}} de textes ont été écrits sur ce navigateur sans compte.","from":"en","sourceHash":"b4534efdcf","state":"to-verify"}
-{"address":1518,"text":"{{count}} de phrases restent à traduire.","from":"en","sourceHash":"c8c93c76b1","state":"to-verify"}
 {"address":1520,"text":"Laquelle est la meilleure ?","from":"en","sourceHash":"2a5ead1aea","state":"to-verify"}
 {"address":1521,"text":"Est-ce juste ?","from":"en","sourceHash":"2180cc4c28","state":"to-verify"}
 {"address":1522,"text":"Affichée","from":"en","sourceHash":"746c248988","state":"to-verify"}
@@ -1358,8 +1334,6 @@
 {"address":1528,"text":"Vous avez dit que c’est juste","from":"en","sourceHash":"f93f60ba76","state":"to-verify"}
 {"address":1529,"text":"Votre choix :","from":"en","sourceHash":"ea02bcee72","state":"to-verify"}
 {"address":1530,"text":"Annuler ce choix","from":"en","sourceHash":"e7dd2b1962","state":"to-verify"}
-{"address":1531,"text":"Modifier","from":"en","sourceHash":"c0bf75bd78","state":"to-verify"}
-{"address":1532,"text":"En écrire une autre","from":"en","sourceHash":"b2577b45e2","state":"to-verify"}
 {"address":1533,"text":"Un seul accord suffit : elle ne sera plus « à vérifier ».","from":"en","sourceHash":"5128d1f00f","state":"to-verify"}
 {"address":1534,"text":"Elle restera affichée, tant qu’aucune autre n’a un score plus haut.","from":"en","sourceHash":"dd4a4e3fed","state":"to-verify"}
 {"address":1536,"text":"Votre vote suffit : elle sera affichée à la place de l’autre.","from":"en","sourceHash":"886daa8910","state":"to-verify"}
@@ -1393,9 +1367,6 @@
 {"address":1565,"text":"Corriger la phrase lue ({{language}})","from":"en","sourceHash":"acd9b540c3","state":"to-verify"}
 {"address":1566,"text":"C’est la phrase d’origine. Si elle change, ses traductions redeviennent « à vérifier » dans toutes les langues.","from":"en","sourceHash":"030a96cb9c","state":"to-verify"}
 {"address":1567,"text":"Fermer","from":"en","sourceHash":"7d9eb7acb1","state":"to-verify"}
-{"address":1569,"text":"Le texte : {{language}}","from":"en","sourceHash":"45a9135980","state":"to-verify"}
-{"address":1570,"text":"Enregistrer","from":"en","sourceHash":"1509f561f2","state":"to-verify"}
-{"address":1571,"text":"Cette phrase ne peut pas être lue maintenant.","from":"en","sourceHash":"684e1fb78f","state":"to-verify"}
 {"address":1572,"text":"Choisir, l’une après l’autre","from":"en","sourceHash":"5b3f6cc82c","state":"to-verify"}
 {"address":1573,"text":"Vérifier, l’une après l’autre","from":"en","sourceHash":"996df70137","state":"to-verify"}
 {"address":1574,"text":"Ce sont les phrases d’origine. Ouvrez-en une pour la corriger.","from":"en","sourceHash":"85db85e3b0","state":"to-verify"}
@@ -1405,7 +1376,6 @@
 {"address":1583,"text":"Le fermer aux modifications","from":"en","sourceHash":"d1e27ded52","state":"to-verify"}
 {"address":1584,"text":"Le rouvrir","from":"en","sourceHash":"78442f41b8","state":"to-verify"}
 {"address":1585,"text":"Il n’y a plus rien à choisir ici.","from":"en","sourceHash":"5da06bc348","state":"to-verify"}
-{"address":1586,"text":"Si ce texte change, les traductions faites à partir de lui redeviennent « à vérifier ».","from":"en","sourceHash":"cfb6b6bec9","state":"to-verify"}
 {"address":1587,"text":"Commentaires : ils ne s’affichent plus sous leur phrase.","from":"en","sourceHash":"6ea5088266","state":"to-verify"}
 {"address":1588,"text":"Commentaires","from":"en","sourceHash":"355f79f29d","state":"to-verify"}
 {"address":1589,"text":"Un commentaire","from":"en","sourceHash":"40ea0a03d0","state":"to-verify"}
@@ -1435,7 +1405,7 @@
 {"address":1613,"text":"Ouvrir le menu","from":"en","sourceHash":"fc798c613b","state":"to-verify"}
 {"address":1614,"text":"Fermer le menu","from":"en","sourceHash":"d992820f3c","state":"to-verify"}
 {"address":1615,"text":"Interface : {{language}}","from":"en","sourceHash":"e4cc44c655","state":"to-verify"}
-{"address":1616,"text":"Apprendre ou jouer","from":"en","sourceHash":"7322621ef0","state":"to-verify"}
+{"address":1616,"text":"Apprendre, jouer ou traduire","from":"en","sourceHash":"dcb0ce0729","state":"to-verify"}
 {"address":1617,"text":"Ma bibliothèque","from":"en","sourceHash":"fbc3b89e6a","state":"to-verify"}
 {"address":1618,"text":"Toutes les extensions","from":"en","sourceHash":"4e69f8251c","state":"to-verify"}
 {"address":1619,"text":"Aujourd’hui : leçon {{n}}","from":"en","sourceHash":"118c369ad0","state":"to-verify"}
@@ -1700,3 +1670,52 @@
 {"address":1878,"text":"L’écriture tamoule, lettre par lettre, pour les personnes qui parlent déjà tamoul. En anglais.","from":"en","sourceHash":"1d039238ef","state":"to-verify"}
 {"address":1879,"text":"vote pour ce texte","from":"en","sourceHash":"1a1cabece6","state":"to-verify"}
 {"address":1880,"text":"vote contre ce texte","from":"en","sourceHash":"d47e674a1e","state":"to-verify"}
+{"address":1881,"text":"Traduire","from":"en","sourceHash":"8fe147696f","state":"to-verify"}
+{"address":1882,"text":"Écrire, juger ou voir vos textes","from":"en","sourceHash":"e730bf64b4","state":"to-verify"}
+{"address":1883,"text":"Écrire","from":"en","sourceHash":"3f00927a71","state":"to-verify"}
+{"address":1884,"text":"Juger","from":"en","sourceHash":"aed6fc7b38","state":"to-verify"}
+{"address":1885,"text":"Vos textes","from":"en","sourceHash":"54b26f7d3d","state":"to-verify"}
+{"address":1886,"text":"Retour aux corpus","from":"en","sourceHash":"32c1a50301","state":"to-verify"}
+{"address":1887,"text":"Retour aux exercices en {{language}}","from":"en","sourceHash":"4da5c25ee9","state":"to-verify"}
+{"address":1888,"text":"Vos langues","from":"en","sourceHash":"79a7ada4e1","state":"to-verify"}
+{"address":1889,"text":"Ajouter une langue","from":"en","sourceHash":"d78f78ba89","state":"to-verify"}
+{"address":1890,"text":"Retirer {{language}}","from":"en","sourceHash":"cf13c456ee","state":"to-verify"}
+{"address":1891,"text":"Tous","from":"en","sourceHash":"2b505597da","state":"to-verify"}
+{"address":1892,"text":"Tous les corpus ensemble","from":"en","sourceHash":"2e0549b4c9","state":"to-verify"}
+{"address":1893,"text":"{{count}} à écrire","from":"en","sourceHash":"d518922e12","state":"to-verify"}
+{"address":1894,"text":"{{count}} à écrire","from":"en","sourceHash":"d518922e12","state":"to-verify"}
+{"address":1895,"text":"{{count}} à juger","from":"en","sourceHash":"916a6ea8fd","state":"to-verify"}
+{"address":1896,"text":"{{count}} à juger","from":"en","sourceHash":"916a6ea8fd","state":"to-verify"}
+{"address":1897,"text":"Réglages","from":"en","sourceHash":"74a883a037","state":"to-verify"}
+{"address":1898,"text":"Difficulté","from":"en","sourceHash":"be44133ed5","state":"to-verify"}
+{"address":1899,"text":"Proche de mon niveau","from":"en","sourceHash":"4d7b54c1d2","state":"to-verify"}
+{"address":1900,"text":"Toutes","from":"en","sourceHash":"2b505597da","state":"to-verify"}
+{"address":1901,"text":"Ordre","from":"en","sourceHash":"6be090825c","state":"to-verify"}
+{"address":1902,"text":"Mélangé","from":"en","sourceHash":"f340b6d6ed","state":"to-verify"}
+{"address":1903,"text":"Comme dans le texte","from":"en","sourceHash":"25a4712ec5","state":"to-verify"}
+{"address":1904,"text":"Langues affichées pour m’aider","from":"en","sourceHash":"02ab839956","state":"to-verify"}
+{"address":1905,"text":"Votre version en {{language}}","from":"en","sourceHash":"d1c0dfd37f","state":"to-verify"}
+{"address":1906,"text":"Envoyer","from":"en","sourceHash":"f6f4688ff2","state":"to-verify"}
+{"address":1907,"text":"{{count}} autre langue","from":"en","sourceHash":"76c70cefb7","state":"to-verify"}
+{"address":1908,"text":"{{count}} autres langues","from":"en","sourceHash":"857a107383","state":"to-verify"}
+{"address":1909,"text":"Chercher une langue","from":"en","sourceHash":"9919cd662d","state":"to-verify"}
+{"address":1910,"text":"La phrase n’existe pas dans cette langue.","from":"en","sourceHash":"7ed905bd87","state":"to-verify"}
+{"address":1911,"text":"Impossible de charger la suite pour l’instant. Elle viendra avec la connexion.","from":"en","sourceHash":"d98d232fcd","state":"to-verify"}
+{"address":1912,"text":"Il ne reste rien à écrire ici.","from":"en","sourceHash":"4cdf5c2c67","state":"to-verify"}
+{"address":1913,"text":"Juger en {{language}}","from":"en","sourceHash":"49f8880d08","state":"to-verify"}
+{"address":1914,"text":"Juger une autre phrase","from":"en","sourceHash":"414057ea2f","state":"to-verify"}
+{"address":1915,"text":"Écrire une autre phrase","from":"en","sourceHash":"b2577b45e2","state":"to-verify"}
+{"address":1916,"text":"Écrire une meilleure version","from":"en","sourceHash":"91e5dafe98","state":"to-verify"}
+{"address":1917,"text":"la vôtre","from":"en","sourceHash":"5eb2da9c26","state":"to-verify"}
+{"address":1918,"text":"gardé ici, pas encore envoyé","from":"en","sourceHash":"d2d766f493","state":"to-verify"}
+{"address":1919,"text":"envoyé","from":"en","sourceHash":"7afbb3347f","state":"to-verify"}
+{"address":1920,"text":"Personne ne l’a encore écrite.","from":"en","sourceHash":"ef0e6b1083","state":"to-verify"}
+{"address":1921,"text":"Les autres versions viendront avec la connexion.","from":"en","sourceHash":"a559525c25","state":"to-verify"}
+{"address":1922,"text":"Connectez-vous pour voir ce que vous avez écrit.","from":"en","sourceHash":"441a40ccc4","state":"to-verify"}
+{"address":1923,"text":"refusé","from":"en","sourceHash":"2fbc7ce4b6","state":"to-verify"}
+{"address":1924,"text":"celui qui est affiché","from":"en","sourceHash":"35321f66d9","state":"to-verify"}
+{"address":1925,"text":"un autre est affiché","from":"en","sourceHash":"339a4b88cf","state":"to-verify"}
+{"address":1926,"text":"Vous n’avez encore rien écrit ici.","from":"en","sourceHash":"5558f1037c","state":"to-verify"}
+{"address":1930,"text":"{{count}} à écrire","from":"en","sourceHash":"d518922e12","state":"to-verify"}
+{"address":1934,"text":"{{count}} à juger","from":"en","sourceHash":"916a6ea8fd","state":"to-verify"}
+{"address":1938,"text":"{{count}} autres langues","from":"en","sourceHash":"857a107383","state":"to-verify"}

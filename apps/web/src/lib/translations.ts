@@ -15,7 +15,7 @@
 import type { Agent } from "@atproto/api";
 import {
   LEKSIS_SEGMENT_COLLECTION, LEKSIS_VOTE_COLLECTION, parseVoteRecord, voteKey,
-  type ContributionStatus, type LeksisSegmentRecord, type LeksisVoteRecord, type SentenceVersion,
+  type ContributionStatus, type JudgeOrder, type LeksisSegmentRecord, type LeksisVoteRecord, type SentenceVersion,
 } from "@leksis/types";
 
 const STORAGE_KEY = "leksis.translations.v1";
@@ -61,8 +61,9 @@ interface Store {
   votes: SentVote[];
   /** Texts typed and not saved, by `placeOf`. */
   drafts: Record<string, string>;
-  /** Where the person stopped, by `corpus/language`. */
-  places: Record<string, number>;
+  /** The sentence each page of Translate shows, `corpus.address`, by `tab/language/corpus`. */
+  at: Record<string, string>;
+  settings: TranslateSettings;
   /** The language they read. Null: not chosen. */
   from: string | null;
   /** The languages they translate into, the last one first. */
@@ -71,7 +72,17 @@ interface Store {
   told: string[];
 }
 
-const empty = (): Store => ({ outbox: [], votes: [], drafts: {}, places: {}, from: null, languages: [], told: [] });
+/** What the person set in the panel of the Translate home. */
+export interface TranslateSettings {
+  /** `near`: sentences near one's level come first. */
+  difficulty: "near" | "any";
+  order: JudgeOrder;
+  /** The languages each sentence is shown in. Null: not chosen. */
+  help: string[] | null;
+}
+const usual = (): TranslateSettings => ({ difficulty: "near", order: "mixed", help: null });
+
+const empty = (): Store => ({ outbox: [], votes: [], drafts: {}, at: {}, settings: usual(), from: null, languages: [], told: [] });
 let memory = empty();
 /** The storage would not take the last change: `memory` is ahead of it. */
 let unsaved = false;
@@ -142,6 +153,7 @@ export interface TranslationsView {
   votes: { waiting: SentVote[]; unclaimed: SentVote[]; problems: SentVote[] };
   obstacle: Obstacle;
   connected: boolean;
+  settings: TranslateSettings;
 }
 
 let session: { agent: Agent; did: string } | null = null;
@@ -152,7 +164,7 @@ const settled = new Map<string, OwnText>();
 
 export function translations(): TranslationsView {
   if (view) return view;
-  const { outbox, votes } = read();
+  const { outbox, votes, settings } = read();
   const did = session?.did ?? null;
   const sorted = <T extends Pick<Sent, "did" | "state">>(all: T[]) => {
     const own = all.filter((x) => x.did === null || x.did === did || did === null);
@@ -162,7 +174,7 @@ export function translations(): TranslationsView {
       problems: own.filter((x) => x.state === "failed" || x.state === "refused"),
     };
   };
-  view = { outbox, ...sorted(outbox), votes: sorted(votes), obstacle, connected: did !== null };
+  view = { outbox, ...sorted(outbox), votes: sorted(votes), obstacle, connected: did !== null, settings };
   return view;
 }
 export function onTranslationsChange(f: () => void): () => void {
@@ -202,15 +214,22 @@ export function keepDraft(place: string, text: string | null): void {
     else s.drafts[place] = text;
   });
 }
-export const stoppedAt = (corpus: string, language: string): number | null => read().places[`${corpus}/${language}`] ?? null;
-export function stopAt(corpus: string, language: string, address: number): void {
+/** Every text typed and not sent, by `placeOf`; those of the comments left out. */
+export const drafts = (): string[] => Object.keys(read().drafts).filter((k) => !k.startsWith("comments/"));
+export const stoppedAt = (page: string): string | null => read().at[page] ?? null;
+export function stopAt(page: string, language: string, sentence: string): void {
+  if (read().at[page] === sentence && read().languages[0] === language) return;
   update((s) => {
-    s.places[`${corpus}/${language}`] = address;
+    s.at[page] = sentence;
     s.languages = [language, ...s.languages.filter((l) => l !== language)].slice(0, 10);
   });
 }
+/** Read each time, but the same object as long as nothing changed. */
+export const settings = (): TranslateSettings => translations().settings;
+export const changeSettings = (change: Partial<TranslateSettings>): void => update((s) => void (s.settings = { ...s.settings, ...change }));
 export const readLanguage = (): string | null => read().from;
 export const chooseReadLanguage = (tag: string): void => update((s) => void (s.from = tag));
+export const chooseLanguage = (tag: string): void => update((s) => void (s.languages = [tag, ...s.languages.filter((l) => l !== tag)].slice(0, 10)));
 export const translatedLanguages = (): string[] => read().languages;
 /** The person was told that what they write under this licence, or in a comment (`comments`), is public. */
 export const tell = (about: string): void => update((s) => void (s.told.includes(about) || s.told.push(about)));
@@ -234,13 +253,13 @@ export function newRecordKey(): string {
   return encode(lastTid, 11) + encode(Math.floor(Math.random() * 1024), 2);
 }
 
-/** Save a text: it is kept here at once, and written on the PDS behind. `licence`: what the person was told. */
-export function saveTranslation(record: LeksisSegmentRecord, first: boolean, licence: string | null): void {
+/** Save a text: it is kept here at once, and written on the PDS behind. `licence`: what the person was told; undefined when it was not known. */
+export function saveTranslation(record: LeksisSegmentRecord, first: boolean, licence: string | null | undefined): void {
   const place = placeOfRecord(record);
   const did = session?.did ?? null;
   update((s) => {
     delete s.drafts[place];
-    if (!s.told.includes(licence ?? "")) s.told.push(licence ?? "");
+    if (licence !== undefined && !s.told.includes(licence ?? "")) s.told.push(licence ?? "");
     // What was refused is replaced by the new try.
     s.outbox = s.outbox.filter((x) => !(placeOfRecord(x.record) === place && x.did === did && (x.state === "failed" || x.state === "refused")));
     const last = s.outbox.filter((x) => placeOfRecord(x.record) === place && x.did === did).at(-1);
@@ -321,8 +340,8 @@ export function connectTranslations(agent: Agent | null, did: string | null, sta
   askSoon(true);
 }
 
-/** Logged out: the languages and the places of the account are forgotten. Its texts not sent yet stay, for its next login. */
-export const forgetPlaces = (): void => update((s) => Object.assign(s, { places: {}, languages: [], from: null }));
+/** Logged out: the languages, places and settings of the account are forgotten. Its texts not sent yet stay, for its next login. */
+export const forgetPlaces = (): void => update((s) => Object.assign(s, { at: {}, languages: [], from: null, settings: usual() }));
 
 /** The texts written logged out are this account's. */
 export function claimTranslations(): void {

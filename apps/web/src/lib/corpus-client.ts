@@ -3,7 +3,7 @@
 import type { Agent } from "@atproto/api";
 import {
   ACCOUNT_METHODS, CONTRIBUTIONS_LIMIT,
-  type CommentsResponse, type ContributionsResponse, type ContributionStatus, type SentenceFilter, type SentenceResponse, type SentencesResponse, type SettleRequest,
+  type CommentsResponse, type JudgeOrder, type JudgeResponse, type SentenceLanguagesResponse, type WorkResponse, type WriteResponse, type WrittenResponse, type ContributionsResponse, type ContributionStatus, type SentenceFilter, type SentenceResponse, type SentencesResponse, type SettleRequest,
 } from "@leksis/types";
 import { asAccount } from "./account";
 import { raw } from "./learn-client";
@@ -28,6 +28,33 @@ export const fetchSentence = (corpus: string, language: string, address: number,
   const query = new URLSearchParams({ language, ...(from && { from }), ...(others.length && { with: others.slice(0, 10).join(",") }), ...(voter && { voter }), ...(atLeast && { atLeast: String(atLeast) }) });
   return raw("GET", `/corpora/${encodeURIComponent(corpus)}/sentences/${address}?${query}`, undefined, false);
 };
+
+/** The sentence in every other language that has it. */
+export const fetchSentenceLanguages = (corpus: string, language: string, address: number): Promise<SentenceLanguagesResponse> =>
+  raw("GET", `/corpora/${encodeURIComponent(corpus)}/sentences/${address}/languages?${new URLSearchParams({ language })}`, undefined, false);
+
+export const fetchWork = (language: string, voter: string | null): Promise<WorkResponse> =>
+  raw("GET", `/corpora/work?${new URLSearchParams({ language, ...(voter && { voter }) })}`, undefined, false);
+
+/** Which sentences come next, to write or to judge. Null `corpus`: from any; null `level`: of any difficulty. */
+export interface NextQuery {
+  language: string;
+  corpus: string | null;
+  voter: string | null;
+  level: number | null;
+  order: JudgeOrder;
+  after: string | null;
+  not: readonly string[];
+}
+const nextQuery = ({ language, corpus, voter, level, order, after, not }: NextQuery) => ({
+  language, order, ...(corpus && { corpus }), ...(voter && { voter }), ...(level !== null && { level: String(level) }), ...(after && { after }), ...(not.length && { not: not.join(",") }),
+});
+export const fetchJudge = (q: NextQuery): Promise<JudgeResponse> => raw("GET", `/corpora/judge?${new URLSearchParams(nextQuery(q))}`, undefined, false);
+export const fetchWrite = (q: NextQuery & { help: readonly string[]; limit: number }): Promise<WriteResponse> =>
+  raw("GET", `/corpora/write?${new URLSearchParams({ ...nextQuery(q), limit: String(q.limit), ...(q.help.length && { with: q.help.slice(0, 10).join(",") }) })}`, undefined, false);
+
+export const fetchWritten = (author: string, language: string, before: number | null): Promise<WrittenResponse> =>
+  raw("GET", `/corpora/written?${new URLSearchParams({ author, language, ...(before !== null && { before: String(before) }) })}`, undefined, false);
 
 export async function fetchStatuses(uris: string[]): Promise<ContributionStatus[]> {
   const query = new URLSearchParams(uris.slice(0, CONTRIBUTIONS_LIMIT).map((uri) => ["uri", uri]));

@@ -154,6 +154,7 @@ const answers = (path: string, body: string | undefined): unknown => {
 type Page = {
   PlayPage: unknown;
   LoginPromptProvider: unknown;
+  forgetExercise: () => void;
   createElement: (type: unknown, props: unknown) => unknown;
   createRoot: (el: Element) => { render: (node: unknown) => void; unmount: () => void };
   act: (f: () => unknown) => Promise<void>;
@@ -168,7 +169,7 @@ before(async () => {
   const w = dom.window;
   w.scrollTo = () => undefined;
   w.HTMLElement.prototype.scrollTo = () => undefined;
-  const globals = { window: w, document: w.document, navigator: w.navigator, localStorage: w.localStorage, requestAnimationFrame: w.requestAnimationFrame.bind(w), IS_REACT_ACT_ENVIRONMENT: true };
+  const globals = { window: w, document: w.document, navigator: w.navigator, localStorage: w.localStorage, sessionStorage: w.sessionStorage, PopStateEvent: w.PopStateEvent, requestAnimationFrame: w.requestAnimationFrame.bind(w), IS_REACT_ACT_ENVIRONMENT: true };
   for (const [k, value] of Object.entries(globals)) Object.defineProperty(globalThis, k, { value, configurable: true });
   globalThis.fetch = (async (url: string, init?: RequestInit) => {
     const path = url.replace(/^\/api/, "");
@@ -180,7 +181,7 @@ before(async () => {
   // Vite compiles the page, as for the app; the account is nobody's.
   const ENTRY = "virtual:play";
   const virtual: Record<string, string> = {
-    [ENTRY]: `export { PlayPage } from "/src/pages/PlayPage.tsx"; export { LoginPromptProvider } from "/src/auth/LoginPrompt.tsx"; export { default as i18n } from "/src/i18n/index.ts";
+    [ENTRY]: `export { PlayPage } from "/src/pages/PlayPage.tsx"; export { LoginPromptProvider } from "/src/auth/LoginPrompt.tsx"; export { default as i18n } from "/src/i18n/index.ts"; export { forgetExercise } from "/src/lib/play-return.ts";
       export { act, createElement } from "react"; export { createRoot } from "react-dom/client";`,
     session: `export const useSession = () => ({ status: "disconnected", did: null, agent: null, profile: null });`,
   };
@@ -239,6 +240,8 @@ const enter = async () => {
 };
 async function open(language: "en" | "fr") {
   if (root) await page.act(async () => root!.unmount());
+  // One left to correct it would be found again (test/translate.test.ts).
+  page.forgetExercise();
   if (language === "fr") {
     const tree: Record<string, unknown> = {};
     for (const [path, value] of Object.entries(french)) {
@@ -390,7 +393,7 @@ test("in Safari, where a click gives the focus to no button, it still goes back 
   assert.ok(dom.window.document.activeElement === report());
 });
 
-test("Escape closes the reasons and both corrections, and leaves the round as it was", async () => {
+test("Escape closes the reasons, and leaves the round as it was", async () => {
   await answered("oant");
   report()!.focus();
   await click(report()!);
@@ -398,37 +401,7 @@ test("Escape closes the reasons and both corrections, and leaves the round as it
   await escape();
   assert.ok(!dialog());
   assert.ok(dom.window.document.activeElement === report());
-  for (const [at, reason] of [[0, "sentence"], [1, "translation"]] as const) {
-    await answered("oant");
-    await click(report()!);
-    await click(reasons()[at]!);
-    assert.equal(said.at(-1)!.reason, reason);
-    await page.act(async () => dialog()!.querySelector("textarea")!.focus());
-    await escape();
-    assert.ok(!dialog(), reason);
-    assert.deepEqual(buttons().map((b) => b.textContent), ["Next"]);
-    assert.ok(text().includes("Right! +9"));
-  }
-});
-
-test("the sentence and the translation open their own text, the other languages above it", async () => {
-  for (const [at, language, value, heading, others] of [
-    [0, "br", SENTENCE, "Correct the sentence", ["cy"]],
-    [1, "fr", "Maintenant j’ai envie d’apprendre.", "Correct the translation", ["cy"]],
-  ] as const) {
-    await answered("oant");
-    await click(report()!);
-    read = [];
-    await click(reasons()[at]!);
-    const field = dialog()!.querySelector("textarea")!;
-    assert.equal(dialog()!.querySelector("h2")!.textContent, heading);
-    assert.deepEqual([field.lang, field.value], [language, value]);
-    assert.deepEqual([...dialog()!.querySelectorAll("dd")].map((d) => d.lang), others);
-    assert.ok(dialog()!.querySelector("dl")!.compareDocumentPosition(field) & 4, "above the field");
-    assert.equal(read[0]!.get("atLeast"), "3");
-    await escape();
-    assert.ok(named(heading), "it can be opened again");
-  }
+  assert.ok(text().includes("Right! +9"));
 });
 
 test("a lost round comes back once the right to it is earned, and the reason counts without it", async () => {
@@ -463,7 +436,6 @@ test("a wrong translation leaves the gap in play; a refused reason can be sent a
   await answered("abcd");
   await click(report()!);
   await click(reasons()[2]!);
-  await escape();
   assert.ok(text().includes("the gap stays in the exercises"));
   await answered("abcd");
   refuse = true;
@@ -471,26 +443,6 @@ test("a wrong translation leaves the gap in play; a refused reason can be sent a
   await click(reasons()[4]!);
   assert.ok(text().includes("This could not be sent"));
   assert.ok(report());
-});
-
-test("logged out, saving a correction opens the login prompt with the focus in it, then back on Next", async () => {
-  await answered("oant");
-  await click(report()!);
-  await click(reasons()[1]!);
-  const field = dialog()!.querySelector("textarea")!;
-  await page.act(async () => {
-    Object.getOwnPropertyDescriptor(dom.window.HTMLTextAreaElement.prototype, "value")!.set!.call(field, "Maintenant, je veux apprendre.");
-    field.dispatchEvent(new dom.window.Event("input", { bubbles: true }));
-  });
-  await page.act(async () => void field.dispatchEvent(new dom.window.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })));
-  await wait();
-  assert.ok(!dialog()!.querySelector("textarea"), "the correction is closed");
-  assert.ok(dom.window.document.activeElement === $("#handle"), "in the login prompt");
-  await escape();
-  assert.ok(!dialog());
-  assert.ok(dom.window.document.activeElement === buttons()[0]);
-  assert.deepEqual(buttons().map((b) => b.textContent), ["Next"]);
-  assert.ok(text().includes("1 text is kept in this browser: log in to publish it."), "not \"saved\": it is on no account yet");
 });
 
 test("a stored gap rejected by somebody else meanwhile: the verdict shows, no error, and Next goes on", async () => {

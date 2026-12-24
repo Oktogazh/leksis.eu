@@ -243,12 +243,12 @@ export function RepoFeed({
       return () => onOpenLanguage(tag);
     }
     const comment = parseCommentRecord(record.value);
-    if (comment && comment.language !== comment.about.language) {
-      return () => navigateTo(translatePath(comment.about.corpus, comment.language, comment.about.address));
+    if (comment) {
+      return () => navigateTo(translatePath("judge", comment.language, comment.about.corpus, { sentence: comment.about }));
     }
     const sentence = parseSegmentRecord(record.value) ?? parseVoteRecord(record.value);
-    if (sentence && sentence.language !== sentence.renders.language) {
-      return () => navigateTo(translatePath(sentence.renders.corpus, sentence.language, sentence.renders.address));
+    if (sentence) {
+      return () => navigateTo(translatePath("judge", sentence.language, sentence.renders.corpus, { sentence: sentence.renders }));
     }
     return null;
   }

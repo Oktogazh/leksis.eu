@@ -5,7 +5,7 @@ import type { LearnerView } from "@leksis/types";
 import { addedCourses, chooseCourse, coursePlace } from "../src/lib/course-place";
 import { addressFrom } from "../src/lib/course-address";
 import { currentEntry, mainEntries } from "../src/lib/menu";
-import { editPath, learnLanguagePath, learnPath, lessonPath, normalizeLegacyRoutes, playPath, pluginPath, previewPath, sectionFromLocation, startCoursePath, storePath, versionsPath } from "../src/lib/routes";
+import { editPath, learnLanguagePath, learnPath, lessonPath, normalizeLegacyRoutes, playPath, pluginPath, previewPath, sectionFromLocation, startCoursePath, storePath, translateHomePath, translatePath, versionsPath } from "../src/lib/routes";
 
 function sectionOf(address: string) {
   const url = new URL(address, "https://leksis.test");
@@ -14,8 +14,8 @@ function sectionOf(address: string) {
 }
 
 test("Learn is in the menu only with a plugin that has lessons", () => {
-  assert.deepEqual(mainEntries(true), ["learn", "play", "progress", "store", "docs"]);
-  assert.deepEqual(mainEntries(false), ["play", "progress", "store", "docs"]);
+  assert.deepEqual(mainEntries(true), ["learn", "play", "translate", "progress", "store", "docs"]);
+  assert.deepEqual(mainEntries(false), ["play", "translate", "progress", "store", "docs"]);
 });
 
 test("the addresses, old and new, and the entry each belongs to", () => {
@@ -45,6 +45,15 @@ test("the addresses, old and new, and the entry each belongs to", () => {
   assert.equal(entry("/plugins/new-course"), "store");
   assert.equal(entry("/plugins/br-fluens"), "store");
   assert.equal(entry("/corpus/flores200"), "store");
+  // Translate: its home, and its three pages.
+  const none = { corpus: null, sentence: null, fix: false, sent: false };
+  assert.deepEqual(sectionOf(translateHomePath("br")), { kind: "translate", tab: null, language: "br", ...none });
+  assert.deepEqual(sectionOf(translateHomePath()), { kind: "translate", tab: null, language: null, ...none });
+  assert.deepEqual(sectionOf(translatePath("write", "br", null)), { kind: "translate", tab: "write", language: "br", ...none });
+  const at = { sentence: { corpus: "br-fluens", address: 12 }, fix: true };
+  assert.deepEqual(sectionOf(translatePath("judge", "br", "br-fluens", at)), { kind: "translate", tab: "judge", language: "br", corpus: "br-fluens", ...at, sent: false });
+  assert.deepEqual(sectionOf("/translate/br/write?n=br-fluens.0"), { kind: "translate", tab: "write", language: "br", ...none }, "no such address");
+  assert.equal(entry(translatePath("yours", "br", null)), "translate");
   assert.equal(entry("/dictionary/entry/x"), "dictionary");
   assert.equal(entry(lessonPath("br-fluens", "kentel-1"), ["br-fluens"]), "learn");
   assert.equal(entry(lessonPath("br-fluens", "kentel-1")), "store");
@@ -58,7 +67,7 @@ test("an address made from a title", () => {
   ]) assert.equal(addressFrom(title!), address);
 });
 
-test("Plugins was the Store: its old addresses open the same page, at the new address", () => {
+test("old addresses open the same page, at the new address", () => {
   const rewritten = (address: string) => {
     const url = new URL(address, "https://leksis.test");
     let shown = address;
@@ -76,6 +85,10 @@ test("Plugins was the Store: its old addresses open the same page, at the new ad
     ["/store/a%20b/lesson/c%2Fd?x=1#2", "/plugins/a%20b/lesson/c%2Fd?x=1#2"],
     ["/store/br-fluens/edit", editPath("br-fluens")],
     ["/store/br-fluens/edit/kentel-1", editPath("br-fluens", "kentel-1")],
+    // One corpus in one language, until v0.40.0.
+    ["/corpus/br-fluens/translate/br", "/translate/br/write?corpus=br-fluens"],
+    ["/corpus/br-fluens/translate/br?n=12&filter=to-translate", "/translate/br/write?corpus=br-fluens&n=br-fluens.12"],
+    ["/corpus/br-fluens/translate/br?n=12&filter=disputed", "/translate/br/judge?corpus=br-fluens&n=br-fluens.12"],
   ];
   for (const [old, now] of pages) {
     assert.equal(rewritten(old), now);

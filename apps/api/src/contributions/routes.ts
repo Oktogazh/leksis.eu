@@ -19,14 +19,16 @@ import {
   JUDGE_SKIP_LIMIT,
   type JudgeOrder,
   type SentenceFilter,
+  type SentenceLanguagesResponse,
   type SettleRequest,
+  WRITE_AHEAD_LIMIT,
 } from "@leksis/types";
 import { AccountError, type AccountVerifier } from "../account/verify";
 import { clientIp, Limiter } from "../learning/routes";
 import { LearnError } from "../learning/service";
 import { getComments, hideComment } from "./comments";
-import { getJudge, getWork } from "./judge";
-import { getContributions, getSentence, getSentences, getWritten } from "./read";
+import { getJudge, getWork, getWrite, type JudgeQuery } from "./judge";
+import { getContributions, getSentence, getSentences, getWritten, textsElsewhere } from "./read";
 import { change, corpusInfo, corpusSentences, direct, isClosed, openEdition, rule, sentenceKey, type CorpusInfo, type SentenceDoc } from "./settle";
 
 /** Languages one account may have added and that still hold no sentence. */
@@ -115,20 +117,27 @@ export function contributionRoutes(db: Database, accounts: AccountVerifier): Hon
     return c.json(await getWork(db, tag(c.req.query("language"), "language"), account(c, "voter")));
   });
 
-  // A sentence to judge. The level comes from the browser: it only chooses what is shown to it.
-  app.get("/judge", async (c) => {
+  /** What both choices ask. The level comes from the browser: it only chooses what is shown to it. */
+  const wanted = (c: Context): JudgeQuery => {
     const order = c.req.query("order") ?? "mixed";
     if (!(JUDGE_ORDERS as readonly string[]).includes(order)) throw new RouteError(400, `order: ${JUDGE_ORDERS.join(", ")}`);
     const corpus = c.req.query("corpus") ?? null;
     if (corpus !== null && !KEY.test(corpus)) throw new RouteError(400, "invalid corpus key");
+    const after = c.req.query("after") ?? null;
+    if (after !== null && !/^[a-z0-9][a-z0-9-]{0,63}\.\d{1,15}$/.test(after)) throw new RouteError(400, "invalid after");
     c.header("Cache-Control", "no-store");
-    return c.json(await getJudge(db, {
-      language: tag(c.req.query("language"), "language"), corpus, voter: account(c, "voter"), order: order as JudgeOrder,
+    return {
+      language: tag(c.req.query("language"), "language"), corpus, voter: account(c, "voter"), order: order as JudgeOrder, after,
       level: c.req.query("level") === undefined ? null : whole(c.req.query("level"), "level", 0, 0, 4000),
-      after: whole(c.req.query("after"), "after", 0, 0, Number.MAX_SAFE_INTEGER),
       not: (c.req.query("not") ?? "").split(",").filter(Boolean).slice(0, JUDGE_SKIP_LIMIT),
-    }));
-  });
+    };
+  };
+  /** Languages asked for: `fr,cy`. */
+  const languages = (c: Context): string[] => [...new Set((c.req.query("with") ?? "").split(",").filter(Boolean).slice(0, 10).map((t) => tag(t, "with")))];
+
+  // A sentence to judge, and sentences to write.
+  app.get("/judge", async (c) => c.json(await getJudge(db, wanted(c))));
+  app.get("/write", async (c) => c.json(await getWrite(db, { ...wanted(c), help: languages(c), limit: whole(c.req.query("limit"), "limit", 1, 1, WRITE_AHEAD_LIMIT) })));
 
   app.get("/written", async (c) => {
     const author = account(c, "author");
@@ -152,13 +161,18 @@ export function contributionRoutes(db: Database, accounts: AccountVerifier): Hon
   app.get("/:corpus/sentences/:address", async (c) => {
     const corpus = await readable(c);
     const voter = account(c, "voter");
-    const others = (c.req.query("with") ?? "").split(",").filter(Boolean).slice(0, 10).map((t) => tag(t, "with"));
     const res = await getSentence(
       db, corpus, tag(c.req.query("language"), "language"), whole(c.req.param("address"), "address", 0, 1, Number.MAX_SAFE_INTEGER),
-      tag(c.req.query("from") ?? corpus.sourceLanguage, "from"), others, voter, whole(c.req.query("atLeast"), "atLeast", 0, 0, 10),
+      tag(c.req.query("from") ?? corpus.sourceLanguage, "from"), languages(c), voter, whole(c.req.query("atLeast"), "atLeast", 0, 0, 10),
     );
     if (!res) throw new RouteError(404, "this corpus has no such sentence for this language");
     return c.json(res);
+  });
+
+  app.get("/:corpus/sentences/:address/languages", async (c) => {
+    const corpus = await readable(c);
+    const address = whole(c.req.param("address"), "address", 0, 1, Number.MAX_SAFE_INTEGER);
+    return c.json({ languages: await textsElsewhere(db, corpus.key, tag(c.req.query("language"), "language"), address) } satisfies SentenceLanguagesResponse);
   });
 
   // The comments on a sentence. A hidden one is served to the corpus's owner alone, who says so with a token.

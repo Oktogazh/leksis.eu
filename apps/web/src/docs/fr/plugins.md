@@ -87,10 +87,21 @@ La page d’un corpus public montre ses langues, l’avancement de chacune, et s
 
 ## Traduire un corpus
 
-Toute personne qui a un compte peut traduire un corpus public : ouvrez-le, choisissez **Traduire** à côté de votre
-langue, ou tapez le nom de la langue pour l’ajouter si elle manque. Chaque traduction est publiée sur votre propre
-compte, publiquement, sous la licence du corpus. Une première traduction s’affiche tout de suite, à vérifier. Quand
-il y a plusieurs versions, les [votes](#votes-which-version-is-shown) décident de celle qui s’affiche.
+**Traduire**, en haut de l’application, montre vos langues, puis chaque corpus public avec ce qu’il reste à écrire et à
+juger dans la langue choisie. **Tous** réunit tous les corpus. Le plus ajoute une langue. La page d’un corpus ouvre les
+mêmes écrans.
+
+- **Écrire** : une phrase dans les langues qui vous aident, et un champ pour votre version. **Envoyer** la publie sur
+  votre propre compte, publiquement, sous la licence du corpus, puis montre la phrase dans Juger. Un texte commencé est
+  gardé. Sans connexion, vous pouvez continuer avec quelques phrases : ce que vous envoyez est gardé dans le navigateur
+  et part tout seul plus tard.
+- **Juger** : les versions d’une phrase. Une première traduction s’affiche tout de suite, à vérifier. Quand il y en a
+  plusieurs, les [votes](#votes-which-version-is-shown) décident de celle qui s’affiche.
+- **Vos textes** : ce que vous avez écrit.
+
+Les réglages, derrière la roue, sont gardés : phrases proches de votre niveau ou de toute difficulté, mélangées ou dans
+l’ordre du texte, et langues affichées pour vous aider. Tout le monde peut préparer une traduction ; il faut un compte
+pour la publier.
 
 Une extension est **publique** ou **privée**. Les leçons d’une extension publique peuvent être lues par n’importe qui.
 

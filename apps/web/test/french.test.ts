@@ -102,7 +102,7 @@ test("the check says the same in the app as in packages/types", () => {
 test("every fixed error of the API on these pages is translated, or known to get a general one", () => {
   const general = new Set([
     // The app never sends these.
-    "invalid JSON body", "invalid plugin key", "invalid corpus key", "invalid lesson", "invalid version", "invalid course", "invalid voter", "send author", "course not added", "send added or dismissedOn", "added must be true or false",
+    "invalid JSON body", "invalid plugin key", "invalid corpus key", "invalid lesson", "invalid version", "invalid course", "invalid voter", "invalid after", "send author", "course not added", "send added or dismissedOn", "added must be true or false",
     "dismissedOn must be a day, YYYY-MM-DD", "send uri, and hidden: true or false", "send closed: true or false", "no such comment in this corpus", "this corpus has no such sentence for this language",
     // 401: "your account could not be verified". 429: "too many requests".
     "log in to do this", "not an account", "unknown account", "malformed token", "jwt expired", "the token lives too long", "this token was already used", "rate limited",

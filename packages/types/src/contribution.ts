@@ -384,6 +384,8 @@ export interface SentenceResponse extends SentenceRow {
    * completed up to that many by other languages of the corpus.
    */
   others: { language: string; text: string; state: EditionState }[];
+  /** How many languages have it, besides this one. */
+  languages: number;
   /** Of the corpus: its own language, its licence, who may settle, whether it is closed to changes. */
   sourceLanguage: string;
   licence: string | null;
@@ -415,7 +417,14 @@ export interface VersionEffect {
 export interface WorkResponse {
   language: string;
   /** Those open to this account. Their sums are the line "Any". */
-  corpora: { corpus: string; title: string; toWrite: number; toJudge: number }[];
+  corpora: {
+    corpus: string;
+    title: string;
+    /** How many sentences the corpus has for this language. */
+    total: number;
+    toWrite: number;
+    toJudge: number;
+  }[];
 }
 
 export const JUDGE_ORDERS = ["mixed", "text"] as const;
@@ -424,7 +433,7 @@ export type JudgeOrder = (typeof JUDGE_ORDERS)[number];
 /**
  * GET /corpora/judge?language=&corpus=&voter=&level=&order=&after=&not= : a sentence to judge. Without
  * `corpus`, from any; without `level`, of any difficulty. `not`: `corpus.address`, those just skipped.
- * With `order=text`, the first one after `after`.
+ * With `order=text`, the first one after `after` (`corpus.address`), the corpora in the order of `work`.
  */
 export interface JudgeResponse {
   next: { corpus: string; address: number; difficulty: number | null } | null;
@@ -432,6 +441,35 @@ export interface JudgeResponse {
   left: number;
 }
 export const JUDGE_SKIP_LIMIT = 100;
+
+/** A sentence without a text in a language, and what helps to know what it means. */
+export interface ToWrite {
+  corpus: string;
+  address: number;
+  label: string | null;
+  licence: string | null;
+  sourceLanguage: string;
+  /** In the languages asked for, in their order; in the corpus's own when it has none of them. */
+  texts: { language: string; text: string }[];
+  /** How many languages have it, besides the one written: see `/sentences/:address/languages`. */
+  languages: number;
+}
+
+/**
+ * GET /corpora/write?language=&corpus=&voter=&level=&order=&after=&not=&with=&limit= : sentences to write,
+ * several so that one can go on without a network. The rest as for `judge`.
+ */
+export interface WriteResponse {
+  next: ToWrite[];
+  /** How many there are to write in all. */
+  left: number;
+}
+export const WRITE_AHEAD_LIMIT = 10;
+
+/** GET /corpora/:corpus/sentences/:address/languages?language= : the sentence in every other language that has it. */
+export interface SentenceLanguagesResponse {
+  languages: { language: string; text: string }[];
+}
 
 /** GET /corpora/written?author=&language=&before= : what an account wrote, the last first. */
 export interface WrittenResponse {

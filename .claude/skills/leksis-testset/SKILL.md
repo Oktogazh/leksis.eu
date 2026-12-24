@@ -518,22 +518,23 @@ automated: `CONTRIBUTIONS_TEST_DB=leksis_contributions_test`, see `contributions
 | # | Covers | Fixture requirement |
 |---|---|---|
 | T-01 | Plugins and adding a language | what can be translated comes first; a language found by its name in another language; added in one tap |
-| T-02 | the Translate screen | ten sentences from the keyboard, each stored once; the place, the draft and the language read are kept |
-| T-03 | logged out, offline, session over | nothing written without a login, nothing lost; the texts go with the login asked for there, and are only proposed to any other |
+| T-02 | Write | from the home, ten sentences from the keyboard, each stored once; Send leads to Judge on that sentence; the draft, the place and the settings are kept; "more languages" and its search. At 375x667 with the phone's keyboard open, the field and its buttons show; a right-to-left language; the changed words marked right under their letters. Automated but for the looks: `translate.test.ts` |
+| T-03 | logged out, offline, session over | nothing written without a login, nothing lost nor sent twice; offline, Write goes on with the sentences fetched ahead; the texts go with the login asked for there (once a visit), and are only proposed to any other. Automated: `translate.test.ts`, `translations.test.ts` |
 | T-04 | one's own correction | replaces one's own text at once while nobody else is for it |
 | T-05 | choosing between versions | a second version waits at the same score, one vote for it shows it, the buttons say so before; changing and taking back a vote; a vote in its former shape (`preferred`, `over`) still counts, and is replaced by the next choice |
-| T-06 | "More" | neighbours, history, other languages, correcting the sentence read |
+| T-06 | "More", in Judge | neighbours, history, other languages, correcting the original (it opens in Write) |
 | T-07 | the owner | settles and closes; nobody else can; the choice gives way to a version written later with a higher score |
 | T-08 | comments | seen by all, deleted by their author, hidden by the owner of the corpus |
-| T-09 | the table | the four filters, for a visitor too, at 375 px |
-| T-10 | correcting after an exercise | "The sentence is wrong" and "The translation is wrong" open that text over the game, which stays as it was, with other languages above the field; Escape, the × and a click beside close it |
+| T-09 | the table | the four filters, for a visitor too, at 375 px; a sentence with a text opens in Judge, one without in Write |
+| T-10 | correcting after an exercise | "The sentence is wrong" and "The translation is wrong" open that text in Write, what was read beside it first; "Back to … practice", in Judge too, and Play lead back to the end of the exercise as it was, scroll included, after a reload and a login too; the next exercise forgets it. Automated: `translate.test.ts` |
 | T-11 | the interface | a text shows without a release, English included, over the bundled one; one that loses `{{count}}` is refused |
 | T-12 | hostile records | malformed, oversized, forged or too many: refused, and the next ones still arrive |
 | T-13 | imports on contributions | the deploy's sequence, twice, with contributions between and during: none lost, played gaps keep their rating |
 | T-14 | the database restarts | while people write: no text lost; an API started without it keeps its place in the firehose |
 | T-15 | scores | a vote weighs by the level settled when it arrived, 1 otherwise, and never changes afterwards; below 0 a text is not shown nor played, and comes back; a replay in any order gives the same scores (`consensus.test.ts`, `contributions.test.ts`) |
 | T-16 | whose level | a session is attached to the account only once its progress is saved there, detached by "Remove from my account"; lent to another account, its levels weigh 1 until confirmed (`ROUNDS_TEST_DB`) |
-| T-17 | what there is to do | `/corpora/work`, `/corpora/judge` (one in five from anywhere, `judge.test.ts`) and `/corpora/written` |
+| T-17 | what there is to do | `/corpora/work`, `/corpora/judge` (one in five from anywhere, `judge.test.ts`), `/corpora/write` and `/corpora/written` |
+| T-18 | the home of Translate | languages with their levels, "Any" first, what is left per corpus; the settings panel on the right closed by the cross, Escape or a tap beside, and remembered; the plus. At 375x667 and on a computer, in English and French, with long corpus and language names; the three entries of the top switch fit. Automated but for the looks: `translate.test.ts` |
 
 **Verified 2026-12-20** (night item 8): every row passed in the browser against a local API,
 except C-10 and C-12, checked with curl and the importer.

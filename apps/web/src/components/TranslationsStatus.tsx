@@ -8,9 +8,9 @@ const REFUSALS = ["closed", "placeholders", "unknown-sentence"] as const;
 
 /**
  * What became of the texts that are not on the account yet, when something keeps them here. Nothing
- * shows while all goes well. `onOpen`: put a text that was not accepted back in the field.
+ * shows while all goes well.
  */
-export function TranslationsStatus({ onOpen }: { onOpen?: (sent: Sent) => void }) {
+export function TranslationsStatus() {
   const { t } = useTranslation();
   const { requestLogin } = useLoginPrompt();
   const { waiting, unclaimed, problems, votes, obstacle, connected } = useSyncExternalStore(onTranslationsChange, translations);
@@ -77,8 +77,8 @@ export function TranslationsStatus({ onOpen }: { onOpen?: (sent: Sent) => void }
               type="button"
               onClick={() => {
                 dismiss(x.id, true);
-                if (onOpen) onOpen(x);
-                else navigateTo(translatePath(x.record.renders.corpus, x.record.language, x.record.renders.address));
+                const { corpus, address } = x.record.renders;
+                navigateTo(translatePath("write", x.record.language, corpus, { sentence: { corpus, address } }));
               }}
               className={button}
             >

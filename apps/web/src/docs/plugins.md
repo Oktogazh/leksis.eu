@@ -90,10 +90,19 @@ The page of a public corpus shows its languages, how complete each one is, and i
 
 ## Translating a corpus
 
-Anyone with an account can translate a public corpus: open it, choose **Translate** next to your
-language, or type the language's name to add it when it is missing. Each translation is published on
-your own account, in public, under the licence of the corpus. A first translation shows at once, to
-verify. When there are several versions, [votes](#votes-which-version-is-shown) decide which one shows.
+**Translate**, at the top of the app, shows your languages, then every public corpus with what is left to write and to
+judge in the language chosen. **Any** takes all the corpora together. The plus adds a language. A corpus's own page
+opens the same screens.
+
+- **Write**: a sentence in the languages that help you, and a field for your version. **Send** publishes it on your own
+  account, in public, under the licence of the corpus, then shows the sentence in Judge. A text begun is kept. Without
+  a connection you can go on with a few more sentences: what you send is kept in the browser and leaves by itself later.
+- **Judge**: the versions of a sentence. A first translation shows at once, to verify. When there are several,
+  [votes](#votes-which-version-is-shown) decide which one shows.
+- **Yours**: what you wrote.
+
+The settings, behind the wheel, are remembered: sentences near your level or of any difficulty, mixed or in the order of
+the text, and the languages shown to help you. Anyone can prepare a translation; publishing it needs an account.
 
 A plugin is **public** or **private**. The lessons of a public plugin can be read by anyone.
 

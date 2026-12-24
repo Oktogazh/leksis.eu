@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 import { useLoginPrompt } from "../auth/LoginPrompt";
 import { useSession } from "../auth/SessionProvider";
 import { currentEntry, mainEntries, MENU_ROW, type MenuEntry } from "../lib/menu";
-import { DICTIONARY_BASE, docsPath, learnPath, playPath, progressPath, storePath, userPath, type Section } from "../lib/routes";
+import { useExerciseLeft } from "../lib/play-return";
+import { DICTIONARY_BASE, docsPath, learnPath, playPath, progressPath, storePath, translateHomePath, userPath, type Section } from "../lib/routes";
 import { useAddedCourses } from "../lib/use-courses";
 import { InterfaceLanguageRow } from "./InterfaceLanguage";
 import { Link } from "./Link";
@@ -12,6 +13,7 @@ import { ThemeRow } from "./ThemeToggle";
 const HREF: Record<MenuEntry, string> = {
   learn: learnPath(),
   play: playPath(),
+  translate: translateHomePath(),
   progress: progressPath(),
   store: storePath(),
   docs: docsPath(),
@@ -25,11 +27,12 @@ function MenuContents({ section, onFollow }: { section: Section; onFollow?: () =
   const { requestLogin } = useLoginPrompt();
   const added = useAddedCourses();
   const current = currentEntry(section, added);
+  const { exercise } = useExerciseLeft();
 
   const entry = (key: MenuEntry) => (
     <li key={key}>
       <Link
-        href={HREF[key]}
+        href={(key === "play" && exercise?.path) || HREF[key]}
         current={key === current}
         onFollow={() => {
           onFollow?.();

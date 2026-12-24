@@ -87,6 +87,21 @@ export async function getSentences(
   };
 }
 
+/**
+ * The sentence in every other language that has it. Read from the segments, language by language: an
+ * edition holds a row for each of its sentences, and a corpus may have two hundred of them.
+ */
+export async function textsElsewhere(db: Database, corpus: string, language: string, address: number): Promise<{ language: string; text: string }[]> {
+  return direct(db)(aql`
+    FOR l IN DOCUMENT("corpora", ${corpus}).languages
+      FILTER l != ${language}
+      LET text = FIRST(FOR s IN segments
+        FILTER s.origin.corpus == ${corpus} AND s.language == l AND s.origin.address == ${address} AND s.current == true
+        RETURN s.text)
+      FILTER text != null
+      RETURN { language: l, text }`);
+}
+
 /** Languages read beyond those missing, in case some of the most complete lack the sentence. */
 const SPARE = 3;
 
@@ -104,12 +119,13 @@ export async function getSentence(
       LET row = DOCUMENT("editions", CONCAT(${corpus.key}, ":", l)).rows[${String(address)}]
       FILTER row != null
       RETURN { language: l, text: DOCUMENT("segments", row.segment).text, state: row.state }`);
-  const [rows, [doc], imported, elsewhere] = await Promise.all([
+  const [rows, [doc], imported, elsewhere, everywhere] = await Promise.all([
     withTexts(db, all.slice(Math.max(0, at - 2), at + 3)),
     query<SentenceDoc>(aql`FOR v IN sentenceVersions FILTER v._key == ${sentenceKey({ corpus: corpus.key, language, address })} RETURN v`),
     query<{ text: string; createdAt: string }>(aql`
       FOR s IN segments FILTER s._key == ${all[at]!.row?.segment ?? ""} RETURN KEEP(s, "text", "createdAt")`),
     textsIn(others),
+    textsElsewhere(db, corpus.key, language, address),
   ]);
   const row = rows.find((r) => r.address === address)!;
   // Too few of the languages asked for have it: its own language, then the most complete ones.
@@ -138,6 +154,7 @@ export async function getSentence(
     versions: doc?.versions.map((v) => ({ ...v, score: v.score ?? 0 })) ?? alone,
     history: doc?.history ?? alone.map((v) => ({ at: v.createdAt, text: v.text, author: "import", why: "import" })),
     others: elsewhere,
+    languages: everywhere.length,
     sourceLanguage: corpus.sourceLanguage,
     licence: corpus.licence,
     owner: corpus.owner,

@@ -143,7 +143,7 @@ function InLanguage({ view, language }: { view: CorpusViewResponse; language: st
           {!edition && <p className="mt-1 text-sm text-content-muted">{t("corpusView.absent")}</p>}
         </div>
         {mayTranslate && language !== corpus.sourceLanguage && (!progress || progress.share < 1) && (
-          <Link href={translatePath(corpus.key, language)} className="rounded-lg bg-primary px-4 py-2 font-medium text-primary-fg hover:bg-primary-hover">
+          <Link href={translatePath("write", language, corpus.key)} className="rounded-lg bg-primary px-4 py-2 font-medium text-primary-fg hover:bg-primary-hover">
             {t("store.translate")}
           </Link>
         )}

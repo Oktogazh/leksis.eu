@@ -1,13 +1,12 @@
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { INTERFACE_CORPUS, type SentenceRow } from "@leksis/types";
 import { useLanguageName } from "../lib/language-names";
 import { textDirection } from "../lib/language-search";
+import { translatePath } from "../lib/routes";
 import { ownText } from "../lib/translations";
 import type { SentenceState } from "../lib/use-sentence";
-import { SentenceChoice, useToChoose } from "./SentenceChoice";
+import { Link } from "./Link";
 import { SentenceComments } from "./SentenceComments";
-import { SentenceDialog } from "./SentenceDialog";
 import { OtherLanguages, SentenceHistory } from "./SentenceRecord";
 
 /** The state of a sentence's text, in words. */
@@ -26,16 +25,15 @@ export function useSentenceState(): (row: Pick<SentenceRow, "address" | "state" 
 }
 
 /**
- * What "More" opens under a sentence: the state of its text, the choice between its versions unless the
- * page already shows it (`choosing`), its neighbours, its other languages, its history, its comments.
+ * What "More" opens under a sentence in Judge: the state of its text, its neighbours, its other
+ * languages, its history, its comments.
+ * `scope`: the corpus one translates, null for all of them.
  */
-export function SentenceDetails({ corpus, language, row, sentence, choosing }: { corpus: string; language: string; row: SentenceRow; sentence: SentenceState; choosing: boolean }) {
+export function SentenceDetails({ corpus, language, row, sentence, scope }: { corpus: string; scope: string | null; language: string; row: SentenceRow; sentence: SentenceState }) {
   const { t } = useTranslation();
   const name = useLanguageName();
   const stateOf = useSentenceState();
   const { details, failed } = sentence;
-  const toChoose = useToChoose(sentence);
-  const [correcting, setCorrecting] = useState(false);
 
   const state = stateOf(row, corpus, language);
   return (
@@ -44,17 +42,10 @@ export function SentenceDetails({ corpus, language, row, sentence, choosing }: {
         <span className="text-content-muted">{t("translating.stateLabel")}</span> <span className={`font-medium ${state.tone}`}>{state.label}</span>
       </p>
       {row.label && <p className="mt-1 break-words text-xs text-content-subtle">{t(corpus === INTERFACE_CORPUS ? "translating.interfaceKey" : "translating.origin", { label: row.label })}</p>}
-      {details && (
-        <button type="button" onClick={() => setCorrecting(true)} className="mt-2 text-sm text-primary hover:underline">
+      {details && row.source.language !== language && (
+        <Link href={translatePath("write", row.source.language, scope, { sentence: { corpus, address: row.address }, fix: true })} className="mt-2 inline-block text-sm text-primary hover:underline">
           {t("choosing.correctOriginal", { language: name(row.source.language) })}
-        </button>
-      )}
-      {correcting && <SentenceDialog corpus={corpus} address={row.address} text={{ language: row.source.language, from: null, read: true }} title={t("choosing.correctOriginal", { language: name(row.source.language) })} onClose={() => setCorrecting(false)} />}
-
-      {!choosing && toChoose && (
-        <div className="mt-4">
-          <SentenceChoice sentence={sentence} />
-        </div>
+        </Link>
       )}
 
       <h2 className="mt-4 text-sm font-semibold text-content">{t("translating.neighbours")}</h2>

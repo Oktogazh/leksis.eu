@@ -28,6 +28,8 @@ import { linkAccount } from "./lib/account";
 import { connectLearner, disconnectLearner, exchangeProgress, localState, onLocalChange } from "./lib/learn-client";
 import { connectPractice, progressChanged } from "./lib/practice";
 import { fetchStatuses } from "./lib/corpus-client";
+import { forgetExercise, keepExerciseFor } from "./lib/play-return";
+import { forgetNext } from "./lib/translate-next";
 import { connectTranslations, forgetPlaces } from "./lib/translations";
 import { navigateTo, playPath, sectionFromLocation, type Section } from "./lib/routes";
 
@@ -90,7 +92,7 @@ function SectionPage({ section }: { section: Section }) {
     case "corpus":
       return <CorpusPage key={`${section.key}/${section.language ?? ""}`} corpusKey={section.key} language={section.language} />;
     case "translate":
-      return <TranslatePage key={`${section.corpus}/${section.language}`} corpus={section.corpus} language={section.language} />;
+      return <TranslatePage section={section} />;
     case "docs":
       return <DocsPage page={section.page} />;
     case "dictionary":
@@ -116,9 +118,12 @@ export default function App() {
 
   useEffect(() => {
     if (status === "loading") return;
+    keepExerciseFor(did);
     if (did) connectLearner(did);
     else if (loggedOut && disconnectLearner()) {
       forgetPlaces();
+      forgetNext();
+      forgetExercise();
       if (sectionFromLocation().kind === "learn") navigateTo(playPath());
     }
     connectPractice(agent, did, async (account, record) => {

@@ -248,8 +248,9 @@ it any more. One learner alone never removes a sentence, however many of its gap
 translation. Since a sentence is identified by its exact text, a corrected version of it is a new sentence and is
 not excluded.
 
-A correction shows the text in other languages above the field: yours first, then others of the corpus when
-there are fewer than three. It follows the usual path of a proposed text, and needs an account to be published.
+A correction opens in [Translate](/docs/plugins#translating-a-corpus), with the text in the field and what the exercise
+showed beside it. It follows the usual path of a proposed text, and needs an account to be published. "Back to … practice", or
+Play, brings back the exercise as you left it.
 
 **Your points.** What a right answer won stays won. A lost round is taken back, and your rating with it, if you
 have earned the right to: every gap you find without the translation earns one **contest**, at most
