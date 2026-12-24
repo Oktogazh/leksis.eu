@@ -12,7 +12,7 @@ One item at a time, each leaving master deployable. If the run is too short, the
 | 1 | Votes for and against, weighted by level (below) | replaying the same records always gives the same scores | done, browser check pending |
 | 2 | Gap choice: sentence first (below) | the simulations keep success between 65 and 85 % | done, browser check pending |
 | 3 | Translate: home, write, correct from Play (the flow, below) | a first translation is sent from a phone, offline too; from Play and back, the exercise is as it was | done, browser check pending |
-| 4 | Translate: judge, and your history | a vote moves the score of that version only, and nobody's level | todo |
+| 4 | Translate: judge, and your history | a vote moves the score of that version only, and nobody's level | done, browser check pending |
 | 5 | Leaderboards, for those who chose to appear | nobody is listed without having said yes | todo |
 | 6 | Learners screen in the course editor | only the owner can read it; code set aside in `set-aside/learners-screen.patch` | todo |
 | 7 | Edit a language's keyboards in the app, and keep the last one for playing offline | today they can only be written in the record itself | todo |
@@ -149,3 +149,6 @@ the number of rounds, would also remove the most played ones over time: use a sh
 - 24 Dec, 16:43: item 3 done except the browser check (9a90463, ADR-0029); the whole flow is tested without a browser, offline included.
   Limit: a page reloaded offline has no new sentence to offer; texts already written are kept.
   Browser checks to do, on a phone size and a computer: T-02, T-03, T-06, T-09, T-10, T-18, C-14, the field above the open keyboard, right-to-left, the switch in French.
+- 24 Dec, 16:55: item 4 done except the browser check (5d1605f). On a scratch database, a vote moved the score of its version only, and no level.
+  Browser checks to do: T-02, T-05, T-06, T-07, T-10, T-19, T-20, a real vote, offline and back, light and dark, a screen reader.
+- 24 Dec, 16:55: first release blocked by the browser checks. The review of items 1 to 4 and the image build are done now all the same.
