@@ -1,5 +1,5 @@
 # Draws the options of 24 December (Translate, leaderboards, learners), phone size only: one HTML sheet and one PNG each.
-import subprocess, pathlib
+import subprocess, pathlib, sys
 here = pathlib.Path(__file__).resolve().parent
 CSS = """
 *{box-sizing:border-box;margin:0}body{font:15px/1.45 -apple-system,system-ui,sans-serif;background:#dfe3e8;color:#0a0a0a;padding:28px}
@@ -48,22 +48,43 @@ def seg(on, *ts): return '<div class="sg">' + ''.join(f'<span class="{"a" if t==
 def rw(l, r, c=''): return f'<div class="rw {c}">{l}{r}</div>'
 B = '<b style="font-weight:500">%s</b>'
 def who(p, n, sub, v, c=''): return f'<div class="rw {c}"><span class="pl">{p}</span><span class="gr">{B % n}<br><span class="mu">{sub}</span></span><span class="n">{v}</span></div>'
-pair = chips('Français → Brezhoneg <b>412</b>')
 sent = '<span class="bt pr">Send</span>'; skip = '<span class="bt">Skip</span>'
 T = hd('Translate')
 def bar(p): return f'<div class="br"><i style="width:{p}%"></i></div>'
 def learner(n, l, d, r, p): return f'<div class="rw"><span class="av">{n[0]}</span><span class="gr">{B % n}<br><span class="mu">lesson {l} of 9 · {d}</span>{bar(p)}</span><span class="n">{r}</span></div>'
+B3 = "Digoret e vez ar marc'had da 8 eur."
+lang = chips('Brezhoneg <b>412</b>', 'English')
+def sup(l, t): return f'<div style="border-left:3px solid #d5d5d5;padding-left:10px;margin-bottom:8px"><p class="mu" style="font-size:12.5px">{l}</p><p style="font:16px/1.35 Georgia,serif;color:#484848">{t}</p></div>'
+TH = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" style="%s"><path d="M7 10v12M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>'
+def th(up, on):
+    col = '#0f7a3d' if up else '#be1221'
+    return f'<span style="display:grid;place-items:center;width:44px;height:38px;border-radius:99px;color:{"#fff" if on else "#484848"};background:{col if on else "transparent"}">{TH % ("" if up else "transform:rotate(180deg)")}</span>'
+def thumbs(t, v, on): return f'<div style="border-top:1px solid #e9e9e9;padding:10px 0 8px"><p style="font:18px/1.4 Georgia,serif">{t}</p><div style="display:flex;justify-content:flex-end;margin-top:4px"><span style="display:flex;align-items:center;border:1px solid #d5d5d5;border-radius:99px">{th(1, on=="u")}<span class="n" style="min-width:58px;text-align:center">{v}</span>{th(0, on=="d")}</span></div></div>'
+EN = "The market opens at eight o’clock."
+GEAR = '<span class="ch plus" style="font-size:17px;color:#484848">⚙</span>'
+def bar2(on, l1='Brezhoneg', l2='FLORES-200'): return '<div style="display:flex;align-items:center;gap:8px;margin:-2px 0 12px"><span class="li" style="font-size:24px;line-height:1">‹</span><span style="flex:1;line-height:1.25;white-space:nowrap">' + (f'<b style="font:600 14px system-ui">{l1}</b><br><span class="mu" style="font-size:12.5px">{l2}</span>' if l2 else f'<span class="li" style="font-size:13.5px;display:block">{l1}</span>') + '</span><span class="sg" style="margin:0;width:204px">' + ''.join(f'<span class="{"a" if t==on else ""}">{t}</span>' for t in ['Write','Judge','Yours']) + '</span></div>'
+def write(t): return f'<div class="card"><div class="tx" style="margin-top:0">{t}</div><div class="ft"><span></span><span>{skip} {sent}</span></div></div>'
+help2 = f'<div style="padding:12px 14px 0">{sup("Français", FR)}{sup("English", EN)}<span class="li">14 more languages</span></div>'
+def judge(v, came):
+    b = lambda t, m: f'<span class="bt {"pr" if m==came else ""}">{t}</span>'
+    return f'<div class="card">{sup("Français", FR)}{v}<p style="border-top:1px solid #e9e9e9;padding-top:10px"><span class="li">Write a better one</span></p></div><div class="ft" style="margin-top:12px">{b("Judge another","Judge")}{b("Write another","Write")}</div>'
+def col(n, d, p, br): return f'<div class="card" style="margin-bottom:9px;padding:11px 14px"><div class="ft"><b style="font-weight:600">{n}</b><span class="mu">{p}</span></div>{br}<div class="ft" style="margin-top:8px"><span class="mu">{d}</span><span><span class="bt">Write</span> <span class="bt">Judge</span></span></div></div>'
+homeb = f'<div class="ft" style="align-items:flex-start">{lang}{GEAR}</div>' + col('Any','Every corpus together','','') + ''.join(col(n,f'{w} to write · {k} to judge',f'{p} %',bar(p)) for n,p,w,k in [('FLORES-200',18,820,31),('Leksis interface',72,160,40),('Learn Ukrainian',0,260,0)])
+side = '<div style="position:absolute;inset:0;background:rgba(0,0,0,.35)"></div><div style="position:absolute;top:0;right:0;bottom:0;width:300px;background:#fff;padding:16px;box-shadow:-6px 0 24px rgba(0,0,0,.18)"><div class="ft" style="margin-bottom:18px"><h3 style="margin:0">Settings</h3><span style="font-size:24px;line-height:1;color:#484848">×</span></div><h3>Difficulty</h3>' + seg('Near my level','Near my level','Any') + '<h3>Order</h3>' + seg('Mixed','Mixed','As in the text') + '<h3>Languages shown to help me</h3><div class="chips"><span class="ch on">Français</span><span class="ch on">English</span><span class="ch plus">+</span></div></div>'
 sheets = {
- '5-translate-write': [
-  phone('5A. One sentence at a time', 'Like Play: a sentence, a field, one button. The next one comes at once.', T, pair + f'<div class="card"><p class="src">{FR}</p><div class="tx">Digeriñ a ra ar<span class="cu"></span></div><div class="ft"><span class="mu">FLORES-200</span><span>{skip} {sent}</span></div></div>{kb()}'),
-  phone('5B. A page of sentences', 'You see what is before and after, and choose what to translate.', T, pair + '<div class="card"><p class="mu">Il fait encore nuit.</p><p style="font:17px Georgia,serif;margin:2px 0 10px">Noz eo c\'hoazh.</p>' + f'<p class="src">{FR}</p><div class="tx" style="margin-bottom:8px">Digeriñ a ra ar<span class="cu"></span></div><div class="ft"><span class="mu">2 of 10</span>{sent}</div><p class="mu" style="margin-top:12px">Les pêcheurs arrivent les premiers.</p></div>{kb()}'),
-  phone('5C. Write, then judge', 'Once sent, somebody else\'s translation of the same sentence comes next.', T, pair + f'<div class="card"><p class="src">{FR}</p><p class="ok" style="margin-top:8px">Sent. Now, which is better?</p><div class="op">{BR}<small>yours</small></div><div class="op">{B2}<small>another person</small></div><div class="ft" style="margin-top:12px"><span class="li">Both are good</span>{skip}</div></div>'),
+ '5-write': [
+  phone('5K. Write', 'The one writing screen. Nobody else\'s version is shown.', T, bar2('Write') + write('Digeriñ a ra ar<span class="cu"></span>') + help2 + kb()),
+  phone('5K, from Play', 'The same screen, with the sentence in the field. The top left leads back to the exercise.', T, bar2('Write', 'Back to<br>Breton practice', '') + write('Digeriñ a ra ar marc\'had da eizh <span class="w">eu<span class="cu"></span></span>.') + help2 + kb()),
+  phone('5K, more languages', 'The same screen after "14 more languages": the sentence in each of them.', T, bar2('Write') + write('Digeriñ a ra ar') + '<div class="in" style="margin-top:12px">Find a language</div>' + sup("Français", FR) + sup("English", EN) + sup("Cymraeg", "Mae’r farchnad yn agor am wyth o’r gloch.") + sup("Deutsch", "Der Markt öffnet um acht Uhr.") + sup("Español", "El mercado abre a las ocho.")),
  ],
- '6-translate-judge': [
-  phone('6A. The better of two', 'One tap on the better one. No name nor rating before you choose.', T, seg('Judge', 'Write', 'Judge', 'Yours') + f'<div class="card"><p class="lg">Which one says it better?</p><p class="src">{FR}</p><div class="op">{BR}</div><div class="op">{B2}</div><div class="ft" style="margin-top:14px"><span class="bt">Both are good</span><span class="bt">Neither</span><span class="li">Skip</span></div></div>'),
-  phone('6B. One at a time', 'Works with a single translation too. "No" lets you write yours.', T, seg('Judge', 'Write', 'Judge', 'Yours') + f'<div class="card"><p class="src">{FR}</p><div class="op">{BR}</div><p class="lg" style="margin-top:14px">Would you say it like this?</p><div style="display:flex;gap:8px;margin-top:6px"><span class="bt pr">Yes</span><span class="bt">No, I would say…</span><span class="bt">Skip</span></div></div>'),
-  phone('6C. All versions, best first', 'Every version of a sentence at once, each with its own vote.', T, seg('Judge', 'Write', 'Judge', 'Yours') + f'<div class="card"><p class="src">{FR}</p>' + ''.join(f'<div class="rw"><span style="font:17px/1.4 Georgia,serif">{t}</span><span class="{c}">{v}</span></div>' for t, v, c in [(BR,'✓ 5','bt pr'),(B2,'2','bt'),("Digoret e vez ar marc'had da 8 eur.",'0','bt')]) + '<div class="ft" style="margin-top:8px"><span class="li">Add another version</span><span class="bt">Next</span></div></div>'),
-  phone('6D. After any of them', 'Not an option: what follows A, B or C. Names and ratings appear.', T, seg('Judge', 'Write', 'Judge', 'Yours') + f'<div class="card"><p class="src">{FR}</p><div class="op on">{BR}<small>Nolwenn · 1,120 <span class="up">+12</span> · 5 votes of 7</small></div><div class="op">{B2}<small>Yann · 980 <span class="dn">−12</span> · 2 votes of 7</small></div><div class="ft" style="margin-top:14px"><span class="li">Comment</span><span class="bt pr">Next</span></div></div>'),
+ '6-judge': [
+  phone('6J. Judge', 'The one judging screen. "Write a better one" opens Write on this sentence.', T, bar2('Judge') + judge(thumbs(BR,'+41.1','u') + thumbs(B2,'+12.9','') + thumbs(B3,'−2.3','d'), 'Judge')),
+  phone('6J, after Send', 'The same screen. Yours is among the others, with your own vote for it.', T, bar2('Judge') + judge(thumbs(BR,'+31.4','') + thumbs(B2,'+12.9','') + thumbs("Digeriñ a ra ar marc'had da 8 eur. <span class=\"ch on\" style=\"padding:1px 8px;font:500 12px system-ui;vertical-align:2px\">yours</span>",'+9.7','u'), 'Write')),
+ ],
+ '10-home': [
+  phone('10E. Home', '"Any" first: every corpus together. The settings are on the right.', T, homeb),
+  phone('10F. Settings', 'A panel from the right, over the home. A tap beside it closes it.', T, homeb + side),
+  phone('9C. Yours', 'The third tab. A tap on a sentence opens it in Judge.', T, bar2('Yours') + '<div class="card" style="padding:2px 14px">' + ''.join(f'<div class="rw"><span><span class="mu">{a}</span><br><span style="font:17px/1.4 Georgia,serif">{b}</span><br><span class="mu">{d}</span></span><span class="n {c}">{v}</span></div>' for a,b,v,c,d in [(FR,BR,'+41.1','up','the one shown'),('Il fait encore nuit.',"Noz eo c'hoazh.",'−1.2','dn','another one is shown'),('Merci beaucoup.','Trugarez vras.','+9.7','up','the one shown')]) + '</div>'),
  ],
  '7-leaderboards': [
   phone('7A. One list, a menu', 'The menu changes the list. Your own place is always in view.', back('Leaderboards'), chips('Brezhoneg', 'All') + '<div class="in" style="color:#0a0a0a;display:flex;justify-content:space-between"><span>Fill the gap: highest rating</span><span>▾</span></div>' + seg('Month', 'Week', 'Month', 'All time') + '<div class="card">' + who(1,'Nolwenn','312 exercises','1,482') + who(2,'Yann','96 exercises','1,377') + who(3,'Soazig','540 exercises','1,290') + who(4,'Erwan','71 exercises','1,204') + who(12,'You','48 exercises','977','me') + '</div>'),
@@ -75,12 +96,22 @@ sheets = {
   phone('8B. By lesson', 'Where people are, and where they stop. A tap shows who.', back('Learners'), '<h3>Le breton en 3 mois</h3><p class="mu">24 learners · last lesson reached</p><div class="card" style="margin-top:10px;padding:4px 14px">' + ''.join(f'<div class="rw"><span style="width:70px">Lesson {i}</span><span class="gr"><span class="br" style="display:block;margin:0"><i style="width:{n*14}%"></i></span></span><span class="n">{n}</span></div>' for i, n in enumerate([5,3,2,7,2,1,3,0,1],1)) + '</div><p class="mu" style="margin-top:10px">7 people are at lesson 4, 5 of them for over two weeks.</p>'),
   phone('8C. A table', 'The most on one screen. A tap on a heading sorts it.', back('Learners'), '<h3>Le breton en 3 mois</h3><div class="card" style="padding:6px 12px"><table class="tb"><tr><th>Name</th><th>Lesson</th><th>Rating</th><th>Last ▾</th></tr>' + ''.join('<tr>' + ''.join(f'<td>{c}</td>' for c in r) + '</tr>' for r in [('Nolwenn',7,'1,120','today'),('Yann',4,980,'yesterday'),('Learner 3',4,640,'20 Dec'),('Per',7,870,'19 Dec'),('Soazig',2,512,'14 Dec'),('Mai',3,455,'12 Dec'),('Learner 7',1,320,'9 Dec'),('Erwan',5,790,'8 Dec'),('Learner 5',1,300,'2 Dec')]) + '</table></div>'),
  ],
- '9-translate-yours': [
-  phone('9A. Newest first', 'What you wrote, its rating, and whether it is the one shown.', T, seg('Yours', 'Write', 'Judge', 'Yours') + f'<div class="card"><p class="mu">{FR}</p><p style="font:18px Georgia,serif;margin:3px 0 6px">{BR}</p><p class="mu"><b class="n">1,120</b> <span class="up">+34 this week</span> · shown</p></div><div class="card" style="margin-top:10px"><p class="mu">Il fait encore nuit.</p><p style="font:18px Georgia,serif;margin:3px 0 6px">Noz eo c\'hoazh.</p><p class="mu"><b class="n">940</b> <span class="dn">−8</span> · another version is shown</p><p class="li" style="margin-top:6px">Compare the 3 versions</p></div><div class="card" style="margin-top:10px"><p class="mu">Merci beaucoup.</p><p style="font:18px Georgia,serif;margin:3px 0 6px">Trugarez vras.</p><p class="mu">no vote yet</p></div>'),
-  phone('9B. What needs you first', 'Beaten or commented ones on top, the rest in short lines.', T, seg('Yours', 'Write', 'Judge', 'Yours') + f'<h3>Look at these (1)</h3><div class="card"><p class="mu">Il fait encore nuit.</p><p style="font:17px Georgia,serif;margin:4px 0"><span class="mu">yours </span>Noz eo c\'hoazh. <span class="n dn">940</span></p><p style="font:17px Georgia,serif;margin:4px 0 10px"><span class="mu">shown </span>Teñval eo c\'hoazh. <span class="n up">1,050</span></p><span class="bt">Correct mine</span> <span class="bt">Agree with it</span></div><h3 style="margin-top:16px">Doing well (41)</h3><div class="card" style="padding:4px 14px">' + ''.join(f'<div class="rw"><span style="font:16px Georgia,serif">{a}</span><span class="n">{b}</span></div>' for a, b in [("Digeriñ a ra ar marc'had…",'1,120'),('Trugarez vras.','new'),('Mont a ran da Vrest.','1,015')]) + '</div>'),
- ],
 }
 for name, ph in sheets.items():
+    if sys.argv[1:] and name not in sys.argv[1:]: continue
     f = here / f'{name}.html'; f.write_text(f'<!doctype html><meta charset="utf-8"><style>{CSS}</style><div class="row">{"".join(ph)}</div>')
     w = 56 + 375*len(ph) + 28*(len(ph)-1)
     subprocess.run(['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','--headless=new','--hide-scrollbars','--force-device-scale-factor=2',f'--window-size={w},800',f'--screenshot={here/name}.png',f.as_uri()],check=True,capture_output=True,timeout=60)
+
+# The flow between the screens, as one picture.
+def box(x, y, t, d, c='#fff', b='#c9c9c9'): return f'<g><rect x="{x}" y="{y}" width="210" height="74" rx="14" fill="{c}" stroke="{b}" stroke-width="1.5"/><text x="{x+105}" y="{y+31}" text-anchor="middle" font-size="18" font-weight="600">{t}</text><text x="{x+105}" y="{y+54}" text-anchor="middle" font-size="13" fill="#5a5a5a">{d}</text></g>'
+def arrow(p, t='', x=0, y=0, dash=''): return f'<path d="{p}" fill="none" stroke="#0c70dd" stroke-width="2" marker-end="url(#m)" {dash}/>' + (f'<text x="{x}" y="{y}" font-size="13" fill="#0c70dd" text-anchor="middle">{t}</text>' if t else '')
+flow = '<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="560" font-family="-apple-system,system-ui,sans-serif" fill="#0a0a0a" style="background:#fafafa;border-radius:18px"><defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#0c70dd"/></marker></defs><rect x="30" y="180" width="940" height="150" rx="18" fill="#fff" stroke="#d5d5d5" stroke-dasharray="6 5"/>' + ''.join([
+  box(395,28,'Home','10E: language, corpus',"#e7f3ff","#1185fe"), box(60,218,'Write','5K'), box(395,218,'Judge','6J'), box(730,218,'Yours','9C'), box(60,410,'Play','the end of an exercise',"#f1f1f1"),
+  arrow('M480 102 L480 176','Write or Judge',420,146), arrow('M520 180 L520 106','‹',535,148),
+  arrow('M270 240 L391 240','Send',330,232), arrow('M395 272 L274 272','a better one',334,290), arrow('M730 255 L609 255','a sentence',669,246),
+  arrow('M140 410 L140 296','is wrong',104,368), arrow('M190 292 L190 406','Back',215,368),
+ ]) + '<text x="50" y="203" font-size="13" fill="#5a5a5a">The same bar on top of the three: ‹ · language and corpus · Write, Judge, Yours</text><text x="640" y="432" text-anchor="middle" font-size="14" fill="#484848">After Send, one always arrives in Judge, also when coming from Play.</text><text x="640" y="456" text-anchor="middle" font-size="14" fill="#484848">There: “Write another” or “Judge another”.</text><text x="640" y="480" text-anchor="middle" font-size="14" fill="#484848">From Play, “‹” reads “Back to Breton practice”: the exercise is as it was left.</text></svg>'
+if not sys.argv[1:] or '11-flow' in sys.argv[1:]:
+    f = here / '11-flow.html'; f.write_text(f'<!doctype html><meta charset="utf-8"><style>{CSS}</style>{flow}')
+    subprocess.run(['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','--headless=new','--hide-scrollbars','--force-device-scale-factor=2','--window-size=1056,616',f'--screenshot={here}/11-flow.png',f.as_uri()],check=True,capture_output=True,timeout=60)

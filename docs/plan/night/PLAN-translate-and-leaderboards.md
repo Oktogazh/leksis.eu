@@ -1,36 +1,73 @@
-# Plan for the next night: Translate, leaderboards, learners
+# Plan for the day run: Translate, leaderboards, learners
 
-*23 December 2026, amended on the 24th. Status: **proposed**. Nothing here is built, and no task is scheduled, until Alan has chosen the
-screens (`mockups-2026-12-24/`, codes 5A to 9B, phones only) and approved this plan.*
+*23 December 2026, amended and **approved by Alan on the 24th** ("Now I validate all the screens"), as a day run. Drawings:
+`mockups-2026-12-24/` (10E, 10F, 5K, 6J, 9C, 7A, 8A, 11-flow), for phones. Everything marked "proposed" below is approved with it.*
 
 ## Order of work
 
-One item at a time, each leaving master deployable. If the night is too short, the last items wait.
+One item at a time, each leaving master deployable. If the run is too short, the last items wait. **A release (tag) comes after item 4 and at the end**, each when its gates pass.
 
-| # | Item | Done when |
-|---|---|---|
-| 1 | One rating per language (below) | replaying the same records always gives the same ratings |
-| 2 | Gap choice: sentence first (below) | the simulations keep success between 65 and 85 % |
-| 3 | Translate: write | a first translation is sent from a phone, offline too |
-| 4 | Translate: judge, and your history | a vote moves both translations and their authors |
-| 5 | Leaderboards, for those who chose to appear | nobody is listed without having said yes |
-| 6 | Learners screen in the course editor | only the owner can read it; code set aside in `set-aside/learners-screen.patch` |
-| 7 | Edit a language's keyboards in the app, and keep the last one for playing offline | today they can only be written in the record itself |
-| 8 | Docs and texts in English and French, whole test set, report | the release gates pass |
+| # | Item | Done when | Status |
+|---|---|---|---|
+| 1 | Votes for and against, weighted by level (below) | replaying the same records always gives the same scores | todo |
+| 2 | Gap choice: sentence first (below) | the simulations keep success between 65 and 85 % | todo |
+| 3 | Translate: home, write, correct from Play (the flow, below) | a first translation is sent from a phone, offline too; from Play and back, the exercise is as it was | todo |
+| 4 | Translate: judge, and your history | a vote moves the score of that version only, and nobody's level | todo |
+| 5 | Leaderboards, for those who chose to appear | nobody is listed without having said yes | todo |
+| 6 | Learners screen in the course editor | only the owner can read it; code set aside in `set-aside/learners-screen.patch` | todo |
+| 7 | Edit a language's keyboards in the app, and keep the last one for playing offline | today they can only be written in the record itself | todo |
+| 8 | Docs and texts in English and French, whole test set, report | the release gates pass | todo |
 
-## 1. One rating per language
+## 1. Validity of sentences, by weighted votes
 
-- The rating of the exercises is the rating, by the three steps of 24 December: found with the translation, no points. Translating uses the same one, and moves it.
-- **A translation has a rating of its own.** It starts at its author's, with a wide uncertainty.
-- **A vote is a game between two translations**, by the Glicko-2 rules already used for the exercises. "Both are good" is a draw.
-  "Neither" lowers both.
-- **The author moves with the translation**, but only by the votes of others, and once per voter.
-- A vote weighs less when its author's rating is far below the translations judged. Voting never moves the voter's own rating.
-- Names and ratings are hidden until the vote, so that nobody votes for a name.
-- This replaces the separate standing from 1000 of ADR-0026: an amendment is written with the change.
+Alan's model of 24 December, in the afternoon. It goes back to the white paper (score = votes for less votes against, valid above 0,
+several valid versions at once) and replaces the games between two translations of ADR-0026: an amendment is written with the change.
 
-**Risk:** friends voting for each other raise a rating that also chooses their exercises. The weight above and one vote per person
-and translation limit it; they do not prevent it.
+- **One language at a time.** One improves the Breton sentences. The other languages only help to know what the sentence should mean, and
+  there may be none: correcting the interface's English works the same way (today the code's English cannot be corrected by a record: to lift).
+- **One level per person and language, moved by the exercises only.** Writing and voting do not move it.
+- **A vote is for or against one version**, on as many versions as one likes. Its weight is the white paper's `10^(level/400) − 1`:
+  level 120 weighs 1, 300 4.6, 412 9.7, 500 16.8, 800 99, 1000 315. It is fixed when the vote is received.
+- *Proposed:* until a person's level is settled by exercises, their vote weighs 1. Without it, a new account would weigh 4.6.
+- *Proposed:* writing a version counts as the author's vote for it, so that it starts above 0.
+- **The score of a version** is the sum, with one decimal. Versions are sorted by it. The highest is shown and used in exercises; below 0, a
+  version is neither shown nor used, but kept.
+- A vote against gives no reason: "Write a better one" is the answer (one screen less). A sentence that is correct but says something else is voted
+  down like any other.
+- The vote record changes: for or against one text, no longer one text over another. Former votes count as votes for the text preferred.
+
+### Difficulty of a sentence, from those who voted
+
+- **One difficulty per address and language**, taken from the voters of its highest version. It is the sentence's rating in section 2.
+- **Which figure, to choose.** Alan proposes the mean level of the voters. Simulated on 400 people (mean level 650), eight votes a sentence, each
+  person voting only on what they understand:
+
+  | Real difficulty (range) | Mean of the voters | Mean of the lowest quarter |
+  |---|---|---|
+  | about 200 (100 to 300) | 701 | 407 |
+  | about 600 (500 to 700) | 871 | 650 |
+  | about 1000 (900 to 1100) | 1160 | 990 |
+
+  Everybody can judge an easy sentence, experts included, so its mean is that of the community. *Proposed:* the lowest quarter.
+- Once gaps of the sentence have been played, their own ratings, which come from real answers, count first.
+- **Sentences to judge** are chosen near the level of the person, by that difficulty; *proposed:* one in five is drawn from anywhere, so that a first
+  voter does not decide for good who sees the sentence.
+
+### The flow (`mockups-2026-12-24/11-flow.png`)
+
+As few screens as possible, all alike (Alan): a home, Write, Judge, Yours, and the settings.
+
+- **Home** (10E): the languages, then the corpora with what is left to write and to judge, "Any" first (every corpus together). The
+  settings (10F) open from it as a panel on the right, over the home, closed by its cross, Escape or a tap beside it: difficulty, order, languages shown to help. They are remembered.
+- **The same bar on top of Write, Judge and Yours**: "‹" to the home, the language and the collection, the three tabs. A draft is kept.
+- **Write** (5K), one screen for every case: the field, then the other languages, and all those that have the sentence behind "more
+  languages". Nobody else's version is shown. The field is empty, or holds the text to correct when one comes from Play.
+- **Judge** (6J), one screen too: the versions, best first, each with thumb up, score, thumb down. **Send always leads to it**, on the sentence
+  just written, one's own marked "yours". "Write a better one" opens Write on the same sentence. Then "Judge another" or "Write another", the first
+  choice being what one was doing.
+- **From Play**, "The sentence is wrong" and "The translation is wrong" open Write on that text. As long as one came from Play, the top left
+  of the bar reads "‹ Back to Breton practice" (the language's name) instead of the language and the corpus, in Judge after Send too. It and Play, in the top
+  switch, lead back to the end of the exercise, exactly as it was. This replaces the window over the game (T-10).
 
 ## 2. Gap choice: sentence first
 
@@ -70,8 +107,20 @@ the number of rounds, would also remove the most played ones over time: use a sh
 - **An exercise that needs its translation is not relevant** and brings no points.
 - **Screens are drawn for phones only.**
 
-## What Alan still decides
+## Settled with the approval
 
-1. One code for each sheet: writing (5A to 5C), judging (6A to 6C), leaderboards (7A to 7C), learners (8A to 8C), your translations (9A, 9B).
-   Proposed: 5A, 6A, 7A, 8A, 9A.
-2. This plan as a whole. The task is scheduled only then.
+- Learners: 8A. Leaderboards: 7A.
+- The difficulty of a sentence comes from the lowest quarter of its voters.
+- Votes never move a level, not even when a version falls below 0 or comes first.
+
+## Limits of the run
+
+- Commits and pushes to master, no branch; release tags as said above (Alan, 24 December). Gates: the learning rows of `leksis-testset`, and
+  `docker compose build api web`. Then watch the deploy and test on leksis.eu, logged out.
+- The repository is public and holds the system only: no corpus, course or one-off data script is added. Moving the existing data out waits for Alan's answer.
+- Never: edit `docker-compose.yml`, `Caddyfile` or `.github/workflows`; delete or rewrite production data; commit `docs/plan/fluens/` or
+  `docs/plan/2026-12-21-fluens-in-leksis.md`.
+- Former votes and contributions must survive the change of the vote record: rehearse it on a scratch database first.
+
+## Log
+
