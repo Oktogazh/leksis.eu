@@ -32,6 +32,8 @@ alone if one is not listed. Until now what somebody plays was public only throug
 5. **A deleted account leaves; one deactivated or suspended is not listed until it is active again.** Jetstream sends these announcements
    for every account whatever the collections asked for; until now they were dropped. One missed while the API was stopped longer than
    the network keeps its events leaves the account listed under "an account".
+   An announcement is made once: like a contribution, it waits for the database and is tried again. Should one still be missed, asking
+   to appear again is enough, since the account's word proves that it is in use, and the page never says "listed" of an account that is not.
 
 ### What nobody learns
 

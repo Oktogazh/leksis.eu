@@ -77,7 +77,7 @@ unharmed.
   know of the others, and the page says so.
 - New routes: `/leaderboards`, and `/leaderboards/me` (GET, PUT, DELETE). A new collection, `leaderboardMembers`, created by itself at the
   deploy and empty: nobody is entered in it.
-- The consumer also hears that an account was deleted or put out of use.
+- The consumer also hears that an account was deleted or put out of use. It waits for the database rather than lose that, as for translations.
 - The docs explain it (Learning with a course, Philosophy), in English and French. Interface corpus 1.39.0.
 
 ### Who follows a course, for its owner (ADR-0031)

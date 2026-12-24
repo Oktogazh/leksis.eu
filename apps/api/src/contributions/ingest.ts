@@ -20,7 +20,7 @@ import {
 import { editionKey } from "../corpus/keys";
 import { ingestComment } from "./comments";
 import { change, contributionKey, corpusInfo, corpusSentences, isClosed, levelOf, openEdition, sentenceKey, settleOne, type Place, type Query } from "./settle";
-import { errorLine } from "../log";
+import { untilWritten } from "../firehose/retry";
 
 export const CONTRIBUTION_COLLECTIONS: readonly string[] = [LEKSIS_SEGMENT_COLLECTION, LEKSIS_VOTE_COLLECTION, LEKSIS_COMMENT_COLLECTION];
 
@@ -104,29 +104,8 @@ export async function ingestContribution(db: Database, e: ContributionEvent): Pr
   });
 }
 
-/** Conflicts, a lock not had in time, and a transaction the database forgot by starting again. */
-const PASSING = new Set([18, 1200, 1650, 1651, 1652, 1653, 1654, 1655, 1656]);
-const WAITS = [500, 2_000, 5_000, 15_000, 30_000];
-
 /** The same, waiting for the database as long as it does not answer: what somebody wrote must not be lost. */
-export async function ingestContributionEvent(db: Database, e: ContributionEvent, waits: readonly number[] = WAITS): Promise<void> {
-  const answers = () => db.query(aql`FOR c IN contributions LIMIT 1 RETURN 1`).then(() => true, () => false);
-  for (let tries = 0, down = 0; ; ) {
-    try {
-      const refusal = await ingestContribution(db, e);
-      console.log(`firehose: ${e.record === undefined ? "withdrew" : refusal ? `refused (${refusal})` : "indexed"} ${e.uri}`);
-      return;
-    } catch (err) {
-      let wait: number;
-      if (await answers()) {
-        // It answers, so the record itself may be the trouble: the others must not wait for ever.
-        const num = (err as { errorNum?: number }).errorNum;
-        const most = num === undefined || PASSING.has(num) ? waits.length : 2;
-        if (tries >= most) throw err;
-        wait = waits[tries++]!;
-      } else wait = waits[Math.min(down++, waits.length - 1)]!;
-      console.warn(`firehose: ${e.uri} not written, trying again in ${wait} ms: ${errorLine(err)}`);
-      await new Promise((r) => setTimeout(r, wait));
-    }
-  }
+export async function ingestContributionEvent(db: Database, e: ContributionEvent, waits?: readonly number[]): Promise<void> {
+  const refusal = await untilWritten(db, e.uri, () => ingestContribution(db, e), waits);
+  console.log(`firehose: ${e.record === undefined ? "withdrew" : refusal ? `refused (${refusal})` : "indexed"} ${e.uri}`);
 }

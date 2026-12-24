@@ -16,7 +16,7 @@ import { AccountError, type AccountVerifier } from "../account/verify";
 import { ensureCorpusCollections } from "../corpus/schema";
 import { learnRoutes } from "../learning/routes";
 import { ensureLearningCollections } from "../learning/schema";
-import { accountChanged } from "./members";
+import { accountChanged, accountEvent } from "./members";
 import { leaderboardRoutes } from "./routes";
 
 test("a week begins on Monday and a month on its first day, in UTC", () => {
@@ -320,6 +320,44 @@ test("the leaderboards", { skip: !process.env.LEADERBOARDS_TEST_DB }, async (t) 
     // Anybody of the network, never seen here.
     await accountChanged(db, did("z"), { active: true });
     assert.equal((await db.collection("leaderboardMembers").count()).count, 1);
+  });
+
+  await t.test("what the page says is what is listed, and asking again puts back an account taken for closed", async () => {
+    const since = async () => (await (await db.query(aql`FOR m IN leaderboardMembers FILTER m.did == ${DAN} RETURN UNSET(m, "_rev")`)).all()) as { since: string; inactive?: true }[];
+    await join({ account: DAN, session: "dan1" });
+    const [before] = await since();
+    await accountChanged(db, DAN, { active: false, status: "deactivated" });
+    assert.equal((await own({ account: DAN, session: "dan1" })).listed, false);
+    assert.ok(!(await everything()).includes(DAN));
+    // It was opened again, and that was never heard.
+    await join({ account: DAN, session: "dan1" });
+    assert.equal((await own({ account: DAN, session: "dan1" })).listed, true);
+    assert.ok((await everything()).includes(DAN));
+    assert.deepEqual(await since(), [before], "and it asked when it did");
+  });
+
+  await t.test("an account closed while the database is away, or failing, is not lost", async () => {
+    /** The database, whose first queries fail; `answers`: only those that write. */
+    const shaky = (failures: number, answers: boolean, errorNum?: number): Database => new Proxy(db, { get: (o, k) => {
+      const v = Reflect.get(o, k) as unknown;
+      if (k !== "query") return typeof v === "function" ? (v as (...a: unknown[]) => unknown).bind(o) : v;
+      return async (q: ReturnType<typeof aql>) => {
+        if (failures > 0 && !(answers && q.query.includes("contributions"))) {
+          failures--;
+          throw Object.assign(new Error("not now"), errorNum ? { errorNum } : {});
+        }
+        return o.query(q);
+      };
+    } });
+    const waits = [1, 1, 1];
+    await accountEvent(shaky(9, false), DAN, { active: false, status: "suspended" }, waits);
+    assert.ok(!(await everything()).includes(DAN), "however long it is away");
+    await accountEvent(shaky(3, true, 1200), DAN, { active: true }, waits);
+    assert.ok((await everything()).includes(DAN));
+    await assert.rejects(accountEvent(shaky(99, true, 1501), DAN, { active: false }, waits), "the others do not wait for ever");
+    await accountEvent(shaky(2, true, 1200), DAN, { active: false, status: "deleted" }, waits);
+    assert.ok(!(await everything()).includes(DAN));
+    assert.equal((await own({ account: DAN, session: "dan1" })).listed, false);
   });
 
   await t.test("what is asked for is checked", async () => {
