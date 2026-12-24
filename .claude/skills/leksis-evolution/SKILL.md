@@ -103,6 +103,9 @@ the arc must not stall loops 5 and 6.
 > after it arrived, and **layer 6 (export) is the next thing to build**. Content loop 6 (search + polish) is where the content sequence stands; search itself is
 > its unbuilt half.
 >
+> **Since 2026-12-20 the work is on the learning app** (ADR-0022 to ADR-0031), and the dictionary's loops above are paused:
+> layer 6 and search wait for its turn.
+>
 > **One obligation trails the arc rather than blocking it.** The **published lexicons** lag the code
 > badly: `scripts/publish-lexicons.mjs` resolves only `eu.leksis.language` (pre-grammar) and
 > `eu.leksis.entry` (still carrying `botSource`, removed at v0.9), and has never published `defs`,
@@ -613,15 +616,16 @@ word-to-word dictionary is live and stable (after the last content loop), the ro
 + AT Proto backend**. Keep these in view so today's choices don't foreclose them, but do **not** build
 them early:
 
-*Since ADR-0022 (2026-12-20, learning first) items 2 and 4 are no longer in the future: corpora, the
-exercises, and courses (ADR-0023) are built, inside `apps/web` and `apps/api`. Read those ADRs before
-applying the order below, or the "priority ladder" further down, to them.*
+*Since ADR-0022 (2026-12-20, learning first) items 1 to 4 are no longer in the future: corpora, the exercises,
+courses (ADR-0023), translating (ADR-0026, ADR-0029) and votes on sentences (ADR-0027) are built, inside `apps/web` and
+`apps/api`. Votes on the dictionary's own records are not. Read those ADRs before applying the order below, or the "priority
+ladder" further down, to them.*
 
-1. **Weighted voting mechanism** — Elo/Rasch-derived, type-specific contributor ratings layered over the
-   existing version history. The project's signature contribution; deferred until the prototype is live.
+1. **Weighted voting mechanism** — built for the sentences of corpora: votes for and against, weighted by the level
+   that exercises alone move (ADR-0027). For the dictionary's records, over their version history: not started.
 2. **Sentence / monolingual corpora repository** — per-language content to translate into and out of.
-3. **Community translation platform** — separate `apps/translate` frontend, shared backend; its
-   translation memory feeds example sentences back into the dictionary.
+3. **Community translation** — built in the same app (Translate). Feeding example sentences back into the dictionary
+   is still to do.
 4. **Usage / language-learning tools** — built on the dictionary graph + translation memory.
 5. **Expo / React Native** — migrate once the PWA architecture is validated.
 

@@ -83,12 +83,12 @@ unharmed.
 ### Who follows a course, for its owner (ADR-0031)
 
 - **A page Learners in the course editor**: how many people added the course, how many came this week, and for each the last lesson reached,
-  the day of the last visit and the rating. **Only the owner can read it**: the server checks the account at every request.
+  the day of the last visit and the level. **Only the owner can read it**: the server checks the account at every request.
 - **A learner has a number, and the name of their account only if they agreed to it.** The notice that asks to save one's progress now says so.
   Those who had agreed before, or on another device, are asked apart, once they follow a course: until they say yes, they keep a number.
 - **A name goes at once** when its learner hides it (Progress), removes their progress from their account, or when the account is closed.
-- Without a name, the rating is rounded to 50, and nothing sent leads to the account or the browser. Numbers stay the same, and are never given twice.
-- No rating is shown in a language hidden on any device linked to the account.
+- Without a name, the level is rounded to 50, and nothing sent leads to the account or the browser. Numbers stay the same, and are never given twice.
+- No level is shown in a language hidden on any device linked to the account.
 - The owner's own visits are not listed. Nobody is told apart from the other devices of their account.
 - New routes: `GET /editor/:plugin/learners`, `PUT` and `DELETE /learn/me/name`. A new collection, `courseLearnerNumbers`, and an index, created
   by themselves at the deploy. No name is carried over from anything agreed before.
@@ -109,6 +109,14 @@ unharmed.
 - **The keyboard of the last ten languages played stays on the device**, for playing offline. It is replaced when it has changed, and goes when the
   language no longer has one.
 - The lexicon does not change. The docs explain it (The settings), in English and French. Interface corpus 1.43.0.
+
+### Texts and docs
+
+- **The app says "level" for a person's figure everywhere**, no longer sometimes "rating", which stays in the names of two leaderboards and
+  in the page that explains the calculation. French already had one word.
+- **The leaderboards' notice is shorter**, and says the same things. "Judge them one by one" leads from the table of a corpus to Judge.
+- **The docs no longer describe the former ways**: the translation is shown for a second try, not on demand; the sentences of a public corpus
+  can be read on its page; translations, votes and comments are already published under their author's name. English and French. Interface corpus 1.44.0.
 
 ### The API
 
