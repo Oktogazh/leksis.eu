@@ -1,4 +1,4 @@
-# Browser checks that remain, for the release after v0.40.0
+# Browser checks that remain, for v0.41.0
 
 *24 December 2026. Written before anything had been seen in a browser; **run the same day, results just below**. Follow it from top to bottom. Letters such as T-02 are the rows of the skill
 `leksis-testset`. **[first]** marks what must pass before a release.*

@@ -6,6 +6,10 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 
 ## Unreleased
 
+*The section below is v0.41.0, released on 24 December 2026.*
+
+## Votes by level, Translate and leaderboards (v0.41.0)
+
 **Release notes: do not go back to v0.40.0 once this is deployed; fix forward.** The code of v0.40.0 would read the new
 records its own way and take somebody who voted for the author of the text in what it works out. The records themselves would be
 unharmed.
