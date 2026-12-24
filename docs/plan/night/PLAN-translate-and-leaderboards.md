@@ -14,7 +14,7 @@ One item at a time, each leaving master deployable. If the run is too short, the
 | 3 | Translate: home, write, correct from Play (the flow, below) | a first translation is sent from a phone, offline too; from Play and back, the exercise is as it was | done, browser check pending |
 | 4 | Translate: judge, and your history | a vote moves the score of that version only, and nobody's level | done, browser check pending |
 | 5 | Leaderboards, for those who chose to appear | nobody is listed without having said yes | done, browser check pending |
-| 6 | Learners screen in the course editor | only the owner can read it; code set aside in `set-aside/learners-screen.patch` | todo |
+| 6 | Learners screen in the course editor | only the owner can read it; code set aside in `set-aside/learners-screen.patch` | done, browser check pending |
 | 7 | Edit a language's keyboards in the app, and keep the last one for playing offline | today they can only be written in the record itself | todo |
 | 8 | Docs and texts in English and French, whole test set, report | the release gates pass | todo |
 
@@ -162,3 +162,7 @@ the number of rounds, would also remove the most played ones over time: use a sh
   Known limit: after removing one's progress and joining again, another device may take one off once.
   Question for Alan: global rating and fill the gap are identical while only one exercise gives a level. Keep both, or hide one? Both are kept for now.
   Browser checks to do: K-19, 375x667 and computer, light and dark, own row in view, long names, right-to-left, joining and leaving from two browsers.
+- 24 Dec, 17:55: item 6 done except the browser check (fa87342, ADR-0031); the patch set aside is in and deleted. Anyone but the owner is refused, checked on the server.
+  People who saved their progress before the new notice stay numbered until they answer a question.
+  Question for Alan: the rating of numbered learners is rounded to 50, so that they are harder to recognise. Is that right?
+  Browser checks to do: K-20, long and right-to-left names, over 50 learners, the longer notice at 375 px, showing then hiding a name from two browsers.
