@@ -1009,7 +1009,7 @@
 {"address":1055,"text":"{{count}} jours sont encore sur votre compte.","from":"en","sourceHash":"24ad01bd71","state":"to-verify"}
 {"address":1056,"text":"Enregistrer sur mon compte","from":"en","sourceHash":"d600df8743","state":"to-verify"}
 {"address":1057,"text":"Retirer de mon compte","from":"en","sourceHash":"dcb73e623d","state":"to-verify"}
-{"address":1058,"text":"Retirer de votre compte vos jours de pratique, vos niveaux, vos cours et vos leçons terminées, et ne les garder que dans ce navigateur ? Vos autres appareils gardent les niveaux qu’ils ont déjà, mais ne suivront plus. Vos prochains votes pèseront 1 ; ceux déjà donnés gardent leur poids.","from":"en","sourceHash":"b7d78d8524","state":"to-verify"}
+{"address":1058,"text":"Retirer de votre compte vos jours de pratique, vos niveaux, vos cours et vos leçons terminées, et ne les garder que dans ce navigateur ? Vos autres appareils gardent les niveaux qu’ils ont déjà, mais ne suivront plus. Vous n’apparaissez plus dans les classements. Vos prochains votes pèseront 1 ; ceux déjà donnés gardent leur poids.","from":"en","sourceHash":"39c12121f2","state":"to-verify"}
 {"address":1059,"text":"Retirer","from":"en","sourceHash":"c3812fc4ac","state":"to-verify"}
 {"address":1060,"text":"Annuler","from":"en","sourceHash":"19766ed6cc","state":"to-verify"}
 {"address":1061,"text":"Retrait…","from":"en","sourceHash":"d4b09919ec","state":"to-verify"}
@@ -1720,3 +1720,46 @@
 {"address":1949,"text":"Oui, selon mes niveaux","from":"en","sourceHash":"9133f7c1d0","state":"to-verify"}
 {"address":1950,"text":"Non, 1 chacun","from":"en","sourceHash":"c572667cac","state":"to-verify"}
 {"address":1951,"text":"Faire peser mes votes selon mes niveaux","from":"en","sourceHash":"c13ef209e6","state":"to-verify"}
+{"address":1952,"text":"Classements","from":"en","sourceHash":"ec19ab6ac5","state":"to-verify"}
+{"address":1953,"text":"Toutes","from":"en","sourceHash":"a52ace420f","state":"to-verify"}
+{"address":1954,"text":"Une autre langue","from":"en","sourceHash":"e901fd851e","state":"to-verify"}
+{"address":1955,"text":"Classement","from":"en","sourceHash":"31b4712158","state":"to-verify"}
+{"address":1956,"text":"Tous les exercices : meilleur niveau","from":"en","sourceHash":"59d5b6db83","state":"to-verify"}
+{"address":1957,"text":"Texte à trou : meilleur niveau","from":"en","sourceHash":"3094eeccf9","state":"to-verify"}
+{"address":1958,"text":"Le plus de traductions","from":"en","sourceHash":"6457937d41","state":"to-verify"}
+{"address":1959,"text":"Le plus d’exercices","from":"en","sourceHash":"9e84c00896","state":"to-verify"}
+{"address":1960,"text":"Le plus de progrès","from":"en","sourceHash":"a208b32d21","state":"to-verify"}
+{"address":1961,"text":"Le plus de votes","from":"en","sourceHash":"4af9b18eff","state":"to-verify"}
+{"address":1962,"text":"Période","from":"en","sourceHash":"6e795d4d3c","state":"to-verify"}
+{"address":1963,"text":"Semaine","from":"en","sourceHash":"e78041ab51","state":"to-verify"}
+{"address":1964,"text":"Mois","from":"en","sourceHash":"310ca503ef","state":"to-verify"}
+{"address":1965,"text":"Depuis toujours","from":"en","sourceHash":"9755c8d7d4","state":"to-verify"}
+{"address":1966,"text":"Depuis le {{date}}, minuit UTC.","from":"en","sourceHash":"07512d714c","state":"to-verify"}
+{"address":1967,"text":"Les exercices sont comptés depuis le {{date}}.","from":"en","sourceHash":"7be1757445","state":"to-verify"}
+{"address":1968,"text":"Le texte à trou est le seul exercice qui donne un niveau aujourd’hui : les deux classements sont donc les mêmes.","from":"en","sourceHash":"9bc3f7421c","state":"to-verify"}
+{"address":1969,"text":"Points gagnés par les personnes qui ont fait au moins {{needed}} exercices dans la période.","from":"en","sourceHash":"f47ba5c11d","state":"to-verify"}
+{"address":1970,"text":"Pour chaque personne, sa meilleure langue.","from":"en","sourceHash":"04cc188f83","state":"to-verify"}
+{"address":1971,"text":"Personne ici pour l’instant. Seules les personnes qui ont demandé à apparaître sont classées.","from":"en","sourceHash":"e98345e822","state":"to-verify"}
+{"address":1972,"text":"Vous","from":"en","sourceHash":"08b0419357","state":"to-verify"}
+{"address":1973,"text":"{{n}} exercice","from":"en","sourceHash":"0f0be161fb","state":"to-verify"}
+{"address":1974,"text":"{{n}} exercices","from":"en","sourceHash":"f641fe87ac","state":"to-verify"}
+{"address":1975,"text":"Cette place n’est visible que par vous.","from":"en","sourceHash":"be030437f2","state":"to-verify"}
+{"address":1976,"text":"Cette place n’est visible que par vous : cette langue est masquée sur votre page Progrès.","from":"en","sourceHash":"f995713fcf","state":"to-verify"}
+{"address":1977,"text":"Rien à compter dans cette période.","from":"en","sourceHash":"437b98fed2","state":"to-verify"}
+{"address":1978,"text":"Votre niveau n’est pas encore établi. Il faut encore quelques exercices.","from":"en","sourceHash":"b18b5ac4a1","state":"to-verify"}
+{"address":1979,"text":"{{done}} exercices sur les {{needed}} nécessaires.","from":"en","sourceHash":"32f4a17f6f","state":"to-verify"}
+{"address":1980,"text":"Aucun point gagné dans cette période.","from":"en","sourceHash":"3e32a72af1","state":"to-verify"}
+{"address":1981,"text":"Connectez-vous pour voir votre place.","from":"en","sourceHash":"7c83597a04","state":"to-verify"}
+{"address":1982,"text":"Impossible de charger votre place pour l’instant.","from":"en","sourceHash":"25504af0af","state":"to-verify"}
+{"address":1983,"text":"Apparaître dans les classements ?","from":"en","sourceHash":"1f856bf86b","state":"to-verify"}
+{"address":1984,"text":"Vous n’êtes pas dans les classements : personne n’y est sans l’avoir demandé. Ce choix est à part de l’enregistrement de vos progrès et du poids de vos votes.","from":"en","sourceHash":"d294914472","state":"to-verify"}
+{"address":1985,"text":"Si vous apparaissez, tout le monde peut voir, même sans compte : le nom de votre compte et, pour chaque langue, votre niveau, vos progrès et le nombre de vos exercices, traductions et votes, par semaine, par mois et en tout. Ce que vous avez fait avant aujourd’hui compte aussi. Les langues masquées sur votre page Progrès n’y sont pas.","from":"en","sourceHash":"93d60cc43c","state":"to-verify"}
+{"address":1986,"text":"Vous pouvez arrêter à tout moment, ici : vous disparaissez aussitôt de tous les classements.","from":"en","sourceHash":"85c607ca23","state":"to-verify"}
+{"address":1987,"text":"Apparaître dans les classements","from":"en","sourceHash":"abae0e6468","state":"to-verify"}
+{"address":1988,"text":"Connectez-vous pour apparaître dans les classements, si vous le voulez. Rien ne se fera sans vous le demander.","from":"en","sourceHash":"5e96696b89","state":"to-verify"}
+{"address":1989,"text":"Pas de réponse claire : vous n’êtes peut-être pas encore dans les classements. Réessayez.","from":"en","sourceHash":"58604d9049","state":"to-verify"}
+{"address":1990,"text":"Vous apparaissez dans les classements","from":"en","sourceHash":"e0fa50c6cf","state":"to-verify"}
+{"address":1991,"text":"Tout le monde peut voir le nom de votre compte, vos niveaux, vos progrès et le nombre de vos exercices, traductions et votes. Vos exercices comptent sur chaque appareil où vous ouvrez cette page avec votre compte.","from":"en","sourceHash":"417b7e0e6e","state":"to-verify"}
+{"address":1992,"text":"Ne plus apparaître","from":"en","sourceHash":"32a3317d94","state":"to-verify"}
+{"address":1993,"text":"Pas de réponse claire : vous êtes peut-être encore dans les classements. Réessayez.","from":"en","sourceHash":"2dafc90439","state":"to-verify"}
+{"address":1997,"text":"{{n}} d’exercices","from":"en","sourceHash":"f641fe87ac","state":"to-verify"}

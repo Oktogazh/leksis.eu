@@ -17,8 +17,9 @@ async function authorization(agent: Agent, method: AccountMethod, signal?: Abort
   }
 }
 
-export async function asAccount<T>(agent: Agent, method: AccountMethod, verb: string, path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
-  return raw<T>(verb, path, body, false, { authorization: await authorization(agent, method, signal) });
+/** `withSession`: the call is also about what this browser's learner session did. */
+export async function asAccount<T>(agent: Agent, method: AccountMethod, verb: string, path: string, body?: unknown, signal?: AbortSignal, withSession = false): Promise<T> {
+  return raw<T>(verb, path, body, withSession, { authorization: await authorization(agent, method, signal) });
 }
 
 /**

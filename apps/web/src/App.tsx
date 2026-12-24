@@ -11,6 +11,7 @@ import { LearnPage } from "./pages/LearnPage";
 import { PlayPage } from "./pages/PlayPage";
 import { StorePage } from "./pages/StorePage";
 import { ProgressPage } from "./pages/ProgressPage";
+import { LeaderboardsPage } from "./pages/LeaderboardsPage";
 import { PluginPage } from "./pages/PluginPage";
 import { LessonPage } from "./pages/LessonPage";
 import { EditCoursePage } from "./pages/EditCoursePage";
@@ -75,6 +76,8 @@ function SectionPage({ section }: { section: Section }) {
       return <StartCoursePage />;
     case "progress":
       return <ProgressPage language={section.language} />;
+    case "leaderboards":
+      return <LeaderboardsPage section={section} />;
     case "plugin":
       return <PluginPage pluginKey={section.key} />;
     case "lesson":

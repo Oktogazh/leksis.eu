@@ -110,8 +110,38 @@ until you say yes.
 **To remove it all**, press **Remove from my account**, under the squares of the
 [progress page](/progress). The records are deleted from your account, and your progress stays in
 this browser. Your other devices keep the levels they already had, and no longer follow. Leksis no longer
-links any device's levels to your account: your next votes weigh 1, and those already given keep their weight. Leksis
+links any device's levels to your account: your next votes weigh 1, and those already given keep their weight. You also
+leave the [leaderboards](#the-leaderboards). Leksis
 cannot take back a copy that someone else made while the records were public.
 
 "Delete all my records", on your contributor page, is for the dictionary: it leaves your progress
 alone.
+
+## The leaderboards
+
+The [leaderboards](/leaderboards) hold six lists, for one language or for all, over a week, a month or all time.
+**Nobody is listed without having asked for it**, on that page. That choice is apart from saving your progress and from the
+weight of your votes: saying yes to one says nothing about the others.
+
+| List | What it counts |
+|---|---|
+| All exercises: highest rating | your level, once exercises have settled it, if you played in the period |
+| Fill the gap: highest rating | the same, for this exercise. It is the only one that gives a level today, so both lists are the same |
+| Most translations | the sentences you wrote a version of, unless it was voted below 0 |
+| Most exercises | the exercises that counted for your level |
+| Most progress | the points gained in the period, for those who did at least {{LEADERBOARD.progressExercises}} exercises in it |
+| Most votes | the versions you voted for or against, other than your own |
+
+**If you appear**, anyone can see the name of your account and these figures, what you did before you agreed included, even without
+an account. Languages you hid on the [progress page](/progress) are left out. Your exercises count on each device where you open
+the leaderboards logged in.
+
+**If you do not**, you still see your own place, and nobody else does. Places are counted among those listed: the others leave no gap and no
+total that would give them away.
+
+**Stop appearing**, on the same page, takes you off every list at once. So does **Remove from my account**, or deleting your
+account.
+
+A week begins on Monday and a month on its first day, at midnight UTC. People with the same figure share a place. With every
+language together, levels and progress are those of each person's best language, and the rest is added up. Exercises are kept
+since 21 December 2026: the lists know nothing of those played before. The figures may be a few minutes old.

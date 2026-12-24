@@ -5,7 +5,7 @@ import type { LearnerView } from "@leksis/types";
 import { addedCourses, chooseCourse, coursePlace } from "../src/lib/course-place";
 import { addressFrom } from "../src/lib/course-address";
 import { currentEntry, mainEntries } from "../src/lib/menu";
-import { editPath, learnLanguagePath, learnPath, lessonPath, normalizeLegacyRoutes, playPath, pluginPath, previewPath, sectionFromLocation, startCoursePath, storePath, translateHomePath, translatePath, versionsPath } from "../src/lib/routes";
+import { ALL_LANGUAGES, editPath, leaderboardsPath, learnLanguagePath, learnPath, lessonPath, normalizeLegacyRoutes, playPath, pluginPath, previewPath, sectionFromLocation, startCoursePath, storePath, translateHomePath, translatePath, versionsPath } from "../src/lib/routes";
 
 function sectionOf(address: string) {
   const url = new URL(address, "https://leksis.test");
@@ -14,8 +14,8 @@ function sectionOf(address: string) {
 }
 
 test("Learn is in the menu only with a plugin that has lessons", () => {
-  assert.deepEqual(mainEntries(true), ["learn", "play", "translate", "progress", "store", "docs"]);
-  assert.deepEqual(mainEntries(false), ["play", "translate", "progress", "store", "docs"]);
+  assert.deepEqual(mainEntries(true), ["learn", "play", "translate", "progress", "leaderboards", "store", "docs"]);
+  assert.deepEqual(mainEntries(false), ["play", "translate", "progress", "leaderboards", "store", "docs"]);
 });
 
 test("the addresses, old and new, and the entry each belongs to", () => {
@@ -54,6 +54,11 @@ test("the addresses, old and new, and the entry each belongs to", () => {
   assert.deepEqual(sectionOf(translatePath("judge", "br", "br-fluens", at)), { kind: "translate", tab: "judge", language: "br", corpus: "br-fluens", ...at, sent: false });
   assert.deepEqual(sectionOf("/translate/br/write?n=br-fluens.0"), { kind: "translate", tab: "write", language: "br", ...none }, "no such address");
   assert.equal(entry(translatePath("yours", "br", null)), "translate");
+  // The leaderboards: a list or a period that does not exist gives the ones shown first.
+  assert.deepEqual(sectionOf(leaderboardsPath()), { kind: "leaderboards", language: null, list: "gap", period: "month" });
+  for (const language of ["br", "all", ALL_LANGUAGES]) assert.deepEqual(sectionOf(leaderboardsPath({ language, list: "votes", period: "all" })), { kind: "leaderboards", language, list: "votes", period: "all" });
+  assert.deepEqual(sectionOf("/leaderboards?l=BR&list=x&period=day"), { kind: "leaderboards", language: "br", list: "gap", period: "month" });
+  assert.equal(entry(leaderboardsPath()), "leaderboards");
   assert.equal(entry("/dictionary/entry/x"), "dictionary");
   assert.equal(entry(lessonPath("br-fluens", "kentel-1"), ["br-fluens"]), "learn");
   assert.equal(entry(lessonPath("br-fluens", "kentel-1")), "store");

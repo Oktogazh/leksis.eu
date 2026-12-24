@@ -4,7 +4,8 @@
 import type { Database } from "arangojs";
 
 // `itemExclusions`: items taken out of play by contests (one document per exercise key).
-export const LEARNING_COLLECTIONS = ["exercises", "attempts", "learners", "itemExclusions"] as const;
+// `leaderboardMembers`: the accounts that asked to appear in the leaderboards (ADR-0030).
+export const LEARNING_COLLECTIONS = ["exercises", "attempts", "learners", "itemExclusions", "leaderboardMembers"] as const;
 
 const INDEXES: { collection: string; name: string; fields: string[]; unique?: boolean; sparse?: boolean }[] = [
   // The exercises of a language. The draw no longer uses it: it starts from the segments (draw.ts).
@@ -13,6 +14,7 @@ const INDEXES: { collection: string; name: string; fields: string[]; unique?: bo
   { collection: "attempts", name: "idx_attempt_exercise", fields: ["exercise", "mask"] },
   { collection: "learners", name: "idx_learner_secret", fields: ["secretHash"], unique: true },
   { collection: "learners", name: "idx_learner_did", fields: ["did"], sparse: true },
+  { collection: "learners", name: "idx_learner_board", fields: ["board"] },
 ];
 
 /** Create the learning collections and indexes when missing. Idempotent. */

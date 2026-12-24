@@ -84,7 +84,8 @@ Leksis's own database. Where you stand (your level in each language, your course
 lessons, your practice days) stays in your browser and in that database too, unless you choose to
 save it on your account. It then follows you to your other devices, and it is **public**, like
 everything on an AT Protocol account. Leksis asks before writing anything there, and you can remove
-it from the [progress page](/progress) at any time. Otherwise, only things meant to be shared, such
+it from the [progress page](/progress) at any time. The [leaderboards](/docs/courses#the-leaderboards) show only
+those who asked to appear there, which is another choice. Otherwise, only things meant to be shared, such
 as translations, media, definitions and votes, will ever be published as records under your name.
 
 Corpora (large collections of sentences, such as FLORES-200 or a Bible) are not published as

@@ -9,6 +9,7 @@ import {
 } from "@leksis/types";
 import { CONTRIBUTION_COLLECTIONS, ingestContributionEvent } from "../contributions/ingest";
 import { db } from "../db";
+import { accountChanged } from "../leaderboards/members";
 import { ingestCognate, ingestCognateDelete } from "./ingest-cognate";
 import { ingestEntry, ingestEntryDelete } from "./ingest-entry";
 import { ingestLanguage, ingestLanguageDelete } from "./ingest-language";
@@ -71,6 +72,8 @@ interface JetstreamCommitEvent {
   did: string;
   time_us: number;
   kind: "commit" | "identity" | "account";
+  /** Of any account of the network, whatever collections are asked for. */
+  account?: { active: boolean; status?: string };
   commit?: {
     operation: "create" | "update" | "delete";
     collection: string;
@@ -97,6 +100,7 @@ async function saveCursor(timeUs: number): Promise<void> {
 }
 
 async function handleEvent(event: JetstreamCommitEvent): Promise<void> {
+  if (event.kind === "account" && event.account) return accountChanged(db, event.did, event.account);
   if (event.kind !== "commit" || !event.commit) return;
   const { operation, collection, rkey, record, cid } = event.commit;
 

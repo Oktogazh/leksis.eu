@@ -5,9 +5,9 @@
   "summary": "Every text of the Leksis web app's interface, one address per interface string (its i18n key is the line's label). English is the source; other languages are translations of the interface, made by volunteer translators. A reference corpus: listed and translated like any other, never played as exercises. It changes with the app: new strings are appended at new addresses, and an address is never reused.",
   "licence": "CC-BY-SA-4.0",
   "citation": "Leksis, interface corpus (the web app's strings), 2026.",
-  "version": "1.38.0",
+  "version": "1.39.0",
   "sourceLanguage": "en",
-  "addresses": 1951,
+  "addresses": 1997,
   "purpose": "reference",
   "plugin": {
     "id": "leksis-interface",

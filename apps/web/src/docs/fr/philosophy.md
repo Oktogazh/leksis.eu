@@ -84,7 +84,8 @@ leçons terminées, vos jours de pratique) reste aussi dans votre navigateur et 
 vous choisissez de l’enregistrer sur votre compte. Vos progrès vous suivent alors sur vos autres appareils,
 et ils sont **publics**, comme tout ce qui se trouve sur un compte AT Protocol. Leksis demande avant d’y
 écrire quoi que ce soit, et vous pouvez les en retirer à tout moment depuis la
-[page Progrès](/progress). À part cela, seul ce qui est fait pour être partagé, comme les traductions, les
+[page Progrès](/progress). Les [classements](/docs/courses#the-leaderboards) ne montrent que les personnes qui ont demandé à y
+apparaître, ce qui est un autre choix. À part cela, seul ce qui est fait pour être partagé, comme les traductions, les
 médias, les définitions et les votes, sera un jour publié sous forme de fiches à votre nom.
 
 Les corpus (de grands ensembles de phrases, comme FLORES-200 ou une Bible) ne sont pas non plus publiés

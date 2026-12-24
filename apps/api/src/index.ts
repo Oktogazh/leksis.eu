@@ -20,6 +20,7 @@ import { listLabels, sampleLabelEntry } from "./labels";
 import { getCognateNetwork } from "./cognates";
 import { getLanguageDashboard } from "./dashboard";
 import { db, pingDb } from "./db";
+import { leaderboardRoutes } from "./leaderboards/routes";
 import { learnRoutes } from "./learning/routes";
 import { corpusRoutes } from "./corpus/routes";
 import { ensureCorpusCollections } from "./corpus/schema";
@@ -324,6 +325,9 @@ const accounts = new AccountVerifier();
 // Learning (ADR-0022): learners, the next-item draw, exercise documents, attempts.
 app.route("/learn", learnRoutes(db, { accounts }));
 
+// The leaderboards (ADR-0030): only the accounts that asked to appear.
+app.route("/leaderboards", leaderboardRoutes(db, accounts));
+
 // Corpora (ADR-0022): the store, the plugin page and the corpus viewer read these. Before them, the
 // pages where people translate (ADR-0026), whose /corpora/contributions is not a corpus.
 app.route("/corpora", contributionRoutes(db, accounts));
@@ -343,13 +347,14 @@ serve({ fetch: app.fetch, port }, (info) => {
   console.log(`leksis-api listening on :${info.port}`);
   // The consumer manages its own reconnection and never throws; this catch
   // only guards startup so a firehose problem cannot take down HTTP.
+  // Idempotent; db:init does the same on deploy. A failure here only logs.
+  const learning = ensureLearningCollections(db).catch((err) => logError("learning: collections not ensured", err));
   // After its collections, which a first deploy does not have yet.
   ensureCorpusCollections(db)
     .catch((err) => logError("corpora: collections not ensured", err))
+    .then(() => learning)
     .then(startJetstream)
     .catch((err) => logError("jetstream: failed to start", err));
-  // Idempotent; db:init does the same on deploy. A failure here only logs.
   // The store reads `courses`: on the first deploy with courses it must not wait for db:init's rebuilds.
-  ensureLearningCollections(db).catch((err) => logError("learning: collections not ensured", err));
   ensureCourseCollections(db).catch((err) => logError("courses: collections not ensured", err));
 });

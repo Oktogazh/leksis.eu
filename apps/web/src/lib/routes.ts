@@ -1,4 +1,4 @@
-import { normalizeLanguageTag, normalizeOclc } from "@leksis/types";
+import { LEADERBOARD_PERIODS, LEADERBOARDS, normalizeLanguageTag, normalizeOclc, type Leaderboard, type LeaderboardPeriod } from "@leksis/types";
 
 // Path-based routing: one canonical URL per resource page — /entry/<key>,
 // /language/<tag> — while the query string stays reserved for parameterized
@@ -35,6 +35,7 @@ export type Section =
   | { kind: "start" }
   /** `language`: the one whose rating history is open. */
   | { kind: "progress"; language: string | null }
+  | LeaderboardsSection
   | { kind: "plugin"; key: string }
   /** A lesson of a plugin's course. The hash may hold a second of its recording: `#215.5`. */
   | { kind: "lesson"; plugin: string; lesson: string }
@@ -51,6 +52,17 @@ export type Section =
   /** `page` is a docs page slug; null opens the first page. */
   | { kind: "docs"; page: string | null }
   | { kind: "dictionary" };
+
+/** The leaderboards (ADR-0030). */
+export interface LeaderboardsSection {
+  kind: "leaderboards";
+  /** `ALL_LANGUAGES`, or null: nothing chosen. */
+  language: string | null;
+  list: Leaderboard;
+  period: LeaderboardPeriod;
+}
+/** Every language together. No language has this code, where `all` is one. */
+export const ALL_LANGUAGES = "*";
 
 export const TRANSLATE_TABS = ["write", "judge", "yours"] as const;
 export type TranslateTab = (typeof TRANSLATE_TABS)[number];
@@ -94,6 +106,14 @@ export function sectionFromLocation(): Section {
   if (plugins && segments.length === 1) return { kind: "store" };
   if (head === "progress" && segments.length === 1) {
     return { kind: "progress", language: new URLSearchParams(window.location.search).get("language") };
+  }
+  if (head === "leaderboards" && segments.length === 1) {
+    const query = new URLSearchParams(window.location.search);
+    const language = query.get("l");
+    return {
+      kind: "leaderboards", language: language && normalizeLanguageTag(language),
+      list: LEADERBOARDS.find((x) => x === query.get("list")) ?? "gap", period: LEADERBOARD_PERIODS.find((x) => x === query.get("period")) ?? "month",
+    };
   }
   if (plugins && segments.length === 2) return { kind: "plugin", key: decodeURIComponent(second!) };
   if (plugins && segments.length === 4 && segments[2] === "lesson") {
@@ -142,6 +162,8 @@ export const storePath = (): string => "/plugins";
 export const startCoursePath = (): string => "/new-course";
 export const progressPath = (language?: string | null): string =>
   language ? `/progress?language=${encodeURIComponent(language)}` : "/progress";
+export const leaderboardsPath = (to?: Omit<LeaderboardsSection, "kind">): string =>
+  to ? `/leaderboards?${to.language ? `l=${encodeURIComponent(to.language)}&` : ""}list=${to.list}&period=${to.period}` : "/leaderboards";
 export const pluginPath = (key: string): string => `/plugins/${encodeURIComponent(key)}`;
 export const lessonPath = (plugin: string, lesson: string, second?: number | null): string =>
   `${pluginPath(plugin)}/lesson/${encodeURIComponent(lesson)}${typeof second === "number" ? `#${second}` : ""}`;

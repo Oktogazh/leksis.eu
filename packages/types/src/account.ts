@@ -42,5 +42,10 @@ export const ACCOUNT_METHODS = {
   unlinkLearner: "eu.leksis.learn.unlinkAccount",
   /** GET /corpora/:corpus/sentences/:address with `voter`: what one's own votes weigh. */
   getOwnVotes: "eu.leksis.corpus.getOwnVotes",
+  /** GET /leaderboards/me: one's own places. */
+  getOwnPlaces: "eu.leksis.leaderboard.getOwnPlaces",
+  /** PUT /leaderboards/me: the account asks to appear. DELETE: it no longer does. */
+  joinLeaderboards: "eu.leksis.leaderboard.join",
+  leaveLeaderboards: "eu.leksis.leaderboard.leave",
 } as const;
 export type AccountMethod = (typeof ACCOUNT_METHODS)[keyof typeof ACCOUNT_METHODS];

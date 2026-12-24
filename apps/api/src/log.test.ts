@@ -15,6 +15,7 @@ import { interfaceRoutes } from "./corpus/interface";
 import { corpusRoutes } from "./corpus/routes";
 import { editorRoutes } from "./courses/editor";
 import { courseRoutes } from "./courses/routes";
+import { leaderboardRoutes } from "./leaderboards/routes";
 import { learnRoutes } from "./learning/routes";
 import { errorLine } from "./log";
 
@@ -54,9 +55,10 @@ test("no route logs the request of a database error", async (t) => {
   app.route("/courses", courseRoutes(db, accounts));
   app.route("/editor", editorRoutes(db, accounts));
   app.route("/learn", learnRoutes(db, { accounts }));
+  app.route("/leaderboards", leaderboardRoutes(db, accounts));
   const logged: string[] = [];
   t.mock.method(console, "error", (...x: unknown[]) => void logged.push(x.map((y) => (typeof y === "string" ? y : inspect(y, { depth: 9 }))).join(" ")));
-  const paths = ["/corpora/work?language=gv", "/corpora/inv/sentences/1?language=gv", "/corpora/plugins", "/interface/fr", "/courses/c", "/editor/c", "/learn/me"];
+  const paths = ["/corpora/work?language=gv", "/corpora/inv/sentences/1?language=gv", "/corpora/plugins", "/interface/fr", "/courses/c", "/editor/c", "/learn/me", "/leaderboards?list=rating&period=week", "/leaderboards/me?period=week"];
   for (hangsUp of [true, false]) {
     logged.length = 0;
     for (const path of paths) {

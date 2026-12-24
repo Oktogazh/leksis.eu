@@ -64,6 +64,19 @@ unharmed.
 - The docs follow (Plugins, The settings), in English and French. Interface corpus 1.38.0.
 - **Correcting a sentence from an exercise always starts from the text that was shown**, even when it is no longer one's own.
 
+### Leaderboards, for those who chose to appear (ADR-0030)
+
+- **A page Leaderboards**, in the menu and from Progress: six lists (all exercises, fill the gap, translations, exercises, progress, votes),
+  for one language or all, over a week, a month or all time.
+- **Nobody is listed without having asked for it on that page**, whatever they agreed to before. The page says what becomes public first. One
+  press stops it, at once; "Remove from my account" and a deleted account do too.
+- **One's own place always shows, to oneself alone if one is not listed.** Places are counted among those listed, and no total is given.
+- Most progress asks for 20 exercises in the period. Hidden languages are in no list.
+- New routes: `/leaderboards`, and `/leaderboards/me` (GET, PUT, DELETE). A new collection, `leaderboardMembers`, created by itself at the
+  deploy and empty: nobody is entered in it.
+- The consumer also hears that an account was deleted or put out of use.
+- The docs explain it (Learning with a course, Philosophy), in English and French. Interface corpus 1.39.0.
+
 ### The API
 
 - **Choosing a sentence is quicker on large corpora**: what is left to do is kept in memory, and a call never rates a whole corpus. On 2,000

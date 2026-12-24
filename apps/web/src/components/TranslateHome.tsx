@@ -12,12 +12,11 @@ import { settleInTranslate } from "../lib/play-return";
 import { navigateTo, translateHomePath, translatePath } from "../lib/routes";
 import { levelIn, onTheirWay, readWork, useWork } from "../lib/translate-next";
 import { chooseLanguage, onTranslationsChange, translatedLanguages, translations } from "../lib/translations";
+import { Chip, PlusChip, ROUND } from "./Chips";
 import { LanguageChooser } from "./LanguageChooser";
 import { Link } from "./Link";
 import { TranslateSettings } from "./TranslateSettings";
 import { TranslationsStatus } from "./TranslationsStatus";
-
-const ROUND = "inline-flex h-[2.375rem] w-[2.375rem] shrink-0 items-center justify-center rounded-full border text-primary hover:border-primary focus:outline-none focus:ring-2";
 
 /** The home of Translate (drawing 10E): the languages, then what is left to do in each corpus. */
 export function TranslateHome({ asked }: { asked: string | null }) {
@@ -75,24 +74,15 @@ export function TranslateHome({ asked }: { asked: string | null }) {
             const here = l === language;
             return (
               <li key={l} className="min-w-0 max-w-full">
-                <button
-                  type="button"
-                  aria-pressed={here}
-                  onClick={() => choose(l)}
-                  className={`flex max-w-full items-baseline gap-2 rounded-full border px-3.5 py-1.5 text-start text-sm focus:outline-none focus:ring-2 ${here ? "border-primary bg-primary/10 font-medium text-content" : "bg-surface text-content-muted hover:border-primary hover:text-content"}`}
-                >
+                <Chip here={here} onClick={() => choose(l)}>
                   <bdi lang={l} className="min-w-0 break-words">{name(l)}</bdi>
                   {level !== null && <span className="font-mono text-content">{level}</span>}
-                </button>
+                </Chip>
               </li>
             );
           })}
           <li>
-            <button ref={plus} type="button" onClick={() => (picking ? close() : setPicking(true))} aria-label={t("translating.addLanguage")} title={t("translating.addLanguage")} aria-expanded={picking} className={`${ROUND} ${picking ? "border-primary bg-primary/10" : "bg-surface"}`}>
-              <svg aria-hidden viewBox="0 0 16 16" className={`h-4 w-4 ${picking ? "rotate-45" : ""}`} fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round">
-                <path d="M8 2.5v11M2.5 8h11" />
-              </svg>
-            </button>
+            <PlusChip label={t("translating.addLanguage")} open={picking} onClick={() => (picking ? close() : setPicking(true))} button={plus} />
           </li>
         </ul>
         <button type="button" onClick={() => setSetting(true)} aria-haspopup="dialog" aria-label={t("translating.settings")} title={t("translating.settings")} className={`${ROUND} bg-surface text-content`}>

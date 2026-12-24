@@ -1009,7 +1009,7 @@
 {"address":1055,"text":"{{count}} days are still on your account.","label":"practice.place.stillSaved_other"}
 {"address":1056,"text":"Save on my account","label":"practice.place.save"}
 {"address":1057,"text":"Remove from my account","label":"practice.place.withdraw"}
-{"address":1058,"text":"Remove your practice days, levels, courses and finished lessons from your account and keep them in this browser only? Your other devices keep the levels they already have, and no longer follow. Your next votes weigh 1; those already given keep their weight.","label":"practice.place.withdrawConfirm"}
+{"address":1058,"text":"Remove your practice days, levels, courses and finished lessons from your account and keep them in this browser only? Your other devices keep the levels they already have, and no longer follow. You also stop appearing in the leaderboards. Your next votes weigh 1; those already given keep their weight.","label":"practice.place.withdrawConfirm"}
 {"address":1059,"text":"Remove","label":"practice.place.confirm"}
 {"address":1060,"text":"Cancel","label":"practice.place.cancel"}
 {"address":1061,"text":"Removing…","label":"practice.place.removing"}
@@ -1839,3 +1839,49 @@
 {"address":1949,"text":"Yes, by my levels","label":"practice.askVotes.agree"}
 {"address":1950,"text":"No, 1 each","label":"practice.askVotes.refuse"}
 {"address":1951,"text":"Let my votes weigh by my levels","label":"practice.place.weigh"}
+{"address":1952,"text":"Leaderboards","label":"nav.leaderboards"}
+{"address":1953,"text":"All","label":"boards.all"}
+{"address":1954,"text":"Another language","label":"boards.otherLanguage"}
+{"address":1955,"text":"Leaderboard","label":"boards.list"}
+{"address":1956,"text":"All exercises: highest rating","label":"boards.lists.rating"}
+{"address":1957,"text":"Fill the gap: highest rating","label":"boards.lists.gap"}
+{"address":1958,"text":"Most translations","label":"boards.lists.translations"}
+{"address":1959,"text":"Most exercises","label":"boards.lists.exercises"}
+{"address":1960,"text":"Most progress","label":"boards.lists.progress"}
+{"address":1961,"text":"Most votes","label":"boards.lists.votes"}
+{"address":1962,"text":"Period","label":"boards.period"}
+{"address":1963,"text":"Week","label":"boards.periods.week"}
+{"address":1964,"text":"Month","label":"boards.periods.month"}
+{"address":1965,"text":"All time","label":"boards.periods.all"}
+{"address":1966,"text":"Since {{date}}, midnight UTC.","label":"boards.from"}
+{"address":1967,"text":"Exercises are counted since {{date}}.","label":"boards.since"}
+{"address":1968,"text":"Fill the gap is the only exercise that gives a level today, so both lists are the same.","label":"boards.sameToday"}
+{"address":1969,"text":"Points gained by people who did {{needed}} exercises or more in the period.","label":"boards.enough"}
+{"address":1970,"text":"For each person, their best language.","label":"boards.best"}
+{"address":1971,"text":"Nobody here yet. Only people who asked to appear are listed.","label":"boards.empty"}
+{"address":1972,"text":"You","label":"boards.you"}
+{"address":1973,"text":"{{n}} exercise","label":"boards.exercises_one"}
+{"address":1974,"text":"{{n}} exercises","label":"boards.exercises_other"}
+{"address":1975,"text":"Only you can see this place.","label":"boards.onlyYou"}
+{"address":1976,"text":"Only you can see this place: this language is hidden on your progress page.","label":"boards.hidden"}
+{"address":1977,"text":"Nothing to count in this period.","label":"boards.why.none"}
+{"address":1978,"text":"Your level is not settled yet. A few more exercises will do it.","label":"boards.why.unsettled"}
+{"address":1979,"text":"{{done}} of the {{needed}} exercises needed.","label":"boards.why.few"}
+{"address":1980,"text":"No points gained in this period.","label":"boards.why.noGain"}
+{"address":1981,"text":"Log in to see your place.","label":"boards.loginPlace"}
+{"address":1982,"text":"Your place cannot be loaded now.","label":"boards.ownFailed"}
+{"address":1983,"text":"Appear in the leaderboards?","label":"boards.ask.title"}
+{"address":1984,"text":"You are not listed: nobody is without having asked for it. This choice is apart from saving your progress and from the weight of your votes.","label":"boards.ask.text"}
+{"address":1985,"text":"If you appear, anyone can see, even without an account: the name of your account, and for each language your level, your progress, and how many exercises, translations and votes you did, by week, by month and in all. What you did before today counts too. Languages hidden on your progress page are left out.","label":"boards.ask.public"}
+{"address":1986,"text":"You can stop at any time, here, and are taken off every list at once.","label":"boards.ask.leave"}
+{"address":1987,"text":"Appear in the leaderboards","label":"boards.ask.agree"}
+{"address":1988,"text":"Log in to appear in the leaderboards, if you want to. You will be asked first.","label":"boards.ask.loginReason"}
+{"address":1989,"text":"No clear answer came, so you may not be listed yet. Try again.","label":"boards.ask.failed"}
+{"address":1990,"text":"You appear in the leaderboards","label":"boards.listed.title"}
+{"address":1991,"text":"Anyone can see the name of your account, your levels, your progress, and how many exercises, translations and votes you did. Your exercises count on every device where you open this page logged in.","label":"boards.listed.text"}
+{"address":1992,"text":"Stop appearing","label":"boards.listed.stop"}
+{"address":1993,"text":"No clear answer came, so you may still be listed. Try again.","label":"boards.listed.failed"}
+{"address":1994,"text":"{{n}} exercises","label":"boards.exercises_zero","tags":["plural:zero"]}
+{"address":1995,"text":"{{n}} exercises","label":"boards.exercises_two","tags":["plural:two"]}
+{"address":1996,"text":"{{n}} exercises","label":"boards.exercises_few","tags":["plural:few"]}
+{"address":1997,"text":"{{n}} exercises","label":"boards.exercises_many","tags":["plural:many"]}

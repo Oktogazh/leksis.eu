@@ -198,6 +198,8 @@ export interface LearnerDoc {
   _key: string;
   secretHash: string;
   did: string | null;
+  /** The account whose place in the leaderboards counts this session (ADR-0030). Not `did`: that is about votes. */
+  board?: string;
   /** One rating per studied language (ADR-0022 default: not per hint language). */
   languages: Record<string, LearnerLanguage>;
   /** Languages the learner already knows, offered as hint languages. */

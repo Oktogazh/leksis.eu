@@ -981,7 +981,8 @@
     "openMenu": "Open the menu",
     "closeMenu": "Close the menu",
     "interface": "Interface: {{language}}",
-    "switch": "Learn, play or translate"
+    "switch": "Learn, play or translate",
+    "leaderboards": "Leaderboards"
   },
   "learn": {
     "barLabel": "Languages you practise",
@@ -1250,7 +1251,7 @@
       "stillSaved_other": "{{count}} days are still on your account.",
       "save": "Save on my account",
       "withdraw": "Remove from my account",
-      "withdrawConfirm": "Remove your practice days, levels, courses and finished lessons from your account and keep them in this browser only? Your other devices keep the levels they already have, and no longer follow. Your next votes weigh 1; those already given keep their weight.",
+      "withdrawConfirm": "Remove your practice days, levels, courses and finished lessons from your account and keep them in this browser only? Your other devices keep the levels they already have, and no longer follow. You also stop appearing in the leaderboards. Your next votes weigh 1; those already given keep their weight.",
       "confirm": "Remove",
       "cancel": "Cancel",
       "removing": "Removing…",
@@ -1905,6 +1906,59 @@
     },
     "lessons": {
       "corpusSummary": "The sentences of the lessons, written from their recordings."
+    }
+  },
+  "boards": {
+    "all": "All",
+    "otherLanguage": "Another language",
+    "list": "Leaderboard",
+    "lists": {
+      "rating": "All exercises: highest rating",
+      "gap": "Fill the gap: highest rating",
+      "translations": "Most translations",
+      "exercises": "Most exercises",
+      "progress": "Most progress",
+      "votes": "Most votes"
+    },
+    "period": "Period",
+    "periods": {
+      "week": "Week",
+      "month": "Month",
+      "all": "All time"
+    },
+    "from": "Since {{date}}, midnight UTC.",
+    "since": "Exercises are counted since {{date}}.",
+    "sameToday": "Fill the gap is the only exercise that gives a level today, so both lists are the same.",
+    "enough": "Points gained by people who did {{needed}} exercises or more in the period.",
+    "best": "For each person, their best language.",
+    "empty": "Nobody here yet. Only people who asked to appear are listed.",
+    "you": "You",
+    "exercises_one": "{{n}} exercise",
+    "exercises_other": "{{n}} exercises",
+    "onlyYou": "Only you can see this place.",
+    "hidden": "Only you can see this place: this language is hidden on your progress page.",
+    "why": {
+      "none": "Nothing to count in this period.",
+      "unsettled": "Your level is not settled yet. A few more exercises will do it.",
+      "few": "{{done}} of the {{needed}} exercises needed.",
+      "noGain": "No points gained in this period."
+    },
+    "loginPlace": "Log in to see your place.",
+    "ownFailed": "Your place cannot be loaded now.",
+    "ask": {
+      "title": "Appear in the leaderboards?",
+      "text": "You are not listed: nobody is without having asked for it. This choice is apart from saving your progress and from the weight of your votes.",
+      "public": "If you appear, anyone can see, even without an account: the name of your account, and for each language your level, your progress, and how many exercises, translations and votes you did, by week, by month and in all. What you did before today counts too. Languages hidden on your progress page are left out.",
+      "leave": "You can stop at any time, here, and are taken off every list at once.",
+      "agree": "Appear in the leaderboards",
+      "loginReason": "Log in to appear in the leaderboards, if you want to. You will be asked first.",
+      "failed": "No clear answer came, so you may not be listed yet. Try again."
+    },
+    "listed": {
+      "title": "You appear in the leaderboards",
+      "text": "Anyone can see the name of your account, your levels, your progress, and how many exercises, translations and votes you did. Your exercises count on every device where you open this page logged in.",
+      "stop": "Stop appearing",
+      "failed": "No clear answer came, so you may still be listed. Try again."
     }
   }
 }

@@ -50,6 +50,7 @@ import {
   type RatingPoint,
 } from "@leksis/types";
 import { courseAccess, practicePool, practiceSegments } from "../courses/read";
+import { leaveBoards } from "../leaderboards/members";
 import { contestOutcome, contestReason, SENTENCE_KEPT } from "./contest";
 import { databaseSentences, drawSentence, ownRating, withDrafts, latelyIn, playedLately, recentLimit } from "./draw";
 import { thinHistory } from "./history";
@@ -137,8 +138,9 @@ export class LearningService {
     return this.view({ ...l, did });
   }
 
-  /** No session is this account's any more (`did` verified by the caller), whatever the device. */
+  /** No session is this account's any more (`did` verified by the caller), whatever the device. It leaves the leaderboards too. */
   async removeAccount(did: string): Promise<void> {
+    await leaveBoards(this.db, did);
     await this.leaveAccount(aql`x.did == ${did}`, null);
   }
 
