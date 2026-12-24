@@ -9,7 +9,7 @@ One item at a time, each leaving master deployable. If the run is too short, the
 
 | # | Item | Done when | Status |
 |---|---|---|---|
-| 1 | Votes for and against, weighted by level (below) | replaying the same records always gives the same scores | todo |
+| 1 | Votes for and against, weighted by level (below) | replaying the same records always gives the same scores | done, browser check pending |
 | 2 | Gap choice: sentence first (below) | the simulations keep success between 65 and 85 % | todo |
 | 3 | Translate: home, write, correct from Play (the flow, below) | a first translation is sent from a phone, offline too; from Play and back, the exercise is as it was | todo |
 | 4 | Translate: judge, and your history | a vote moves the score of that version only, and nobody's level | todo |
@@ -135,3 +135,8 @@ the number of rounds, would also remove the most played ones over time: use a sh
 
 
 - 24 Dec, 15:06 (Paris): run started. Usage: week 0 %, 5-hour window 1 %. The keep-awake tool was not available.
+- 24 Dec, 15:40: item 1 done except the browser check (9ddcf27). Upgrade rehearsed on 874 old-shape records, nothing lost.
+  Default to confirm: only people who save their progress on their account vote with more than 1.
+- 24 Dec, 15:40: **blocked, needs Alan**: the app refuses to start the preview servers (`api`, `web-local-api` and the stand-in ones), because
+  their approval cannot be asked in a scheduled run. Not worked around. The code goes on with tests without a browser; **no release until the servers
+  are approved** and the browser checks of the test set have passed.
