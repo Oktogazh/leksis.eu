@@ -1,6 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
-import { cleanSegmentText, INTERFACE_CORPUS, segmentRecord, type SentenceResponse } from "@leksis/types";
+import { cleanSegmentText, segmentRecord, type SentenceResponse } from "@leksis/types";
 import { useLoginPrompt } from "../auth/LoginPrompt";
 import { useSession } from "../auth/SessionProvider";
 import { useLanguageName } from "../lib/language-names";
@@ -90,7 +90,6 @@ function Correction({ details, read, onSaved }: { details: SentenceResponse; rea
     el.style.height = `${el.scrollHeight + 2}px`;
   }, [value]);
 
-  if (corpus === INTERFACE_CORPUS && isOriginal) return <p className="mt-4 text-sm text-content">{t("translating.refused.source-in-code")}</p>;
   if (details.closed && details.owner !== did) return <p className="mt-4 text-sm text-content">{t("translating.refused.closed")}</p>;
 
   function type(v: string) {

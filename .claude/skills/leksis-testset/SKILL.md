@@ -510,7 +510,7 @@ never a real account; a restart of it changes its keys, so restart the API too.
 | K-17 | starting a course | from Plugins, for the accounts that may upload only (the server decides, and an account counts as hosted on our PDS only when that PDS confirms it: `uploaders.test.ts`; another account and a visitor get an explanation); an address taken, reserved or one's own; the empty draft in the editor, the check, the learners' view and the versions list; seen by nobody else before publication; deleted, or published as 1.0.0, without a corpus; 375 px too. In `qtr`, removed afterwards: a published one by hand, from `plugins`, `courses`, `courseRevisions` and `lessons`. Automated: the same two files as K-15 |
 | K-18 | sentences from a recording | in the editor of a lesson with a recording: marked while it plays, or taken from a moment of the text; written, translated, heard alone, corrected in seconds and from the keyboard; an end before the start refused; the check; in the exercises of the learners' view, then, published, in `<plugin>-lessons` and in the practice of the lesson; taken out, then back at the same address with an earlier version; a course without a corpus; 375 px too, in French. Afterwards, remove `lxc-learning-lessons` by hand (`corpora`, `editions`, `segments`, `translations`, and its name in `plugins.corpora`). Automated: `editor.test.ts`, `courses.test.ts`, `preview.test.ts` |
 
-**Translating, choosing, commenting** (ADR-0026). On a scratch database holding `flores200`, `leksis-interface`,
+**Translating, choosing, commenting** (ADR-0026, ADR-0027). On a scratch database holding `flores200`, `leksis-interface`,
 `uk-learning` and the two fixtures, **never on production, and never a language somebody is waiting to add himself**.
 Records come from the three stand-in accounts, through the stand-in firehose. The API part of every row is
 automated: `CONTRIBUTIONS_TEST_DB=leksis_contributions_test`, see `contributions.test.ts`.
@@ -520,17 +520,20 @@ automated: `CONTRIBUTIONS_TEST_DB=leksis_contributions_test`, see `contributions
 | T-01 | Plugins and adding a language | what can be translated comes first; a language found by its name in another language; added in one tap |
 | T-02 | the Translate screen | ten sentences from the keyboard, each stored once; the place, the draft and the language read are kept |
 | T-03 | logged out, offline, session over | nothing written without a login, nothing lost; the texts go with the login asked for there, and are only proposed to any other |
-| T-04 | one's own correction | replaces one's own text at once while nobody else voted on it |
-| T-05 | choosing between versions | a second version waits, one agreement shows it, the buttons say so before; changing and taking back a vote |
+| T-04 | one's own correction | replaces one's own text at once while nobody else is for it |
+| T-05 | choosing between versions | a second version waits at the same score, one vote for it shows it, the buttons say so before; changing and taking back a vote; a vote in its former shape (`preferred`, `over`) still counts, and is replaced by the next choice |
 | T-06 | "More" | neighbours, history, other languages, correcting the sentence read |
-| T-07 | the owner | settles and closes; nobody else can |
+| T-07 | the owner | settles and closes; nobody else can; the choice gives way to a version written later with a higher score |
 | T-08 | comments | seen by all, deleted by their author, hidden by the owner of the corpus |
 | T-09 | the table | the four filters, for a visitor too, at 375 px |
 | T-10 | correcting after an exercise | "The sentence is wrong" and "The translation is wrong" open that text over the game, which stays as it was, with other languages above the field; Escape, the × and a click beside close it |
-| T-11 | the interface | a text shows without a release; one that loses `{{count}}` is refused |
+| T-11 | the interface | a text shows without a release, English included, over the bundled one; one that loses `{{count}}` is refused |
 | T-12 | hostile records | malformed, oversized, forged or too many: refused, and the next ones still arrive |
 | T-13 | imports on contributions | the deploy's sequence, twice, with contributions between and during: none lost, played gaps keep their rating |
 | T-14 | the database restarts | while people write: no text lost; an API started without it keeps its place in the firehose |
+| T-15 | scores | a vote weighs by the level settled when it arrived, 1 otherwise, and never changes afterwards; below 0 a text is not shown nor played, and comes back; a replay in any order gives the same scores (`consensus.test.ts`, `contributions.test.ts`) |
+| T-16 | whose level | a session is attached to the account only once its progress is saved there, detached by "Remove from my account"; lent to another account, its levels weigh 1 until confirmed (`ROUNDS_TEST_DB`) |
+| T-17 | what there is to do | `/corpora/work`, `/corpora/judge` (one in five from anywhere, `judge.test.ts`) and `/corpora/written` |
 
 **Verified 2026-12-20** (night item 8): every row passed in the browser against a local API,
 except C-10 and C-12, checked with curl and the importer.

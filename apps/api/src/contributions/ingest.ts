@@ -2,7 +2,8 @@
 //
 // The copy kept is one document per record, by address: hearing the same event twice changes nothing.
 // Each carries the moment the network announced it, and an older event never undoes a newer one, so
-// the order of arrival does not matter, deletions included.
+// the order of arrival does not matter, deletions included. It also carries the level its author had
+// when it was received, which is never read again: a vote keeps its weight (ADR-0027 §3).
 
 import { aql, type Database } from "arangojs";
 import {
@@ -18,7 +19,7 @@ import {
 } from "@leksis/types";
 import { editionKey } from "../corpus/keys";
 import { ingestComment } from "./comments";
-import { change, contributionKey, corpusInfo, corpusSentences, isClosed, openEdition, sentenceKey, settleOne, type Place, type Query } from "./settle";
+import { change, contributionKey, corpusInfo, corpusSentences, isClosed, levelOf, openEdition, sentenceKey, settleOne, type Place, type Query } from "./settle";
 
 export const CONTRIBUTION_COLLECTIONS: readonly string[] = [LEKSIS_SEGMENT_COLLECTION, LEKSIS_VOTE_COLLECTION, LEKSIS_COMMENT_COLLECTION];
 
@@ -89,7 +90,7 @@ export async function ingestContribution(db: Database, e: ContributionEvent): Pr
     // A record refused withdraws what it said before, as a deletion does, and is remembered as one.
     const doc: ContributionDoc = refusal || !record || !place
       ? { _key, uri: e.uri, did: e.did, at: e.at, removed: true, ...(refusal && { refused: refusal }) }
-      : { _key, uri: e.uri, did: e.did, at: e.at, cid: e.cid, sentence: sentenceKey(place), language: place.language, record };
+      : { _key, uri: e.uri, did: e.did, at: e.at, cid: e.cid, sentence: sentenceKey(place), language: place.language, level: await levelOf(query, e.did, place.language), record };
     await query(aql`INSERT ${doc} INTO contributions OPTIONS { overwriteMode: "replace" }`);
     if (doc.sentence && place) {
       const info = (await corpusInfo(query, place.corpus))!;

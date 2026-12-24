@@ -126,6 +126,23 @@ export class LearningService {
     return { learner: l._key, did: l.did, known: l.known, hidden: l.hidden ?? [], languages, courses };
   }
 
+  /**
+   * The session is this account's (`did` verified by the caller), or nobody's again, on every device.
+   * A session that leaves an account has its levels to confirm again before they weigh in votes: one
+   * strong session cannot be lent to several accounts.
+   */
+  async setAccount(l: LearnerDoc, did: string | null): Promise<LearnerView> {
+    if (did === l.did) return this.view(l);
+    if (l.did) {
+      await this.db.query(aql`
+        FOR x IN learners
+          FILTER ${did} == null ? x.did == ${l.did} : x._key == ${l._key}
+          LET played = (FOR k IN ATTRIBUTES(x.languages) FILTER x.languages[k].plays > 0 RETURN k)
+          UPDATE x WITH { did: ${did}, languages: ZIP(played, (FOR k IN played RETURN { unconfirmed: ${LEARNING_SETTINGS.confirmRounds} })) } IN learners`);
+    } else await this.db.collection("learners").update(l._key, { did });
+    return this.view({ ...l, did });
+  }
+
   /** Replace the lists of languages sent: `known` (hint languages), `hidden` (progress and language bar). */
   async updateLearner(l: LearnerDoc, body: { known?: unknown; hidden?: unknown }): Promise<LearnerView> {
     const patch: Pick<Partial<LearnerDoc>, "known" | "hidden" | "hiddenAt"> = {};

@@ -311,11 +311,11 @@ app.get("/entries/:key", async (c) => {
   }
 });
 
-// Learning (ADR-0022): learners, the next-item draw, exercise documents, attempts.
-app.route("/learn", learnRoutes(db));
-
 // Who is calling, when a route needs to know (ADR-0025).
 const accounts = new AccountVerifier();
+
+// Learning (ADR-0022): learners, the next-item draw, exercise documents, attempts.
+app.route("/learn", learnRoutes(db, { accounts }));
 
 // Corpora (ADR-0022): the store, the plugin page and the corpus viewer read these. Before them, the
 // pages where people translate (ADR-0026), whose /corpora/contributions is not a corpus.

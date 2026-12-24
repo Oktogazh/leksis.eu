@@ -31,7 +31,8 @@ browser, though, can read and write its own account's PDS.
    what the account holds; the server merges it into the session in one guarded write and answers with
    what the session then knows; the browser merges that with the record and writes it, on condition that
    the record has not changed since (`swapRecord`). The server still rates every answer.
-4. **No account is attached to a session**, and `learners.did` stays null. The guarantee: **a request
+4. **No account is attached to a session**, and `learners.did` stays null (*amended by ADR-0027 §4: the session of
+   somebody who agreed to save their progress on their account is attached to it, for the weight of their votes*). The guarantee: **a request
    changes only the session whose secret it carries**. Someone may send a copy of another person's
    public record; it changes their own session and nothing of that person's.
 5. **Two people on one browser have two sessions.** The browser keeps the session under the account's

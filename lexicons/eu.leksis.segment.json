@@ -4,7 +4,7 @@
   "defs": {
     "main": {
       "type": "record",
-      "description": "A sentence somebody wrote for a corpus: a translation of one of its sentences, or, when it is in the sentence's own language, a correction. The first translation of a sentence is shown at once, to verify; a new version of an existing text waits beside it until someone else prefers it (eu.leksis.vote). Deleting the record withdraws the text. A version is identified by its text, so a new version is a new record, not an update of the former one.",
+      "description": "A sentence somebody wrote for a corpus: a translation of one of its sentences, or, when it is in the sentence's own language, a correction. The first translation of a sentence is shown at once, to verify; the version shown is then the one with the highest score, from the votes for and against each (eu.leksis.vote). Writing a text is its author's vote for it. Deleting the record withdraws the text. A version is identified by its text, so a new version is a new record, not an update of the former one.",
       "key": "tid",
       "record": {
         "type": "object",

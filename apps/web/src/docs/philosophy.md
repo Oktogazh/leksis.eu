@@ -64,9 +64,9 @@ every language, can be measured and compared.
 
 ## Learners and teachers are the same people
 
-Ability is shown first by your rating in the exercises. Later, the same people will propose
-translations, definitions and recordings, and vote on each other's proposals, the votes of
-people who have proven their level counting for more. Leksis does not split its users into
+Ability is shown first by your rating in the exercises. The same people propose
+translations and vote on each other's, and [the votes of people who have proven their level count for
+more](/docs/plugins#votes-which-version-is-shown). Definitions and recordings will follow. Leksis does not split its users into
 "students" and "experts": anyone may climb from one to the other.
 
 ## The dictionary

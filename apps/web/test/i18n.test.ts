@@ -15,6 +15,7 @@ const french = Object.fromEntries(lines("fr.jsonl").map((l) => [labels.get(l.add
 const stored = new Map<string, string>();
 let languages: string[] = [];
 let api: Record<string, Record<string, string>> | null = null;
+let corrected: Record<string, string> | undefined;
 let offered: InterfaceLanguage[] = [];
 const asked: string[] = [];
 Object.defineProperty(globalThis, "localStorage", { value: { getItem: (k: string) => stored.get(k) ?? null, setItem: (k: string, v: string) => void stored.set(k, v) } });
@@ -24,7 +25,7 @@ globalThis.fetch = (async (url: string) => {
   const tag = url.split("/").pop()!;
   asked.push(tag);
   if (!api) throw new TypeError("offline");
-  const body: InterfaceResponse = { languages: offered, texts: api[tag] ?? {} };
+  const body: InterfaceResponse = { languages: offered, texts: api[tag] ?? {}, ...(corrected && { english: corrected }) };
   return new Response(JSON.stringify(body));
 }) as typeof fetch;
 
@@ -49,6 +50,7 @@ beforeEach(() => {
   stored.clear();
   languages = ["fr-FR", "fr", "en"];
   api = { fr: french };
+  corrected = undefined;
   offered = [EN, { tag: "fr", completion: 100 }];
 });
 
@@ -194,4 +196,24 @@ test("a text that lost or gained a placeholder is left out", () => {
   assert.deepEqual(usableTexts(source, { "a.x": "Bonjour", gone: "Perdu", "a.n_other": "{{count}} jours" }, "fr"), {
     "a.n_other": "{{count}} jours", "a.n_one": "{{count}} jours", "a.n_many": "{{count}} jours",
   });
+});
+
+test("the English people corrected shows, is kept, held to the code's marks, and goes when it is withdrawn", async () => {
+  languages = ["en"];
+  const source = Object.fromEntries(english.map((l) => [l.label!, l.text]));
+  const counted = Object.keys(source).find((k) => k.endsWith("_other") && source[k]!.includes("{{count}}"))!;
+  corrected = { "learn.next": "Onwards", [counted]: "no mark", "no.such.key": "x" };
+  let app = await visit();
+  await settle();
+  assert.equal(app.default.t("learn.next"), "Onwards");
+  assert.notEqual(app.default.getResource("en", "translation", counted), "no mark");
+  assert.equal(app.english["learn.next"], source["learn.next"], "what translations are checked against is the code's");
+  api = null;
+  app = await visit();
+  assert.equal(app.default.t("learn.next"), "Onwards", "offline");
+  api = { fr: french };
+  corrected = {};
+  app = await visit();
+  await settle();
+  assert.equal(app.default.t("learn.next"), source["learn.next"]);
 });

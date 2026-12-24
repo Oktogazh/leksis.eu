@@ -24,6 +24,7 @@ import { DocsPage } from "./pages/DocsPage";
 import { interfaceReady, subscribeInterface } from "./i18n";
 import { fetchLanguages } from "./lib/api";
 import { syncLessons } from "./lib/course-client";
+import { linkAccount } from "./lib/account";
 import { connectLearner, disconnectLearner, exchangeProgress, localState, onLocalChange } from "./lib/learn-client";
 import { connectPractice, progressChanged } from "./lib/practice";
 import { fetchStatuses } from "./lib/corpus-client";
@@ -123,7 +124,10 @@ export default function App() {
     connectPractice(agent, did, async (account, record) => {
       // Lessons finished offline first, so that they are in what the server gives back.
       await syncLessons();
-      return exchangeProgress(account, record);
+      const known = await exchangeProgress(account, record);
+      // Called for those who agreed to save their progress on their account, and for them alone.
+      if (agent) void linkAccount(agent, account);
+      return known;
     }, loggedOut);
     connectTranslations(agent, did, fetchStatuses);
     setWho(did);

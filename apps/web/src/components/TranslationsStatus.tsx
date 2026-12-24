@@ -4,7 +4,7 @@ import { useLoginPrompt } from "../auth/LoginPrompt";
 import { navigateTo, translatePath } from "../lib/routes";
 import { claimTranslations, dismiss, dismissVote, loginAsked, loginDropped, onTranslationsChange, send, translations, type Sent, type SentVote } from "../lib/translations";
 
-const REFUSALS = ["closed", "placeholders", "source-in-code", "unknown-sentence"] as const;
+const REFUSALS = ["closed", "placeholders", "unknown-sentence"] as const;
 
 /**
  * What became of the texts that are not on the account yet, when something keeps them here. Nothing
@@ -58,8 +58,8 @@ export function TranslationsStatus({ onOpen }: { onOpen?: (sent: Sent) => void }
       {votes.problems.map((x) => (
         <div key={x.id} className={box}>
           <div className="min-w-0 flex-1 basis-60">
-            <p className="truncate font-medium">{t("choosing.yourChoice")} <span lang={x.record.language} dir="auto">{x.record.preferred}</span></p>
-            <p className="text-content-muted">{x.reason === "own-version" || x.reason === "unknown-version" ? t(`choosing.refused.${x.reason}`) : x.state === "refused" && x.reason !== "closed" ? t("choosing.refused.other") : why(x)}</p>
+            <p className="truncate font-medium">{t("choosing.yourChoice")} <span lang={x.record.language} dir="auto">{x.record.text}</span></p>
+            <p className="text-content-muted">{x.reason === "unknown-version" ? t("choosing.refused.unknown-version") : x.state === "refused" && x.reason !== "closed" ? t("choosing.refused.other") : why(x)}</p>
           </div>
           <button type="button" onClick={() => dismissVote(x.id)} className="rounded-lg px-2 py-1.5 text-sm text-content-muted hover:text-content">
             {t("translating.discard")}

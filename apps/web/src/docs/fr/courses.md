@@ -104,6 +104,9 @@ Protocol. N’importe qui pourrait voir :
 
 Vos réponses n’y sont jamais enregistrées, justes ou fausses.
 
+Leksis sait alors aussi que les niveaux de ce navigateur sont les vôtres, et vos
+[votes](/docs/plugins#votes-which-version-is-shown) pèsent selon eux.
+
 **Pour tout enlever**, appuyez sur **Retirer de mon compte**, sous les carrés de la
 [page Progrès](/progress). Les fiches sont supprimées de votre compte, et vos progrès restent dans ce
 navigateur. Vos autres appareils gardent les niveaux qu’ils avaient déjà, et ne suivent plus. Leksis ne

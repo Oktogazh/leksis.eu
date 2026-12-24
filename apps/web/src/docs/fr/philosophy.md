@@ -63,9 +63,9 @@ d’avoir un cadre unique où chaque méthode, dans chaque langue, peut être me
 
 ## Apprendre et enseigner : les mêmes personnes
 
-Vos capacités se voient d’abord à votre niveau dans les exercices. Plus tard, les mêmes personnes
-proposeront des traductions, des définitions et des enregistrements, et voteront sur les propositions des
-autres ; le vote de celles qui ont prouvé leur niveau comptera davantage. Leksis ne sépare pas les
+Vos capacités se voient d’abord à votre niveau dans les exercices. Les mêmes personnes proposent des
+traductions et votent sur celles des autres, et [le vote de celles qui ont prouvé leur niveau compte
+davantage](/docs/plugins#votes-which-version-is-shown). Les définitions et les enregistrements suivront. Leksis ne sépare pas les
 « élèves » des « experts » : tout le monde peut passer des uns aux autres.
 
 ## Le dictionnaire

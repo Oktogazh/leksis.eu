@@ -5,6 +5,7 @@ import {
   INTERFACE_SOURCE,
   isValidLanguageTag,
   normalizeLanguageTag,
+  interfaceTextProblem,
   usableTexts,
   type InterfaceLanguage,
   type InterfaceResponse,
@@ -18,6 +19,7 @@ import en from "./locales/en.json";
  * English is bundled: it shows at once, offline included, and stands in for any missing text. The
  * others are read from the interface corpus (GET /interface/:tag), so a correction shows without a
  * release, and the last one used is kept in the browser: it is there at the first paint and offline.
+ * What people corrected in the English comes with any of them, and is kept too.
  *
  * Which one shows: the language this person stated (their profile's, or their choice in the header),
  * otherwise the first of the browser's languages that is complete enough.
@@ -85,6 +87,8 @@ interface Kept {
   /** The last language used besides English, and its texts as the API gave them. */
   tag: string | null;
   texts: Texts;
+  /** What people corrected in the bundled English. */
+  english: Texts;
 }
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -100,11 +104,11 @@ const parseTexts = (v: unknown): Texts =>
 function restore(): Kept {
   try {
     const v: unknown = JSON.parse(localStorage.getItem(TEXTS_STORAGE_KEY) ?? "null");
-    if (isObject(v)) return { languages: parseLanguages(v.languages), tag: typeof v.tag === "string" ? v.tag : null, texts: parseTexts(v.texts) };
+    if (isObject(v)) return { languages: parseLanguages(v.languages), tag: typeof v.tag === "string" ? v.tag : null, texts: parseTexts(v.texts), english: parseTexts(v.english) };
   } catch {
     // Storage refused, or half-written: as on a first visit.
   }
-  return { languages: [], tag: null, texts: {} };
+  return { languages: [], tag: null, texts: {}, english: {} };
 }
 
 let kept = restore();
@@ -148,19 +152,27 @@ async function load(tag: string): Promise<void> {
   const body = (await res.json()) as Partial<InterfaceResponse>;
   const texts = parseTexts(body.texts);
   const before = JSON.stringify(kept);
-  const next: Kept = { ...kept, languages: parseLanguages(body.languages) };
+  const next: Kept = { ...kept, languages: parseLanguages(body.languages), english: parseTexts(body.english) };
   if (Object.keys(texts).length) Object.assign(next, { tag, texts });
   const after = JSON.stringify(next);
   if (after === before) return;
   const changed = next.tag === tag && JSON.stringify(next.texts) !== JSON.stringify(kept.texts);
+  const corrected = JSON.stringify(next.english) !== JSON.stringify(kept.english);
   kept = next;
   try {
     localStorage.setItem(TEXTS_STORAGE_KEY, after);
   } catch {
     // Storage full or refused: the texts hold for this visit.
   }
+  if (corrected) installEnglish();
   if (changed && i18n.language === tag) install(tag);
   notify();
+}
+
+/** The bundled English, with what people corrected in it: whole, so that a correction withdrawn goes too. */
+function installEnglish(): void {
+  const usable = Object.entries(kept.english).filter(([key, text]) => text.trim() && english[key] !== undefined && !interfaceTextProblem(english, key, text, INTERFACE_SOURCE));
+  i18n.addResourceBundle(INTERFACE_SOURCE, "translation", nest({ ...english, ...Object.fromEntries(usable) }), false, true);
 }
 
 function install(tag: string): void {
@@ -206,6 +218,7 @@ export function browserLanguage(wanted: readonly string[], languages: readonly I
 /** Called once, before the first render. */
 export function startInterface(apiBase = "/api"): void {
   api = apiBase;
+  if (Object.keys(kept.english).length) installEnglish();
   const stated = statedLanguage();
   const wanted = navigator.languages ?? [];
   const tag = stated ?? browserLanguage(wanted, kept.languages);

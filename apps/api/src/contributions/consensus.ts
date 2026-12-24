@@ -1,33 +1,17 @@
-// Which version of a sentence is shown (ADR-0026 §3), as one pure function of the records: the
-// formulas of docs/design/weighted-voting.md, replayed from the first record to the last. Nothing is
-// stored that this cannot compute again, so the numbers below can change. One of them is corrected: the
-// note's decrement grew as the voter stood lower, against its own table; here it shrinks, like the gain.
+// Which version of a sentence is shown (ADR-0027), as one pure function of what was said about it.
+// The score of a version is the sum of the votes for it less the votes against it; the highest is
+// shown, unless it is below 0. One sentence at a time: nothing said elsewhere counts here.
 //
-// A version is its text. The same text written by a second person is their agreement with it.
+// A replay gives the same scores because all it reads is written with each record when it arrives:
+// its text, the time the network announced it, and the level its author had then. Neither the
+// order in which records are given here nor the present level of anybody changes anything.
+//
+// A version is its text. Writing it is its author's vote for it, and an account has one voice on each
+// version: the last thing it said.
 
-import type { ContributionRefusal, SentenceChange, SentenceVersion } from "@leksis/types";
-
-export const CONSENSUS = {
-  /** Standing of a contributor nobody has settled a dispute about, per language. */
-  start: 1000,
-  /** No standing goes under it. */
-  floor: 100,
-  /** 400 points of difference: ten to one. */
-  scale: 400,
-  /** Most a vote moves a version, and a settled dispute its authors. */
-  k: 32,
-  /** Most a settled dispute moves those who voted. */
-  voterK: 8,
-  /** How far under the current version a new one starts. Under `k`, so one equal's vote is enough. */
-  handicap: 24,
-  /** Once a waiting version is this far under the current one, the dispute is over. */
-  settledGap: 48,
-} as const;
+import { voteWeight, type ContributionRefusal, type SentenceChange, type SentenceVersion } from "@leksis/types";
 
 export const IMPORT = "import";
-
-/** Expected score of `a` against `b`. */
-export const expected = (a: number, b: number): number => 1 / (1 + 10 ** ((b - a) / CONSENSUS.scale));
 
 /** What a version was translated from. */
 export interface Base {
@@ -43,23 +27,24 @@ export interface Filed {
   base: Base | null;
   at: number;
 }
-export interface Submission {
-  kind: "segment";
+interface Said {
   uri: string;
   did: string;
   at: number;
+  /** The author's level when the record was received; null when exercises had not settled it. */
+  level: number | null;
+}
+export interface Submission extends Said {
+  kind: "segment";
   text: string;
   /** Null for a correction in the sentence's own language: it keeps that of what it corrects. */
   base: Base | null;
   replaces: string | null;
 }
-export interface Vote {
+export interface Vote extends Said {
   kind: "vote";
-  uri: string;
-  did: string;
-  at: number;
-  preferred: string;
-  over: string | null;
+  text: string;
+  side: 1 | -1;
   base: Base | null;
   /** The sentence as the voter read it. */
   source?: string;
@@ -79,8 +64,23 @@ export interface Sentence {
   refuse: (text: string) => ContributionRefusal | null;
   /** Oldest first. */
   filed: Filed[];
+  /**
+   * The files are the app's code: a new text there says something else, so what people made of the
+   * former one is set aside.
+   */
+  code?: boolean;
   records: (Submission | Vote)[];
   rulings: Ruling[];
+}
+
+/** What an account said last about a version. */
+interface Voice {
+  side: 1 | -1;
+  level: number | null;
+  at: number;
+  /** Writing a text comes before voting on it, at the same moment. */
+  order: number;
+  uri: string;
 }
 
 export interface Version {
@@ -89,233 +89,187 @@ export interface Version {
   uri: string | null;
   at: number;
   status: SentenceVersion["status"];
-  rating: number;
-  /** Accounts other than the author's that said it is right. */
-  agreed: Set<string>;
+  /** One decimal. */
+  score: number;
+  /** Accounts other than the first author's that are for it. */
+  agreements: number;
   base: Base | null;
-  /** Someone else voted on it or wrote it too: its author no longer replaces it alone. */
-  touched: boolean;
-  raisedBy: Set<string>;
-  loweredBy: Set<string>;
-  /** The files hold it as checked. */
-  filedVerified: boolean;
-  /** The owner chose it. */
-  ruled: boolean;
+  /** What its author had written before, if anything. */
+  heir: Version | null;
+  voices: Map<string, Voice>;
 }
 
 export interface Outcome {
   current: Version | null;
+  /** The current one, the others that are not below 0, those set aside, those replaced; each by score. */
   versions: Version[];
   disputed: boolean;
   /** The current text needs nobody to check it, as far as its own words go. */
   verified: boolean;
+  /** From those who voted on the current text; null when none had a settled level. */
+  difficulty: number | null;
   history: (Omit<SentenceChange, "at"> & { at: number })[];
   refused: Map<string, ContributionRefusal>;
 }
 
-/** Whether standings matter here. Without two people, nothing is weighed. */
-export function isWeighed(s: Pick<Sentence, "records">): boolean {
-  return s.records.some((r) => r.kind === "vote" || r.did !== s.records[0]!.did);
-}
-
 const ORDER: Version["status"][] = ["current", "waiting", "set-aside", "superseded"];
-type Event = { at: number; order: number; id: string; run: () => void };
+const compare = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
-/** For the same two versions, only the latest vote of an account counts. */
-function standingVotes(records: readonly (Submission | Vote)[]): Vote[] {
-  const last = new Map<string, Vote>();
-  for (const v of records) {
-    if (v.kind !== "vote") continue;
-    const pair = JSON.stringify([v.did, ...[v.preferred, v.over ?? ""].sort()]);
-    const old = last.get(pair);
-    if (!old || v.at > old.at || (v.at === old.at && v.uri > old.uri)) last.set(pair, v);
-  }
-  return [...last.values()];
+const later = (a: Voice, b: Voice): boolean => (a.at - b.at || a.order - b.order || compare(a.uri, b.uri)) > 0;
+
+/** Added in the order of the accounts, so that the last digits do not depend on who came first. */
+function scoreOf(v: Version): number {
+  const sum = [...v.voices].sort(([a], [b]) => compare(a, b)).reduce((s, [, x]) => s + x.side * voteWeight(x.level), 0);
+  return Math.round(sum * 10) / 10 || 0;
 }
 
 /**
- * Replay every sentence of a language together: a standing earned on one weighs on the others.
- * `known`: standings to begin with, to try something on a single sentence.
+ * How hard a sentence is, from those who judged it: the mean level of their lowest quarter. Everybody
+ * can judge an easy sentence, so the mean of them all would be that of the community.
  */
-export function replay(sentences: readonly Sentence[], known?: ReadonlyMap<string, number>): { outcomes: Map<string, Outcome>; standings: Map<string, number> } {
-  const standings = new Map<string, number>(known);
-  const standing = (did: string) => standings.get(did) ?? CONSENSUS.start;
-  const outcomes = new Map<string, Outcome>();
-  const events: Event[] = [];
-  const outcomesDone: (() => void)[] = [];
+export function votersDifficulty(levels: readonly number[]): number | null {
+  if (!levels.length) return null;
+  const lowest = [...levels].sort((a, b) => a - b).slice(0, Math.ceil(levels.length / 4));
+  return Math.round(lowest.reduce((a, b) => a + b, 0) / lowest.length);
+}
 
-  for (const s of sentences) {
-    const versions = new Map<string, Version>();
-    const out: Outcome = { current: null, versions: [], disputed: false, verified: false, history: [], refused: new Map() };
-    outcomes.set(s.key, out);
-    let filed: Version | null = null;
-    let unsettled: { did: string; preferred: string; expected: number }[] = [];
+/** Work a sentence out from all that was said about it. */
+export function tally(s: Sentence): Outcome {
+  const versions = new Map<string, Version>();
+  const out: Outcome = { current: null, versions: [], disputed: false, verified: false, difficulty: null, history: [], refused: new Map() };
+  /** What each author wrote last. */
+  const wrote = new Map<string, { text: string; at: number }>();
+  let filed = null as Filed | null;
+  /** The owner's choice: it holds against the versions there were, as long as it is not below 0. */
+  let ruling = null as { version: Version; at: number; byOwner: boolean } | null;
 
-    const show = (v: Version, at: number, why: SentenceChange["why"]) => {
-      out.current = v;
-      v.status = "current";
-      out.history.push({ at, text: v.text, author: v.authors[0]!, why });
-    };
-    const isWaiting = (v: Version) => v.status === "waiting";
-    const others = (v: Version | null) => [...versions.values()].filter((o) => o !== v);
-    const add = (text: string, author: string, uri: string | null, at: number, base: Base | null): Version => {
-      const v: Version = {
-        text, authors: [author], uri, at, status: "waiting", rating: CONSENSUS.start, agreed: new Set(), base,
-        touched: false, raisedBy: new Set(), loweredBy: new Set(), filedVerified: false, ruled: false,
-      };
-      versions.set(text, v);
-      return v;
-    };
-    const propose = (v: Version) => {
-      v.status = "waiting";
-      v.rating = out.current!.rating - CONSENSUS.handicap;
-    };
-    /** The author's own text, or the files', gives way at once. */
-    const takeOver = (v: Version, old: Version, at: number, why: SentenceChange["why"]) => {
-      v.rating = old.rating;
-      old.status = "superseded";
-      show(v, at, why);
-    };
-
-    const flip = (winner: Version, at: number) => {
-      const loser = out.current!;
-      const move = (did: string, by: number) => standings.set(did, Math.max(CONSENSUS.floor, standing(did) + by));
-      const gains = winner.authors.filter((a) => a !== IMPORT && !loser.authors.includes(a))
-        .map((a) => [a, CONSENSUS.k * (1 - expected(standing(a), winner.rating))] as const);
-      const losses = loser.authors.filter((a) => a !== IMPORT && !winner.authors.includes(a))
-        .map((a) => [a, -CONSENSUS.k * (1 - expected(loser.rating, standing(a)))] as const);
-      const votes = unsettled.filter((v) => v.preferred === winner.text || v.preferred === loser.text)
-        .map((v) => [v.did, CONSENSUS.voterK * ((v.preferred === winner.text ? 1 : 0) - v.expected)] as const);
-      for (const [did, by] of [...gains, ...losses, ...votes]) move(did, by);
-      unsettled = [];
-      for (const o of others(winner)) if (o === loser || isWaiting(o)) o.status = "set-aside";
-      show(winner, at, "agreed");
-    };
-
-    const vote = (did: string, p: Version, o: Version | null, at: number) => {
-      const weight = standing(did);
-      const up = p.raisedBy.has(did) ? 0 : CONSENSUS.k * (1 - expected(p.rating, weight));
-      const down = !o || o.loweredBy.has(did) ? 0 : CONSENSUS.k * expected(weight, o.rating);
-      if (o) unsettled.push({ did, preferred: p.text, expected: expected(p.rating, o.rating) });
-      p.rating += up;
-      p.raisedBy.add(did);
-      p.agreed.add(did);
-      p.touched = true;
-      if (p !== out.current) p.status = "waiting";
-      if (o) {
-        o.rating -= down;
-        o.loweredBy.add(did);
-        o.agreed.delete(did);
-        o.touched = true;
-      }
-      const cur = out.current!;
-      const best = others(cur).filter((v) => isWaiting(v) && v.agreed.size > 0 && v.rating > cur.rating).sort((a, b) => b.rating - a.rating)[0];
-      if (best) flip(best, at);
-      else for (const v of others(cur)) if (isWaiting(v) && cur.rating - v.rating > CONSENSUS.settledGap) v.status = "set-aside";
-    };
-
-    // ---- the files. The first text was there before any record that quotes it, whenever it was
-    // imported: after a rebuild, the import is newer than everything.
-    const quoting = (text: string) =>
-      s.records.filter((r) => (r.kind === "vote" ? r.preferred === text || r.over === text : r.replaces === text)).map((r) => r.at);
-    const born = new Map<string, number>();
-    const bear = (text: string, at: number) => born.set(text, Math.min(at, born.get(text) ?? Infinity));
-    s.filed.forEach((f, i) => {
-      const at = i === 0 ? Math.min(f.at, ...quoting(f.text)) : f.at;
-      bear(f.text, at);
-      events.push({ at, order: 0, id: s.key, run: () => {
-        const cur = out.current;
-        const former = filed;
-        const known = versions.get(f.text);
-        const v = known ?? add(f.text, IMPORT, null, at, f.base);
-        if (known && !known.authors.includes(IMPORT)) known.authors.push(IMPORT);
-        v.base = f.base;
-        filed = v;
-        for (const o of others(v)) o.filedVerified = false;
-        v.filedVerified = f.state === "translated";
-        // The files say one thing: their former text no longer waits.
-        if (former && former !== cur && former !== v && former.authors.every((a) => a === IMPORT)) former.status = "superseded";
-        if (cur === v) return;
-        if (!cur) show(v, at, "import");
-        else if (former === cur && cur.authors.every((a) => a === IMPORT)) takeOver(v, cur, at, "import");
-        else propose(v);
-      } });
-    });
-
-    // ---- what people wrote
-    for (const r of s.records) {
-      if (r.kind !== "segment") continue;
-      const refusal = s.refuse(r.text) ?? (s.closed(r.at) && r.did !== s.owner ? "closed" : null);
-      if (refusal) {
-        out.refused.set(r.uri, refusal);
-        continue;
-      }
-      bear(r.text, r.at);
-      events.push({ at: r.at, order: 1, id: r.uri, run: () => {
-        const cur = out.current;
-        const known = versions.get(r.text);
-        const base = r.base ?? (r.replaces === null ? undefined : versions.get(r.replaces))?.base ?? cur?.base ?? null;
-        if (known && !known.authors.includes(r.did)) {
-          // Two people wrote the same thing: the second one agrees with the first.
-          if (r.base) known.base = r.base;
-          if (known !== cur && !isWaiting(known)) propose(known);
-          known.uri ??= r.uri;
-          vote(r.did, known, known === cur ? null : cur, r.at);
-          known.authors.push(r.did);
-          return;
-        }
-        const v = known ?? add(r.text, r.did, r.uri, r.at, base);
-        v.base = base;
-        if (v === cur) return;
-        for (const o of others(v)) if (isWaiting(o) && !o.touched && o.authors.length === 1 && o.authors[0] === r.did) o.status = "superseded";
-        if (!cur) {
-          if (isWeighed(s)) v.rating = standing(r.did);
-          show(v, r.at, "first");
-        } else if (cur.authors.length === 1 && cur.authors[0] === r.did && !cur.touched) takeOver(v, cur, r.at, "own");
-        else if (r.did === s.owner && s.closed(r.at)) takeOver(v, cur, r.at, "owner");
-        else propose(v);
-      } });
+  const add = (text: string, author: string, uri: string | null, at: number, base: Base | null): Version => {
+    const known = versions.get(text);
+    if (known) {
+      if (!known.authors.includes(author)) known.authors.push(author);
+      known.uri ??= uri;
+      if (base) known.base = base;
+      return known;
     }
+    const v: Version = { text, authors: [author], uri, at, status: "waiting", score: 0, agreements: 0, base, heir: versions.get(wrote.get(author)?.text ?? "") ?? null, voices: new Map() };
+    versions.set(text, v);
+    return v;
+  };
+  const say = (v: Version, did: string, voice: Voice) => {
+    const old = v.voices.get(did);
+    if (!old || later(voice, old)) v.voices.set(did, voice);
+  };
 
-    for (const r of standingVotes(s.records)) {
-      if (s.closed(r.at) && r.did !== s.owner) {
-        out.refused.set(r.uri, "closed");
-        continue;
-      }
-      // Never before the versions it names: one of them may have been written again since.
-      const at = Math.max(r.at, born.get(r.preferred) ?? 0, (r.over !== null && born.get(r.over)) || 0);
-      events.push({ at, order: 2, id: r.uri, run: () => {
-        const p = versions.get(r.preferred);
-        if (!p) return void out.refused.set(r.uri, "unknown-version");
-        if (p.authors.includes(r.did)) return void out.refused.set(r.uri, "own-version");
-        if (r.base) p.base = r.base;
-        vote(r.did, p, (r.over !== null && versions.get(r.over)) || null, at);
-      } });
+  /** Its authors wrote another text since, and nobody else is for it. */
+  const replaced = (v: Version): boolean => {
+    const movedOn = (did: string) => {
+      const last = wrote.get(did);
+      return v.authors.includes(did) && last !== undefined && last.text !== v.text && last.at >= (v.voices.get(did)?.at ?? 0);
+    };
+    return v.authors.every(movedOn) && [...v.voices].every(([did, x]) => x.side < 0 || movedOn(did));
+  };
+
+  const rank = (at: number, why: SentenceChange["why"]) => {
+    const all = [...versions.values()];
+    for (const v of all) {
+      v.score = scoreOf(v);
+      v.agreements = [...v.voices].filter(([did, x]) => x.side > 0 && did !== v.authors[0] && did !== IMPORT).length;
     }
-
-    for (const r of s.rulings) {
-      events.push({ at: Math.max(r.at, born.get(r.text) ?? 0), order: 3, id: s.key, run: () => {
-        const v = versions.get(r.text);
-        if (!v || !out.current) return;
-        // The owner's word settles the sentence, and moves nobody's standing: it is not an agreement.
-        v.rating = Math.max(v.rating, ...others(v).map((o) => o.rating + CONSENSUS.handicap));
-        v.ruled = true;
-        if (r.base) v.base = r.base;
-        for (const o of others(v)) if (o.status !== "superseded") o.status = "set-aside";
-        unsettled = [];
-        if (v !== out.current) show(v, r.at, "owner");
-      } });
+    const chosen = ruling && ruling.version.score >= 0 ? ruling : null;
+    for (const v of all) {
+      if (v !== chosen?.version && replaced(v)) v.status = "superseded";
+      else if (v.score < 0 || (chosen && v !== chosen.version && v.at <= chosen.at)) v.status = "set-aside";
+      else v.status = "waiting";
     }
+    // Between equals, the first one. A text that takes the place of its author's own has its age.
+    const since = (v: Version): number => (v.heir?.status === "superseded" ? since(v.heir) : v.at);
+    const best = (a: Version, b: Version) => b.score - a.score || since(a) - since(b) || a.at - b.at || compare(a.text, b.text);
+    const current = all.filter((v) => v.status === "waiting").sort(best)[0] ?? null;
+    if (current) current.status = "current";
+    out.versions = all.sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status) || best(a, b));
+    if (current && current !== out.current) {
+      const own = out.current?.authors[0] === current.authors[0] && out.current?.status === "superseded" && current.authors[0] !== IMPORT;
+      out.history.push({ at, text: current.text, author: current.authors[0]!, why: !out.history.length && why !== "import" ? "first" : own ? "own" : why });
+    }
+    out.current = current;
+    out.disputed = out.versions.some((v) => v.status === "waiting");
+    out.verified = !!current && ((filed?.text === current.text && filed.state === "translated") || (current === chosen?.version && chosen.byOwner) || current.agreements > 0);
+    out.difficulty = current && votersDifficulty([...current.voices.values()].flatMap((x) => (x.level === null ? [] : [x.level])));
+  };
 
-    outcomesDone.push(() => {
-      out.versions = [...versions.values()].sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status) || b.rating - a.rating || a.at - b.at);
-      out.disputed = out.versions.some(isWaiting);
-      out.verified = !!out.current && (out.current.filedVerified || out.current.ruled || out.current.agreed.size > 0);
-    });
+  const events: { at: number; order: number; id: string; run: () => void }[] = [];
+
+  // ---- the files. The first text was there before any record that quotes it, whenever it was
+  // imported: after a rebuild, the import is newer than everything.
+  const quoting = (text: string) => s.records.filter((r) => (r.kind === "vote" ? r.text : r.replaces) === text).map((r) => r.at - 1);
+  const born = new Map<string, number>();
+  const bear = (text: string, at: number) => born.set(text, Math.min(at, born.get(text) ?? Infinity));
+  s.filed.forEach((f, i) => {
+    const at = i === 0 ? Math.min(f.at, ...quoting(f.text)) : f.at;
+    bear(f.text, at);
+    events.push({ at, order: 0, id: String(i).padStart(6, "0"), run: () => {
+      // The files have one voice, on the text they hold now, and weigh as somebody without a settled level.
+      for (const v of versions.values()) v.voices.delete(IMPORT);
+      const v = add(f.text, IMPORT, null, at, f.base);
+      v.base = f.base;
+      say(v, IMPORT, { side: 1, level: null, at, order: 0, uri: "" });
+      wrote.set(IMPORT, { text: f.text, at });
+      filed = f;
+      if (s.code && i > 0) ruling = { version: v, at, byOwner: false };
+      rank(at, "import");
+    } });
+  });
+
+  // ---- what people wrote, which is also their vote for it
+  for (const r of s.records) {
+    if (r.kind !== "segment") continue;
+    const closed = s.closed(r.at);
+    const refusal = s.refuse(r.text) ?? (closed && r.did !== s.owner ? "closed" : null);
+    if (refusal) {
+      out.refused.set(r.uri, refusal);
+      continue;
+    }
+    bear(r.text, r.at);
+    events.push({ at: r.at, order: 1, id: r.uri, run: () => {
+      const known = versions.get(r.text);
+      const base = r.base ?? (known ? null : ((r.replaces === null ? undefined : versions.get(r.replaces))?.base ?? out.current?.base ?? null));
+      const v = add(r.text, r.did, r.uri, r.at, base);
+      say(v, r.did, { side: 1, level: r.level, at: r.at, order: 1, uri: r.uri });
+      wrote.set(r.did, { text: r.text, at: r.at });
+      if (closed) ruling = { version: v, at: r.at, byOwner: true };
+      rank(r.at, closed ? "owner" : "agreed");
+    } });
   }
 
-  events.sort((a, b) => a.at - b.at || a.order - b.order || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  for (const r of s.records) {
+    if (r.kind !== "vote") continue;
+    if (s.closed(r.at) && r.did !== s.owner) {
+      out.refused.set(r.uri, "closed");
+      continue;
+    }
+    // Never before the version it names, which may have been written again since.
+    const at = Math.max(r.at, born.get(r.text) ?? 0);
+    events.push({ at, order: 2, id: r.uri, run: () => {
+      const v = versions.get(r.text);
+      if (!v) return void out.refused.set(r.uri, "unknown-version");
+      if (r.base && r.side > 0) v.base = r.base;
+      say(v, r.did, { side: r.side, level: r.level, at: r.at, order: 2, uri: r.uri });
+      rank(at, "agreed");
+    } });
+  }
+
+  for (const r of s.rulings) {
+    const at = Math.max(r.at, born.get(r.text) ?? 0);
+    events.push({ at, order: 3, id: r.text, run: () => {
+      const v = versions.get(r.text);
+      if (!v) return;
+      if (r.base) v.base = r.base;
+      ruling = { version: v, at, byOwner: true };
+      rank(at, "owner");
+    } });
+  }
+
+  events.sort((a, b) => a.at - b.at || a.order - b.order || compare(a.id, b.id));
   for (const e of events) e.run();
-  for (const done of outcomesDone) done();
-  return { outcomes, standings };
+  return out;
 }

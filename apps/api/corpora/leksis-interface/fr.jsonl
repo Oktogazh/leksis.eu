@@ -989,13 +989,13 @@
 {"address":1035,"text":"Un exercice ou une leçon ouverte","from":"en","sourceHash":"c5a4f930c2","state":"to-verify"}
 {"address":1036,"text":"Un enregistrement écouté en entier","from":"en","sourceHash":"3c1f38d757","state":"to-verify"}
 {"address":1037,"text":"Enregistrer vos progrès sur votre compte ?","from":"en","sourceHash":"275724887f","state":"to-verify"}
-{"address":1038,"text":"Vos niveaux, vos cours et vos jours de pratique ne sont que dans ce navigateur. Enregistrés sur votre compte, ils vous suivent sur vos autres appareils.","from":"en","sourceHash":"28e2a85fa1","state":"to-verify"}
+{"address":1038,"text":"Vos niveaux, vos cours et vos jours de pratique ne sont que dans ce navigateur. Enregistrés sur votre compte, ils vous suivent sur vos autres appareils, et vos votes sur les traductions pèsent selon vos niveaux.","from":"en","sourceHash":"8f8744be94","state":"to-verify"}
 {"address":1039,"text":"Ce qui y est enregistré est public : tout le monde pourrait voir votre niveau dans chaque langue pratiquée, même masquée, vos cours, les leçons ouvertes, écoutées ou terminées, vos jours de pratique et le nombre d’exercices faits.","from":"en","sourceHash":"f63f11bf89","state":"to-verify"}
 {"address":1040,"text":"On pourrait voir aussi sur combien d’appareils vous jouez, et le nombre d’exercices faits sur chacun.","from":"en","sourceHash":"bb997550a4","state":"to-verify"}
 {"address":1041,"text":"Enregistrer sur mon compte","from":"en","sourceHash":"d600df8743","state":"to-verify"}
 {"address":1042,"text":"Garder dans ce navigateur","from":"en","sourceHash":"4ea64db253","state":"to-verify"}
 {"address":1043,"text":"Enregistrer aussi vos niveaux et vos cours sur votre compte ?","from":"en","sourceHash":"2117671054","state":"to-verify"}
-{"address":1044,"text":"Votre compte ne garde que vos jours de pratique. Avec vos niveaux, vos cours et vos leçons terminées, vous reprenez où vous en étiez sur vos autres appareils.","from":"en","sourceHash":"dd6a27b247","state":"to-verify"}
+{"address":1044,"text":"Votre compte ne garde que vos jours de pratique. Avec vos niveaux, vos cours et vos leçons terminées, vous reprenez où vous en étiez sur vos autres appareils, et vos votes sur les traductions pèsent selon vos niveaux.","from":"en","sourceHash":"fff3a2f3fd","state":"to-verify"}
 {"address":1045,"text":"Ce qui y est enregistré est public : tout le monde pourrait voir votre niveau dans chaque langue pratiquée, même masquée, vos cours et les leçons terminées.","from":"en","sourceHash":"5b6305c828","state":"to-verify"}
 {"address":1046,"text":"Conservés dans ce navigateur seulement.","from":"en","sourceHash":"262642b235","state":"to-verify"}
 {"address":1047,"text":"Se connecter pour les garder sur votre compte","from":"en","sourceHash":"1e553a5536","state":"to-verify"}
@@ -1230,13 +1230,11 @@
 {"address":1363,"text":"{{count}} d’éléments ne sont pas montrés aux apprenants","from":"en","sourceHash":"e8bf445988","state":"to-verify"}
 {"address":1367,"text":"{{count}} de phrases choisies","from":"en","sourceHash":"eb411e7927","state":"to-verify"}
 {"address":1368,"text":"Phrases : votre texte quitte le corpus. Celui qu’il avait remplacé s’affiche à nouveau, s’il y en avait un.","from":"en","sourceHash":"39826f768d","state":"to-verify"}
-{"address":1369,"text":"Choix : ils ne comptent plus entre deux versions d’une phrase.","from":"en","sourceHash":"7a7a121802","state":"to-verify"}
+{"address":1369,"text":"Votes : ils ne comptent plus dans le score d’une version.","from":"en","sourceHash":"d44cff0fdd","state":"to-verify"}
 {"address":1370,"text":"Phrases","from":"en","sourceHash":"9fce2e3ccc","state":"to-verify"}
-{"address":1371,"text":"Choix","from":"en","sourceHash":"2f75b64ac9","state":"to-verify"}
+{"address":1371,"text":"Votes","from":"en","sourceHash":"cd8e974be2","state":"to-verify"}
 {"address":1372,"text":"traduction de « {{text}} »","from":"en","sourceHash":"b0d6163fd5","state":"to-verify"}
 {"address":1373,"text":"correction de « {{text}} »","from":"en","sourceHash":"ab22de4839","state":"to-verify"}
-{"address":1374,"text":"préférée à « {{text}} »","from":"en","sourceHash":"a822be140e","state":"to-verify"}
-{"address":1375,"text":"jugée juste","from":"en","sourceHash":"0d59d6d1d6","state":"to-verify"}
 {"address":1376,"text":"Traduire","from":"en","sourceHash":"8fe147696f","state":"to-verify"}
 {"address":1377,"text":"Traduire des phrases dans votre langue","from":"en","sourceHash":"c0be8cb570","state":"to-verify"}
 {"address":1378,"text":"{{count}} phrase tirée d’actualités, d’encyclopédies et de guides de voyage","from":"en","sourceHash":"f751264678","state":"to-verify"}
@@ -1274,7 +1272,7 @@
 {"address":1410,"text":"Modifier","from":"en","sourceHash":"464c4ffd01","state":"to-verify"}
 {"address":1411,"text":"Enregistrement…","from":"en","sourceHash":"23e39291d6","state":"to-verify"}
 {"address":1412,"text":"Enregistré :","from":"en","sourceHash":"b6199040d9","state":"to-verify"}
-{"address":1413,"text":"Enregistré, affiché dès que quelqu’un d’autre l’approuve :","from":"en","sourceHash":"65eae1385c","state":"to-verify"}
+{"address":1413,"text":"Enregistré, affiché dès que son score est le plus haut :","from":"en","sourceHash":"29f507605c","state":"to-verify"}
 {"address":1414,"text":"Entrée : enregistrer et continuer · Alt + ↓ : passer · Alt + ↑ : phrase précédente","from":"en","sourceHash":"0a65d50477","state":"to-verify"}
 {"address":1415,"text":"Phrases : {{done}} sur {{total}}","from":"en","sourceHash":"32d9054d33","state":"to-verify"}
 {"address":1416,"text":"{{count}} traduite !","from":"en","sourceHash":"00004bafa1","state":"to-verify"}
@@ -1305,7 +1303,6 @@
 {"address":1441,"text":"Le serveur de votre compte ne l’a pas accepté : {{message}}","from":"en","sourceHash":"c0be1a9610","state":"to-verify"}
 {"address":1442,"text":"Ce corpus est fermé aux modifications pour le moment.","from":"en","sourceHash":"833f6b3526","state":"to-verify"}
 {"address":1443,"text":"Pas accepté : une marque entre doubles accolades manque, ou est en trop.","from":"en","sourceHash":"b11a65440e","state":"to-verify"}
-{"address":1444,"text":"L’anglais de l’application est écrit dans son code, et ne se corrige pas ici.","from":"en","sourceHash":"d1ab4d870a","state":"to-verify"}
 {"address":1445,"text":"Cette phrase n’est plus dans le corpus.","from":"en","sourceHash":"ce71497f81","state":"to-verify"}
 {"address":1446,"text":"Leksis n’a pas accepté ce texte.","from":"en","sourceHash":"41f212b7c3","state":"to-verify"}
 {"address":1447,"text":"Corriger","from":"en","sourceHash":"aca01a1a3a","state":"to-verify"}
@@ -1322,7 +1319,7 @@
 {"address":1458,"text":"Les phrases de ce corpus ont été écrites dans cette langue.","from":"en","sourceHash":"5edb11ef14","state":"to-verify"}
 {"address":1459,"text":"Traduction :","from":"en","sourceHash":"3dca6555c3","state":"to-verify"}
 {"address":1460,"text":"La vôtre","from":"en","sourceHash":"54b26f7d3d","state":"to-verify"}
-{"address":1461,"text":"Votre proposition attend que quelqu’un d’autre l’approuve","from":"en","sourceHash":"fa8b3007d0","state":"to-verify"}
+{"address":1461,"text":"Votre proposition s’affiche dès que son score est le plus haut","from":"en","sourceHash":"d10a32ee9a","state":"to-verify"}
 {"address":1462,"text":"À vérifier à nouveau : l’original a changé","from":"en","sourceHash":"4a9e90cd63","state":"to-verify"}
 {"address":1463,"text":"Plusieurs versions","from":"en","sourceHash":"c804114865","state":"to-verify"}
 {"address":1464,"text":"À vérifier","from":"en","sourceHash":"a5beb36e1f","state":"to-verify"}
@@ -1356,7 +1353,7 @@
 {"address":1523,"text":"Proposée","from":"en","sourceHash":"9b0c660bb1","state":"to-verify"}
 {"address":1524,"text":"Je préfère celle-ci","from":"en","sourceHash":"c62b3c9b79","state":"to-verify"}
 {"address":1525,"text":"C’est juste","from":"en","sourceHash":"5771e5ca7a","state":"to-verify"}
-{"address":1526,"text":"C’est vous qui l’avez écrite.","from":"en","sourceHash":"f52017996e","state":"to-verify"}
+{"address":1526,"text":"C’est vous qui l’avez écrite : cela compte déjà comme votre vote pour elle.","from":"en","sourceHash":"2bcd0a06c4","state":"to-verify"}
 {"address":1527,"text":"Votre choix","from":"en","sourceHash":"5bf4a92fb6","state":"to-verify"}
 {"address":1528,"text":"Vous avez dit que c’est juste","from":"en","sourceHash":"f93f60ba76","state":"to-verify"}
 {"address":1529,"text":"Votre choix :","from":"en","sourceHash":"ea02bcee72","state":"to-verify"}
@@ -1364,17 +1361,15 @@
 {"address":1531,"text":"Modifier","from":"en","sourceHash":"c0bf75bd78","state":"to-verify"}
 {"address":1532,"text":"En écrire une autre","from":"en","sourceHash":"b2577b45e2","state":"to-verify"}
 {"address":1533,"text":"Un seul accord suffit : elle ne sera plus « à vérifier ».","from":"en","sourceHash":"5128d1f00f","state":"to-verify"}
-{"address":1534,"text":"Elle restera affichée, et le choix sera réglé.","from":"en","sourceHash":"e9fe5b299f","state":"to-verify"}
-{"address":1535,"text":"Elle restera affichée, et l’autre pourra encore être choisie.","from":"en","sourceHash":"d610bd863e","state":"to-verify"}
-{"address":1536,"text":"Votre choix suffit : elle sera affichée à la place de l’autre.","from":"en","sourceHash":"95053f59c0","state":"to-verify"}
-{"address":1537,"text":"Votre choix comptera, et il faudra l’accord d’une autre personne pour l’afficher.","from":"en","sourceHash":"3640dc0f9b","state":"to-verify"}
+{"address":1534,"text":"Elle restera affichée, tant qu’aucune autre n’a un score plus haut.","from":"en","sourceHash":"dd4a4e3fed","state":"to-verify"}
+{"address":1536,"text":"Votre vote suffit : elle sera affichée à la place de l’autre.","from":"en","sourceHash":"886daa8910","state":"to-verify"}
+{"address":1537,"text":"Votre vote augmentera son score, mais l’autre reste plus haut.","from":"en","sourceHash":"d8fc204167","state":"to-verify"}
 {"address":1538,"text":"Trancher pour celle-ci (propriétaire)","from":"en","sourceHash":"38e1b03dc2","state":"to-verify"}
 {"address":1539,"text":"L’opération n’a pas abouti : {{message}}","from":"en","sourceHash":"681e38792f","state":"to-verify"}
 {"address":1540,"text":"Votre choix est gardé. Connectez-vous pour le publier : les choix sont publics, sous le nom de votre compte.","from":"en","sourceHash":"26ac245087","state":"to-verify"}
 {"address":1541,"text":"Pas de connexion. Votre choix est gardé ici et partira de lui-même.","from":"en","sourceHash":"bdbd190361","state":"to-verify"}
 {"address":1542,"text":"Votre choix est gardé dans ce navigateur : connectez-vous pour le publier.","from":"en","sourceHash":"60693dc2c4","state":"to-verify"}
 {"address":1543,"text":"Un choix a été fait sur ce navigateur sans compte.","from":"en","sourceHash":"18146a3e69","state":"to-verify"}
-{"address":1544,"text":"Ce texte est le vôtre : c’est à quelqu’un d’autre de l’approuver.","from":"en","sourceHash":"d011730c75","state":"to-verify"}
 {"address":1545,"text":"Ce texte a été retiré par son auteur.","from":"en","sourceHash":"91117b88cf","state":"to-verify"}
 {"address":1546,"text":"Leksis n’a pas accepté ce choix.","from":"en","sourceHash":"e44612e27a","state":"to-verify"}
 {"address":1547,"text":"vous","from":"en","sourceHash":"bb0347a468","state":"to-verify"}
@@ -1384,12 +1379,12 @@
 {"address":1551,"text":"Historique","from":"en","sourceHash":"0e76960093","state":"to-verify"}
 {"address":1552,"text":"Le texte affiché est le premier qui a été écrit.","from":"en","sourceHash":"076a52e72c","state":"to-verify"}
 {"address":1553,"text":"Le texte affiché en a remplacé un autre de la même personne.","from":"en","sourceHash":"5640fc572a","state":"to-verify"}
-{"address":1554,"text":"Le texte affiché est celui que d’autres ont préféré.","from":"en","sourceHash":"f2e4a7e6b0","state":"to-verify"}
+{"address":1554,"text":"Le texte affiché est celui dont le score est le plus haut.","from":"en","sourceHash":"06437e49f9","state":"to-verify"}
 {"address":1555,"text":"Le texte affiché a été choisi par le propriétaire du corpus.","from":"en","sourceHash":"65c465c4f0","state":"to-verify"}
 {"address":1556,"text":"Le texte affiché vient avec le corpus.","from":"en","sourceHash":"02a056306e","state":"to-verify"}
 {"address":1557,"text":"premier texte","from":"en","sourceHash":"fa0343363e","state":"to-verify"}
 {"address":1558,"text":"a remplacé le sien","from":"en","sourceHash":"06eb70b7a1","state":"to-verify"}
-{"address":1559,"text":"préféré par d’autres","from":"en","sourceHash":"5e20ed071e","state":"to-verify"}
+{"address":1559,"text":"score le plus haut","from":"en","sourceHash":"0630f88ce8","state":"to-verify"}
 {"address":1560,"text":"choisi par le propriétaire","from":"en","sourceHash":"3249fbd5ee","state":"to-verify"}
 {"address":1561,"text":"venu avec le corpus","from":"en","sourceHash":"66a03597a2","state":"to-verify"}
 {"address":1562,"text":"proposé","from":"en","sourceHash":"81e766d897","state":"to-verify"}
@@ -1703,3 +1698,5 @@
 {"address":1876,"text":"Leksis, tamoul, premiers mots (écrits par Claude, non relus), 2026.","from":"en","sourceHash":"e14c3840b9","state":"to-verify"}
 {"address":1877,"text":"Lire et écrire le tamoul","from":"en","sourceHash":"a6f9bf7e03","state":"to-verify"}
 {"address":1878,"text":"L’écriture tamoule, lettre par lettre, pour les personnes qui parlent déjà tamoul. En anglais.","from":"en","sourceHash":"1d039238ef","state":"to-verify"}
+{"address":1879,"text":"vote pour ce texte","from":"en","sourceHash":"1a1cabece6","state":"to-verify"}
+{"address":1880,"text":"vote contre ce texte","from":"en","sourceHash":"d47e674a1e","state":"to-verify"}

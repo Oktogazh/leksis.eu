@@ -1,5 +1,5 @@
-// GET /interface/:tag: the app's own texts in a language, read from the interface corpus, and the
-// languages it can be shown in. The app keeps the answer, so this is asked once per visit.
+// GET /interface/:tag: the app's own texts in a language, read from the interface corpus, what people
+// corrected in its English, and the languages it can be shown in. The app keeps the answer, so this is asked once per visit.
 
 import { createHash } from "node:crypto";
 import { Hono } from "hono";
@@ -63,8 +63,16 @@ export function interfaceRoutes(db: Database): Hono {
             LET key = DOCUMENT("segments", source[address].segment).origin.label
             FILTER key != null
             RETURN [key, DOCUMENT("segments", e.rows[address].segment).text]`);
-      const texts = Object.fromEntries(((await cursor.all()) as [string, string | null][]).filter((t): t is [string, string] => !!t[1]));
-      const res: InterfaceResponse = { languages: interfaceLanguages(editions), texts };
+      // The app holds its English itself: only the texts somebody else wrote are given.
+      const corrected = await db.query(aql`
+        FOR e IN editions FILTER e.corpus == ${INTERFACE_CORPUS} AND e.language == ${INTERFACE_SOURCE}
+          FOR address IN ATTRIBUTES(e.rows)
+            FILTER e.rows[address].contributed == true AND e.rows[address].rejected != true
+            LET s = DOCUMENT("segments", e.rows[address].segment)
+            FILTER s.author != "import" AND s.origin.label != null
+            RETURN [s.origin.label, s.text]`);
+      const pairs = (rows: unknown[]) => Object.fromEntries((rows as [string, string | null][]).filter((t): t is [string, string] => !!t[1]));
+      const res: InterfaceResponse = { languages: interfaceLanguages(editions), texts: pairs(await cursor.all()), english: pairs(await corrected.all()) };
       const body = JSON.stringify(res);
       answer = { revs, body, etag: `W/"${createHash("sha256").update(body).digest("hex").slice(0, 20)}"` };
       kept.set(slot, answer);

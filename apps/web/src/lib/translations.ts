@@ -5,7 +5,7 @@
 // from the start, so sending it again after a lost answer writes the same record, never a second one.
 // Once written it shows as saved, and the API is asked until it has heard of it.
 //
-// Votes go the same way. Theirs is one record for each pair of versions, written over or deleted when
+// Votes go the same way. Theirs is one record for each version, written over or deleted when
 // the person changes their mind (`voteKey`): only the last word on each is kept to be sent.
 //
 // Logged out, texts and votes wait here without an owner. They are taken by the account that logs in from the
@@ -14,7 +14,7 @@
 
 import type { Agent } from "@atproto/api";
 import {
-  LEKSIS_SEGMENT_COLLECTION, LEKSIS_VOTE_COLLECTION, voteKey,
+  LEKSIS_SEGMENT_COLLECTION, LEKSIS_VOTE_COLLECTION, parseVoteRecord, voteKey,
   type ContributionStatus, type LeksisSegmentRecord, type LeksisVoteRecord, type SentenceVersion,
 } from "@leksis/types";
 
@@ -76,12 +76,19 @@ let memory = empty();
 /** The storage would not take the last change: `memory` is ahead of it. */
 let unsaved = false;
 
+/** A vote kept here since before v0.41.0 named two versions. */
+function inPresentShape(x: SentVote): SentVote[] {
+  if (x.record.vote) return [x];
+  const record = parseVoteRecord(x.record);
+  return record ? [{ ...x, record }] : [];
+}
+
 /** Read from storage each time: another tab may have written since. */
 function read(): Store {
   if (unsaved) return memory;
   try {
     const s = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null") as Partial<Store> | null;
-    return s ? { ...empty(), ...s } : memory;
+    return s ? { ...empty(), ...s, votes: (s.votes ?? []).flatMap(inPresentShape) } : memory;
   } catch {
     return memory;
   }
@@ -116,7 +123,7 @@ const placeOfRecord = (r: LeksisSegmentRecord | LeksisVoteRecord): string => pla
 export interface OwnText {
   text: string;
   state: Sent["state"] | "indexed";
-  /** Once indexed: `waiting` means that the former text still shows, until someone agrees. */
+  /** Once indexed: `waiting` means that another text has a higher score. */
   version?: SentenceVersion["status"];
 }
 
@@ -246,14 +253,14 @@ export function saveTranslation(record: LeksisSegmentRecord, first: boolean, lic
   void send();
 }
 
-/** Vote, or change one's mind: `cast` is what the person says now, `withdrawn` what they no longer say. */
-export function vote(cast: LeksisVoteRecord[], withdrawn: LeksisVoteRecord[]): void {
+/** Vote, or change one's mind: `cast` is what the person says now, `withdrawn` the records that no longer hold. */
+export function vote(cast: LeksisVoteRecord[], withdrawn: Pick<SentVote, "key" | "record">[]): void {
   const did = session?.did ?? null;
   const keys = new Set(cast.map(voteKey));
   const fresh: SentVote[] = [
-    ...withdrawn.filter((r) => !keys.has(voteKey(r))).map((record) => ({ record, remove: true as const })),
-    ...cast.map((record) => ({ record })),
-  ].map((x) => ({ ...x, id: newRecordKey(), did, key: voteKey(x.record), state: "waiting", at: Date.now() }));
+    ...withdrawn.filter((x) => !keys.has(x.key)).map(({ key, record }) => ({ key, record, remove: true as const })),
+    ...cast.map((record) => ({ key: voteKey(record), record })),
+  ].map((x) => ({ ...x, id: newRecordKey(), did, state: "waiting", at: Date.now() }));
   update((s) => {
     // One being sent is forgotten too: what replaces it is sent after it.
     s.votes = [...s.votes.filter((x) => !(x.did === did && fresh.some((f) => f.key === x.key))), ...fresh];

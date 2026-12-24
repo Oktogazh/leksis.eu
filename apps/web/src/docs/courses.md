@@ -103,6 +103,9 @@ see:
 
 Your answers are never saved there, right or wrong.
 
+Leksis then also knows that this browser's levels are yours, and your [votes](/docs/plugins#votes-which-version-is-shown)
+weigh by them.
+
 **To remove it all**, press **Remove from my account**, under the squares of the
 [progress page](/progress). The records are deleted from your account, and your progress stays in
 this browser. Your other devices keep the levels they already had, and no longer follow. Leksis

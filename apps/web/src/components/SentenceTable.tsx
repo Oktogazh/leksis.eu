@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
-import { INTERFACE_CORPUS, SENTENCE_FILTERS, type CorpusViewResponse, type SentenceFilter, type SentenceRow } from "@leksis/types";
+import { SENTENCE_FILTERS, type CorpusViewResponse, type SentenceFilter, type SentenceRow } from "@leksis/types";
 import { fetchSentences } from "../lib/corpus-client";
 import { textDirection } from "../lib/language-search";
 import { translatePath } from "../lib/routes";
@@ -52,8 +52,8 @@ export function SentenceTable({ view, language, mayTranslate }: { view: CorpusVi
     void load(0);
   }, [load]);
 
-  // The app's English is written in its code. The corpus's own sentences have nothing to translate.
-  const mayCorrect = mayTranslate && isSource && corpus !== INTERFACE_CORPUS;
+  // The corpus's own sentences have nothing to translate.
+  const mayCorrect = mayTranslate && isSource;
   const disputed = view.editions.find((e) => e.language === language)?.counts.disputed ?? 0;
   const filters = SENTENCE_FILTERS.filter((f) => !isSource || (disputed > 0 && (f === "all" || f === "disputed")));
   const inTurn = mayTranslate && !isSource && (filter === "disputed" || filter === "to-verify") ? rows[0] : undefined;

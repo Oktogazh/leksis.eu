@@ -89,8 +89,8 @@ La page d’un corpus public montre ses langues, l’avancement de chacune, et s
 
 Toute personne qui a un compte peut traduire un corpus public : ouvrez-le, choisissez **Traduire** à côté de votre
 langue, ou tapez le nom de la langue pour l’ajouter si elle manque. Chaque traduction est publiée sur votre propre
-compte, publiquement, sous la licence du corpus. Une première traduction s’affiche tout de suite, à vérifier. Une
-nouvelle version du texte de quelqu’un d’autre s’affiche dès qu’une autre personne l’approuve.
+compte, publiquement, sous la licence du corpus. Une première traduction s’affiche tout de suite, à vérifier. Quand
+il y a plusieurs versions, les [votes](#votes-which-version-is-shown) décident de celle qui s’affiche.
 
 Une extension est **publique** ou **privée**. Les leçons d’une extension publique peuvent être lues par n’importe qui.
 
@@ -101,6 +101,41 @@ règle est :
 *ce qui évalue reste accessible, ce qui enseigne peut être privé*. Les phrases mesurent les niveaux et règlent les
 exercices, elles servent donc à tous ; les leçons et les médias qu’un enseignant crée autour d’elles lui
 appartiennent.
+
+## Votes : quelle version s’affiche
+
+Toute personne qui a un compte peut voter **pour** ou **contre** chaque version d’une phrase, et sur autant de
+versions qu’elle le souhaite. Écrire une version est déjà un vote pour elle. Le **score** d’une version est la somme
+des votes pour, moins les votes contre. La version dont le score est le plus haut s’affiche et sert dans les
+exercices. Une version au-dessous de 0 ne s’affiche pas et ne sert pas, mais elle est gardée, et d’autres votes
+peuvent la faire revenir.
+
+Un vote pèse plus quand la personne a montré un niveau plus élevé dans cette langue, par les exercices :
+
+| Niveau | Poids d’un vote |
+|---|---|
+| pas encore établi | 1 |
+| 120 | 1 |
+| 300 | 4,6 |
+| 412 | 9,7 |
+| 500 | 16,8 |
+| 800 | 99 |
+| 1000 | 315 |
+
+La formule est 10 à la puissance (niveau / {{VOTES.scale}}), moins 1. Quatre choses à savoir :
+
+- **Votre niveau compte une fois vos progrès enregistrés sur votre compte**, depuis la [page Progrès](/progress), et
+  une fois qu’il est établi par les exercices, ce qui en demande de 15 à 60 pour la plupart des gens. D’ici là, vos
+  votes pèsent 1.
+- **Le poids est fixé quand Leksis reçoit le vote.** Les exercices faits ensuite ne changent pas les votes déjà
+  donnés ; pour en redonner un avec votre niveau actuel, retirez-le d’abord.
+- **Les votes ne changent le niveau de personne.** Seuls les exercices le font.
+- **Les textes fournis avec un corpus pèsent 1**, comme le vote d’une personne dont le niveau n’est pas établi.
+
+Le propriétaire d’un corpus peut choisir une version. Elle reste alors devant celles qui existaient à ce moment-là,
+sauf si des votes la font passer au-dessous de 0.
+
+Les textes de l’application suivent les mêmes règles, y compris en anglais.
 
 ## Vendre une extension (plus tard)
 

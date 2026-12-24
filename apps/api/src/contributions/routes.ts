@@ -1,4 +1,4 @@
-// The pages where people translate (ADR-0026), under `/corpora`. Reading needs no account. Sentences and
+// The pages where people translate (ADR-0026, ADR-0027), under `/corpora`. Reading needs no account. Sentences and
 // votes are never sent here: they are records on their author's PDS, and come by the firehose. Only
 // what is not a sentence goes through the API, for a verified account (ADR-0025): adding a language to
 // a corpus, and the powers of its owner.
@@ -9,13 +9,15 @@ import { aql, type Database } from "arangojs";
 import {
   ACCOUNT_METHODS,
   CONTRIBUTIONS_LIMIT,
-  INTERFACE_CORPUS,
   isContributionLanguage,
   normalizeLanguageTag,
   SENTENCE_FILTERS,
   type AccountMethod,
   type ContributionsResponse,
   type HideCommentRequest,
+  JUDGE_ORDERS,
+  JUDGE_SKIP_LIMIT,
+  type JudgeOrder,
   type SentenceFilter,
   type SettleRequest,
 } from "@leksis/types";
@@ -23,7 +25,8 @@ import { AccountError, type AccountVerifier } from "../account/verify";
 import { clientIp, Limiter } from "../learning/routes";
 import { LearnError } from "../learning/service";
 import { getComments, hideComment } from "./comments";
-import { getContributions, getSentence, getSentences } from "./read";
+import { getJudge, getWork } from "./judge";
+import { getContributions, getSentence, getSentences, getWritten } from "./read";
 import { change, corpusInfo, corpusSentences, direct, isClosed, openEdition, rule, sentenceKey, type CorpusInfo, type SentenceDoc } from "./settle";
 
 /** Languages one account may have added and that still hold no sentence. */
@@ -100,6 +103,41 @@ export function contributionRoutes(db: Database, accounts: AccountVerifier): Hon
     return c.json({ contributions: await getContributions(db, uris) } satisfies ContributionsResponse);
   });
 
+  const account = (c: Context, name: string): string | null => {
+    const did = c.req.query(name) ?? null;
+    if (did !== null && !/^did:[a-z]+:[A-Za-z0-9._:%-]{1,256}$/.test(did)) throw new RouteError(400, `invalid ${name}`);
+    return did;
+  };
+
+  // What is left to write and to judge in a language, by corpus.
+  app.get("/work", async (c) => {
+    c.header("Cache-Control", "no-store");
+    return c.json(await getWork(db, tag(c.req.query("language"), "language"), account(c, "voter")));
+  });
+
+  // A sentence to judge. The level comes from the browser: it only chooses what is shown to it.
+  app.get("/judge", async (c) => {
+    const order = c.req.query("order") ?? "mixed";
+    if (!(JUDGE_ORDERS as readonly string[]).includes(order)) throw new RouteError(400, `order: ${JUDGE_ORDERS.join(", ")}`);
+    const corpus = c.req.query("corpus") ?? null;
+    if (corpus !== null && !KEY.test(corpus)) throw new RouteError(400, "invalid corpus key");
+    c.header("Cache-Control", "no-store");
+    return c.json(await getJudge(db, {
+      language: tag(c.req.query("language"), "language"), corpus, voter: account(c, "voter"), order: order as JudgeOrder,
+      level: c.req.query("level") === undefined ? null : whole(c.req.query("level"), "level", 0, 0, 4000),
+      after: whole(c.req.query("after"), "after", 0, 0, Number.MAX_SAFE_INTEGER),
+      not: (c.req.query("not") ?? "").split(",").filter(Boolean).slice(0, JUDGE_SKIP_LIMIT),
+    }));
+  });
+
+  app.get("/written", async (c) => {
+    const author = account(c, "author");
+    if (author === null) throw new RouteError(400, "send author");
+    const language = c.req.query("language");
+    c.header("Cache-Control", "no-store");
+    return c.json(await getWritten(db, author, language === undefined ? null : tag(language, "language"), whole(c.req.query("before"), "before", Number.MAX_SAFE_INTEGER, 0, Number.MAX_SAFE_INTEGER)));
+  });
+
   app.get("/:corpus/sentences", async (c) => {
     const corpus = await readable(c);
     const filter = c.req.query("filter") ?? "all";
@@ -113,8 +151,7 @@ export function contributionRoutes(db: Database, accounts: AccountVerifier): Hon
 
   app.get("/:corpus/sentences/:address", async (c) => {
     const corpus = await readable(c);
-    const voter = c.req.query("voter") ?? null;
-    if (voter !== null && !/^did:[a-z]+:[A-Za-z0-9._:%-]{1,256}$/.test(voter)) throw new RouteError(400, "invalid voter");
+    const voter = account(c, "voter");
     const others = (c.req.query("with") ?? "").split(",").filter(Boolean).slice(0, 10).map((t) => tag(t, "with"));
     const res = await getSentence(
       db, corpus, tag(c.req.query("language"), "language"), whole(c.req.param("address"), "address", 0, 1, Number.MAX_SAFE_INTEGER),
@@ -182,7 +219,6 @@ export function contributionRoutes(db: Database, accounts: AccountVerifier): Hon
     const b = await body<SettleRequest>(c);
     const language = tag(typeof b.language === "string" ? b.language : "", "language");
     const address = whole(c.req.param("address"), "address", 0, 1, Number.MAX_SAFE_INTEGER);
-    if (corpus.key === INTERFACE_CORPUS && language === corpus.sourceLanguage) throw new RouteError(409, "these texts are written in the app's code");
     const now = await getSentence(db, corpus, language, address, corpus.sourceLanguage, []);
     if (!now?.versions.some((v) => v.text === b.text)) throw new RouteError(404, "no such version of this sentence");
     const base = language === corpus.sourceLanguage ? null : now.source;

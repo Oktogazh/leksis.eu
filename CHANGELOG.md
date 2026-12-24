@@ -6,6 +6,21 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 
 ## Unreleased
 
+### Votes for and against, weighted by level (ADR-0027)
+
+- **A vote is for or against one version of a sentence**, and weighs by the level its author's exercises have settled in that
+  language: 1 at 120, 9.7 at 412, 99 at 800; 1 while the level is not settled. It is fixed when the vote is received.
+- **Each version has a score**: the votes for it less the votes against it, its author's text counting as their vote. The highest is
+  shown and used in exercises. Below 0 a version is neither shown nor used, but kept.
+- **Votes and texts written before still count**: a former vote is a vote for the text it preferred. The deploy works everything out
+  again by itself.
+- **Your levels weigh in your votes once your progress is saved on your account**: the app tells the server whose session it is, for
+  those people only, and "Remove from my account" undoes it.
+- **The app's English can be corrected like its other languages**, from the corpus of the interface, and shows without a release.
+- **The API says what is left to write and to judge** in a language, by corpus, chooses a sentence to judge near the person's level
+  (one in five from anywhere), and lists what somebody wrote with its scores. No screen uses these yet.
+- The docs explain votes and their weights (Plugins), in English and French.
+
 *The section below is v0.40.0, released on 24 December 2026.*
 
 ## Read and write Tamil (v0.40.0)

@@ -2,13 +2,13 @@
 // by db:init, the importer and the API's start, so an import also works on a database db:init never saw.
 //
 // `contributions` copies the records people keep on their PDSs, one document each. `sentenceVersions`
-// (one per sentence and language somebody wrote or voted on) and `standings` are computed from them.
+// (one per sentence and language somebody wrote or voted on) is computed from them.
 // `comments` copies the comments on a sentence, apart: nothing is computed from them.
 
 import type { Database } from "arangojs";
 import { CollectionType } from "arangojs/collection";
 
-export const CORPUS_DOCUMENT_COLLECTIONS = ["plugins", "corpora", "editions", "segments", "contributions", "sentenceVersions", "standings", "comments"] as const;
+export const CORPUS_DOCUMENT_COLLECTIONS = ["plugins", "corpora", "editions", "segments", "contributions", "sentenceVersions", "comments"] as const;
 export const CORPUS_EDGE_COLLECTIONS = ["translations"] as const;
 
 const INDEXES: { collection: string; name: string; fields: string[] }[] = [
@@ -22,9 +22,7 @@ const INDEXES: { collection: string; name: string; fields: string[] }[] = [
   { collection: "editions", name: "idx_edition_added_by", fields: ["addedBy"] },
   { collection: "contributions", name: "idx_contribution_sentence", fields: ["sentence"] },
   { collection: "contributions", name: "idx_contribution_author", fields: ["did", "at"] },
-  { collection: "sentenceVersions", name: "idx_versions_language", fields: ["language", "weighed"] },
   { collection: "sentenceVersions", name: "idx_versions_corpus", fields: ["corpus", "language", "address"] },
-  { collection: "standings", name: "idx_standing_language", fields: ["language"] },
   { collection: "comments", name: "idx_comment_sentence", fields: ["sentence", "first"] },
   { collection: "comments", name: "idx_comment_author", fields: ["did", "first"] },
   { collection: "corpora", name: "idx_corpus_plugin", fields: ["plugin"] },

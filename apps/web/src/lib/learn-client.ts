@@ -205,12 +205,12 @@ function ensureSession(): Promise<void> {
 }
 
 /** An authenticated call; a session the server no longer knows (database reset) is replaced once. */
-export async function http<T>(method: string, path: string, body?: unknown): Promise<T> {
+export async function http<T>(method: string, path: string, body?: unknown, extra: Record<string, string> = {}): Promise<T> {
   const owner = learnerOwner();
   await ensureSession();
   const used = S.secret;
   try {
-    const answer = await raw<T>(method, path, body);
+    const answer = await raw<T>(method, path, body, true, extra);
     // They logged out meanwhile: the answer is about somebody who is no longer here.
     if (learnerOwner() !== owner) throw new Error("another learner's session");
     return answer;
@@ -220,11 +220,11 @@ export async function http<T>(method: string, path: string, body?: unknown): Pro
       // Unless another call replaced it meanwhile.
       if (S.secret === used) S = { ...S, secret: null, learner: null, me: null };
       await ensureSession();
-      return raw<T>(method, path, body);
+      return raw<T>(method, path, body, true, extra);
     }
     if (err instanceof HttpError && err.status === 429) {
       await new Promise((r) => setTimeout(r, 1000));
-      return raw<T>(method, path, body);
+      return raw<T>(method, path, body, true, extra);
     }
     throw err;
   }
@@ -532,6 +532,15 @@ export async function exchangeProgress(did: string, progress: LearnerProgress | 
   const res = await http<ProgressResponse>("PUT", "/learn/me/progress", { progress } satisfies ProgressRequest);
   takeLearner(courseWrites === before ? res.me : { ...res.me, courses: S.me?.courses ?? res.me.courses }, latest());
   return res.progress;
+}
+
+/** Say whose session this is: `authorization`, the account's own word; null, nobody's any more. */
+export async function setAccount(authorization: string | null): Promise<void> {
+  const latest = levelReader();
+  const me = await http<LearnerView>(authorization ? "PUT" : "DELETE", "/learn/me/account", undefined, authorization ? { authorization } : {});
+  if (S.me) S = { ...S, me: { ...S.me, did: me.did } };
+  else takeLearner(me, latest());
+  save();
 }
 
 let courseWrites = 0;

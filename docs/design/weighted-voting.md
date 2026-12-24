@@ -6,6 +6,8 @@ against the shadow ledger (slice 1) before they become binding at slice 4. Nothi
 **Date:** 2026-08-07.
 **Since 2026-12-23**, built for the sentences of corpora by [ADR-0026](../adr/0026-contributed-segments.md),
 which replaces §5 for them, and corrects the decrement of §3.2 (it grew as the voter stood lower).
+**Since 2026-12-24**, [ADR-0027](../adr/0027-votes-for-and-against.md) replaces the games between versions and the
+standings of contributors, for the sentences of corpora: votes for and against, weighted by the level of exercises.
 **For:** The post-prototype "signature contribution" — replacing last-write-wins with rating-ordered
 consensus over the version history that every loop since Loop 1 has been accumulating for exactly
 this purpose.

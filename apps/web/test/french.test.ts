@@ -102,13 +102,13 @@ test("the check says the same in the app as in packages/types", () => {
 test("every fixed error of the API on these pages is translated, or known to get a general one", () => {
   const general = new Set([
     // The app never sends these.
-    "invalid JSON body", "invalid plugin key", "invalid corpus key", "invalid lesson", "invalid version", "invalid course", "invalid voter", "course not added", "send added or dismissedOn", "added must be true or false",
+    "invalid JSON body", "invalid plugin key", "invalid corpus key", "invalid lesson", "invalid version", "invalid course", "invalid voter", "send author", "course not added", "send added or dismissedOn", "added must be true or false",
     "dismissedOn must be a day, YYYY-MM-DD", "send uri, and hidden: true or false", "send closed: true or false", "no such comment in this corpus", "this corpus has no such sentence for this language",
     // 401: "your account could not be verified". 429: "too many requests".
     "log in to do this", "not an account", "unknown account", "malformed token", "jwt expired", "the token lives too long", "this token was already used", "rate limited",
     // The page has its own words for them.
     "the course was changed elsewhere", "the lesson was changed elsewhere", "this corpus is closed to changes", "translate a first sentence in the languages you added before adding another",
-    "these texts are written in the app's code", "no such version of this sentence", "this version was withdrawn", "no playable item in this language",
+    "no such version of this sentence", "this version was withdrawn", "no playable item in this language",
   ]);
   const known = new Set<string>(Object.values(en.serverErrors.known));
   const files = ["account/verify", "contributions/routes", "corpus/routes", "courses/editor", "courses/progress", "courses/routes", "learning/routes", "rate-limit"];

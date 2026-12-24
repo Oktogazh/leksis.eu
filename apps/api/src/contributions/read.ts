@@ -4,7 +4,9 @@
 import { aql, type Database } from "arangojs";
 import {
   LEKSIS_COMMENT_COLLECTION,
+  LEKSIS_SEGMENT_COLLECTION,
   neededIn,
+  VOTES,
   type ContributionDoc,
   type ContributionRefusal,
   type ContributionStatus,
@@ -15,6 +17,8 @@ import {
   type SentenceRow,
   type SentencesResponse,
   type SentenceVersion,
+  WRITTEN_PAGE,
+  type WrittenResponse,
 } from "@leksis/types";
 import { editionKey } from "../corpus/keys";
 import { commentStatuses } from "./comments";
@@ -123,21 +127,23 @@ export async function getSentence(
   }
   const own = all[at]!.row;
   const alone: SentenceVersion[] = imported.map((s) => ({
-    text: s.text, authors: ["import"], uri: null, createdAt: s.createdAt, status: "current", rating: 1000, agreements: 0,
+    text: s.text, authors: ["import"], uri: null, createdAt: s.createdAt, status: "current", score: VOTES.unsettled, agreements: 0,
     from: own?.from ?? null, outdated: row.outdated,
   }));
   const place = { corpus: corpus.key, language, address };
   return {
     corpus: corpus.key, language, ...row,
     neighbours: rows.filter((r) => r !== row),
-    versions: doc?.versions ?? alone,
+    // Without a score: worked out by the former release, until db:init has passed.
+    versions: doc?.versions.map((v) => ({ ...v, score: v.score ?? 0 })) ?? alone,
     history: doc?.history ?? alone.map((v) => ({ at: v.createdAt, text: v.text, author: "import", why: "import" })),
     others: elsewhere,
     sourceLanguage: corpus.sourceLanguage,
     licence: corpus.licence,
     owner: corpus.owner,
     closed: isClosed(corpus),
-    ...(row.text === null ? { votes: [], effects: [] } : await foresee(db, corpus, place, row.source, voter)),
+    // A sentence without a text may have versions below 0, and votes on them.
+    ...(row.text === null && !doc ? { votes: [], effects: [] } : await foresee(db, corpus, place, row.source, voter)),
   };
 }
 
@@ -160,4 +166,29 @@ export async function getContributions(db: Database, uris: string[]): Promise<Co
     const version = f.versions.find((v) => v.text === f.text)?.status;
     return { uri, state: "indexed", ...cid, ...(version && { version }) };
   });
+}
+
+/** What an account wrote, the last first, with the score each text has now. */
+export async function getWritten(db: Database, author: string, language: string | null, before: number): Promise<WrittenResponse> {
+  type Row = Omit<WrittenResponse["texts"][number], "at"> & { at: number };
+  // Not those of a private plugin: its sentences are read by nobody here.
+  const rows = await direct(db)<Row>(aql`
+    FOR c IN contributions
+      FILTER c.did == ${author} AND c.at < ${before} AND c.sentence != null AND c.record.$type == ${LEKSIS_SEGMENT_COLLECTION}
+      FILTER ${language} == null OR c.language == ${language}
+      LET corpus = DOCUMENT("corpora", c.record.renders.corpus)
+      FILTER corpus != null AND DOCUMENT("plugins", corpus.plugin).visibility != "private"
+      SORT c.at DESC
+      LIMIT ${WRITTEN_PAGE + 1}
+      LET s = DOCUMENT("sentenceVersions", c.sentence)
+      LET v = FIRST(FOR x IN s.versions || [] FILTER x.text == c.record.text RETURN x)
+      LET shown = FIRST(FOR x IN s.versions || [] FILTER x.status == "current" RETURN x.text)
+      RETURN { uri: c.uri, corpus: corpus._key, address: c.record.renders.address, language: c.language, text: c.record.text, at: c.at,
+        version: v == null ? null : { status: v.status, score: v.score || 0 }, reason: s.refused[c._key],
+        shown: shown == c.record.text ? null : shown }`);
+  const page = rows.slice(0, WRITTEN_PAGE);
+  return {
+    texts: page.map(({ reason, at, ...t }) => ({ ...t, at: new Date(at).toISOString(), ...(reason && { reason }) })),
+    next: rows.length > page.length ? page.at(-1)!.at : null,
+  };
 }

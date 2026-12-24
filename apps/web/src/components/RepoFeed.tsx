@@ -196,7 +196,7 @@ export function RepoFeed({
       case LEKSIS_VOTE_COLLECTION: {
         const r = parseVoteRecord(value);
         if (!r) return { record, label: t("repoFeed.filterVotes"), detail: record.rkey };
-        return { record, label: r.preferred, detail: `${languageName(r.language)} · ${r.over ? t("repoFeed.preferredTo", { text: r.over }) : t("repoFeed.agreed")}` };
+        return { record, label: r.text, detail: `${languageName(r.language)} · ${t(r.vote === "for" ? "repoFeed.voteFor" : "repoFeed.voteAgainst")}` };
       }
       case LEKSIS_COMMENT_COLLECTION: {
         const r = parseCommentRecord(value);

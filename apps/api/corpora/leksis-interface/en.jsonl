@@ -989,13 +989,13 @@
 {"address":1035,"text":"An exercise or a lesson opened","label":"practice.legendSome"}
 {"address":1036,"text":"A recording listened to in full","label":"practice.legendFull"}
 {"address":1037,"text":"Save your progress on your account?","label":"practice.ask.title"}
-{"address":1038,"text":"Your levels, your courses and your practice days are in this browser only. Saved on your account, they follow you to your other devices.","label":"practice.ask.text"}
+{"address":1038,"text":"Your levels, your courses and your practice days are in this browser only. Saved on your account, they follow you to your other devices, and your votes on translations weigh by your levels.","label":"practice.ask.text"}
 {"address":1039,"text":"What is saved there is public: anyone could see your level in each language you play, hidden ones included, your courses, the lessons you opened, listened to or finished, which days you practised and how many exercises you answered.","label":"practice.ask.public"}
 {"address":1040,"text":"Anyone could also see how many devices you play on, and how many exercises you did on each.","label":"practice.ask.devices"}
 {"address":1041,"text":"Save on my account","label":"practice.ask.agree"}
 {"address":1042,"text":"Keep in this browser","label":"practice.ask.refuse"}
 {"address":1043,"text":"Save your levels and courses on your account too?","label":"practice.askMore.title"}
-{"address":1044,"text":"Your account keeps your practice days only. With your levels, your courses and your finished lessons, you go on from where you were on your other devices.","label":"practice.askMore.text"}
+{"address":1044,"text":"Your account keeps your practice days only. With your levels, your courses and your finished lessons, you go on from where you were on your other devices, and your votes on translations weigh by your levels.","label":"practice.askMore.text"}
 {"address":1045,"text":"What is saved there is public: anyone could see your level in each language you play, hidden ones included, your courses and the lessons you finished.","label":"practice.askMore.public"}
 {"address":1046,"text":"Kept in this browser only.","label":"practice.place.browser"}
 {"address":1047,"text":"Log in to keep it on your account","label":"practice.place.login"}
@@ -1316,13 +1316,11 @@
 {"address":1366,"text":"{{count}} sentences chosen","label":"editor.practiceChosen_few","tags":["plural:few"]}
 {"address":1367,"text":"{{count}} sentences chosen","label":"editor.practiceChosen_many","tags":["plural:many"]}
 {"address":1368,"text":"Sentences: your text leaves the corpus. The one it had replaced shows again, if there was one.","label":"deleteRecords.consequenceSentence"}
-{"address":1369,"text":"Choices: they no longer count between two versions of a sentence.","label":"deleteRecords.consequenceVote"}
+{"address":1369,"text":"Votes: they no longer count in the score of a version.","label":"deleteRecords.consequenceVote"}
 {"address":1370,"text":"Sentences","label":"repoFeed.filterSentences"}
-{"address":1371,"text":"Choices","label":"repoFeed.filterVotes"}
+{"address":1371,"text":"Votes","label":"repoFeed.filterVotes"}
 {"address":1372,"text":"translation of “{{text}}”","label":"repoFeed.translationOf"}
 {"address":1373,"text":"correction of “{{text}}”","label":"repoFeed.correctionOf"}
-{"address":1374,"text":"preferred to “{{text}}”","label":"repoFeed.preferredTo"}
-{"address":1375,"text":"found right","label":"repoFeed.agreed"}
 {"address":1376,"text":"Translate","label":"store.translate"}
 {"address":1377,"text":"Translate sentences into your language","label":"store.translateTitle"}
 {"address":1378,"text":"{{count}} sentence from news, encyclopedias and travel guides","label":"store.flores_one"}
@@ -1360,7 +1358,7 @@
 {"address":1410,"text":"Edit","label":"translating.edit"}
 {"address":1411,"text":"Saving…","label":"translating.saving"}
 {"address":1412,"text":"Saved:","label":"translating.saved"}
-{"address":1413,"text":"Saved, shown once someone else agrees:","label":"translating.savedProposal"}
+{"address":1413,"text":"Saved, shown once its score is the highest:","label":"translating.savedProposal"}
 {"address":1414,"text":"Enter: save and next · Alt + ↓: skip · Alt + ↑: previous sentence","label":"translating.keys"}
 {"address":1415,"text":"{{done}} of {{total}} sentences","label":"translating.progress"}
 {"address":1416,"text":"{{count}} translated!","label":"translating.reached_one"}
@@ -1391,7 +1389,6 @@
 {"address":1441,"text":"Your account’s server did not accept it: {{message}}","label":"translating.failed"}
 {"address":1442,"text":"This corpus is closed to changes for now.","label":"translating.refused.closed"}
 {"address":1443,"text":"Not accepted: a mark between double braces is missing, or is one too many.","label":"translating.refused.placeholders"}
-{"address":1444,"text":"The app’s English is written in its code, and is not corrected here.","label":"translating.refused.source-in-code"}
 {"address":1445,"text":"This sentence is no longer in the corpus.","label":"translating.refused.unknown-sentence"}
 {"address":1446,"text":"Leksis did not accept this text.","label":"translating.refused.other"}
 {"address":1447,"text":"Correct","label":"translating.correct"}
@@ -1408,7 +1405,7 @@
 {"address":1458,"text":"The sentences of this corpus were written in this language.","label":"translating.sourceItself"}
 {"address":1459,"text":"Translation:","label":"translating.stateLabel"}
 {"address":1460,"text":"Yours","label":"translating.state.yours"}
-{"address":1461,"text":"Your proposal waits until someone else agrees","label":"translating.state.proposed"}
+{"address":1461,"text":"Your proposal is shown once its score is the highest","label":"translating.state.proposed"}
 {"address":1462,"text":"To verify again: the original changed","label":"translating.state.outdated"}
 {"address":1463,"text":"Several versions","label":"translating.state.disputed"}
 {"address":1464,"text":"To verify","label":"translating.state.to-verify"}
@@ -1472,7 +1469,7 @@
 {"address":1523,"text":"Proposed","label":"choosing.proposed"}
 {"address":1524,"text":"I prefer this one","label":"choosing.prefer"}
 {"address":1525,"text":"This is right","label":"choosing.right"}
-{"address":1526,"text":"You wrote this one.","label":"choosing.own"}
+{"address":1526,"text":"You wrote this one: that already counts as your vote for it.","label":"choosing.own"}
 {"address":1527,"text":"Your choice","label":"choosing.chosen"}
 {"address":1528,"text":"You said this is right","label":"choosing.chosenRight"}
 {"address":1529,"text":"Your choice:","label":"choosing.yourChoice"}
@@ -1480,17 +1477,15 @@
 {"address":1531,"text":"Change","label":"choosing.change"}
 {"address":1532,"text":"Write another","label":"choosing.write"}
 {"address":1533,"text":"One agreement is enough: it will no longer be “to verify”.","label":"choosing.effect.right"}
-{"address":1534,"text":"It will stay the one shown, and the choice will be settled.","label":"choosing.effect.stays"}
-{"address":1535,"text":"It will stay the one shown, and the other can still be chosen.","label":"choosing.effect.staysOpen"}
-{"address":1536,"text":"Your choice is enough: it will be shown instead of the other one.","label":"choosing.effect.replaces"}
-{"address":1537,"text":"Your choice will count, and someone else must agree before it is shown.","label":"choosing.effect.counts"}
+{"address":1534,"text":"It will stay the one shown, as long as no other has a higher score.","label":"choosing.effect.stays"}
+{"address":1536,"text":"Your vote is enough: it will be shown instead of the other one.","label":"choosing.effect.replaces"}
+{"address":1537,"text":"Your vote will raise its score, but the other one is still higher.","label":"choosing.effect.counts"}
 {"address":1538,"text":"Settle for this one (owner)","label":"choosing.settle"}
 {"address":1539,"text":"This could not be settled: {{message}}","label":"choosing.settleError"}
 {"address":1540,"text":"Your choice is kept. Log in to publish it: choices are public, under your account’s name.","label":"choosing.loginReason"}
 {"address":1541,"text":"No connection. Your choice is kept here and will be sent by itself.","label":"choosing.offline"}
 {"address":1542,"text":"Your choice is kept in this browser: log in to publish it.","label":"choosing.loggedOut"}
 {"address":1543,"text":"A choice was made on this browser without an account.","label":"choosing.unclaimed"}
-{"address":1544,"text":"This text is yours: someone else must agree with it.","label":"choosing.refused.own-version"}
 {"address":1545,"text":"This text was withdrawn by its author.","label":"choosing.refused.unknown-version"}
 {"address":1546,"text":"Leksis did not accept this choice.","label":"choosing.refused.other"}
 {"address":1547,"text":"you","label":"choosing.you"}
@@ -1500,12 +1495,12 @@
 {"address":1551,"text":"History","label":"choosing.history"}
 {"address":1552,"text":"The text shown is the first one that was written.","label":"choosing.because.first"}
 {"address":1553,"text":"The text shown replaced an earlier one by the same person.","label":"choosing.because.own"}
-{"address":1554,"text":"The text shown is the one others preferred.","label":"choosing.because.agreed"}
+{"address":1554,"text":"The text shown is the one with the highest score.","label":"choosing.because.agreed"}
 {"address":1555,"text":"The text shown was chosen by the owner of the corpus.","label":"choosing.because.owner"}
 {"address":1556,"text":"The text shown comes with the corpus.","label":"choosing.because.import"}
 {"address":1557,"text":"first text","label":"choosing.why.first"}
 {"address":1558,"text":"replaced their own","label":"choosing.why.own"}
-{"address":1559,"text":"preferred by others","label":"choosing.why.agreed"}
+{"address":1559,"text":"highest score","label":"choosing.why.agreed"}
 {"address":1560,"text":"chosen by the owner","label":"choosing.why.owner"}
 {"address":1561,"text":"came with the corpus","label":"choosing.why.import"}
 {"address":1562,"text":"proposed","label":"choosing.status.waiting"}
@@ -1819,3 +1814,5 @@
 {"address":1876,"text":"Leksis, Tamil, first words (written by Claude, unreviewed), 2026.","label":"catalogue.tamil.citation"}
 {"address":1877,"text":"Read and write Tamil","label":"catalogue.tamil.pluginTitle"}
 {"address":1878,"text":"The Tamil script, letter by letter, for people who already speak Tamil. In English.","label":"catalogue.tamil.pluginSummary"}
+{"address":1879,"text":"vote for this text","label":"repoFeed.voteFor"}
+{"address":1880,"text":"vote against this text","label":"repoFeed.voteAgainst"}

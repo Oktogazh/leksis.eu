@@ -159,8 +159,10 @@ export interface EditionRow {
   was?: "translated" | "to-verify";
   /** People wrote or voted here (`sentenceVersions`): an import leaves the row alone. */
   contributed?: true;
-  /** Another version waits beside this one. */
+  /** There is another version that is not below 0. */
   disputed?: true;
+  /** In the corpus's own language: every version is below 0. The line stays, to be read and voted on, out of exercises. */
+  rejected?: true;
 }
 
 /** `editions` document: one per corpus × language (ADR-0022 §12). */

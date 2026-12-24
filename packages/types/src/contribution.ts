@@ -1,10 +1,9 @@
-// What people write about a corpus, on their own PDS (ADR-0026): a sentence (`eu.leksis.segment`:
-// a translation, or a correction when it is in the sentence's own language) and a preference between
-// two versions (`eu.leksis.vote`), and comments on a sentence (`eu.leksis.comment`). Shared by the browser, which writes them, and the API, which
-// indexes them. Lexicons: lexicons/eu.leksis.{segment,vote,comment}.json.
+// What people write about a corpus, on their own PDS (ADR-0026, ADR-0027): a sentence (`eu.leksis.segment`:
+// a translation, or a correction when it is in the sentence's own language), a vote for or against one
+// version of it (`eu.leksis.vote`), and comments on a sentence (`eu.leksis.comment`). Shared by the browser, which
+// writes them, and the API, which indexes them. Lexicons: lexicons/eu.leksis.{segment,vote,comment}.json.
 //
-// A version is named by its text, never by a link: a vote then says by itself what was preferred to
-// what, and a text changed after a vote does not keep it.
+// A version is named by its text, never by a link: a text changed after a vote does not keep it.
 
 import { isValidLanguageTag, normalizeLanguageTag } from "./bcp47.js";
 import type { EditionState } from "./corpus.js";
@@ -44,16 +43,27 @@ export interface LeksisSegmentRecord {
   createdAt: string;
 }
 
+/** For or against one version of a sentence. */
+export type VoteSide = "for" | "against";
+
 export interface LeksisVoteRecord {
   $type: typeof LEKSIS_VOTE_COLLECTION;
-  /** The language of the versions compared. */
+  /** The language of the version. */
   language: string;
   renders: SentenceRef;
-  /** The text preferred. */
-  preferred: string;
-  /** The text it was compared with; left out when there was only one, to say that it is right. */
-  over?: string;
+  /** The version voted on, by its text. */
+  text: string;
+  vote: VoteSide;
   createdAt: string;
+}
+
+/**
+ * A vote as written up to v0.40.0: one text over another, or alone to say that it is right. It counts as
+ * a vote for the text preferred, and says nothing against the other one (ADR-0027). Never written any more.
+ */
+export interface FormerVoteRecord extends Omit<LeksisVoteRecord, "text" | "vote"> {
+  preferred: string;
+  over?: string;
 }
 
 /** What someone says about a sentence and its versions in one language. Plain text, never interpreted. */
@@ -137,14 +147,17 @@ export function parseSegmentRecord(v: unknown): LeksisSegmentRecord | null {
   return { $type: LEKSIS_SEGMENT_COLLECTION, text: r.text, language: lang, renders, ...(replaces !== undefined && { replaces }), createdAt };
 }
 
+/** Read a vote, whichever way it was written: a former one is given as a vote for the text it preferred. */
 export function parseVoteRecord(v: unknown): LeksisVoteRecord | null {
   if (typeof v !== "object" || v === null) return null;
   const r = v as Record<string, unknown>;
-  const [lang, renders, createdAt, preferred] = [language(r.language), parseRef(r.renders), date(r.createdAt), quote(r.preferred)];
-  if (r.$type !== LEKSIS_VOTE_COLLECTION || !lang || !renders || !createdAt || !preferred) return null;
-  const over = r.over === undefined ? undefined : quote(r.over);
-  if (over === null || over === preferred) return null;
-  return { $type: LEKSIS_VOTE_COLLECTION, language: lang, renders, preferred, ...(over !== undefined && { over }), createdAt };
+  const former = r.text === undefined && r.vote === undefined;
+  const [lang, renders, createdAt, text] = [language(r.language), parseRef(r.renders), date(r.createdAt), quote(former ? r.preferred : r.text)];
+  if (r.$type !== LEKSIS_VOTE_COLLECTION || !lang || !renders || !createdAt || !text) return null;
+  const vote = former ? "for" : r.vote;
+  if (vote !== "for" && vote !== "against") return null;
+  if (former && r.over !== undefined && (quote(r.over) === null || r.over === text)) return null;
+  return { $type: LEKSIS_VOTE_COLLECTION, language: lang, renders, text, vote, createdAt };
 }
 
 export function parseCommentRecord(v: unknown): LeksisCommentRecord | null {
@@ -173,13 +186,13 @@ export function segmentRecord(r: { text: string; language: string; renders: Sent
   };
 }
 
-export function voteRecord(r: { language: string; renders: SentenceRef; preferred: string; over?: string | null; at?: Date }): LeksisVoteRecord {
+export function voteRecord(r: { language: string; renders: SentenceRef; text: string; vote: VoteSide; at?: Date }): LeksisVoteRecord {
   return {
     $type: LEKSIS_VOTE_COLLECTION,
     language: normalizeLanguageTag(r.language),
     renders: r.renders,
-    preferred: r.preferred,
-    ...(r.over ? { over: r.over } : {}),
+    text: r.text,
+    vote: r.vote,
     createdAt: (r.at ?? new Date()).toISOString(),
   };
 }
@@ -196,66 +209,40 @@ export function commentRecord(r: { text: string; language: string; about: Senten
 }
 
 /**
- * The key of a vote's record: the sentence, and the two versions in either order. One account then has
- * one record for each pair: changing one's mind writes over it, and withdrawing needs no search.
+ * The key of a vote's record: the sentence and the version. One account then has one record for each
+ * version: changing one's mind writes over it, and withdrawing needs no search. It is also the key a
+ * former vote had when it said that this text was right.
  */
-export function voteKey(v: Pick<LeksisVoteRecord, "language" | "renders" | "preferred" | "over">): string {
+export function voteKey(v: Pick<LeksisVoteRecord, "language" | "renders" | "text">): string {
   // cyrb53: only the versions of one sentence must not meet.
   let [a, b] = [0xdeadbeef, 0x41c6ce57];
-  for (const c of JSON.stringify([v.preferred, v.over ?? ""].sort())) {
+  for (const c of JSON.stringify(["", v.text])) {
     a = Math.imul(a ^ c.codePointAt(0)!, 2654435761);
     b = Math.imul(b ^ c.codePointAt(0)!, 1597334677);
   }
   a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
   b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
-  const pair = (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
-  return `${v.renders.corpus}.${v.language}.${v.renders.address}.${pair}`;
+  const hash = (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
+  return `${v.renders.corpus}.${v.language}.${v.renders.address}.${hash}`;
 }
 
-// ---- choosing ----------------------------------------------------------------------------------
+// ---- what a vote weighs ------------------------------------------------------------------------
 
-export type Pair = Pick<LeksisVoteRecord, "preferred" | "over">;
-type Shown = Pick<SentenceVersion, "text" | "status">;
+/** ADR-0027 §2. */
+export const VOTES = {
+  /** The weight is `10^(level / scale) − 1`: 1 at 120, 9.7 at 412, 99 at 800. */
+  scale: 400,
+  /** The weight as long as exercises have not settled the person's level. */
+  unsettled: 1,
+  /** A level is settled once its RD is at most this: 15 to 60 exercises for most people. */
+  settledRd: 110,
+} as const;
 
-/** The versions there is a choice between: the one shown, then those that wait. */
-export const openVersions = <V extends Shown>(versions: readonly V[]): V[] => versions.filter((v) => v.status === "current" || v.status === "waiting");
+/** What a vote weighs, given its author's level when it was received; null: not settled then. */
+export const voteWeight = (level: number | null): number => (level === null ? VOTES.unsettled : 10 ** (Math.max(0, level) / VOTES.scale) - 1);
 
-/** What choosing `text` says: it is better than the one shown; or, if it is that one, than each that waits. */
-export function votesFor(versions: readonly Shown[], text: string): Pair[] {
-  const [current, ...waiting] = openVersions(versions);
-  if (!current) return [];
-  if (text !== current.text) return [{ preferred: text, over: current.text }];
-  return waiting.length ? waiting.map((w) => ({ preferred: text, over: w.text })) : [{ preferred: text }];
-}
-
-/**
- * An account's votes on what is still open: they are replaced when it changes its mind. Its votes on
- * versions settled before are left alone, as the version shown may be so thanks to them.
- */
-export function openVotes<P extends Pair>(versions: readonly Shown[], votes: readonly P[]): P[] {
-  const [current, ...waiting] = openVersions(versions);
-  if (!current) return [];
-  return votes.filter((v) => {
-    if (v.over === undefined) return v.preferred === current.text || waiting.some((w) => w.text === v.preferred);
-    const other = v.preferred === current.text ? v.over : v.over === current.text ? v.preferred : null;
-    return other !== null && waiting.some((w) => w.text === other);
-  });
-}
-
-/**
- * What an account's votes come to, now: the version it prefers, and the votes that say so, which
- * withdrawing takes back. Once nothing waits, that is the vote that led to the version shown.
- */
-export function choiceOf<P extends Pair>(versions: readonly Shown[], votes: readonly P[]): { text: string; votes: P[] } | null {
-  const [current, ...waiting] = openVersions(versions);
-  if (!current) return null;
-  let mine = openVotes(versions, votes);
-  // Having said that a text was right says nothing of a version that came later.
-  if (waiting.length) mine = mine.filter((v) => v.over !== undefined);
-  else if (!mine.length) mine = votes.filter((v) => v.preferred === current.text);
-  const last = mine.at(-1);
-  return last ? { text: last.preferred, votes: mine } : null;
-}
+/** The versions there is a choice between: the one shown, then the others that are not below 0. */
+export const openVersions = <V extends Pick<SentenceVersion, "status">>(versions: readonly V[]): V[] => versions.filter((v) => v.status === "current" || v.status === "waiting");
 
 // ---- documents ---------------------------------------------------------------------------------
 
@@ -274,7 +261,13 @@ export interface ContributionDoc {
   /** `{corpus}.{language}.{address}`, a `sentenceVersions` key. */
   sentence?: string;
   language?: string;
-  record?: LeksisSegmentRecord | LeksisVoteRecord;
+  /**
+   * The author's level in this language when the record was received, as exercises had settled it; null
+   * when they had not. Never changed afterwards, so that a vote keeps its weight. Absent from the
+   * records received before votes had weights: as null.
+   */
+  level?: number | null;
+  record?: LeksisSegmentRecord | LeksisVoteRecord | FormerVoteRecord;
 }
 
 /** `comments` document: the copy of one comment. */
@@ -306,11 +299,9 @@ export type ContributionRefusal =
   | "closed"
   /** An interface text that lost a mark such as `{{count}}`, or has one too many. */
   | "placeholders"
-  /** English texts of the interface are written in the app's code. */
-  | "source-in-code"
   /** After too many others by the same account: in a short time, or on the same sentence. */
   | "too-many"
-  | "own-version"
+  /** A vote on a text nobody wrote, or that was withdrawn. */
   | "unknown-version";
 
 /** One version of a sentence in one language. */
@@ -321,10 +312,15 @@ export interface SentenceVersion {
   /** The first author's record; null for an imported text. */
   uri: string | null;
   createdAt: string;
-  /** `waiting`: proposed, nobody has settled it. `set-aside`: another one was preferred. */
+  /**
+   * `current`: the highest, shown and used in exercises. `waiting`: another one that is not below 0.
+   * `set-aside`: below 0, or the owner of the corpus chose another. `superseded`: its author wrote
+   * another since, and nobody else is for it.
+   */
   status: "current" | "waiting" | "set-aside" | "superseded";
-  rating: number;
-  /** How many other people said it is right. */
+  /** Votes for less votes against, each with its weight; one decimal. */
+  score: number;
+  /** How many people besides its author are for it. */
   agreements: number;
   /** The language it was translated from; null for a text of the corpus's own language. */
   from: string | null;
@@ -379,7 +375,7 @@ export interface SentenceResponse extends SentenceRow {
   language: string;
   /** Two before and two after, in the corpus's order. */
   neighbours: SentenceRow[];
-  /** The current one first, then by rating. */
+  /** The current one first, then by score. */
   versions: SentenceVersion[];
   /** Oldest first. */
   history: SentenceChange[];
@@ -394,19 +390,68 @@ export interface SentenceResponse extends SentenceRow {
   owner: string | null;
   closed: boolean;
   /** The votes of the account asked about (`voter=<did>`), oldest first. */
-  votes: (Pair & { source: string })[];
-  /** What the choice of each version would do, for that account; for a newcomer without `voter`. */
+  votes: AccountVote[];
+  /** What a vote for each version would do, for that account; for a newcomer without `voter`. */
   effects: VersionEffect[];
 }
 
-/** What becomes of the sentence if this version is chosen, everything else staying as it is. */
+/** A vote of one account; `uri`: its record, to delete it. Several may be about one text: the last one counts. */
+export interface AccountVote {
+  uri: string;
+  text: string;
+  vote: VoteSide;
+  /** The sentence as it was read. */
+  source: string;
+}
+
+/** What becomes of the sentence if this version gets the account's vote, the only one it then gives. */
 export interface VersionEffect {
   text: string;
   /** This version is then the one shown. */
   shown: boolean;
-  /** No other one waits any more. */
-  settled: boolean;
 }
+
+/** GET /corpora/work?language=&voter= : what is left to do in a language, by corpus. */
+export interface WorkResponse {
+  language: string;
+  /** Those open to this account. Their sums are the line "Any". */
+  corpora: { corpus: string; title: string; toWrite: number; toJudge: number }[];
+}
+
+export const JUDGE_ORDERS = ["mixed", "text"] as const;
+export type JudgeOrder = (typeof JUDGE_ORDERS)[number];
+
+/**
+ * GET /corpora/judge?language=&corpus=&voter=&level=&order=&after=&not= : a sentence to judge. Without
+ * `corpus`, from any; without `level`, of any difficulty. `not`: `corpus.address`, those just skipped.
+ * With `order=text`, the first one after `after`.
+ */
+export interface JudgeResponse {
+  next: { corpus: string; address: number; difficulty: number | null } | null;
+  /** How many there are to judge, this one included. */
+  left: number;
+}
+export const JUDGE_SKIP_LIMIT = 100;
+
+/** GET /corpora/written?author=&language=&before= : what an account wrote, the last first. */
+export interface WrittenResponse {
+  texts: {
+    uri: string;
+    corpus: string;
+    address: number;
+    language: string;
+    text: string;
+    at: string;
+    /** Null when it was refused: `reason` says why. */
+    version: Pick<SentenceVersion, "status" | "score"> | null;
+    reason?: ContributionRefusal;
+    /** The text shown now, when it is another one. */
+    shown: string | null;
+  }[];
+  /** Send it as `before` for the following ones; null at the end. */
+  next: number | null;
+}
+export const WRITTEN_PAGE = 50;
 
 /** What became of a record. */
 export interface ContributionStatus {

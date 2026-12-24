@@ -93,7 +93,7 @@ The page of a public corpus shows its languages, how complete each one is, and i
 Anyone with an account can translate a public corpus: open it, choose **Translate** next to your
 language, or type the language's name to add it when it is missing. Each translation is published on
 your own account, in public, under the licence of the corpus. A first translation shows at once, to
-verify. A new version of someone else's text shows once another person agrees with it.
+verify. When there are several versions, [votes](#votes-which-version-is-shown) decide which one shows.
 
 A plugin is **public** or **private**. The lessons of a public plugin can be read by anyone.
 
@@ -104,6 +104,39 @@ other certified sentence. The rule is:
 *what evaluates stays accessible, what teaches may be private*. Sentences measure levels and
 calibrate exercises, so they serve every learner; the lessons and media a teacher writes
 around them are theirs.
+
+## Votes: which version is shown
+
+Anyone with an account can vote **for** or **against** each version of a sentence, on as many versions as
+they like. Writing a version is already a vote for it. The **score** of a version is the sum of the votes
+for it, less the votes against it. The version with the highest score is shown, and used in exercises. A
+version below 0 is neither shown nor used, but it is kept, and later votes can bring it back.
+
+A vote weighs more when its author has shown a higher level in that language, in exercises:
+
+| Level | Weight of a vote |
+|---|---|
+| not settled yet | 1 |
+| 120 | 1 |
+| 300 | 4.6 |
+| 412 | 9.7 |
+| 500 | 16.8 |
+| 800 | 99 |
+| 1000 | 315 |
+
+The formula is 10 to the power of (level / {{VOTES.scale}}), minus 1. Four things to know:
+
+- **Your level counts once your progress is saved on your account**, from the [progress page](/progress), and
+  once exercises have settled it, which takes 15 to 60 of them for most people. Until then your votes weigh 1.
+- **The weight is fixed when Leksis receives the vote.** Playing afterwards does not change the votes you
+  already gave; to give one again with your present level, take it back first.
+- **Votes never change anyone's level.** Only exercises do.
+- **The texts that come with a corpus weigh 1**, like the vote of somebody whose level is not settled.
+
+The owner of a corpus can choose a version. It then stays ahead of those that existed at that moment, unless
+votes put it below 0.
+
+The app's own texts work the same way, its English included.
 
 ## Selling a plugin (later)
 

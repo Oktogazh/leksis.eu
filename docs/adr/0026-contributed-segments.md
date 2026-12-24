@@ -9,6 +9,8 @@
   other, its original staying in the entry; built with the dictionary's turn) and the 2026-12-21 rule that no
   sentence of a corpus can be read outside play.
 - **Carries out:** ADR-0022 §12 (translations are edges, one edition per language).
+- **Amended by:** ADR-0027 (24 December): the vote record of §2, all of §3 but its points 5 and 6, `standings` in
+  §7, and the interface's English, which a record can now correct.
 - **Supersedes, for corpora:** the rollout of `docs/design/weighted-voting.md`. Its formulas are kept.
 
 ## Decision
@@ -23,9 +25,9 @@ Screens, links, exercises and votes see the segment only.
 
 - **`eu.leksis.segment`**: a text, its language, the sentence it renders (`renders`), and the text it
   proposes to replace (`replaces`). Correcting is the same record in the sentence's own language.
-- **`eu.leksis.vote`**: the text preferred and the one it was compared with (`over`). Without `over` it says
+- **`eu.leksis.vote`** (*replaced by ADR-0027 §1*): the text preferred and the one it was compared with (`over`). Without `over` it says
   that the only version is right (*default*: something had to end "to verify" when nobody disagrees).
-- **One vote record per account and pair of versions** (*default*). Its key is worked out from the sentence and the
+- **One vote record per account and pair of versions** (*default; per version since ADR-0027*). Its key is worked out from the sentence and the
   two texts in either order (`voteKey`), so sending it again or changing it writes over the same record, and
   taking it back deletes it. Votes on versions settled earlier are left alone: they made the text shown.
 - **A sentence is named by corpus, number, and the text that was read.** The number survives a new import;
@@ -34,9 +36,12 @@ Screens, links, exercises and votes see the segment only.
   author cannot collect votes and then change what they were for. The same text written by a second person
   is their agreement with it.
 - One line, 2,000 characters at most. An interface text that loses a mark such as `{{count}}`, or adds one,
-  is refused. The interface's English is written in the code, and cannot be corrected by a record.
+  is refused. The interface's English can be corrected too (ADR-0027 §7).
 
 ### 3. Which version is shown
+
+**Points 1 to 4, and the two differences below, are replaced by ADR-0027:** versions no longer play games against each
+other, they have a score, and standings are gone.
 
 `apps/api/src/contributions/consensus.ts`, one pure function that replays the records in order.
 

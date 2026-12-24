@@ -4,35 +4,33 @@
   "defs": {
     "main": {
       "type": "record",
-      "description": "A preference between two versions of a sentence of a corpus, or, with a single version, the statement that it is right. Versions are quoted, not linked: a text changed after a vote does not keep it. An account has one record for the same two versions, whose key names the sentence and the pair: voting again writes over it. Of several, the latest counts; a vote for one's own version does not. Deleting the record withdraws the vote.",
+      "description": "A vote for or against one version of a sentence of a corpus. The version is quoted, not linked: a text changed after a vote does not keep it. An account has one record for each version, whose key names the sentence and the version: voting again writes over it. Of several, the latest counts. Writing a version (eu.leksis.segment) is already its author's vote for it. Deleting the record withdraws the vote. Records written before 24 December 2026 hold `preferred` and sometimes `over` instead of `text` and `vote`: they count as votes for the text preferred.",
       "key": "any",
       "record": {
         "type": "object",
-        "required": ["language", "renders", "preferred", "createdAt"],
+        "required": ["language", "renders", "text", "vote", "createdAt"],
         "properties": {
           "language": {
             "type": "string",
             "maxLength": 35,
-            "description": "BCP 47 tag of the language of the versions, in lowercase."
+            "description": "BCP 47 tag of the language of the version, in lowercase."
           },
           "renders": {
             "type": "ref",
             "ref": "eu.leksis.segment#sentence",
-            "description": "The sentence the versions render, as the voter read it."
+            "description": "The sentence the version renders, as the voter read it."
           },
-          "preferred": {
+          "text": {
             "type": "string",
             "minLength": 1,
             "maxLength": 20000,
             "maxGraphemes": 2000,
-            "description": "The text of the version preferred."
+            "description": "The text of the version voted on."
           },
-          "over": {
+          "vote": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 20000,
-            "maxGraphemes": 2000,
-            "description": "The text of the version it was compared with."
+            "enum": ["for", "against"],
+            "description": "For it, or against it."
           },
           "createdAt": {
             "type": "string",

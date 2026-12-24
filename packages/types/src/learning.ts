@@ -193,7 +193,7 @@ export interface LearnerLanguage {
   unconfirmed?: number;
 }
 
-/** `learners` document. Anonymous first (a session secret), a DID later (§9). */
+/** `learners` document: a browser's session, and its account once the learner agreed (ADR-0027). */
 export interface LearnerDoc {
   _key: string;
   secretHash: string;

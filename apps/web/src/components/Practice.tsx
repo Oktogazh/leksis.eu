@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalS
 import { useTranslation } from "react-i18next";
 import { practiceDate, practiceLevel, practiceStreak, practiceWeeks, shiftPracticeDate, type PracticeDay, type PracticeDays } from "@leksis/types";
 import { useLoginPrompt } from "../auth/LoginPrompt";
+import { unlinkAccount } from "../lib/account";
 import { choosePractice, chooseProgress, onPracticeChange, practiceView, withdrawPractice } from "../lib/practice";
 
 const usePractice = () => useSyncExternalStore(onPracticeChange, practiceView);
@@ -227,6 +228,7 @@ function Place({ onDone }: { onDone: () => void }) {
     setStep("removing");
     try {
       await withdrawPractice();
+      await unlinkAccount();
       setStep("idle");
       onDone();
     } catch (err) {

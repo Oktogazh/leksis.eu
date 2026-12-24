@@ -84,7 +84,7 @@ export function SentenceChoice({ sentence, focus = false, onChosen }: { sentence
     const e = details.effects.find((x) => x.text === v.text);
     if (!several) return t("choosing.effect.right");
     if (!e) return "";
-    if (v === current) return t(e.settled ? "choosing.effect.stays" : "choosing.effect.staysOpen");
+    if (v === current) return t("choosing.effect.stays");
     return t(e.shown ? "choosing.effect.replaces" : "choosing.effect.counts");
   };
 

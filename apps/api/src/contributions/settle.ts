@@ -1,6 +1,6 @@
-// From the records to what is shown (ADR-0026): reads what was said about some sentences, replays it
-// (`consensus.ts`) and brings `sentenceVersions`, `standings`, `segments`, `translations` and
-// `editions` in line. Running it again changes nothing, so it also repairs.
+// From the records to what is shown (ADR-0026, ADR-0027): reads what was said about some sentences, works
+// each out (`consensus.ts`) and brings `sentenceVersions`, `segments`, `translations` and `editions` in
+// line. Running it again changes nothing, so it also repairs.
 //
 // The firehose and an import may run at once, in two processes: each change takes
 // `sentenceVersions` for itself, and starts again when another one wrote first.
@@ -10,20 +10,20 @@ import { aql, type Database } from "arangojs";
 import {
   INTERFACE_CORPUS,
   interfaceTextProblem,
+  LEKSIS_SEGMENT_COLLECTION,
   neededIn,
   openVersions,
-  openVotes,
-  votesFor,
+  parseVoteRecord,
+  VOTES,
   type ContributionDoc,
   type ContributionRefusal,
-  type Pair,
   type SegmentDoc,
   type SentenceChange,
   type SentenceResponse,
   type SentenceVersion,
 } from "@leksis/types";
 import { editionKey, segmentKey, translationKey } from "../corpus/keys";
-import { replay, IMPORT, isWeighed, type Base, type Filed, type Outcome, type Ruling, type Sentence, type Vote } from "./consensus";
+import { IMPORT, tally, type Base, type Filed, type Outcome, type Ruling, type Sentence } from "./consensus";
 
 export type Query = <T>(q: ReturnType<typeof aql>) => Promise<T[]>;
 
@@ -40,7 +40,8 @@ export interface SentenceDoc extends Place {
   _key: string;
   filed: Filed[];
   rulings: (Ruling & { by: string })[];
-  weighed: boolean;
+  /** The level of those who judged the text shown (`votersDifficulty`). */
+  difficulty: number | null;
   versions: SentenceVersion[];
   history: SentenceChange[];
   refused: Record<string, ContributionRefusal>;
@@ -49,7 +50,7 @@ export interface SentenceDoc extends Place {
 
 export const direct = (db: Database): Query => async <T>(q: ReturnType<typeof aql>) => (await db.query(q)).all() as Promise<T[]>;
 
-const WRITTEN = ["contributions", "segments", "translations", "editions", "corpora", "standings"];
+const WRITTEN = ["contributions", "segments", "translations", "editions", "corpora"];
 
 /** One change of the contributions at a time. Conflicts with other writers start it again. */
 export async function change<T>(db: Database, f: (query: Query) => Promise<T>): Promise<T> {
@@ -75,6 +76,7 @@ export async function change<T>(db: Database, f: (query: Query) => Promise<T>): 
 export interface SourceSentence {
   address: number;
   segment: string;
+  text: string;
   label: string | null;
   tags: string[] | null;
 }
@@ -94,7 +96,7 @@ export async function corpusSentences(db: Database, query: Query, corpus: string
     FOR a IN ATTRIBUTES(rows)
       LET s = DOCUMENT("segments", rows[a].segment)
       SORT TO_NUMBER(a)
-      RETURN { address: TO_NUMBER(a), segment: rows[a].segment, label: s.origin.label, tags: s.tags }`);
+      RETURN { address: TO_NUMBER(a), segment: rows[a].segment, text: s.text, label: s.origin.label, tags: s.tags }`);
   kept.set(corpus, { rev, sentences });
   return sentences;
 }
@@ -136,7 +138,7 @@ async function filedNow(query: Query, p: Place): Promise<Filed[]> {
 
 const blank = async (query: Query, p: Place): Promise<SentenceDoc> => ({
   _key: sentenceKey(p), corpus: p.corpus, language: p.language, address: p.address, filed: await filedNow(query, p), rulings: [],
-  weighed: false, versions: [], history: [], refused: {}, updatedAt: new Date().toISOString(),
+  difficulty: null, versions: [], history: [], refused: {}, updatedAt: new Date().toISOString(),
 });
 
 /** The document of a sentence, begun from what the files hold when nobody had touched it. */
@@ -148,11 +150,28 @@ async function openSentence(query: Query, p: Place): Promise<void> {
 const baseOf = (language: string, renders: { language: string; text: string }): Base | null =>
   renders.language === language ? null : { language: renders.language, text: renders.text };
 
-/** Everything said about these sentences, ready to replay. */
+/**
+ * The level of an account in a language, as its exercises settled it; null as long as they have not.
+ * Read from the learner session it said was its own (`/learn/me/account`), the one last used: a level
+ * the server rated itself, never the one an account's public record claims.
+ */
+export async function levelOf(query: Query, did: string, language: string): Promise<number | null> {
+  const [level] = await query<number>(aql`
+    FOR l IN learners
+      FILTER l.did == ${did}
+      LET st = l.languages[${language}]
+      FILTER st.plays > 0 AND st.lastPlayedAt != null AND !(st.unconfirmed > 0) AND st.rating.rd <= ${VOTES.settledRd}
+      SORT st.lastPlayedAt DESC, l._key
+      LIMIT 1
+      RETURN ROUND(st.rating.r)`);
+  return level ?? null;
+}
+
+/** Everything said about these sentences, ready to work out. */
 async function gather(query: Query, docs: SentenceDoc[], infos: Map<string, CorpusInfo>): Promise<Sentence[]> {
-  const records = await query<Required<Pick<ContributionDoc, "uri" | "did" | "at" | "sentence" | "record">>>(aql`
+  const records = await query<Required<Pick<ContributionDoc, "uri" | "did" | "at" | "sentence" | "record">> & Pick<ContributionDoc, "level">>(aql`
     FOR c IN contributions FILTER c.sentence IN ${docs.map((d) => d._key)}
-      RETURN KEEP(c, "uri", "did", "at", "sentence", "record")`);
+      RETURN KEEP(c, "uri", "did", "at", "sentence", "record", "level")`);
   const by = groups(records, (r) => r.sentence);
 
   // The app's own texts: a translation must keep the marks the code fills in.
@@ -175,31 +194,39 @@ async function gather(query: Query, docs: SentenceDoc[], infos: Map<string, Corp
 
   return docs.map((d) => {
     const info = infos.get(d.corpus)!;
+    const code = d.corpus === INTERFACE_CORPUS && d.language === info.sourceLanguage;
     return {
       key: d._key,
       owner: info.owner,
+      ...(code && { code }),
       closed: (at) => isClosed(info, at),
       refuse: (text) => {
         if ((texts.get(segmentKey(d.corpus, d.language, d.address, text)) ?? text) !== text) return "invalid";
         if (d.corpus !== INTERFACE_CORPUS || !interfaceTexts) return null;
-        if (d.language === info.sourceLanguage) return "source-in-code";
         const label = interfaceTexts.labels.get(d.address);
-        return label !== undefined && interfaceTextProblem(interfaceTexts.english, label, text, d.language) ? "placeholders" : null;
+        if (label === undefined) return null;
+        // The app's English is held to what its code says, not to a correction of it.
+        const own = code ? d.filed.at(-1)?.text : undefined;
+        const english = own === undefined ? interfaceTexts.english : { ...interfaceTexts.english, [label]: own };
+        return interfaceTextProblem(english, label, text, d.language) ? "placeholders" : null;
       },
       filed: d.filed,
       rulings: d.rulings,
-      records: (by.get(d._key) ?? []).map(({ uri, did, at, record: r }) =>
-        "preferred" in r
-          ? { kind: "vote", uri, did, at, preferred: r.preferred, over: r.over ?? null, base: baseOf(d.language, r.renders), source: r.renders.text }
-          : { kind: "segment", uri, did, at, text: r.text, replaces: r.replaces ?? null, base: baseOf(d.language, r.renders) }),
+      records: (by.get(d._key) ?? []).flatMap(({ uri, did, at, level = null, record: r }): Sentence["records"] => {
+        const base = baseOf(d.language, r.renders);
+        if (r.$type === LEKSIS_SEGMENT_COLLECTION) return [{ kind: "segment", uri, did, at, level, text: r.text, replaces: r.replaces ?? null, base }];
+        // Former votes are kept as they came.
+        const v = parseVoteRecord(r);
+        return v ? [{ kind: "vote", uri, did, at, level, text: v.text, side: v.vote === "for" ? 1 : -1, base, source: v.renders.text }] : [];
+      }),
     };
   });
 }
 
 /**
- * What an account said about a sentence, and what each of its possible choices would do: they are
- * tried with the rules themselves, on this sentence alone, everyone keeping their present standing.
- * Without an account, for a newcomer. `source`: the sentence as it is read. Writes nothing.
+ * What an account said about a sentence, and what its vote for each version would do: tried with the
+ * rules themselves, as the only vote for one it then gives. Without an account, for a newcomer.
+ * `source`: the sentence as it is read. Writes nothing.
  */
 export async function foresee(db: Database, info: CorpusInfo, p: Place, source: Base, voter: string | null): Promise<Pick<SentenceResponse, "votes" | "effects">> {
   const query = direct(db);
@@ -207,32 +234,23 @@ export async function foresee(db: Database, info: CorpusInfo, p: Place, source: 
   // Nothing to say about a sentence without a text.
   const [sentence] = await gather(query, [doc ?? (await blank(query, p))], new Map([[p.corpus, info]]));
   const did = voter ?? "did:none";
-  const mine = sentence!.records
-    .flatMap((r) => (r.kind === "vote" && r.did === did ? [{ uri: r.uri, at: r.at, preferred: r.preferred, ...(r.over !== null && { over: r.over }), source: r.source }] : []))
-    .sort((a, b) => a.at - b.at || (a.uri < b.uri ? -1 : 1));
-  const votes = mine.map(({ preferred, over, source }) => ({ preferred, ...(over !== undefined && { over }), source: source ?? "" }));
+  const mine = sentence!.records.flatMap((r) => (r.kind === "vote" && r.did === did ? [r] : [])).sort((a, b) => a.at - b.at || (a.uri < b.uri ? -1 : 1));
+  const votes = mine.map(({ uri, text, side, source: read }) => ({ uri, text, vote: side > 0 ? ("for" as const) : ("against" as const), source: read ?? "" }));
   if (isClosed(info) && info.owner !== did) return { votes, effects: [] };
 
-  const people = [...new Set([did, ...sentence!.records.map((r) => r.did)])];
-  const known = new Map((await query<[string, number]>(aql`
-    FOR s IN standings FILTER s._key IN ${people.map((d) => contributionKey(`${p.language}:${d}`))} RETURN [s.did, s.rating]`)));
-  const now = replay([sentence!], known).outcomes.get(sentence!.key)!;
+  const level = voter === null ? null : await levelOf(query, did, p.language);
   const at = Math.max(Date.now(), ...sentence!.records.map((r) => r.at + 1), ...sentence!.rulings.map((r) => r.at + 1));
-  // Each is worked out anew, so only for the first ones: the current version, and those nearest to it.
-  const effects = openVersions(now.versions).slice(0, MAX_EFFECTS).filter((v) => !v.authors.includes(did)).map(({ text }) => {
-    const chosen = votesFor(now.versions, text);
-    const dropped = new Set([...openVotes(now.versions, mine), ...mine.filter((m) => chosen.some((c) => samePair(c, m)))].map((m) => m.uri));
-    const records = [
-      ...sentence!.records.filter((r) => !dropped.has(r.uri)),
-      ...chosen.map((c, i): Vote => ({ kind: "vote", uri: `at://new/${i}`, did, at, preferred: c.preferred, over: c.over ?? null, base: baseOf(p.language, source), source: source.text })),
-    ];
-    const then = replay([{ ...sentence!, records }], known).outcomes.get(sentence!.key)!;
-    return { text, shown: then.current?.text === text, settled: !then.disputed };
+  const base = baseOf(p.language, source);
+  // Each is worked out anew, so only for the first ones.
+  const open = openVersions(tally(sentence!).versions).slice(0, MAX_EFFECTS);
+  const effects = open.filter((v) => !v.authors.includes(did)).map(({ text }) => {
+    const others = sentence!.records.filter((r) => !(r.kind === "vote" && r.did === did && (r.text === text || (r.side > 0 && open.some((v) => v.text === r.text)))));
+    const then = tally({ ...sentence!, records: [...others, { kind: "vote", uri: "at://new", did, at, level, text, side: 1, base, source: source.text }] });
+    return { text, shown: then.current?.text === text };
   });
   return { votes, effects };
 }
 const MAX_EFFECTS = 10;
-const samePair = (a: Pair, b: Pair) => [a.preferred, a.over ?? ""].sort().join("\n") === [b.preferred, b.over ?? ""].sort().join("\n");
 
 /** The texts shown now at some addresses of a corpus: `language:address` → the segment. */
 async function shownTexts(query: Query, corpus: string, languages: string[], addresses: number[]): Promise<Map<string, { key: string; text: string }>> {
@@ -253,6 +271,10 @@ async function apply(query: Query, info: CorpusInfo, d: SentenceDoc, sentence: S
   const { corpus, language, address } = d;
   const cur = out.current;
   const curKey = cur && segmentKey(corpus, language, address, cur.text);
+  // In the corpus's own language, a sentence whose every version is below 0 keeps its line: the others
+  // are read from it, and it can still be voted on. It is no longer used in exercises.
+  const kept = cur ?? (language === info.sourceLanguage ? (out.versions[0] ?? null) : null);
+  const keptKey = kept && segmentKey(corpus, language, address, kept.text);
   const baseLanguages = [...new Set([info.sourceLanguage, ...out.versions.flatMap((v) => (v.base ? [v.base.language] : []))])].filter((l) => l !== language);
   const shown = await shownTexts(query, corpus, [language, ...baseLanguages], [address]);
   const before = shown.get(`${language}:${address}`)?.key ?? null;
@@ -313,13 +335,14 @@ async function apply(query: Query, info: CorpusInfo, d: SentenceDoc, sentence: S
 
   // The edition's line.
   const untouched = !sentence.records.length && !sentence.rulings.length;
-  const old = cur ? outdated(cur.base) : false;
-  const row = cur && curKey ? {
+  const old = kept ? outdated(kept.base) : false;
+  const row = kept ? {
     state: out.verified && !old ? "translated" : "to-verify",
-    segment: curKey,
-    from: from(cur.base),
+    segment: keptKey,
+    from: from(kept.base),
     ...(old && { outdated: true }),
-    ...(untouched && old && cur.filedVerified && { was: "translated" }),
+    ...(untouched && old && out.verified && { was: "translated" }),
+    ...(!cur && { rejected: true }),
     ...(!untouched && { contributed: true }),
     ...(out.disputed && { disputed: true }),
   } : null;
@@ -333,10 +356,10 @@ async function apply(query: Query, info: CorpusInfo, d: SentenceDoc, sentence: S
   else {
     const doc: SentenceDoc = {
       ...d,
-      weighed: isWeighed(sentence),
+      difficulty: out.difficulty,
       versions: out.versions.map((v) => ({
-        text: v.text, authors: v.authors, uri: v.uri, createdAt: iso(v.at), status: v.status, rating: Math.round(v.rating * 10) / 10,
-        agreements: v.agreed.size, from: from(v.base), outdated: outdated(v.base),
+        text: v.text, authors: v.authors, uri: v.uri, createdAt: iso(v.at), status: v.status, score: v.score,
+        agreements: v.agreements, from: from(v.base), outdated: outdated(v.base),
       })),
       history: out.history.map((h) => ({ ...h, at: iso(h.at) })),
       refused: Object.fromEntries([...out.refused].map(([uri, reason]) => [contributionKey(uri), reason])),
@@ -344,7 +367,7 @@ async function apply(query: Query, info: CorpusInfo, d: SentenceDoc, sentence: S
     };
     await query(aql`REPLACE ${d._key} WITH ${doc} IN sentenceVersions`);
   }
-  return before === curKey ? "same" : before === null ? "first" : "changed";
+  return before === keptKey ? "same" : before === null ? "first" : "changed";
 }
 
 /** Count an edition again: what is translated, among what this language needs. */
@@ -434,13 +457,7 @@ const groups = <T>(list: readonly T[], by: (x: T) => string): Map<string, T[]> =
  */
 export async function settle(db: Database, query: Query, language: string, places: readonly Place[], { cascade = true, imported = false } = {}): Promise<void> {
   const keys = places.map(sentenceKey);
-  // A vote moves standings, and those weigh on every other sentence of the language with votes.
-  const docs = await query<SentenceDoc>(aql`
-    LET asked = (FOR v IN sentenceVersions FILTER v._key IN ${keys} RETURN v)
-    LET said = (FOR c IN contributions FILTER c.sentence IN ${keys}
-      COLLECT s = c.sentence AGGREGATE people = COUNT_DISTINCT(c.did), votes = MAX(c.record.preferred != null) RETURN people > 1 OR votes)
-    LET weighed = (true NOT IN said AND LENGTH(asked[* FILTER CURRENT.weighed]) == 0) ? [] : (FOR v IN sentenceVersions FILTER v.language == ${language} AND v.weighed == true AND v._key NOT IN ${keys} RETURN v)
-    FOR v IN APPEND(asked, weighed) RETURN UNSET(v, "_id", "_rev")`);
+  const docs = await query<SentenceDoc>(aql`FOR v IN sentenceVersions FILTER v._key IN ${keys} RETURN UNSET(v, "_id", "_rev")`);
   const infos = new Map<string, CorpusInfo>();
   for (const corpus of new Set(docs.map((d) => d.corpus))) {
     const info = await corpusInfo(query, corpus);
@@ -449,26 +466,15 @@ export async function settle(db: Database, query: Query, language: string, place
   const known = docs.filter((d) => infos.has(d.corpus));
   if (!known.length) return;
   const sentences = await gather(query, known, infos);
-  const { outcomes, standings } = replay(sentences);
 
   const changed = new Map<string, { any: number[]; carried: number[] }>();
   for (const [i, d] of known.entries()) {
-    const out = outcomes.get(d._key)!;
-    // Only what this change touched: the others keep what they show, unless a standing moved it.
-    const same = !keys.includes(d._key) &&
-      JSON.stringify(d.versions.map((v) => [v.text, v.status, v.rating])) ===
-      JSON.stringify(out.versions.map((v) => [v.text, v.status, Math.round(v.rating * 10) / 10]));
-    if (same) continue;
+    const out = tally(sentences[i]!);
     const moved = await apply(query, infos.get(d.corpus)!, d, sentences[i]!, out);
     const list = changed.get(d.corpus) ?? { any: [], carried: [] };
     changed.set(d.corpus, list);
     if (moved !== "same") list.any.push(d.address);
     if (moved === "changed" || (imported && out.current && !out.current.authors.includes(IMPORT))) list.carried.push(d.address);
-  }
-  if (sentences.some(isWeighed) || known.some((d) => d.weighed)) {
-    const rows = [...standings].map(([did, rating]) => ({ _key: contributionKey(`${language}:${did}`), language, did, rating: Math.round(rating * 10) / 10 }));
-    await query(aql`FOR s IN standings FILTER s.language == ${language} AND s._key NOT IN ${rows.map((r) => r._key)} REMOVE s IN standings`);
-    await query(aql`FOR s IN ${rows} INSERT s INTO standings OPTIONS { overwriteMode: "replace" }`);
   }
   for (const [corpus, { any, carried }] of changed) {
     await recount(db, query, corpus, language, infos.get(corpus)!.sourceLanguage);

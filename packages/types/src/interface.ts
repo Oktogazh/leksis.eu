@@ -5,7 +5,7 @@
 /** The corpus whose addresses are the app's texts; a segment's label is its i18n key. */
 export const INTERFACE_CORPUS = "leksis-interface";
 
-/** The language the app is written in: bundled with it, never fetched. */
+/** The language the app is written in: bundled with it. Only what people corrected in it is fetched. */
 export const INTERFACE_SOURCE = "en";
 
 /**
@@ -33,6 +33,8 @@ export interface InterfaceResponse {
   languages: InterfaceLanguage[];
   /** i18n key → text in the language asked for. Empty when it has none, and for English. */
   texts: Record<string, string>;
+  /** i18n key → the app's English where people corrected it. Absent from an API older than v0.41.0. */
+  english?: Record<string, string>;
 }
 
 // ---- plural forms ------------------------------------------------------------------------------

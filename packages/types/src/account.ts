@@ -36,5 +36,7 @@ export const ACCOUNT_METHODS = {
   /** GET /corpora/:corpus/sentences/:address/comments with the hidden ones, and PUT /corpora/:corpus/comments/hidden: the same. */
   getComments: "eu.leksis.corpus.getComments",
   hideComment: "eu.leksis.corpus.hideComment",
+  /** PUT /learn/me/account: this browser's learner session is the account's. */
+  linkLearner: "eu.leksis.learn.linkAccount",
 } as const;
 export type AccountMethod = (typeof ACCOUNT_METHODS)[keyof typeof ACCOUNT_METHODS];

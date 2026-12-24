@@ -6,10 +6,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  checkGap, chooseGap, gapStart, inRange, isRejected, LEARNER_SESSION_HEADER, learnerTarget, LEARNING_SETTINGS as S,
+  ACCOUNT_METHODS, checkGap, chooseGap, gapStart, inRange, isRejected, LEARNER_SESSION_HEADER, learnerTarget, LEARNING_SETTINGS as S,
   CONTEST_REASONS, type AttemptDoc, type AttemptResponse, type ContestResponse, type CorpusLine, type RatingHistoryResponse, type LearnerView, type ExerciseDoc, type LearnerSessionResponse, type NextItemResponse,
 } from "@leksis/types";
 import { aql, Database } from "arangojs";
+import { AccountError, type AccountVerifier } from "../account/verify";
+import { levelOf } from "../contributions/settle";
 import { writeCorpus } from "../corpus/import";
 import { ensureCorpusCollections } from "../corpus/schema";
 import { maskId } from "./masks";
@@ -255,5 +257,41 @@ test("rounds through the routes, on a small and a large corpus", { skip: !proces
     assert.deepEqual([languages.fr!.rating.r, languages["fr-ca"]!.rating.r], [300, 200]);
     for (const [language, r] of [["fr", 300], ["fr-ca", 200]] as const)
       assert.equal((await call<NextItemResponse>(secret, "GET", `/next?language=${language}`)).learner.rating.r, r);
+  });
+
+  await t.test("a session belongs to an account that says so, and its levels weigh in one account's votes only", async () => {
+    const [ana, bob] = ["b", "c"].map((c) => `did:plc:${c.repeat(24)}`) as [string, string];
+    // Stands in for the signature check, which has its own tests.
+    const accounts = { verify: async (word: string | undefined, method: string) => {
+      if (method !== ACCOUNT_METHODS.linkLearner || !word) throw new AccountError(401, "no");
+      return word;
+    } } as unknown as AccountVerifier;
+    const own = learnRoutes(db, { unlimited: true, accounts });
+    const { secret, learner } = await call<LearnerSessionResponse>("", "POST", "/sessions");
+    const ask = async (verb: string, word?: string, as = secret) => own.request("/me/account", { method: verb, headers: { [LEARNER_SESSION_HEADER]: as, ...(word && { authorization: word }) } });
+    const query: Parameters<typeof levelOf>[0] = async <T,>(q: Parameters<Parameters<typeof levelOf>[0]>[0]) => (await db.query<T>(q)).all();
+    const level = (did: string) => levelOf(query, did, "fr");
+    await db.collection("learners").update(learner, { languages: { fr: { rating: { r: 640.4, rd: 90, vol: 0.06 }, plays: 40, lastPlayedAt: "2026-12-24T00:00:00.000Z", recent: [] } } });
+    assert.equal(await level(ana), null);
+    assert.equal((await ask("PUT")).status, 401);
+    assert.equal(((await (await ask("PUT", ana)).json()) as LearnerView).did, ana);
+    assert.equal(await level(ana), 640);
+    await ask("PUT", ana);
+    assert.equal(await level(ana), 640, "said again: nothing changes");
+    // Lent to another account: to confirm again by exercises.
+    await ask("PUT", bob);
+    assert.deepEqual([await level(ana), await level(bob)], [null, null]);
+    const [st] = await query<{ unconfirmed: number; rating: { r: number }; plays: number }>(aql`RETURN DOCUMENT("learners", ${learner}).languages.fr`);
+    assert.deepEqual([st!.unconfirmed, st!.rating.r, st!.plays], [S.confirmRounds, 640.4, 40], "the level itself is kept");
+    // Detached, on every device, and it does not come back settled either.
+    await db.collection("learners").update(learner, { languages: { fr: { unconfirmed: 0 } } });
+    assert.equal(await level(bob), 640);
+    const other = await call<LearnerSessionResponse>("", "POST", "/sessions");
+    await ask("PUT", bob, other.secret);
+    assert.equal(((await (await ask("DELETE", undefined, other.secret)).json()) as LearnerView).did, null);
+    assert.equal(await level(bob), null);
+    await ask("PUT", ana);
+    assert.equal(await level(ana), null);
+    assert.equal((await app.request("/me/account", { method: "PUT", headers: { [LEARNER_SESSION_HEADER]: secret } })).status, 404, "without a verifier, no such route");
   });
 });

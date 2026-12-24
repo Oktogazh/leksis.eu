@@ -44,14 +44,14 @@ const settle = async () => {
   await T.send();
 };
 const version = (text: string, author: string, status: SentenceVersion["status"]): SentenceVersion =>
-  ({ text, authors: [author], uri: null, createdAt: "2026-12-23T00:00:00Z", status, rating: 1000, agreements: 0, from: "en", outdated: false });
+  ({ text, authors: [author], uri: null, createdAt: "2026-12-23T00:00:00Z", status, score: 1, agreements: 0, from: "en", outdated: false });
 const sentence = (versions: SentenceVersion[], over: Partial<SentenceResponse> = {}): SentenceResponse => ({
   address: 1, label: null, source: { language: "en", text: "Dog." }, text: versions[0]!.text, state: "to-verify", outdated: false, disputed: versions.length > 1,
   corpus: "inv", language: "gv", neighbours: [], versions, history: [], others: [], sourceLanguage: "en", licence: null, owner: null, closed: false, votes: [], effects: [], ...over,
 });
 const two = sentence([version("A", ANA, "current"), version("B", BOB, "waiting")]);
 const own = () => T.ownVotes("inv", "gv", 1);
-const held = () => [...pds.records.values()].map((r) => [r.record.preferred, r.record.over]);
+const held = () => [...pds.records.values()].map((r) => [r.record.text, r.record.vote]);
 
 beforeEach(() => {
   stored.set("leksis.translations.v1", "{}");
@@ -65,7 +65,7 @@ test("a choice shows at once, is written once, and two quick ones leave the last
   assert.equal(C.presentChoice(two, own()), "B", "before anything is written");
   C.choose(two, own(), "A");
   await settle();
-  assert.deepEqual(held(), [["A", "B"]]);
+  assert.deepEqual(held(), [["A", "for"]], "the first one was withdrawn");
   assert.ok([...pds.records.values()].every((r) => parseVoteRecord(r.record)));
   assert.match([...pds.records.keys()][0]!, /^did:plc:cat\/inv\.gv\.1\.[a-z0-9]+$/);
   C.choose(two, own(), "A");
@@ -130,19 +130,38 @@ test("what is offered: every open version, or the only one if it is someone else
   assert.deepEqual([texts(verified, CAT), texts(verified, CAT, "A")], [[], ["A"]], "a choice made can be taken back");
   assert.equal(C.ASK_WHICH_IS_BETTER, false, "switched off");
   assert.deepEqual([C.worthAsking(two, CAT, []), C.worthAsking(two, ANA, []), C.worthAsking(one, CAT, []), C.worthAsking({ ...two, closed: true }, CAT, [])], [true, false, false, false]);
-  assert.equal(C.worthAsking({ ...two, votes: [{ preferred: "A", over: "B", source: "Dog." }] }, CAT, []), false, "answered already");
+  assert.equal(C.worthAsking({ ...two, votes: [{ uri: "at://x/eu.leksis.vote/k", text: "A", vote: "for", source: "Dog." }] }, CAT, []), false, "answered already");
 });
 
-test("a new choice leaves alone the votes that settled an earlier one", async () => {
-  // B is shown because of the vote B over A; C came since.
-  const d = sentence([version("B", BOB, "current"), version("C", ANA, "waiting"), version("A", ANA, "set-aside")], { votes: [{ preferred: "B", over: "A", source: "Dog." }] });
-  assert.equal(C.presentChoice(d, []), null, "asked again");
-  C.choose(d, [], "C");
-  assert.deepEqual(own().map((x) => [x.record.preferred, x.record.over, x.remove === true]), [["C", "B", false]]);
-  const settledOne = sentence([d.versions[0]!, d.versions[2]!], { votes: d.votes });
-  stored.set("leksis.translations.v1", "{}");
-  C.withdraw(settledOne, []);
-  assert.deepEqual(own().map((x) => [x.key, x.remove]), [[voteKey({ language: "gv", renders: { corpus: "inv", address: 1, language: "en", text: "Dog." }, preferred: "B", over: "A" }), true]]);
+test("a new choice takes the place of the former one, whatever the key of its record", async () => {
+  // Written before v0.41.0, when a vote named two versions.
+  const votes = [{ uri: "at://did:plc:cat/eu.leksis.vote/inv.gv.1.pair", text: "B", vote: "for" as const, source: "Dog." }];
+  const d = sentence([version("B", BOB, "current"), version("A", ANA, "waiting")], { votes });
+  assert.equal(C.presentChoice(d, []), "B");
+  C.choose(d, [], "A");
+  const key = voteKey({ language: "gv", renders: { corpus: "inv", address: 1, language: "en", text: "Dog." }, text: "A" });
+  assert.deepEqual(own().map((x) => [x.key, x.record.text, x.remove === true]), [["inv.gv.1.pair", "B", true], [key, "A", false]]);
+  assert.equal(C.presentChoice(d, own()), "A");
+  C.withdraw(d, own());
+  assert.equal(C.presentChoice(d, own()), null);
+  await settle();
+  assert.deepEqual(held(), []);
+});
+
+test("votes against, and votes on versions set aside, are left alone by a choice", () => {
+  const vote = (text: string, side: "for" | "against", key: string) => ({ uri: `at://did:plc:cat/eu.leksis.vote/${key}`, text, vote: side, source: "Dog." });
+  const d = sentence([version("A", ANA, "current"), version("B", BOB, "waiting"), version("Z", BOB, "set-aside")], { votes: [vote("A", "against", "k1"), vote("Z", "for", "k2")] });
+  assert.equal(C.presentChoice(d, []), null);
+  C.choose(d, [], "B");
+  assert.deepEqual(own().map((x) => [x.record.text, x.record.vote, x.remove === true]), [["B", "for", false]]);
+});
+
+test("a vote kept in the browser in its former shape is sent as a vote for the text it preferred", async () => {
+  const record = { $type: "eu.leksis.vote", language: "gv", renders: { corpus: "inv", address: 1, language: "en", text: "Dog." }, preferred: "B", over: "A", createdAt: "2026-12-23T00:00:00.000Z" };
+  stored.set("leksis.translations.v1", JSON.stringify({ votes: [{ id: "x", did: CAT, key: "inv.gv.1.pair", record, state: "waiting", at: 1 }] }));
+  assert.equal(C.presentChoice(two, own()), "B");
+  await settle();
+  assert.deepEqual(held(), [["B", "for"]]);
 });
 
 test("the difference between two versions, by words", () => {

@@ -579,7 +579,7 @@
       "writeFailed": "Some records could not be deleted. The ones that were are gone; reload to see what is left."
     },
     "consequenceSentence": "Sentences: your text leaves the corpus. The one it had replaced shows again, if there was one.",
-    "consequenceVote": "Choices: they no longer count between two versions of a sentence.",
+    "consequenceVote": "Votes: they no longer count in the score of a version.",
     "consequenceComment": "Comments: they are no longer shown under their sentence."
   },
   "repoFeed": {
@@ -597,11 +597,11 @@
     "showMore": "Show {{count}} more",
     "showMore_one": "Show {{count}} more",
     "filterSentences": "Sentences",
-    "filterVotes": "Choices",
+    "filterVotes": "Votes",
     "translationOf": "translation of “{{text}}”",
     "correctionOf": "correction of “{{text}}”",
-    "preferredTo": "preferred to “{{text}}”",
-    "agreed": "found right",
+    "voteFor": "vote for this text",
+    "voteAgainst": "vote against this text",
     "filterComments": "Comments",
     "comment": "A comment",
     "commentOn": "about “{{text}}”"
@@ -1214,7 +1214,7 @@
     "legendFull": "A recording listened to in full",
     "ask": {
       "title": "Save your progress on your account?",
-      "text": "Your levels, your courses and your practice days are in this browser only. Saved on your account, they follow you to your other devices.",
+      "text": "Your levels, your courses and your practice days are in this browser only. Saved on your account, they follow you to your other devices, and your votes on translations weigh by your levels.",
       "public": "What is saved there is public: anyone could see your level in each language you play, hidden ones included, your courses, the lessons you opened, listened to or finished, which days you practised and how many exercises you answered.",
       "devices": "Anyone could also see how many devices you play on, and how many exercises you did on each.",
       "agree": "Save on my account",
@@ -1222,7 +1222,7 @@
     },
     "askMore": {
       "title": "Save your levels and courses on your account too?",
-      "text": "Your account keeps your practice days only. With your levels, your courses and your finished lessons, you go on from where you were on your other devices.",
+      "text": "Your account keeps your practice days only. With your levels, your courses and your finished lessons, you go on from where you were on your other devices, and your votes on translations weigh by your levels.",
       "public": "What is saved there is public: anyone could see your level in each language you play, hidden ones included, your courses and the lessons you finished."
     },
     "place": {
@@ -1570,7 +1570,7 @@
     "edit": "Edit",
     "saving": "Saving…",
     "saved": "Saved:",
-    "savedProposal": "Saved, shown once someone else agrees:",
+    "savedProposal": "Saved, shown once its score is the highest:",
     "keys": "Enter: save and next · Alt + ↓: skip · Alt + ↑: previous sentence",
     "progress": "{{done}} of {{total}} sentences",
     "reached_one": "{{count}} translated!",
@@ -1604,7 +1604,6 @@
     "refused": {
       "closed": "This corpus is closed to changes for now.",
       "placeholders": "Not accepted: a mark between double braces is missing, or is one too many.",
-      "source-in-code": "The app’s English is written in its code, and is not corrected here.",
       "unknown-sentence": "This sentence is no longer in the corpus.",
       "other": "Leksis did not accept this text."
     },
@@ -1623,7 +1622,7 @@
     "stateLabel": "Translation:",
     "state": {
       "yours": "Yours",
-      "proposed": "Your proposal waits until someone else agrees",
+      "proposed": "Your proposal is shown once its score is the highest",
       "outdated": "To verify again: the original changed",
       "disputed": "Several versions",
       "to-verify": "To verify",
@@ -1652,7 +1651,7 @@
     "proposed": "Proposed",
     "prefer": "I prefer this one",
     "right": "This is right",
-    "own": "You wrote this one.",
+    "own": "You wrote this one: that already counts as your vote for it.",
     "chosen": "Your choice",
     "chosenRight": "You said this is right",
     "yourChoice": "Your choice:",
@@ -1661,10 +1660,9 @@
     "write": "Write another",
     "effect": {
       "right": "One agreement is enough: it will no longer be “to verify”.",
-      "stays": "It will stay the one shown, and the choice will be settled.",
-      "staysOpen": "It will stay the one shown, and the other can still be chosen.",
-      "replaces": "Your choice is enough: it will be shown instead of the other one.",
-      "counts": "Your choice will count, and someone else must agree before it is shown."
+      "stays": "It will stay the one shown, as long as no other has a higher score.",
+      "replaces": "Your vote is enough: it will be shown instead of the other one.",
+      "counts": "Your vote will raise its score, but the other one is still higher."
     },
     "settle": "Settle for this one (owner)",
     "settleError": "This could not be settled: {{message}}",
@@ -1673,7 +1671,6 @@
     "loggedOut": "Your choice is kept in this browser: log in to publish it.",
     "unclaimed": "A choice was made on this browser without an account.",
     "refused": {
-      "own-version": "This text is yours: someone else must agree with it.",
       "unknown-version": "This text was withdrawn by its author.",
       "other": "Leksis did not accept this choice."
     },
@@ -1685,14 +1682,14 @@
     "because": {
       "first": "The text shown is the first one that was written.",
       "own": "The text shown replaced an earlier one by the same person.",
-      "agreed": "The text shown is the one others preferred.",
+      "agreed": "The text shown is the one with the highest score.",
       "owner": "The text shown was chosen by the owner of the corpus.",
       "import": "The text shown comes with the corpus."
     },
     "why": {
       "first": "first text",
       "own": "replaced their own",
-      "agreed": "preferred by others",
+      "agreed": "highest score",
       "owner": "chosen by the owner",
       "import": "came with the corpus"
     },

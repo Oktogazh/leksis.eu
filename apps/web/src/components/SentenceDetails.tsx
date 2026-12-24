@@ -38,14 +38,13 @@ export function SentenceDetails({ corpus, language, row, sentence, choosing }: {
   const [correcting, setCorrecting] = useState(false);
 
   const state = stateOf(row, corpus, language);
-  const inCode = corpus === INTERFACE_CORPUS && row.source.language === details?.sourceLanguage;
   return (
     <section aria-label={t("translating.more")} className="mt-4 rounded-2xl border bg-surface p-5">
       <p className="text-sm text-content">
         <span className="text-content-muted">{t("translating.stateLabel")}</span> <span className={`font-medium ${state.tone}`}>{state.label}</span>
       </p>
       {row.label && <p className="mt-1 break-words text-xs text-content-subtle">{t(corpus === INTERFACE_CORPUS ? "translating.interfaceKey" : "translating.origin", { label: row.label })}</p>}
-      {details && !inCode && (
+      {details && (
         <button type="button" onClick={() => setCorrecting(true)} className="mt-2 text-sm text-primary hover:underline">
           {t("choosing.correctOriginal", { language: name(row.source.language) })}
         </button>

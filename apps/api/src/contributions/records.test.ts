@@ -13,7 +13,7 @@ test("what the builders write, the parsers read", () => {
   // The link and the label are for other readers: Leksis has its own.
   const kept = { corpus: "flores200", address: 12, language: "en", text: "Hello." };
   assert.deepEqual(parseSegmentRecord(s), { ...s, renders: kept });
-  const v = voteRecord({ language: "br", renders, preferred: "A", over: "B" });
+  const v = voteRecord({ language: "br", renders, text: "A", vote: "against" });
   assert.deepEqual(parseVoteRecord(v), { ...v, renders: kept });
   assert.equal(parseVoteRecord(s), null);
   assert.equal(parseSegmentRecord(v), null);
@@ -37,7 +37,17 @@ test("malformed and hostile records are not records", () => {
   ];
   for (const r of bad) assert.equal(parseSegmentRecord(r), null, JSON.stringify(r).slice(0, 200));
   for (const v of [null, 3, "x", [], {}]) assert.deepEqual([parseSegmentRecord(v), parseVoteRecord(v)], [null, null]);
-  assert.equal(parseVoteRecord({ ...voteRecord({ language: "br", renders, preferred: "A" }), over: "A" }), null);
+  const vote = voteRecord({ language: "br", renders, text: "A", vote: "for" });
+  for (const over of [{ vote: "maybe" }, { vote: undefined }, { text: undefined }, { text: "" }, { text: 3 }]) assert.equal(parseVoteRecord({ ...vote, ...over }), null, JSON.stringify(over));
+});
+
+test("a former vote is a vote for the text it preferred, and says nothing against the other", () => {
+  const former = { $type: "eu.leksis.vote", language: "br", renders, preferred: "A", over: "B", createdAt: "2026-12-23T00:00:00.000Z" };
+  for (const r of [former, { ...former, over: undefined }]) {
+    const read = parseVoteRecord(r)!;
+    assert.deepEqual([read.text, read.vote, "over" in read, "preferred" in read], ["A", "for", false, false]);
+  }
+  for (const bad of [{ ...former, over: "A" }, { ...former, over: 3 }, { ...former, preferred: "" }]) assert.equal(parseVoteRecord(bad), null);
 });
 
 test("comments: several lines, plain text, nothing else", () => {
@@ -55,7 +65,7 @@ test("comments: several lines, plain text, nothing else", () => {
 
 test("the lexicons say the same as the code", async () => {
   type Limits = { maxLength?: number; maxGraphemes?: number };
-  for (const [name, fields] of [["segment", ["text", "replaces"]], ["vote", ["preferred", "over"]]] as const) {
+  for (const [name, fields] of [["segment", ["text", "replaces"]], ["vote", ["text"]]] as const) {
     const lexicon = JSON.parse(await readFile(new URL(`../../../../lexicons/eu.leksis.${name}.json`, import.meta.url), "utf8")) as { defs: { main: { record: { properties: Record<string, Limits> } } } };
     for (const f of fields) {
       const { maxLength, maxGraphemes } = lexicon.defs.main.record.properties[f]!;

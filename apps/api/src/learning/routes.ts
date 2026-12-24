@@ -2,12 +2,14 @@
 // AppView's root, so production serves them at leksis.eu/api/learn/*.
 //
 // Identity: an anonymous learner session, `X-Learner-Session: <secret>` (returned once by
-// POST /learn/sessions). It is attached to no account: `did` stays null (ADR-0024). Progress still
-// follows an account: the browser carries it to and from the account's record (`/me/progress`).
+// POST /learn/sessions). Once its learner has agreed to save their progress on their account, where it
+// is public, `/me/account` attaches it to that account, whose votes then weigh by its levels
+// (ADR-0027). The browser still carries the progress to and from the account's record (`/me/progress`).
 
 import { Hono, type Context } from "hono";
 import type { Database } from "arangojs";
 import {
+  ACCOUNT_METHODS,
   isValidLanguageTag,
   LEARNER_SESSION_HEADER,
   normalizeLanguageTag,
@@ -19,6 +21,7 @@ import {
   type MasksAddRequest,
   type ProgressRequest,
 } from "@leksis/types";
+import { AccountError, type AccountVerifier } from "../account/verify";
 import { saveLearnerCourse, saveLessonProgress } from "../courses/progress";
 import { LearnError, LearningService } from "./service";
 
@@ -65,7 +68,7 @@ export function languageParam(v: string | undefined, name: string): string {
   return tag;
 }
 
-export function learnRoutes(db: Database, opts: { unlimited?: boolean } = {}): Hono {
+export function learnRoutes(db: Database, opts: { unlimited?: boolean; accounts?: AccountVerifier } = {}): Hono {
   const app = new Hono();
   const S = new LearningService(db);
   const sessions = new Limiter(30);
@@ -79,7 +82,7 @@ export function learnRoutes(db: Database, opts: { unlimited?: boolean } = {}): H
   const learner = (c: Context) => S.learnerFromSecret(c.req.header(LEARNER_SESSION_HEADER));
 
   app.onError((err, c) => {
-    if (err instanceof LearnError) return c.json({ error: err.message }, err.status);
+    if (err instanceof LearnError || err instanceof AccountError) return c.json({ error: err.message }, err.status);
     console.error(`${c.req.method} ${c.req.path} failed:`, err);
     return c.json({ error: "database unavailable" }, 503);
   });
@@ -102,6 +105,15 @@ export function learnRoutes(db: Database, opts: { unlimited?: boolean } = {}): H
     limit(exchanges, l._key);
     return c.json(await S.exchangeProgress(l, await body<ProgressRequest>(c)));
   });
+  const { accounts } = opts;
+  if (accounts) {
+    app.put("/me/account", async (c) => {
+      const l = await learner(c);
+      limit(exchanges, l._key);
+      return c.json(await S.setAccount(l, await accounts.verify(c.req.header("authorization"), ACCOUNT_METHODS.linkLearner)));
+    });
+    app.delete("/me/account", async (c) => c.json(await S.setAccount(await learner(c), null)));
+  }
   app.get("/me/history", async (c) => {
     const l = await learner(c);
     return c.json(await S.history(l, languageParam(c.req.query("language"), "language")));
