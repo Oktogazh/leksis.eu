@@ -152,3 +152,5 @@ the number of rounds, would also remove the most played ones over time: use a sh
 - 24 Dec, 16:55: item 4 done except the browser check (5d1605f). On a scratch database, a vote moved the score of its version only, and no level.
   Browser checks to do: T-02, T-05, T-06, T-07, T-10, T-19, T-20, a real vote, offline and back, light and dark, a screen reader.
 - 24 Dec, 16:55: first release blocked by the browser checks. The review of items 1 to 4 and the image build are done now all the same.
+- 24 Dec, 17:02: items 1 to 4 reviewed as a whole by a worker that had written none of it: six findings, two to fix before a release. All six go to a fix worker.
+  Typecheck, lint, tests and the image build of `api` and `web` pass. The review's load test stopped the local database; it has been started again.
