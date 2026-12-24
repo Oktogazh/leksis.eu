@@ -377,7 +377,11 @@ export async function fetchCognateRecord(
 export async function fetchLanguageRecord(
   recordURI: string,
 ): Promise<LeksisLanguageRecord | null> {
-  const value = await fetchRecordValue(recordURI);
+  return parseLanguageRecord(await fetchRecordValue(recordURI), recordURI);
+}
+
+/** The same, from a value already read. */
+export function parseLanguageRecord(value: unknown, recordURI: string): LeksisLanguageRecord | null {
   if (value === null || typeof value !== "object") return null;
   const r = value as Record<string, unknown>;
 

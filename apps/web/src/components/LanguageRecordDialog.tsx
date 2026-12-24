@@ -1,32 +1,29 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  isValidGrammar,
-  LEKSIS_LANGUAGE_COLLECTION,
-  migrateGrammar,
   type LanguageTranslation,
   type LanguageView,
   type LeksisLanguageRecord,
 } from "@leksis/types";
 import { useSession } from "../auth/SessionProvider";
-import { fetchCurrentLanguageRecord } from "../lib/api";
-import { fetchLanguageRecord } from "../lib/atproto-record";
 import { endonymIn } from "../lib/language-names";
+import { latestLanguageRecord, publishLanguageRecord } from "../lib/language-record";
 import { LanguageSearchBar } from "./LanguageSearchBar";
 
 /**
  * Mode A — "self": edit the dashboard language's own record. Editable rows are
  * the endonym plus translations into the user's languages of interest and
- * interface language; the search bar reveals or adds any other locale. The
- * whole record is rewritten on save, so untouched translations pass through.
+ * interface language; the search bar reveals or adds any other locale.
  *
  * Mode B — "other": edit exactly one translation (languageID = the dashboard
  * tag) on another language's record. The user picks a target language with the
- * search bar; the dialog loads that target's record, edits only the single
- * name-in-this-language, and rewrites the target record.
+ * search bar; the dialog edits only the single name-in-this-language.
+ *
+ * In both, the latest record is loaded, then read again on save, where only the
+ * names changed here change.
  */
 export type LanguageRecordMode =
-  | { kind: "self"; record: LeksisLanguageRecord; editableIDs: string[] }
+  | { kind: "self"; tag: string; editableIDs: string[] }
   | { kind: "other"; targetTag: string; dashboardTag: string };
 
 interface LanguageRecordDialogProps {
@@ -61,42 +58,31 @@ export function LanguageRecordDialog({
   const { t } = useTranslation();
   const { agent, did } = useSession();
 
-  // The record being rewritten and the tag it belongs to. For "self" it's
-  // handed in; for "other" it's the target's record, loaded on mount.
-  const recordTag = mode.kind === "self" ? mode.record.tag : mode.targetTag;
-  const [record, setRecord] = useState<LeksisLanguageRecord | null>(
-    mode.kind === "self" ? mode.record : null,
-  );
-  const [loading, setLoading] = useState(mode.kind === "other");
+  // The record being rewritten, as loaded, and the tag it belongs to.
+  const recordTag = mode.kind === "self" ? mode.tag : mode.targetTag;
+  const [record, setRecord] = useState<LeksisLanguageRecord | null>(null);
+  const [loading, setLoading] = useState(true);
   const [rows, setRows] = useState<EditRow[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Mode "other": resolve the target's current record URI, then its content.
   useEffect(() => {
-    if (mode.kind !== "other") return;
     let cancelled = false;
     setLoading(true);
-    (async () => {
-      try {
-        const ref = await fetchCurrentLanguageRecord(mode.targetTag);
-        const loaded = ref === null ? null : await fetchLanguageRecord(ref.recordURI);
-        if (!cancelled) {
-          setRecord(loaded);
-          setLoading(false);
-        }
-      } catch (err) {
-        console.error("could not load target language record:", err);
-        if (!cancelled) {
-          setRecord(null);
-          setLoading(false);
-        }
-      }
-    })();
+    latestLanguageRecord(agent && did ? { agent, did } : null, recordTag)
+      .catch((err: unknown) => {
+        console.error("could not load the language record:", err);
+        return null;
+      })
+      .then((loaded) => {
+        if (cancelled) return;
+        setRecord(loaded);
+        setLoading(false);
+      });
     return () => {
       cancelled = true;
     };
-  }, [mode.kind, mode.kind === "other" ? mode.targetTag : null]);
+  }, [recordTag, did]);
 
   // Seed the editable rows once the record is available.
   useEffect(() => {
@@ -140,66 +126,41 @@ export function LanguageRecordDialog({
 
   const canSubmit = !submitting && !loading && record !== null && !!agent && !!did;
 
-  // Full rewrite: start from the record's translations, apply the edited rows
-  // by languageID (upsert non-blank, keep everything untouched), republish
-  // under rkey = the record's tag on the editor's own PDS.
   async function onSave() {
     if (!canSubmit || record === null || !agent || !did) return;
-
+    const nameIn = (from: LeksisLanguageRecord, languageID: string) =>
+      from.translations.find((tr) => tr.languageID === languageID)?.translation;
+    // Only the names changed here; a blank one is taken off.
     const edits = new Map(
       rows
-        .filter((r) => r.translation.trim() !== "")
-        .map((r) => [r.languageID, r.translation.trim()] as const),
+        .map((r) => [r.languageID, r.translation.trim() || undefined] as const)
+        .filter(([languageID, name]) => name !== nameIn(record, languageID)?.trim()),
     );
-    // Rows a user blanked out are dropped from their language's translation.
-    const blanked = new Set(
-      rows.filter((r) => r.translation.trim() === "").map((r) => r.languageID),
-    );
-
-    const merged: LanguageTranslation[] = record.translations
-      .filter((tr) => !edits.has(tr.languageID) && !blanked.has(tr.languageID))
-      .concat(
-        [...edits].map(([languageID, translation]) => ({
-          ...record.translations.find((tr) => tr.languageID === languageID),
-          languageID,
-          translation,
-        })),
-      );
 
     setSubmitting(true);
     setError(null);
     try {
-      // Everything the record carries beyond the names is passed through. This
-      // dialog edits translations and nothing else, so rebuilding the record
-      // from literals would mean the first person to correct a spelling wiped
-      // that language's whole grammar declaration — a blast radius of one
-      // language, silently.
-      //
-      // **Mapped forward on the way out** (ADR-0020). Pass-through used to mean
-      // "unchanged"; since the grammar object has left two shapes behind, it
-      // means "a shape the AppView refuses" for every language declared before
-      // the change — so a corrected endonym would be written to the PDS, report
-      // success, and be dropped whole at ingest. The map is the same one the
-      // binding editor opens on, so what this publishes is what that editor
-      // would have published, and the names arrive.
-      const migrated = migrateGrammar(record.grammar);
-      const grammar = isValidGrammar(migrated) ? migrated : record.grammar;
-      const updated: LeksisLanguageRecord = {
-        ...record,
-        $type: LEKSIS_LANGUAGE_COLLECTION,
-        tag: recordTag,
-        translations: merged,
-        ...(grammar !== undefined ? { grammar } : {}),
-        createdAt: new Date().toISOString(),
-      };
-      const res = await agent.com.atproto.repo.putRecord({
-        repo: did,
-        collection: LEKSIS_LANGUAGE_COLLECTION,
-        rkey: recordTag,
-        // putRecord wants an index signature our interface doesn't declare.
-        record: { ...updated },
+      const uri = await publishLanguageRecord({ agent, did }, recordTag, (now) => {
+        for (const [languageID, name] of edits) {
+          const theirs = nameIn(now, languageID);
+          if (theirs !== nameIn(record, languageID) && theirs !== name) return null;
+        }
+        const kept = now.translations.flatMap((tr): LanguageTranslation[] => {
+          if (!edits.has(tr.languageID)) return [tr];
+          const translation = edits.get(tr.languageID);
+          return translation === undefined ? [] : [{ ...tr, translation }];
+        });
+        const added = [...edits].flatMap(([languageID, translation]) =>
+          translation === undefined || nameIn(now, languageID) !== undefined ? [] : [{ languageID, translation }],
+        );
+        return { ...now, translations: [...kept, ...added] };
       });
-      onPublished(res.data.uri);
+      if (uri === null) {
+        setError(t("languageRecord.stale"));
+        setSubmitting(false);
+        return;
+      }
+      onPublished(uri);
     } catch (err) {
       console.error("putRecord failed:", err);
       setError(t("languageRecord.error"));
@@ -274,7 +235,7 @@ export function LanguageRecordDialog({
               </div>
             )}
 
-            {error && <p className="mt-3 text-sm text-danger">{error}</p>}
+            {error && <p role="alert" className="mt-3 text-sm text-danger">{error}</p>}
 
             <div className="mt-5 flex justify-end gap-3">
               <button

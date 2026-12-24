@@ -234,7 +234,7 @@ export function LanguagePage({ tag, languages, onOpenEntry }: LanguagePageProps)
     const editableIDs = Array.from(
       new Set([tag, i18n.language, ...(profile?.languages ?? [])]),
     );
-    setDialog({ kind: "self", record, editableIDs });
+    setDialog({ kind: "self", tag, editableIDs });
   }
 
   function openNameTarget(targetTag: string) {

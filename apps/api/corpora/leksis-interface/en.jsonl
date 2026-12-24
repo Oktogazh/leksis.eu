@@ -1943,3 +1943,4 @@
 {"address":2053,"text":"Close without publishing","label":"keyboards.leaveConfirm"}
 {"address":2054,"text":"Keep editing","label":"keyboards.stay"}
 {"address":2055,"text":"Make my next votes weigh 1","label":"practice.place.weighOne"}
+{"address":2056,"text":"Somebody changed one of these names while you were editing. Copy what you want to keep, close this window and open it again to start from theirs.","label":"languageRecord.stale"}

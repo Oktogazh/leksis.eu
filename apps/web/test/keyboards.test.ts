@@ -1,6 +1,7 @@
 // The on-screen keyboards of a language, in the whole app rendered by jsdom, in English and in French: edited on the
 // language's page, published, shown in Play, and kept on the device for playing offline. Layout needs a browser.
 import { readFileSync, rmSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { after, before, beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
@@ -66,8 +67,13 @@ const RECORD = () => ({
 });
 let records: Record<string, Record<string, unknown>>;
 let current: string;
-let puts: { repo: string; collection: string; rkey: string; record: Record<string, unknown> }[];
+let puts: { repo: string; collection: string; rkey: string; record: Record<string, unknown>; swapRecord: string | null }[];
 let refuse: boolean;
+/** The AppView hears of a new version at once. */
+let indexed: boolean;
+/** Something another device does just before the next write arrives. */
+let between: (() => void) | null;
+const cidOf = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 let offline: boolean;
 let drawn: number;
 
@@ -108,13 +114,21 @@ let root: ReturnType<Page["createRoot"]> | undefined;
 const agent = { com: { atproto: {
   server: { getServiceAuth: async () => Promise.reject(new Error("not in this test")) },
   repo: {
-    getRecord: async () => Promise.reject(Object.assign(new Error("none"), { error: "RecordNotFound" })),
+    getRecord: async ({ repo, collection, rkey }: { repo: string; collection: string; rkey: string }) => {
+      const value = records[`at://${repo}/${collection}/${rkey}`];
+      if (!value) throw Object.assign(new Error("none"), { error: "RecordNotFound" });
+      return { data: { uri: `at://${repo}/${collection}/${rkey}`, cid: cidOf(value), value } };
+    },
     listRecords: async () => ({ data: { records: [] } }),
     putRecord: async (x: (typeof puts)[number]) => {
       if (refuse) throw new Error("refused");
+      between?.();
+      between = null;
+      const there = records[uri(x.repo)];
+      if (x.swapRecord !== (there ? cidOf(there) : null)) throw Object.assign(new Error("swap"), { error: "InvalidSwap" });
       puts.push(x);
       records[uri(x.repo)] = JSON.parse(JSON.stringify(x.record)) as Record<string, unknown>;
-      current = uri(x.repo);
+      if (indexed) current = uri(x.repo);
       return { data: { uri: current, cid: "c2" } };
     },
   },
@@ -182,7 +196,7 @@ let runs = 0;
 beforeEach(async () => {
   if (!dom) return;
   tag = `qt${String.fromCharCode(97 + runs++)}`;
-  [records, current, puts, refuse, offline, drawn] = [{ [uri(BOT)]: RECORD() }, uri(BOT), [], false, false, 0];
+  [records, current, puts, refuse, offline, drawn, indexed, between] = [{ [uri(BOT)]: RECORD() }, uri(BOT), [], false, false, 0, true, null];
   dom.window.localStorage.clear();
   session(CONNECTED);
   await visit();
@@ -331,6 +345,127 @@ for (const language of ["en", "fr"] as const) {
     await press(s("grammar.publish"));
     await wait();
     assert.deepEqual([puts[0]!.record.translations, puts[0]!.record.keyboards], [[{ languageID: tag, translation: "new name" }], [{ rows: ["mine"] }]]);
+  });
+
+  /** The dialog of the names, and the field of one of them. */
+  const names = async () => {
+    await press(s("languagePage.editRecord"));
+    await wait();
+  };
+  const nameIn = (l: string) => [...box()!.querySelectorAll<HTMLInputElement>("input[id^=language-record-name]")].find((x) => x.parentElement!.textContent!.includes(l))!;
+  const save = async () => {
+    await press(s("languageRecord.save"));
+    await wait();
+  };
+
+  test(`${language}: editing a name keeps what was published since the page was opened`, async () => {
+    await open(`/dictionary/language/${tag}`, language);
+    await names();
+    const now = records[current]!;
+    now.keyboards = [{ rows: ["new"] }];
+    now.grammar = { pos: [{ value: "NOUN", label: { long: "noun" } }] };
+    now.translations = [...RECORD().translations, { languageID: "de", translation: "Testsprache" }];
+    await write(nameIn(tag), "better");
+    await save();
+    assert.equal(box(), null);
+    const { createdAt: _, ...record } = puts[0]!.record;
+    const { createdAt: __, ...before } = RECORD();
+    assert.deepEqual(record, { ...before, keyboards: now.keyboards, grammar: now.grammar, translations: [{ languageID: tag, translation: "better", note: "kept" }, { languageID: "en", translation: "Test language" }, { languageID: "de", translation: "Testsprache" }] });
+  });
+
+  test(`${language}: a name somebody else changed meanwhile is not written over`, async () => {
+    await open(`/dictionary/language/${tag}`, language);
+    await names();
+    await write(nameIn(tag), "mine");
+    records[current]!.translations = [{ languageID: tag, translation: "theirs" }];
+    await save();
+    assert.ok(box()!.textContent!.includes(s("languageRecord.stale")));
+    assert.equal(puts.length, 0);
+    await press(s("languageRecord.cancel"));
+    await names();
+    assert.equal(nameIn(tag).value, "theirs", "opened again, it starts from theirs");
+  });
+
+  test(`${language}: one's own version, published just before and not indexed yet, is the one to start from`, async () => {
+    // This device's clock is behind the one that wrote the record.
+    records[current]!.createdAt = new Date(Date.now() + 3_600_000).toISOString();
+    indexed = false;
+    await edit(language);
+    await write(keysOf(0), "first");
+    await press(s("grammar.publish"));
+    await wait();
+    assert.equal(current, uri(BOT));
+    await open(`/dictionary/language/${tag}`, language);
+    await names();
+    await write(nameIn(tag), "second");
+    await save();
+    await edit(language);
+    assert.equal(keysOf(0).value, "first");
+    await write(keysOf(0), "third");
+    await press(s("grammar.publish"));
+    await wait();
+    const { translations, keyboards } = puts.at(-1)!.record as { translations: { translation: string }[]; keyboards: unknown };
+    assert.deepEqual([puts.length, translations[0]!.translation, keyboards], [3, "second", [{ name: "Aozadur", rows: ["third"], colour: "red" }]]);
+    assert.equal(puts[0]!.swapRecord, null);
+  });
+
+  test(`${language}: the grammar: names and keyboards published meanwhile stay, somebody else's grammar is not written over`, async () => {
+    const abbreviations = ["a", "b", "c"].map((value) => ({ value, short: `${value}.`, long: `long ${value}` }));
+    records[current]!.grammar = { abbreviations };
+    const removeFirst = async () => {
+      await open(`/dictionary/language/${tag}`, language);
+      await press(s("grammar.title"));
+      await wait();
+      await press(s("grammar.abbreviationsLevel"));
+      await press(s("grammar.removeAbbreviation"));
+    };
+    await removeFirst();
+    records[current]!.keyboards = [{ rows: ["new"] }];
+    records[current]!.translations = [{ languageID: tag, translation: "new name" }];
+    indexed = false;
+    await press(s("grammar.publish"));
+    await wait();
+    const { createdAt: _, ...record } = puts[0]!.record;
+    const { createdAt: __, ...now } = records[uri(BOT)]!;
+    assert.deepEqual(record, { ...now, grammar: { abbreviations: abbreviations.slice(1) } });
+
+    // Again, before that one is indexed: it starts from it.
+    await removeFirst();
+    await press(s("grammar.publish"));
+    await wait();
+    assert.deepEqual([puts.length, puts[1]!.record.grammar], [2, { abbreviations: abbreviations.slice(2) }]);
+
+    records[current]!.createdAt = new Date(Date.now() + 60_000).toISOString();
+    await removeFirst();
+    records[current]!.grammar = { abbreviations: [{ value: "z", short: "z.", long: "theirs" }] };
+    await press(s("grammar.publish"));
+    await wait();
+    assert.ok(box()!.textContent!.includes(s("grammar.errors.stale")));
+    assert.equal(puts.length, 2);
+  });
+
+  test(`${language}: one's own older version, long since replaced, is left aside`, async () => {
+    records[uri(ANA)] = { ...RECORD(), keyboards: [{ rows: ["old"] }], createdAt: "2025-01-01T00:00:00Z" };
+    await edit(language);
+    assert.equal(keysOf(0).value, "ab cd\ne");
+  });
+
+  test(`${language}: another tab writes at the same moment: its names stay, its keyboards are not written over`, async () => {
+    records[uri(ANA)] = RECORD();
+    current = uri(ANA);
+    await edit(language);
+    await write(keysOf(0), "mine");
+    between = () => (records[current]!.translations = [{ languageID: tag, translation: "other tab" }]);
+    await press(s("grammar.publish"));
+    await wait();
+    assert.deepEqual([puts.length, puts[0]!.record.translations, puts[0]!.record.keyboards], [1, [{ languageID: tag, translation: "other tab" }], [{ name: "Aozadur", rows: ["mine"], colour: "red" }]]);
+    await edit(language);
+    await write(keysOf(0), "again");
+    between = () => (records[current]!.keyboards = [{ rows: ["other tab"] }]);
+    await press(s("grammar.publish"));
+    await wait();
+    assert.ok(box()!.textContent!.includes(s("keyboards.stale")));
+    assert.equal(puts.length, 1);
   });
 
   test(`${language}: Play offline has the last keyboard, which follows a change and a removal`, async () => {

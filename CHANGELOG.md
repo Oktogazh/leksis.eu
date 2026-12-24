@@ -101,11 +101,14 @@ unharmed.
   Play draws it. What the record would not allow is said row by row before publishing. Closing with changes asks first.
 - **Publishing changes the keyboards only**: the record is read again just before, so that names and grammar published meanwhile stay, and
   keyboards somebody else changed meanwhile are never written over.
+- **The names and the grammar follow the same rule**: only the names one changed are changed, and a name or a grammar somebody else changed
+  meanwhile is not written over. An editor starts from one's own last version even before Leksis has indexed it, and a write from another tab
+  or device at the same moment is never lost (`swapRecord`).
 - **Editing a language no longer drops what this version of the app does not know of its record**, whether its names, its grammar or its
   keyboards are edited.
 - **The keyboard of the last ten languages played stays on the device**, for playing offline. It is replaced when it has changed, and goes when the
   language no longer has one.
-- The lexicon does not change. The docs explain it (The settings), in English and French. Interface corpus 1.41.0.
+- The lexicon does not change. The docs explain it (The settings), in English and French. Interface corpus 1.43.0.
 
 ### The API
 

@@ -139,6 +139,7 @@
     "save": "Save",
     "saving": "Writing to your PDS…",
     "cancel": "Cancel",
+    "stale": "Somebody changed one of these names while you were editing. Copy what you want to keep, close this window and open it again to start from theirs.",
     "error": "The record could not be written to your PDS. Try again."
   },
   "keyboards": {

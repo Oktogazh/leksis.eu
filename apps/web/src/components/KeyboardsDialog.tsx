@@ -1,27 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  isValidGrammar,
-  KEYBOARD_LIMITS,
-  LEKSIS_LANGUAGE_COLLECTION,
-  migrateGrammar,
-  type LeksisLanguageRecord,
-} from "@leksis/types";
+import { KEYBOARD_LIMITS, type LeksisLanguageRecord } from "@leksis/types";
 import { useSession } from "../auth/SessionProvider";
-import { fetchCurrentLanguageRecord } from "../lib/api";
-import { fetchLanguageRecord } from "../lib/atproto-record";
 import { keyboardDrafts, keyboardOf, keyboardProblems, newKeyboard, rowsOf, type KeyboardDraft } from "../lib/keyboard-draft";
 import { keyboardsPublished } from "../lib/language-keyboards";
+import { latestLanguageRecord, publishLanguageRecord } from "../lib/language-record";
 import { keyboardFor } from "../lib/virtual-keyboard";
 import { Dialog } from "./Dialog";
 import { FIELD, Field, PRIMARY, QUIET, SECONDARY } from "./editor/parts";
 import { VirtualKeyboard } from "./VirtualKeyboard";
-
-/** The record as the network has it now, or null when it cannot be read. */
-async function currentRecord(tag: string): Promise<LeksisLanguageRecord | null> {
-  const reference = await fetchCurrentLanguageRecord(tag);
-  return reference && fetchLanguageRecord(reference.recordURI);
-}
 
 const written = (keyboards: unknown) => JSON.stringify(keyboards ?? []);
 
@@ -54,7 +41,7 @@ export function KeyboardsDialog({ tag, languageName, onClose, onPublished }: { t
 
   useEffect(() => {
     let stale = false;
-    currentRecord(tag)
+    latestLanguageRecord(agent && did ? { agent, did } : null, tag)
       .catch((err: unknown) => {
         console.error("could not load the language record:", err);
         return null;
@@ -72,7 +59,7 @@ export function KeyboardsDialog({ tag, languageName, onClose, onPublished }: { t
     return () => {
       stale = true;
     };
-  }, [tag]);
+  }, [tag, did]);
 
   const changed = from !== null && written(drafts.map(keyboardOf)) !== from;
   useEffect(() => {
@@ -131,29 +118,22 @@ export function KeyboardsDialog({ tag, languageName, onClose, onPublished }: { t
     }
     setSubmitting(true);
     try {
-      // Read again: names or grammar published meanwhile are kept, keyboards are not written over.
-      const record = await currentRecord(tag);
-      if (!record) throw new Error("the record can no longer be read");
-      if (written(record.keyboards) !== from) {
+      const keyboards = drafts.map(keyboardOf);
+      // Names or grammar published meanwhile are kept, keyboards are not written over.
+      const uri = await publishLanguageRecord({ agent, did }, tag, (now) => {
+        if (written(now.keyboards) !== from) return null;
+        const next: LeksisLanguageRecord = { ...now, keyboards };
+        if (!keyboards.length) delete next.keyboards;
+        return next;
+      });
+      if (uri === null) {
         setError(t("keyboards.stale"));
         setSubmitting(false);
         return;
       }
-      const keyboards = drafts.map(keyboardOf);
-      // A grammar in a former shape is brought up to date, or the AppView would refuse the record (ADR-0020).
-      const migrated = migrateGrammar(record.grammar);
-      const updated: LeksisLanguageRecord = {
-        ...record,
-        $type: LEKSIS_LANGUAGE_COLLECTION,
-        ...(record.grammar !== undefined && isValidGrammar(migrated) ? { grammar: migrated } : {}),
-        keyboards,
-        createdAt: new Date().toISOString(),
-      };
-      if (!keyboards.length) delete updated.keyboards;
-      const res = await agent.com.atproto.repo.putRecord({ repo: did, collection: LEKSIS_LANGUAGE_COLLECTION, rkey: record.tag, record: { ...updated } });
       left.delete(tag);
       keyboardsPublished(tag, keyboards);
-      onPublished(res.data.uri);
+      onPublished(uri);
     } catch (err) {
       console.error("putRecord (keyboards) failed:", err);
       setError(t("grammar.errors.writeFailed"));

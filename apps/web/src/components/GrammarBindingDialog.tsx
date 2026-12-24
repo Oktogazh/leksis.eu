@@ -17,7 +17,6 @@ import {
   FEATURE_NAME_PATTERN,
   FEATURE_VALUE_PATTERN,
   HEADWORD_UPOS,
-  LEKSIS_LANGUAGE_COLLECTION,
   POS_VALUE_PATTERN,
   type Grammar,
   type GrammarCategory,
@@ -33,12 +32,11 @@ import { ParadigmEditorDialog } from "./ParadigmEditorDialog";
 import { fetchFeatureValues, fetchFeatures, type UdFeature, type UdValue } from "@leksis/ud";
 import { useSession } from "../auth/SessionProvider";
 import {
-  fetchCurrentLanguageRecord,
   fetchLabelSample,
   fetchLabels,
   fetchLanguageParadigms,
 } from "../lib/api";
-import { fetchLanguageRecord } from "../lib/atproto-record";
+import { latestLanguageRecord, publishLanguageRecord } from "../lib/language-record";
 import { labelCollator } from "../lib/label-shelf";
 import { entryPath } from "../lib/routes";
 import {
@@ -242,8 +240,6 @@ export function GrammarBindingDialog({ tag, onClose, onPublished }: GrammarBindi
 
   const [loading, setLoading] = useState(true);
   const [record, setRecord] = useState<LeksisLanguageRecord | null>(null);
-  /** The record reference as loaded — the baseline of the concurrency guard. */
-  const [baseline, setBaseline] = useState<{ recordURI: string; cid: string } | null>(null);
   const [draft, setDraft] = useState<Grammar>({});
   const [path, setPath] = useState<Path>({ at: "root" });
   /**
@@ -309,11 +305,9 @@ export function GrammarBindingDialog({ tag, onClose, onPublished }: GrammarBindi
     let cancelled = false;
     (async () => {
       try {
-        const ref = await fetchCurrentLanguageRecord(tag);
-        const loaded = ref === null ? null : await fetchLanguageRecord(ref.recordURI);
+        const loaded = await latestLanguageRecord(agent && did ? { agent, did } : null, tag);
         if (cancelled) return;
         setRecord(loaded);
-        setBaseline(ref === null ? null : { recordURI: ref.recordURI, cid: ref.cid });
         // Mapped forward, never taken verbatim: a record written before the
         // category–axis merge carries declarations this lexicon no longer
         // defines, and loading them into the draft would make every publish
@@ -337,7 +331,7 @@ export function GrammarBindingDialog({ tag, onClose, onPublished }: GrammarBindi
     return () => {
       cancelled = true;
     };
-  }, [tag]);
+  }, [tag, did]);
 
   /**
    * Usage by canonical tag key. Only rows standing for a tag are indexed here,
@@ -773,44 +767,30 @@ export function GrammarBindingDialog({ tag, onClose, onPublished }: GrammarBindi
   }
 
   async function onPublish() {
-    if (!agent || !did || record === null || baseline === null) return;
+    if (!agent || !did || record === null) return;
     setSubmitting(true);
     setError(null);
     try {
-      // Optimistic concurrency: last-write-wins can now drop a *reference*,
-      // not merely a label, so a write made against a stale copy is refused
-      // rather than merged.
-      const current = await fetchCurrentLanguageRecord(tag);
-      if (
-        current === null ||
-        current.recordURI !== baseline.recordURI ||
-        current.cid !== baseline.cid
-      ) {
-        setError(t("grammar.errors.stale"));
-        setSubmitting(false);
-        return;
-      }
-
       // Every array, not just layer 1's: a grammar holding only abbreviations
       // is a perfectly good declaration, and checking three arrays would have
       // silently dropped it on the way to the PDS.
       const hasRows = Object.values(draft).some((rows) => (rows ?? []).length > 0);
-      const updated: LeksisLanguageRecord = {
-        ...record,
-        $type: LEKSIS_LANGUAGE_COLLECTION,
-        tag: record.tag,
-        ...(hasRows ? { grammar: draft } : {}),
-        createdAt: new Date().toISOString(),
-      };
-      if (!hasRows) delete (updated as { grammar?: Grammar }).grammar;
-
-      const res = await agent.com.atproto.repo.putRecord({
-        repo: did,
-        collection: LEKSIS_LANGUAGE_COLLECTION,
-        rkey: record.tag,
-        record: { ...updated },
+      // Optimistic concurrency: last-write-wins can now drop a *reference*,
+      // not merely a label, so a write made against another grammar than the one
+      // loaded is refused rather than merged. Names and keyboards published
+      // meanwhile are kept.
+      const uri = await publishLanguageRecord({ agent, did }, tag, (now) => {
+        if (JSON.stringify(now.grammar) !== JSON.stringify(record.grammar)) return null;
+        const next = { ...now, grammar: draft };
+        if (!hasRows) delete (next as { grammar?: Grammar }).grammar;
+        return next;
       });
-      onPublished(res.data.uri);
+      if (uri === null) {
+        setError(t("grammar.errors.stale"));
+        setSubmitting(false);
+        return;
+      }
+      onPublished(uri);
     } catch (err) {
       console.error("putRecord (grammar) failed:", err);
       setError(t("grammar.errors.writeFailed"));
