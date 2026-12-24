@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { WorkResponse } from "@leksis/types";
 import { useSession } from "../auth/SessionProvider";
@@ -126,11 +126,12 @@ function CorpusCard({ corpus: c, language }: { corpus: WorkResponse["corpora"][n
   const toWrite = Math.max(0, c.toWrite - onTheirWay(language, c.corpus));
   // Never 100 % while a sentence is missing.
   const share = Math.floor((100 * (c.total - toWrite)) / Math.max(1, c.total)) / 100;
-  const about = `${t("translating.toWrite", { count: toWrite })} · ${t("translating.toJudge", { count: c.toJudge })}`;
+  // On a phone the line breaks between the two numbers, never inside one.
+  const about = <><span className="inline-block">{t("translating.toWrite", { count: toWrite })} ·</span> <span className="inline-block">{t("translating.toJudge", { count: c.toJudge })}</span></>;
   return <Card title={dataText(c.title)} about={about} language={language} corpus={c.corpus} share={{ value: share, text: new Intl.NumberFormat(i18n.language, { style: "percent" }).format(share) }} />;
 }
 
-function Card({ title, about, language, corpus, share }: { title: string; about: string; language: string; corpus: string | null; share?: { value: number; text: string } }) {
+function Card({ title, about, language, corpus, share }: { title: string; about: ReactNode; language: string; corpus: string | null; share?: { value: number; text: string } }) {
   const { t } = useTranslation();
   return (
     <section aria-label={title} className="rounded-2xl border bg-surface p-4">

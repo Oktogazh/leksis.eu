@@ -133,7 +133,7 @@ export function LeaderboardsPage({ section }: { section: LeaderboardsSection }) 
         {shown && shown !== "failed" && (
           <>
             {!rows.length && <p className="px-4 py-4 text-sm text-content-muted">{t("boards.empty")}</p>}
-            <ol className={`divide-y ${rows.length ? "" : "border-t"}`}>
+            <ol className={`divide-y ${rows.length ? "[&>li:first-child]:rounded-t-2xl" : "border-t"}`}>
               {rows.map((r) => (
                 <Row key={r.did} rank={r.rank} figure={r} list={list} all={language === null} own={r.did === did}>
                   {r.did === did ? t("boards.you") : <bdi><SentenceAuthor author={r.did} link /></bdi>}
@@ -195,7 +195,7 @@ function Row({ rank, figure, list, all, own, children }: { rank: number | null; 
   const exercises = list === "exercises" ? null : figure?.exercises;
   return (
     <li aria-current={own || undefined} className={own ? "sticky bottom-0 top-0 bg-surface last:rounded-b-2xl" : ""}>
-      <div className={`flex items-center gap-3 px-4 py-3 ${own ? "bg-primary/10" : ""}`}>
+      <div className={`flex items-center gap-3 px-4 py-3 ${own ? "rounded-[inherit] bg-primary/10" : ""}`}>
         <span className="min-w-[2rem] shrink-0 font-mono text-content-muted">{rank !== null && number(rank)}</span>
         <div className="min-w-0 flex-1 break-words text-content">
           {children}

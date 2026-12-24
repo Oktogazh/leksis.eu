@@ -242,7 +242,7 @@ function Place({ onDone }: { onDone: () => void }) {
     }
   }
 
-  const link = "text-primary underline-offset-2 hover:underline disabled:opacity-50";
+  const link = "text-start text-primary underline-offset-2 hover:underline disabled:opacity-50";
   if (step === "confirm" || step === "removing") {
     return (
       <div className="text-sm">
