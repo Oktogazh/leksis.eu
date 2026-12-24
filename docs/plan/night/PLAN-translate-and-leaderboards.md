@@ -13,7 +13,7 @@ One item at a time, each leaving master deployable. If the run is too short, the
 | 2 | Gap choice: sentence first (below) | the simulations keep success between 65 and 85 % | done, browser check pending |
 | 3 | Translate: home, write, correct from Play (the flow, below) | a first translation is sent from a phone, offline too; from Play and back, the exercise is as it was | done, browser check pending |
 | 4 | Translate: judge, and your history | a vote moves the score of that version only, and nobody's level | done, browser check pending |
-| 5 | Leaderboards, for those who chose to appear | nobody is listed without having said yes | todo |
+| 5 | Leaderboards, for those who chose to appear | nobody is listed without having said yes | done, browser check pending |
 | 6 | Learners screen in the course editor | only the owner can read it; code set aside in `set-aside/learners-screen.patch` | todo |
 | 7 | Edit a language's keyboards in the app, and keep the last one for playing offline | today they can only be written in the record itself | todo |
 | 8 | Docs and texts in English and French, whole test set, report | the release gates pass | todo |
@@ -158,3 +158,7 @@ the number of rounds, would also remove the most played ones over time: use a sh
   People who saved their progress before this release are asked before their votes weigh by their level; until then they weigh 1.
   Question for Alan: where one person alone has voted, the public score still tells their level. Accept it, or hide or round the score until a second vote?
   Browser checks to do: that question and the save notices at 375 px, "Remove from my account" with two devices, correcting from Play.
+- 24 Dec, 17:40: item 5 done except the browser check (011ca79, ADR-0030). Places count listed people only; exercises are known since 21 December.
+  Known limit: after removing one's progress and joining again, another device may take one off once.
+  Question for Alan: global rating and fill the gap are identical while only one exercise gives a level. Keep both, or hide one? Both are kept for now.
+  Browser checks to do: K-19, 375x667 and computer, light and dark, own row in view, long names, right-to-left, joining and leaving from two browsers.
