@@ -133,3 +133,5 @@ the number of rounds, would also remove the most played ones over time: use a sh
 
 ## Log
 
+
+- 24 Dec, 15:06 (Paris): run started. Usage: week 0 %, 5-hour window 1 %. The keep-awake tool was not available.
