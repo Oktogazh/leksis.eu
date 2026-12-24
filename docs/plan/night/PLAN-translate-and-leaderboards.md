@@ -15,7 +15,7 @@ One item at a time, each leaving master deployable. If the run is too short, the
 | 4 | Translate: judge, and your history | a vote moves the score of that version only, and nobody's level | done, browser check pending |
 | 5 | Leaderboards, for those who chose to appear | nobody is listed without having said yes | done, browser check pending |
 | 6 | Learners screen in the course editor | only the owner can read it; code set aside in `set-aside/learners-screen.patch` | done, browser check pending |
-| 7 | Edit a language's keyboards in the app, and keep the last one for playing offline | today they can only be written in the record itself | todo |
+| 7 | Edit a language's keyboards in the app, and keep the last one for playing offline | today they can only be written in the record itself | done, browser check pending |
 | 8 | Docs and texts in English and French, whole test set, report | the release gates pass | todo |
 
 ## 1. Validity of sentences, by weighted votes
@@ -166,3 +166,6 @@ the number of rounds, would also remove the most played ones over time: use a sh
   People who saved their progress before the new notice stay numbered until they answer a question.
   Question for Alan: the rating of numbered learners is rounded to 50, so that they are harder to recognise. Is that right?
   Browser checks to do: K-20, long and right-to-left names, over 50 learners, the longer notice at 375 px, showing then hiding a name from two browsers.
+- 24 Dec, 18:08: item 7 done except the browser check (0769825). The first keyboard of the last ten languages played is kept for playing offline.
+  Question for Alan: Play offers only a language's first keyboard. Should one be able to switch between them?
+  Browser checks to do: C-28, 375x667 and computer, combining signs and right-to-left, the phone's keyboard open, publishing on a quarantined tag then playing offline.
