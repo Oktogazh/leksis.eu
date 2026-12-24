@@ -373,12 +373,19 @@ test("removed from the account: nothing goes back without asking, here or on ano
 /** What the server is told: whose session this is, or that no session is the account's. */
 let told: string[];
 let refuses = false;
+/** What it is told about the name the owners of courses see, and whether they see it. */
+let named: string[] = [];
+let inView = false;
 const connectOwner = async () => {
   const say = (word: string) => async () => {
     if (refuses) throw new Error("no answer");
     told.push(`${word}, ${pds.progress ? "record there" : "record gone"}`);
   };
-  P.connectPractice(pds.agent(), "did:a", async (_did, record) => (mine = mergeProgress(mine, record ?? NO_PROGRESS)), false, { link: say("link"), unlink: say("unlink") });
+  P.connectPractice(pds.agent(), "did:a", async (_did, record) => (mine = mergeProgress(mine, record ?? NO_PROGRESS)), false, {
+    link: say("link"), unlink: async () => { await say("unlink")(); inView = false; },
+    show: async (before) => { if (refuses) return null; if (before && !inView) return "gone"; named.push("show"); inView = true; return "shown"; },
+    hide: async () => { if (refuses) throw new Error("no answer"); named.push("hide"); inView = false; },
+  });
   await P.syncPractice();
 };
 const account = () => (JSON.parse(stored.get(KEY)!) as { accounts: Record<string, { detach?: true; weighing?: string }> }).accounts["did:a"]!;
@@ -454,6 +461,58 @@ test("removed from another device: this one says so too, until the server has he
   P.choosePractice("agreed");
   await P.syncPractice();
   assert.ok(told.slice(1).every((x) => x.startsWith("link")) && told.length > 1);
+});
+
+test("the owners of courses see a name after a yes to the notice that says so, and no other yes", async () => {
+  [mine, told, named, inView] = [played("a", 3), [], [], false];
+  P.noteRound();
+  await connectOwner();
+  assert.deepEqual([named, P.practiceView().naming], [[], "browser"]);
+  P.choosePractice("agreed");
+  await P.syncPractice();
+  assert.deepEqual([inView, P.practiceView().naming], [true, "agreed"]);
+  // As v0.40.0 left it, or a later answer about votes alone.
+  const s = JSON.parse(stored.get(KEY)!);
+  for (const k of ["naming", "named", "weighing"]) delete s.accounts["did:a"][k];
+  stored.set(KEY, JSON.stringify(s));
+  [named, inView] = [[], false];
+  await connectOwner();
+  P.chooseWeighing("agreed");
+  await P.syncPractice();
+  assert.deepEqual([named, P.practiceView().naming, P.practiceView().weighing], [[], "ask", "agreed"]);
+  // No, without an answer from the server: said until it is heard.
+  refuses = true;
+  P.chooseNaming("refused");
+  await P.syncPractice();
+  assert.equal(P.practiceView().naming, "refused");
+  refuses = false;
+  await P.syncPractice();
+  await P.syncPractice();
+  assert.deepEqual(named, ["hide"]);
+  P.chooseNaming("agreed");
+  await P.syncPractice();
+  assert.equal(inView, true);
+});
+
+test("a name taken away elsewhere is not given back; removing one's progress takes it too", async () => {
+  [mine, told, named, inView] = [played("a", 3), [], [], false];
+  P.noteRound();
+  await connectOwner();
+  P.choosePractice("agreed");
+  await P.syncPractice();
+  [named, inView] = [[], false];
+  await P.syncPractice();
+  assert.deepEqual([named, inView, P.practiceView().naming, P.practiceView().weighing], [[], false, "refused", "agreed"]);
+  P.chooseNaming("agreed");
+  await P.syncPractice();
+  assert.equal(inView, true);
+  await P.withdrawPractice();
+  await P.syncPractice();
+  assert.deepEqual([inView, P.practiceView().naming], [false, "browser"]);
+  // Agreed to again, after the notice was shown again.
+  P.choosePractice("agreed");
+  await P.syncPractice();
+  assert.deepEqual([inView, P.practiceView().naming], [true, "agreed"]);
 });
 
 test("days alone, removed from another device: nothing goes back without asking", async () => {

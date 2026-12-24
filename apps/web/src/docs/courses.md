@@ -20,6 +20,21 @@ add it back.
 With several courses, Learn opens on the one whose lesson you opened last, and a list lets you switch.
 Your courses are also at the top of Plugins, under **My library**.
 
+### What the owner of a course sees
+
+As long as a course is on your Learn page, the account that owns it, and nobody else, sees a line about you: the last lesson you
+reached, the day you last opened a lesson or did an exercise in its language, and your rating in that language, unless you hid the language.
+
+The line has **a number instead of a name**, such as "Learner 3", and a rating rounded to {{COURSE_LEARNERS.ratingStep}}. It has the name
+of your account only if you save your progress there **and** agreed to that. Leksis tells you before asking to save your progress; if you
+agreed before this existed, or on another device, it asks you apart, and you keep a number until you say yes. You can hide your name again
+on the [progress page](/progress).
+
+A number is not a perfect mask. In a course with few learners, its owner may guess who is who: when a number goes as a name comes, or from
+what your account shows to everybody.
+
+### Any order, any pace
+
 Every lesson is open from the start. Take them in any order, as many a day as you like.
 
 ## Following a lesson
@@ -107,11 +122,13 @@ Leksis then also knows that this browser's levels are yours, and your [votes](/d
 weigh by them. If you agreed before votes had a weight, or on another device, it asks you first, and your votes weigh 1
 until you say yes.
 
+If you agreed to it, the owners of your courses see [the name of your account](#what-the-owner-of-a-course-sees).
+
 **To remove it all**, press **Remove from my account**, under the squares of the
 [progress page](/progress). The records are deleted from your account, and your progress stays in
 this browser. Your other devices keep the levels they already had, and no longer follow. Leksis no longer
 links any device's levels to your account: your next votes weigh 1, and those already given keep their weight. You also
-leave the [leaderboards](#the-leaderboards). Leksis
+leave the [leaderboards](#the-leaderboards), and the owners of your courses no longer see your name. Leksis
 cannot take back a copy that someone else made while the records were public.
 
 "Delete all my records", on your contributor page, is for the dictionary: it leaves your progress

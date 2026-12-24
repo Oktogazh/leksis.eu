@@ -19,7 +19,7 @@
       "## Checking your course": "1f0222784a",
       "## After publication": "1cde54cb1f",
       "## Starting a course in the app": "e44175c211",
-      "## Editing in the app": "a0280b90a5",
+      "## Editing in the app": "5f18fd28d5",
       "### Sentences from a recording": "dd5fb44802"
     },
     "corpus-format": {
@@ -32,12 +32,14 @@
     },
     "courses": {
       "# Learning with a course": "d4528d095e",
-      "## Adding a course": "f99f2449f7",
+      "## Adding a course": "91b63fc579",
+      "### What the owner of a course sees": "8b02e25d57",
+      "### Any order, any pace": "cde5c1f690",
       "## Following a lesson": "87ecf5bee5",
       "## The lesson to take next": "a6e217153b",
       "## Practising finished lessons": "7467cd6325",
       "## Practice days": "4107cf30fb",
-      "## Saving your progress on your account": "3d5c60f946",
+      "## Saving your progress on your account": "7c09b7c10e",
       "## The leaderboards": "15683c90b4"
     },
     "exercise-settings": {
@@ -61,7 +63,7 @@
       "## One scale, across languages and across methods": "c6557a5e87",
       "## Learners and teachers are the same people": "c435ceba02",
       "## The dictionary": "3aa131c4f4",
-      "## What is published, and what is not": "688988bdc5",
+      "## What is published, and what is not": "559be20069",
       "## What evaluates stays open, what teaches may be private": "8d558bda6f",
       "## Where to go next": "a5f7ea2164"
     },

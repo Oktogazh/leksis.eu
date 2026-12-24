@@ -1219,6 +1219,7 @@
       "text": "Your levels, your courses and your practice days are in this browser only. Saved on your account, they follow you to your other devices, and your votes on translations weigh by your levels.",
       "public": "What is saved there is public: anyone could see your level in each language you play, hidden ones included, your courses, the lessons you opened, listened to or finished, which days you practised and how many exercises you answered. The score of a version is public too: where nobody else has voted, your level can be worked out from it, even after you remove your progress from your account.",
       "devices": "Anyone could also see how many devices you play on, and how many exercises you did on each.",
+      "owners": "The owner of a course you follow sees your account name, the last lesson you reached, the day of your last visit and your rating. You can hide your name again at any time.",
       "agree": "Save on my account",
       "refuse": "Keep in this browser"
     },
@@ -1234,6 +1235,13 @@
       "agree": "Yes, by my levels",
       "refuse": "No, 1 each"
     },
+    "askName": {
+      "title": "Should the owners of your courses see your name?",
+      "text": "They see how far each learner is: the last lesson reached, the day of the last visit and the rating. To them you are now a number, with a rounded rating.",
+      "public": "If you agree, the owner of each course you follow sees your account name instead. You can hide it again at any time, but not make them forget what they saw.",
+      "agree": "Yes, show my name",
+      "refuse": "No, keep a number"
+    },
     "place": {
       "browser": "Kept in this browser only.",
       "login": "Log in to keep it on your account",
@@ -1242,6 +1250,8 @@
       "daysOnly": "Your practice days are saved on your account, where anyone can see them. Your levels, courses and finished lessons are kept in this browser only.",
       "saveMore": "Save them on my account too",
       "weigh": "Let my votes weigh by my levels",
+      "showName": "Show my name to the owners of my courses",
+      "hideName": "Hide my name from the owners of my courses",
       "failed": "Your account cannot be reached: the latest days are kept in this browser and saved later.",
       "expired": "Your login has expired: the latest days are kept in this browser until you log in again.",
       "loginAgain": "Log in again",
@@ -1251,7 +1261,7 @@
       "stillSaved_other": "{{count}} days are still on your account.",
       "save": "Save on my account",
       "withdraw": "Remove from my account",
-      "withdrawConfirm": "Remove your practice days, levels, courses and finished lessons from your account and keep them in this browser only? Your other devices keep the levels they already have, and no longer follow. You also stop appearing in the leaderboards. Your next votes weigh 1; those already given keep their weight.",
+      "withdrawConfirm": "Remove your practice days, levels, courses and finished lessons from your account and keep them in this browser only? Your other devices keep the levels they already have, and no longer follow. You also stop appearing in the leaderboards, and the owners of your courses no longer see your name. Your next votes weigh 1; those already given keep their weight.",
       "confirm": "Remove",
       "cancel": "Cancel",
       "removing": "Removing…",
@@ -1292,7 +1302,7 @@
     "sentences_one": "{{count}} sentence",
     "sentences_other": "{{count}} sentences",
     "add": "Add this course",
-    "addNote": "Learn will then show your next lesson, and you can practise the sentences of the lessons you finish.",
+    "addNote": "Learn will then show your next lesson, and you can practise the sentences of the lessons you finish. The owner of the course sees the last lesson you reached, the day of your last visit and your rating, under a number, or under your account name if you agreed to that.",
     "kept_one": "The lesson you finished is still counted.",
     "kept_other": "The {{count}} lessons you finished are still counted.",
     "remove": "Remove course",
@@ -1339,6 +1349,23 @@
     "unsaved": "Some of your changes are not saved yet: they are not shown here.",
     "back": "Back to the editor",
     "play": "This lesson leads to Play, with any sentence in this language ({{language}}): it has no sentence of its own, or the course is not added. The exercises there do not depend on your course, so the preview stops here."
+  },
+  "learners": {
+    "title": "Learners",
+    "count_one": "{{count}} learner",
+    "count_other": "{{count}} learners",
+    "week": "{{n}} this week",
+    "none": "Nobody has added this course yet.",
+    "numbered": "Learner {{n}}",
+    "lesson": "lesson {{n}} of {{total}}",
+    "noLesson": "no lesson opened",
+    "today": "today",
+    "yesterday": "yesterday",
+    "rating": "Rating:",
+    "noRating": "No rating",
+    "more": "Show more",
+    "latest": "Only the last {{n}} to come are listed.",
+    "about": "Only you see this page. Learners have a name here if they agreed to it. The others have a number, and a rating rounded to 50; one who uses several devices may count more than once. Days are in universal time (UTC)."
   },
   "versions": {
     "open": "See every version",

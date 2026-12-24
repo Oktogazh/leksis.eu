@@ -5,6 +5,7 @@
 import { createHash } from "node:crypto";
 import { aql, type Database } from "arangojs";
 import type { LeaderboardMemberDoc } from "@leksis/types";
+import { hideName } from "../learning/names";
 
 export const memberKey = (did: string): string => createHash("sha256").update(did).digest("hex").slice(0, 32);
 
@@ -32,8 +33,12 @@ export async function attachSession(db: Database, did: string, learner: string |
   return { listed, added: added.length > 0 };
 }
 
-/** What the network says of an account. A deleted one leaves; one not in use now is not listed until it is again. */
+/**
+ * What the network says of an account. A deleted one leaves; one not in use now is not listed until it is again. In both
+ * cases no owner of a course sees its name any more (ADR-0031): its learner is asked again.
+ */
 export async function accountChanged(db: Database, did: string, { active, status }: { active: boolean; status?: string }): Promise<void> {
+  if (!active) await hideName(db, did);
   if (status === "deleted") return leaveBoards(db, did);
   await db.query(aql`
     FOR m IN leaderboardMembers FILTER m._key == ${memberKey(did)}

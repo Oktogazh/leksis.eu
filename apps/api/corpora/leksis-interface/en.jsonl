@@ -1009,7 +1009,7 @@
 {"address":1055,"text":"{{count}} days are still on your account.","label":"practice.place.stillSaved_other"}
 {"address":1056,"text":"Save on my account","label":"practice.place.save"}
 {"address":1057,"text":"Remove from my account","label":"practice.place.withdraw"}
-{"address":1058,"text":"Remove your practice days, levels, courses and finished lessons from your account and keep them in this browser only? Your other devices keep the levels they already have, and no longer follow. You also stop appearing in the leaderboards. Your next votes weigh 1; those already given keep their weight.","label":"practice.place.withdrawConfirm"}
+{"address":1058,"text":"Remove your practice days, levels, courses and finished lessons from your account and keep them in this browser only? Your other devices keep the levels they already have, and no longer follow. You also stop appearing in the leaderboards, and the owners of your courses no longer see your name. Your next votes weigh 1; those already given keep their weight.","label":"practice.place.withdrawConfirm"}
 {"address":1059,"text":"Remove","label":"practice.place.confirm"}
 {"address":1060,"text":"Cancel","label":"practice.place.cancel"}
 {"address":1061,"text":"Removing…","label":"practice.place.removing"}
@@ -1045,7 +1045,7 @@
 {"address":1095,"text":"{{count}} sentence","label":"course.sentences_one"}
 {"address":1096,"text":"{{count}} sentences","label":"course.sentences_other"}
 {"address":1097,"text":"Add this course","label":"course.add"}
-{"address":1098,"text":"Learn will then show your next lesson, and you can practise the sentences of the lessons you finish.","label":"course.addNote"}
+{"address":1098,"text":"Learn will then show your next lesson, and you can practise the sentences of the lessons you finish. The owner of the course sees the last lesson you reached, the day of your last visit and your rating, under a number, or under your account name if you agreed to that.","label":"course.addNote"}
 {"address":1099,"text":"The lesson you finished is still counted.","label":"course.kept_one"}
 {"address":1100,"text":"The {{count}} lessons you finished are still counted.","label":"course.kept_other"}
 {"address":1101,"text":"Remove course","label":"course.remove"}
@@ -1885,3 +1885,30 @@
 {"address":1995,"text":"{{n}} exercises","label":"boards.exercises_two","tags":["plural:two"]}
 {"address":1996,"text":"{{n}} exercises","label":"boards.exercises_few","tags":["plural:few"]}
 {"address":1997,"text":"{{n}} exercises","label":"boards.exercises_many","tags":["plural:many"]}
+{"address":1998,"text":"The owner of a course you follow sees your account name, the last lesson you reached, the day of your last visit and your rating. You can hide your name again at any time.","label":"practice.ask.owners"}
+{"address":1999,"text":"Should the owners of your courses see your name?","label":"practice.askName.title"}
+{"address":2000,"text":"They see how far each learner is: the last lesson reached, the day of the last visit and the rating. To them you are now a number, with a rounded rating.","label":"practice.askName.text"}
+{"address":2001,"text":"If you agree, the owner of each course you follow sees your account name instead. You can hide it again at any time, but not make them forget what they saw.","label":"practice.askName.public"}
+{"address":2002,"text":"Yes, show my name","label":"practice.askName.agree"}
+{"address":2003,"text":"No, keep a number","label":"practice.askName.refuse"}
+{"address":2004,"text":"Show my name to the owners of my courses","label":"practice.place.showName"}
+{"address":2005,"text":"Hide my name from the owners of my courses","label":"practice.place.hideName"}
+{"address":2006,"text":"Learners","label":"learners.title"}
+{"address":2007,"text":"{{count}} learner","label":"learners.count_one"}
+{"address":2008,"text":"{{count}} learners","label":"learners.count_other"}
+{"address":2009,"text":"{{n}} this week","label":"learners.week"}
+{"address":2010,"text":"Nobody has added this course yet.","label":"learners.none"}
+{"address":2011,"text":"Learner {{n}}","label":"learners.numbered"}
+{"address":2012,"text":"lesson {{n}} of {{total}}","label":"learners.lesson"}
+{"address":2013,"text":"no lesson opened","label":"learners.noLesson"}
+{"address":2014,"text":"today","label":"learners.today"}
+{"address":2015,"text":"yesterday","label":"learners.yesterday"}
+{"address":2016,"text":"Rating:","label":"learners.rating"}
+{"address":2017,"text":"No rating","label":"learners.noRating"}
+{"address":2018,"text":"Show more","label":"learners.more"}
+{"address":2019,"text":"Only the last {{n}} to come are listed.","label":"learners.latest"}
+{"address":2020,"text":"Only you see this page. Learners have a name here if they agreed to it. The others have a number, and a rating rounded to 50; one who uses several devices may count more than once. Days are in universal time (UTC).","label":"learners.about"}
+{"address":2021,"text":"{{count}} learners","label":"learners.count_zero","tags":["plural:zero"]}
+{"address":2022,"text":"{{count}} learners","label":"learners.count_two","tags":["plural:two"]}
+{"address":2023,"text":"{{count}} learners","label":"learners.count_few","tags":["plural:few"]}
+{"address":2024,"text":"{{count}} learners","label":"learners.count_many","tags":["plural:many"]}

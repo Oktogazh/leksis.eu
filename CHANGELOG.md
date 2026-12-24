@@ -77,6 +77,19 @@ unharmed.
 - The consumer also hears that an account was deleted or put out of use.
 - The docs explain it (Learning with a course, Philosophy), in English and French. Interface corpus 1.39.0.
 
+### Who follows a course, for its owner (ADR-0031)
+
+- **A page Learners in the course editor**: how many people added the course, how many came this week, and for each the last lesson reached,
+  the day of the last visit and the rating. **Only the owner can read it**: the server checks the account at every request.
+- **A learner has a number, and the name of their account only if they agreed to it.** The notice that asks to save one's progress now says so.
+  Those who had agreed before, or on another device, are asked apart, once they follow a course: until they say yes, they keep a number.
+- **A name goes at once** when its learner hides it (Progress), removes their progress from their account, or when the account is closed.
+- Without a name, the rating is rounded to 50, and nothing sent leads to the account or the browser. Numbers stay the same, and are never given twice.
+- The owner's own visits are not listed. Nobody is told apart from the other devices of their account.
+- New routes: `GET /editor/:plugin/learners`, `PUT` and `DELETE /learn/me/name`. A new collection, `courseLearnerNumbers`, and an index, created
+  by themselves at the deploy. No name is carried over from anything agreed before.
+- The docs explain it (Learning with a course, Building a course, Philosophy), in English and French. Interface corpus 1.40.0.
+
 ### The API
 
 - **Choosing a sentence is quicker on large corpora**: what is left to do is kept in memory, and a call never rates a whole corpus. On 2,000

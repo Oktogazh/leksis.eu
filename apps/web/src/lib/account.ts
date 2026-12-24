@@ -3,7 +3,7 @@
 
 import type { Agent } from "@atproto/api";
 import { ACCOUNT_METHODS, LEKSIS_SERVICE_DID, type AccountMethod } from "@leksis/types";
-import { forgetAccount, HttpError, localState, OfflineError, raw, setAccount } from "./learn-client";
+import { forgetAccount, forgetName, HttpError, localState, OfflineError, raw, setAccount } from "./learn-client";
 
 async function authorization(agent: Agent, method: AccountMethod, signal?: AbortSignal): Promise<string> {
   try {
@@ -40,4 +40,29 @@ export async function linkAccount(agent: Agent, did: string): Promise<void> {
 export async function unlinkAccount(agent: Agent): Promise<void> {
   await asAccount(agent, ACCOUNT_METHODS.unlinkLearner, "DELETE", "/learn/me/account");
   forgetAccount();
+}
+
+/**
+ * The owners of the courses followed here see the account's name (ADR-0031). Only for those who agreed to it
+ * (`practice.ts`). `before`: they already did. If they no longer do, the name was taken away from another device, or
+ * the account was closed for a while: it is not given back without asking. Null: not known, to try again.
+ */
+export async function showName(agent: Agent, did: string, before: boolean): Promise<"shown" | "gone" | null> {
+  const named = localState().me?.named;
+  if (named === did) return "shown";
+  // Undefined: the API is older than this page.
+  if (before) return named === undefined ? null : "gone";
+  try {
+    await setAccount(await authorization(agent, ACCOUNT_METHODS.showLearnerName), "name");
+    return "shown";
+  } catch (err) {
+    console.warn("name not shown to the owners of courses:", err);
+    return null;
+  }
+}
+
+/** None of them sees it any more, on any device. Throws when it could not be done. */
+export async function hideName(agent: Agent): Promise<void> {
+  await asAccount(agent, ACCOUNT_METHODS.hideLearnerName, "DELETE", "/learn/me/name");
+  forgetName();
 }

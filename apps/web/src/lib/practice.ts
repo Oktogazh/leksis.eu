@@ -65,6 +65,15 @@ interface Account {
    * this browser, since they agreed before the notice spoke of it, or on another device.
    */
   weighing?: "agreed" | "refused";
+  /**
+   * The same for their name, seen by the owners of the courses they follow (ADR-0031). Absent: not asked, as above. Until
+   * they agree they are a number to them.
+   */
+  naming?: "agreed" | "refused";
+  /** The server has their agreement. */
+  named?: true;
+  /** The server is still to be told that no owner sees their name any more. Kept until it answers. */
+  unname?: true;
   /** The server is still to be told that no session is this account's any more. Kept until it answers. */
   detach?: true;
   /** The progress record was on the PDS when last looked at. */
@@ -135,6 +144,9 @@ export type ExchangeProgress = (did: string, record: LearnerProgress | null) => 
 export interface LevelsOwner {
   link: () => Promise<void>;
   unlink: () => Promise<void>;
+  /** The same for the name shown to the owners of courses: see `showName` and `hideName` (account.ts). */
+  show: (before: boolean) => Promise<"shown" | "gone" | null>;
+  hide: () => Promise<void>;
 }
 
 let session: { agent: Agent; did: string; exchange: ExchangeProgress | null; owner: LevelsOwner | null } | null = null;
@@ -164,6 +176,8 @@ export interface PracticeView {
   progress: "browser" | "ask" | "agreed" | "refused";
   /** Votes weigh by these levels. `ask`: they are saved, and the learner has not been asked about this. */
   weighing: "browser" | "ask" | "agreed" | "refused";
+  /** The owners of their courses see their name. `ask`: as above. */
+  naming: "browser" | "ask" | "agreed" | "refused";
   /** They are known to be on the account's PDS. */
   progressSaved: boolean;
   /** Its latest changes are not: the record is larger than the account's server accepts. */
@@ -183,7 +197,8 @@ export function practiceView(): PracticeView {
   const progress = place === "agreed" ? (account?.progress ?? (known ? "ask" : "browser")) : place === "refused" ? "refused" : "browser";
   snapshot = {
     days, place, failed: failed && unsaved, expired: failed && expired, unsaved, saved: Object.keys(account?.saved ?? {}).length,
-    progress, weighing: progress === "agreed" ? (account?.weighing ?? "ask") : "browser", progressSaved: account?.progressSaved === true, progressTooLarge: tooLarge,
+    progress, weighing: progress === "agreed" ? (account?.weighing ?? "ask") : "browser", naming: progress === "agreed" ? (account?.naming ?? "ask") : "browser",
+    progressSaved: account?.progressSaved === true, progressTooLarge: tooLarge,
   };
   return snapshot;
 }
@@ -236,6 +251,13 @@ function answered(account: Account, choice: "agreed" | "refused"): void {
   if (choice === "agreed") delete account.detach;
 }
 
+/** …and of the owners of courses. */
+function nameAnswered(account: Account, choice: "agreed" | "refused"): void {
+  account.naming = choice;
+  delete account.named;
+  delete account.unname;
+}
+
 /** The learner's answer to the notice, for the days and for where they stand. */
 export function choosePractice(choice: "agreed" | "refused"): void {
   if (!session) return;
@@ -244,6 +266,7 @@ export function choosePractice(choice: "agreed" | "refused"): void {
     const account = accountOf(s, did);
     Object.assign(account, { choice, progress: choice });
     answered(account, choice);
+    nameAnswered(account, choice);
     delete account.removed;
   });
   if (choice === "agreed") void syncPractice();
@@ -257,6 +280,7 @@ export function chooseProgress(choice: "agreed" | "refused"): void {
     const account = accountOf(s, did);
     account.progress = choice;
     answered(account, choice);
+    nameAnswered(account, choice);
   });
   if (choice === "agreed") void syncPractice();
 }
@@ -267,6 +291,19 @@ export function chooseWeighing(choice: "agreed" | "refused"): void {
   const { did } = session;
   update((s) => answered(accountOf(s, did), choice));
   if (choice === "agreed") void syncPractice();
+}
+
+/** The answer of someone whose progress was saved before the notice spoke of the owners of courses, or a change of mind. */
+export function chooseNaming(choice: "agreed" | "refused"): void {
+  if (!session) return;
+  const { did } = session;
+  update((s) => {
+    const account = accountOf(s, did);
+    nameAnswered(account, choice);
+    // They may have agreed on another device: the last answer counts for all.
+    if (choice === "refused") account.unname = true;
+  });
+  void syncPractice();
 }
 
 /** A level, a course, a finished lesson or a hidden language changed: saved with the next days. */
@@ -297,6 +334,8 @@ export function syncPractice(reread = true): Promise<void> {
       await alone(async () => {
         const connected = () => session === current;
         const { agent, did, exchange } = current;
+        // First, and whatever becomes of the rest: they asked for it.
+        if (read().accounts[did]?.unname) await unname(current).catch((err: unknown) => console.warn("name not hidden yet:", err));
         // Before anything is written: the records may have been removed from another device, the days
         // with them.
         const found = exchange && (await readProgress(agent, did));
@@ -310,8 +349,10 @@ export function syncPractice(reread = true): Promise<void> {
         if (exchange) await saveProgress(agent, did, exchange, found, connected);
         if (!connected()) return;
         const now = read().accounts[did];
-        if (now?.detach) await detach(current);
-        else if (now?.progress === "agreed" && now.weighing === "agreed") await current.owner?.link();
+        if (now?.detach) return detach(current);
+        if (now?.progress !== "agreed") return;
+        if (now.weighing === "agreed") await current.owner?.link();
+        if (now.naming === "agreed") await name(current, now.named === true);
       });
       failed = false;
     } catch (err) {
@@ -331,7 +372,31 @@ export function syncPractice(reread = true): Promise<void> {
 async function detach({ did, owner }: { did: string; owner: LevelsOwner | null }): Promise<void> {
   if (!owner) return;
   await owner.unlink();
-  update((s) => void delete accountOf(s, did).detach);
+  // The name went with it.
+  update((s) => {
+    const account = accountOf(s, did);
+    delete account.detach;
+    delete account.unname;
+    delete account.named;
+  });
+}
+
+async function unname({ did, owner }: { did: string; owner: LevelsOwner | null }): Promise<void> {
+  if (!owner) return;
+  await owner.hide();
+  update((s) => void delete accountOf(s, did).unname);
+}
+
+async function name({ did, owner }: { did: string; owner: LevelsOwner | null }, before: boolean): Promise<void> {
+  const now = await owner?.show(before);
+  if (!now) return;
+  update((s) => {
+    const account = accountOf(s, did);
+    // Answered otherwise meanwhile.
+    if (account.naming !== "agreed") return;
+    if (now === "shown") account.named = true;
+    else nameAnswered(account, "refused");
+  });
 }
 
 /** `alone`: the account has no progress record, so a saved day that is gone means everything was removed. */
@@ -365,6 +430,8 @@ function removedElsewhere(account: Account): void {
   delete account.choice;
   delete account.progress;
   delete account.weighing;
+  delete account.naming;
+  delete account.named;
   account.removed = true;
   // The device that removed them says it too, unless it was cut short.
   account.detach = true;

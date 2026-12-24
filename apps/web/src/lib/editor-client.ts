@@ -9,6 +9,7 @@ import {
   type CourseEditorView,
   type CourseFields,
   type CoursePublishResponse,
+  type CourseLearnersResponse,
   type CourseVersionsResponse,
   type EditorLesson,
   type EditorSentencesResponse,
@@ -56,6 +57,9 @@ export async function fetchVersions(agent: Agent, plugin: string): Promise<Cours
   await settled();
   return asAccount<CourseVersionsResponse>(agent, M.editorVersions, "GET", `${base(plugin)}/versions`);
 }
+/** With this browser's learner session: the owner's own visits are not a learner's. */
+export const fetchLearners = (agent: Agent, plugin: string): Promise<CourseLearnersResponse> =>
+  asAccount<CourseLearnersResponse>(agent, M.editorLearners, "GET", `${base(plugin)}/learners`, undefined, undefined, true);
 /** `tag`: the draft that the version replaces, as `fetchVersions` named it. */
 export const restoreVersion = (agent: Agent, plugin: string, revision: number, tag: string) =>
   asAccount<RestoreVersionResponse>(agent, M.editorRestore, "POST", `${base(plugin)}/restore`, { revision, tag });

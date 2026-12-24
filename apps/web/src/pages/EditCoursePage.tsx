@@ -14,7 +14,7 @@ import type { DraftState, DraftSync } from "../lib/draft-sync";
 import { checkWorkingCopy, deleteCourse, discardChanges, exportCourse, fetchEditorView, fieldsSource } from "../lib/editor-client";
 import { useLanguageName } from "../lib/language-names";
 import { placeKey, useEditorPlace } from "../lib/editor-place";
-import { editPath, navigateTo, pluginPath, previewPath, storePath, versionsPath } from "../lib/routes";
+import { editPath, learnersPath, navigateTo, pluginPath, previewPath, storePath, versionsPath } from "../lib/routes";
 import { usePageTitle } from "../lib/page-title";
 
 /** The editor of a plugin's course, for its owner: its fields, its lessons, publication. */
@@ -166,6 +166,11 @@ function Editor({
           <Link href={previewPath(plugin)} onFollow={() => leave(language)} className={SECONDARY}>
             {t("preview.open")}
           </Link>
+          {view.published && (
+            <Link href={learnersPath(plugin)} onFollow={() => leave(language)} className={SECONDARY}>
+              {t("learners.title")}
+            </Link>
+          )}
           <span className="px-1 text-sm text-content-muted">{t(changed ? "editor.hasChanges" : "editor.noChanges")}</span>
         </div>
         {published && (

@@ -1009,7 +1009,7 @@
 {"address":1055,"text":"{{count}} jours sont encore sur votre compte.","from":"en","sourceHash":"24ad01bd71","state":"to-verify"}
 {"address":1056,"text":"Enregistrer sur mon compte","from":"en","sourceHash":"d600df8743","state":"to-verify"}
 {"address":1057,"text":"Retirer de mon compte","from":"en","sourceHash":"dcb73e623d","state":"to-verify"}
-{"address":1058,"text":"Retirer de votre compte vos jours de pratique, vos niveaux, vos cours et vos leçons terminées, et ne les garder que dans ce navigateur ? Vos autres appareils gardent les niveaux qu’ils ont déjà, mais ne suivront plus. Vous n’apparaissez plus dans les classements. Vos prochains votes pèseront 1 ; ceux déjà donnés gardent leur poids.","from":"en","sourceHash":"39c12121f2","state":"to-verify"}
+{"address":1058,"text":"Retirer de votre compte vos jours de pratique, vos niveaux, vos cours et vos leçons terminées, et ne les garder que dans ce navigateur ? Vos autres appareils gardent les niveaux qu’ils ont déjà, mais ne suivront plus. Vous n’apparaissez plus dans les classements, et les propriétaires de vos cours ne voient plus votre nom. Vos prochains votes pèseront 1 ; ceux déjà donnés gardent leur poids.","from":"en","sourceHash":"29c559445f","state":"to-verify"}
 {"address":1059,"text":"Retirer","from":"en","sourceHash":"c3812fc4ac","state":"to-verify"}
 {"address":1060,"text":"Annuler","from":"en","sourceHash":"19766ed6cc","state":"to-verify"}
 {"address":1061,"text":"Retrait…","from":"en","sourceHash":"d4b09919ec","state":"to-verify"}
@@ -1045,7 +1045,7 @@
 {"address":1095,"text":"{{count}} phrase","from":"en","sourceHash":"d896b7fced","state":"to-verify"}
 {"address":1096,"text":"{{count}} phrases","from":"en","sourceHash":"074f33381b","state":"to-verify"}
 {"address":1097,"text":"Ajouter ce cours","from":"en","sourceHash":"8229e593c4","state":"to-verify"}
-{"address":1098,"text":"La page Apprendre affichera alors votre prochaine leçon, et vous pourrez pratiquer les phrases des leçons terminées.","from":"en","sourceHash":"913ed9b04d","state":"to-verify"}
+{"address":1098,"text":"La page Apprendre affichera alors votre prochaine leçon, et vous pourrez pratiquer les phrases des leçons terminées. Le propriétaire du cours voit la dernière leçon atteinte, le jour de votre dernière visite et votre niveau, sous un numéro, ou sous le nom de votre compte si vous l’avez accepté.","from":"en","sourceHash":"d66fe67e12","state":"to-verify"}
 {"address":1099,"text":"Votre leçon terminée ({{count}}) compte toujours.","from":"en","sourceHash":"2ca7f13f5d","state":"to-verify"}
 {"address":1100,"text":"Vos {{count}} leçons terminées comptent toujours.","from":"en","sourceHash":"fb05d978d0","state":"to-verify"}
 {"address":1101,"text":"Retirer le cours","from":"en","sourceHash":"74e604daff","state":"to-verify"}
@@ -1763,3 +1763,27 @@
 {"address":1992,"text":"Ne plus apparaître","from":"en","sourceHash":"32a3317d94","state":"to-verify"}
 {"address":1993,"text":"Pas de réponse claire : vous êtes peut-être encore dans les classements. Réessayez.","from":"en","sourceHash":"2dafc90439","state":"to-verify"}
 {"address":1997,"text":"{{n}} d’exercices","from":"en","sourceHash":"f641fe87ac","state":"to-verify"}
+{"address":1998,"text":"Le propriétaire d’un cours que vous suivez voit le nom de votre compte, la dernière leçon atteinte, le jour de votre dernière visite et votre niveau. Vous pouvez à tout moment masquer à nouveau votre nom.","from":"en","sourceHash":"dc4e3786eb","state":"to-verify"}
+{"address":1999,"text":"Montrer votre nom aux propriétaires de vos cours ?","from":"en","sourceHash":"ded58d05ee","state":"to-verify"}
+{"address":2000,"text":"Ils voient où en est chaque personne : la dernière leçon atteinte, le jour de la dernière visite et le niveau. Pour eux, vous êtes maintenant un numéro, avec un niveau arrondi.","from":"en","sourceHash":"676af1368f","state":"to-verify"}
+{"address":2001,"text":"Si vous acceptez, le propriétaire de chaque cours que vous suivez voit à la place le nom de votre compte. Vous pouvez à tout moment le masquer à nouveau, mais pas faire oublier ce qui a été vu.","from":"en","sourceHash":"c8abbfa438","state":"to-verify"}
+{"address":2002,"text":"Oui, montrer mon nom","from":"en","sourceHash":"35f0f27fb7","state":"to-verify"}
+{"address":2003,"text":"Non, garder un numéro","from":"en","sourceHash":"b08c9a182b","state":"to-verify"}
+{"address":2004,"text":"Montrer mon nom aux propriétaires de mes cours","from":"en","sourceHash":"4e90de4fc8","state":"to-verify"}
+{"address":2005,"text":"Masquer mon nom aux propriétaires de mes cours","from":"en","sourceHash":"6d2cf0220b","state":"to-verify"}
+{"address":2006,"text":"Apprenants","from":"en","sourceHash":"b8b5ae579b","state":"to-verify"}
+{"address":2007,"text":"{{count}} apprenant","from":"en","sourceHash":"eb326996d7","state":"to-verify"}
+{"address":2008,"text":"{{count}} apprenants","from":"en","sourceHash":"c074c56570","state":"to-verify"}
+{"address":2009,"text":"{{n}} cette semaine","from":"en","sourceHash":"027ccaee0a","state":"to-verify"}
+{"address":2010,"text":"Personne n’a encore ajouté ce cours.","from":"en","sourceHash":"4eedd1546f","state":"to-verify"}
+{"address":2011,"text":"Apprenant {{n}}","from":"en","sourceHash":"ab5d24b1d3","state":"to-verify"}
+{"address":2012,"text":"leçon {{n}} sur {{total}}","from":"en","sourceHash":"ada39abcf2","state":"to-verify"}
+{"address":2013,"text":"aucune leçon ouverte","from":"en","sourceHash":"76418b1714","state":"to-verify"}
+{"address":2014,"text":"aujourd’hui","from":"en","sourceHash":"e0f4f767ac","state":"to-verify"}
+{"address":2015,"text":"hier","from":"en","sourceHash":"9523d9fbe7","state":"to-verify"}
+{"address":2016,"text":"Niveau :","from":"en","sourceHash":"59cbcbca70","state":"to-verify"}
+{"address":2017,"text":"Pas de niveau","from":"en","sourceHash":"936f84ca44","state":"to-verify"}
+{"address":2018,"text":"En afficher plus","from":"en","sourceHash":"f5c9bd1314","state":"to-verify"}
+{"address":2019,"text":"Seules les {{n}} dernières personnes venues sont affichées.","from":"en","sourceHash":"3d1c8e0eb4","state":"to-verify"}
+{"address":2020,"text":"Vous seul voyez cette page. Une personne a un nom ici si elle l’a accepté. Les autres ont un numéro, et un niveau arrondi à 50 ; qui utilise plusieurs appareils peut compter plusieurs fois. Les jours sont en temps universel (UTC).","from":"en","sourceHash":"633e8f662e","state":"to-verify"}
+{"address":2024,"text":"{{count}} d’apprenants","from":"en","sourceHash":"c074c56570","state":"to-verify"}

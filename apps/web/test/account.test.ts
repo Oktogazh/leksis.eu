@@ -21,7 +21,7 @@ globalThis.fetch = (async (url: string, init: RequestInit = {}) => {
   const call = { method: init.method ?? "GET", path: url.replace(/^.*\/api/, ""), authorization: headers.get("authorization"), session: headers.get(LEARNER_SESSION_HEADER) };
   calls.push(call);
   const status = call.authorization ? asAna(call.path) : 200;
-  const me = { learner: "l", did: call.method === "PUT" ? ANA : null, known: [], hidden: [], languages: {}, courses: {} };
+  const me = { learner: "l", did: call.method === "PUT" ? ANA : null, named: call.method === "PUT" && call.path === "/learn/me/name" ? ANA : null, known: [], hidden: [], languages: {}, courses: {} };
   const body = call.path === "/learn/sessions" ? { learner: "l", secret: "s" } : call.path.startsWith("/learn/") ? me : { of: call.authorization };
   return new Response(JSON.stringify(status === 200 ? body : { error: "no" }), { status });
 }) as typeof fetch;
@@ -52,6 +52,23 @@ test("leaving the account asks for all its sessions, even from a browser whose o
   assert.equal(L.localState().me!.did, null);
   asAna = () => 503;
   await assert.rejects(A.unlinkAccount(agent), "a failure is told: it is tried again");
+});
+
+test("the name shown to the owners of courses: asked with its own word and this session, never given back by itself", async () => {
+  await L.fetchMe();
+  calls = [];
+  assert.equal(await A.showName(agent, ANA, true), "gone");
+  assert.deepEqual(calls, []);
+  assert.equal(await A.showName(agent, ANA, false), "shown");
+  assert.deepEqual(calls, [{ method: "PUT", path: "/learn/me/name", authorization: `Bearer ${ACCOUNT_METHODS.showLearnerName}`, session: "s" }]);
+  assert.equal(await A.showName(agent, ANA, true), "shown");
+  assert.equal(calls.length, 1, "once");
+  await A.hideName(agent);
+  assert.deepEqual([calls.at(-1)!.method, calls.at(-1)!.path, calls.at(-1)!.authorization], ["DELETE", "/learn/me/name", `Bearer ${ACCOUNT_METHODS.hideLearnerName}`]);
+  assert.equal(L.localState().me!.named, null);
+  asAna = () => 503;
+  assert.equal(await A.showName(agent, ANA, false), null);
+  await assert.rejects(A.hideName(agent), "tried again later");
 });
 
 test("what one's votes weigh is asked for by the account; without it, the sentence still shows", async () => {

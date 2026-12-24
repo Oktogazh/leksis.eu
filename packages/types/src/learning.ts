@@ -200,6 +200,8 @@ export interface LearnerDoc {
   did: string | null;
   /** The account whose place in the leaderboards counts this session (ADR-0030). Not `did`: that is about votes. */
   board?: string;
+  /** The account whose name the owners of the courses followed here may see (ADR-0031). Neither `did` nor `board` allows it. */
+  named?: string;
   /** One rating per studied language (ADR-0022 default: not per hint language). */
   languages: Record<string, LearnerLanguage>;
   /** Languages the learner already knows, offered as hint languages. */
@@ -290,6 +292,8 @@ export interface LearnerSessionResponse {
 export interface LearnerView {
   learner: string;
   did: string | null;
+  /** `LearnerDoc.named`. Absent from an API older than 2026-12-24. */
+  named?: string | null;
   known: string[];
   /** Absent from an API older than 2026-12-22. */
   hidden?: string[];

@@ -4,7 +4,7 @@
 // Identity: an anonymous learner session, `X-Learner-Session: <secret>` (returned once by
 // POST /learn/sessions). Once its learner has agreed to save their progress on their account, where it
 // is public, `/me/account` attaches it to that account, whose votes then weigh by its levels
-// (ADR-0027). The browser still carries the progress to and from the account's record (`/me/progress`).
+// (ADR-0027), and `/me/name` lets the owners of the courses followed here see its name (ADR-0031). The browser still carries the progress to and from the account's record (`/me/progress`).
 
 import { Hono, type Context } from "hono";
 import type { Database } from "arangojs";
@@ -24,6 +24,7 @@ import {
 import { AccountError, type AccountVerifier } from "../account/verify";
 import { saveLearnerCourse, saveLessonProgress } from "../courses/progress";
 import { logError } from "../log";
+import { hideName } from "./names";
 import { LearnError, LearningService } from "./service";
 
 /** In-memory per-key limiter: at most `perHour` hits an hour and one per `minIntervalMs`. */
@@ -118,6 +119,16 @@ export function learnRoutes(db: Database, opts: { unlimited?: boolean; accounts?
     app.delete("/me/account", async (c) => {
       limit(removals, "ip:" + clientIp(c));
       await S.removeAccount(await accounts.verify(c.req.header("authorization"), ACCOUNT_METHODS.unlinkLearner));
+      return c.json({});
+    });
+    app.put("/me/name", async (c) => {
+      const l = await learner(c);
+      limit(exchanges, l._key);
+      return c.json(await S.showName(l, await accounts.verify(c.req.header("authorization"), ACCOUNT_METHODS.showLearnerName)));
+    });
+    app.delete("/me/name", async (c) => {
+      limit(removals, "ip:" + clientIp(c));
+      await hideName(db, await accounts.verify(c.req.header("authorization"), ACCOUNT_METHODS.hideLearnerName));
       return c.json({});
     });
   }

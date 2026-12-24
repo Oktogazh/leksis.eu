@@ -214,7 +214,7 @@ test("the routes: owner only, conflicts, publication, imports kept off", { skip:
     [M.editorSaveLesson, "PUT", `${base}/lessons/1`], [M.editorSentences, "GET", `${base}/sentences`], [M.editorCheck, "GET", `${base}/check`],
     [M.editorPreview, "GET", `${base}/preview`], [M.editorPreviewLesson, "GET", `${base}/preview/lessons/1`], [M.editorPreviewNext, "POST", `${base}/preview/next`],
     [M.editorPublish, "POST", `${base}/publish`], [M.editorDiscard, "POST", `${base}/discard`], [M.editorExport, "GET", `${base}/export`],
-    [M.editorVersions, "GET", `${base}/versions`], [M.editorRestore, "POST", `${base}/restore`],
+    [M.editorVersions, "GET", `${base}/versions`], [M.editorRestore, "POST", `${base}/restore`], [M.editorLearners, "GET", `${base}/learners`],
     [M.editorPreview, "GET", `${base}/preview?revision=1`], [M.editorPreviewLesson, "GET", `${base}/preview/lessons/1?revision=1`],
     [M.editorPreviewNext, "POST", `${base}/preview/next?revision=1`],
   ] as const;

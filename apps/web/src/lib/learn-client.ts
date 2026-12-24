@@ -534,19 +534,27 @@ export async function exchangeProgress(did: string, progress: LearnerProgress | 
   return res.progress;
 }
 
-/** Say whose session this is: `authorization`, the account's own word. */
-export async function setAccount(authorization: string): Promise<void> {
+/** Say whose session this is (`account`), or whose name the owners of its courses see (`name`): `authorization`, the account's own word. */
+export async function setAccount(authorization: string, what: "account" | "name" = "account"): Promise<void> {
   const latest = levelReader();
-  const me = await http<LearnerView>("PUT", "/learn/me/account", undefined, { authorization });
-  if (S.me) S = { ...S, me: { ...S.me, did: me.did } };
+  const me = await http<LearnerView>("PUT", `/learn/me/${what}`, undefined, { authorization });
+  if (S.me) S = { ...S, me: { ...S.me, did: me.did, named: me.named } };
   else takeLearner(me, latest());
   save();
 }
 
 /** The server was told that this session is nobody's any more. */
 export function forgetAccount(): void {
+  forgetName();
   if (!S.me?.did) return;
   S = { ...S, me: { ...S.me, did: null } };
+  save();
+}
+
+/** …or that no owner of a course sees the account's name any more. */
+export function forgetName(): void {
+  if (!S.me?.named) return;
+  S = { ...S, me: { ...S.me, named: null } };
   save();
 }
 

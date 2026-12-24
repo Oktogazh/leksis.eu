@@ -18,6 +18,7 @@ import { EditCoursePage } from "./pages/EditCoursePage";
 import { EditLessonPage } from "./pages/EditLessonPage";
 import { StartCoursePage } from "./pages/StartCoursePage";
 import { PreviewPage } from "./pages/PreviewPage";
+import { LearnersPage } from "./pages/LearnersPage";
 import { VersionsPage } from "./pages/VersionsPage";
 import { CorpusPage } from "./pages/CorpusPage";
 import { TranslatePage } from "./pages/TranslatePage";
@@ -25,7 +26,7 @@ import { DocsPage } from "./pages/DocsPage";
 import { interfaceReady, subscribeInterface } from "./i18n";
 import { fetchLanguages } from "./lib/api";
 import { syncLessons } from "./lib/course-client";
-import { linkAccount, unlinkAccount } from "./lib/account";
+import { hideName, linkAccount, showName, unlinkAccount } from "./lib/account";
 import { connectLearner, disconnectLearner, exchangeProgress, localState, onLocalChange } from "./lib/learn-client";
 import { connectPractice, progressChanged } from "./lib/practice";
 import { fetchStatuses } from "./lib/corpus-client";
@@ -90,6 +91,8 @@ function SectionPage({ section }: { section: Section }) {
       );
     case "preview":
       return <PreviewPage key={`${section.plugin}/${section.revision ?? ""}`} plugin={section.plugin} page={section.page} lesson={section.lesson} revision={section.revision} />;
+    case "learners":
+      return <LearnersPage key={section.plugin} plugin={section.plugin} />;
     case "versions":
       return <VersionsPage key={section.plugin} plugin={section.plugin} />;
     case "corpus":
@@ -133,7 +136,9 @@ export default function App() {
       // Lessons finished offline first, so that they are in what the server gives back.
       await syncLessons();
       return exchangeProgress(account, record);
-    }, loggedOut, agent && did ? { link: () => linkAccount(agent, did), unlink: () => unlinkAccount(agent) } : null);
+    }, loggedOut, agent && did ? {
+      link: () => linkAccount(agent, did), unlink: () => unlinkAccount(agent), show: (before) => showName(agent, did, before), hide: () => hideName(agent),
+    } : null);
     connectTranslations(agent, did, fetchStatuses);
     setWho(did);
     setReady(true);

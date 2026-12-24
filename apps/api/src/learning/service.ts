@@ -54,6 +54,7 @@ import { leaveBoards } from "../leaderboards/members";
 import { contestOutcome, contestReason, SENTENCE_KEPT } from "./contest";
 import { databaseSentences, drawSentence, ownRating, withDrafts, latelyIn, playedLately, recentLimit } from "./draw";
 import { thinHistory } from "./history";
+import { hideName } from "./names";
 import { newPart, progressOf, takeUp } from "./progress";
 import { checkProposal, fitsRules, maskId, nextState, scoreAnswer, summarize } from "./masks";
 
@@ -124,7 +125,7 @@ export class LearningService {
         ),
       }]),
     );
-    return { learner: l._key, did: l.did, known: l.known, hidden: l.hidden ?? [], languages, courses };
+    return { learner: l._key, did: l.did, named: l.named ?? null, known: l.known, hidden: l.hidden ?? [], languages, courses };
   }
 
   /**
@@ -132,14 +133,26 @@ export class LearningService {
    * levels to confirm again before they weigh in votes: one strong session cannot be lent to several accounts.
    */
   async setAccount(l: LearnerDoc, did: string): Promise<LearnerView> {
+    // Another account has not agreed to anything about names.
+    if (l.named && l.named !== did) {
+      await this.db.collection("learners").update(l._key, { named: null }, { keepNull: false });
+      l = { ...l, named: undefined };
+    }
     if (did === l.did) return this.view(l);
     if (l.did) await this.leaveAccount(aql`x._key == ${l._key}`, did);
     else await this.db.collection("learners").update(l._key, { did });
     return this.view({ ...l, did });
   }
 
-  /** No session is this account's any more (`did` verified by the caller), whatever the device. It leaves the leaderboards too. */
+  /** The owners of the courses followed in this session may see this account's name (`did` verified by the caller). */
+  async showName(l: LearnerDoc, did: string): Promise<LearnerView> {
+    if (did !== l.named) await this.db.collection("learners").update(l._key, { named: did });
+    return this.view({ ...l, named: did });
+  }
+
+  /** No session is this account's any more (`did` verified by the caller), whatever the device. Its name goes too, and it leaves the leaderboards. */
   async removeAccount(did: string): Promise<void> {
+    await hideName(this.db, did);
     await leaveBoards(this.db, did);
     await this.leaveAccount(aql`x.did == ${did}`, null);
   }

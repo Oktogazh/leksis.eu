@@ -518,6 +518,15 @@ changed. You can look at each as your learners had it, and **bring it back**:
 - Leksis keeps the link to a recording, not its file: if the file is no longer online, the lesson has no sound.
   The sentences you ticked stay those of today's corpus: the check tells you if one is missing.
 
+**Learners** shows who has added the published course: how many they are, how many came since Monday, and for each the last lesson
+reached, the day of the last visit and the rating in the language taught. Only you can open this page, and your own visits while logged in are
+not on it.
+
+- Those who agreed to it have the name of their account. The others have a number, which stays the same, and a rating rounded to
+  {{COURSE_LEARNERS.ratingStep}}. The [learners' page](/docs/courses#what-the-owner-of-a-course-sees) tells them what you see.
+- Someone without a name who uses several devices may count more than once. Someone who hides their name, or shows it, leaves the number they had for good.
+- Someone who removes the course from their Learn page is no longer listed.
+
 Once you have edited a course in the app, the copy in Leksis is the reference: sending the folder
 again no longer changes it.
 

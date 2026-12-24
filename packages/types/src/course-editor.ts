@@ -183,6 +183,40 @@ export interface RestoreVersionResponse {
   changed: boolean;
 }
 
+/** Somebody who added the course, as its owner sees them (ADR-0031). */
+export type CourseLearner = (
+  | { /** Their account: they agreed that the owner sees its name. */ did: string }
+  | { /** Theirs in this course as long as they have no name, and never given to anybody else. */ number: number }
+) & {
+  /** Place of the furthest lesson opened or finished, among those published: 1 is the first, 0 none. */
+  reached: number;
+  /** Day of the last visit, in UTC: the course added, a lesson, or an exercise in its language. */
+  day: string;
+  /** Level in the language taught, rounded to `COURSE_LEARNERS.ratingStep` without a name. Null: not played, or hidden by the learner. */
+  rating: number | null;
+};
+
+export const COURSE_LEARNERS = {
+  /** The most recent ones sent. `total` and `week` count everybody. */
+  rows: 1_000,
+  /** A precise level could be looked for in the public records, and give the name away. */
+  ratingStep: 50,
+} as const;
+
+/** GET /editor/:plugin/learners. Without the owner's own sessions. */
+export interface CourseLearnersResponse {
+  pluginTitle: string;
+  /** Lessons published. */
+  lessons: number;
+  /** Today in UTC, as `CourseLearner.day`. */
+  today: string;
+  total: number;
+  /** Those who came since Monday. */
+  week: number;
+  /** The last to come first. */
+  learners: CourseLearner[];
+}
+
 // The learners' view: GET /editor/:plugin/preview is a `CourseView` and GET
 // /editor/:plugin/preview/lessons/:lesson a `LessonView`, of the working copy as it would be published. With
 // `?revision=`, these and the exercises below are of that earlier version.

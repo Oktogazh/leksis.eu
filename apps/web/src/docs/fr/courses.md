@@ -20,6 +20,22 @@ nouveau ce cours.
 Avec plusieurs cours, Apprendre s’ouvre sur celui dont vous avez ouvert une leçon en dernier, et une liste
 permet d’en changer. Vos cours sont aussi en haut de la page Extensions, sous **Ma bibliothèque**.
 
+### Ce que voit le propriétaire d’un cours
+
+Tant qu’un cours est sur votre page Apprendre, le compte à qui il appartient, et personne d’autre, voit une ligne à votre sujet : la
+dernière leçon atteinte, le jour où vous avez ouvert une leçon ou fait un exercice dans sa langue pour la dernière fois, et votre niveau
+dans cette langue, sauf si vous l’avez masquée.
+
+La ligne porte **un numéro à la place d’un nom**, comme « Apprenant 3 », et un niveau arrondi à {{COURSE_LEARNERS.ratingStep}}. Elle porte
+le nom de votre compte seulement si vous y enregistrez vos progrès **et** si vous l’avez accepté. Leksis vous le dit avant de proposer
+d’enregistrer vos progrès ; si vous avez accepté avant que cela existe, ou sur un autre appareil, la question vous est posée à part, et vous
+gardez un numéro tant que vous n’avez pas dit oui. Vous pouvez à nouveau masquer votre nom sur la [page Progrès](/progress).
+
+Un numéro n’est pas un masque parfait. Dans un cours peu suivi, le propriétaire peut deviner qui est qui : quand un numéro disparaît au
+moment où un nom arrive, ou d’après ce que votre compte montre à tout le monde.
+
+### Dans l’ordre et au rythme voulus
+
 Toutes les leçons sont ouvertes dès le début. Suivez-les dans l’ordre que vous voulez, autant par jour que
 vous le souhaitez.
 
@@ -108,11 +124,14 @@ Leksis sait alors aussi que les niveaux de ce navigateur sont les vôtres, et vo
 [votes](/docs/plugins#votes-which-version-is-shown) pèsent selon eux. Si vous avez accepté avant que les votes aient un
 poids, ou sur un autre appareil, Leksis vous le demande d’abord, et vos votes pèsent 1 tant que vous n’avez pas dit oui.
 
+Si vous l’avez accepté, les propriétaires de vos cours voient [le nom de votre compte](#what-the-owner-of-a-course-sees).
+
 **Pour tout enlever**, appuyez sur **Retirer de mon compte**, sous les carrés de la
 [page Progrès](/progress). Les fiches sont supprimées de votre compte, et vos progrès restent dans ce
 navigateur. Vos autres appareils gardent les niveaux qu’ils avaient déjà, et ne suivent plus. Leksis
 ne relie plus les niveaux d’aucun appareil à votre compte : vos prochains votes pèsent 1, et ceux déjà donnés
-gardent leur poids. Vous quittez aussi les [classements](#the-leaderboards). Leksis ne
+gardent leur poids. Vous quittez aussi les [classements](#the-leaderboards), et les propriétaires de vos
+cours ne voient plus votre nom. Leksis ne
 peut pas reprendre une copie que quelqu’un aurait faite pendant que les fiches étaient publiques.
 
 « Supprimer toutes mes fiches », sur votre page de contribution, concerne le dictionnaire : ce bouton ne

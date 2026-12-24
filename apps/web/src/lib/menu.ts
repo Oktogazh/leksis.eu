@@ -21,6 +21,7 @@ export function currentEntry(section: Section, added: readonly string[]): MenuEn
     case "edit":
     case "preview":
     case "versions":
+    case "learners":
     case "corpus":
       return "store";
     default:

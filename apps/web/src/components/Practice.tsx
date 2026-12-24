@@ -2,7 +2,9 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalS
 import { useTranslation } from "react-i18next";
 import { practiceDate, practiceLevel, practiceStreak, practiceWeeks, shiftPracticeDate, type PracticeDay, type PracticeDays } from "@leksis/types";
 import { useLoginPrompt } from "../auth/LoginPrompt";
-import { choosePractice, chooseProgress, chooseWeighing, onPracticeChange, practiceView, withdrawPractice } from "../lib/practice";
+import { addedCourses } from "../lib/course-place";
+import { localState, onLocalChange } from "../lib/learn-client";
+import { chooseNaming, choosePractice, chooseProgress, chooseWeighing, onPracticeChange, practiceView, withdrawPractice } from "../lib/practice";
 
 const usePractice = () => useSyncExternalStore(onPracticeChange, practiceView);
 
@@ -34,31 +36,33 @@ function useToday(): string {
  */
 export function PracticeNotice({ always = false, onChosen }: { always?: boolean; onChosen?: () => void }) {
   const { t } = useTranslation();
-  const { place, unsaved, progress, weighing } = usePractice();
-  // Someone who agreed to the days alone is asked again before their levels are written.
-  const more = progress === "ask";
-  // And someone whose levels were saved before their votes weighed by them.
-  const votes = weighing === "ask";
-  if (!more && !votes && (place !== "ask" || (!unsaved && !always))) return null;
+  const { place, unsaved, progress, weighing, naming } = usePractice();
+  const { me } = useSyncExternalStore(onLocalChange, localState);
+  // Someone who agreed to the days alone is asked again before their levels are written; someone whose levels were
+  // saved before their votes weighed by them, or before the owners of courses saw names, about that. One at a time.
+  const ask = progress === "ask" ? "askMore" : weighing === "ask" ? "askVotes" : naming === "ask" && addedCourses(me).length ? "askName" : place === "ask" && (unsaved || always) ? "ask" : null;
+  if (!ask) return null;
   const choose = (choice: "agreed" | "refused") => {
-    if (votes) chooseWeighing(choice);
-    else if (more) chooseProgress(choice);
-    else choosePractice(choice);
+    ({ ask: choosePractice, askMore: chooseProgress, askVotes: chooseWeighing, askName: chooseNaming })[ask](choice);
     onChosen?.();
   };
+  const answers = ask === "askMore" ? "ask" : ask;
   return (
     <section aria-labelledby="practice-ask" className="mb-5 rounded-2xl border bg-surface px-5 py-4">
       <h2 id="practice-ask" className="font-semibold text-content">
-        {t(votes ? "practice.askVotes.title" : more ? "practice.askMore.title" : "practice.ask.title")}
+        {t(`practice.${ask}.title`)}
       </h2>
-      <p className="mt-1 max-w-2xl text-sm text-content-muted">{t(votes ? "practice.askVotes.text" : more ? "practice.askMore.text" : "practice.ask.text")}</p>
-      <p className="mt-1 max-w-2xl text-sm text-content">{votes ? t("practice.askVotes.public") : <>{t(more ? "practice.askMore.public" : "practice.ask.public")} {t("practice.ask.devices")}</>}</p>
+      <p className="mt-1 max-w-2xl text-sm text-content-muted">{t(`practice.${ask}.text`)}</p>
+      <p className="mt-1 max-w-2xl text-sm text-content">
+        {t(`practice.${ask}.public`)}{answers === "ask" && <> {t("practice.ask.devices")}</>}
+      </p>
+      {answers === "ask" && <p className="mt-1 max-w-2xl text-sm text-content">{t("practice.ask.owners")}</p>}
       <div className="mt-3 flex flex-wrap gap-2">
         <button type="button" onClick={() => choose("agreed")} className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-fg hover:bg-primary-hover">
-          {t(votes ? "practice.askVotes.agree" : "practice.ask.agree")}
+          {t(`practice.${answers}.agree`)}
         </button>
         <button type="button" onClick={() => choose("refused")} className="rounded-lg border px-4 py-2 text-sm text-content hover:border-primary">
-          {t(votes ? "practice.askVotes.refuse" : "practice.ask.refuse")}
+          {t(`practice.${answers}.refuse`)}
         </button>
       </div>
     </section>
@@ -221,7 +225,7 @@ function Grid({ days, weeks, today }: { days: PracticeDays; weeks: string[][]; t
 /** Where the days are kept, and how to change it. */
 function Place({ onDone }: { onDone: () => void }) {
   const { t } = useTranslation();
-  const { place, failed, expired, saved, progress, weighing, progressSaved, progressTooLarge } = usePractice();
+  const { place, failed, expired, saved, progress, weighing, naming, progressSaved, progressTooLarge } = usePractice();
   const { requestLogin } = useLoginPrompt();
   const [step, setStep] = useState<"idle" | "confirm" | "removing" | "error">("idle");
   if (place === "ask" || place === "loading") return null;
@@ -292,6 +296,11 @@ function Place({ onDone }: { onDone: () => void }) {
       {weighing === "refused" && (
         <button type="button" onClick={() => chooseWeighing("agreed")} className={link}>
           {t("practice.place.weigh")}
+        </button>
+      )}
+      {(naming === "refused" || naming === "agreed") && (
+        <button type="button" onClick={() => chooseNaming(naming === "agreed" ? "refused" : "agreed")} className={link}>
+          {t(naming === "agreed" ? "practice.place.hideName" : "practice.place.showName")}
         </button>
       )}
       {(saved > 0 || progressSaved) && place !== "browser" && (

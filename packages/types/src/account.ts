@@ -24,6 +24,8 @@ export const ACCOUNT_METHODS = {
   editorExport: "eu.leksis.editor.exportCourse",
   editorVersions: "eu.leksis.editor.getVersions",
   editorRestore: "eu.leksis.editor.restoreVersion",
+  /** GET /editor/:plugin/learners: who follows the course. */
+  editorLearners: "eu.leksis.editor.getLearners",
   /** GET and POST /editor, POST /editor/:plugin/delete: courses not published yet, for whoever started them. */
   editorOwnCourses: "eu.leksis.editor.getOwnCourses",
   editorStart: "eu.leksis.editor.startCourse",
@@ -40,6 +42,9 @@ export const ACCOUNT_METHODS = {
   linkLearner: "eu.leksis.learn.linkAccount",
   /** DELETE /learn/me/account: no session is the account's any more, on any device. */
   unlinkLearner: "eu.leksis.learn.unlinkAccount",
+  /** PUT /learn/me/name: the owners of the courses this session follows see the account's name. DELETE: no owner does any more. */
+  showLearnerName: "eu.leksis.learn.showName",
+  hideLearnerName: "eu.leksis.learn.hideName",
   /** GET /corpora/:corpus/sentences/:address with `voter`: what one's own votes weigh. */
   getOwnVotes: "eu.leksis.corpus.getOwnVotes",
   /** GET /leaderboards/me: one's own places. */

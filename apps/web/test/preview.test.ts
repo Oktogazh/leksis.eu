@@ -400,6 +400,7 @@ for (const language of ["en", "fr"] as const) {
   test(`${language}: the versions: what changed, one looked at, one brought back after a clear warning`, async () => {
     const text = (key: string, values: Record<string, unknown> = {}) => say(language, `versions.${key}`).replace(/{{(\w+)}}/g, (_, k: string) => String(values[k]));
     await open(`/plugins/${PLUGIN}/edit`, language);
+    assert.ok(doc().querySelector(`main a[href="/plugins/${PLUGIN}/learners"]`), "who follows it");
     await follow(text("open"), "main");
     assert.equal(at(), `/plugins/${PLUGIN}/versions`);
     const rows = () => [...doc().querySelectorAll("main ol > li")];
@@ -506,7 +507,7 @@ for (const language of ["en", "fr"] as const) {
     assert.equal(at(), "/plugins/p2/edit");
     assert.ok(main().includes(text("never")));
     const links = [...doc().querySelectorAll("main a")].map((a) => a.getAttribute("href"));
-    assert.ok(links.includes("/plugins") && !links.includes("/plugins/p2") && !links.includes("/plugins/p2/versions"), links.join(" "));
+    assert.ok(links.includes("/plugins") && !links.includes("/plugins/p2") && !links.includes("/plugins/p2/versions") && !links.includes("/plugins/p2/learners"), links.join(" "));
     assert.ok(!main().includes(say(language, "editor.discard")));
     dom.window.localStorage.setItem("leksis.editor.v1|did:plc:owner|p2/1|x", "{}");
     dom.window.localStorage.setItem("leksis.editor.v1|did:plc:owner|p20|x", "{}");

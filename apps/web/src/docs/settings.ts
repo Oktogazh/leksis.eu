@@ -3,12 +3,13 @@
 // braces of its own.
 
 import { GLICKO2, GLICKO2_VERSION } from "@leksis/glicko";
-import { COURSE_FORMAT_VERSION, COURSE_LIMITS, LEARNING_SETTINGS, LEADERBOARD, LISTENED_SHARE, VOTES } from "@leksis/types";
+import { COURSE_FORMAT_VERSION, COURSE_LEARNERS, COURSE_LIMITS, LEARNING_SETTINGS, LEADERBOARD, LISTENED_SHARE, VOTES } from "@leksis/types";
 
 /** Values a page may name; the draw settings keep their French names from `packages/glicko`. */
 const SETTINGS: Record<string, unknown> = {
   GLICKO2,
   GLICKO2_VERSION,
+  COURSE_LEARNERS,
   LEADERBOARD,
   LEARNING_SETTINGS,
   VOTES,

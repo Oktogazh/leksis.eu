@@ -43,6 +43,8 @@ export type Section =
   | { kind: "edit"; plugin: string; lesson: string | null }
   /** Every publication of a course, for its owner. */
   | { kind: "versions"; plugin: string }
+  /** Who follows a course, for its owner. */
+  | { kind: "learners"; plugin: string }
   /** The draft of a course as its learners will see it, or the version `revision` as they saw it, for its owner. */
   | { kind: "preview"; plugin: string; page: PreviewKind; lesson: string | null; revision?: number }
   /** `language`: the one whose sentences are listed. */
@@ -122,6 +124,7 @@ export function sectionFromLocation(): Section {
   if (plugins && segments[2] === "edit" && segments.length <= 4) {
     return { kind: "edit", plugin: decodeURIComponent(second!), lesson: segments[3] ? decodeURIComponent(segments[3]) : null };
   }
+  if (plugins && segments[2] === "learners" && segments.length === 3) return { kind: "learners", plugin: decodeURIComponent(second!) };
   const past = segments[2] === "versions";
   if (plugins && past && (segments.length === 3 || !/^[1-9]\d{0,8}$/.test(segments[3]!))) return { kind: "versions", plugin: decodeURIComponent(second!) };
   if (plugins && (past || segments[2] === "preview") && segments.length <= (past ? 6 : 5)) {
@@ -169,6 +172,7 @@ export const lessonPath = (plugin: string, lesson: string, second?: number | nul
   `${pluginPath(plugin)}/lesson/${encodeURIComponent(lesson)}${typeof second === "number" ? `#${second}` : ""}`;
 export const editPath = (plugin: string, lesson?: string | null): string =>
   `${pluginPath(plugin)}/edit${lesson ? `/${encodeURIComponent(lesson)}` : ""}`;
+export const learnersPath = (plugin: string): string => `${pluginPath(plugin)}/learners`;
 export const versionsPath = (plugin: string): string => `${pluginPath(plugin)}/versions`;
 /** `revision`: of that version, not of the draft. */
 export const previewPath = (plugin: string, page: PreviewKind = "course", lesson?: string | null, second?: number | null, revision?: number): string =>

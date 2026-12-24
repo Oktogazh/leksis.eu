@@ -500,6 +500,15 @@ pouvez regarder chacune comme l’avaient vos apprenants, et la **faire revenir*
 - Leksis conserve le lien d’un enregistrement, pas son fichier : si le fichier n’est plus en ligne, la leçon n’a pas de son. Les phrases
   cochées restent celles du corpus d’aujourd’hui : la vérification vous dit s’il en manque une.
 
+**Apprenants** montre qui a ajouté le cours publié : combien de personnes, combien sont venues depuis lundi, et pour chacune la dernière leçon
+atteinte, le jour de la dernière visite et le niveau dans la langue enseignée. Vous seul pouvez ouvrir cette page, et vos propres visites, une
+fois connecté, n’y sont pas.
+
+- Les personnes qui l’ont accepté y ont le nom de leur compte. Les autres ont un numéro, qui reste le même, et un niveau arrondi à
+  {{COURSE_LEARNERS.ratingStep}}. La [page des apprenants](/docs/courses#what-the-owner-of-a-course-sees) leur dit ce que vous voyez.
+- Une personne sans nom qui utilise plusieurs appareils peut compter plusieurs fois. Qui masque ou montre son nom quitte pour de bon son numéro.
+- Une personne qui retire le cours de sa page Apprendre n’est plus dans la liste.
+
 Une fois un cours modifié dans l’application, c’est la copie de Leksis qui fait référence : envoyer à nouveau le dossier ne la change plus.
 
 ### Des phrases tirées d’un enregistrement

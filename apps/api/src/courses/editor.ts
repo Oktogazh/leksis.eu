@@ -13,6 +13,7 @@ import {
   RESERVED_ID_RE,
   courseIssue,
   COURSE_LIMITS,
+  LEARNER_SESSION_HEADER,
   LEARNING_SETTINGS,
   type AccountMethod,
   type CourseCheckResponse,
@@ -21,6 +22,7 @@ import {
   type CourseEditorView,
   type CourseFields,
   type CourseIssue,
+  type CourseLearnersResponse,
   type CoursePublishResponse,
   type CourseRevisionDoc,
   type CourseVersionsResponse,
@@ -48,6 +50,7 @@ import { clientIp, languageParam, Limiter } from "../learning/routes";
 import { LearnError, LearningService } from "../learning/service";
 import { practiceCorpora, publishCourse, titleFor } from "./publish";
 import { lessonCorpusAddresses } from "./sentences";
+import { courseLearners } from "./learners";
 import { lessonView } from "./read";
 import { courseRenderer } from "./renderer";
 import {
@@ -329,6 +332,13 @@ async function versions(db: Database, plugin: string, did: string): Promise<Cour
   };
 }
 
+/** Of the course as published: learners know nothing of the draft. `session`: the browser that asks, which is the owner's. */
+async function learners(db: Database, plugin: string, did: string, session: string | undefined): Promise<CourseLearnersResponse> {
+  const { course, pluginTitle } = await readState(direct(db), plugin, did, "");
+  const lessons = course.lessons.map((l) => l.id);
+  return { pluginTitle, lessons: lessons.length, ...(await courseLearners(db, { plugin, teaches: course.teaches, lessons, owner: did, session })) };
+}
+
 /** Put an earlier version in the draft. What is published, and every version, stays as it is. */
 async function restore(db: Database, plugin: string, did: string, { revision, tag }: RestoreVersionRequest): Promise<RestoreVersionResponse> {
   return change(db, async (query) => {
@@ -534,6 +544,10 @@ export function editorRoutes(db: Database, accounts: AccountVerifier, uploaders 
   app.get("/:plugin/versions", async (c) => {
     const { plugin, did } = await caller(c, ACCOUNT_METHODS.editorVersions);
     return c.json(await versions(db, plugin, did));
+  });
+  app.get("/:plugin/learners", async (c) => {
+    const { plugin, did } = await caller(c, ACCOUNT_METHODS.editorLearners);
+    return c.json(await learners(db, plugin, did, c.req.header(LEARNER_SESSION_HEADER)));
   });
   app.post("/:plugin/restore", async (c) => {
     const { plugin, did } = await caller(c, ACCOUNT_METHODS.editorRestore);

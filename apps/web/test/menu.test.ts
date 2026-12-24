@@ -5,7 +5,7 @@ import type { LearnerView } from "@leksis/types";
 import { addedCourses, chooseCourse, coursePlace } from "../src/lib/course-place";
 import { addressFrom } from "../src/lib/course-address";
 import { currentEntry, mainEntries } from "../src/lib/menu";
-import { ALL_LANGUAGES, editPath, leaderboardsPath, learnLanguagePath, learnPath, lessonPath, normalizeLegacyRoutes, playPath, pluginPath, previewPath, sectionFromLocation, startCoursePath, storePath, translateHomePath, translatePath, versionsPath } from "../src/lib/routes";
+import { ALL_LANGUAGES, editPath, leaderboardsPath, learnLanguagePath, learnersPath, learnPath, lessonPath, normalizeLegacyRoutes, playPath, pluginPath, previewPath, sectionFromLocation, startCoursePath, storePath, translateHomePath, translatePath, versionsPath } from "../src/lib/routes";
 
 function sectionOf(address: string) {
   const url = new URL(address, "https://leksis.test");
@@ -38,6 +38,8 @@ test("the addresses, old and new, and the entry each belongs to", () => {
   assert.deepEqual(sectionOf(previewPath("br-fluens", "practice", null, null, 12)), { ...preview("practice"), revision: 12 });
   assert.deepEqual(sectionOf(previewPath("br-fluens", "lesson", "kentel-1", 12, 3)), { ...preview("lesson", "kentel-1"), revision: 3 });
   assert.equal(entry(versionsPath("br-fluens"), ["br-fluens"]), "store");
+  assert.deepEqual(sectionOf(learnersPath("br-fluens")), { kind: "learners", plugin: "br-fluens" });
+  assert.equal(entry(learnersPath("br-fluens"), ["br-fluens"]), "store");
   assert.equal(entry(storePath()), "store");
   // Starting a course is not under /plugins, where every name may be a plugin's.
   assert.deepEqual(sectionOf(startCoursePath()), { kind: "start" });
