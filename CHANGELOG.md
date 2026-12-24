@@ -6,9 +6,13 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 
 ## Unreleased
 
+*The section below is v0.40.0, released on 24 December 2026.*
+
+## Read and write Tamil (v0.40.0)
+
 - **New course, "Read and write Tamil"**: the script in 8 short lessons and 56 words, for people who already speak Tamil. Written by
-  Claude and not yet read by a Tamil speaker. Published by `ta-bot.leksis.eu`, an account of our PDS made by `scripts/create-ta-bot.sh`.
-  It waits for that account: its two import lines join `ci.yml` in the release after it exists.
+  Claude and not yet read by a Tamil speaker. Published by `ta-bot.leksis.eu`, an account of our PDS.
+- **Tamil is in the list of languages**, with its on-screen keyboard, from the record that account publishes.
 
 *The section below is v0.39.0, released on 24 December 2026.*
 

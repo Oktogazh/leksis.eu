@@ -435,7 +435,7 @@ importer (ADR-0022 §3), so this fixture follows different rules from everything
 - It lives in the repo, in the corpus directory format, at
   **`scripts/fixtures/corpora/lxc-learning/`** — outside `apps/api`, so the api image never
   carries it, and absent from the deploy's import list (`ci.yml` imports `uk-learning`,
-  `leksis-interface`, `flores200`, `br-fluens` and the course `fluens` only). **It must never be imported on a production deploy.**
+  `leksis-interface`, `flores200`, `br-fluens`, `ta-first-words` and the courses `fluens` and `tamil-first-words` only). **It must never be imported on a production deploy.**
 - It is imported into the **local** database only (the importer refuses a non-local host),
   with the dev test account as uploader — resolution only, nothing is written to its PDS:
   `npm run import-corpus -- ../../scripts/fixtures/corpora/lxc-learning --uploader testaccount.leksis.eu`

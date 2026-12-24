@@ -56,7 +56,10 @@ which is the artefact that makes the two consistent.
   federation requires it.
 - **Accounts:** one account per bot/source, handle directly under the domain,
   e.g. `wikbot.leksis.eu` (the `*.leksis.eu` wildcard covers it). DIDs are
-  normal `did:plc` DIDs.
+  normal `did:plc` DIDs. **A new handle does not answer at once**: its certificate
+  is made on the first visit. Before anything looks the account up (a deploy's
+  import stops when it cannot), `https://<handle>/.well-known/atproto-did` must
+  return its DID.
 - **Account creation, login, and all writes** are **IP-gated at the Caddy
   edge** to the operator's allowlist (`ALLOWED_IPS` in the server's `.env`),
   which is deny-by-default: everything under `/xrpc/*` is 403'd from outside the
