@@ -122,5 +122,14 @@ the number of rounds, would also remove the most played ones over time: use a sh
   `docs/plan/2026-12-21-fluens-in-leksis.md`.
 - Former votes and contributions must survive the change of the vote record: rehearse it on a scratch database first.
 
+## The report, on Alan's board
+
+- Once the work is done, the run updates the page "Update" (`p7`) of the board "Leksis × Elo: plan and maps"
+  (artifact `6431e14a-23b3-4e8c-9ac2-d774cda7d763`), besides the report in this folder.
+- **Alan has not finished reading the report of 22 and 23 December that is there.** Unless he tells the lead that he has read it, the new
+  report is merged into that page: what is there stays, marked with its date, and is corrected only where the new work makes it untrue.
+  If he says that he has read it, the new report replaces it.
+- Read the board's own instructions (its `SKILL.md`) first, and change no other page.
+
 ## Log
 
