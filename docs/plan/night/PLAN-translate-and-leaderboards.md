@@ -154,3 +154,7 @@ the number of rounds, would also remove the most played ones over time: use a sh
 - 24 Dec, 16:55: first release blocked by the browser checks. The review of items 1 to 4 and the image build are done now all the same.
 - 24 Dec, 17:02: items 1 to 4 reviewed as a whole by a worker that had written none of it: six findings, two to fix before a release. All six go to a fix worker.
   Typecheck, lint, tests and the image build of `api` and `web` pass. The review's load test stopped the local database; it has been started again.
+- 24 Dec, 17:21: the six findings fixed, each with a test (7a7edee). The local database is well. The image build is to be run again before a tag.
+  People who saved their progress before this release are asked before their votes weigh by their level; until then they weigh 1.
+  Question for Alan: where one person alone has voted, the public score still tells their level. Accept it, or hide or round the score until a second vote?
+  Browser checks to do: that question and the save notices at 375 px, "Remove from my account" with two devices, correcting from Play.
