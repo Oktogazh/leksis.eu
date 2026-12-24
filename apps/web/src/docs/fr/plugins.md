@@ -136,13 +136,16 @@ Un vote pèse plus quand la personne a montré un niveau plus élevé dans cette
 | 800 | 99 |
 | 1000 | 315 |
 
-La formule est 10 à la puissance (niveau / {{VOTES.scale}}), moins 1. Quatre choses à savoir :
+La formule est 10 à la puissance (niveau / {{VOTES.scale}}), moins 1. Cinq choses à savoir :
 
-- **Votre niveau compte une fois vos progrès enregistrés sur votre compte**, depuis la [page Progrès](/progress), et
-  une fois qu’il est établi par les exercices, ce qui en demande de 15 à 60 pour la plupart des gens. D’ici là, vos
+- **Votre niveau compte une fois vos progrès enregistrés sur votre compte** et votre accord donné pour que vos votes
+  pèsent selon lui, les deux depuis la [page Progrès](/progress), et une fois qu’il est établi par les exercices, ce qui en demande de 15 à 60 pour la plupart des gens. D’ici là, vos
   votes pèsent 1.
 - **Le poids est fixé quand Leksis reçoit le vote.** Les exercices faits ensuite ne changent pas les votes déjà
   donnés ; pour en redonner un avec votre niveau actuel, retirez-le d’abord.
+- **Leksis ne dit à personne d’autre combien pèse votre vote, mais les scores sont publics.** Là où vous êtes la seule
+  personne à avoir voté pour ou contre une version, on peut déduire de son score votre niveau à ce moment-là, même
+  après avoir retiré vos progrès de votre compte.
 - **Les votes ne changent le niveau de personne.** Seuls les exercices le font.
 - **Les textes fournis avec un corpus pèsent 1**, comme le vote d’une personne dont le niveau n’est pas établi.
 

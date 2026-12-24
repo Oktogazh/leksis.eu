@@ -22,10 +22,11 @@ export interface SentenceState {
 /**
  * One sentence with its versions, read again when what the person wrote about it has arrived. Null
  * `address`: nothing to read yet. `also`: languages to read it in before the person's own, and then in
- * `OTHERS` languages at least.
+ * `OTHERS` languages at least. `weigh`: with what the person's votes weigh, to show the score a vote makes.
  */
-export function useSentence(corpus: string, language: string, address: number | null, from: string | null, also?: readonly string[]): SentenceState {
-  const { did } = useSession();
+export function useSentence(corpus: string, language: string, address: number | null, from: string | null, also?: readonly string[], weigh = false): SentenceState {
+  const { did, agent } = useSession();
+  const self = weigh ? agent : null;
   const others = [...new Set([...(also ?? []), ...useOwnLanguages()])].join(",");
   const atLeast = also ? OTHERS : 0;
   const [found, setFound] = useState<{ key: string; details: SentenceResponse } | null>(null);
@@ -41,7 +42,7 @@ export function useSentence(corpus: string, language: string, address: number | 
     if (address === null) return;
     let stale = false;
     setFailed(null);
-    fetchSentence(corpus, language, address, from, others ? others.split(",") : [], did, atLeast).then(
+    fetchSentence(corpus, language, address, from, others ? others.split(",") : [], did, atLeast, self).then(
       (details) => {
         if (stale) return;
         if (arrived) held.current = null;
@@ -53,7 +54,7 @@ export function useSentence(corpus: string, language: string, address: number | 
       stale = true;
     };
     // `going` itself does not count: only that nothing is on its way any more.
-  }, [corpus, language, address, from, did, others, atLeast, again, key, arrived]);
+  }, [corpus, language, address, from, did, others, atLeast, self, again, key, arrived]);
 
   const votes = address === null ? [] : ownVotes(corpus, language, address);
   if (held.current?.key !== key) held.current = null;

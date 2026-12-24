@@ -23,6 +23,7 @@ import {
 } from "@leksis/types";
 import { AccountError, type AccountVerifier } from "../account/verify";
 import { saveLearnerCourse, saveLessonProgress } from "../courses/progress";
+import { logError } from "../log";
 import { LearnError, LearningService } from "./service";
 
 /** In-memory per-key limiter: at most `perHour` hits an hour and one per `minIntervalMs`. */
@@ -76,6 +77,7 @@ export function learnRoutes(db: Database, opts: { unlimited?: boolean; accounts?
   const writes = new Limiter(600);
   const lessons = new Limiter(1_200);
   const exchanges = new Limiter(400);
+  const removals = new Limiter(400);
   const limit = (l: Limiter, key: string) => {
     if (!opts.unlimited) l.check(key);
   };
@@ -83,7 +85,7 @@ export function learnRoutes(db: Database, opts: { unlimited?: boolean; accounts?
 
   app.onError((err, c) => {
     if (err instanceof LearnError || err instanceof AccountError) return c.json({ error: err.message }, err.status);
-    console.error(`${c.req.method} ${c.req.path} failed:`, err);
+    logError(`${c.req.method} ${c.req.path} failed`, err);
     return c.json({ error: "database unavailable" }, 503);
   });
 
@@ -112,7 +114,12 @@ export function learnRoutes(db: Database, opts: { unlimited?: boolean; accounts?
       limit(exchanges, l._key);
       return c.json(await S.setAccount(l, await accounts.verify(c.req.header("authorization"), ACCOUNT_METHODS.linkLearner)));
     });
-    app.delete("/me/account", async (c) => c.json(await S.setAccount(await learner(c), null)));
+    // The account's word is enough: the browser that asks may hold none of its sessions, or one not attached.
+    app.delete("/me/account", async (c) => {
+      limit(removals, "ip:" + clientIp(c));
+      await S.removeAccount(await accounts.verify(c.req.header("authorization"), ACCOUNT_METHODS.unlinkLearner));
+      return c.json({});
+    });
   }
   app.get("/me/history", async (c) => {
     const l = await learner(c);

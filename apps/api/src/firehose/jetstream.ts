@@ -15,6 +15,7 @@ import { ingestLanguage, ingestLanguageDelete } from "./ingest-language";
 import { ingestParadigm, ingestParadigmDelete } from "./ingest-paradigm";
 import { ingestRelation, ingestRelationDelete } from "./ingest-relation";
 import { ingestSource, ingestSourceDelete } from "./ingest-source";
+import { logError } from "../log";
 
 // Jetstream consumer (ADR-0003): the AppView indexes eu.leksis.* records from
 // Bluesky's JSON firehose instead of raw com.atproto.sync.subscribeRepos —
@@ -160,7 +161,7 @@ export async function startJetstream(): Promise<void> {
     } catch (err) {
       // 1203: a database db:init never saw has no place reached yet.
       if ((err as { errorNum?: number }).errorNum === 1203) break;
-      console.error("jetstream: could not load cursor, trying again in 5 s:", err);
+      logError("jetstream: could not load cursor, trying again in 5 s", err);
       await new Promise((r) => setTimeout(r, 5_000));
     }
   }
@@ -187,7 +188,7 @@ export async function startJetstream(): Promise<void> {
       saveTimer = setInterval(() => {
         if (cursor !== null) {
           saveCursor(cursor).catch((err) =>
-            console.error("jetstream: cursor save failed:", err),
+            logError("jetstream: cursor save failed", err),
           );
         }
       }, CURSOR_SAVE_INTERVAL_MS);
@@ -204,7 +205,7 @@ export async function startJetstream(): Promise<void> {
       // same-tag versions are archived in arrival order.
       queue = queue
         .then(() => handleEvent(event))
-        .catch((err) => console.error("jetstream: event handling failed:", err))
+        .catch((err) => logError("jetstream: event handling failed", err))
         .then(() => {
           if (typeof event.time_us === "number") cursor = event.time_us;
         });

@@ -127,20 +127,27 @@ export class LearningService {
   }
 
   /**
-   * The session is this account's (`did` verified by the caller), or nobody's again, on every device.
-   * A session that leaves an account has its levels to confirm again before they weigh in votes: one
-   * strong session cannot be lent to several accounts.
+   * The session is this account's (`did` verified by the caller). A session that leaves an account has its
+   * levels to confirm again before they weigh in votes: one strong session cannot be lent to several accounts.
    */
-  async setAccount(l: LearnerDoc, did: string | null): Promise<LearnerView> {
+  async setAccount(l: LearnerDoc, did: string): Promise<LearnerView> {
     if (did === l.did) return this.view(l);
-    if (l.did) {
-      await this.db.query(aql`
+    if (l.did) await this.leaveAccount(aql`x._key == ${l._key}`, did);
+    else await this.db.collection("learners").update(l._key, { did });
+    return this.view({ ...l, did });
+  }
+
+  /** No session is this account's any more (`did` verified by the caller), whatever the device. */
+  async removeAccount(did: string): Promise<void> {
+    await this.leaveAccount(aql`x.did == ${did}`, null);
+  }
+
+  private async leaveAccount(which: ReturnType<typeof aql>, did: string | null): Promise<void> {
+    await this.db.query(aql`
         FOR x IN learners
-          FILTER ${did} == null ? x.did == ${l.did} : x._key == ${l._key}
+          FILTER ${which}
           LET played = (FOR k IN ATTRIBUTES(x.languages) FILTER x.languages[k].plays > 0 RETURN k)
           UPDATE x WITH { did: ${did}, languages: ZIP(played, (FOR k IN played RETURN { unconfirmed: ${LEARNING_SETTINGS.confirmRounds} })) } IN learners`);
-    } else await this.db.collection("learners").update(l._key, { did });
-    return this.view({ ...l, did });
   }
 
   /** Replace the lists of languages sent: `known` (hint languages), `hidden` (progress and language bar). */

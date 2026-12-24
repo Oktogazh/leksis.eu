@@ -12,6 +12,7 @@ import {
   type PlayableLanguagesResponse,
   type PluginsResponse,
 } from "@leksis/types";
+import { logError } from "../log";
 
 const KEY = /^[a-z0-9][a-z0-9-]{0,99}$/;
 
@@ -25,7 +26,7 @@ export function corpusRoutes(db: Database): Hono {
   const app = new Hono();
 
   app.onError((err, c) => {
-    console.error(`${c.req.method} ${c.req.path} failed:`, err);
+    logError(`${c.req.method} ${c.req.path} failed`, err);
     return c.json({ error: "database unavailable" }, 503);
   });
 

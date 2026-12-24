@@ -8,6 +8,7 @@ import { lessonCorpusId, type CorpusDoc, type CourseContent, type CorpusLine, ty
 import { filedLines, keyIndex, planCorpus, planLanguage } from "../corpus/import";
 import type { LoadedCorpus } from "../corpus/format";
 import { recount, settleCorpus } from "../contributions/settle";
+import { logError } from "../log";
 
 export const LESSON_CORPUS_COLLECTIONS = ["corpora", "editions", "segments", "translations"];
 
@@ -132,6 +133,6 @@ export async function resettle(db: Database, corpus: LoadedCorpus): Promise<void
     const languages = await direct(db)<string>(aql`FOR e IN editions FILTER e.corpus == ${id} RETURN e.language`);
     for (const language of languages) await recount(db, direct(db), id, language, sourceLanguage);
   } catch (err) {
-    console.error(`contributions of ${corpus.manifest.id} not settled again:`, err);
+    logError(`contributions of ${corpus.manifest.id} not settled again`, err);
   }
 }

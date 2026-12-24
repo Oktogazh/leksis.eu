@@ -534,12 +534,19 @@ export async function exchangeProgress(did: string, progress: LearnerProgress | 
   return res.progress;
 }
 
-/** Say whose session this is: `authorization`, the account's own word; null, nobody's any more. */
-export async function setAccount(authorization: string | null): Promise<void> {
+/** Say whose session this is: `authorization`, the account's own word. */
+export async function setAccount(authorization: string): Promise<void> {
   const latest = levelReader();
-  const me = await http<LearnerView>(authorization ? "PUT" : "DELETE", "/learn/me/account", undefined, authorization ? { authorization } : {});
+  const me = await http<LearnerView>("PUT", "/learn/me/account", undefined, { authorization });
   if (S.me) S = { ...S, me: { ...S.me, did: me.did } };
   else takeLearner(me, latest());
+  save();
+}
+
+/** The server was told that this session is nobody's any more. */
+export function forgetAccount(): void {
+  if (!S.me?.did) return;
+  S = { ...S, me: { ...S.me, did: null } };
   save();
 }
 

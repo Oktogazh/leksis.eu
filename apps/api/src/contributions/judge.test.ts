@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { chooseToJudge, sentenceDifficulty, type ToJudge } from "./judge";
+import { Database } from "arangojs";
+import type { AccountVerifier } from "../account/verify";
+import { chooseToJudge, MOST_RATED, rateSome, sentenceDifficulty, type ToJudge } from "./judge";
+import { contributionRoutes } from "./routes";
 
 const at = (address: number, difficulty: number | null): ToJudge => ({ corpus: "c", address, difficulty });
 const many = Array.from({ length: 40 }, (_, i) => at(i + 1, i * 50));
@@ -43,4 +46,57 @@ test("of any difficulty, and in the order of the text", () => {
   assert.equal(chooseToJudge(many, null, "text")!.address, 1);
   assert.equal(chooseToJudge(many, 1000, "text")!.address, 17, "the first one near enough");
   assert.equal(chooseToJudge([at(4, 3000), at(5, 2900)], 100, "text")!.address, 4);
+});
+
+/** A large corpus, its true difficulties, and how many were read. */
+function large(n: number, difficulty: (i: number) => number | null, graded: (i: number) => number | null = () => null) {
+  const list = Array.from({ length: n }, (_, i) => ({ ...at(i + 1, null), graded: graded(i) }));
+  let read = 0;
+  const rate = async (some: typeof list) => {
+    read += some.length;
+    return some.map((x) => ({ ...x, difficulty: difficulty(x.address - 1) }));
+  };
+  return { list, rate, read: () => read };
+}
+
+test("a large corpus is never rated whole, and the choice stays near the level, with one in five from anywhere", async () => {
+  // One in ten is within 200 points of 1000.
+  const c = large(4_000, (i) => (i * 37) % 4000);
+  let near = 0;
+  const seen = new Set<number>();
+  for (let i = 0; i < 1000; i++) {
+    const { address } = chooseToJudge(await rateSome(c.list, 1000, "mixed", 10, c.rate), 1000, "mixed", Math.random, c.list)!;
+    seen.add(address);
+    if (Math.abs((((address - 1) * 37) % 4000) - 1000) <= 200) near++;
+  }
+  assert.ok(Math.abs(near / 1000 - (0.8 + 0.2 * 0.1)) < 0.05, String(near));
+  assert.ok(c.read() / 1000 <= 400, `${c.read() / 1000} rated a call`);
+  assert.ok(seen.size > 300, `${seen.size} different ones`);
+});
+
+test("few near ones in a large corpus are found by what their corpus says, and rating stops at the most", async () => {
+  const rare = (i: number) => (i % 4000 === 7 ? 1000 : 3000);
+  const c = large(20_000, rare, rare);
+  const some = await rateSome(c.list, 1000, "mixed", 10, c.rate);
+  assert.equal(some.filter((x) => x.difficulty === 1000).length, 5);
+  assert.equal(c.read(), MOST_RATED);
+  // Nothing says how hard they are: still a sentence, and still no more than that.
+  const unknown = large(20_000, () => null);
+  assert.ok(chooseToJudge(await rateSome(unknown.list, 1000, "mixed", 10, unknown.rate), 1000, "mixed", Math.random, unknown.list));
+  assert.equal(unknown.read(), MOST_RATED);
+});
+
+test("in the order of the text, the next near one, further than the first batch", async () => {
+  const c = large(20_000, (i) => (i < 700 ? 3000 : 1000));
+  assert.equal(chooseToJudge(await rateSome(c.list, 1000, "text", 1, c.rate), 1000, "text")!.address, 701);
+  assert.equal(c.read(), 900);
+});
+
+test("the open choices are limited by address, all three together", async () => {
+  // Refused for its language before the database is asked anything.
+  const app = contributionRoutes(new Database({ url: "http://127.0.0.1:9" }), {} as AccountVerifier);
+  const ask = async (path: string, from: string) => (await app.request(`/${path}?language=!`, { headers: { "x-forwarded-for": `9.9.9.9, ${from}` } })).status;
+  for (let i = 0; i < 3_000; i++) assert.equal(await ask(["work", "judge", "write"][i % 3]!, "1.1.1.1"), 400);
+  for (const path of ["work", "judge", "write"]) assert.equal(await ask(path, "1.1.1.1"), 429, path);
+  assert.equal(await ask("work", "2.2.2.2"), 400, "another address goes on");
 });

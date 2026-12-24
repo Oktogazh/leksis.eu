@@ -57,7 +57,7 @@ export function TranslateJudge({ section, language }: { section: TranslateSectio
     else void next();
   }, [section, next]);
 
-  const sentence = useSentence(place?.corpus ?? "", language, place?.address ?? null, null, help);
+  const sentence = useSentence(place?.corpus ?? "", language, place?.address ?? null, null, help, true);
   const { details, failed, gone, refresh } = sentence;
   useEffect(() => {
     if (details) noteSentence(language, fromDetails(details, help));

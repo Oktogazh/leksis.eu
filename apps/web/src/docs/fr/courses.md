@@ -105,11 +105,14 @@ Protocol. N’importe qui pourrait voir :
 Vos réponses n’y sont jamais enregistrées, justes ou fausses.
 
 Leksis sait alors aussi que les niveaux de ce navigateur sont les vôtres, et vos
-[votes](/docs/plugins#votes-which-version-is-shown) pèsent selon eux.
+[votes](/docs/plugins#votes-which-version-is-shown) pèsent selon eux. Si vous avez accepté avant que les votes aient un
+poids, ou sur un autre appareil, Leksis vous le demande d’abord, et vos votes pèsent 1 tant que vous n’avez pas dit oui.
 
 **Pour tout enlever**, appuyez sur **Retirer de mon compte**, sous les carrés de la
 [page Progrès](/progress). Les fiches sont supprimées de votre compte, et vos progrès restent dans ce
-navigateur. Vos autres appareils gardent les niveaux qu’ils avaient déjà, et ne suivent plus. Leksis ne
+navigateur. Vos autres appareils gardent les niveaux qu’ils avaient déjà, et ne suivent plus. Leksis
+ne relie plus les niveaux d’aucun appareil à votre compte : vos prochains votes pèsent 1, et ceux déjà donnés
+gardent leur poids. Leksis ne
 peut pas reprendre une copie que quelqu’un aurait faite pendant que les fiches étaient publiques.
 
 « Supprimer toutes mes fiches », sur votre page de contribution, concerne le dictionnaire : ce bouton ne

@@ -60,6 +60,13 @@ interface Account {
   choice?: "agreed" | "refused";
   /** The same for the progress record. Absent: not asked yet. */
   progress?: "agreed" | "refused";
+  /**
+   * The same for the weight of their votes: the server is told whose session this is (ADR-0027). Absent: not asked in
+   * this browser, since they agreed before the notice spoke of it, or on another device.
+   */
+  weighing?: "agreed" | "refused";
+  /** The server is still to be told that no session is this account's any more. Kept until it answers. */
+  detach?: true;
   /** The progress record was on the PDS when last looked at. */
   progressSaved?: boolean;
   /**
@@ -124,7 +131,13 @@ const accountOf = (s: Store, did: string): Account => (s.accounts[did] ??= { sav
  */
 export type ExchangeProgress = (did: string, record: LearnerProgress | null) => Promise<LearnerProgress>;
 
-let session: { agent: Agent; did: string; exchange: ExchangeProgress | null } | null = null;
+/** Tell the server that this browser's levels are the account's, or that no browser's are. Both may be said again. */
+export interface LevelsOwner {
+  link: () => Promise<void>;
+  unlink: () => Promise<void>;
+}
+
+let session: { agent: Agent; did: string; exchange: ExchangeProgress | null; owner: LevelsOwner | null } | null = null;
 /** The PDS was read since this account connected: only then is it known whether to ask. */
 let known = false;
 let failed = false;
@@ -149,6 +162,8 @@ export interface PracticeView {
   saved: number;
   /** Levels, courses and finished lessons. `ask`: the days are saved, and the learner has not been asked about these. */
   progress: "browser" | "ask" | "agreed" | "refused";
+  /** Votes weigh by these levels. `ask`: they are saved, and the learner has not been asked about this. */
+  weighing: "browser" | "ask" | "agreed" | "refused";
   /** They are known to be on the account's PDS. */
   progressSaved: boolean;
   /** Its latest changes are not: the record is larger than the account's server accepts. */
@@ -168,7 +183,7 @@ export function practiceView(): PracticeView {
   const progress = place === "agreed" ? (account?.progress ?? (known ? "ask" : "browser")) : place === "refused" ? "refused" : "browser";
   snapshot = {
     days, place, failed: failed && unsaved, expired: failed && expired, unsaved, saved: Object.keys(account?.saved ?? {}).length,
-    progress, progressSaved: account?.progressSaved === true, progressTooLarge: tooLarge,
+    progress, weighing: progress === "agreed" ? (account?.weighing ?? "ask") : "browser", progressSaved: account?.progressSaved === true, progressTooLarge: tooLarge,
   };
   return snapshot;
 }
@@ -197,8 +212,8 @@ export const noteLesson = (plugin: string, lesson: string, listened: boolean): v
 // ---- the account -------------------------------------------------------------------------------
 
 /** Called when the connected account changes. Without `exchange`, only the days are saved. `loggedOut`: the last account is gone. */
-export function connectPractice(agent: Agent | null, did: string | null, exchange: ExchangeProgress | null = null, loggedOut = false): void {
-  session = agent && did ? { agent, did, exchange } : null;
+export function connectPractice(agent: Agent | null, did: string | null, exchange: ExchangeProgress | null = null, loggedOut = false, owner: LevelsOwner | null = null): void {
+  session = agent && did ? { agent, did, exchange, owner } : null;
   known = false;
   failed = false;
   expired = false;
@@ -215,6 +230,12 @@ export function connectPractice(agent: Agent | null, did: string | null, exchang
   void syncPractice();
 }
 
+/** The answer to a notice that also speaks of votes. */
+function answered(account: Account, choice: "agreed" | "refused"): void {
+  account.weighing = choice;
+  if (choice === "agreed") delete account.detach;
+}
+
 /** The learner's answer to the notice, for the days and for where they stand. */
 export function choosePractice(choice: "agreed" | "refused"): void {
   if (!session) return;
@@ -222,6 +243,7 @@ export function choosePractice(choice: "agreed" | "refused"): void {
   update((s) => {
     const account = accountOf(s, did);
     Object.assign(account, { choice, progress: choice });
+    answered(account, choice);
     delete account.removed;
   });
   if (choice === "agreed") void syncPractice();
@@ -231,7 +253,19 @@ export function choosePractice(choice: "agreed" | "refused"): void {
 export function chooseProgress(choice: "agreed" | "refused"): void {
   if (!session) return;
   const { did } = session;
-  update((s) => void (accountOf(s, did).progress = choice));
+  update((s) => {
+    const account = accountOf(s, did);
+    account.progress = choice;
+    answered(account, choice);
+  });
+  if (choice === "agreed") void syncPractice();
+}
+
+/** The answer of someone whose progress was saved before the notice spoke of votes, or from another device. */
+export function chooseWeighing(choice: "agreed" | "refused"): void {
+  if (!session) return;
+  const { did } = session;
+  update((s) => answered(accountOf(s, did), choice));
   if (choice === "agreed") void syncPractice();
 }
 
@@ -274,6 +308,10 @@ export function syncPractice(reread = true): Promise<void> {
         changed();
         await saveDays(agent, did, connected);
         if (exchange) await saveProgress(agent, did, exchange, found, connected);
+        if (!connected()) return;
+        const now = read().accounts[did];
+        if (now?.detach) await detach(current);
+        else if (now?.progress === "agreed" && now.weighing === "agreed") await current.owner?.link();
       });
       failed = false;
     } catch (err) {
@@ -287,6 +325,13 @@ export function syncPractice(reread = true): Promise<void> {
   });
   queue = run;
   return run;
+}
+
+/** On every device: one that is not in use would otherwise stay the account's. */
+async function detach({ did, owner }: { did: string; owner: LevelsOwner | null }): Promise<void> {
+  if (!owner) return;
+  await owner.unlink();
+  update((s) => void delete accountOf(s, did).detach);
 }
 
 /** `alone`: the account has no progress record, so a saved day that is gone means everything was removed. */
@@ -319,7 +364,10 @@ function removedElsewhere(account: Account): void {
   if (account.choice !== "agreed") return;
   delete account.choice;
   delete account.progress;
+  delete account.weighing;
   account.removed = true;
+  // The device that removed them says it too, unless it was cut short.
+  account.detach = true;
 }
 
 /** The days being withdrawn that are no longer on the PDS belong to this browser again. */
@@ -447,6 +495,7 @@ function noteProgress(did: string, found: FoundProgress | null): void {
       delete account.removed;
       account.choice ??= "agreed";
       if (account.choice === "agreed") account.progress ??= "agreed";
+      if (account.progress === "agreed") delete account.detach;
     } else if (account.progressSaved) removedElsewhere(account);
     account.progressSaved = found !== null;
   });
@@ -490,8 +539,8 @@ async function saveProgress(agent: Agent, did: string, exchange: ExchangeProgres
 }
 
 /**
- * Keep everything in this browser only: the progress record is deleted (the learner session holds the
- * same), the days saved on the PDS come back here and their records are deleted. Throws when it could
+ * Keep everything in this browser only: no levels are the account's any more on the server, the progress record is
+ * deleted (the learner session holds the same), the days saved on the PDS come back here and their records are deleted. Throws when it could
  * not finish; what is left can be deleted by calling it again.
  */
 export function withdrawPractice(): Promise<void> {
@@ -499,8 +548,10 @@ export function withdrawPractice(): Promise<void> {
   if (!current) return Promise.resolve();
   const { agent, did } = current;
   choosePractice("refused");
+  update((s) => void (accountOf(s, did).detach = true));
   const run = queue.then(() =>
     alone(async () => {
+      await detach(current);
       // Nothing to do when there is none: deleting twice is accepted.
       await agent.com.atproto.repo.deleteRecord({ repo: did, collection: LEKSIS_PROGRESS_COLLECTION, rkey: LEKSIS_PROGRESS_RKEY });
       update((s) => void (accountOf(s, did).progressSaved = false));

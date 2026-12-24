@@ -24,6 +24,7 @@ import { settleCorpus } from "../contributions/settle";
 import { ensureCorpusCollections } from "../corpus/schema";
 import { ensureCourseCollections } from "../courses/schema";
 import { ensureLearningCollections } from "../learning/schema";
+import { logError } from "../log";
 
 const url = process.env.ARANGO_URL ?? "http://127.0.0.1:8529";
 const dbName = process.env.ARANGO_DB ?? "leksis";
@@ -570,6 +571,6 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error("database init failed:", err);
+  logError("database init failed", err);
   process.exit(1);
 });

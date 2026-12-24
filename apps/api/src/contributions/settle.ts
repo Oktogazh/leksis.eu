@@ -80,6 +80,8 @@ export interface SourceSentence {
   text: string;
   label: string | null;
   tags: string[] | null;
+  /** How hard its corpus says it is. */
+  difficulty: number | null;
 }
 const sources = new WeakMap<Database, Map<string, { rev: string; sentences: SourceSentence[] }>>();
 
@@ -97,7 +99,7 @@ export async function corpusSentences(db: Database, query: Query, corpus: string
     FOR a IN ATTRIBUTES(rows)
       LET s = DOCUMENT("segments", rows[a].segment)
       SORT TO_NUMBER(a)
-      RETURN { address: TO_NUMBER(a), segment: rows[a].segment, text: s.text, label: s.origin.label, tags: s.tags }`);
+      RETURN { address: TO_NUMBER(a), segment: rows[a].segment, text: s.text, label: s.origin.label, tags: s.tags, difficulty: s.difficulty }`);
   kept.set(corpus, { rev, sentences });
   return sentences;
 }
@@ -225,25 +227,26 @@ async function gather(query: Query, docs: SentenceDoc[], infos: Map<string, Corp
 }
 
 /**
- * What an account said about a sentence that counts, each with the weight it was given on arrival, and what
- * a vote of theirs would weigh now. Without an account, for a newcomer.
+ * What an account said about a sentence that counts. `own`: the account itself is asking, and is also told the
+ * weight each was given on arrival, and what a vote of theirs would weigh now. A weight gives a level away, so
+ * nobody else is told. Without an account, for a newcomer.
  */
-export async function accountVotes(db: Database, info: CorpusInfo, p: Place, voter: string | null): Promise<Pick<SentenceResponse, "votes" | "weight">> {
+export async function accountVotes(db: Database, info: CorpusInfo, p: Place, voter: string | null, own: boolean): Promise<Pick<SentenceResponse, "votes" | "weight">> {
   if (voter === null) return { votes: [], weight: voteWeight(null) };
   const query = direct(db);
-  const weight = voteWeight(await levelOf(query, voter, p.language));
+  const weight = own && { weight: voteWeight(await levelOf(query, voter, p.language)) };
   const [doc] = await query<SentenceDoc>(aql`FOR v IN sentenceVersions FILTER v._key == ${sentenceKey(p)} RETURN v`);
   // Nobody has said anything about it.
-  if (!doc) return { votes: [], weight };
+  if (!doc) return { votes: [], ...weight };
   const [sentence] = await gather(query, [doc], new Map([[p.corpus, info]]));
   const { refused } = tally(sentence!);
   const votes = sentence!.records
     .filter((r) => r.did === voter && !refused.has(r.uri))
     .sort(inTurn)
     .map((r): AccountVote => ({
-      uri: r.uri, text: r.text, vote: r.kind === "segment" || r.side > 0 ? "for" : "against", weight: voteWeight(r.level), ...(r.kind === "segment" && { written: true }),
+      uri: r.uri, text: r.text, vote: r.kind === "segment" || r.side > 0 ? "for" : "against", ...(own && { weight: voteWeight(r.level) }), ...(r.kind === "segment" && { written: true }),
     }));
-  return { votes, weight };
+  return { votes, ...weight };
 }
 
 /** The texts shown now at some addresses of a corpus: `language:address` → the segment. */

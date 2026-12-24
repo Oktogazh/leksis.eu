@@ -9,6 +9,7 @@ import { db } from "../db";
 import { ingestEntry, ingestEntryDelete } from "../firehose/ingest-entry";
 import { ingestRelation, ingestRelationDelete } from "../firehose/ingest-relation";
 import { rebuildSemanticNetwork } from "../firehose/ingest-relation";
+import { logError } from "../log";
 
 const DID = "did:plc:verifybot";
 let failures = 0;
@@ -656,6 +657,6 @@ async function main(): Promise<void> {
 }
 
 main().catch((err) => {
-  console.error("verification crashed:", err);
+  logError("verification crashed", err);
   process.exit(1);
 });

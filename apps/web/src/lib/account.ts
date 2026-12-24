@@ -3,11 +3,11 @@
 
 import type { Agent } from "@atproto/api";
 import { ACCOUNT_METHODS, LEKSIS_SERVICE_DID, type AccountMethod } from "@leksis/types";
-import { HttpError, localState, OfflineError, raw, setAccount } from "./learn-client";
+import { forgetAccount, HttpError, localState, OfflineError, raw, setAccount } from "./learn-client";
 
-async function authorization(agent: Agent, method: AccountMethod): Promise<string> {
+async function authorization(agent: Agent, method: AccountMethod, signal?: AbortSignal): Promise<string> {
   try {
-    const { data } = await agent.com.atproto.server.getServiceAuth({ aud: LEKSIS_SERVICE_DID, lxm: method });
+    const { data } = await agent.com.atproto.server.getServiceAuth({ aud: LEKSIS_SERVICE_DID, lxm: method }, { signal });
     return `Bearer ${data.token}`;
   } catch (err) {
     // An XRPC error has a status; without one, or with 1 (no answer), the PDS was not reached.
@@ -17,14 +17,14 @@ async function authorization(agent: Agent, method: AccountMethod): Promise<strin
   }
 }
 
-export async function asAccount<T>(agent: Agent, method: AccountMethod, verb: string, path: string, body?: unknown): Promise<T> {
-  return raw<T>(verb, path, body, false, { authorization: await authorization(agent, method) });
+export async function asAccount<T>(agent: Agent, method: AccountMethod, verb: string, path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
+  return raw<T>(verb, path, body, false, { authorization: await authorization(agent, method, signal) });
 }
 
 /**
  * This browser's learner session is the account's: its votes then weigh by the levels its exercises
- * settled (ADR-0027). Only for those who agreed to save their progress on their account. Without an
- * answer, the next exchange of progress tries again.
+ * settled (ADR-0027). Only for those who agreed to it (`practice.ts`). Without an answer, the next save of
+ * their progress tries again.
  */
 export async function linkAccount(agent: Agent, did: string): Promise<void> {
   if (localState().me?.did === did) return;
@@ -35,6 +35,8 @@ export async function linkAccount(agent: Agent, did: string): Promise<void> {
   }
 }
 
-export async function unlinkAccount(): Promise<void> {
-  if (localState().me?.did) await setAccount(null);
+/** None of the account's sessions is its own any more, on any device. Throws when it could not be done. */
+export async function unlinkAccount(agent: Agent): Promise<void> {
+  await asAccount(agent, ACCOUNT_METHODS.unlinkLearner, "DELETE", "/learn/me/account");
+  forgetAccount();
 }

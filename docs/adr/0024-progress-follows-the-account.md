@@ -32,7 +32,7 @@ browser, though, can read and write its own account's PDS.
    what the session then knows; the browser merges that with the record and writes it, on condition that
    the record has not changed since (`swapRecord`). The server still rates every answer.
 4. **No account is attached to a session**, and `learners.did` stays null (*amended by ADR-0027 §4: the session of
-   somebody who agreed to save their progress on their account is attached to it, for the weight of their votes*). The guarantee: **a request
+   somebody who agreed to it is attached to their account, for the weight of their votes*). The guarantee: **a request
    changes only the session whose secret it carries**. Someone may send a copy of another person's
    public record; it changes their own session and nothing of that person's.
 5. **Two people on one browser have two sessions.** The browser keeps the session under the account's
@@ -74,11 +74,11 @@ browser, though, can read and write its own account's PDS.
     devices and the exercises done on each are public (Alan, 23 December). That sentence was added
     before any release carried the notice, so nobody who had agreed needs to be asked again.
 11. **A record already there means that its owner agreed** on another device: a new device does not
-    ask.
+    ask, except whether votes weigh by its levels (*ADR-0027 §4*).
 12. **"Remove from my account" deletes the progress record with the days.** Each device keeps what it
     has. Another device that finds the record gone writes nothing back, and asks again. With no progress
     record, a saved day that is gone says the same; days left by a removal cut short are not taken as
-    an agreement.
+    an agreement. *Since ADR-0027 it first detaches every session of the account, on every device.*
 13. **A record that cannot be understood is never overwritten.** The practice days are still saved.
 
 ### As for `eu.leksis.practice`

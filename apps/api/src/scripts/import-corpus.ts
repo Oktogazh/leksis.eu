@@ -23,6 +23,9 @@ import { FLORES_ADAPTER, loadFlores } from "../corpus/flores";
 import { loadCorpusDir, manifestErrors, validateCorpus, type LoadedCorpus } from "../corpus/format";
 import { AddressHeld, keyIndex, planLanguage, writeCorpus } from "../corpus/import";
 import { admitUploader } from "../corpus/uploaders";
+import { endOnError } from "../log";
+
+endOnError("corpus import failed");
 
 /** Hosts the importer writes to without --allow-remote: this machine, or the compose stack's internal service. */
 const LOCAL_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]", "arangodb"]);

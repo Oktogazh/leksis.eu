@@ -38,5 +38,9 @@ export const ACCOUNT_METHODS = {
   hideComment: "eu.leksis.corpus.hideComment",
   /** PUT /learn/me/account: this browser's learner session is the account's. */
   linkLearner: "eu.leksis.learn.linkAccount",
+  /** DELETE /learn/me/account: no session is the account's any more, on any device. */
+  unlinkLearner: "eu.leksis.learn.unlinkAccount",
+  /** GET /corpora/:corpus/sentences/:address with `voter`: what one's own votes weigh. */
+  getOwnVotes: "eu.leksis.corpus.getOwnVotes",
 } as const;
 export type AccountMethod = (typeof ACCOUNT_METHODS)[keyof typeof ACCOUNT_METHODS];

@@ -2,7 +2,7 @@
 // and the score each has with it. The scores are the API's; what is on its way from here is added to
 // them, so that a vote shows at once and nothing moves when it arrives.
 
-import { openVersions, voteRecord, type LeksisVoteRecord, type SentenceResponse, type SentenceVersion, type VoteSide } from "@leksis/types";
+import { openVersions, VOTES, voteRecord, type LeksisVoteRecord, type SentenceResponse, type SentenceVersion, type VoteSide } from "@leksis/types";
 import { corpusPath } from "./routes";
 import { vote, type OwnText, type SentVote } from "./translations";
 
@@ -17,12 +17,15 @@ interface Voice {
   key: string | null;
 }
 
+/** The API tells the account alone what its votes weigh. Not told, when the login is over for instance: a newcomer's, until the vote arrives. */
+const weightOf = (x: { weight?: number }): number => x.weight ?? VOTES.unsettled;
+
 /** What this person says, the last word last: what the API knows, then what is on its way. */
 function said(d: SentenceResponse, own: readonly SentVote[]): Voice[] {
-  const known = d.votes.map((v): Voice => ({ text: v.text, vote: v.vote, weight: v.weight, key: v.written ? null : v.uri.slice(v.uri.lastIndexOf("/") + 1) }));
+  const known = d.votes.map((v): Voice => ({ text: v.text, vote: v.vote, weight: weightOf(v), key: v.written ? null : v.uri.slice(v.uri.lastIndexOf("/") + 1) }));
   return [
     ...known.filter((v) => !own.some((x) => x.key === v.key)),
-    ...own.filter((x) => !x.remove).map((x): Voice => ({ text: x.record.text, vote: x.record.vote, weight: d.weight, key: x.key })),
+    ...own.filter((x) => !x.remove).map((x): Voice => ({ text: x.record.text, vote: x.record.vote, weight: weightOf(d), key: x.key })),
   ];
 }
 const about = (voices: readonly Voice[], text: string): Voice | null => voices.filter((v) => v.text === text).at(-1) ?? null;
@@ -48,7 +51,7 @@ export function versionsToJudge(d: SentenceResponse, own: readonly SentVote[], m
   const voices = said(d, own);
   const by = (v: SentenceVersion) => did !== null && v.authors.includes(did);
   const going = mine && !d.versions.some((v) => v.text === mine.text && by(v)) ? mine : null;
-  const writing: Pick<Voice, "vote" | "weight"> = { vote: "for", weight: d.weight };
+  const writing: Pick<Voice, "vote" | "weight"> = { vote: "for", weight: weightOf(d) };
   const judged = (text: string, score: number, yours: boolean): JudgedVersion => {
     const isGoing = going?.text === text;
     // Texts leave before votes: a vote on its way is the last word.

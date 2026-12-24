@@ -6,7 +6,7 @@ import {
   type CommentsResponse, type JudgeOrder, type JudgeResponse, type SentenceLanguagesResponse, type WorkResponse, type WriteResponse, type WrittenResponse, type ContributionsResponse, type ContributionStatus, type SentenceFilter, type SentenceResponse, type SentencesResponse, type SettleRequest,
 } from "@leksis/types";
 import { asAccount } from "./account";
-import { raw } from "./learn-client";
+import { HttpError, raw } from "./learn-client";
 
 export interface SentencesQuery {
   corpus: string;
@@ -23,10 +23,22 @@ export function fetchSentences({ corpus, ...q }: SentencesQuery): Promise<Senten
   return raw("GET", `/corpora/${encodeURIComponent(corpus)}/sentences?${query}`, undefined, false);
 }
 
-/** `from`: null for the corpus's own. `others`: languages to show it in too. `voter`: whose votes to say. `atLeast`: other languages to show, even if not among `others`. */
-export const fetchSentence = (corpus: string, language: string, address: number, from: string | null, others: readonly string[] = [], voter: string | null = null, atLeast = 0): Promise<SentenceResponse> => {
+/** The account's server is given this long to vouch for them; the sentence is then read without the weights. */
+const VOUCH_MS = 5_000;
+
+/** `from`: null for the corpus's own. `others`: languages to show it in too. `voter`: whose votes to say. `atLeast`: other languages to show, even if not among `others`. `self`: the voter's own agent, to be told what their votes weigh, which is told to nobody else. */
+export const fetchSentence = async (corpus: string, language: string, address: number, from: string | null, others: readonly string[] = [], voter: string | null = null, atLeast = 0, self: Agent | null = null): Promise<SentenceResponse> => {
   const query = new URLSearchParams({ language, ...(from && { from }), ...(others.length && { with: others.slice(0, 10).join(",") }), ...(voter && { voter }), ...(atLeast && { atLeast: String(atLeast) }) });
-  return raw("GET", `/corpora/${encodeURIComponent(corpus)}/sentences/${address}?${query}`, undefined, false);
+  const path = `/corpora/${encodeURIComponent(corpus)}/sentences/${address}?${query}`;
+  if (self && voter) {
+    try {
+      return await asAccount(self, ACCOUNT_METHODS.getOwnVotes, "GET", path, undefined, AbortSignal.timeout(VOUCH_MS));
+    } catch (err) {
+      // A login that is over, or a server that does not answer, does not hide the sentence.
+      if (err instanceof HttpError && err.status === 404) throw err;
+    }
+  }
+  return raw("GET", path, undefined, false);
 };
 
 /** The sentence in every other language that has it. */

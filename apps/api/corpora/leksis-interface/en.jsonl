@@ -990,13 +990,13 @@
 {"address":1036,"text":"A recording listened to in full","label":"practice.legendFull"}
 {"address":1037,"text":"Save your progress on your account?","label":"practice.ask.title"}
 {"address":1038,"text":"Your levels, your courses and your practice days are in this browser only. Saved on your account, they follow you to your other devices, and your votes on translations weigh by your levels.","label":"practice.ask.text"}
-{"address":1039,"text":"What is saved there is public: anyone could see your level in each language you play, hidden ones included, your courses, the lessons you opened, listened to or finished, which days you practised and how many exercises you answered.","label":"practice.ask.public"}
+{"address":1039,"text":"What is saved there is public: anyone could see your level in each language you play, hidden ones included, your courses, the lessons you opened, listened to or finished, which days you practised and how many exercises you answered. The score of a version is public too: where nobody else has voted, your level can be worked out from it, even after you remove your progress from your account.","label":"practice.ask.public"}
 {"address":1040,"text":"Anyone could also see how many devices you play on, and how many exercises you did on each.","label":"practice.ask.devices"}
 {"address":1041,"text":"Save on my account","label":"practice.ask.agree"}
 {"address":1042,"text":"Keep in this browser","label":"practice.ask.refuse"}
 {"address":1043,"text":"Save your levels and courses on your account too?","label":"practice.askMore.title"}
 {"address":1044,"text":"Your account keeps your practice days only. With your levels, your courses and your finished lessons, you go on from where you were on your other devices, and your votes on translations weigh by your levels.","label":"practice.askMore.text"}
-{"address":1045,"text":"What is saved there is public: anyone could see your level in each language you play, hidden ones included, your courses and the lessons you finished.","label":"practice.askMore.public"}
+{"address":1045,"text":"What is saved there is public: anyone could see your level in each language you play, hidden ones included, your courses and the lessons you finished. The score of a version is public too: where nobody else has voted, your level can be worked out from it, even after you remove your progress from your account.","label":"practice.askMore.public"}
 {"address":1046,"text":"Kept in this browser only.","label":"practice.place.browser"}
 {"address":1047,"text":"Log in to keep it on your account","label":"practice.place.login"}
 {"address":1048,"text":"Log in to keep your progress on your own account. You will be asked before anything is saved there.","label":"practice.place.loginReason"}
@@ -1009,7 +1009,7 @@
 {"address":1055,"text":"{{count}} days are still on your account.","label":"practice.place.stillSaved_other"}
 {"address":1056,"text":"Save on my account","label":"practice.place.save"}
 {"address":1057,"text":"Remove from my account","label":"practice.place.withdraw"}
-{"address":1058,"text":"Remove your practice days, levels, courses and finished lessons from your account and keep them in this browser only? Your other devices keep the levels they already have, and no longer follow.","label":"practice.place.withdrawConfirm"}
+{"address":1058,"text":"Remove your practice days, levels, courses and finished lessons from your account and keep them in this browser only? Your other devices keep the levels they already have, and no longer follow. Your next votes weigh 1; those already given keep their weight.","label":"practice.place.withdrawConfirm"}
 {"address":1059,"text":"Remove","label":"practice.place.confirm"}
 {"address":1060,"text":"Cancel","label":"practice.place.cancel"}
 {"address":1061,"text":"Removing…","label":"practice.place.removing"}
@@ -1833,3 +1833,9 @@
 {"address":1943,"text":"Vote for this version","label":"choosing.for"}
 {"address":1944,"text":"Vote against this version","label":"choosing.against"}
 {"address":1945,"text":"Score:","label":"choosing.score"}
+{"address":1946,"text":"Should your votes weigh by your levels?","label":"practice.askVotes.title"}
+{"address":1947,"text":"Your levels are saved on your account. If you agree, your votes on translations weigh by the levels of this browser. Otherwise they weigh 1, like a newcomer's.","label":"practice.askVotes.text"}
+{"address":1948,"text":"The score of a version is public. Where nobody else has voted, your level can be worked out from it, even after you remove your progress from your account.","label":"practice.askVotes.public"}
+{"address":1949,"text":"Yes, by my levels","label":"practice.askVotes.agree"}
+{"address":1950,"text":"No, 1 each","label":"practice.askVotes.refuse"}
+{"address":1951,"text":"Let my votes weigh by my levels","label":"practice.place.weigh"}

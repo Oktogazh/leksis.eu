@@ -6,6 +6,10 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 
 ## Unreleased
 
+**Release notes: do not go back to v0.40.0 once this is deployed; fix forward.** The code of v0.40.0 would read the new
+records its own way and take somebody who voted for the author of the text in what it works out. The records themselves would be
+unharmed.
+
 ### Votes for and against, weighted by level (ADR-0027)
 
 - **A vote is for or against one version of a sentence**, and weighs by the level its author's exercises have settled in that
@@ -14,8 +18,11 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
   shown and used in exercises. Below 0 a version is neither shown nor used, but kept.
 - **Votes and texts written before still count**: a former vote is a vote for the text it preferred. The deploy works everything out
   again by itself.
-- **Your levels weigh in your votes once your progress is saved on your account**: the app tells the server whose session it is, for
-  those people only, and "Remove from my account" undoes it.
+- **Your levels weigh in your votes once your progress is saved on your account and you agreed to it.** Those who had agreed to save
+  their progress before are asked separately; until then their votes weigh 1.
+- **"Remove from my account" undoes it on every device**, whichever browser asks, and is tried again until the server has answered.
+- **What a vote weighs is told to its author only.** The scores are public: a level can be worked out from that of a version with a
+  single vote, and the notices and the docs say so.
 - **The app's English can be corrected like its other languages**, from the corpus of the interface, and shows without a release.
 - **The API says what is left to write and to judge** in a language, by corpus, chooses a sentence to judge near the person's level
   (one in five from anywhere), and lists what somebody wrote with its scores.
@@ -52,9 +59,17 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
   Breton practice" and Play lead back to the end of the exercise as it was, even after a login or a reload.
 - **The app's name leaves the top bar on phones**, where the switch takes its place; it stays in the menu.
 - Old addresses (`/corpus/…/translate/…`) open the same sentence at the new one.
-- New routes: `/corpora/write`, and `/corpora/:corpus/sentences/:address/languages`. A sentence gives the weight of one's votes
-  (`weight`) instead of what each would do (`effects`); `/corpora/written` gives the source sentences, and takes `corpus=` and `with=`.
-- The docs follow (Plugins, The settings), in English and French. Interface corpus 1.37.0.
+- New routes: `/corpora/write`, and `/corpora/:corpus/sentences/:address/languages`. A sentence gives its voter, and nobody
+  else, the weight of their votes (`weight`) instead of what each would do (`effects`, left empty for one release); `/corpora/written` gives the source sentences, and takes `corpus=` and `with=`.
+- The docs follow (Plugins, The settings), in English and French. Interface corpus 1.38.0.
+- **Correcting a sentence from an exercise always starts from the text that was shown**, even when it is no longer one's own.
+
+### The API
+
+- **Choosing a sentence is quicker on large corpora**: what is left to do is kept in memory, and a call never rates a whole corpus. On 2,000
+  sentences: 2 ms instead of 89 for what is left, 6 instead of 78 to judge, 15 instead of 28 to write. These routes take 3,000 calls
+  an hour per address.
+- **Errors are logged without the request**: the message and its number.
 
 *The section below is v0.40.0, released on 24 December 2026.*
 

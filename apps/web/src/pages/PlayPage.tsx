@@ -272,12 +272,12 @@ export function PlayPage({ course }: { course: string | null }) {
     const other = translationOf(round);
     const [target, beside] = which === "translation" && other ? [other, language] : [language, other];
     const texts = { [language]: text, ...(other && round.hint && { [other]: round.hint.text }) };
-    if (!knownSentence(target, origin)?.readWith) {
-      noteSentence(target, {
-        corpus, address, label: null, licence: undefined, texts: beside ? [{ language: beside, text: texts[beside]! }] : [], languages: 0,
-        text: texts[target]!, sourceLanguage: null, closed: false, owner: null, readWith: null,
-      });
-    }
+    // Even when more is known of the sentence already: the text to correct is the one that was shown here.
+    const known = knownSentence(target, origin);
+    noteSentence(target, {
+      corpus, address, label: null, licence: undefined, texts: beside ? [{ language: beside, text: texts[beside]! }] : [], languages: 0,
+      sourceLanguage: null, closed: false, owner: null, ...(known?.readWith && known), text: texts[target]!, readWith: null,
+    });
     leaveExercise({
       path: window.location.pathname + window.location.search, course, did, study, lessons, round, result, given, helped, scroll: window.scrollY,
       place: { corpus, address, language: target }, beside,

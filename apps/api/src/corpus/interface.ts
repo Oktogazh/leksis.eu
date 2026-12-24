@@ -14,6 +14,7 @@ import {
   type InterfaceLanguage,
   type InterfaceResponse,
 } from "@leksis/types";
+import { logError } from "../log";
 
 type EditionHead = Pick<EditionDoc, "language" | "counts"> & { rev: string };
 
@@ -37,7 +38,7 @@ export function interfaceRoutes(db: Database): Hono {
   const kept = new Map<string, { revs: string; body: string; etag: string }>();
 
   app.onError((err, c) => {
-    console.error(`${c.req.method} ${c.req.path} failed:`, err);
+    logError(`${c.req.method} ${c.req.path} failed`, err);
     return c.json({ error: "database unavailable" }, 503);
   });
   app.use(compress());

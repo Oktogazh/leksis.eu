@@ -10,6 +10,9 @@ import { accountsWithContributions, DEFAULT_RELAY, rebuildAccount } from "../con
 import { ensureCorpusCollections } from "../corpus/schema";
 import { resolveUploader } from "../corpus/uploaders";
 import { db } from "../db";
+import { endOnError } from "../log";
+
+endOnError("rebuild failed");
 
 const { values } = parseArgs({ options: { did: { type: "string" }, relay: { type: "string" }, "allow-remote": { type: "boolean", default: false } } });
 const host = new URL(process.env.ARANGO_URL ?? "http://127.0.0.1:8529").hostname;

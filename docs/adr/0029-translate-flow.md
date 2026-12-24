@@ -36,7 +36,9 @@ screen, a window over the game. One screen for each task is enough, wherever one
    the drawing, and can be voted on, since votes can bring them back (ADR-0027). They carry no other mark (*default*). A sentence
    whose versions are all below 0 is not offered in Judge: it is to write again.
 9. **A vote shows at once, with the score it makes.** The browser takes out of the score what the account's last word weighed and adds
-   what the new one will: the API gives both (`votes[].weight`, `weight`). When the vote arrives nothing moves, unless
+   what the new one will: the API gives both (`votes[].weight`, `weight`), **to the account itself only**, since a weight tells a
+   level. Judge asks for the sentence with the account's word (`eu.leksis.corpus.getOwnVotes`, one use, as in ADR-0025); without it,
+   the sentence shows all the same and a vote counts for 1 until it arrives. When the vote arrives nothing moves, unless
    somebody else voted or the level changed in between. The order stays as long as the sentence is open, so that no version moves away
    from under the finger (*default*).
 10. **The same thumb again takes the vote back.** On one's own version the vote for it is the text itself: it cannot be taken back, and
@@ -46,8 +48,9 @@ screen, a window over the game. One screen for each task is enough, wherever one
 
 ## Consequences
 
-- `weight` tells anyone who asks what an account's vote weighs now in a language, hence its settled level. It is only known for those who
-  saved their progress on their account, where it is public already (ADR-0027 §4).
+- What a vote weighs is told to nobody else, but the total of a version is public, and so is who voted. **With a single vote, its weight
+  can be worked out from the score**, hence the level its author had when it arrived (ADR-0027, Consequences).
+- `effects` stays in the answer, empty, for the pages still open on v0.40.0. It goes in the release after v0.41.0.
 - A page loaded again without a network has no sentence to offer, as before: only the texts already kept are there.
 - The level sent with "Near my level" is the one the browser shows. It only orders sentences; the weight of a vote stays the server's.
 - Somebody else may write the same sentence between its fetch and Send. Both versions are kept, and votes decide.

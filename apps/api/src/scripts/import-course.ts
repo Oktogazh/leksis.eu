@@ -25,6 +25,9 @@ import { mediaProblems } from "../courses/media";
 import { practiceCorpora, publishCourse } from "../courses/publish";
 import { courseRenderer } from "../courses/renderer";
 import { ensureCourseCollections } from "../courses/schema";
+import { endOnError } from "../log";
+
+endOnError("course import failed");
 
 /** Hosts written to without --allow-remote: this machine, or the compose stack's internal service. */
 const LOCAL_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]", "arangodb"]);

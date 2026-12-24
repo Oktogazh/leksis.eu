@@ -393,8 +393,15 @@ export interface SentenceResponse extends SentenceRow {
   closed: boolean;
   /** What the account asked about (`voter=<did>`) said that counts, oldest first. */
   votes: AccountVote[];
-  /** What a vote of that account would weigh now; without `voter`, a newcomer's. */
-  weight: number;
+  /**
+   * What a vote of that account would weigh now; without `voter`, a newcomer's. It tells the person's level,
+   * so it is absent unless the account itself asks (`ACCOUNT_METHODS.getOwnVotes`), as `votes[].weight` is.
+   */
+  weight?: number;
+  /**
+   * Always empty. A page still open on v0.40.0 reads it and stops without it: to be taken out in the release after v0.41.0.
+   */
+  effects: [];
 }
 
 /**
@@ -405,8 +412,8 @@ export interface AccountVote {
   uri: string;
   text: string;
   vote: VoteSide;
-  /** What it adds to the score, or takes from it: fixed when it was received. */
-  weight: number;
+  /** What it adds to the score, or takes from it: fixed when it was received. For the account itself only. */
+  weight?: number;
   /** It is the text they wrote, which counts as a vote for it, and not a vote. */
   written?: true;
 }
@@ -434,7 +441,7 @@ export type JudgeOrder = (typeof JUDGE_ORDERS)[number];
  * With `order=text`, the first one after `after` (`corpus.address`), the corpora in the order of `work`.
  */
 export interface JudgeResponse {
-  next: { corpus: string; address: number; difficulty: number | null } | null;
+  next: { corpus: string; address: number } | null;
   /** How many there are to judge, this one included. */
   left: number;
 }

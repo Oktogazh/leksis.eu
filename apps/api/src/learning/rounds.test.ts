@@ -289,12 +289,13 @@ test("rounds through the routes, on a small and a large corpus", { skip: !proces
     const [ana, bob] = ["b", "c"].map((c) => `did:plc:${c.repeat(24)}`) as [string, string];
     // Stands in for the signature check, which has its own tests.
     const accounts = { verify: async (word: string | undefined, method: string) => {
-      if (method !== ACCOUNT_METHODS.linkLearner || !word) throw new AccountError(401, "no");
-      return word;
+      if (!word?.startsWith(`${method} `)) throw new AccountError(401, "no");
+      return word.slice(method.length + 1);
     } } as unknown as AccountVerifier;
     const own = learnRoutes(db, { unlimited: true, accounts });
     const { secret, learner } = await call<LearnerSessionResponse>("", "POST", "/sessions");
-    const ask = async (verb: string, word?: string, as = secret) => own.request("/me/account", { method: verb, headers: { [LEARNER_SESSION_HEADER]: as, ...(word && { authorization: word }) } });
+    const ask = async (verb: string, did?: string, as: string | null = secret, method: string = verb === "PUT" ? ACCOUNT_METHODS.linkLearner : ACCOUNT_METHODS.unlinkLearner) =>
+      own.request("/me/account", { method: verb, headers: { ...(as && { [LEARNER_SESSION_HEADER]: as }), ...(did && { authorization: `${method} ${did}` }) } });
     const query: Parameters<typeof levelOf>[0] = async <T,>(q: Parameters<Parameters<typeof levelOf>[0]>[0]) => (await db.query<T>(q)).all();
     const level = (did: string) => levelOf(query, did, "fr");
     await db.collection("learners").update(learner, { languages: { fr: { rating: { r: 640.4, rd: 90, vol: 0.06 }, plays: 40, lastPlayedAt: "2026-12-24T00:00:00.000Z", recent: [] } } });
@@ -314,8 +315,17 @@ test("rounds through the routes, on a small and a large corpus", { skip: !proces
     assert.equal(await level(bob), 640);
     const other = await call<LearnerSessionResponse>("", "POST", "/sessions");
     await ask("PUT", bob, other.secret);
-    assert.equal(((await (await ask("DELETE", undefined, other.secret)).json()) as LearnerView).did, null);
+    // The account's word, and nothing less: neither a session's secret alone nor a word given for something else.
+    assert.equal((await ask("DELETE", undefined, other.secret)).status, 401);
+    assert.equal((await ask("DELETE", bob, other.secret, ACCOUNT_METHODS.linkLearner)).status, 401);
+    await ask("DELETE", ana, other.secret);
+    assert.equal(await level(bob), 640, "another account's word changes nothing");
+    // From a browser that holds none of its sessions.
+    assert.equal((await ask("DELETE", bob, null)).status, 200);
     assert.equal(await level(bob), null);
+    const attached = async () => (await query<string>(aql`FOR l IN learners FILTER l.did IN ${[ana, bob]} RETURN l._key`)).length;
+    assert.equal(await attached(), 0, "every session of the account");
+    assert.equal((await ask("DELETE", bob, null)).status, 200, "again: nothing left to do");
     await ask("PUT", ana);
     assert.equal(await level(ana), null);
     assert.equal((await app.request("/me/account", { method: "PUT", headers: { [LEARNER_SESSION_HEADER]: secret } })).status, 404, "without a verifier, no such route");

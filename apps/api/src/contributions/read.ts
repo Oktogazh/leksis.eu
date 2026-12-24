@@ -105,9 +105,9 @@ export async function textsElsewhere(db: Database, corpus: string, language: str
 /** Languages read beyond those missing, in case some of the most complete lack the sentence. */
 const SPARE = 3;
 
-/** One sentence with everything about it; null when the corpus has none there for that language. */
+/** One sentence with everything about it; null when the corpus has none there for that language. `themselves`: `voter` is asking. */
 export async function getSentence(
-  db: Database, corpus: CorpusInfo, language: string, address: number, from: string, others: string[], voter: string | null = null, atLeast = 0,
+  db: Database, corpus: CorpusInfo, language: string, address: number, from: string, others: string[], voter: string | null = null, atLeast = 0, themselves = false,
 ): Promise<SentenceResponse | null> {
   const { list: all } = await lines(db, corpus, language, from);
   const at = all.findIndex((l) => l.address === address);
@@ -159,7 +159,8 @@ export async function getSentence(
     licence: corpus.licence,
     owner: corpus.owner,
     closed: isClosed(corpus),
-    ...(await accountVotes(db, corpus, place, voter)),
+    ...(await accountVotes(db, corpus, place, voter, themselves)),
+    effects: [],
   };
 }
 

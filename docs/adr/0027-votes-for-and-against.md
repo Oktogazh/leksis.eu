@@ -63,9 +63,13 @@ for the owner's choices, only a copy of the database keeps them.
 - **The server's own rating, never the one an account publishes.** `eu.leksis.progress` can be edited by its owner:
   a level of 4000 would weigh ten billion.
 - **So a learner session can be attached to an account**: `PUT /learn/me/account`, with the account check of
-  ADR-0025 (`learners.did`). The app does it for those who agreed to save their progress on their account, where it is
-  already public, and for them alone. "Remove from my account" detaches all their sessions. The guarantee of ADR-0024
-  stands: a request changes only the session whose secret it carries, except that detaching.
+  ADR-0025 (`learners.did`). The app does it for those who agreed to it, and for them alone: the notice that asks
+  whether to save one's progress says it since this ADR. Those who agreed before, or on another device, are **asked
+  separately**; until they answer, their progress is saved as before and their votes weigh 1 (*default*).
+- **"Remove from my account" detaches all the sessions of the account**: `DELETE /learn/me/account`, on the word of the
+  account itself, whichever browser asks. It comes before the record is deleted, and is tried again until the server has
+  answered. A device that finds the record gone asks for it too. The guarantee of ADR-0024 stands: a request changes
+  only the session whose secret it carries, except that detaching, which the account signs.
 - **Settled** (*default*): an RD of 110 or less, no round left to confirm, in the session last played in that
   language. That is 15 to 60 exercises for most people.
 - **A session that leaves an account** has its levels to confirm again (20 rounds), so that one strong session cannot
@@ -91,7 +95,11 @@ would only give the mean of the community. Levels not settled are left out.
 - `GET /corpora/written?author=&language=&corpus=&with=`: what somebody wrote, with its sentence in the first language of `with`
   that has it, its score and the text shown instead.
 - A sentence's `versions` carry their `score`; `votes` are what the account said that counts, its own texts included, each with its
-  address and its weight; `weight` is what a vote of that account would weigh now.
+  address. What each weighs, and what a vote of that account would weigh now (`weight`), are told to the account itself
+  only (ADR-0029, decision 9).
+- `work`, `judge` and `write` are open to all and go through whole corpora: 3,000 calls an hour per address, all three
+  together. The lines of the editions are kept in memory until they change, and at most 1,200 sentences are rated for one call, in a
+  random order, first those that their corpus places near the level.
 
 ### 7. The app's English
 
@@ -113,6 +121,9 @@ Corrections of the app's English that were refused before are in the database, a
 ## Consequences
 
 - Somebody who plays without saving their progress on their account votes with a weight of 1.
+- **A level can be worked out from a score** when one person alone has voted on a version: scores and voters are public,
+  and the weight is fixed for good, so "Remove from my account" does not take it back. The same holds for the rating
+  of a sentence with a single voter, which orders `judge` and is given with an exercise. The notices say so.
 - Several accounts can still agree with each other, each with a weight of 1. Weights now limit it as soon as one
   person who knows the language votes.
 - A person at 800 outweighs 98 newcomers, on purpose.

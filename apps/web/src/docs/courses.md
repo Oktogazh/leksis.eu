@@ -104,11 +104,13 @@ see:
 Your answers are never saved there, right or wrong.
 
 Leksis then also knows that this browser's levels are yours, and your [votes](/docs/plugins#votes-which-version-is-shown)
-weigh by them.
+weigh by them. If you agreed before votes had a weight, or on another device, it asks you first, and your votes weigh 1
+until you say yes.
 
 **To remove it all**, press **Remove from my account**, under the squares of the
 [progress page](/progress). The records are deleted from your account, and your progress stays in
-this browser. Your other devices keep the levels they already had, and no longer follow. Leksis
+this browser. Your other devices keep the levels they already had, and no longer follow. Leksis no longer
+links any device's levels to your account: your next votes weigh 1, and those already given keep their weight. Leksis
 cannot take back a copy that someone else made while the records were public.
 
 "Delete all my records", on your contributor page, is for the dictionary: it leaves your progress

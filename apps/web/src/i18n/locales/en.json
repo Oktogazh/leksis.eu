@@ -1216,7 +1216,7 @@
     "ask": {
       "title": "Save your progress on your account?",
       "text": "Your levels, your courses and your practice days are in this browser only. Saved on your account, they follow you to your other devices, and your votes on translations weigh by your levels.",
-      "public": "What is saved there is public: anyone could see your level in each language you play, hidden ones included, your courses, the lessons you opened, listened to or finished, which days you practised and how many exercises you answered.",
+      "public": "What is saved there is public: anyone could see your level in each language you play, hidden ones included, your courses, the lessons you opened, listened to or finished, which days you practised and how many exercises you answered. The score of a version is public too: where nobody else has voted, your level can be worked out from it, even after you remove your progress from your account.",
       "devices": "Anyone could also see how many devices you play on, and how many exercises you did on each.",
       "agree": "Save on my account",
       "refuse": "Keep in this browser"
@@ -1224,7 +1224,14 @@
     "askMore": {
       "title": "Save your levels and courses on your account too?",
       "text": "Your account keeps your practice days only. With your levels, your courses and your finished lessons, you go on from where you were on your other devices, and your votes on translations weigh by your levels.",
-      "public": "What is saved there is public: anyone could see your level in each language you play, hidden ones included, your courses and the lessons you finished."
+      "public": "What is saved there is public: anyone could see your level in each language you play, hidden ones included, your courses and the lessons you finished. The score of a version is public too: where nobody else has voted, your level can be worked out from it, even after you remove your progress from your account."
+    },
+    "askVotes": {
+      "title": "Should your votes weigh by your levels?",
+      "text": "Your levels are saved on your account. If you agree, your votes on translations weigh by the levels of this browser. Otherwise they weigh 1, like a newcomer's.",
+      "public": "The score of a version is public. Where nobody else has voted, your level can be worked out from it, even after you remove your progress from your account.",
+      "agree": "Yes, by my levels",
+      "refuse": "No, 1 each"
     },
     "place": {
       "browser": "Kept in this browser only.",
@@ -1233,6 +1240,7 @@
       "agreed": "Your practice days, levels, courses and finished lessons are saved on your account, where anyone can see them.",
       "daysOnly": "Your practice days are saved on your account, where anyone can see them. Your levels, courses and finished lessons are kept in this browser only.",
       "saveMore": "Save them on my account too",
+      "weigh": "Let my votes weigh by my levels",
       "failed": "Your account cannot be reached: the latest days are kept in this browser and saved later.",
       "expired": "Your login has expired: the latest days are kept in this browser until you log in again.",
       "loginAgain": "Log in again",
@@ -1242,7 +1250,7 @@
       "stillSaved_other": "{{count}} days are still on your account.",
       "save": "Save on my account",
       "withdraw": "Remove from my account",
-      "withdrawConfirm": "Remove your practice days, levels, courses and finished lessons from your account and keep them in this browser only? Your other devices keep the levels they already have, and no longer follow.",
+      "withdrawConfirm": "Remove your practice days, levels, courses and finished lessons from your account and keep them in this browser only? Your other devices keep the levels they already have, and no longer follow. Your next votes weigh 1; those already given keep their weight.",
       "confirm": "Remove",
       "cancel": "Cancel",
       "removing": "Removing…",

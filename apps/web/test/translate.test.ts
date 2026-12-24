@@ -41,6 +41,8 @@ let refusesVotes = false;
 let closed = false;
 /** What a vote of ANA weighs. */
 const WEIGHT = 9.7;
+/** The request being answered carries the account's word. */
+let vouched = false;
 let asked: { path: string; q: URLSearchParams; body: unknown }[] = [];
 let answersContest: (() => void) | null = null;
 let slowContest = false;
@@ -50,6 +52,9 @@ const missing = (language: string, corpus: string | null) =>
   Object.keys(texts).filter((p) => !texts[p]![language] && (!corpus || p.startsWith(`${corpus}.`))).map((p) => ({ corpus: p.split(".")[0] as Corpus, address: Number(p.split(".")[1]) }));
 const mask = { id: "word-part:17-21", kind: "word-part", start: 17, end: 21, answers: ["oant"], rating: { r: learnerTarget(300), rd: 90, vol: 0.06 }, plays: 3, correct: 2, draws: 0, relevance: 1, state: "proven", createdAt: "2026-12-01T00:00:00Z" };
 const rating = (r: number) => ({ r, rd: 90, vol: 0.06 });
+
+/** Told to the account itself alone. */
+const weighed = () => (did() !== ANA ? { weight: 1 } : vouched ? { weight: WEIGHT } : {});
 
 /** A sentence's versions as the API tallies them, for the sentences in `people`. */
 function tallied(place: string, language: string) {
@@ -64,10 +69,10 @@ function tallied(place: string, language: string) {
     text: v.text, authors: [v.author], uri: null, createdAt: "2026-12-01T00:00:00Z", status: v.score < 0 ? "set-aside" : i ? "waiting" : "current", score: v.score, agreements: 0, from: "en", outdated: false,
   }));
   return {
-    versions, text: versions[0] && versions[0].score >= 0 ? versions[0].text : null, weight: did() === ANA ? WEIGHT : 1,
+    versions, text: versions[0] && versions[0].score >= 0 ? versions[0].text : null, ...weighed(),
     votes: did() !== ANA ? [] : [
-      ...(mine === undefined ? [] : [{ uri: `at://${ANA}/eu.leksis.segment/s`, text: mine, vote: "for", weight: WEIGHT, written: true }]),
-      ...by.map(([k, v]) => ({ uri: `at://${ANA}/eu.leksis.vote/${k}`, text: v.text, vote: v.vote, weight: WEIGHT })),
+      ...(mine === undefined ? [] : [{ uri: `at://${ANA}/eu.leksis.segment/s`, text: mine, vote: "for", ...weighed(), written: true }]),
+      ...by.map(([k, v]) => ({ uri: `at://${ANA}/eu.leksis.vote/${k}`, text: v.text, vote: v.vote, ...weighed() })),
     ],
   };
 }
@@ -136,7 +141,7 @@ function answer(path: string, q: URLSearchParams, body: unknown): unknown {
       corpus, language, address, label: null, source: { language: from, text: has[from] }, text, state: text ? "translated" : "to-translate", outdated: false, disputed: false,
       neighbours: [], versions: text ? [{ text, authors: ["did:plc:bob"], uri: null, createdAt: "2026-12-01T00:00:00Z", status: "current", score: 1, agreements: 0, from: null, outdated: false }] : [],
       history: [], others: Object.entries(has).map(([l, x]) => ({ language: l, text: x, state: "translated" })), languages: others(corpus, address, language).length,
-      sourceLanguage: CORPORA[corpus].source, licence: "CC-BY-4.0", owner: null, closed, votes: [], weight: WEIGHT, ...judged,
+      sourceLanguage: CORPORA[corpus].source, licence: "CC-BY-4.0", owner: null, closed, votes: [], effects: [], ...weighed(), ...judged,
     };
   }
   if (path === "/learn/sessions") return { learner: "l1", secret: "s1" };
@@ -217,6 +222,7 @@ before(async () => {
     const body = init?.body ? JSON.parse(init.body as string) : null;
     asked.push({ path, q: url.searchParams, body });
     if (slowContest && path.endsWith("/contest")) await new Promise<void>((r) => (answersContest = r));
+    vouched = new Headers(init?.headers).has("authorization");
     const found = answer(path, url.searchParams, body);
     return new Response(JSON.stringify(found ?? { error: "not in this test" }), { status: found ? 200 : 404 });
   }) as typeof fetch;
@@ -671,6 +677,9 @@ test("Yours, logged out, asks to log in", async () => {
 
 async function play(language: Language) {
   await open("/?study=br", language);
+  await solve(language);
+}
+async function solve(language: Language) {
   const input = $<HTMLInputElement>("main form input")!;
   await page.act(async () => {
     Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, "value")!.set!.call(input, "oant");
@@ -734,6 +743,32 @@ for (const language of LANGUAGES) {
     });
   }
 }
+
+test("one's own correction that is no longer the one shown: Write holds the text the exercise showed, and names it", async () => {
+  // Corrected once, and indexed as the one shown.
+  await play("en");
+  await report("en", "sentence");
+  await type("Ma c'hentañ.");
+  await follow("Send");
+  await online(true);
+  await arrived();
+  assert.equal(written.length, 1);
+  // Since then another one has come first, and it is the one played.
+  texts["br-fluens.1"]!.br = SENTENCE;
+  for (const connected of [true, false]) {
+    // Without loading the page again, which would forget what became of one's own text.
+    page.forgetExercise();
+    await follow(say("en", "nav.play"), "header");
+    await solve("en");
+    await online(connected);
+    await report("en", "sentence");
+    assert.equal(field().value, SENTENCE, `connected: ${connected}`);
+  }
+  await type(`${SENTENCE} Ya.`);
+  await follow("Send");
+  await online(true);
+  assert.deepEqual([written.at(-1)!.record.text, written.at(-1)!.record.replaces], [`${SENTENCE} Ya.`, SENTENCE]);
+});
 
 test("from an exercise without a network: the text is there, kept once corrected, and the way back works", async () => {
   await play("en");

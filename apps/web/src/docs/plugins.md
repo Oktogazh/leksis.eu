@@ -135,12 +135,14 @@ A vote weighs more when its author has shown a higher level in that language, in
 | 800 | 99 |
 | 1000 | 315 |
 
-The formula is 10 to the power of (level / {{VOTES.scale}}), minus 1. Four things to know:
+The formula is 10 to the power of (level / {{VOTES.scale}}), minus 1. Five things to know:
 
-- **Your level counts once your progress is saved on your account**, from the [progress page](/progress), and
-  once exercises have settled it, which takes 15 to 60 of them for most people. Until then your votes weigh 1.
+- **Your level counts once your progress is saved on your account** and you agreed that your votes weigh by it, both
+  from the [progress page](/progress), and once exercises have settled it, which takes 15 to 60 of them for most people. Until then your votes weigh 1.
 - **The weight is fixed when Leksis receives the vote.** Playing afterwards does not change the votes you
   already gave; to give one again with your present level, take it back first.
+- **Leksis tells nobody else what your vote weighs, but scores are public.** Where you alone voted on a version, your
+  level at that moment can be worked out from its score, even after you remove your progress from your account.
 - **Votes never change anyone's level.** Only exercises do.
 - **The texts that come with a corpus weigh 1**, like the vote of somebody whose level is not settled.
 

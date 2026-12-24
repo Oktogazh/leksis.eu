@@ -35,10 +35,17 @@ import { getEntryRelations, getTranslations } from "./relations";
 import { getCurrentLanguageRecord, listLanguages } from "./languages";
 import { getLanguageParadigms } from "./paradigms";
 import { getCurrentSourceRecord, getLanguageSources, searchSources } from "./sources";
+import { endOnError, logError } from "./log";
 import { searchRateLimit } from "./rate-limit";
 import { startJetstream } from "./firehose/jetstream";
 
+endOnError("leksis-api stopped");
+
 const app = new Hono();
+app.onError((err, c) => {
+  logError(`${c.req.method} ${c.req.path} failed`, err);
+  return c.json({ error: "internal error" }, 500);
+});
 
 // CORS is handled entirely by Caddy for /api/* (see Caddyfile): same-origin
 // leksis.eu traffic needs none, and cross-origin dev access is granted per
@@ -67,7 +74,7 @@ app.get("/languages", async (c) => {
     const body: LanguagesResponse = { locale, languages };
     return c.json(body);
   } catch (err) {
-    console.error("GET /languages failed:", err);
+    logError("GET /languages failed", err);
     return c.json({ error: "database unavailable" }, 503);
   }
 });
@@ -82,7 +89,7 @@ app.get("/languages/:tag/dashboard", async (c) => {
     if (!dashboard) return c.json({ error: "language not found" }, 404);
     return c.json(dashboard);
   } catch (err) {
-    console.error("GET /languages/:tag/dashboard failed:", err);
+    logError("GET /languages/:tag/dashboard failed", err);
     return c.json({ error: "database unavailable" }, 503);
   }
 });
@@ -97,7 +104,7 @@ app.get("/languages/:tag/currentRecord", async (c) => {
     if (!record) return c.json({ error: "language not found" }, 404);
     return c.json(record);
   } catch (err) {
-    console.error("GET /languages/:tag/currentRecord failed:", err);
+    logError("GET /languages/:tag/currentRecord failed", err);
     return c.json({ error: "database unavailable" }, 503);
   }
 });
@@ -112,7 +119,7 @@ app.get("/languages/:tag/labels", async (c) => {
     const body: LabelsResponse = { languageID: requested, labels };
     return c.json(body);
   } catch (err) {
-    console.error("GET /languages/:tag/labels failed:", err);
+    logError("GET /languages/:tag/labels failed", err);
     return c.json({ error: "database unavailable" }, 503);
   }
 });
@@ -138,7 +145,7 @@ app.get("/languages/:tag/labels/random", async (c) => {
     const body: LabelSampleResponse = { languageID: requested, row, entry };
     return c.json(body);
   } catch (err) {
-    console.error("GET /languages/:tag/labels/random failed:", err);
+    logError("GET /languages/:tag/labels/random failed", err);
     return c.json({ error: "database unavailable" }, 503);
   }
 });
@@ -157,7 +164,7 @@ app.get("/languages/:tag/paradigms", async (c) => {
     const body: LanguageParadigmsResponse = { languageID: requested, paradigms };
     return c.json(body);
   } catch (err) {
-    console.error("GET /languages/:tag/paradigms failed:", err);
+    logError("GET /languages/:tag/paradigms failed", err);
     return c.json({ error: "database unavailable" }, 503);
   }
 });
@@ -172,7 +179,7 @@ app.get("/languages/:tag/sources", async (c) => {
     const body: LanguageSourcesResponse = { languageID: requested, sources };
     return c.json(body);
   } catch (err) {
-    console.error("GET /languages/:tag/sources failed:", err);
+    logError("GET /languages/:tag/sources failed", err);
     return c.json({ error: "database unavailable" }, 503);
   }
 });
@@ -188,7 +195,7 @@ app.get("/sources", searchRateLimit, async (c) => {
     const body: SourcesResponse = { sources };
     return c.json(body);
   } catch (err) {
-    console.error("GET /sources failed:", err);
+    logError("GET /sources failed", err);
     return c.json({ error: "database unavailable" }, 503);
   }
 });
@@ -207,7 +214,7 @@ app.get("/sources/:oclc/currentRecord", async (c) => {
     if (!record) return c.json({ error: "source not found" }, 404);
     return c.json(record);
   } catch (err) {
-    console.error("GET /sources/:oclc/currentRecord failed:", err);
+    logError("GET /sources/:oclc/currentRecord failed", err);
     return c.json({ error: "database unavailable" }, 503);
   }
 });
@@ -228,7 +235,7 @@ app.get("/entries", searchRateLimit, async (c) => {
     const body: EntriesResponse = { entries };
     return c.json(body);
   } catch (err) {
-    console.error("GET /entries failed:", err);
+    logError("GET /entries failed", err);
     return c.json({ error: "database unavailable" }, 503);
   }
 });
@@ -252,7 +259,7 @@ app.get("/translate", searchRateLimit, async (c) => {
     // getTranslations clamps the depth to the server's cap.
     return c.json(await getTranslations(c.req.query("q") ?? "", from, to, depth));
   } catch (err) {
-    console.error("GET /translate failed:", err);
+    logError("GET /translate failed", err);
     return c.json({ error: "database unavailable" }, 503);
   }
 });
@@ -269,7 +276,7 @@ app.get("/entries/resolve", async (c) => {
     };
     return c.json(body);
   } catch (err) {
-    console.error("GET /entries/resolve failed:", err);
+    logError("GET /entries/resolve failed", err);
     return c.json({ error: "database unavailable" }, 503);
   }
 });
@@ -280,7 +287,7 @@ app.get("/entries/:key/relations", async (c) => {
     if (!entry) return c.json({ error: "entry not found" }, 404);
     return c.json(await getEntryRelations(entry.key));
   } catch (err) {
-    console.error("GET /entries/:key/relations failed:", err);
+    logError("GET /entries/:key/relations failed", err);
     return c.json({ error: "database unavailable" }, 503);
   }
 });
@@ -295,7 +302,7 @@ app.get("/entries/:key/cognates", async (c) => {
     if (!entry) return c.json({ error: "entry not found" }, 404);
     return c.json(await getCognateNetwork(entry.key));
   } catch (err) {
-    console.error("GET /entries/:key/cognates failed:", err);
+    logError("GET /entries/:key/cognates failed", err);
     return c.json({ error: "database unavailable" }, 503);
   }
 });
@@ -306,7 +313,7 @@ app.get("/entries/:key", async (c) => {
     if (!entry) return c.json({ error: "entry not found" }, 404);
     return c.json(entry);
   } catch (err) {
-    console.error("GET /entries/:key failed:", err);
+    logError("GET /entries/:key failed", err);
     return c.json({ error: "database unavailable" }, 503);
   }
 });
@@ -338,11 +345,11 @@ serve({ fetch: app.fetch, port }, (info) => {
   // only guards startup so a firehose problem cannot take down HTTP.
   // After its collections, which a first deploy does not have yet.
   ensureCorpusCollections(db)
-    .catch((err) => console.error("corpora: collections not ensured:", err))
+    .catch((err) => logError("corpora: collections not ensured", err))
     .then(startJetstream)
-    .catch((err) => console.error("jetstream: failed to start:", err));
+    .catch((err) => logError("jetstream: failed to start", err));
   // Idempotent; db:init does the same on deploy. A failure here only logs.
   // The store reads `courses`: on the first deploy with courses it must not wait for db:init's rebuilds.
-  ensureLearningCollections(db).catch((err) => console.error("learning: collections not ensured:", err));
-  ensureCourseCollections(db).catch((err) => console.error("courses: collections not ensured:", err));
+  ensureLearningCollections(db).catch((err) => logError("learning: collections not ensured", err));
+  ensureCourseCollections(db).catch((err) => logError("courses: collections not ensured", err));
 });

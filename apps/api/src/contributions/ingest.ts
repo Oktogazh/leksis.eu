@@ -20,6 +20,7 @@ import {
 import { editionKey } from "../corpus/keys";
 import { ingestComment } from "./comments";
 import { change, contributionKey, corpusInfo, corpusSentences, isClosed, levelOf, openEdition, sentenceKey, settleOne, type Place, type Query } from "./settle";
+import { errorLine } from "../log";
 
 export const CONTRIBUTION_COLLECTIONS: readonly string[] = [LEKSIS_SEGMENT_COLLECTION, LEKSIS_VOTE_COLLECTION, LEKSIS_COMMENT_COLLECTION];
 
@@ -124,7 +125,7 @@ export async function ingestContributionEvent(db: Database, e: ContributionEvent
         if (tries >= most) throw err;
         wait = waits[tries++]!;
       } else wait = waits[Math.min(down++, waits.length - 1)]!;
-      console.warn(`firehose: ${e.uri} not written, trying again in ${wait} ms:`, err instanceof Error ? err.message : err);
+      console.warn(`firehose: ${e.uri} not written, trying again in ${wait} ms: ${errorLine(err)}`);
       await new Promise((r) => setTimeout(r, wait));
     }
   }

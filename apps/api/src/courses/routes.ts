@@ -7,6 +7,7 @@ import { AccountError, type AccountVerifier } from "../account/verify";
 import { clientIp, Limiter } from "../learning/routes";
 import { LearnError } from "../learning/service";
 import { getCourse, getLesson } from "./read";
+import { logError } from "../log";
 
 export function courseRoutes(db: Database, accounts: AccountVerifier): Hono {
   const app = new Hono();
@@ -14,7 +15,7 @@ export function courseRoutes(db: Database, accounts: AccountVerifier): Hono {
 
   app.onError((err, c) => {
     if (err instanceof AccountError || err instanceof LearnError) return c.json({ error: err.message }, err.status);
-    console.error(`${c.req.method} ${c.req.path} failed:`, err);
+    logError(`${c.req.method} ${c.req.path} failed`, err);
     return c.json({ error: "database unavailable" }, 503);
   });
 

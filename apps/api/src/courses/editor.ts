@@ -68,6 +68,7 @@ import {
   versionChanges,
   type CourseState,
 } from "./working-copy";
+import { logError } from "../log";
 
 /** Every text of the longest lesson allowed, in a few languages. */
 const MAX_BODY = 4 * 1024 * 1024;
@@ -391,7 +392,7 @@ export function editorRoutes(db: Database, accounts: AccountVerifier, uploaders 
   app.onError((err, c) => {
     if (err instanceof EditorError) return c.json({ error: err.message, ...err.data }, err.status);
     if (err instanceof AccountError || err instanceof LearnError) return c.json({ error: err.message }, err.status);
-    console.error(`${c.req.method} ${c.req.path} failed:`, err);
+    logError(`${c.req.method} ${c.req.path} failed`, err);
     return c.json({ error: "database unavailable" }, 503);
   });
   app.use("*", async (c, next) => {

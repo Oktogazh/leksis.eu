@@ -120,8 +120,12 @@ export function TranslateWrite({ section, language }: { section: TranslateSectio
   // ---- the field
 
   const own = place && ownText(place.corpus, language, place.address);
-  // One's own text that has a lower score than another is not the one shown.
-  const current = (own?.version === "waiting" ? known?.text : null) ?? own?.text ?? known?.text ?? null;
+  // The text shown now: one's own as long as the server has not worked it out, else the one it shows, whatever it
+  // had made of one's own by the time it arrived.
+  const settled = own && details
+    ? own.state === "indexed" || details.versions.some((v) => v.text === own.text && did !== null && v.authors.includes(did))
+    : own?.state === "indexed" && (known?.readWith === null || own.version !== "current");
+  const current = (settled || !own ? known?.text : own.text) ?? own?.text ?? null;
   const base = at?.fix ? (current ?? "") : "";
   const value = input ?? base;
   const typed = cleanSegmentText(value);

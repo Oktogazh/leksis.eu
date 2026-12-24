@@ -128,8 +128,8 @@ function Asked({ round, origin }: { round: Round; origin: { corpus: string; addr
   const { did } = useSession();
   const { language } = round.item;
   const translation = translationOf(round);
-  const played = useSentence(origin.corpus, language, origin.address, translation);
-  const translated = useSentence(origin.corpus, translation ?? language, translation ? origin.address : null, null);
+  const played = useSentence(origin.corpus, language, origin.address, translation, undefined, true);
+  const translated = useSentence(origin.corpus, translation ?? language, translation ? origin.address : null, null, undefined, true);
   const [asked, setAsked] = useState<"played" | "translated" | null>(null);
   const isWorth = (s: typeof played) => !!s.details && worthAsking(s.details, did, s.own);
   const which = isWorth(played) ? "played" : isWorth(translated) ? "translated" : null;

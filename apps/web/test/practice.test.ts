@@ -368,6 +368,94 @@ test("removed from the account: nothing goes back without asking, here or on ano
   assert.deepEqual([pds.progress, P.practiceView().place], [null, "ask"]);
 });
 
+// ---- whose levels ------------------------------------------------------------------------------
+
+/** What the server is told: whose session this is, or that no session is the account's. */
+let told: string[];
+let refuses = false;
+const connectOwner = async () => {
+  const say = (word: string) => async () => {
+    if (refuses) throw new Error("no answer");
+    told.push(`${word}, ${pds.progress ? "record there" : "record gone"}`);
+  };
+  P.connectPractice(pds.agent(), "did:a", async (_did, record) => (mine = mergeProgress(mine, record ?? NO_PROGRESS)), false, { link: say("link"), unlink: say("unlink") });
+  await P.syncPractice();
+};
+const account = () => (JSON.parse(stored.get(KEY)!) as { accounts: Record<string, { detach?: true; weighing?: string }> }).accounts["did:a"]!;
+
+test("the levels weigh in votes for those who agreed to the notice that says so, and for nobody else", async () => {
+  [mine, told] = [played("a", 3), []];
+  P.noteRound();
+  await connectOwner();
+  assert.deepEqual([told, P.practiceView().weighing], [[], "browser"]);
+  P.choosePractice("agreed");
+  await P.syncPractice(false);
+  assert.ok(told.length > 0 && told.every((x) => x === "link, record there"), told.join());
+  // As v0.40.0 left it, its notice having said nothing of votes: still saved, not linked, and asked.
+  const s = JSON.parse(stored.get(KEY)!);
+  delete s.accounts["did:a"].weighing;
+  stored.set(KEY, JSON.stringify(s));
+  told = [];
+  mine = mergeProgress(mine, played("a", 9));
+  await connectOwner();
+  assert.deepEqual([told, P.practiceView().progress, P.practiceView().weighing, rounds(pds.progress!.value)], [[], "agreed", "ask", 9]);
+  P.chooseWeighing("refused");
+  await P.syncPractice();
+  assert.deepEqual([told, P.practiceView().weighing, P.practiceView().progress], [[], "refused", "agreed"]);
+  P.chooseWeighing("agreed");
+  await P.syncPractice(false);
+  assert.ok(told.length > 0 && !told.some((x) => x.startsWith("unlink")));
+});
+
+test("a second device follows the record without its levels weighing before it is asked", async () => {
+  [mine, told] = [played("a", 3), []];
+  elsewhere(played("b", 40));
+  await connectOwner();
+  assert.deepEqual([told, P.practiceView().progress, P.practiceView().weighing], [[], "agreed", "ask"]);
+});
+
+test("removing starts with whose levels they are; without an answer nothing is lost, and it is asked again", async () => {
+  [mine, told] = [played("a", 3), []];
+  P.noteRound();
+  await connectOwner();
+  P.choosePractice("agreed");
+  await P.syncPractice();
+  told = [];
+  refuses = true;
+  await assert.rejects(P.withdrawPractice());
+  assert.ok(pds.progress, "still there, and so is the button that removes it");
+  await P.syncPractice();
+  assert.equal(account().detach, true);
+  refuses = false;
+  await P.syncPractice();
+  assert.deepEqual([told, account().detach], [["unlink, record there"], undefined], "by itself");
+  await P.withdrawPractice();
+  await P.syncPractice();
+  assert.deepEqual([told.length, pds.progress, P.practiceView().weighing], [2, null, "browser"]);
+});
+
+test("removed from another device: this one says so too, until the server has heard it", async () => {
+  [mine, told] = [played("a", 3), []];
+  P.noteRound();
+  await connectOwner();
+  P.choosePractice("agreed");
+  await P.syncPractice();
+  told = [];
+  pds.progress = null;
+  pds.records.clear();
+  refuses = true;
+  await P.syncPractice();
+  assert.deepEqual([P.practiceView().place, account().detach], ["ask", true]);
+  refuses = false;
+  await connectOwner();
+  await P.syncPractice();
+  assert.deepEqual([told, account().detach], [["unlink, record gone"], undefined], "once");
+  // Agreed to again: linked again, and nothing left to undo.
+  P.choosePractice("agreed");
+  await P.syncPractice();
+  assert.ok(told.slice(1).every((x) => x.startsWith("link")) && told.length > 1);
+});
+
 test("days alone, removed from another device: nothing goes back without asking", async () => {
   mine = NO_PROGRESS;
   P.noteLesson("fluens", "1", false);

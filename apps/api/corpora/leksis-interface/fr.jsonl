@@ -990,13 +990,13 @@
 {"address":1036,"text":"Un enregistrement écouté en entier","from":"en","sourceHash":"3c1f38d757","state":"to-verify"}
 {"address":1037,"text":"Enregistrer vos progrès sur votre compte ?","from":"en","sourceHash":"275724887f","state":"to-verify"}
 {"address":1038,"text":"Vos niveaux, vos cours et vos jours de pratique ne sont que dans ce navigateur. Enregistrés sur votre compte, ils vous suivent sur vos autres appareils, et vos votes sur les traductions pèsent selon vos niveaux.","from":"en","sourceHash":"8f8744be94","state":"to-verify"}
-{"address":1039,"text":"Ce qui y est enregistré est public : tout le monde pourrait voir votre niveau dans chaque langue pratiquée, même masquée, vos cours, les leçons ouvertes, écoutées ou terminées, vos jours de pratique et le nombre d’exercices faits.","from":"en","sourceHash":"f63f11bf89","state":"to-verify"}
+{"address":1039,"text":"Ce qui y est enregistré est public : tout le monde pourrait voir votre niveau dans chaque langue pratiquée, même masquée, vos cours, les leçons ouvertes, écoutées ou terminées, vos jours de pratique et le nombre d’exercices faits. Le score d’une version est public aussi : là où personne d’autre n’a voté, on peut en déduire votre niveau, même après avoir retiré vos progrès de votre compte.","from":"en","sourceHash":"ffa3f8fa53","state":"to-verify"}
 {"address":1040,"text":"On pourrait voir aussi sur combien d’appareils vous jouez, et le nombre d’exercices faits sur chacun.","from":"en","sourceHash":"bb997550a4","state":"to-verify"}
 {"address":1041,"text":"Enregistrer sur mon compte","from":"en","sourceHash":"d600df8743","state":"to-verify"}
 {"address":1042,"text":"Garder dans ce navigateur","from":"en","sourceHash":"4ea64db253","state":"to-verify"}
 {"address":1043,"text":"Enregistrer aussi vos niveaux et vos cours sur votre compte ?","from":"en","sourceHash":"2117671054","state":"to-verify"}
 {"address":1044,"text":"Votre compte ne garde que vos jours de pratique. Avec vos niveaux, vos cours et vos leçons terminées, vous reprenez où vous en étiez sur vos autres appareils, et vos votes sur les traductions pèsent selon vos niveaux.","from":"en","sourceHash":"fff3a2f3fd","state":"to-verify"}
-{"address":1045,"text":"Ce qui y est enregistré est public : tout le monde pourrait voir votre niveau dans chaque langue pratiquée, même masquée, vos cours et les leçons terminées.","from":"en","sourceHash":"5b6305c828","state":"to-verify"}
+{"address":1045,"text":"Ce qui y est enregistré est public : tout le monde pourrait voir votre niveau dans chaque langue pratiquée, même masquée, vos cours et les leçons terminées. Le score d’une version est public aussi : là où personne d’autre n’a voté, on peut en déduire votre niveau, même après avoir retiré vos progrès de votre compte.","from":"en","sourceHash":"64f4291d5b","state":"to-verify"}
 {"address":1046,"text":"Conservés dans ce navigateur seulement.","from":"en","sourceHash":"262642b235","state":"to-verify"}
 {"address":1047,"text":"Se connecter pour les garder sur votre compte","from":"en","sourceHash":"1e553a5536","state":"to-verify"}
 {"address":1048,"text":"Connectez-vous pour garder vos progrès sur votre compte. Rien n’y sera enregistré sans vous le demander.","from":"en","sourceHash":"15b8abb12a","state":"to-verify"}
@@ -1009,7 +1009,7 @@
 {"address":1055,"text":"{{count}} jours sont encore sur votre compte.","from":"en","sourceHash":"24ad01bd71","state":"to-verify"}
 {"address":1056,"text":"Enregistrer sur mon compte","from":"en","sourceHash":"d600df8743","state":"to-verify"}
 {"address":1057,"text":"Retirer de mon compte","from":"en","sourceHash":"dcb73e623d","state":"to-verify"}
-{"address":1058,"text":"Retirer de votre compte vos jours de pratique, vos niveaux, vos cours et vos leçons terminées, et ne les garder que dans ce navigateur ? Vos autres appareils gardent les niveaux qu’ils ont déjà, mais ne suivront plus.","from":"en","sourceHash":"dc91f4a435","state":"to-verify"}
+{"address":1058,"text":"Retirer de votre compte vos jours de pratique, vos niveaux, vos cours et vos leçons terminées, et ne les garder que dans ce navigateur ? Vos autres appareils gardent les niveaux qu’ils ont déjà, mais ne suivront plus. Vos prochains votes pèseront 1 ; ceux déjà donnés gardent leur poids.","from":"en","sourceHash":"b7d78d8524","state":"to-verify"}
 {"address":1059,"text":"Retirer","from":"en","sourceHash":"c3812fc4ac","state":"to-verify"}
 {"address":1060,"text":"Annuler","from":"en","sourceHash":"19766ed6cc","state":"to-verify"}
 {"address":1061,"text":"Retrait…","from":"en","sourceHash":"d4b09919ec","state":"to-verify"}
@@ -1714,3 +1714,9 @@
 {"address":1943,"text":"Voter pour cette version","from":"en","sourceHash":"3fa79c264c","state":"to-verify"}
 {"address":1944,"text":"Voter contre cette version","from":"en","sourceHash":"adc662dc2a","state":"to-verify"}
 {"address":1945,"text":"Score :","from":"en","sourceHash":"9689a814f3","state":"to-verify"}
+{"address":1946,"text":"Vos votes doivent-ils peser selon vos niveaux ?","from":"en","sourceHash":"595b305bb3","state":"to-verify"}
+{"address":1947,"text":"Vos niveaux sont enregistrés sur votre compte. Si vous acceptez, vos votes sur les traductions pèsent selon les niveaux de ce navigateur. Sinon, ils pèsent 1, comme ceux d’une nouvelle personne.","from":"en","sourceHash":"d39f8048f0","state":"to-verify"}
+{"address":1948,"text":"Le score d’une version est public. Là où personne d’autre n’a voté, on peut en déduire votre niveau, même après avoir retiré vos progrès de votre compte.","from":"en","sourceHash":"e49abe714d","state":"to-verify"}
+{"address":1949,"text":"Oui, selon mes niveaux","from":"en","sourceHash":"9133f7c1d0","state":"to-verify"}
+{"address":1950,"text":"Non, 1 chacun","from":"en","sourceHash":"c572667cac","state":"to-verify"}
+{"address":1951,"text":"Faire peser mes votes selon mes niveaux","from":"en","sourceHash":"c13ef209e6","state":"to-verify"}

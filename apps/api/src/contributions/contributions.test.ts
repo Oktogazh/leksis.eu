@@ -69,7 +69,7 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
   await load(invented());
   await load(app18n());
 
-  const keys = new Map(await Promise.all([OWNER, ANA, BOB].map(async (d) => [d, await Secp256k1Keypair.create()] as const)));
+  const keys = new Map(await Promise.all([OWNER, ANA, BOB, CAT].map(async (d) => [d, await Secp256k1Keypair.create()] as const)));
   const app = new Hono();
   app.route("/corpora", contributionRoutes(db, new AccountVerifier({ resolveAtprotoKey: async (d) => keys.get(d)!.did() })));
   app.route("/corpora", corpusRoutes(db));
@@ -79,9 +79,11 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
     assert.equal(r.status, 200, `${path}: ${r.status}`);
     return (await r.json()) as T;
   };
+  const word = async (as: string, method: AccountMethod) =>
+    `Bearer ${await createServiceJwt({ iss: as, aud: LEKSIS_SERVICE_DID, lxm: method, keypair: keys.get(as)! } as Parameters<typeof createServiceJwt>[0])}`;
   const call = async (as: string | null, method: AccountMethod, verb: string, path: string, body?: unknown) => {
     const headers: Record<string, string> = { "content-type": "application/json" };
-    if (as) headers.authorization = `Bearer ${await createServiceJwt({ iss: as, aud: LEKSIS_SERVICE_DID, lxm: method, keypair: keys.get(as)! } as Parameters<typeof createServiceJwt>[0])}`;
+    if (as) headers.authorization = await word(as, method);
     return (await app.request(path, { method: verb, headers, ...(body === undefined ? {} : { body: JSON.stringify(body) }) })).status;
   };
 
@@ -122,6 +124,12 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
   const remove = (uri: string) => send({ did: uri.split("/")[2]!, uri });
 
   const sentence = (language: string, address: number, more = "", corpus = "inv") => get<SentenceResponse>(`/corpora/${corpus}/sentences/${address}?language=${language}${more}`);
+  /** The same, asked by the voter themselves. */
+  const asVoter = async (who: string, language: string, address: number): Promise<SentenceResponse> => {
+    const r = await app.request(`/corpora/inv/sentences/${address}?language=${language}&voter=${who}`, { headers: { authorization: await word(who, ACCOUNT_METHODS.getOwnVotes) } });
+    assert.equal(r.status, 200);
+    return (await r.json()) as SentenceResponse;
+  };
   const text = async (language: string, address: number) => (await sentence(language, address)).text;
   const edition = async (language: string, corpus = "inv") => (await db.collection("editions").document(`${corpus}:${language}`)) as EditionDoc;
   const status = async (uri: string) => (await get<ContributionsResponse>(`/corpora/contributions?uri=${encodeURIComponent(uri)}`)).contributions[0]!;
@@ -289,7 +297,7 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
 
   await t.test("votes: what somebody said and what their next vote weighs, changed or withdrawn", async () => {
     const R = ref("inv", 4, "en", "Four dogs.");
-    const see = async (who: string | null) => sentence("gv", 4, who ? `&voter=${who}` : "");
+    const see = async (who: string | null) => (who ? asVoter(who, "gv", 4) : sentence("gv", 4));
     const scores = (s: SentenceResponse) => s.versions.map((v) => [v.text, v.score, v.status]);
     const a = await write(ANA, "gv", "A.", R);
     let s = await see(BOB);
@@ -339,7 +347,7 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
       uri = await vote(CAT, "gv", text, R, side);
       const now = await scores();
       for (const [other, score] of was) assert.equal(now.get(other), other === text ? Math.round((score + moved) * 10) / 10 : score, `${side} ${text}: ${other}`);
-      assert.deepEqual((await sentence("gv", 4, `&voter=${CAT}`)).votes.map((v) => [v.text, v.vote, Math.round(v.weight * 10) / 10]), [[text, side, 9.7]]);
+      assert.deepEqual((await asVoter(CAT, "gv", 4)).votes.map((v) => [v.text, v.vote, Math.round(v.weight! * 10) / 10]), [[text, side, 9.7]]);
       assert.equal(await rest(), others, `${side} ${text}`);
       if (side === "against" || text !== "C.") await remove(uri);
     }
@@ -348,8 +356,17 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
     // What it would weigh today, and what it weighed: not the same once the level has changed.
     uri = await vote(CAT, "gv", "B.", R);
     await level(CAT, "gv", 800);
-    const s = await sentence("gv", 4, `&voter=${CAT}`);
-    assert.deepEqual([Math.round(s.weight), Math.round(s.votes[0]!.weight * 10) / 10], [99, 9.7]);
+    const s = await asVoter(CAT, "gv", 4);
+    assert.deepEqual([Math.round(s.weight!), Math.round(s.votes[0]!.weight! * 10) / 10], [99, 9.7]);
+    // Told to nobody else: neither what they weigh, nor what gives it away. What they said is on their account.
+    const path = `/corpora/inv/sentences/4?language=gv&voter=${CAT}`;
+    const asAna = await app.request(path, { headers: { authorization: await word(ANA, ACCOUNT_METHODS.getOwnVotes) } });
+    for (const other of [await get<SentenceResponse>(path), (await asAna.json()) as SentenceResponse]) {
+      assert.deepEqual(other.votes, [{ uri, text: "B.", vote: "for" }]);
+      assert.ok(!("weight" in other));
+      assert.deepEqual(other.versions, s.versions, "the scores are everybody's");
+    }
+    for (const authorization of ["Bearer a.b.c", await word(CAT, ACCOUNT_METHODS.linkLearner)]) assert.equal((await app.request(path, { headers: { authorization } })).status, 401);
     for (const u of [uri, ...written]) await remove(u);
     await db.query(aql`FOR l IN learners FILTER l.did != null REMOVE l IN learners`);
   });
@@ -407,6 +424,19 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
     await remove(a);
   });
 
+  await t.test("a page still open on v0.40.0 reads the answers it asks for", async () => {
+    const R = ref("inv", 4, "en", "Four dogs.");
+    const written = [await write(ANA, "gv", "A.", R), await write(BOB, "gv", "B.", R), await formerVote(CAT, "gv", "B.", "A.", R)];
+    const s = await sentence("gv", 4, `&voter=${CAT}&with=fr&atLeast=3`);
+    // What its SentenceChoice, choosing.ts and SentenceDetails read without checking.
+    type Then = { effects: { text: string }[]; votes: { preferred?: string; over?: string }[] };
+    const then = s as unknown as Then;
+    for (const v of s.versions) assert.equal(then.effects.find((e) => e.text === v.text), undefined);
+    assert.deepEqual(then.votes.filter((v) => v.over === undefined && s.versions.some((x) => x.text === v.preferred)), []);
+    for (const list of [s.versions, s.history, s.others, s.neighbours]) assert.ok(Array.isArray(list));
+    for (const uri of written) await remove(uri);
+  });
+
   await t.test("what is left to do, a sentence to judge, and one's own texts", async () => {
     const work = async (who: string | null, language = "gv") => (await get<WorkResponse>(`/corpora/work?language=${language}${who ? `&voter=${who}` : ""}`)).corpora.find((c) => c.corpus === "inv")!;
     const judge = (more: string) => get<JudgeResponse>(`/corpora/judge?language=gv${more}`);
@@ -420,8 +450,8 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
     for (let i = 0; i < 40; i++) seen.add((await judge(`&voter=${CAT}`)).next!.address);
     assert.ok(seen.has(4));
     const first = await judge(`&voter=${CAT}&corpus=inv&order=text&after=inv.3&level=400`);
-    // ANA, at 900 in this language, is the only one to have judged it.
-    assert.deepEqual(first.next, { corpus: "inv", address: 4, difficulty: 900 });
+    // ANA is the only one to have judged it: its difficulty is her level, and is not told.
+    assert.deepEqual(first.next, { corpus: "inv", address: 4 });
     assert.equal((await judge(`&voter=${CAT}&corpus=inv&order=text&after=inv.3&not=inv.4`)).next, null);
     // To write: with the help asked for, in its order, else the corpus's own language.
     const toWrite = (more: string) => get<WriteResponse>(`/corpora/write?language=cy${more}`);

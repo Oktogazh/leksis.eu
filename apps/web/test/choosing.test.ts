@@ -47,7 +47,7 @@ const version = (text: string, author: string, status: SentenceVersion["status"]
   ({ text, authors: [author], uri: null, createdAt: "2026-12-23T00:00:00Z", status, score: 1, agreements: 0, from: "en", outdated: false });
 const sentence = (versions: SentenceVersion[], over: Partial<SentenceResponse> = {}): SentenceResponse => ({
   address: 1, label: null, source: { language: "en", text: "Dog." }, text: versions[0]!.text, state: "to-verify", outdated: false, disputed: versions.length > 1,
-  corpus: "inv", language: "gv", neighbours: [], versions, history: [], others: [], sourceLanguage: "en", licence: null, owner: null, closed: false, votes: [], weight: 1, ...over,
+  corpus: "inv", language: "gv", neighbours: [], versions, history: [], others: [], sourceLanguage: "en", licence: null, owner: null, closed: false, votes: [], weight: 1, effects: [], ...over,
 });
 const two = sentence([version("A", ANA, "current"), version("B", BOB, "waiting")]);
 const own = () => T.ownVotes("inv", "gv", 1);
@@ -139,6 +139,15 @@ test("a vote counts for what it weighed when it arrived, and a new one for what 
   assert.deepEqual(seen(d), [["A", -8.7, "against"]]);
   // Written before v0.41.0 under another key: that record goes.
   assert.deepEqual(own().map((x) => [x.key === "former-key", x.record.vote, x.remove === true]), [[true, "for", true], [false, "against", false]]);
+});
+
+test("without the weights, which only the account is told, a vote still shows, as a newcomer's", () => {
+  const { weight: _, ...d } = { ...two, votes: [{ uri: `at://${CAT}/eu.leksis.vote/k`, text: "A", vote: "for" as const }] };
+  assert.deepEqual(seen(d), [["A", 1, "for"], ["B", 1, null]]);
+  press(d, "B", "for");
+  assert.deepEqual(seen(d), [["A", 1, "for"], ["B", 2, "for"]]);
+  press(d, "A", "against");
+  assert.deepEqual(seen(d), [["A", -1, "against"], ["B", 2, "for"]]);
 });
 
 test("one's own version: writing it is a vote for it, which only a vote against changes", async () => {

@@ -25,6 +25,7 @@ import {
 } from "@leksis/types";
 import { AccountError, type AccountVerifier } from "../account/verify";
 import { clientIp, Limiter } from "../learning/routes";
+import { logError } from "../log";
 import { LearnError } from "../learning/service";
 import { getComments, hideComment } from "./comments";
 import { getJudge, getWork, getWrite, type JudgeQuery } from "./judge";
@@ -44,10 +45,13 @@ class RouteError extends Error {
 export function contributionRoutes(db: Database, accounts: AccountVerifier): Hono {
   const app = new Hono();
   const requests = new Limiter(1_000);
+  /** By address. Generous, since a class may share one: each call goes through whole corpora. */
+  const choices = new Limiter(3_000);
+  const readers = new Limiter(3_000);
 
   app.onError((err, c) => {
     if (err instanceof RouteError || err instanceof AccountError || err instanceof LearnError) return c.json({ error: err.message }, err.status);
-    console.error(`${c.req.method} ${c.req.path} failed:`, err);
+    logError(`${c.req.method} ${c.req.path} failed`, err);
     return c.json({ error: "database unavailable" }, 503);
   });
 
@@ -113,6 +117,7 @@ export function contributionRoutes(db: Database, accounts: AccountVerifier): Hon
 
   // What is left to write and to judge in a language, by corpus.
   app.get("/work", async (c) => {
+    choices.check(clientIp(c));
     c.header("Cache-Control", "no-store");
     return c.json(await getWork(db, tag(c.req.query("language"), "language"), account(c, "voter")));
   });
@@ -125,6 +130,7 @@ export function contributionRoutes(db: Database, accounts: AccountVerifier): Hon
 
   /** What both choices ask. The level comes from the browser: it only chooses what is shown to it. */
   const wanted = (c: Context): JudgeQuery => {
+    choices.check(clientIp(c));
     const order = c.req.query("order") ?? "mixed";
     if (!(JUDGE_ORDERS as readonly string[]).includes(order)) throw new RouteError(400, `order: ${JUDGE_ORDERS.join(", ")}`);
     const corpus = oneCorpus(c);
@@ -169,9 +175,14 @@ export function contributionRoutes(db: Database, accounts: AccountVerifier): Hon
   app.get("/:corpus/sentences/:address", async (c) => {
     const corpus = await readable(c);
     const voter = account(c, "voter");
+    // Who asks counts only for the weights, which are told to the voter alone.
+    const asked = c.req.header("authorization") !== undefined;
+    if (asked) readers.check(clientIp(c));
+    const own = asked && (await accounts.verify(c.req.header("authorization"), ACCOUNT_METHODS.getOwnVotes)) === voter;
+    if (asked) c.header("Cache-Control", "no-store");
     const res = await getSentence(
       db, corpus, tag(c.req.query("language"), "language"), whole(c.req.param("address"), "address", 0, 1, Number.MAX_SAFE_INTEGER),
-      tag(c.req.query("from") ?? corpus.sourceLanguage, "from"), languages(c), voter, whole(c.req.query("atLeast"), "atLeast", 0, 0, 10),
+      tag(c.req.query("from") ?? corpus.sourceLanguage, "from"), languages(c), voter, whole(c.req.query("atLeast"), "atLeast", 0, 0, 10), own,
     );
     if (!res) throw new RouteError(404, "this corpus has no such sentence for this language");
     return c.json(res);
