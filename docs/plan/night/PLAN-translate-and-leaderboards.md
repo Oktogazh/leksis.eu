@@ -16,7 +16,7 @@ One item at a time, each leaving master deployable. If the run is too short, the
 | 5 | Leaderboards, for those who chose to appear | nobody is listed without having said yes | done, browser check pending |
 | 6 | Learners screen in the course editor | only the owner can read it; code set aside in `set-aside/learners-screen.patch` | done, browser check pending |
 | 7 | Edit a language's keyboards in the app, and keep the last one for playing offline | today they can only be written in the record itself | done, browser check pending |
-| 8 | Docs and texts in English and French, whole test set, report | the release gates pass | todo |
+| 8 | Docs and texts in English and French, whole test set, report | the release gates pass | blocked: the browser checks need the preview servers approved |
 
 ## 1. Validity of sentences, by weighted votes
 
@@ -176,4 +176,7 @@ the number of rounds, would also remove the most played ones over time: use a sh
   Question for Alan: after somebody withdraws the agreement on votes, the link to the account is remembered (so that hidden languages stay hidden)
   until "Remove from my account". Is that acceptable?
   Browser checks to do: the votes button from two browsers, the consent text of the leaderboards, the three language editors on a quarantined tag from two tabs.
-- **Next: item 8**, without its browser part.
+- 24 Dec, 19:52: run resumed after the pause for the 5-hour limit.
+- 24 Dec, 20:04: item 8 done except its browser part (4705c68, c059eed, bf5884c, 7b0524e). Typecheck, lint, tests, database suites and image build pass.
+  **Both releases are blocked** until Alan approves the preview servers. To go on: `BROWSER-CHECKS-translate.md`, fix what it finds, then the release worker.
+  Report: `REPORT-translate.md`.
