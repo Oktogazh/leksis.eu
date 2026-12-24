@@ -184,3 +184,4 @@ the number of rounds, would also remove the most played ones over time: use a sh
   `ARANGO_DB` in `apps/api/.env` goes back to `leksis` afterwards).
 - 24 Dec, 21:27: the browser checks needed before a release all pass; five small faults fixed (5fb64ca, ab559c6, ba77d62). Not run: a real phone's keyboard (10), VoiceOver (19, 36).
   Servers stopped, `.env` back to `leksis`, scratch database dropped. **Next: a review of what changed since the second review, then one release with everything.**
+- 24 Dec, 21:39: the third review found four things, one to fix before the release (an untrue consent text); all fixed (aed2912, 45b2459). **Next: the release, one version for everything.**
