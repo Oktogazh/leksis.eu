@@ -11,7 +11,7 @@ One item at a time, each leaving master deployable. If the run is too short, the
 |---|---|---|---|
 | 1 | Votes for and against, weighted by level (below) | replaying the same records always gives the same scores | done, browser check pending |
 | 2 | Gap choice: sentence first (below) | the simulations keep success between 65 and 85 % | done, browser check pending |
-| 3 | Translate: home, write, correct from Play (the flow, below) | a first translation is sent from a phone, offline too; from Play and back, the exercise is as it was | todo |
+| 3 | Translate: home, write, correct from Play (the flow, below) | a first translation is sent from a phone, offline too; from Play and back, the exercise is as it was | done, browser check pending |
 | 4 | Translate: judge, and your history | a vote moves the score of that version only, and nobody's level | todo |
 | 5 | Leaderboards, for those who chose to appear | nobody is listed without having said yes | todo |
 | 6 | Learners screen in the course editor | only the owner can read it; code set aside in `set-aside/learners-screen.patch` | todo |
@@ -146,3 +146,6 @@ the number of rounds, would also remove the most played ones over time: use a sh
   without ratings (over 93 %, as before).
   Question for Alan: a settled win brings about +5 points, below the 8 asked for on 23 December. Left as it is.
   Browser checks to do: C-07, C-08, C-20, C-21, K-15, K-18, Play online and offline, the docs pages `exercise-settings` and `rating`.
+- 24 Dec, 16:43: item 3 done except the browser check (9a90463, ADR-0029); the whole flow is tested without a browser, offline included.
+  Limit: a page reloaded offline has no new sentence to offer; texts already written are kept.
+  Browser checks to do, on a phone size and a computer: T-02, T-03, T-06, T-09, T-10, T-18, C-14, the field above the open keyboard, right-to-left, the switch in French.
