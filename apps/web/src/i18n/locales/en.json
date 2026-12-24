@@ -2011,7 +2011,7 @@
     "ask": {
       "title": "Appear in the leaderboards?",
       "text": "You are not listed: nobody is without having asked for it. This choice is apart from saving your progress and from the weight of your votes.",
-      "public": "If you appear, anyone can see, even without an account: your account name and, for each language, your level, your progress, and how many exercises, translations and votes you did, by week, by month and in all, from before today too. Languages hidden on your progress page are left out, if you hid them here or on a device linked to your account: one where you opened this page logged in, or agreed that your votes weigh by your levels or that the owners of your courses see your name. Leksis cannot know what you hid elsewhere: hide it here too.",
+      "public": "If you appear, anyone can see, even without an account: your account name and, for each language, your level, your progress, and how many exercises, translations and votes you did, by week, by month and in all, from before today too. Languages hidden on your progress page are left out, if you hid them here or on a device linked to your account: one where you open this page logged in after asking to appear, or where you agreed that your votes weigh by your levels or that the owners of your courses see your name. Leksis cannot know what you hid elsewhere: hide it here too.",
       "leave": "You can stop at any time, here, and are taken off every list at once.",
       "agree": "Appear in the leaderboards",
       "loginReason": "Log in to appear in the leaderboards, if you want to. You will be asked first.",

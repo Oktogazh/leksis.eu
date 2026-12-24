@@ -125,14 +125,23 @@ unharmed.
   an hour per address.
 - **Errors are logged without the request**: the message and its number.
 
-*The section below is v0.40.0, released on 24 December 2026.*
-
 ### Fixes from the browser checks
 
 - **Play goes on by itself when the connection returns**: with nothing kept ahead, it went on saying that there was nothing to play.
 - **The owner of a corpus sees which version was settled for.**
 - On a phone: "to write" and "to judge" no longer break in the middle, long links under the practice days start at the left, and one's own
   row in the leaderboards keeps to its box.
+
+### Fixes from the last review
+
+- **The notice of the leaderboards says which devices are linked to an account**: those where one opens that page logged in after asking to
+  appear, not before. The docs give the third reason why a former link is remembered: the owner of a course is not counted among its learners.
+- **Editing a language no longer starts from one's own older record** when another one, published since, bears an earlier date.
+  `GET /languages/:tag/currentRecord` gives `indexedAt`, when Leksis received the current version, and the server's clock decides.
+- **Nor from a record that Leksis refused**, for its names or its keyboards as for its grammar. The name of a language in itself can no longer
+  be saved blank, and a record that Leksis would refuse is no longer published without a word. Interface corpus 1.45.0.
+
+*The section below is v0.40.0, released on 24 December 2026.*
 
 ## Read and write Tamil (v0.40.0)
 

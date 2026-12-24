@@ -146,7 +146,8 @@ in after asking to appear, or agreed that your votes weigh by your levels, or th
 a language on any other device, Leksis cannot know that it is you: hide it on a linked one too.
 
 If you take one of these agreements back, Leksis remembers that the device was linked to your account, only so that what you hid
-there stays hidden, and so that its levels cannot be lent to another account. **Remove from my account** erases that too.
+there stays hidden, so that its levels cannot be lent to another account, and so that, if you own a course, your own devices are not
+counted among its learners. **Remove from my account** erases that too.
 
 ## The leaderboards
 

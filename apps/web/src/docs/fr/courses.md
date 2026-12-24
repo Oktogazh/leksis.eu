@@ -150,7 +150,8 @@ cours voient votre nom. Si vous masquez une langue sur un autre appareil, Leksis
 sur un appareil relié.
 
 Si vous revenez sur l’un de ces accords, Leksis se souvient que l’appareil était relié à votre compte, seulement pour que ce que vous y
-avez masqué le reste, et pour que ses niveaux ne puissent pas être prêtés à un autre compte. **Retirer de mon compte** efface cela aussi.
+avez masqué le reste, pour que ses niveaux ne puissent pas être prêtés à un autre compte, et pour que, si un cours vous appartient, vos
+propres appareils ne soient pas comptés parmi ceux qui le suivent. **Retirer de mon compte** efface cela aussi.
 
 ## Les classements
 
