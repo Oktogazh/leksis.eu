@@ -4,6 +4,17 @@ All notable changes to Leksis. Each section is one loop — a unit of work, not 
 unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
+*The section below is v0.46.0, released on 25 December 2026.*
+
+## Corpora that go first (v0.46.0)
+
+Group E of `docs/plan/2026-12-25-public-by-default.md`, slice E1.
+
+- **A corpus can ask to be translated first**, with `priority` in its manifest: 1, then 2… "Any" in Translate gives its sentences before all others, in Write and in
+  Judge, whatever the level asked for, as long as some are left. Somebody who skips them gets the other corpora.
+- **Its card comes first on the home of Translate**, marked "First" until nothing is left in it for that language.
+- The starter pack (291 everyday sentences, 8 languages) is ready to be imported with it. It stays outside the repository.
+
 *The section below is v0.45.0, released on 25 December 2026.*
 
 ## Relevance: tried or skipped (v0.45.0)
