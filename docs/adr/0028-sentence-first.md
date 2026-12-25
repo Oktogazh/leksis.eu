@@ -4,6 +4,7 @@
 - **Date:** 2026-12-24
 - **Deciders:** Alan Kersaudy (`docs/plan/night/PLAN-translate-and-leaderboards.md`, section 2). What is marked *default* was
   chosen in the build.
+- **Amended by:** ADR-0034 (point 5, and the algorithm).
 - **Amends:** ADR-0022, "level rules" (point 2, the target), "choosing the sentence" (points 3 and 4), and the life of a mask;
   answers point 5 of "three steps, and names left alone". Uses the rating of a sentence of ADR-0027 §5.
 

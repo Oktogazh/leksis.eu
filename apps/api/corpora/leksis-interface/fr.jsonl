@@ -857,7 +857,7 @@
 {"address":861,"text":"Traduction en","from":"en","sourceHash":"e996f3453f","state":"to-verify"}
 {"address":862,"text":"Aucune traduction","from":"en","sourceHash":"97b00b2843","state":"to-verify"}
 {"address":864,"text":"Pas encore de traduction dans cette langue.","from":"en","sourceHash":"6696187e05","state":"to-verify"}
-{"address":865,"text":"Trouvée avec la traduction, la réponse ne rapporte pas de points. Manquée, elle en coûte.","from":"en","sourceHash":"ee810ac3d8","state":"to-verify"}
+{"address":865,"text":"Trouvé maintenant, il ne rapporte pas de points, puisque vous l’avez passé. Manqué, il en coûte.","from":"en","sourceHash":"76d888febf","state":"to-verify"}
 {"address":866,"text":"Votre réponse","from":"en","sourceHash":"d0e869b777","state":"to-verify"}
 {"address":868,"text":"Vérifier","from":"en","sourceHash":"9d60841e0a","state":"to-verify"}
 {"address":869,"text":"Suivant","from":"en","sourceHash":"1ff57a29d7","state":"to-verify"}
@@ -1807,3 +1807,6 @@
 {"address":2099,"text":"{{n}} apprenants","from":"en","sourceHash":"6ba9a4d77f","state":"to-verify"}
 {"address":2100,"text":"Ce que vous avez fait ici sans compte rejoint votre compte s’il n’a pas encore de progrès sur Leksis. Sinon, c’est supprimé.","from":"en","sourceHash":"f3967a2747","state":"to-verify"}
 {"address":2101,"text":"une leçon vous attend","from":"en","sourceHash":"46352e6abb","state":"to-verify"}
+{"address":2102,"text":"Trouvé maintenant, il rapporte la moitié des points. Manqué, il en coûte.","from":"en","sourceHash":"db0042ec41","state":"to-verify"}
+{"address":2103,"text":"Trouvé avec la traduction : la moitié des points.","from":"en","sourceHash":"04a76188b6","state":"to-verify"}
+{"address":2104,"text":"La pertinence","from":"en","sourceHash":"e273617420","state":"to-verify"}

@@ -2,7 +2,7 @@
 // (`drawSentence`, `chooseGap`), the starts and the ratings are the shipped code; only the reads of
 // `databaseSentences` are replayed over arrays.
 
-import { newLearnerRating, newMaskRating, playRound2 } from "@leksis/glicko";
+import { newLearnerRating, newMaskRating, playRound } from "@leksis/glicko";
 import { checkGap, chooseGap, gapStart, gapStarts, inRange, isRejected, learnerTarget, LEARNING_SETTINGS as S, type Mask, type Rating } from "@leksis/types";
 import { votersDifficulty } from "../contributions/consensus";
 import { drawSentence, latelyIn, latelyKey, recentLimit, type Draw, type Drawn, type Sentences } from "./draw";
@@ -29,6 +29,8 @@ export const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 /** A mask, and how hard it truly is. */
 export interface SimMask extends Mask {
   truth: number;
+  /** How often the translation gives it away, when that is not the share of the others. */
+  given?: number;
 }
 export interface SimSentence {
   key: string;
@@ -92,8 +94,14 @@ function trueDifficulty(s: SimSentence, gap: { start: number; end: number }, rng
  * Every simulated sentence has a translation.
  */
 export const FOUND = 0.5;
-/** A miss found with the translation costs nothing, so levels settle this far above the true ones: 120 points for half of them. */
-export const above = (found = FOUND): number => 400 * Math.log10(1 / (1 - found));
+/** The share of the first tries that are skipped rather than missed, among those not right: assumed too. */
+export const SKIPPED = 0.5;
+/**
+ * A miss found with the translation costs nothing, or gives half a win, so levels settle above the true ones: this far, when the
+ * first try succeeds 7 times in 10. Settled, what is won equals what is lost: (p + (1 − p) × f × (1 − s) / 2) / ((1 − p) × (1 − f)).
+ */
+export const above = (found = FOUND, skipped = SKIPPED, p = 0.7): number =>
+  400 * Math.log10((p + ((1 - p) * found * (1 - skipped)) / 2) / ((1 - p) * (1 - found)) / (p / (1 - p)));
 
 const exerciseOf = (s: SimSentence) => `s:${s.key}`;
 const drawnOf = (s: SimSentence): Drawn => ({
@@ -139,8 +147,8 @@ export function arraySentences(world: SimSentence[], rng: () => number): Sentenc
 export interface Round {
   /** Found on the first try, from the sentence alone. */
   right: boolean;
-  /** Null: found with the translation, so nothing is counted. */
-  score: 0 | 1 | null;
+  /** Null: skipped, then found with the translation, so nothing is counted. */
+  score: 0 | 0.5 | 1 | null;
   /** The player's level before the round, and what the round gave them. */
   before: number;
   gain: number;
@@ -165,9 +173,9 @@ export const newPlayer = (level: number, over: Partial<Player> = {}): Player => 
 
 /**
  * Players taking turns in one world. `reject`: the share of the lost rounds whose gap the player rejects.
- * `found`: see `FOUND`; 0 for sentences without a translation.
+ * `found`: see `FOUND`; 0 for sentences without a translation. `skipped`: see `SKIPPED`.
  */
-export async function play(players: Player[], world: SimSentence[], rounds: number, rng: () => number, { reject = 0, found = FOUND } = {}): Promise<void> {
+export async function play(players: Player[], world: SimSentence[], rounds: number, rng: () => number, { reject = 0, found = FOUND, skipped = SKIPPED } = {}): Promise<void> {
   const from = arraySentences(world, rng);
   const byKey = new Map(world.map((s) => [s.key, s]));
   const limit = recentLimit(world.length);
@@ -184,8 +192,8 @@ export async function play(players: Player[], world: SimSentence[], rounds: numb
       mask = simMask(start, 0, { ...chosen.gap, id: maskId(chosen.gap), rating: newMaskRating(start), plays: 0, state: "trial", truth: trueDifficulty(sentence, chosen.gap, rng) });
     }
     const right = rng() < 1 / (1 + 10 ** ((mask.truth - p.level) / 400));
-    const score = right ? 1 : rng() < found ? null : 0;
-    const round = score === null ? null : playRound2(p.rating, mask.rating, score, p.outcomes);
+    const score = right ? 1 : rng() >= (mask.given ?? found) ? 0 : rng() < skipped ? null : 0.5;
+    const round = score === null ? null : playRound(p.rating, mask.rating, score, p.outcomes);
     const rejected = score === 0 && reject > 0 && rng() < reject;
     p.log.push({
       right, score, before: p.rating.r, gain: round ? round.learner.after.r - p.rating.r : 0, sentence: sentence.key, mask: mask.id,
@@ -200,7 +208,7 @@ export async function play(players: Player[], world: SimSentence[], rounds: numb
       mask.rating = round.mask.after;
       mask.plays++;
       if (score === 1) mask.correct++;
-      else if (found > 0) mask.relevance++;
+      else if (score === 0 && found > 0) mask.relevance++;
       // A contest takes the round back.
       if (!rejected) {
         p.rating = round.learner.after;

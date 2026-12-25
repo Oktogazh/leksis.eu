@@ -141,18 +141,13 @@ Chaque trou est dans l’un de ces trois états :
 - **éprouvé** : jouable et digne de confiance. Un trou à l’essai devient éprouvé après
   {{LEARNING_SETTINGS.provenPlays}} exercices comptés, une fois son RD à {{LEARNING_SETTINGS.provenRd}} ou moins.
 - **écarté** : gardé seulement pour ne pas être essayé à nouveau. Un trou est écarté, à n’importe quel moment, quand il a
-  eu au moins {{LEARNING_SETTINGS.failMinRounds}} exercices (ceux qui ne comptent pas inclus) et que sa pertinence, divisée par le nombre
-  de ces exercices, est de −{{LEARNING_SETTINGS.failShare}} ou moins, ou dès qu’une personne [le signale](#saying-what-is-wrong). Un trou écarté
+  eu au moins {{LEARNING_SETTINGS.failMinRounds}} exercices et que sa [pertinence](/docs/relevance) est de {{LEARNING_SETTINGS.failRelevance}} ou moins : la traduction le donne. Ou dès qu’une personne [le signale](#saying-what-is-wrong). Un trou écarté
   n’est plus jamais joué ni recréé.
 
 Les trous à l’essai et les trous éprouvés sont joués de la même façon : ce qui compte, c’est le nombre de fois où un trou
 a été joué.
 
-La **pertinence** compte combien de fois la traduction a décidé de l’exercice : −1 chaque fois que l’on ne trouve le trou
-qu’au deuxième essai, avec la traduction (il a été deviné d’après le sens), +1 chaque fois qu’on le manque même avec la
-traduction (il testait une vraie connaissance de la langue). Un trou que l’on devine toujours grâce à la
-traduction n’apprend rien : il est écarté. Jusqu’au 24 décembre 2026, une pertinence de −3 suffisait, quel que soit le
-nombre d’exercices, ce qui aurait fini par retirer les trous les plus joués.
+La façon dont la pertinence est comptée, et pourquoi, a [sa propre page](/docs/relevance).
 
 Un document d’exercice contient au plus {{LEARNING_SETTINGS.maxMasks}} trous. Sa propre difficulté, qui ne sert que de
 repère, est la moyenne des difficultés (et des RD) de ses trous non écartés. Il est créé par le premier exercice compté
@@ -182,15 +177,15 @@ P = \frac{1}{1 + 10^{-(r - r_\text{trou}) / 400}}
 soit 85 % sur la cible, 79 % du côté difficile de la zone et 89 % du côté facile. (C’est le
 [résultat attendu](/docs/rating#glicko-2-step-by-step) $E$ avec $g = 1$.)
 
-**Au premier essai, vous en trouvez moins : environ 68 à 73 %**, quand les phrases ont une traduction. Un trou que vous ne
-trouvez qu’avec elle ne coûte rien, donc votre niveau s’établit plus haut que ne le voudraient vos premiers essais seuls :
-d’environ 120 points, si la moitié des trous d’abord manqués sont ensuite trouvés. Cette moitié est une supposition, pas une mesure.
-Sans traductions, vous trouvez 75 à 83 % des trous une fois votre niveau établi.
+**Au premier essai, vous en trouvez moins : environ 67 à 73 %**, quand les phrases ont une traduction. Un trou que vous ne
+trouvez qu’avec elle ne coûte rien, ou rapporte même une demi-réussite, donc votre niveau s’établit plus haut que ne le voudraient vos premiers essais seuls :
+d’environ 130 points, si la moitié des trous non trouvés au premier essai le sont ensuite, et si la moitié d’entre eux avaient été passés. Ces moitiés sont des suppositions, pas des mesures.
+Sans traductions, vous trouvez 75 à 82 % des trous une fois votre niveau établi.
 
 **Le niveau abaissé ne sert qu’à choisir le trou.** Ce que vaut un exercice est calculé avec votre vrai niveau $r$, jamais avec
 $r_\text{cible}$ : voir [les exemples chiffrés](/docs/rating#once-your-level-is-settled).
 
-Un trou déjà enregistré est **pertinent** pour vous quand :
+Un trou déjà enregistré vous **convient** quand :
 
 - sa difficulté est dans votre zone ;
 - il n’a **jamais été rejeté** : il suffit qu’une personne le signale pour qu’il soit retiré à tout le monde ;
@@ -199,9 +194,9 @@ Un trou déjà enregistré est **pertinent** pour vous quand :
 
 Vous jouez, dans cet ordre :
 
-1. **Le trou pertinent qui a été le plus joué.** Sa difficulté est la mieux connue, c’est donc l’exercice qui en dit le
+1. **Le trou qui vous convient et qui a été le plus joué.** Sa difficulté est la mieux connue, c’est donc l’exercice qui en dit le
    plus sur votre niveau.
-2. **Un nouveau trou**, quand aucun n’est pertinent. Il est tiré parmi ceux de la phrase qui partent dans votre zone (voir
+2. **Un nouveau trou**, quand aucun ne vous convient. Il est tiré parmi ceux de la phrase qui partent dans votre zone (voir
    *Comment un trou est fait*), à un endroit où la phrase n’a jamais eu de trou.
 3. **Ce qu’il y a de plus proche**, trou enregistré ou nouveau, quand il n’y a rien du tout dans votre zone.
 
@@ -219,8 +214,8 @@ Un seul exercice déplace beaucoup un nouveau trou, souvent hors de votre zone 
 niveau. Chaque phrase rassemble ainsi des trous de difficultés variées.
 
 Un nouveau trou n’est pas enregistré avant votre réponse. Il est envoyé avec elle, vérifié par le serveur, et enregistré
-seulement si l’exercice **compte** : sa première difficulté est le résultat de cet exercice. Un trou que vous ne trouvez
-qu’avec la traduction ne compte pas et ne dit rien de lui : il n’est pas enregistré du tout. Un trou que
+seulement si l’exercice **compte** : sa première difficulté est le résultat de cet exercice. Un trou passé, puis
+trouvé avec la traduction, ne dit rien de sa difficulté : il n’est pas enregistré du tout. Un trou que
 vous signalez après la correction est toujours enregistré comme **écarté**, pour ne plus jamais être tiré. Une phrase dont
 le document contient déjà {{LEARNING_SETTINGS.maxMasks}} trous n’en reçoit pas de nouveau.
 
@@ -248,7 +243,8 @@ phrase est identifiée par son texte exact, sa version corrigée est une nouvell
 
 Une correction s’ouvre dans [Traduire](/docs/plugins#translating-a-corpus), avec le texte dans le champ et, à côté, ce que
 l’exercice montrait. Elle suit le chemin habituel d’un texte proposé, et il faut un compte pour la publier. « Retour aux
-exercices en … », ou Jouer, ramène à l’exercice tel que vous l’avez laissé.
+exercices en … », ou Jouer, ramène à l’exercice tel que vous l’avez laissé. Votre correction compte aussi comme **un vote contre le texte qu’elle remplace**, sauf si ce texte
+était le vôtre. Les autres raisons ne parlent que du trou : elles ne disent rien contre la phrase.
 
 **Vos points.** Ce qu’une bonne réponse a gagné reste gagné. Un exercice perdu est annulé, et votre niveau revient avec
 lui, si vous en avez gagné le droit : chaque trou trouvé sans la traduction donne droit à une **contestation**, on en garde
@@ -263,14 +259,14 @@ exactement son but.
 
 Le serveur cherche une phrase dans cet ordre, et s’arrête à la première qu’il trouve :
 
-1. **Une phrase avec un trou pertinent** : celle dont le trou a été le plus joué ; à égalité, le hasard décide.
+1. **Une phrase avec un trou qui vous convient** : celle dont le trou a été le plus joué ; à égalité, le hasard décide.
 2. **Une phrase sans trou dont la difficulté propre est proche de votre cible**, à {{LEARNING_SETTINGS.nearSentence}} points au
    plus, la plus proche d’abord (les trous rejetés ne comptent pas). C’est la difficulté autour de laquelle
    [partent les nouveaux trous](#starting-difficulty) : celle que donnent ses votes, sinon son corpus. Une phrase dont rien ne dit
    la difficulté n’en fait pas partie.
 3. **Une phrase où l’on peut faire un nouveau trou dans votre zone.** D’abord, au hasard, une phrase qui n’a aucun trou
    dans votre zone (les trous rejetés ne comptent pas) ; quand toutes en ont, une de celles qui en ont le moins. Le but est
-   d’obtenir le plus de trous pertinents possible de chaque phrase.
+   d’obtenir de chaque phrase le plus possible de trous qui conviennent.
 4. **La plus proche**, quand aucune phrase n’a rien dans votre zone : 50 phrases proches de votre cible sont comparées, et
    celle qui a le trou le plus proche est donnée.
 
@@ -298,15 +294,15 @@ manqués sont ensuite trouvés avec la traduction :
 
 | Vrai niveau | Réussite sur les 10 premiers exercices | Reste entre 65 % et 85 % à partir d’environ | Réussite après l’exercice 100 |
 |---|---|---|---|
-| 200 | 72 % | les premiers exercices | 71 % |
-| 500 | 84 % | les premiers exercices | 72 % |
+| 200 | 69 % | les premiers exercices | 70 % |
+| 500 | 85 % | les premiers exercices | 71 % |
 | 900 | 98 % | les premiers exercices | 71 % |
-| 1300 | 100 % | l’exercice 10 | 72 % |
+| 1300 | 100 % | l’exercice 10 | 71 % |
 
 Là où aucun trou n’a encore été joué, mais où la difficulté des phrases est connue, la réussite peut descendre entre 55 et 65 %
 entre les exercices 10 et 50, tant que le niveau trouvé grâce aux premières bonnes réponses est trop haut ; elle remonte ensuite.
 Si l’on trouvait avec la traduction bien plus de trous que supposé, 70 % de ceux qu’on a manqués, le premier essai ne
-réussirait que 56 à 63 % du temps.
+réussirait que 56 à 61 % du temps.
 
 Il faut pour cela des trous au niveau de la personne. Dans une langue que personne n’a encore jouée, et dont le corpus ne
 donne pas de difficultés et les phrases n’ont pas de votes, tous les nouveaux trous partent bas : une personne de bon niveau réussit presque à chaque fois,
@@ -320,9 +316,10 @@ des extensions privées (voir [Extensions](/docs/plugins)).
 Un exercice a jusqu’à trois étapes :
 
 1. **La phrase seule.** Rien ne dit si elle a une traduction.
-2. **Après une erreur ou « Passer », un deuxième essai, avec la traduction.** Trouvé à ce moment-là, l’exercice ne compte pas :
+2. **Après une erreur ou « Passer », un deuxième essai, avec la traduction.** Trouvé à ce moment-là, c’est une demi-réussite si vous aviez essayé, et rien si vous aviez passé :
    ni votre niveau ni la difficulté du trou ne bougent. Manqué encore, c’est une erreur ordinaire : votre niveau baisse, la
-   difficulté du trou monte. Dans les deux cas, la pertinence du trou change (voir plus haut).
+   difficulté du trou monte. Cela compte aussi pour la
+   [pertinence](/docs/relevance) du trou.
 3. **La réponse**, et là seulement de quoi dire ce qui ne va pas.
 
 Une phrase sans traduction passe de la première étape à la dernière : une erreur compte tout de suite.

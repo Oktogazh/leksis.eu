@@ -727,6 +727,7 @@ for (const language of LANGUAGES) {
       assert.ok(doc().querySelector("main mark"), "what changed is marked");
       await follow(say(language, "translating.send"));
       assert.deepEqual(written.map((w) => [w.record.language, w.record.text, w.record.replaces]), [[target, `${text} Ya.`, text]]);
+      assert.deepEqual([...votes.values()].map((v) => [v.text, v.vote]), [[text, "against"]], "correcting it says that it was wrong");
       assert.deepEqual([written[0]!.record.renders.language, written[0]!.record.renders.text], ["br", SENTENCE], "the original, corrected or not");
       assert.match(at(), new RegExp(`^/translate/${target}/judge`));
       assert.ok(named(back, "main"), "in Judge too");

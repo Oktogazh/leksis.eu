@@ -107,10 +107,10 @@ test("simulation: a beginner in a language whose known masks all sit near 1000 m
   const success = mean(logs.flatMap((l) => l.map((p) => Number(p.right))));
   t.diagnostic(`success ${(success * 100).toFixed(1)} % over 100 rounds; hardest gap served in the first 20: ${Math.round(Math.max(...first.map((p) => p.rated)))}`);
   assert.ok(first.every((p) => p.rated < 800), "no gap near 1000 is served");
-  // While the level is being found, the first try succeeds less often: ADR-0028.
+  // While the level is being found, the first try succeeds less often: ADR-0028, and a little less since half wins, ADR-0034.
   const late = mean(logs.flatMap((l) => l.slice(50).map((p) => Number(p.right))));
   t.diagnostic(`${(late * 100).toFixed(1)} % after round 50`);
-  assert.ok(success >= 0.6 && late >= 0.65 && late <= 0.85, `${success}, ${late}`);
+  assert.ok(success >= 0.6 && late >= 0.62 && late <= 0.85, `${success}, ${late}`);
 });
 
 /** Mean and 5th to 95th centile of the players' levels before round `n`. */

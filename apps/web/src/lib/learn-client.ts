@@ -500,8 +500,8 @@ export async function contest(attempt: string, reason: ContestReason, language: 
   });
 }
 
-/** `helped`: the second try, with the translation shown. The first one is asked again after a miss, when there is a translation. */
-export async function answer(round: Round, text: string, helped: boolean): Promise<AnswerResult> {
+/** `helped`: the second try, with the translation shown; `skipped`: the first one was. The first one is asked again after a miss, when there is a translation. */
+export async function answer(round: Round, text: string, helped: boolean, skipped = false): Promise<AnswerResult> {
   const hintShown = helped && round.hint !== null;
   const where: Pick<AttemptRequest, "exercise" | "mask" | "item" | "proposal"> = round.isNew
     ? { item: { kind: round.item.kind, key: round.item.key }, proposal: { kind: round.mask.kind, start: round.mask.start, end: round.mask.end } }
@@ -511,7 +511,7 @@ export async function answer(round: Round, text: string, helped: boolean): Promi
     answer: text,
     try: helped ? 2 : 1,
     hintShown,
-    retry: !helped && round.hint !== null,
+    ...(hintShown ? { skipped } : { retry: !helped && round.hint !== null }),
     hintLanguage: hintShown ? (round.hint?.language ?? null) : null,
     playedAt: new Date().toISOString(),
   };

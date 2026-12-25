@@ -95,7 +95,7 @@ const UKRAINIAN = { language: "uk", text: "Я люблю тебе.", mask: { ...
 const ARABIC = { language: "ar", text: "هذا كتاب جديد.", mask: { ...mask, id: "word-part:5-7", start: 5, end: 7, answers: ["تا"] } };
 const JAPANESE = { language: "ja", text: "本を読む。", mask: { ...mask, id: "letter:2-3", kind: "letter", start: 2, end: 3, answers: ["読"] } };
 let drawn: typeof BRETON = BRETON;
-let sent: { answer: string; try: number; hintShown: boolean; retry: boolean }[] = [];
+let sent: { answer: string; try: number; hintShown: boolean; retry?: boolean; skipped?: boolean }[] = [];
 /** The sentence has no translation. */
 let untranslated = false;
 let said: { reason: string; keep?: boolean }[] = [];
@@ -123,10 +123,10 @@ const answers = (path: string, body: string | undefined): unknown => {
     // As apps/api/src/learning/masks.ts scores it.
     const right = attempt.answer === "oant";
     const again = !right && attempt.retry;
-    const score = again || (right && attempt.hintShown) ? null : right ? 1 : 0;
+    const score = again || (right && attempt.skipped) ? null : right ? (attempt.hintShown ? 0.5 : 1) : 0;
     return {
       attempt: "a1", exercise: "s:k1", maskId: mask.id, stored: true, verdict: right ? "correct" : again ? "retry" : "wrong", score, solution: again ? null : "oant",
-      learner: { before: rating(300), after: rating(score === null ? 300 : right ? 309 : 273), weight: 1 }, mask: { before: rating(100), after: rating(95), state: "proven" },
+      learner: { before: rating(300), after: rating(score === null ? 300 : score === 1 ? 309 : right ? 305 : 273), weight: 1 }, mask: { before: rating(100), after: rating(95), state: "proven" },
     };
   }
   if (path === "/learn/attempts/a1/contest") {
@@ -266,8 +266,8 @@ async function missTwice(value = "") {
 }
 
 const SAID = {
-  en: { skip: "Skip", check: "Check", next: "Next", second: "Here is the translation", noPoints: "no points", plus: "Practise another language", right: "Right!", wrong: "Not quite.", report: "Something wrong with this exercise?", gone: ["Fill the gap", "Items come at random", "See the courses", "Studying"] },
-  fr: { skip: "Passer", check: french["learn.check"]!, next: "Suivant", second: french["learn.second"]!, noPoints: "pas de points", plus: "Pratiquer une autre langue", right: french["learn.correct"]!, wrong: french["learn.wrong"]!, report: french["learn.report.open"]!, gone: ["Complétez le mot", "Les phrases sont tirées", "Voir les cours", "Langue étudiée"] },
+  en: { skip: "Skip", check: "Check", next: "Next", second: "Here is the translation", noPoints: "brings no points", halfPoints: "half the points.", plus: "Practise another language", right: "Right!", wrong: "Not quite.", report: "Something wrong with this exercise?", gone: ["Fill the gap", "Items come at random", "See the courses", "Studying"] },
+  fr: { skip: "Passer", check: french["learn.check"]!, next: "Suivant", second: french["learn.second"]!, noPoints: french["learn.draw"]!, halfPoints: french["learn.half"]!, plus: "Pratiquer une autre langue", right: french["learn.correct"]!, wrong: french["learn.wrong"]!, report: french["learn.report.open"]!, gone: ["Complétez le mot", "Les phrases sont tirées", "Voir les cours", "Langue étudiée"] },
 };
 
 for (const language of ["en", "fr"] as const) {
@@ -309,7 +309,7 @@ for (const language of ["en", "fr"] as const) {
     assert.ok(text().includes(said.report));
   });
 
-  test(`${language}: a miss gives a second try with the translation; right then brings no points`, async () => {
+  test(`${language}: a miss gives a second try with the translation; right then brings half the points`, async () => {
     await open(language);
     await type("abcd");
     await click(buttons()[0]!);
@@ -320,9 +320,18 @@ for (const language of ["en", "fr"] as const) {
     assert.deepEqual(buttons().map((b) => b.textContent), [said.skip]);
     await type("oant");
     await click(buttons()[0]!);
-    assert.deepEqual(sent.map((a) => [a.answer, a.try, a.hintShown, a.retry]), [["abcd", 1, false, true], ["oant", 2, true, false]]);
-    assert.ok(text().includes(said.noPoints) && !text().includes("+9"));
+    assert.deepEqual(sent.map((a) => [a.answer, a.try, a.hintShown, a.retry, a.skipped]), [["abcd", 1, false, true, undefined], ["oant", 2, true, undefined, false]]);
+    assert.ok(text().includes(`${said.halfPoints} +5`));
     assert.ok(text().includes(said.report));
+  });
+
+  test(`${language}: skipped, then right with the translation, it brings nothing`, async () => {
+    await open(language);
+    await click(buttons()[0]!);
+    await type("oant");
+    await click(buttons()[0]!);
+    assert.deepEqual(sent.map((a) => [a.answer, a.skipped]), [["?", undefined], ["oant", true]]);
+    assert.ok(text().includes(language === "en" ? "Found with the translation: no points." : said.noPoints) && !text().includes("+"));
   });
 
   test(`${language}: without a translation, a miss gives the answer at once`, async () => {

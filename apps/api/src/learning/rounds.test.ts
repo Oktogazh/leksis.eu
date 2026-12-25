@@ -149,8 +149,8 @@ test("rounds through the routes, on a small and a large corpus", { skip: !proces
     assert.ok("gap" in pick);
     const cut = checkGap(s.text, "fr-ca", pick.gap.start, pick.gap.end);
     assert.ok(cut.ok);
-    const send = (answer: string, second: boolean) =>
-      call<AttemptResponse>(secret, "POST", "/attempts", { item: { kind: "segment", key: s._key }, proposal: pick.gap, answer, try: second ? 2 : 1, hintShown: second, hintLanguage: second ? "en" : null, retry: !second });
+    const send = (answer: string, second: boolean, skipped?: boolean) =>
+      call<AttemptResponse>(secret, "POST", "/attempts", { item: { kind: "segment", key: s._key }, proposal: pick.gap, answer, try: second ? 2 : 1, hintShown: second, hintLanguage: second ? "en" : null, retry: !second, ...(skipped !== undefined && { skipped }) });
     const stored = async () => (await db.collection("exercises").document(`s:${s._key}`, { graceful: true })) as ExerciseDoc | null;
 
     const first = await send("?", false);
@@ -167,6 +167,11 @@ test("rounds through the routes, on a small and a large corpus", { skip: !proces
     const again = await send(cut.answers[0]!, true);
     assert.deepEqual([again.learner.after, again.mask.after], [again.learner.before, again.mask.before]);
     assert.equal((await stored())!.masks[0]!.relevance, 0, "found with the translation: less relevant");
+    const half = await send(cut.answers[0]!, true, false);
+    assert.deepEqual([half.verdict, half.score], ["correct", 0.5]);
+    assert.ok(half.learner.after.r > half.learner.before.r && half.mask.after.r < half.mask.before.r);
+    const after = (await stored())!.masks[0]!;
+    assert.deepEqual([after.relevance, after.plays, after.correct], [0, 2, 0], "tried first: says nothing of the gap");
   });
 
   await t.test("what each reason does to the gap, the sentence and the level", async () => {

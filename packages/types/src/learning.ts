@@ -50,15 +50,15 @@ export interface Mask extends MaskProposal {
   /** Accepted answers: the hidden graphemes (for `word-minus-first`, also the whole word). */
   answers: string[];
   rating: Rating;
-  /** Rated rounds (wins, half points, losses). */
+  /** Rated rounds (wins, half wins, losses). */
   plays: number;
   /** Rounds won outright. */
   correct: number;
-  /** Rounds found only with the translation shown: rating unchanged. */
+  /** Rounds skipped, then found with the translation (until 2026-12-25, also those tried first): rating unchanged. */
   draws: number;
   /**
-   * Relevance tally (ADR-0021 scoring, kept): −1 for a round found only with the translation,
-   * +1 for a round missed even with it. A mask too low here for its rounds is guessed, not known: it fails.
+   * What the translation said of the gap (ADR-0034): −1 for a round skipped, then found with it, +1 for a round missed even
+   * with it. A gap's relevance is this plus the rounds won at once, `correct`: see `relevanceOf`.
    */
   relevance: number;
   state: MaskState;
@@ -155,7 +155,7 @@ export interface AttemptDoc {
   try: 1 | 2;
   hintShown: boolean;
   hintLanguage: string | null;
-  /** Score counted for the round (1, 0.5, 0), or null when nothing was rated (almost, or a draw). */
+  /** 1, 0 or 0.5, half a win; null when nothing was rated (a first try, or a draw). Until 2026-12-25, 0.5 was a score of ½. */
   score: 1 | 0.5 | 0 | null;
   learnerBefore: Rating;
   maskBefore: Rating;
@@ -218,6 +218,10 @@ export interface LearnerDoc {
   createdAt: string;
 }
 
+/** What a learner's rounds say of a gap, per round, from −1 to 1: is it worth asking? Null before the first one. */
+export const relevanceOf = (m: Pick<Mask, "plays" | "draws" | "correct" | "relevance">): number | null =>
+  m.plays + m.draws > 0 ? (m.relevance + m.correct) / (m.plays + m.draws) : null;
+
 /** Tunable thresholds of the mask life cycle and the draw, shown by the docs. */
 export const LEARNING_SETTINGS = {
   /** The difficulty of a sentence that nothing rates, neither its voters nor its corpus. */
@@ -231,11 +235,8 @@ export const LEARNING_SETTINGS = {
   provenPlays: 5,
   /** …and once its RD is at most this. */
   provenRd: 200,
-  /**
-   * A mask fails once its relevance is minus this share of its rounds, or less, after at least `failMinRounds`. A fixed
-   * number would end up failing every mask played often enough.
-   */
-  failShare: 0.4,
+  /** A mask fails once its relevance, per round, is this or less, after at least `failMinRounds` (ADR-0034). */
+  failRelevance: 0,
   failMinRounds: 6,
   /** At most this many masks per exercise document. */
   maxMasks: 40,
@@ -403,6 +404,11 @@ export interface AttemptRequest {
    * Absent from pages opened before 2026-12-24, scored by the former rule ("almost" gives a second try).
    */
   retry?: boolean;
+  /**
+   * Second try only: whether the first one was skipped. Tried and wrong, then right, is half a win. Absent from pages
+   * opened before 2026-12-25, whose rounds are scored as if skipped.
+   */
+  skipped?: boolean;
   hintLanguage?: string | null;
   playedAt?: string;
 }

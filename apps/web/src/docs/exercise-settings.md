@@ -144,18 +144,12 @@ Every mask is in one of three states.
   {{LEARNING_SETTINGS.provenPlays}} rated rounds once its RD is {{LEARNING_SETTINGS.provenRd}}
   or less.
 - **failed**: kept only as "do not retry". A mask fails, at any time, once it has had at least
-  {{LEARNING_SETTINGS.failMinRounds}} rounds (rated rounds plus draws) and its relevance, divided by the number of those
-  rounds, is −{{LEARNING_SETTINGS.failShare}} or lower, or as soon as one learner
+  {{LEARNING_SETTINGS.failMinRounds}} rounds and its [relevance](/docs/relevance) is {{LEARNING_SETTINGS.failRelevance}} or less: the translation gives it away. Or as soon as one learner
   [reports it](#saying-what-is-wrong). A failed mask is never played and never re-created.
 
 Trial and proven masks are played alike: what counts is how often a mask was played.
 
-**Relevance** counts how often the translation decided the round: −1 each time a learner
-found the gap only at the second try, with the translation (the gap was guessed from the meaning), +1
-each time a learner missed it even with the translation (it tested real knowledge of
-the language). A mask that keeps being guessed from the translation teaches nothing, so it
-fails. Until 2026-12-24 a relevance of −3 was enough, whatever the number of rounds, which would have ended up removing
-the most played masks.
+How relevance is counted, and why, has [its own page](/docs/relevance).
 
 An exercise document holds at most {{LEARNING_SETTINGS.maxMasks}} masks. Its own rating, used
 as a rough guide only, is the mean rating (and mean RD) of its masks that have not failed. It
@@ -184,15 +178,15 @@ P = \frac{1}{1 + 10^{-(r - r_\text{mask}) / 400}}
 which gives 85 % at the target, 79 % at the hard end of the range and 89 % at the easy one. (It is the
 [expected score](/docs/rating#glicko-2-step-by-step) $E$ with $g = 1$.)
 
-**On the first try you find fewer: about 68 to 73 % of the gaps**, when the sentences have a translation. A gap you find only
-with it costs nothing, so your rating settles higher than your first tries alone would put it: about 120 points, if half of
-the gaps missed at first are then found. That half is an assumption, not a measure. Without translations, you find 75 to 83 % of
+**On the first try you find fewer: about 67 to 73 % of the gaps**, when the sentences have a translation. A gap you find only
+with it costs nothing, or even brings half a win, so your rating settles higher than your first tries alone would put it: about 130 points, if half of
+the gaps not found at first are then found, and half of them had been skipped. Those halves are assumptions, not measures. Without translations, you find 75 to 82 % of
 the gaps once your level is settled.
 
 **The lowered level only serves to choose the gap.** What a round is worth is computed from your real rating $r$, never from
 $r_\text{target}$: see [the worked rounds](/docs/rating#once-your-level-is-settled).
 
-A stored mask is **relevant** for you when:
+A stored mask **suits** you when:
 
 - its rating is in your range;
 - it was **never rejected**: one learner reporting it is enough to remove it for everyone;
@@ -201,9 +195,9 @@ A stored mask is **relevant** for you when:
 
 You play, in this order:
 
-1. **The relevant mask that was played most.** Its difficulty is the best known, so the round says the most
+1. **The suitable mask that was played most.** Its difficulty is the best known, so the round says the most
    about your level.
-2. **A new gap**, when there is no relevant mask. It is drawn among those of the sentence that start in your
+2. **A new gap**, when there is no suitable mask. It is drawn among those of the sentence that start in your
    range (see *How a gap is made*), at a place no mask of the sentence ever had.
 3. **The closest there is**, mask or new gap, when nothing at all is in your range.
 
@@ -222,7 +216,7 @@ sentence gathers masks of many difficulties.
 
 A new gap is not stored before you answer. It is sent with your answer, checked by the server,
 and stored only if the round is **rated**: its first rating is the outcome of that round. A gap
-you find only with the translation is a draw, which says nothing about it: it is not
+you skip, then find with the translation, says nothing about its difficulty: it is not
 stored at all. A gap you report after the correction is stored as **failed** in every case, so
 it is never drawn again. A sentence whose document already holds {{LEARNING_SETTINGS.maxMasks}} masks gets no new one.
 
@@ -250,7 +244,8 @@ not excluded.
 
 A correction opens in [Translate](/docs/plugins#translating-a-corpus), with the text in the field and what the exercise
 showed beside it. It follows the usual path of a proposed text, and needs an account to be published. "Back to … practice", or
-Play, brings back the exercise as you left it.
+Play, brings back the exercise as you left it. Your correction also counts as **a vote against the text it replaces**, unless that text
+was yours. The other reasons are about the gap alone: they say nothing against the sentence.
 
 **Your points.** What a right answer won stays won. A lost round is taken back, and your rating with it, if you
 have earned the right to: every gap you find without the translation earns one **contest**, at most
@@ -264,13 +259,13 @@ only take an exercise away, and taking away exercises that are not worth playing
 
 The server looks for a sentence in this order, and stops at the first it finds:
 
-1. **A sentence with a relevant mask**: the one whose mask was played most; chance decides between equals.
+1. **A sentence with a suitable mask**: the one whose mask was played most; chance decides between equals.
 2. **A sentence without a gap whose own rating is near your target**, at most {{LEARNING_SETTINGS.nearSentence}} points away, the
    closest first (rejected gaps do not count). Its rating is the one new gaps [start around](#starting-difficulty): its voters',
    else its corpus's. A sentence that nothing rates is not one of these.
 3. **A sentence where a new gap can be made in your range.** First, at random, one that holds no mask in your
    range (rejected ones do not count); when each holds some, one of those with the fewest. The goal is to
-   get as many relevant masks as possible out of every sentence.
+   get as many suitable masks as possible out of every sentence.
 4. **The closest**, when no sentence has anything in your range: 50 sentences near your target are compared,
    and the one with the closest gap is given.
 
@@ -298,14 +293,14 @@ gaps missed are then found with the translation:
 
 | True level | Success over the first 10 rounds | Stays between 65 % and 85 % from about | Success after round 100 |
 |---|---|---|---|
-| 200 | 72 % | the first rounds | 71 % |
-| 500 | 84 % | the first rounds | 72 % |
+| 200 | 69 % | the first rounds | 70 % |
+| 500 | 85 % | the first rounds | 71 % |
 | 900 | 98 % | the first rounds | 71 % |
-| 1300 | 100 % | round 10 | 72 % |
+| 1300 | 100 % | round 10 | 71 % |
 
 Where no gap has been played yet, but the sentences are rated, success may fall to 55 to 65 % between rounds 10 and 50, while
 the level found by the first right answers is too high; it then comes back. If learners found many more gaps with the
-translation than assumed, 70 % of those missed, the first try would succeed only 56 to 63 % of the time.
+translation than assumed, 70 % of those missed, the first try would succeed only 56 to 61 % of the time.
 
 This needs masks at the learner's level. In a language nobody has played yet, whose corpus gives
 no difficulties and whose sentences nobody has voted on, all new gaps start low: a strong learner keeps succeeding almost every time until
@@ -319,9 +314,9 @@ the sentences of private plugins (see [plugins](/docs/plugins)).
 A round has up to three steps:
 
 1. **The sentence alone.** Nothing says whether it has a translation.
-2. **After a miss or "Skip", a second try, with the translation.** Found then, the round is a draw: neither your rating nor the
-   mask's moves. Missed again, it is an ordinary loss: your rating goes down, the mask's goes up. Either way the mask's
-   relevance changes (see above).
+2. **After a miss or "Skip", a second try, with the translation.** Found then, it is half a win if you had tried, and nothing if you had skipped: neither your rating nor the
+   mask's moves. Missed again, it is an ordinary loss: your rating goes down, the mask's goes up. It also counts for the mask's
+   [relevance](/docs/relevance).
 3. **The answer**, and only there the means to say that something is wrong.
 
 A sentence without a translation goes from the first step to the last: a miss is a loss at once.

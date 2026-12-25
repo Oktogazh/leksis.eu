@@ -80,6 +80,8 @@ export function PlayPage({ course, linked = null }: { course: string | null; lin
   const [value, setValue] = useState("");
   /** On the second try, the translation is shown. */
   const [helped, setHelped] = useState(left?.helped ?? false);
+  /** Whether the first try was skipped: found with the translation then, the round brings nothing. */
+  const [helpedSkip, setHelpedSkip] = useState(left?.skipped ?? false);
   const [result, setResult] = useState<AnswerResult | null>(left?.result ?? null);
   /** What the learner submitted last, shown beside the correction. */
   const [given, setGiven] = useState(left?.given ?? "");
@@ -229,6 +231,7 @@ export function PlayPage({ course, linked = null }: { course: string | null; lin
     setValue("");
     setComposing(false);
     setHelped(false);
+    setHelpedSkip(false);
     setResult(null);
     setGiven("");
     try {
@@ -282,7 +285,7 @@ export function PlayPage({ course, linked = null }: { course: string | null; lin
     setBusy(true);
     const id = loadId.current;
     try {
-      const res = await answer(round, text, helped);
+      const res = await answer(round, text, helped, helpedSkip);
       const again = res.verdict === "retry" || res.verdict === "almost";
       if (!again) noteRound();
       // The language was switched meanwhile: the answer is saved, its round is off the screen.
@@ -293,6 +296,7 @@ export function PlayPage({ course, linked = null }: { course: string | null; lin
       if (again) {
         setValue("");
         setHelped(true);
+        setHelpedSkip(text === "?");
       } else {
         setPhase("done");
         if (study) void fillReserve({ language: study, course }, hintsRef.current);
@@ -332,7 +336,7 @@ export function PlayPage({ course, linked = null }: { course: string | null; lin
       sourceLanguage: null, closed: false, owner: null, ...(known?.readWith && known), text: texts[target]!, readWith: null,
     });
     leaveExercise({
-      path: window.location.pathname + window.location.search, course, did, study, lessons, round, result, given, helped, scroll: window.scrollY,
+      path: window.location.pathname + window.location.search, course, did, study, lessons, round, result, given, helped, skipped: helpedSkip, scroll: window.scrollY,
       place: { corpus, address, language: target }, beside,
     });
     navigateTo(translatePath("write", target, corpus, { sentence: { corpus, address }, fix: true }));
@@ -534,7 +538,7 @@ export function PlayPage({ course, linked = null }: { course: string | null; lin
                 <p className={result.verdict === "correct" ? "font-medium text-primary" : "font-medium text-danger"}>
                   {result.verdict === "correct"
                     ? helped
-                      ? t("learn.draw")
+                      ? t(helpedSkip ? "learn.draw" : "learn.half")
                       : t("learn.correct")
                     : missed
                       ? <>{t("learn.wrong")} {t("learn.youWrote")} <del className="decoration-danger" lang={round.item.language} dir={textDirection(round.item.language)}>{given.trim()}</del>, {t("learn.answerWas")} <strong lang={round.item.language} dir={textDirection(round.item.language)}>{result.solution ?? parts.hidden}</strong>.</>
@@ -545,7 +549,7 @@ export function PlayPage({ course, linked = null }: { course: string | null; lin
               {(helped || phase === "done") && (
                 <div className="space-y-1">
                   {round.hint && <p lang={round.hint.language} dir={textDirection(round.hint.language)} className="text-content">{round.hint.text}</p>}
-                  {helped && answering && <p className="text-xs text-content-subtle">{t("learn.hintCost")}</p>}
+                  {helped && answering && <p className="text-xs text-content-subtle">{t(helpedSkip ? "learn.hintCost" : "learn.hintHalf")}</p>}
                   <p className="flex flex-wrap items-baseline gap-x-2 text-sm text-content-muted">
                     <button
                       ref={hintButton}

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  period2, update2, playRound2, certainty, learnerWeight, seenRd, expected2, rdAfterAbsence2, newLearnerRating, newMaskRating, GLICKO2, GLICKO2_VERSION,
+  period2, update2, playRound, playRound2, certainty, learnerWeight, seenRd, expected2, rdAfterAbsence2, newLearnerRating, newMaskRating, GLICKO2, GLICKO2_VERSION,
 } from "../src/index.js";
 
 const near = (a: number, b: number, tol: number, msg?: string) =>
@@ -134,6 +134,21 @@ test("wins on masks far below prove nothing: the level stops", () => {
   for (let i = 0; i < 3000; i++) learner = playRound2(learner, { r: 300, rd: 40, vol: 0.06 }, 1, wins(Math.min(i, 20))).learner.after;
   assert.ok(learner.r <= 300 + GLICKO2.farBelow[1], `${learner.r}`);
   assert.ok(playRound2(learner, { r: 300, rd: 40, vol: 0.06 }, 0).learner.after.r < learner.r, "a miss there still counts");
+});
+
+test("half a win moves both ratings half as far as a win, and never the wrong way", () => {
+  // Expected to be found, and not: as a score, a half would take points away in the first case.
+  for (const difficulty of [300, 700, 1100]) {
+    const learner = { r: 700, rd: GLICKO2.rdMinLearner, vol: 0.06 };
+    const mask = { r: difficulty, rd: 80, vol: 0.06 };
+    const win = playRound(learner, mask, 1);
+    const half = playRound(learner, mask, 0.5);
+    near(half.learner.after.r - learner.r, (win.learner.after.r - learner.r) / 2, 1e-9);
+    near(half.mask.after.r - mask.r, (win.mask.after.r - mask.r) / 2, 1e-9);
+    assert.ok(half.learner.after.r >= learner.r && half.mask.after.r <= mask.r, `${difficulty}`);
+    assert.equal(half.learner.after.rd, win.learner.after.rd);
+  }
+  assert.ok(playRound2({ r: 700, rd: GLICKO2.rdMinLearner, vol: 0.06 }, { r: 300, rd: 80, vol: 0.06 }, 0.5).learner.after.r < 700);
 });
 
 test("invalid score refused", () => {

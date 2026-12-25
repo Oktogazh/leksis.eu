@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
-import { checkGap, chooseGap, gapsByWord, gapStart, graphemes, learnerTarget, pickGap, randomGap, wordRuns, type Mask } from "@leksis/types";
+import { checkGap, chooseGap, gapsByWord, gapStart, graphemes, learnerTarget, pickGap, randomGap, relevanceOf, wordRuns, type Mask } from "@leksis/types";
 import { checkProposal, fitsRules, maskId, nextState, reseedUnplayed, scoreAnswer, summarize } from "./masks";
 import { mulberry } from "./simulation";
 
@@ -232,7 +232,10 @@ test("scoring: right, second try, draw with hint, almost, wrong", () => {
     assert.deepEqual(scoreAnswer(m(), typed, "uk", 2, true, false), { verdict: "wrong", score: 0, relevance: 1 });
   }
   assert.deepEqual(scoreAnswer(m(), "ила", "uk", 1, false, true), { verdict: "correct", score: 1, relevance: 0 });
-  assert.deepEqual(scoreAnswer(m(), "ила", "uk", 2, true, false), { verdict: "correct", score: null, relevance: -1 });
+  assert.deepEqual(scoreAnswer(m(), "ила", "uk", 2, true, false, true), { verdict: "correct", score: null, relevance: -1 });
+  assert.deepEqual(scoreAnswer(m(), "ила", "uk", 2, true, false, false), { verdict: "correct", score: 0.5, relevance: 0 }, "tried and wrong first: half a win");
+  assert.deepEqual(scoreAnswer(m(), "ила", "uk", 2, true, false), { verdict: "correct", score: null, relevance: -1 }, "a page that does not say");
+  assert.deepEqual(scoreAnswer(m(), "xyz", "uk", 2, true, false, false), { verdict: "wrong", score: 0, relevance: 1 });
   const letter = m({ kind: "letter", answers: ["м"] });
   assert.equal(scoreAnswer(letter, "М", "uk", 1, false).verdict, "correct");
 });
@@ -240,13 +243,14 @@ test("scoring: right, second try, draw with hint, almost, wrong", () => {
 test("life cycle: trial → proven; guessed masks fail and never come back", () => {
   assert.equal(nextState(m({ plays: 5, rating: { r: 1000, rd: 150, vol: 0.06 } })), "proven");
   assert.equal(nextState(m({ plays: 5, rating: { r: 1000, rd: 250, vol: 0.06 } })), "trial");
-  assert.equal(nextState(m({ plays: 2, draws: 4, relevance: -4 })), "failed");
-  // A share of the rounds, not a number of them: played enough, any mask reaches −3 (ADR-0028).
-  assert.equal(nextState(m({ plays: 4, draws: 2, relevance: -2 })), "trial");
-  assert.equal(nextState(m({ plays: 3, draws: 3, relevance: -3 })), "failed");
-  assert.notEqual(nextState(m({ plays: 90, draws: 20, relevance: -10 })), "failed");
-  assert.equal(nextState(m({ plays: 55, draws: 45, relevance: -39 })), "trial");
-  assert.equal(nextState(m({ plays: 55, draws: 45, relevance: -40 })), "failed");
+  // Relevance is per round, and wins count for the gap (ADR-0034): 0 or less, and it leaves.
+  assert.equal(relevanceOf(m()), null);
+  assert.equal(relevanceOf(m({ plays: 7, correct: 5, draws: 3, relevance: -1 })), 0.4);
+  assert.equal(nextState(m({ plays: 2, correct: 2, draws: 4, relevance: -4 })), "failed");
+  assert.equal(nextState(m({ plays: 3, correct: 3, draws: 3, relevance: -3 })), "failed");
+  assert.equal(nextState(m({ plays: 4, correct: 3, draws: 2, relevance: -2 })), "trial");
+  assert.equal(nextState(m({ plays: 1, draws: 4, relevance: -4 })), "trial", "too few rounds to say");
+  assert.notEqual(nextState(m({ plays: 90, correct: 70, draws: 20, relevance: -10 })), "failed");
   assert.equal(nextState(m({ state: "failed", plays: 50, rating: { r: 1000, rd: 50, vol: 0.06 } })), "failed");
 });
 

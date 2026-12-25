@@ -15,6 +15,7 @@ import corpusFormat from "./corpus-format.md?raw";
 import exerciseSettings from "./exercise-settings.md?raw";
 import plugins from "./plugins.md?raw";
 import buildingACourse from "./building-a-course.md?raw";
+import relevance from "./relevance.md?raw";
 import privacy from "./privacy.md?raw";
 
 export interface DocPage {
@@ -39,6 +40,7 @@ export const DOC_PAGES: DocPage[] = [
   page("philosophy", philosophy),
   page("courses", courses),
   page("rating", rating),
+  page("relevance", relevance),
   page("corpus-format", corpusFormat),
   page("exercise-settings", exerciseSettings),
   page("plugins", plugins),

@@ -49,17 +49,16 @@ elle (et l’inverse pour le français, le breton et l’anglais).
 |---|---|---|
 | Juste au premier essai, avec la phrase seule | 1 | mis à jour |
 | Manqué ou passé au premier essai : vous en avez un deuxième, avec la traduction | — | rien n’est encore compté |
-| Juste au deuxième essai, avec la traduction | ne compte pas | **inchangés** |
+| Manqué, puis juste au deuxième essai, avec la traduction | une demi-réussite | moitié moins que pour 1 |
+| Passé, puis juste au deuxième essai, avec la traduction | — | **inchangés** |
 | Manqué ou passé au deuxième essai | 0 | mis à jour |
 | Manqué ou passé, et la phrase n’a pas de traduction | 0 | mis à jour |
 
-Le demi-point, ½, était donné jusqu’au 24 décembre 2026 à une réponse à une lettre près, corrigée au deuxième essai. Plus
-aucun exercice ne le donne, mais les équations ci-dessous le gardent pour ceux de cette époque.
+**Une demi-réussite** déplace votre niveau et la difficulté du trou moitié moins qu’une réussite. Ce n’est jamais un résultat de ½ : dans les équations ci-dessous, il
+retirerait des points pour un trou que l’on s’attendait à vous voir trouver. (Jusqu’au 24 décembre 2026, une réponse à une lettre près, corrigée au deuxième essai, valait bien ½ ; les
+équations le gardent pour les exercices de cette époque.)
 
-La traduction sert aussi à calculer la **pertinence** d’un trou, qui décide s’il teste vraiment quelque
-chose : un trou trouvé seulement avec la traduction compte −1 (il a été deviné d’après le sens, pas connu), un
-trou manqué même avec la traduction compte +1 (il testait une vraie connaissance). Voir
-[la vie d’un trou](/docs/exercise-settings#the-life-of-a-mask).
+La traduction dit aussi si un trou teste vraiment quelque chose : voir [La pertinence](/docs/relevance).
 
 ## Glicko-2, étape par étape
 
@@ -356,7 +355,7 @@ ce qui donne :
 
 Une erreur coûte environ cinq fois ce que rapporte une réussite parce qu’on s’attendait à une réussite environ cinq fois sur
 six : à ce taux, les deux s’équilibrent et le niveau reste où il est. Seuls les exercices qui comptent entrent dans ce calcul,
-pas les trous d’abord manqués puis trouvés avec la traduction. Un exercice sur un nouveau trou vaut moins,
+pas les trous passés puis trouvés avec la traduction ; un trou manqué, puis trouvé avec elle, rapporte la moitié d’une réussite. Un exercice sur un nouveau trou vaut moins,
 dans les deux sens, parce que la difficulté du trou est moins certaine. Pendant ce temps, le nouveau trou bouge beaucoup : c’est
 lui que l’on est encore en train de mesurer.
 

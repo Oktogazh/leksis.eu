@@ -18,7 +18,7 @@
  */
 
 /** Written into every attempt; any change to the formulas or settings bumps it. */
-export const GLICKO2_VERSION = "glicko2-weighted-1.4.0";
+export const GLICKO2_VERSION = "glicko2-weighted-1.5.0";
 
 export const GLICKO2 = {
   /** Glicko-2 scale factor between the rating scale and the internal μ/φ scale. */
@@ -244,6 +244,17 @@ export function playRound2(
     mask: update2(mask, learner, 1 - score, { rdMin: s.rdMinMask }, s),
     version: GLICKO2_VERSION,
   };
+}
+
+/**
+ * A round scored 1, 0 or 0.5, where 0.5 is half a win (ADR-0034): both ratings move half as far as a win would have moved
+ * them. As a score, ½ would lower the learner on a gap they were expected to find. What is learnt of the RD is a win's.
+ */
+export function playRound(learner: Rating2, mask: Rating2, score: 1 | 0.5 | 0, recent: readonly number[] = [], s: Glicko2Settings = GLICKO2): Round2 {
+  if (score !== 0.5) return playRound2(learner, mask, score, recent, s);
+  const win = playRound2(learner, mask, 1, recent, s);
+  const half = (from: Rating2, u: Update2): Update2 => ({ ...u, after: { ...u.after, r: from.r + (u.after.r - from.r) / 2 } });
+  return { ...win, learner: half(learner, win.learner), mask: half(mask, win.mask) };
 }
 
 /** A learner's RD after an absence of `days` (Glicko-2 step 6 once per day of inactivity), capped. */

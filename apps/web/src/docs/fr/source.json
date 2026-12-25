@@ -49,12 +49,12 @@
       "## How a gap is made": "face1d7f03",
       "## How a gap is shown": "58ee480e33",
       "## Starting difficulty": "f9d52f0499",
-      "## The life of a mask": "cf8cd40934",
-      "## Which gap you play": "efd1b3d8ac",
-      "## Saying what is wrong": "ffa693de65",
-      "## Which sentence comes next": "02279fe5f4",
-      "## How long it takes to find your level": "0db33ab478",
-      "## The translation": "8c7da09050",
+      "## The life of a mask": "5a6b24397f",
+      "## Which gap you play": "0301344674",
+      "## Saying what is wrong": "844a07ae05",
+      "## Which sentence comes next": "3026ff4559",
+      "## How long it takes to find your level": "b5ccee3bb2",
+      "## The translation": "2d25910de6",
       "## Your rating, the virtual keyboard, playing offline": "6fedabef98"
     },
     "philosophy": {
@@ -90,7 +90,7 @@
     "rating": {
       "# The rating algorithm": "cb4232d746",
       "## Players and games": "b16094b7b3",
-      "## How a round is scored": "10233fd778",
+      "## How a round is scored": "faa346edd9",
       "## Glicko-2, step by step": "6861a31a67",
       "## Change 1: weighting the round": "380a5f7cdc",
       "## Change 2: a learner's rating never drops below 0": "f2425bbf79",
@@ -99,8 +99,16 @@
       "## Changing device": "534986a933",
       "## Worked rounds": "71e0b9bfee",
       "### While your level is unknown": "0d1084348f",
-      "### Once your level is settled": "e085ac46b8",
+      "### Once your level is settled": "f3399dc7a3",
       "## Replaying": "52d671e892"
+    },
+    "relevance": {
+      "# Relevance": "e91ecfa2fa",
+      "## What each round says": "826c26e12c",
+      "## Two gaps, ten rounds each": "9228433ef4",
+      "## When a gap leaves": "4967c2d45f",
+      "## Relevance is not difficulty": "03e1b31192",
+      "## Before 25 December 2026": "f21812f09e"
     }
   }
 }

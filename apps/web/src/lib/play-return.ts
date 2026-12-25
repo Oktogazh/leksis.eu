@@ -20,6 +20,8 @@ export interface Exercise {
   result: AnswerResult;
   given: string;
   helped: boolean;
+  /** The first try was skipped. */
+  skipped?: boolean;
   scroll: number;
   /** The text being corrected, and the language it is read beside. */
   place: Place & { language: string };

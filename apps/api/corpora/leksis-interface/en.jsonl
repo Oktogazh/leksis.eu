@@ -857,7 +857,7 @@
 {"address":861,"text":"Translation in","label":"learn.hintIn"}
 {"address":862,"text":"No translation","label":"learn.noHintLanguage"}
 {"address":864,"text":"No translation in this language yet.","label":"learn.hintUnavailable"}
-{"address":865,"text":"Found with the translation, it brings no points. Missed, it costs some.","label":"learn.hintCost"}
+{"address":865,"text":"Found now, it brings no points, as you skipped it. Missed, it costs some.","label":"learn.hintCost"}
 {"address":866,"text":"Your answer","label":"learn.answer"}
 {"address":868,"text":"Check","label":"learn.check"}
 {"address":869,"text":"Next","label":"learn.next"}
@@ -1932,3 +1932,6 @@
 {"address":2099,"text":"{{n}} learners","label":"teach.learners_many","tags":["plural:many"]}
 {"address":2100,"text":"What you did here without an account joins it if it has no progress on Leksis yet. Otherwise it is dropped.","label":"auth.takeOver"}
 {"address":2101,"text":"a lesson is waiting","label":"nav.lessonWaits"}
+{"address":2102,"text":"Found now, it brings half the points. Missed, it costs some.","label":"learn.hintHalf"}
+{"address":2103,"text":"Found with the translation: half the points.","label":"learn.half"}
+{"address":2104,"text":"Relevance","label":"docs.titles.relevance"}

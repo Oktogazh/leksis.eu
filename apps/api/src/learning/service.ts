@@ -10,7 +10,7 @@ import {
   GLICKO2_VERSION,
   newLearnerRating,
   newMaskRating,
-  playRound2,
+  playRound,
   rdAfterAbsence2,
 } from "@leksis/glicko";
 import {
@@ -455,7 +455,7 @@ export class LearningService {
   /**
    * Score one answer and apply the round. The round is played on a stored mask (`exercise` +
    * `mask`) or on a new gap the browser drew (`item` + `proposal`, docs "Which gap you play"):
-   * a new gap is checked here and stored only when the round is rated, so a gap found only with
+   * a new gap is checked here and stored only when the round is rated, so a gap skipped, then found with
    * the translation (a draw) is not stored (the attempt is still logged, naming a mask that does
    * not exist); its first rating is the outcome of that round. The exercise, the learner and the attempt are written
    * in one stream transaction, each document guarded by the revision it was read at; on a
@@ -508,12 +508,12 @@ export class LearningService {
       const learner = (await this.db.collection("learners").document(l._key)) as LearnerDoc & { _rev: string };
       const st = this.languageState(learner, language);
 
-      const s = scoreAnswer(mask, answer, language, attemptNo, hintShown, typeof body?.retry === "boolean" ? body.retry : undefined);
+      const s = scoreAnswer(mask, answer, language, attemptNo, hintShown, typeof body?.retry === "boolean" ? body.retry : undefined, body?.skipped !== false);
       let learnerAfter = st.rating;
       let maskAfter = mask.rating;
       let weight = 0;
       if (s.score !== null) {
-        const round = playRound2(st.rating, mask.rating, s.score, st.outcomes);
+        const round = playRound(st.rating, mask.rating, s.score, st.outcomes);
         learnerAfter = round.learner.after;
         // A level taken up from an account is a claim: it moves no gap until some rounds confirm it.
         if (!st.unconfirmed) maskAfter = round.mask.after;

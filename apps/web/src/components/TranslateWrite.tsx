@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { cleanSegmentText, INTERFACE_CORPUS, segmentRecord } from "@leksis/types";
+import { cleanSegmentText, INTERFACE_CORPUS, segmentRecord, voteRecord } from "@leksis/types";
 import { useLoginPrompt } from "../auth/LoginPrompt";
 import { useSession } from "../auth/SessionProvider";
 import { touchScreen } from "../lib/device";
@@ -13,7 +13,7 @@ import { corpusPath, navigateTo, translatePath, type TranslateSection } from "..
 import { oneLine, whyNot } from "../lib/segment-check";
 import { difference } from "../lib/text-diff";
 import { fromDetails, knownSentence, nameOf, nextToWrite, noteSentence, pageOf, pass, prepareNext, type Place } from "../lib/translate-next";
-import { draft, keepDraft, loginAsked, loginDropped, onTranslationsChange, ownText, placeOf, saveTranslation, stopAt, translations } from "../lib/translations";
+import { draft, keepDraft, loginAsked, loginDropped, onTranslationsChange, ownText, placeOf, saveTranslation, stopAt, translations, vote } from "../lib/translations";
 import { useSentence } from "../lib/use-sentence";
 import { PublicNotice } from "./PublicNotice";
 import { SentenceInLanguages } from "./Quotes";
@@ -216,6 +216,8 @@ export function TranslateWrite({ section, language }: { section: TranslateSectio
       if (wrong) return setProblem(wrong);
       const renders = { corpus: place.corpus, address: place.address, language: read.language, text: read.text, url: window.location.origin + corpusPath(place.corpus), ...(known.label && { label: known.label }) };
       saveTranslation(segmentRecord({ text: typed, language, renders, replaces: current }), current === null, known.licence);
+      // To correct a text is to say that it is wrong. One's own is replaced at once: nothing to say of it.
+      if (at?.fix && current !== null && current !== own?.text) vote([voteRecord({ language, renders, text: current, vote: "against" })], []);
     } else keepDraft(placeOf(place.corpus, language, place.address), null);
     pass("write", wanted, place, !at?.fix);
     noteSent(language, place);

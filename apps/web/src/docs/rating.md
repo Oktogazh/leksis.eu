@@ -47,17 +47,16 @@ it (and the reverse for French, Breton and English).
 |---|---|---|
 | Right on the first try, from the sentence alone | 1 | updated |
 | Missed or skipped on the first try: you get a second one, with the translation | — | nothing counted yet |
-| Right on the second try, with the translation | draw | **unchanged** |
+| Missed, then right on the second try, with the translation | half a win | half as much as for 1 |
+| Skipped, then right on the second try, with the translation | — | **unchanged** |
 | Missed or skipped on the second try | 0 | updated |
 | Missed or skipped, and the sentence has no translation | 0 | updated |
 
-Half a point, ½, was given until 2026-12-24 to an answer one letter off, corrected on a second try. No round gives it any
-more, but the equations below still hold it for the rounds of that time.
+**Half a win** moves your rating and the mask's half as far as a win would have. It is never a score of ½: in the equations below, that would
+take points away for a gap you were expected to find. (Until 2026-12-24, an answer one letter off, corrected on a second try, did score ½; the
+equations still hold it for the rounds of that time.)
 
-The translation also feeds a mask's **relevance** score, which decides whether the mask tests
-anything at all: a mask found only with the translation scores −1 (it was guessed from the
-meaning, not known), a mask missed even with the translation scores +1 (it tested real
-knowledge). See [the life of a mask](/docs/exercise-settings#the-life-of-a-mask).
+The translation also says whether a mask tests anything at all: see [Relevance](/docs/relevance).
 
 ## Glicko-2, step by step
 
@@ -353,8 +352,8 @@ which gives:
 | new (RD 350) | **+4.6** (704.6) | **−22.1** (677.9) | 328.3, RD 285.2 | 782.1, RD 285.2 |
 
 A miss costs about five times what a win brings because a win was expected about five times out of six: at that rate, the two
-balance and the level stays where it is. Only rated rounds are in this count, not the gaps missed at first and then found with
-the translation. A round on a new mask is worth less, both ways, because the mask's
+balance and the level stays where it is. Only rated rounds are in this count, not the gaps skipped and then found with
+the translation; one missed, then found with it, brings half a win. A round on a new mask is worth less, both ways, because the mask's
 difficulty is less certain. Meanwhile the new mask moves a long way: it is the one still being measured.
 
 ## Replaying
