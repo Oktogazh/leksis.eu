@@ -1930,3 +1930,5 @@
 {"address":2097,"text":"{{n}} learners","label":"teach.learners_two","tags":["plural:two"]}
 {"address":2098,"text":"{{n}} learners","label":"teach.learners_few","tags":["plural:few"]}
 {"address":2099,"text":"{{n}} learners","label":"teach.learners_many","tags":["plural:many"]}
+{"address":2100,"text":"What you did here without an account joins it if it has no progress on Leksis yet. Otherwise it is dropped.","label":"auth.takeOver"}
+{"address":2101,"text":"a lesson is waiting","label":"nav.lessonWaits"}

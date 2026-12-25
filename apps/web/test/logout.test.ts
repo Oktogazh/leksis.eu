@@ -26,7 +26,7 @@ globalThis.fetch = (async (url: string | URL | Request, init: RequestInit = {}) 
 const L = await import("../src/lib/learn-client");
 const settle = () => new Promise((r) => setTimeout(r, 20));
 
-test("logged out, the pages hold nobody's levels; logging in again brings them back, with what was done meanwhile", async () => {
+test("logged out, the pages hold nobody's levels; logging in again finds the same session, without what was done meanwhile", async () => {
   L.connectLearner(DID);
   await L.fetchMe().catch(() => undefined);
   await L.http("GET", "/learn/me");
@@ -43,9 +43,30 @@ test("logged out, the pages hold nobody's levels; logging in again brings them b
 
   calls.length = 0;
   L.connectLearner(DID);
-  assert.equal(L.localState().secret, account);
+  assert.deepEqual([L.localState().secret, L.undecidedLearner()], [account, false], "the same device as before");
   await settle();
-  const joined = calls.filter((c) => c.path === "/learn/me/progress");
-  assert.deepEqual(joined.map((c) => [c.secret, c.body]), [[visitor, { progress: null }], [account, { progress: { of: visitor } }]]);
-  assert.deepEqual(L.localState().joining, []);
+  assert.deepEqual(calls, [], "what was done meanwhile, perhaps by somebody else, is dropped");
+  L.disconnectLearner();
+});
+
+test("a first login here: what was done logged out joins an account without progress, and is dropped by one that has some", async () => {
+  for (const [did, has] of [["did:plc:new", false], ["did:plc:old", true]] as const) {
+    await L.http("GET", "/learn/me");
+    L.setPreference({ study: "br" });
+    const visitor = L.localState().secret;
+    L.connectLearner(did);
+    assert.deepEqual([L.localState().secret, L.undecidedLearner()], [visitor, true]);
+    L.decideLearner(has);
+    assert.deepEqual([L.localState().secret, L.undecidedLearner(), L.localState().study], [has ? null : visitor, false, "br"]);
+    L.disconnectLearner();
+    assert.deepEqual([L.localState().secret, L.localState().study], [null, null]);
+  }
+});
+
+test("an answer about a session that was dropped does not reach the pages", async () => {
+  await L.http("GET", "/learn/me");
+  L.connectLearner("did:plc:third");
+  const late = L.http("GET", "/learn/me");
+  L.decideLearner(true);
+  await assert.rejects(late, /another learner/);
 });

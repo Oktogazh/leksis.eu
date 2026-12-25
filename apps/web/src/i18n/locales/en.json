@@ -41,7 +41,8 @@
       "handleRequired": "Enter your handle to continue.",
       "signInFailed": "We couldn't reach that handle's server. Check the handle and try again."
     },
-    "public": "Once logged in, your account name, your levels and what you do on Leksis are public."
+    "public": "Once logged in, your account name, your levels and what you do on Leksis are public.",
+    "takeOver": "What you did here without an account joins it if it has no progress on Leksis yet. Otherwise it is dropped."
   },
   "onboarding": {
     "title": "Welcome to Leksis",
@@ -1019,6 +1020,7 @@
     "closeMenu": "Close the menu",
     "interface": "Interface: {{language}}",
     "switch": "Learn, play or translate",
+    "lessonWaits": "a lesson is waiting",
     "leaderboards": "Leaderboards",
     "teach": "Teach",
     "privacy": "Terms of use and privacy"

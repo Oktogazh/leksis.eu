@@ -83,20 +83,35 @@ export async function fetchPublicProfile(did: string): Promise<LeksisProfileReco
   return value === null ? null : parseProfileRecord(value);
 }
 
+type Raw = Record<string, unknown>;
+
 /**
- * Write (create or overwrite) the user's profile record on their own PDS.
- * putRecord on the singleton rkey "self" makes every save a natural update.
+ * Change the user's profile record on their own PDS, or create it. `change` gets the record as it is there (null: none), whole:
+ * the languages and the settings are saved apart, and neither may undo the other. Null: nothing to write.
  */
-export async function putProfile(
-  agent: Agent,
-  did: string,
-  record: LeksisProfileRecord,
-): Promise<void> {
-  await agent.com.atproto.repo.putRecord({
-    repo: did,
-    collection: LEKSIS_PROFILE_COLLECTION,
-    rkey: LEKSIS_PROFILE_RKEY,
-    // putRecord wants an index signature our interface doesn't declare.
-    record: { ...record },
-  });
+export async function changeProfile(agent: Agent, did: string, change: (now: Raw | null) => Raw | null): Promise<void> {
+  const where = { repo: did, collection: LEKSIS_PROFILE_COLLECTION, rkey: LEKSIS_PROFILE_RKEY };
+  for (let turn = 0; ; turn++) {
+    const found = await agent.com.atproto.repo.getRecord(where).then(
+      ({ data }) => ({ cid: data.cid ?? null, value: data.value as Raw }),
+      (err: unknown) => {
+        if ((err as { error?: unknown } | null)?.error === "RecordNotFound") return null;
+        throw err;
+      },
+    );
+    const record = change(found?.value ?? null);
+    if (!record) return;
+    try {
+      await agent.com.atproto.repo.putRecord({ ...where, record, swapRecord: found?.cid ?? null });
+      return;
+    } catch (err) {
+      // Another device wrote in between.
+      if ((err as { error?: unknown } | null)?.error !== "InvalidSwap" || turn === 5) throw err;
+    }
+  }
+}
+
+/** Write the interface language and the languages of interest. */
+export async function putProfile(agent: Agent, did: string, record: LeksisProfileRecord): Promise<void> {
+  await changeProfile(agent, did, (now) => ({ ...now, ...record }));
 }

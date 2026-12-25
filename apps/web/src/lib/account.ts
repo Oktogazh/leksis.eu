@@ -3,7 +3,7 @@
 
 import type { Agent } from "@atproto/api";
 import { ACCOUNT_METHODS, LEKSIS_SERVICE_DID, type AccountMethod } from "@leksis/types";
-import { HttpError, linkKept, localState, OfflineError, raw, setAccount } from "./learn-client";
+import { HttpError, localState, OfflineError, raw, setAccount, undecidedLearner } from "./learn-client";
 
 async function authorization(agent: Agent, method: AccountMethod, signal?: AbortSignal): Promise<string> {
   try {
@@ -22,11 +22,9 @@ export async function asAccount<T>(agent: Agent, method: AccountMethod, verb: st
   return raw<T>(verb, path, body, withSession, { authorization: await authorization(agent, method, signal) });
 }
 
-/** As `linkAccount`, before their data is deleted: whatever is not linked would be left behind. Throws. */
+/** As `linkAccount`, before their data is deleted: a session that is not linked would be left behind. Throws. */
 export async function linkAll(agent: Agent, did: string): Promise<void> {
-  const word = () => authorization(agent, ACCOUNT_METHODS.linkLearner);
-  if (localState().me?.did !== did) await setAccount(await word());
-  await linkKept(word, true);
+  if (localState().me?.did !== did) await setAccount(await authorization(agent, ACCOUNT_METHODS.linkLearner));
 }
 
 /**
@@ -36,8 +34,7 @@ export async function linkAll(agent: Agent, did: string): Promise<void> {
  */
 export async function linkAccount(agent: Agent, did: string): Promise<void> {
   try {
-    if (localState().me?.did !== did) await setAccount(await authorization(agent, ACCOUNT_METHODS.linkLearner));
-    await linkKept(() => authorization(agent, ACCOUNT_METHODS.linkLearner));
+    if (!undecidedLearner()) await linkAll(agent, did);
   } catch (err) {
     console.warn("learner session not attached to the account:", err);
   }

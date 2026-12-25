@@ -519,6 +519,8 @@ never a real account; a restart of it changes its keys, so restart the API too.
 | K-21 | staying logged in | an account whose server cannot be reached: "Reconnecting…" in the header and the menu, no login asked for, "Log in" offered after about 15 seconds while the tries go on, connected without a reload once the server is back; the account still known in a new tab; the exercise unchanged and an open login prompt closed when it connects; logging out holds after a reload. A session is planted in IndexedDB (`@atproto-oauth-client`, store `session`) with an issuer that does not exist and an expired token, `VITE_DEV_*` out of the way with `?anon=1` first. Automated: `restore.test.ts`. On a real phone: a new tab in Firefox and Safari, the app killed during a refresh |
 | K-22 | Leksis on the home screen | the manifest and its icons served by the web image with their types; installed on an iPhone and an Android, then logging in from inside. Automated but for the phones: `install.test.ts` |
 | K-23 | the header and right to left | the buttons at the end of the line at 375 px, 1024 px and 1400 px, mirrored with `dir="rtl"`, no sideways scroll; plugins by their name only |
+| K-25 | the account is the storage (ADR-0033) | the theme, the last language and Translate's settings found again in another browser; what was done logged out joins an account without progress, and is dropped by one that has some; logging out saves, then leaves only the keys and what is unsent. Automated: `account-settings.test.ts`, `logout.test.ts`, `practice.test.ts` |
+| K-26 | the red dot | on the corner of Learn in the switch, on every page, while a lesson of a course with a rhythm is recommended for today; gone once it is finished; read aloud as words. Automated: `notices.test.ts` |
 
 **Translating, judging, commenting** (ADR-0026, ADR-0027, ADR-0029). On a scratch database holding `flores200`, `leksis-interface`,
 `uk-learning` and the two fixtures, **never on production, and never a language somebody is waiting to add himself**.
@@ -602,6 +604,9 @@ Safari, Firefox, the dictionary fixtures (§3.1 to 3.5, no code of theirs change
 **Verified 2026-12-25** (A6, B and H of `docs/plan/2026-12-25-public-by-default.md`, not a release gate): with the stand-in accounts and logged out, K-21 at phone size,
 K-22 three times, once with a second tab, K-23 in French at 375 px, K-24 in French at 375 px and in English on a computer, K-19 with an empty list. Automated only: K-06, K-20, K-24 without a course. **Not run**:
 the other rows, a real account, a real phone, Safari, Firefox.
+
+**Verified 2026-12-25** (v0.44.0 gate): K-25 and K-26 at phone size with a stand-in account, in English, light and dark, the next day simulated by moving the page's
+clock. **Not run**: the other rows by hand, a real account, a real phone, Safari, Firefox.
 
 **C-14 uses the fixture up.** Each run where two learners report a gap of the same sentence removes one of the ten qtp
 sentences from play in the local database, for good. Play it once per gate; when few are left, the

@@ -12,7 +12,7 @@ without an account, can then see:
 - your level in each language you play, your courses, the lessons you opened, listened to or finished, the days you practised and how many
   exercises you did;
 - how many devices you play on, under names drawn at random;
-- the languages you hide, and those you chose as yours in your preferences;
+- the languages you hide, those you chose as yours in your preferences, and your settings, such as the theme or the last language played;
 - your place in the [leaderboards](/leaderboards);
 - the sentences you translate, your votes for and against, your comments, and what you add to the dictionary.
 
@@ -41,17 +41,20 @@ course](/docs/courses#what-the-owner-of-a-course-sees) has the details.
 You can play and follow courses. Your progress is in your browser, and in the database of Leksis under a number that no name goes with.
 The owner of a course sees "Learner 3" and a rounded level. You are in no leaderboard.
 
-If you then log in, what you did in that browser joins your account and becomes public with it.
+If you then log in, what you did in that browser joins your account, if it has no progress on Leksis yet, and becomes public with it. If it has some,
+what you did without it is dropped, since somebody else may have used the browser.
 
 ## What your browser keeps, and whom it talks to
 
 - Leksis uses no advertising and no audience measurement. It keeps your login, your settings and your progress in the storage of your browser,
-  because it cannot work without them.
+  because it cannot work without them. When you log out, your settings and progress leave it, except what could not be sent yet and a key that
+  recognises the browser at your next login. The theme and the language of the pages stay.
 - To show the name of an account or an entry of the dictionary, your browser asks the server of that account, and the public
   directory of the AT Protocol. They see your internet address, as any site you visit does.
 - When you log in with the name of your account, your browser asks bsky.social, the service of Bluesky, which server it is on, even if your
   account is elsewhere. It sees that name and your internet address.
-- The server of Leksis notes the pages and files asked for in a technical log, with the internet address they were asked from, as web servers do.
+- The server of Leksis keeps no log of visits. A request that fails may leave a technical note with the internet address it came from, used only to
+  repair the server.
 - The recordings and images of a course come from where its teacher put them. That site sees your internet address too.
 
 ## Deleting everything
@@ -73,6 +76,10 @@ What stays:
 - former versions of sentences, yours among them, in the archive of the database: they are no longer shown nor used, but keep the technical
   identifier of your account. So does the note that a translation, a vote or a comment was deleted, without what it said;
 - the copies that others made while your records were public. Leksis cannot take them back.
+
+## Asking a question
+
+Leksis is made by Alan Kersaudy. Write to him on Bluesky: [@alankersaudy.bsky.social](https://bsky.app/profile/alankersaudy.bsky.social).
 
 ## Using Leksis
 

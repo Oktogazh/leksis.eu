@@ -137,10 +137,34 @@ test("the browser's days go to the account once", async () => {
   assert.deepEqual([pds.rounds(), shown(), P.practiceView().unsaved], [1, 1, false]);
 });
 
+test("logged out, then in to an account that has progress already: what was done meanwhile is dropped; said once", async () => {
+  const decided: boolean[] = [];
+  P.noteRound();
+  pds.elsewhere(shiftPracticeDate(today, -3), 4);
+  P.connectPractice(pds.agent(), "did:a", null, false, null, (has) => void decided.push(has));
+  assert.equal(shown(), 1, "shown as long as the account was not read");
+  only("list", "down");
+  await P.syncPractice();
+  assert.deepEqual([decided, P.practiceView().unsaved], [[], true], "nothing is dropped before the account answered");
+  only("list", undefined);
+  await P.syncPractice();
+  assert.deepEqual([decided[0], pds.rounds(), shown(), P.practiceView().unsaved], [true, 4, 4, false]);
+  const kept = JSON.parse(stored.get(KEY)!) as { unsaved: Record<string, unknown> };
+  kept.unsaved[""] = { [today]: { rounds: 1, lessons: [] } };
+  stored.set(KEY, JSON.stringify(kept));
+  await P.syncPractice();
+  assert.deepEqual([decided.length, pds.rounds(), P.practiceView().unsaved], [1, 4, true], "done since in a tab that is logged out: left alone");
+  kept.unsaved[""] = {};
+  stored.set(KEY, JSON.stringify(kept));
+  P.connectPractice(null, null, null, true);
+  assert.equal(shown(), 0, "logged out, the days of the account leave this browser");
+});
+
 test("the account's day is added to", async () => {
   pds.elsewhere(today, 5);
-  P.noteRound();
   await connect();
+  P.noteRound();
+  await P.syncPractice();
   assert.deepEqual([pds.rounds(), shown()], [6, 6]);
 });
 
@@ -237,10 +261,11 @@ test("the days of a browser nobody had connected go to the first account alone",
 });
 
 test("stopping waits for what is under way, then nothing is written; forgetting leaves nothing of the account here", async () => {
+  await connect();
   P.noteRound();
-  const connecting = connect();
+  const saving = P.syncPractice();
   await P.stopPractice();
-  await connecting;
+  await saving;
   const puts = pds.puts;
   P.noteRound();
   await P.syncPractice();
@@ -327,8 +352,9 @@ test("the server is told whose session it is at every save, whatever becomes of 
 test("a record that cannot be read is left as it is, and the days are still saved", async () => {
   pds.progress = { cid: "x", value: { $type: LEKSIS_PROGRESS_COLLECTION, languages: "?" } as unknown as LeksisProgressRecord };
   mine = played("a", 3);
-  P.noteRound();
   await connectAll();
+  P.noteRound();
+  await P.syncPractice();
   assert.deepEqual([pds.progress.cid, pds.rounds()], ["x", 1]);
 });
 
@@ -360,8 +386,9 @@ test("beyond the size limit: the record stays whole, the days are saved, the pag
   elsewhere(finished(2));
   const before = pds.progress;
   mine = finished(3);
-  P.noteRound();
   await connectAll();
+  P.noteRound();
+  await P.syncPractice();
   assert.equal(pds.progress, before, "neither cut nor replaced");
   assert.deepEqual([pds.rounds(), P.practiceView().progressTooLarge, P.practiceView().failed], [1, true, false]);
   assert.equal(mine.courses.length, 3, "the learner session has it all");

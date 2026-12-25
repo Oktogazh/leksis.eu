@@ -29,7 +29,8 @@ import { interfaceReady, subscribeInterface } from "./i18n";
 import { fetchLanguages } from "./lib/api";
 import { syncLessons } from "./lib/course-client";
 import { linkAccount } from "./lib/account";
-import { connectLearner, disconnectLearner, exchangeProgress, localState, onLocalChange } from "./lib/learn-client";
+import { connectLearner, decideLearner, disconnectLearner, exchangeProgress, localState, onLocalChange } from "./lib/learn-client";
+import { connectSettings } from "./lib/account-settings";
 import { onDeletedElsewhere } from "./lib/delete-data";
 import { connectPractice, progressChanged } from "./lib/practice";
 import { fetchStatuses } from "./lib/corpus-client";
@@ -132,6 +133,8 @@ export default function App() {
   useEffect(() => {
     if (status === "loading") return;
     keepExerciseFor(did);
+    // First: what leaves the pages below is not a choice of the account that was here.
+    connectSettings(null, null, () => i18n.language);
     if (did) connectLearner(did);
     else if (loggedOut && disconnectLearner()) {
       forgetPlaces();
@@ -143,12 +146,13 @@ export default function App() {
       // Lessons finished offline first, so that they are in what the server gives back.
       await syncLessons();
       return exchangeProgress(account, record);
-    }, loggedOut, agent && did ? () => linkAccount(agent, did) : null);
+    }, loggedOut, agent && did ? () => linkAccount(agent, did) : null, decideLearner);
     connectTranslations(agent, did, fetchStatuses);
+    connectSettings(agent, did, () => i18n.language);
     setWho(did);
     setExpected(did ?? (loggedOut ? null : rememberedAccount()));
     setReady(true);
-  }, [status, loggedOut, agent, did]);
+  }, [status, loggedOut, agent, did, i18n]);
 
   useEffect(() => onDeletedElsewhere(() => window.location.reload()), []);
 

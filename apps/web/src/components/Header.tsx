@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { useSession } from "../auth/SessionProvider";
 import { useLoginPrompt } from "../auth/LoginPrompt";
 import { currentEntry } from "../lib/menu";
+import { useNotices } from "../lib/notices";
 import { useExerciseLeft } from "../lib/play-return";
 import { learnPath, playPath, translateHomePath, type Section } from "../lib/routes";
 import { useAddedCourses } from "../lib/use-courses";
@@ -54,12 +55,13 @@ export function Header({ section }: { section: Section }) {
   );
 }
 
-/** Learn is for people who have a plugin with lessons. Play leads back to the exercise one left to correct it. */
+/** A red dot on the ones where something waits (lib/notices.ts). Learn is for people who have a plugin with lessons. Play leads back to the exercise one left to correct it. */
 function Switch({ section }: { section: Section }) {
   const { t } = useTranslation();
   const added = useAddedCourses();
   const { exercise } = useExerciseLeft();
   const current = currentEntry(section, added);
+  const notices = useNotices(t);
   const entries = [
     ...(added.length ? [["learn", learnPath()] as const] : []),
     ["play", exercise?.path ?? playPath()] as const,
@@ -68,14 +70,18 @@ function Switch({ section }: { section: Section }) {
   return (
     <nav aria-label={t("nav.switch")} className="flex min-w-0 rounded-full border p-0.5 text-sm">
       {entries.map(([key, href]) => (
-        <Link
-          key={key}
-          href={href}
-          current={key === current}
-          className={`min-w-0 truncate rounded-full px-3 py-1.5 focus:outline-none focus-visible:ring-2 sm:px-4 ${key === current ? "bg-primary font-medium text-primary-fg" : "text-content-muted hover:text-content"}`}
-        >
-          {t(`nav.${key}`)}
-        </Link>
+        <span key={key} className="relative flex min-w-0">
+          <Link
+            href={href}
+            current={key === current}
+            className={`min-w-0 truncate rounded-full px-3 py-1.5 focus:outline-none focus-visible:ring-2 sm:px-4 ${key === current ? "bg-primary font-medium text-primary-fg" : "text-content-muted hover:text-content"}`}
+          >
+            {t(`nav.${key}`)}
+            {notices[key] && <span className="sr-only">, {notices[key]}</span>}
+          </Link>
+          {/* On the corner of the chip, outside the link, which cuts what overflows. */}
+          {notices[key] && <span aria-hidden className="pointer-events-none absolute end-0.5 top-0 h-2.5 w-2.5 rounded-full bg-danger ring-2 ring-surface" />}
+        </span>
       ))}
     </nav>
   );

@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
 import { DEFAULT_THEME, THEME_STORAGE_KEY, THEMES, type ThemeId } from "./themes";
 
 interface ThemeContextValue {
@@ -22,12 +22,8 @@ function isThemeId(value: string | null): value is ThemeId {
  * system preference on the next visit would make the control look broken.
  */
 function readInitialTheme(): ThemeId {
-  try {
-    const stored = localStorage.getItem(THEME_STORAGE_KEY);
-    if (isThemeId(stored)) return stored;
-  } catch {
-    // localStorage may be unavailable (private mode); fall through.
-  }
+  const stored = chosenTheme();
+  if (stored) return stored;
   try {
     if (window.matchMedia("(prefers-color-scheme: dark)").matches) return "dark";
   } catch {
@@ -36,19 +32,43 @@ function readInitialTheme(): ThemeId {
   return DEFAULT_THEME;
 }
 
+let current: ThemeId | null = null;
+const listeners = new Set<() => void>();
+const theme = (): ThemeId => (current ??= readInitialTheme());
+export function onThemeChange(f: () => void): () => void {
+  listeners.add(f);
+  return () => listeners.delete(f);
+}
+
+/** What was chosen here, by hand or on the account; null as long as the system's preference holds. */
+export function chosenTheme(): ThemeId | null {
+  try {
+    const stored = localStorage.getItem(THEME_STORAGE_KEY);
+    return isThemeId(stored) ? stored : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setTheme(id: string): void {
+  if (!isThemeId(id)) return;
+  current = id;
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, id);
+  } catch {
+    // ignore persistence failures
+  }
+  listeners.forEach((f) => f());
+}
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<ThemeId>(readInitialTheme);
+  const shown = useSyncExternalStore(onThemeChange, theme);
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    try {
-      localStorage.setItem(THEME_STORAGE_KEY, theme);
-    } catch {
-      // ignore persistence failures
-    }
-  }, [theme]);
+    document.documentElement.dataset.theme = shown;
+  }, [shown]);
 
-  const value = useMemo<ThemeContextValue>(() => ({ theme, themes: THEMES, setTheme }), [theme]);
+  const value = useMemo<ThemeContextValue>(() => ({ theme: shown, themes: THEMES, setTheme }), [shown]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

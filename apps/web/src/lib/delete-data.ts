@@ -7,6 +7,7 @@ import { ACCOUNT_METHODS } from "@leksis/types";
 import { asAccount, linkAll } from "./account";
 import { forgetLearner } from "./learn-client";
 import { learnerOwner, removeLearner } from "./learner-owner";
+import { forgetSettings, stopSettings } from "./account-settings";
 import { deleteRecords, listLeksisRecords, type DeleteProgress } from "./pds-repo";
 import { alone, forgetPractice, stopPractice } from "./practice";
 import { forgetTranslations, stopTranslations } from "./translations";
@@ -28,7 +29,7 @@ export function resumeSaving(): void {
  */
 export async function deleteLeksisData(agent: Agent, did: string, onProgress: (p: DeleteProgress) => void): Promise<void> {
   // Before anything is deleted, so that nothing is written again behind it.
-  stopped.push(...(await Promise.all([stopPractice(), stopTranslations()])));
+  stopped.push(...(await Promise.all([stopPractice(), stopTranslations(), stopSettings()])));
   const forget = () => asAccount(agent, ACCOUNT_METHODS.deleteLearnerData, "DELETE", "/learn/me/data");
   // Nor from another tab of this browser: its saving waits.
   await alone(async () => {
@@ -52,6 +53,7 @@ export async function deleteLeksisData(agent: Agent, did: string, onProgress: (p
   stopped = [];
   forgetPractice(did);
   forgetTranslations(did);
+  forgetSettings(did);
   forgetLearner(did);
   done = true;
 }
@@ -72,6 +74,7 @@ export function onDeletedElsewhere(reload: () => void): () => void {
     if (e.key !== NEWS_KEY || !e.newValue || e.newValue !== learnerOwner()) return;
     forgetPractice(e.newValue);
     forgetTranslations(e.newValue);
+    forgetSettings(e.newValue);
     removeLearner(e.newValue);
     reload();
   };

@@ -63,7 +63,7 @@ interface Account {
 interface Store {
   /**
    * Days, or parts of days, that only this browser has: by account, "" as long as none ever connected.
-   * As for the learner session (learner-owner.ts), the next account to connect takes those.
+   * As for the learner session (learner-owner.ts), the next account to connect takes those if it has none.
    */
   unsaved: Record<string, Record<string, PracticeDay>>;
   accounts: Record<string, Account>;
@@ -113,7 +113,10 @@ export type ExchangeProgress = (did: string, record: LearnerProgress | null) => 
 /** Tell the server that this browser's session is the account's (account.ts). May be said again. */
 export type LinkSession = () => Promise<void>;
 
-let session: { agent: Agent; did: string; exchange: ExchangeProgress | null; link: LinkSession | null } | null = null;
+/** Told once the account was read: whether it had any practice day or progress before this browser wrote to it. */
+export type DecideSession = (hasProgress: boolean) => void;
+
+let session: { agent: Agent; did: string; exchange: ExchangeProgress | null; link: LinkSession | null; decide: DecideSession | null } | null = null;
 /** The PDS was read since this account connected. */
 let known = false;
 let failed = false;
@@ -175,20 +178,21 @@ export const noteLesson = (plugin: string, lesson: string, listened: boolean): v
 // ---- the account -------------------------------------------------------------------------------
 
 /** Called when the connected account changes. Without `exchange`, only the days are saved. `loggedOut`: the last account is gone. */
-export function connectPractice(agent: Agent | null, did: string | null, exchange: ExchangeProgress | null = null, loggedOut = false, link: LinkSession | null = null): void {
-  session = agent && did ? { agent, did, exchange, link } : null;
+export function connectPractice(agent: Agent | null, did: string | null, exchange: ExchangeProgress | null = null, loggedOut = false, link: LinkSession | null = null, decide: DecideSession | null = null): void {
+  session = agent && did ? { agent, did, exchange, link, decide } : null;
   known = false;
   failed = false;
   expired = false;
   tooLarge = false;
   if (session && did) {
+    update((s) => void (s.last = did));
+  } else if (loggedOut) {
+    // What is on the account is read there again. Days not saved yet wait for its next login.
     update((s) => {
-      s.last = did;
-      if (!s.unsaved[""]) return;
-      s.unsaved[did] = mergePracticeDays(s.unsaved[did], s.unsaved[""]);
-      delete s.unsaved[""];
+      for (const account of Object.values(s.accounts)) account.saved = {};
+      s.last = null;
     });
-  } else if (loggedOut) update((s) => void (s.last = null));
+  }
   else changed();
   void syncPractice();
 }
@@ -220,11 +224,17 @@ export function syncPractice(reread = true): Promise<void> {
     try {
       await alone(async () => {
         const connected = () => session === current;
-        const { agent, did, exchange, link } = current;
+        const { agent, did, exchange, link, decide } = current;
         try {
           const found = exchange && (await readProgress(agent, did));
           if (reread || !known) await readDays(agent, did);
           if (!connected()) return;
+          // Once, on connecting: what is done logged out afterwards, in another tab, is not this account's.
+          if (!known) {
+            const hasProgress = !!found || Object.keys(read().accounts[did]?.saved ?? {}).length > 0;
+            takeDays(did, hasProgress);
+            decide?.(hasProgress);
+          }
           known = true;
           changed();
           await saveDays(agent, did, connected);
@@ -246,6 +256,15 @@ export function syncPractice(reread = true): Promise<void> {
   });
   queue = run;
   return run;
+}
+
+/** The days of a browser nobody was logged in to: for an account that has nothing yet, else dropped (ADR-0033). */
+function takeDays(did: string, hasProgress: boolean): void {
+  if (!read().unsaved[""]) return;
+  update((s) => {
+    if (!hasProgress) s.unsaved[did] = mergePracticeDays(s.unsaved[did], s.unsaved[""]);
+    delete s.unsaved[""];
+  });
 }
 
 async function readDays(agent: Agent, did: string): Promise<void> {

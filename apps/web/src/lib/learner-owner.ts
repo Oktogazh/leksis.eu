@@ -2,8 +2,9 @@
 // name, so that two people who log in on one browser never share a session: the second one would
 // otherwise take the first one's levels to their own account.
 //
-// The account that connects takes over what was done logged out. After logging out, the browser is
-// nobody's again: what the account did here stays under its name, for its next login.
+// An account that has nothing on Leksis yet takes over what was done logged out; one that has does not (ADR-0033). After
+// logging out, the browser is nobody's again: under the account's name stay the key of its learner session, so that a browser
+// is one device and not a new one at each login, and what could not be sent yet.
 
 const OWNER_KEY = "leksis.learner.owner";
 /** What belongs to a learner session. */
@@ -42,27 +43,31 @@ export function removeLearner(did: string): void {
 }
 
 /**
- * The session of this browser is now `did`'s. True when what was read before is not what they have:
- * another account was in use, or they come back to a session kept under their name.
+ * The session of this browser is now `did`'s. `changed`: what was read before is not what they have. `undecided`: they have what was done here logged
+ * out, until it is known whether their account already holds something (`decideLearner`). Coming back to a browser where they were before,
+ * it does: what was done meanwhile, perhaps by somebody else, is dropped (ADR-0033).
  */
-export function setLearnerOwner(did: string): boolean {
-  if (owner === did) return false;
+export function setLearnerOwner(did: string): { changed: boolean; undecided: boolean } {
+  if (owner === did) return { changed: false, undecided: false };
   const first = owner === null;
   let back = false;
+  let taken = false;
   try {
-    if (first) {
+    back = KEPT.some((base) => localStorage.getItem(`${base}:${did}`) !== null);
+    if (first && !back) {
       for (const base of KEPT) {
         const value = localStorage.getItem(base);
-        back ||= localStorage.getItem(`${base}:${did}`) !== null;
-        if (value !== null && localStorage.getItem(`${base}:${did}`) === null) localStorage.setItem(`${base}:${did}`, value);
+        if (value === null) continue;
+        localStorage.setItem(`${base}:${did}`, value);
+        taken = true;
       }
     }
     localStorage.setItem(OWNER_KEY, did);
     if (first) for (const base of KEPT) localStorage.removeItem(base);
   } catch {
     // Storage full or unavailable: nothing was removed, and the session stays nobody's.
-    return false;
+    return { changed: false, undecided: false };
   }
   owner = did;
-  return !first || back;
+  return { changed: !first || back, undecided: taken };
 }

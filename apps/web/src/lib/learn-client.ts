@@ -91,13 +91,11 @@ export interface LocalState {
   ownKeyboards: string[];
   /** Contests earned by correct answers and not spent yet (docs: "Saying what is wrong"). */
   contests: number;
-  /** Sessions of what was done logged out before coming back to this one: their progress is still to be added. */
-  joining: string[];
-  /** Of those, the ones that were added and are still to be linked to the account (`linkKept`). */
-  joined: string[];
+  /** Done logged out, and taken by an account that may turn out to have its own progress (`decideLearner`). */
+  undecided?: true;
 }
 
-export const empty = (): LocalState => ({ secret: null, learner: null, queue: [], reserve: {}, ratings: {}, me: null, study: null, hint: null, keyboard: true, ownKeyboards: [], contests: 0, joining: [], joined: [] });
+export const empty = (): LocalState => ({ secret: null, learner: null, queue: [], reserve: {}, ratings: {}, me: null, study: null, hint: null, keyboard: true, ownKeyboards: [], contests: 0 });
 
 let S: LocalState = load();
 function load(): LocalState {
@@ -135,49 +133,70 @@ export function setPreference(p: Partial<Pick<LocalState, "study" | "hint" | "ke
 
 /** An account connected: the learner session is theirs from now on. Call it before any page is shown. */
 export function connectLearner(did: string): void {
-  const before = learnerOwner() === null ? S : null;
-  if (!setLearnerOwner(did)) return;
-  S = load();
-  if (before?.secret && before.secret !== S.secret) S = { ...S, joining: [...S.joining, before.secret], queue: [...S.queue, ...before.queue] };
-  save();
-  void joinSessions();
+  const { changed, undecided } = setLearnerOwner(did);
+  if (changed) S = load();
+  if (undecided) S = { ...S, undecided: true };
+  if (changed || undecided) save();
 }
+
+/** It is not known yet whether what is here is the account's: its session must not be linked to it. */
+export const undecidedLearner = (): boolean => S.undecided === true;
+
+/** Whether the account already had progress of its own: what was done here logged out is then dropped (ADR-0033). */
+export function decideLearner(hasProgress: boolean): void {
+  if (!S.undecided) return;
+  const { undecided: _undecided, ...kept } = S;
+  void _undecided;
+  const did = learnerOwner();
+  if (hasProgress && did) {
+    removeLearner(did);
+    const { study, hint, keyboard, ownKeyboards } = S;
+    S = { ...empty(), study, hint, keyboard, ownKeyboards };
+    // Answers to calls made with the former session are about nobody here.
+    dropped++;
+  } else S = kept;
+  save();
+}
+let dropped = 0;
+/** Whose session is in use: an answer that comes once it has changed is not for the pages. */
+const whose = (): string => `${dropped} ${learnerOwner()}`;
 
 let deleted: string | null = null;
 /** Their data was deleted: what this browser keeps for the account goes too, when it logs out. */
 export const forgetLearner = (did: string): void => void (deleted = did);
 
-/** Logged out: the levels, courses and lessons of the account leave the pages. True when there were some. */
+/** Logged out: the levels, courses and lessons of the account leave the pages, and this browser. True when there were some. */
 export function disconnectLearner(): boolean {
   const did = learnerOwner();
-  if (!clearLearnerOwner()) return false;
-  if (did && did === deleted) removeLearner(did);
+  if (!did) return false;
+  if (did === deleted) {
+    clearLearnerOwner();
+    removeLearner(did);
+  } else {
+    if (!S.undecided) {
+      const { secret, learner, queue, contests } = S;
+      S = { ...empty(), secret, learner, queue, contests };
+      save();
+      keepUnsentLessons();
+    }
+    clearLearnerOwner();
+  }
   deleted = null;
   S = load();
   listeners.forEach((f) => f());
   return true;
 }
 
-/** Add what was done logged out to the account's session, as if on another device. Never throws. */
-async function joinSessions(): Promise<void> {
-  const owner = learnerOwner();
-  for (const secret of S.joining) {
-    let known = true;
-    try {
-      const { progress } = await raw<ProgressResponse>("PUT", "/learn/me/progress", { progress: null }, false, { [LEARNER_SESSION_HEADER]: secret });
-      if (learnerOwner() !== owner) return;
-      const latest = levelReader();
-      const res = await http<ProgressResponse>("PUT", "/learn/me/progress", { progress } satisfies ProgressRequest);
-      if (learnerOwner() !== owner) return;
-      takeLearner(res.me, latest());
-    } catch (err) {
-      // A session the server has forgotten has nothing to add; the rest is tried at the next visit.
-      if (learnerOwner() !== owner) return;
-      if (!(err instanceof HttpError) || err.status !== 401) continue;
-      known = false;
-    }
-    S = { ...S, joining: S.joining.filter((x) => x !== secret), joined: known ? [...S.joined, secret] : S.joined };
-    save();
+/** Of the lessons kept here, those the server has not heard of. */
+function keepUnsentLessons(): void {
+  try {
+    const key = learnerKey("leksis.lessons.v1");
+    const all = JSON.parse(localStorage.getItem(key) ?? "{}") as Record<string, { unsent?: unknown }>;
+    const left = Object.entries(all).filter(([, p]) => p.unsent);
+    if (left.length) localStorage.setItem(key, JSON.stringify(Object.fromEntries(left)));
+    else localStorage.removeItem(key);
+  } catch {
+    // No storage: nothing was kept.
   }
 }
 
@@ -217,16 +236,16 @@ function ensureSession(): Promise<void> {
 
 /** An authenticated call; a session the server no longer knows (database reset) is replaced once. */
 export async function http<T>(method: string, path: string, body?: unknown, extra: Record<string, string> = {}): Promise<T> {
-  const owner = learnerOwner();
+  const owner = whose();
   await ensureSession();
   const used = S.secret;
   try {
     const answer = await raw<T>(method, path, body, true, extra);
     // They logged out meanwhile: the answer is about somebody who is no longer here.
-    if (learnerOwner() !== owner) throw new Error("another learner's session");
+    if (whose() !== owner) throw new Error("another learner's session");
     return answer;
   } catch (err) {
-    if (learnerOwner() !== owner) throw err;
+    if (whose() !== owner) throw err;
     if (err instanceof HttpError && err.status === 401) {
       // Unless another call replaced it meanwhile.
       // Its levels are gone with it: their data was deleted from another device, or the database was reset.
@@ -294,7 +313,7 @@ let syncing: Promise<void> | null = null;
 export function synchronize(): Promise<void> {
   if (syncing || !S.queue.length || !online()) return syncing ?? Promise.resolve();
   syncing = (async () => {
-    const owner = learnerOwner();
+    const owner = whose();
     while (S.queue.length) {
       const { queuedAt: _q, language, ...attempt } = S.queue[0]!;
       void _q;
@@ -304,7 +323,7 @@ export function synchronize(): Promise<void> {
           if (language) moved(language, res.learner.after, res.score !== null);
         });
       } catch (err) {
-        if (learnerOwner() !== owner || err instanceof OfflineError) break;
+        if (whose() !== owner || err instanceof OfflineError) break;
         if (err instanceof HttpError && (err.status === 429 || err.status >= 500)) break;
         // 404 (mask gone), 409 (mask failed meanwhile), 400: the answer is dropped.
       }
@@ -553,25 +572,6 @@ export async function setAccount(authorization: string): Promise<void> {
   if (S.me) S = { ...S, me: { ...S.me, did: me.did } };
   else takeLearner(me, latest());
   save();
-}
-
-/**
- * What was done logged out, and added since, is the account's too: its answers count in the leaderboards, no teacher sees the
- * same person twice, and it goes with "Delete my Leksis data". `all`: also what could not be added yet.
- */
-export async function linkKept(authorization: () => Promise<string>, all = false): Promise<void> {
-  const owner = learnerOwner();
-  for (const secret of [...S.joined, ...(all ? S.joining : [])]) {
-    try {
-      await raw("PUT", "/learn/me/account", undefined, false, { [LEARNER_SESSION_HEADER]: secret, authorization: await authorization() });
-    } catch (err) {
-      // One the server has forgotten is nobody's.
-      if (!(err instanceof HttpError) || err.status !== 401) throw err;
-    }
-    if (learnerOwner() !== owner) return;
-    S = { ...S, joined: S.joined.filter((x) => x !== secret) };
-    save();
-  }
 }
 
 let courseWrites = 0;

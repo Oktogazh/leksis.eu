@@ -12,7 +12,8 @@ passe. Tout le monde, même sans compte, peut alors voir :
 - votre niveau dans chaque langue que vous jouez, vos cours, les leçons ouvertes, écoutées ou terminées, vos jours de pratique et le nombre
   d’exercices que vous avez faits ;
 - sur combien d’appareils vous jouez, sous des noms tirés au hasard ;
-- les langues que vous masquez, et celles que vous avez choisies comme vôtres dans vos préférences ;
+- les langues que vous masquez, celles que vous avez choisies comme vôtres dans vos préférences, et vos réglages, comme le thème ou la dernière
+  langue jouée ;
 - votre place dans les [classements](/leaderboards) ;
 - les phrases que vous traduisez, vos votes pour et contre, vos commentaires, et ce que vous ajoutez au dictionnaire.
 
@@ -41,18 +42,20 @@ dans [Apprendre avec un cours](/docs/courses#what-the-owner-of-a-course-sees).
 Vous pouvez jouer et suivre des cours. Vos progrès sont dans votre navigateur, et dans la base de données de Leksis sous un numéro qu’aucun nom
 n’accompagne. Le propriétaire d’un cours voit « Apprenant 3 » et un niveau arrondi. Vous n’êtes dans aucun classement.
 
-Si vous vous connectez ensuite, ce que vous avez fait dans ce navigateur rejoint votre compte et devient public avec lui.
+Si vous vous connectez ensuite, ce que vous avez fait dans ce navigateur rejoint votre compte, s’il n’a pas encore de progrès sur Leksis, et devient
+public avec lui. S’il en a déjà, ce que vous avez fait sans lui est supprimé, car quelqu’un d’autre a pu utiliser le navigateur.
 
 ## Ce que garde votre navigateur, et à qui il s’adresse
 
 - Leksis n’utilise ni publicité ni mesure d’audience. Il garde votre connexion, vos réglages et vos progrès dans le stockage de votre
-  navigateur, car il ne peut pas fonctionner sans eux.
+  navigateur, car il ne peut pas fonctionner sans eux. Quand vous vous déconnectez, vos réglages et vos progrès le quittent, sauf ce qui n’a pas encore
+  pu être envoyé et une clé qui reconnaît le navigateur à votre prochaine connexion. Le thème et la langue des pages restent.
 - Pour montrer le nom d’un compte ou une entrée du dictionnaire, votre navigateur interroge le serveur de ce compte et l’annuaire public de
   l’AT Protocol. Ils voient votre adresse internet, comme tout site que vous visitez.
 - Quand vous vous connectez avec le nom de votre compte, votre navigateur demande à bsky.social, le service de Bluesky, sur quel serveur il se
   trouve, même si votre compte est ailleurs. Ce service voit ce nom et votre adresse internet.
-- Le serveur de Leksis note dans un journal technique les pages et les fichiers demandés, avec l’adresse internet d’où vient la demande, comme le
-  font les serveurs web.
+- Le serveur de Leksis ne tient pas de journal des visites. Une demande qui échoue peut laisser une note technique avec l’adresse internet d’où elle
+  vient, qui ne sert qu’à réparer le serveur.
 - Les enregistrements et les images d’un cours viennent de là où l’enseignant les a mis. Ce site voit aussi votre adresse internet.
 
 ## Tout supprimer
@@ -77,6 +80,10 @@ Ce qui reste :
 - les anciennes versions des phrases, dont les vôtres, dans les archives de la base de données : elles ne sont plus ni montrées ni utilisées, mais gardent
   l’identifiant technique de votre compte. De même pour la mention qu’une traduction, un vote ou un commentaire a été supprimé, sans ce qu’il disait ;
 - les copies que d’autres ont faites pendant que vos fiches étaient publiques. Leksis ne peut pas les reprendre.
+
+## Poser une question
+
+Leksis est fait par Alan Kersaudy. Écrivez-lui sur Bluesky : [@alankersaudy.bsky.social](https://bsky.app/profile/alankersaudy.bsky.social).
 
 ## Utiliser Leksis
 

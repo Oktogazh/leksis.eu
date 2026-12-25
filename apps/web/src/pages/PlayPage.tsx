@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExter
 import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 import type { PlayableLanguage } from "@leksis/types";
+import { onSettingsApplied } from "../lib/account-settings";
 import { useSession } from "../auth/SessionProvider";
 import { evenLetters, GapText } from "../components/GapText";
 import { LanguageBar } from "../components/LanguageBar";
@@ -168,6 +169,15 @@ export function PlayPage({ course, linked = null }: { course: string | null; lin
     setStudy(localState().study);
     loadLanguages();
   }, [linked, phase, study, localState, loadLanguages]);
+
+  // The language last practised, on another device perhaps, has come from the account: unless an exercise is under way.
+  const underWay = !!course || !!linked || preview || phase === "done" || helped || value !== "";
+  const underWayRef = useRef(underWay);
+  underWayRef.current = underWay;
+  useEffect(() => onSettingsApplied(() => {
+    const own = localState().study;
+    if (own && !underWayRef.current) setStudy(own);
+  }), [localState]);
 
   // From the end of a lesson, the exercise is at the top; one left is where it was.
   // Braces matter: scrollTo returns a Promise in recent Chrome, and React would call it as a clean-up.

@@ -1,6 +1,6 @@
 # ADR-0032 — Public by default, and a way out of everything
 
-- **Status:** **Accepted** on 2026-12-25; built, not released yet.
+- **Status:** **Accepted** on 2026-12-25; released in v0.43.0.
 - **Date:** 2026-12-25
 - **Deciders:** Alan Kersaudy (`docs/plan/2026-12-25-public-by-default.md`, questions 3 and 5, slices B1 to B3). What is marked
   *default* was chosen in the build.

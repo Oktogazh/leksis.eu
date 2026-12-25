@@ -125,6 +125,8 @@ const agent = { com: { atproto: {
     },
     listRecords: async () => ({ data: { records: [] } }),
     putRecord: async (x: (typeof puts)[number]) => {
+      // The settings that follow the account: another record (test/account-settings.test.ts).
+      if ((x as { collection?: string }).collection === "eu.leksis.profile") return { data: { uri: "", cid: "p" } };
       if (refuse) throw new Error("refused");
       between?.();
       between = null;

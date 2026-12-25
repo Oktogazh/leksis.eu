@@ -14,8 +14,8 @@
 
 import type { Agent } from "@atproto/api";
 import {
-  LEKSIS_SEGMENT_COLLECTION, LEKSIS_VOTE_COLLECTION, parseVoteRecord, voteKey,
-  type ContributionStatus, type JudgeOrder, type LeksisSegmentRecord, type LeksisVoteRecord, type SentenceVersion,
+  JUDGE_ORDERS, LEKSIS_SEGMENT_COLLECTION, LEKSIS_VOTE_COLLECTION, parseVoteRecord, voteKey,
+  type ContributionStatus, type JudgeOrder, type ProfileSettings, type LeksisSegmentRecord, type LeksisVoteRecord, type SentenceVersion,
 } from "@leksis/types";
 
 const STORAGE_KEY = "leksis.translations.v1";
@@ -233,6 +233,32 @@ export function stopAt(page: string, language: string, sentence: string): void {
 /** Read each time, but the same object as long as nothing changed. */
 export const settings = (): TranslateSettings => translations().settings;
 export const changeSettings = (change: Partial<TranslateSettings>): void => update((s) => void (s.settings = { ...s.settings, ...change }));
+/** What the account keeps of them (account-settings.ts): only what was chosen. */
+export function translateChoices(): NonNullable<ProfileSettings["translate"]> {
+  const { settings: { difficulty, order, help }, from, languages, told } = read();
+  const { difficulty: usualDifficulty, order: usualOrder } = usual();
+  return {
+    ...(difficulty !== usualDifficulty && { difficulty }),
+    ...(order !== usualOrder && { order }),
+    ...(help && { help }),
+    ...(from && { from }),
+    ...(languages.length && { languages }),
+    ...(told.length && { told }),
+  };
+}
+export function takeTranslateChoices(c: NonNullable<ProfileSettings["translate"]>): void {
+  update((s) => {
+    const { difficulty, order } = usual();
+    s.settings = {
+      difficulty: c.difficulty === "any" || c.difficulty === "near" ? c.difficulty : difficulty,
+      order: JUDGE_ORDERS.find((o) => o === c.order) ?? order,
+      help: c.help ?? null,
+    };
+    s.from = c.from ?? null;
+    s.languages = (c.languages ?? []).slice(0, 10);
+    s.told = [...new Set([...s.told, ...(c.told ?? [])])];
+  });
+}
 export const readLanguage = (): string | null => read().from;
 export const chooseReadLanguage = (tag: string): void => update((s) => void (s.from = tag));
 export const chooseLanguage = (tag: string): void => update((s) => void (s.languages = [tag, ...s.languages.filter((l) => l !== tag)].slice(0, 10)));
@@ -347,7 +373,7 @@ export function connectTranslations(agent: Agent | null, did: string | null, sta
 }
 
 /** Logged out: the languages, places and settings of the account are forgotten. Its texts not sent yet stay, for its next login. */
-export const forgetPlaces = (): void => update((s) => Object.assign(s, { at: {}, languages: [], from: null, settings: usual() }));
+export const forgetPlaces = (): void => update((s) => Object.assign(s, { at: {}, languages: [], from: null, told: [], settings: usual() }));
 
 /** Nothing is written on the account any more, until it connects again or what this gives is called. What was under way ends first. */
 export async function stopTranslations(): Promise<() => void> {

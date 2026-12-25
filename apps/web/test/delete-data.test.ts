@@ -125,22 +125,14 @@ test("after a failure, saving is off until they give up, then on again", async (
   assert.equal(P.practiceView().place, "browser", "once only, and never for somebody who left");
 });
 
-test("what was done logged out before coming back is linked to the account before it is deleted", async () => {
+test("this browser's session is linked to the account before it is deleted", async () => {
   linked = [];
-  // The deletions before were not followed by a logout.
-  L.connectLearner(ANA);
-  L.disconnectLearner();
   L.connectLearner(ANA);
   await L.fetchMe();
-  L.disconnectLearner();
-  await L.fetchMe();
-  L.connectLearner(ANA);
-  const { secret, joining, joined } = L.localState();
-  const others = [...joining, ...joined];
-  assert.equal(others.length, 1);
   await D.deleteLeksisData(agent, ANA, () => undefined);
-  assert.deepEqual(new Set(linked), new Set([secret, ...others]));
+  assert.deepEqual(linked, [L.localState().secret]);
   L.disconnectLearner();
+  assert.equal(L.localState().secret, null);
 });
 
 test("a collection longer than one listing, and a server that keeps what it was asked to delete", async () => {

@@ -3,8 +3,8 @@ import { useTheme } from "../theme/ThemeProvider";
 import { MENU_ROW } from "../lib/menu";
 
 /**
- * Light/dark switch, in the menu, reachable without an account: appearance is a property of this
- * browser, not of a contributor (ADR-0017). It names, and draws, the theme one would get.
+ * Light/dark switch, in the menu, reachable without an account. The choice is kept on the account of who is
+ * logged in (ADR-0033). It names, and draws, the theme one would get.
  */
 export function ThemeRow() {
   const { t } = useTranslation();

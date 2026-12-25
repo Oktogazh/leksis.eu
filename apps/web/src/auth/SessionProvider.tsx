@@ -18,6 +18,8 @@ import { forgetAccount, isMissing, keepStorage, rememberAccount, rememberedAccou
 import { comeBack, noteReturn } from "./return-to";
 import { fetchProfile, putProfile } from "../lib/profile";
 import { readLocalPrefs, writeLocalPrefs } from "../lib/local-prefs";
+import { flushSettings } from "../lib/account-settings";
+import { syncPractice } from "../lib/practice";
 import { loginDropped } from "../lib/translations";
 
 // The live OAuth session type, derived from the client API so we don't depend
@@ -57,6 +59,8 @@ interface SessionContextValue {
 const PATIENCE_MS = 4_000;
 /** "Log in" is offered again after that: the tries go on, but nobody is left without a way in. */
 const OFFER_LOGIN_MS = 15_000;
+/** How long logging out waits for what is left to save. */
+const SAVE_MS = 4_000;
 
 const SessionContext = createContext<SessionContextValue | null>(null);
 
@@ -262,6 +266,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     stopRestoring.current();
+    // What this browser still holds of theirs goes to the account first. Without an answer, it waits here for their next login.
+    await Promise.race([Promise.allSettled([syncPractice(false), flushSettings()]), new Promise((r) => setTimeout(r, SAVE_MS))]);
     if (sessionRef.current) forgetAccount(sessionRef.current.did);
     try {
       await sessionRef.current?.signOut();

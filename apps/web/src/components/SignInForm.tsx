@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { useSession } from "../auth/SessionProvider";
+import { practiceView } from "../lib/practice";
 import { docsPath } from "../lib/routes";
 
 interface SignInFormProps {
@@ -21,6 +22,8 @@ interface SignInFormProps {
 export function SignInForm({ autoFocus = false }: SignInFormProps) {
   const { t } = useTranslation();
   const { signIn } = useSession();
+  /** Something was practised here without an account. */
+  const [takeOver] = useState(() => Object.values(practiceView().days).some((d) => d.rounds > 0 || d.lessons.length > 0));
   const [handle, setHandle] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -75,6 +78,7 @@ export function SignInForm({ autoFocus = false }: SignInFormProps) {
         {t("auth.public")}{" "}
         <a href={docsPath("privacy")} target="_blank" rel="noreferrer" className="text-primary hover:underline">{t("nav.privacy")}</a>
       </p>
+      {takeOver && <p className="mt-1 text-sm text-content-muted">{t("auth.takeOver")}</p>}
 
       {error !== null && (
         <p id="handle-error" role="alert" className="mt-2 text-sm text-danger">

@@ -21,12 +21,40 @@
             "items": { "type": "string", "maxLength": 64 },
             "description": "Languages of interest, as normalized lowercase BCP 47 tags, most relevant first. These populate the search bar's language shortlist. May be empty."
           },
+          "settings": {
+            "type": "ref",
+            "ref": "#settings",
+            "description": "What the person chose in the app, so that no other device asks again. Absent as long as nothing was chosen."
+          },
           "createdAt": {
             "type": "string",
             "format": "datetime",
             "description": "Client-declared creation time of this record version."
           }
         }
+      }
+    },
+    "settings": {
+      "type": "object",
+      "description": "Only what was chosen is there.",
+      "properties": {
+        "theme": { "type": "string", "maxLength": 256, "knownValues": ["light", "dark"] },
+        "study": { "type": "string", "maxLength": 64, "description": "The language practised last, a normalized BCP 47 tag." },
+        "hint": { "type": "string", "maxLength": 64, "description": "The language of the hint in exercises. Empty for none." },
+        "keyboard": { "type": "boolean", "description": "On a computer, the on-screen keyboard is shown." },
+        "ownKeyboards": { "type": "array", "maxLength": 256, "items": { "type": "string", "maxLength": 64 }, "description": "On a touch screen, the languages for which the on-screen keyboard was asked for." },
+        "translate": { "type": "ref", "ref": "#translateSettings" }
+      }
+    },
+    "translateSettings": {
+      "type": "object",
+      "properties": {
+        "difficulty": { "type": "string", "maxLength": 256, "knownValues": ["near", "any"] },
+        "order": { "type": "string", "maxLength": 256 },
+        "help": { "type": "array", "maxLength": 256, "items": { "type": "string", "maxLength": 64 }, "description": "The languages each sentence is shown in." },
+        "from": { "type": "string", "maxLength": 64, "description": "The language read." },
+        "languages": { "type": "array", "maxLength": 256, "items": { "type": "string", "maxLength": 64 }, "description": "The languages translated into, the last one first." },
+        "told": { "type": "array", "maxLength": 256, "items": { "type": "string", "maxLength": 256 }, "description": "The licences the person was told about." }
       }
     }
   }

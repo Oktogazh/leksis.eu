@@ -1805,3 +1805,5 @@
 {"address":2094,"text":"Impossible de charger vos cours : {{message}}","from":"en","sourceHash":"2d1d0256b5","state":"to-verify"}
 {"address":2095,"text":"leçons en {{languages}}","from":"en","sourceHash":"1aed773bd1","state":"to-verify"}
 {"address":2099,"text":"{{n}} apprenants","from":"en","sourceHash":"6ba9a4d77f","state":"to-verify"}
+{"address":2100,"text":"Ce que vous avez fait ici sans compte rejoint votre compte s’il n’a pas encore de progrès sur Leksis. Sinon, c’est supprimé.","from":"en","sourceHash":"f3967a2747","state":"to-verify"}
+{"address":2101,"text":"une leçon vous attend","from":"en","sourceHash":"46352e6abb","state":"to-verify"}
