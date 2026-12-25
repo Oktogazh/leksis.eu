@@ -4,6 +4,16 @@ All notable changes to Leksis. Each section is one loop — a unit of work, not 
 unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
+*The section below is v0.49.0, released on 25 December 2026.*
+
+## Staying logged in for months (v0.49.0)
+
+Slice A3 of `docs/plan/2026-12-25-public-by-default.md`, ADR-0036.
+
+- **A login no longer ends after two weeks.** It lasts as long as you come back: with a Bluesky account, within three months. Those already logged in stay so.
+- **The API signs for Leksis**, with a key it makes itself and keeps in the database. The session stays in the browser: our server never holds it.
+- New routes: `GET /oauth/jwks.json`, `POST /oauth/client-assertion`. The privacy page says what our server learns: the server of an account, not the account.
+
 *The section below is v0.48.0, released on 25 December 2026.*
 
 ## The documentation, as a small site (v0.48.0)
