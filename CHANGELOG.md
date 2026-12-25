@@ -4,7 +4,28 @@ All notable changes to Leksis. Each section is one loop — a unit of work, not 
 unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
-*The section below is v0.43.0, released on 25 December 2026.*
+*The section below is v0.44.0, released on 25 December 2026.*
+
+## The account is the storage, and a red dot (v0.44.0)
+
+Group C of `docs/plan/2026-12-25-public-by-default.md`.
+
+### Logged in, everything is on the account (ADR-0033)
+
+- **The settings follow the account**: theme, last language practised, hint, keyboards, and the settings of Translate. No other device asks again. They are in `eu.leksis.profile`, whose
+  lexicon gains an optional `settings`.
+- **Logging in to an account that already has progress drops what was done logged out**, as somebody else may have used the browser. An account without any takes it. The login
+  window says so to those concerned.
+- **Logging out saves what is left, then empties the browser** of the account's levels, courses and settings.
+
+### Something waits: a red dot
+
+- **A red dot on Learn, in the switch at the top**, when the next lesson of a course with a rhythm is recommended for today. Play and Translate can have one too, once
+  streaks and goals have rules (`lib/notices.ts`).
+
+### Privacy
+
+- **The server keeps no log of visits any more**: the web container wrote one, with internet addresses. The privacy page says so, and whom to write to.
 
 ## Public by default, links to one language, and Teach (v0.43.0)
 
