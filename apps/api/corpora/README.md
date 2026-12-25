@@ -54,6 +54,8 @@ only (`leksis-testset` skill, §3.6).
 - `purpose` (optional): `learning` (default, played as exercises) or `reference` (listed and
   translatable, never played — `leksis-interface`, built by `scripts/build-interface-corpus.mjs`).
   The source language must have a file.
+- `priority` (optional): a whole number from 1. Translate gives the sentences of these corpora before the others, 1 first,
+  until the language has them all and the person has judged them all.
 - `addresses`: the size of the corpus. Every address is an integer from 1 to this number.
 - `description` (optional): the first and last address that describe the corpus to a reader.
 - `difficultyBands` (optional): named ranges of starting difficulty, on the rating scale.

@@ -47,6 +47,7 @@ The validator and the importer live in `apps/api/src/corpus/`; the shipped corpo
 | `version` | yes | Bumped by every patch of the corpus. |
 | `sourceLanguage` | yes | The language the others were translated from. It must have a file. |
 | `purpose` | no | `learning` (default): the sentences are played as exercises. `reference`: listed in Plugins and translated like any corpus, never played. The interface corpus, holding the app's own texts, is one. |
+| `priority` | no | A whole number from 1. [Translate](/translate) gives the sentences of these corpora before all others, 1 first, as long as some are left to write or to judge, whatever the level asked for. |
 | `addresses` | yes | The size of the corpus: every address is an integer from 1 to this number. |
 | `description` | no | The first and last address of the sentences that describe the corpus to a reader. |
 | `difficultyBands` | no | Named ranges of starting difficulty, on the [rating](/docs/rating) scale. |

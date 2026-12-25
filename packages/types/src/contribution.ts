@@ -429,6 +429,8 @@ export interface WorkResponse {
     total: number;
     toWrite: number;
     toJudge: number;
+    /** Its owner asks for it before the others, and some of it is left: "Any" gives its sentences first. */
+    first?: true;
   }[];
 }
 

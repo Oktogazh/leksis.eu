@@ -46,6 +46,7 @@ sont dans `apps/api/src/corpus/` ; les corpus livrés avec Leksis, dans `apps/
 | `version` | oui | Augmentée à chaque correction du corpus. |
 | `sourceLanguage` | oui | La langue à partir de laquelle les autres ont été traduites. Elle doit avoir un fichier. |
 | `purpose` | non | `learning` (par défaut) : les phrases sont jouées en exercices. `reference` : le corpus figure dans Extensions et se traduit comme les autres, mais n’est jamais joué. Le corpus de l’interface, qui contient les textes de l’application, en est un. |
+| `priority` | non | Un nombre entier à partir de 1. [Traduire](/translate) propose les phrases de ces corpus avant toutes les autres, 1 en premier, tant qu’il en reste à écrire ou à évaluer, quel que soit le niveau demandé. |
 | `addresses` | oui | La taille du corpus : chaque adresse est un nombre entier de 1 à ce nombre. |
 | `description` | non | La première et la dernière adresse des phrases qui donnent une idée du corpus. |
 | `difficultyBands` | non | Des plages nommées de difficulté de départ, sur l’échelle des [niveaux](/docs/rating). |

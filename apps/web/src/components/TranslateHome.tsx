@@ -128,15 +128,16 @@ function CorpusCard({ corpus: c, language }: { corpus: WorkResponse["corpora"][n
   const share = Math.floor((100 * (c.total - toWrite)) / Math.max(1, c.total)) / 100;
   // On a phone the line breaks between the two numbers, never inside one.
   const about = <><span className="inline-block">{t("translating.toWrite", { count: toWrite })} ·</span> <span className="inline-block">{t("translating.toJudge", { count: c.toJudge })}</span></>;
-  return <Card title={dataText(c.title)} about={about} language={language} corpus={c.corpus} share={{ value: share, text: new Intl.NumberFormat(i18n.language, { style: "percent" }).format(share) }} />;
+  return <Card title={dataText(c.title)} about={about} language={language} corpus={c.corpus} first={c.first && toWrite + c.toJudge > 0} share={{ value: share, text: new Intl.NumberFormat(i18n.language, { style: "percent" }).format(share) }} />;
 }
 
-function Card({ title, about, language, corpus, share }: { title: string; about: ReactNode; language: string; corpus: string | null; share?: { value: number; text: string } }) {
+function Card({ title, about, language, corpus, first, share }: { title: string; about: ReactNode; language: string; corpus: string | null; first?: boolean; share?: { value: number; text: string } }) {
   const { t } = useTranslation();
   return (
     <section aria-label={title} className="rounded-2xl border bg-surface p-4">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="min-w-0 break-words font-semibold text-content">{title}</h2>
+        {first && <span className="me-auto shrink-0 rounded-full border border-primary px-2 py-0.5 text-xs text-primary">{t("translating.first")}</span>}
         {share && <span className="shrink-0 text-sm text-content-muted">{share.text}</span>}
       </div>
       {share && (

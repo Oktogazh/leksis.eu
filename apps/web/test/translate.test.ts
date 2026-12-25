@@ -85,7 +85,7 @@ function answer(path: string, q: URLSearchParams, body: unknown): unknown {
       language, corpora: (Object.keys(CORPORA) as Corpus[]).map((corpus) => {
         const total = Object.keys(texts).filter((p) => p.startsWith(`${corpus}.`)).length;
         const toWrite = missing(language, corpus).length;
-        return { corpus, title: CORPORA[corpus].title, total, toWrite, toJudge: total - toWrite };
+        return { corpus, title: CORPORA[corpus].title, total, toWrite, toJudge: total - toWrite, ...(corpus === "inv" && { first: true }) };
       }),
     };
   if (path === "/corpora/write") {
@@ -341,6 +341,7 @@ for (const language of LANGUAGES) {
     assert.deepEqual(cards.map((c) => c.getAttribute("aria-label")), [say(language, "translating.any"), "Good readings", LONG]);
     assert.ok(cards[1]!.textContent!.includes(`${say(language, "translating.toWrite_other", { count: 13 })} · ${say(language, "translating.toJudge_one", { count: 1 })}`), cards[1]!.textContent!);
     assert.match(cards[1]!.textContent!, /7\s?%/);
+    assert.deepEqual(cards.map((c) => c.textContent!.includes(say(language, "translating.first"))), [false, true, false], "the one that goes first says so");
     for (const card of cards) assert.deepEqual([...card.querySelectorAll("a")].map((a) => a.firstChild!.textContent), [say(language, "translating.write"), say(language, "translating.judge")]);
     assert.equal(cards[1]!.querySelector("a")!.getAttribute("href"), "/translate/gv/write?corpus=inv");
     assert.equal($("header nav [aria-current]")!.textContent, say(language, "nav.translate"));

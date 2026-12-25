@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Database } from "arangojs";
 import type { AccountVerifier } from "../account/verify";
-import { chooseToJudge, MOST_RATED, rateSome, sentenceDifficulty, type ToJudge } from "./judge";
+import { chooseToJudge, goFirst, MOST_RATED, rateSome, sentenceDifficulty, type ToJudge } from "./judge";
 import { contributionRoutes } from "./routes";
 
 const at = (address: number, difficulty: number | null): ToJudge => ({ corpus: "c", address, difficulty });
@@ -39,6 +39,15 @@ test("without a near one: of unknown difficulty first, else the nearest", () => 
   assert.ok(draws(far, 100).get(2)! > 3200);
   assert.ok(draws([at(1, 2000), at(2, 1900)], 100).size === 2);
   assert.equal(chooseToJudge([], 100, "mixed"), null);
+});
+
+test("the corpora that go first, as long as they have something left", () => {
+  const works = [{ corpus: "a", priority: 1 }, { corpus: "b", priority: 2 }, { corpus: "c", priority: null }, { corpus: "d", priority: null }];
+  const from = (...corpora: string[]) => goFirst(corpora.map((corpus) => ({ corpus })), works).map((x) => x.corpus);
+  assert.deepEqual(from("c", "b", "a", "d", "a"), ["a", "a"]);
+  assert.deepEqual(from("c", "b", "d"), ["b"]);
+  assert.deepEqual(from("c", "d"), ["c", "d"]);
+  assert.deepEqual(from(), []);
 });
 
 test("of any difficulty, and in the order of the text", () => {

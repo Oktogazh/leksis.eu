@@ -469,6 +469,18 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
     assert.deepEqual([...new Set(any.map((s) => s.corpus))], corpora.map((c) => c.corpus));
     const later = (await toWrite(`&order=text&limit=10&after=${any[3]!.corpus}.${any[3]!.address}`)).next;
     assert.deepEqual(later.map((s) => [s.corpus, s.address]), any.slice(4).map((s) => [s.corpus, s.address]));
+    // One that goes first: alone while something is left in it, then the others, those skipped left out.
+    await db.collection("corpora").update("inv", { priority: 1 });
+    try {
+      const works = (await get<WorkResponse>("/corpora/work?language=cy")).corpora;
+      assert.deepEqual([works[0]!.corpus, works.map((c) => c.first ?? false)], ["inv", works.map((_, i) => i === 0)]);
+      assert.deepEqual([...new Set((await toWrite("&limit=10&level=900")).next.map((s) => s.corpus))], ["inv"]);
+      const skipped = (await toWrite("&limit=10&not=inv.1,inv.2,inv.3,inv.4")).next;
+      assert.ok(skipped.length > 0 && skipped.every((s) => s.corpus !== "inv"));
+      assert.equal((await judge(`&voter=${CAT}`)).next!.corpus, "inv");
+    } finally {
+      await db.collection("corpora").update("inv", { priority: null });
+    }
     const mixed = (await toWrite("&corpus=inv&level=400&limit=10&not=inv.2")).next.map((s) => s.address);
     assert.deepEqual([...mixed].sort(), [1, 3, 4], "each once, without the one skipped");
     assert.equal((await toWrite("&corpus=inv&order=text&after=inv.4")).next.length, 0);

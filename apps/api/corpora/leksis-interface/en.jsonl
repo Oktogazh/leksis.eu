@@ -1935,3 +1935,4 @@
 {"address":2102,"text":"Found now, it brings half the points. Missed, it costs some.","label":"learn.hintHalf"}
 {"address":2103,"text":"Found with the translation: half the points.","label":"learn.half"}
 {"address":2104,"text":"Relevance","label":"docs.titles.relevance"}
+{"address":2105,"text":"First","label":"translating.first"}

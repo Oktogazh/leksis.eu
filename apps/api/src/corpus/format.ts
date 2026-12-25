@@ -42,6 +42,7 @@ export function manifestErrors(m: unknown): string[] {
   if (m.licence !== undefined && !isStr(m.licence)) e.push("manifest.licence: an SPDX identifier, or left out");
   if (m.url !== undefined && !isStr(m.url)) e.push("manifest.url: string");
   if (m.purpose !== undefined && m.purpose !== "learning" && m.purpose !== "reference") e.push("manifest.purpose: learning or reference");
+  if (m.priority !== undefined && !(Number.isInteger(m.priority) && (m.priority as number) >= 1)) e.push("manifest.priority: a whole number, 1 or more");
   if (typeof m.sourceLanguage !== "string" || !isTag(m.sourceLanguage)) {
     e.push("manifest.sourceLanguage: lowercase BCP 47 tag required");
   }

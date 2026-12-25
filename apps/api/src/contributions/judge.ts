@@ -93,6 +93,8 @@ interface Work {
   title: string;
   sourceLanguage: string;
   licence: string | null;
+  /** 1 goes first; null after all of them. */
+  priority: number | null;
   total: number;
   /** Both in the order of the text. */
   toWrite: SourceSentence[];
@@ -140,13 +142,13 @@ async function linesOf(db: Database, keys: string[]): Promise<Map<string, Lines>
 /** What there is to do in a language for an account, or for somebody without one; the corpora it may write in. */
 async function work(db: Database, language: string, voter: string | null, only: string | null): Promise<Work[]> {
   const query = direct(db);
-  const corpora = await query<CorpusInfo & { title: string }>(aql`
+  const corpora = await query<CorpusInfo & { title: string; priority: number | null }>(aql`
     FOR c IN corpora
       FILTER ${only} == null OR c._key == ${only}
       LET p = DOCUMENT("plugins", c.plugin)
       FILTER p != null AND p.visibility != "private"
-      SORT c.title, c._key
-      RETURN { key: c._key, title: c.title, owner: p.ownerDID, sourceLanguage: c.sourceLanguage, licence: c.licence, closures: c.closures || [] }`);
+      SORT c.priority == null, c.priority, c.title, c._key
+      RETURN { key: c._key, title: c.title, owner: p.ownerDID, sourceLanguage: c.sourceLanguage, licence: c.licence, priority: c.priority, closures: c.closures || [] }`);
   const lines = await linesOf(db, corpora.map((c) => editionKey(c.key, language)));
   const said = new Map<string, Said[]>();
   if (voter !== null) {
@@ -174,7 +176,7 @@ async function work(db: Database, language: string, voter: string | null, only: 
       return (open.length ? open : there.filter((v) => v.status !== "superseded")).some((v) => !mine.some((m) => m.text === v.text));
     });
     const toWrite = [...needed.values()].filter((s) => !done.has(s.address));
-    out.push({ corpus: c.key, title: c.title, sourceLanguage: c.sourceLanguage, licence: c.licence, total: needed.size, toWrite, toJudge,
+    out.push({ corpus: c.key, title: c.title, sourceLanguage: c.sourceLanguage, licence: c.licence, priority: c.priority, total: needed.size, toWrite, toJudge,
       graded: new Map([...needed.values()].flatMap((s) => (s.difficulty === null ? [] : [[s.address, s.difficulty] as const]))) });
   }
   return out;
@@ -182,7 +184,8 @@ async function work(db: Database, language: string, voter: string | null, only: 
 
 export async function getWork(db: Database, language: string, voter: string | null): Promise<WorkResponse> {
   const found = await work(db, language, voter, null);
-  return { language, corpora: found.map((w) => ({ corpus: w.corpus, title: w.title, total: w.total, toWrite: w.toWrite.length, toJudge: w.toJudge.length })) };
+  return { language, corpora: found.map((w) => ({ corpus: w.corpus, title: w.title, total: w.total, toWrite: w.toWrite.length, toJudge: w.toJudge.length,
+    ...(w.priority !== null && w.toWrite.length + w.toJudge.length > 0 && { first: true as const }) })) };
 }
 
 /** `graded`: how hard its corpus says it is, in its own language. `difficulty` stays null until it is rated. */
@@ -224,6 +227,16 @@ function remaining<T>(list: Found<T>[], corpora: readonly string[], q: JudgeQuer
   return list.filter((x) => !not.has(placeName(x)) && (from < 0 || past(x)));
 }
 
+/**
+ * Those of the corpora that go first, as long as one of them has something here; the level comes after. What was skipped
+ * is not in `rest`, so somebody who skips all of them gets the next corpora.
+ */
+export function goFirst<T extends { corpus: string }>(rest: T[], works: readonly { corpus: string; priority: number | null }[]): T[] {
+  const priority = new Map(works.map((w) => [w.corpus, w.priority ?? Infinity]));
+  const best = rest.reduce((a, x) => Math.min(a, priority.get(x.corpus)!), Infinity);
+  return best === Infinity ? rest : rest.filter((x) => priority.get(x.corpus) === best);
+}
+
 /** Some of these with their difficulty: none when it does not count. */
 const candidates = <T>(db: Database, rest: Found<T>[], q: JudgeQuery, enough: number, rng: () => number) =>
   q.level === null ? Promise.resolve(rest) : rateSome(rest, q.level, q.order, enough, (some) => rated(db, some), rng);
@@ -231,7 +244,7 @@ const candidates = <T>(db: Database, rest: Found<T>[], q: JudgeQuery, enough: nu
 export async function getJudge(db: Database, q: JudgeQuery, rng: () => number = Math.random): Promise<JudgeResponse> {
   const found = await work(db, q.language, q.voter, q.corpus);
   const all = found.flatMap((w) => w.toJudge.map((it): Found<Row> => ({ corpus: w.corpus, language: q.language, address: it.address, segment: it.segment, graded: w.graded.get(it.address) ?? null, difficulty: null, it })));
-  const rest = remaining(all, found.map((w) => w.corpus), q);
+  const rest = goFirst(remaining(all, found.map((w) => w.corpus), q), found);
   // The difficulty is not told: with a single voter, it is their level.
   const next = chooseToJudge(await candidates(db, rest, q, q.order === "text" ? 1 : AMONG, rng), q.level, q.order, rng, rest);
   return { next: next && { corpus: next.corpus, address: next.address }, left: all.length };
@@ -244,7 +257,7 @@ export async function getJudge(db: Database, q: JudgeQuery, rng: () => number = 
 export async function getWrite(db: Database, q: JudgeQuery & { help: readonly string[]; limit: number }, rng: () => number = Math.random): Promise<WriteResponse> {
   const found = await work(db, q.language, q.voter, q.corpus);
   const all = found.flatMap((w) => w.toWrite.map((s): Found<{ w: Work; s: SourceSentence }> => ({ corpus: w.corpus, language: w.sourceLanguage, address: s.address, segment: s.segment, graded: s.difficulty, difficulty: null, it: { w, s } })));
-  let rest = remaining(all, found.map((w) => w.corpus), q);
+  let rest = goFirst(remaining(all, found.map((w) => w.corpus), q), found);
   let from = await candidates(db, rest, q, q.order === "text" ? q.limit : AMONG + q.limit, rng);
   const next: ToWrite[] = [];
   while (next.length < q.limit) {

@@ -547,7 +547,7 @@ automated: `CONTRIBUTIONS_TEST_DB=leksis_contributions_test`, see `contributions
 | T-15 | scores | a vote weighs by the level settled when it arrived, 1 otherwise, and never changes afterwards; below 0 a text is not shown nor played, and comes back; a replay in any order gives the same scores (`consensus.test.ts`, `contributions.test.ts`) |
 | T-16 | whose level | logging in attaches the session to the account, without a question; a session that leaves an account for another one has its levels weigh 1 until confirmed (`ROUNDS_TEST_DB`); a closed account's sessions are nobody's. What a vote weighs is told to its author only. Automated: `practice.test.ts`, `account.test.ts`, `contributions.test.ts` |
 | T-17 | what there is to do | `/corpora/work`, `/corpora/judge` (one in five from anywhere, `judge.test.ts`), `/corpora/write` and `/corpora/written`; a large corpus is never rated whole, and 3,000 calls an hour per address (`judge.test.ts`) |
-| T-18 | the home of Translate | languages with their levels, "Any" first, what is left per corpus; the settings panel on the right closed by the cross, Escape or a tap beside, and remembered; the plus. At 375x667 and on a computer, in English and French, with long corpus and language names; the three entries of the top switch fit. Automated but for the looks: `translate.test.ts` |
+| T-18 | the home of Translate | languages with their levels, "Any" first, what is left per corpus, a corpus with a `priority` before the others and marked "First" while something is left in it, its sentences given first by "Any"; the settings panel on the right closed by the cross, Escape or a tap beside, and remembered; the plus. At 375x667 and on a computer, in English and French, with long corpus and language names; the three entries of the top switch fit. Automated but for the looks: `translate.test.ts` |
 | T-19 | the page Judge | best first, below 0 last; thumbs with a name and a pressed state, filled when pressed; "yours"; "Write a better one"; which of the two buttons is filled, also after Send and from Play; offline, logged out, refused, closed, nothing left. At 375x667 and on a computer, light and dark, with a long version and a right-to-left language. Automated but for the looks: `translate.test.ts`, `choosing.test.ts` |
 | T-20 | the page Yours | the sentence in a language that helps, the text, its score, "the one shown", "another one is shown" or "not shown"; a text just sent stays in the list; a tap opens it in Judge. Same sizes and themes. Automated but for the looks: `translate.test.ts` |
 
@@ -612,6 +612,9 @@ clock. **Not run**: the other rows by hand, a real account, a real phone, Safari
 **Verified 2026-12-25** (v0.45.0 gate): in the browser pane at phone size, with a stand-in account: C-08 (tried and wrong, then right with the
 translation: +7, half the points) and the Relevance page of C-11 in English. Automated: C-08 with a skip, C-29, T-10's vote against, C-11 in French.
 **Not run**: a gap leaving after six rounds seen in the page, a real phone, Safari, Firefox, and the rows not named here.
+
+**Verified 2026-12-25** (v0.46.0 gate): T-18's "First" card and the sentence "Any" gives, in the browser at phone size, with the starter pack imported
+locally. The order itself is automated (`judge.test.ts`, `contributions.test.ts` with its database).
 
 **C-14 uses the fixture up.** Each run where two learners report a gap of the same sentence removes one of the ten qtp
 sentences from play in the local database, for good. Play it once per gate; when few are left, the

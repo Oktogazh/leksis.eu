@@ -60,6 +60,11 @@ export interface CorpusManifest {
    * interface corpus (the app's own strings) is one.
    */
   purpose?: CorpusPurpose;
+  /**
+   * To be translated before the others, in every language, until it has every sentence: 1 first, then 2… Left out, it
+   * comes after all of those.
+   */
+  priority?: number;
   /** Language tag → JSON-lines file name, relative to the directory. */
   files: Record<string, string>;
   /**
@@ -136,6 +141,8 @@ export interface CorpusDoc {
   certified: boolean;
   /** Absent on corpora imported before it existed: read as `learning`. */
   purpose?: CorpusPurpose;
+  /** As in the manifest; absent when it has none. */
+  priority?: number;
   /** When the owner closed it to changes; the last one has no `to` while it is closed. */
   closures?: { from: string; to: string | null }[];
   /** Holds the sentences written in the lessons of the plugin's course: only a publication writes it. */

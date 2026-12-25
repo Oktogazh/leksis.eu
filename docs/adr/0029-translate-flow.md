@@ -54,3 +54,9 @@ screen, a window over the game. One screen for each task is enough, wherever one
 - A page loaded again without a network has no sentence to offer, as before: only the texts already kept are there.
 - The level sent with "Near my level" is the one the browser shows. It only orders sentences; the weight of a vote stays the server's.
 - Somebody else may write the same sentence between its fetch and Send. Both versions are kept, and votes decide.
+
+## Amendment, 25 December 2026: corpora that go first
+
+A manifest may carry `priority`, a whole number from 1. As long as one of those corpora has a sentence left for this person, "Any" chooses among the sentences of
+the smallest number only; the level and the order chosen by the person apply within them. The level therefore gives way: a strong translator is given easy
+sentences first. That is the aim, since a language without its everyday sentences is of no use to beginners. Skipping leads to the next corpora.
