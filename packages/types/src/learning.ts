@@ -193,20 +193,16 @@ export interface LearnerLanguage {
   unconfirmed?: number;
 }
 
-/** `learners` document: a browser's session, and its account once the learner agreed (ADR-0027). */
+/** `learners` document: a browser's session, and its account once the learner logged in (ADR-0032). */
 export interface LearnerDoc {
   _key: string;
   secretHash: string;
+  /** The account it is linked to since its learner logged in (ADR-0032). */
   did: string | null;
-  /** The account whose place in the leaderboards counts this session (ADR-0030). Not `did`: that is about votes. */
-  board?: string;
-  /** The account whose name the owners of the courses followed here may see (ADR-0031). Neither `did` nor `board` allows it. */
-  named?: string;
-  /**
-   * An account that one of the three above linked it to, and no longer does. What is hidden here stays hidden for that
-   * account, and levels that weighed for it are confirmed again before they weigh for another. Nothing else.
-   */
-  leftAccount?: string;
+  /** Links of before ADR-0032, on sessions not opened since. Only what they hid counts (`apps/api/src/learning/linked.ts`). */
+  board?: string | null;
+  named?: string | null;
+  leftAccount?: string | null;
   /** One rating per studied language (ADR-0022 default: not per hint language). */
   languages: Record<string, LearnerLanguage>;
   /** Languages the learner already knows, offered as hint languages. */
@@ -297,8 +293,6 @@ export interface LearnerSessionResponse {
 export interface LearnerView {
   learner: string;
   did: string | null;
-  /** `LearnerDoc.named`. Absent from an API older than 2026-12-24. */
-  named?: string | null;
   known: string[];
   /** Absent from an API older than 2026-12-22. */
   hidden?: string[];

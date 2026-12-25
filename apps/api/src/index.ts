@@ -325,7 +325,7 @@ const accounts = new AccountVerifier();
 // Learning (ADR-0022): learners, the next-item draw, exercise documents, attempts.
 app.route("/learn", learnRoutes(db, { accounts }));
 
-// The leaderboards (ADR-0030): only the accounts that asked to appear.
+// The leaderboards (ADR-0030): everybody who logged in (ADR-0032).
 app.route("/leaderboards", leaderboardRoutes(db, accounts));
 
 // Corpora (ADR-0022): the store, the plugin page and the corpus viewer read these. Before them, the

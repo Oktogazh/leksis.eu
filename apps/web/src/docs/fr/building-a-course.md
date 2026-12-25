@@ -446,8 +446,8 @@ Laissez `visibility` sur `public` dans le manifeste de vos phrases. Vous seul po
 
 ## Commencer un cours dans l’application
 
-Si votre compte y est autorisé, [Extensions](/plugins) affiche **Vos cours** une fois que vous êtes connecté. Choisissez
-**Commencer un cours** et donnez :
+La page [Enseigner](/teach), juste sous Extensions dans le menu, contient vos cours, avec leurs apprenants, leur aperçu et leurs versions.
+Si votre compte est autorisé à en commencer un, elle a aussi un bouton **Nouveau cours**. Donnez :
 
 - **son titre**, que vous pourrez changer ;
 - **la langue enseignée**, et **les langues de ses textes**, la principale en premier ;
@@ -455,7 +455,7 @@ Si votre compte y est autorisé, [Extensions](/plugins) affiche **Vos cours** un
   qu’un autre cours a déjà utilisée est refusée.
 
 L’éditeur s’ouvre sur un cours vide. **Personne d’autre ne le voit, pas même son nom, tant que vous ne l’avez pas publié.** Pour être publié,
-il lui faut au moins une leçon, avec un titre et un texte. En attendant, vous le retrouvez dans **Vos cours**, et **Supprimer ce cours**
+il lui faut au moins une leçon, avec un titre et un texte. En attendant, vous seul le retrouvez, sur la page [Enseigner](/teach), et **Supprimer ce cours**
 l’efface définitivement et libère son adresse. Un cours publié ne peut plus être supprimé.
 
 Un nouveau cours n’a pas de phrases à pratiquer : vous pouvez en écrire [d’après les enregistrements de ses leçons](#sentences-from-a-recording). Si vous avez déjà une extension avec des
@@ -504,9 +504,9 @@ pouvez regarder chacune comme l’avaient vos apprenants, et la **faire revenir*
 atteinte, le jour de la dernière visite et le niveau dans la langue enseignée. Vous seul pouvez ouvrir cette page, et vos propres visites, une
 fois connecté, n’y sont pas.
 
-- Les personnes qui l’ont accepté y ont le nom de leur compte. Les autres ont un numéro, qui reste le même, et un niveau arrondi à
+- Les personnes connectées y ont le nom de leur compte. Les autres ont un numéro, qui reste le même, et un niveau arrondi à
   {{COURSE_LEARNERS.ratingStep}}. La [page des apprenants](/docs/courses#what-the-owner-of-a-course-sees) leur dit ce que vous voyez.
-- Une personne sans nom qui utilise plusieurs appareils peut compter plusieurs fois. Qui masque ou montre son nom quitte pour de bon son numéro.
+- Une personne sans nom qui utilise plusieurs appareils peut compter plusieurs fois. Qui se connecte quitte pour de bon son numéro.
 - Une personne qui retire le cours de sa page Apprendre n’est plus dans la liste.
 
 Une fois un cours modifié dans l’application, c’est la copie de Leksis qui fait référence : envoyer à nouveau le dossier ne la change plus.

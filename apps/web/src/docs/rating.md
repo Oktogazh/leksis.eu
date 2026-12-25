@@ -273,7 +273,7 @@ break therefore moves your rating faster again, until it settles.
 
 ## Changing device
 
-If you [save your progress on your account](/docs/courses#saving-your-progress-on-your-account),
+If you are logged in, your progress is [saved on your account](/docs/courses#saving-your-progress-on-your-account), and
 another device can take up your level. Rounds are counted device by device, so that none is counted
 twice:
 

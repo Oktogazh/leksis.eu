@@ -1,16 +1,16 @@
 // Who follows a course, and how far they are: for the plugin's owner alone (ADR-0031). The caller has checked that.
 //
-// A learner is a browser's session that added the course. Those of one account are one person. A person has a name
-// only if they agreed to it (`learners.named`); the others have a number, and nothing that leads to their account
-// leaves this file.
+// A learner is a browser's session that added the course. Those of one account are one person, with its name (ADR-0032).
+// Those who play without an account, or whose account is not in use now, have a number, and nothing that leads to an
+// account leaves this file with it.
 
 import { createHash, randomInt } from "node:crypto";
 import { aql, type Database } from "arangojs";
 import { COURSE_LEARNERS, ownEntry, periodStart, type CourseLearner, type CourseLearnersResponse, type CourseProgress, type LearnerDoc, type LearnerLanguage } from "@leksis/types";
-import { hiddenByAccount } from "../learning/linked";
+import { hiddenByAccount, notInUse } from "../learning/linked";
 
-/** `language`: null when not played, or hidden by the learner. */
-export type LearnerRow = Pick<LearnerDoc, "_key" | "named"> & { did: string | null; course: CourseProgress; language: LearnerLanguage | null; hidden: boolean };
+/** `language`: null when not played, or hidden by the learner. `away`: the account is not in use now. */
+export type LearnerRow = Pick<LearnerDoc, "_key"> & { did: string | null; away?: boolean; course: CourseProgress; language: LearnerLanguage | null; hidden: boolean };
 
 /** `courseLearnerNumbers` document, by plugin. */
 export interface NumbersDoc {
@@ -29,10 +29,10 @@ interface Person {
 export function peopleOf(rows: readonly LearnerRow[]): Person[] {
   const people = new Map<string, Person>();
   for (const row of rows) {
-    const who = row.named ?? row.did ?? row._key;
+    const who = row.did ?? row._key;
     const person = people.get(who) ?? { did: null, sessions: [] };
     person.sessions.push(row);
-    if (row.named) person.did = row.named;
+    if (!row.away) person.did = row.did;
     people.set(who, person);
   }
   return [...people.values()];
@@ -92,8 +92,23 @@ export interface LearnersQuery {
   session?: string;
 }
 
-export async function courseLearners(db: Database, { plugin, teaches, lessons, owner, session }: LearnersQuery, now = new Date()): Promise<Omit<CourseLearnersResponse, "pluginTitle" | "lessons">> {
-  const own = session ? createHash("sha256").update(session).digest("hex") : "";
+/** How many follow each of these courses, as `courseLearners` counts them, in one reading of the learners. A course without any is absent. */
+export async function countLearners(db: Database, plugins: readonly string[], { owner, session }: Pick<LearnersQuery, "owner" | "session">): Promise<Map<string, number>> {
+  if (!plugins.length) return new Map();
+  return new Map((await (await db.query(aql`
+    FOR l IN learners
+      FILTER l.courses != null AND ${owner} NOT IN [l.did, l.named, l.board, l.leftAccount] AND l.secretHash != ${ownHash(session)}
+      FOR p IN ${plugins}
+        FILTER l.courses[p].addedAt != null
+        COLLECT plugin = p, who = l.did || l._key
+        COLLECT course = plugin WITH COUNT INTO n
+        RETURN [course, n]`)).all()) as [string, number][]);
+}
+
+const ownHash = (session: string | undefined): string => (session ? createHash("sha256").update(session).digest("hex") : "");
+
+async function readPeople(db: Database, { plugin, teaches, lessons, owner, session }: LearnersQuery): Promise<Person[]> {
+  const own = ownHash(session);
   // Nobody can follow a course that was never published.
   const rows = !lessons.length ? [] : ((await (await db.query(aql`
     FOR l IN learners
@@ -101,11 +116,18 @@ export async function courseLearners(db: Database, { plugin, teaches, lessons, o
       FILTER course.addedAt != null
       LET accounts = [l.did, l.named, l.board, l.leftAccount]
       FILTER ${owner} NOT IN accounts AND l.secretHash != ${own}
-      RETURN { _key: l._key, did: l.did, named: l.named, course, language: l.languages[${teaches}], hidden: ${teaches} IN (l.hidden || []), accounts: accounts[* FILTER CURRENT != null] }`)).all()) as (LearnerRow & { accounts: string[] })[]);
+      RETURN { _key: l._key, did: l.did, course, language: l.languages[${teaches}], hidden: ${teaches} IN (l.hidden || []), accounts: accounts[* FILTER CURRENT != null] }`)).all()) as (LearnerRow & { accounts: string[] })[]);
   // Also on a device that does not follow the course.
   const hidden = await hiddenByAccount(db, rows.flatMap((r) => r.accounts));
+  const away = await notInUse(db, rows.flatMap((r) => r.did ?? []));
+  for (const row of rows) row.away = row.did !== null && away.has(row.did);
   for (const row of rows) row.hidden ||= row.accounts.some((did) => hidden.get(did)?.includes(teaches));
-  const people = peopleOf(rows);
+  return peopleOf(rows);
+}
+
+export async function courseLearners(db: Database, q: LearnersQuery, now = new Date()): Promise<Omit<CourseLearnersResponse, "pluginTitle" | "lessons">> {
+  const { plugin, lessons } = q;
+  const people = await readPeople(db, q);
   const all = linesOf(people, people.length ? (await keepNumbers(db, plugin, people)).numbers : {}, lessons, now);
   const monday = periodStart("week", now)!.toISOString().slice(0, 10);
   return { today: now.toISOString().slice(0, 10), total: all.length, week: all.filter((l) => l.day >= monday).length, learners: all.slice(0, COURSE_LEARNERS.rows) };

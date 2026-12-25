@@ -2,9 +2,9 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalS
 import { useTranslation } from "react-i18next";
 import { practiceDate, practiceLevel, practiceStreak, practiceWeeks, shiftPracticeDate, type PracticeDay, type PracticeDays } from "@leksis/types";
 import { useLoginPrompt } from "../auth/LoginPrompt";
-import { addedCourses } from "../lib/course-place";
-import { localState, onLocalChange } from "../lib/learn-client";
-import { chooseNaming, choosePractice, chooseProgress, chooseWeighing, onPracticeChange, practiceView, withdrawPractice } from "../lib/practice";
+import { docsPath } from "../lib/routes";
+import { onPracticeChange, practiceView } from "../lib/practice";
+import { Link } from "./Link";
 
 const usePractice = () => useSyncExternalStore(onPracticeChange, practiceView);
 
@@ -30,44 +30,6 @@ function useToday(): string {
   }, []);
   return today;
 }
-/**
- * Asked before anything is saved on the learner's account, since a PDS is public. On the home
- * page it waits until there is something to save; `always` shows it before that.
- */
-export function PracticeNotice({ always = false, onChosen }: { always?: boolean; onChosen?: () => void }) {
-  const { t } = useTranslation();
-  const { place, unsaved, progress, weighing, naming } = usePractice();
-  const { me } = useSyncExternalStore(onLocalChange, localState);
-  // Someone who agreed to the days alone is asked again before their levels are written; someone whose levels were
-  // saved before their votes weighed by them, or before the owners of courses saw names, about that. One at a time.
-  const ask = progress === "ask" ? "askMore" : weighing === "ask" ? "askVotes" : naming === "ask" && addedCourses(me).length ? "askName" : place === "ask" && (unsaved || always) ? "ask" : null;
-  if (!ask) return null;
-  const choose = (choice: "agreed" | "refused") => {
-    ({ ask: choosePractice, askMore: chooseProgress, askVotes: chooseWeighing, askName: chooseNaming })[ask](choice);
-    onChosen?.();
-  };
-  const answers = ask === "askMore" ? "ask" : ask;
-  return (
-    <section aria-labelledby="practice-ask" className="mb-5 rounded-2xl border bg-surface px-5 py-4">
-      <h2 id="practice-ask" className="font-semibold text-content">
-        {t(`practice.${ask}.title`)}
-      </h2>
-      <p className="mt-1 max-w-2xl text-sm text-content-muted">{t(`practice.${ask}.text`)}</p>
-      <p className="mt-1 max-w-2xl text-sm text-content">
-        {t(`practice.${ask}.public`)}{answers === "ask" && <> {t("practice.ask.devices")}</>}
-      </p>
-      {answers === "ask" && <p className="mt-1 max-w-2xl text-sm text-content">{t("practice.ask.owners")}</p>}
-      <div className="mt-3 flex flex-wrap gap-2">
-        <button type="button" onClick={() => choose("agreed")} className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-fg hover:bg-primary-hover">
-          {t(`practice.${answers}.agree`)}
-        </button>
-        <button type="button" onClick={() => choose("refused")} className="rounded-lg border px-4 py-2 text-sm text-content hover:border-primary">
-          {t(`practice.${answers}.refuse`)}
-        </button>
-      </div>
-    </section>
-  );
-}
 
 /** The practice part of the progress page: streak, grid, and where the days are kept. */
 export function PracticeSection() {
@@ -77,10 +39,9 @@ export function PracticeSection() {
   const weeks = useMemo(() => practiceWeeks(today), [today]);
   const streak = practiceStreak(days, today);
   const total = weeks.flat().filter((d) => practiceLevel(days[d]) > 0).length;
-  const section = useRef<HTMLElement>(null);
 
   return (
-    <section ref={section} tabIndex={-1} aria-labelledby="practice-title" className="mt-5 rounded-2xl border bg-surface p-4 focus:outline-none">
+    <section aria-labelledby="practice-title" className="mt-5 rounded-2xl border bg-surface p-4">
       <h2 id="practice-title" className="text-sm font-semibold text-content">
         {t("practice.title")}
       </h2>
@@ -91,8 +52,7 @@ export function PracticeSection() {
       </p>
       <Grid days={days} weeks={weeks} today={today} />
       <div className="mt-4 border-t pt-3">
-        <PracticeNotice always onChosen={() => section.current?.focus({ preventScroll: true })} />
-        <Place onDone={() => section.current?.focus({ preventScroll: true })} />
+        <Place />
       </div>
     </section>
   );
@@ -222,93 +182,22 @@ function Grid({ days, weeks, today }: { days: PracticeDays; weeks: string[][]; t
   );
 }
 
-/** Where the days are kept, and how to change it. */
-function Place({ onDone }: { onDone: () => void }) {
+/** Where the days are kept. */
+function Place() {
   const { t } = useTranslation();
-  const { place, failed, expired, saved, progress, weighing, naming, progressSaved, progressTooLarge } = usePractice();
+  const { place, failed, expired, progressTooLarge } = usePractice();
   const { requestLogin } = useLoginPrompt();
-  const [step, setStep] = useState<"idle" | "confirm" | "removing" | "error">("idle");
-  if (place === "ask" || place === "loading") return null;
-
-  async function withdraw() {
-    setStep("removing");
-    try {
-      await withdrawPractice();
-      setStep("idle");
-      onDone();
-    } catch (err) {
-      console.error("practice days not withdrawn:", err);
-      setStep("error");
-    }
-  }
-
-  const link = "text-start text-primary underline-offset-2 hover:underline disabled:opacity-50";
-  if (step === "confirm" || step === "removing") {
-    return (
-      <div className="text-sm">
-        <p className="max-w-2xl text-content">{t("practice.place.withdrawConfirm")}</p>
-        <div className="mt-2 flex gap-2">
-          <button type="button" disabled={step === "removing"} onClick={() => void withdraw()} className="rounded-lg bg-danger px-3 py-1.5 font-medium text-white hover:opacity-90 disabled:opacity-50 dark:text-black">
-            {t(step === "removing" ? "practice.place.removing" : "practice.place.confirm")}
-          </button>
-          <button
-            type="button"
-            autoFocus
-            disabled={step === "removing"}
-            onClick={() => {
-              setStep("idle");
-              onDone();
-            }}
-            className="rounded-lg border px-3 py-1.5 text-content hover:border-primary disabled:opacity-50"
-          >
-            {t("practice.place.cancel")}
-          </button>
-        </div>
-      </div>
-    );
-  }
+  const login = place === "browser" ? "practice.place.login" : expired ? "practice.place.loginAgain" : null;
+  const link = "text-start text-primary underline-offset-2 hover:underline";
   return (
     <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm text-content-muted">
-      <p>
-        {t(place === "agreed" ? (expired ? "practice.place.expired" : failed ? "practice.place.failed" : progress === "agreed" ? (progressTooLarge ? "practice.place.tooLarge" : "practice.place.agreed") : "practice.place.daysOnly") : place === "refused" ? "practice.place.refused" : "practice.place.browser")}
-        {place === "refused" && saved > 0 && ` ${t("practice.place.stillSaved", { count: saved })}`}
-      </p>
-      {place === "agreed" && expired && (
+      <p>{t(place === "browser" ? "practice.place.browser" : expired ? "practice.place.expired" : failed ? "practice.place.failed" : progressTooLarge ? "practice.place.tooLarge" : "practice.place.account")}</p>
+      {login && (
         <button type="button" onClick={() => requestLogin(t("practice.place.loginReason"))} className={link}>
-          {t("practice.place.loginAgain")}
+          {t(login)}
         </button>
       )}
-      {place === "browser" && (
-        <button type="button" onClick={() => requestLogin(t("practice.place.loginReason"))} className={link}>
-          {t("practice.place.login")}
-        </button>
-      )}
-      {place === "refused" && (
-        <button type="button" onClick={() => choosePractice("agreed")} className={link}>
-          {t("practice.place.save")}
-        </button>
-      )}
-      {place === "agreed" && progress === "refused" && (
-        <button type="button" onClick={() => chooseProgress("agreed")} className={link}>
-          {t("practice.place.saveMore")}
-        </button>
-      )}
-      {(weighing === "refused" || weighing === "agreed") && (
-        <button type="button" onClick={() => chooseWeighing(weighing === "agreed" ? "refused" : "agreed")} className={link}>
-          {t(weighing === "agreed" ? "practice.place.weighOne" : "practice.place.weigh")}
-        </button>
-      )}
-      {(naming === "refused" || naming === "agreed") && (
-        <button type="button" onClick={() => chooseNaming(naming === "agreed" ? "refused" : "agreed")} className={link}>
-          {t(naming === "agreed" ? "practice.place.hideName" : "practice.place.showName")}
-        </button>
-      )}
-      {(saved > 0 || progressSaved) && place !== "browser" && (
-        <button type="button" onClick={() => setStep("confirm")} className={link}>
-          {t("practice.place.withdraw")}
-        </button>
-      )}
-      {step === "error" && <p className="basis-full text-danger">{t("practice.place.withdrawError")}</p>}
+      <Link href={docsPath("privacy")} className={link}>{t("practice.place.public")}</Link>
     </div>
   );
 }

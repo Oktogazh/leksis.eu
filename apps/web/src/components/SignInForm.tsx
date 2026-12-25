@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { useSession } from "../auth/SessionProvider";
+import { docsPath } from "../lib/routes";
 
 interface SignInFormProps {
   /** Focus the handle box on mount — true in a dialog, false on a scrolled page. */
@@ -68,6 +69,12 @@ export function SignInForm({ autoFocus = false }: SignInFormProps) {
           {submitting ? t("auth.connecting") : t("auth.logIn")}
         </button>
       </form>
+
+      {/* In another tab: the page behind, and what brought them here, stay as they are. */}
+      <p className="mt-3 text-sm text-content-muted">
+        {t("auth.public")}{" "}
+        <a href={docsPath("privacy")} target="_blank" rel="noreferrer" className="text-primary hover:underline">{t("nav.privacy")}</a>
+      </p>
 
       {error !== null && (
         <p id="handle-error" role="alert" className="mt-2 text-sm text-danger">

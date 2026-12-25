@@ -1,4 +1,4 @@
-// The leaderboards (ADR-0030): six lists, holding only the accounts that asked to appear.
+// The leaderboards (ADR-0030): six lists, holding everybody who logged in (ADR-0032).
 
 /** In the order of the menu. `gap`: fill the gap, the only exercise that is rated today. */
 export const LEADERBOARDS = ["rating", "gap", "translations", "exercises", "progress", "votes"] as const;
@@ -43,7 +43,7 @@ export interface LeaderboardRow extends LeaderboardFigure {
   rank: number;
 }
 
-/** GET /leaderboards?list=&period=&language= (no language: all of them). Only accounts that asked to appear. */
+/** GET /leaderboards?list=&period=&language= (no language: all of them). Every account in use that logged in. */
 export interface LeaderboardResponse {
   list: Leaderboard;
   period: LeaderboardPeriod;
@@ -66,18 +66,18 @@ export type OwnPlace =
 
 /** GET /leaderboards/me?period=&language=: told to nobody else. */
 export interface OwnPlacesResponse {
-  /** The account asked to appear. Null without an account. */
+  /** The account is in the lists: this browser is linked to it. Null without an account. */
   listed: boolean | null;
   /** By list. Without an account, only those of `EXERCISE_BOARDS`. */
   places: Partial<Record<Leaderboard, OwnPlace>>;
 }
 
-/** `leaderboardMembers` document: an account that asked to appear. Without one, nothing of it is ever listed. */
+/** `leaderboardMembers` document: what the network said of an account. Without one, it is in use. */
 export interface LeaderboardMemberDoc {
   _key: string;
   did: string;
-  /** When it asked. */
-  since: string;
+  /** Before ADR-0032: when it asked to appear. */
+  since?: string;
   /** Its server says it is not in use now (deactivated, suspended): not listed meanwhile. */
   inactive?: true;
 }

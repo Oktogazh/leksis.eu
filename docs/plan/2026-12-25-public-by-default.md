@@ -1,7 +1,7 @@
 # Plan: public by default, never disconnected, and what relevance means
 
-*25 December 2026. Status: **approved by Alan on 25 December**. Group A except A3 is written (v0.42.0); the rest is not. It
-follows Alan's feedback after v0.41.0.*
+*25 December 2026. Status: **approved by Alan on 25 December**. Group A except A3 is released (v0.42.0), then A6, B and H
+(v0.43.0). The rest is not written. It follows Alan's feedback after v0.41.0.*
 
 Each slice leaves master deployable and is committed on Alan's word. A tag comes at the end of a group (A to H), after
 the testset pass and the local `docker compose build`.
@@ -61,6 +61,8 @@ and the same for any language code (`#br`, `#pt-br`), so that a link can be sent
 language already hidden, an unknown code, on a phone too.
 
 ## B. Public by default
+
+*Written on 25 December, see ADR-0032. Still open: the page to be read by someone competent, an address to write to, how long the web server's log is kept.*
 
 **B1. Terms of use and privacy page**, linked from the footer and the login screen. No notice to existing users (Q3). In plain
 words: your name, level, votes, sentences and activity are public, as likes are on Bluesky; the owner of a course you
@@ -173,6 +175,8 @@ previous and next, a search, a link to each heading.
   record; G4 the Dictionary tab; G5 the rest. French follows each slice, as the tests require.
 
 ## H. Teach, the place for teachers
+
+*Written on 25 December.*
 
 A new entry **Teach** in the side menu, just below Plugins. It replaces the "Your courses" block of the Plugins page,
 which becomes only the place to find and add courses. Added on Alan's request, 25 December.

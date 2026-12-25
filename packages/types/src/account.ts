@@ -40,19 +40,11 @@ export const ACCOUNT_METHODS = {
   hideComment: "eu.leksis.corpus.hideComment",
   /** PUT /learn/me/account: this browser's learner session is the account's. */
   linkLearner: "eu.leksis.learn.linkAccount",
-  /** DELETE /learn/me/account: no session is the account's any more, on any device. */
-  unlinkLearner: "eu.leksis.learn.unlinkAccount",
-  /** DELETE /learn/me/weight: the account's next votes weigh 1, on any device. Nothing else changes. */
-  stopWeighing: "eu.leksis.learn.stopWeighing",
-  /** PUT /learn/me/name: the owners of the courses this session follows see the account's name. DELETE: no owner does any more. */
-  showLearnerName: "eu.leksis.learn.showName",
-  hideLearnerName: "eu.leksis.learn.hideName",
+  /** DELETE /learn/me/data: everything the server holds of the account's learning, on every device. */
+  deleteLearnerData: "eu.leksis.learn.deleteData",
   /** GET /corpora/:corpus/sentences/:address with `voter`: what one's own votes weigh. */
   getOwnVotes: "eu.leksis.corpus.getOwnVotes",
   /** GET /leaderboards/me: one's own places. */
   getOwnPlaces: "eu.leksis.leaderboard.getOwnPlaces",
-  /** PUT /leaderboards/me: the account asks to appear. DELETE: it no longer does. */
-  joinLeaderboards: "eu.leksis.leaderboard.join",
-  leaveLeaderboards: "eu.leksis.leaderboard.leave",
 } as const;
 export type AccountMethod = (typeof ACCOUNT_METHODS)[keyof typeof ACCOUNT_METHODS];

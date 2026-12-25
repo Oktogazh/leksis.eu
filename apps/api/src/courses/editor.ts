@@ -50,7 +50,7 @@ import { clientIp, languageParam, Limiter } from "../learning/routes";
 import { LearnError, LearningService } from "../learning/service";
 import { practiceCorpora, publishCourse, titleFor } from "./publish";
 import { lessonCorpusAddresses } from "./sentences";
-import { courseLearners } from "./learners";
+import { countLearners, courseLearners } from "./learners";
 import { lessonView } from "./read";
 import { courseRenderer } from "./renderer";
 import {
@@ -263,6 +263,22 @@ async function unpublished(db: Database, did: string): Promise<OwnCoursesRespons
       RETURN { plugin: d.plugin, title: d.course.title || {}, teaches: d.course.teaches, textLanguages: d.course.textLanguages }`);
 }
 
+/** Those it published. `session`: as for `learners`. */
+async function publishedCourses(db: Database, did: string, session: string | undefined): Promise<OwnCoursesResponse["published"]> {
+  const plugins = await direct(db)<string>(aql`
+    FOR p IN plugins FILTER p.ownerDID == ${did} AND DOCUMENT("courses", p._key) != null SORT p._key RETURN p._key`);
+  const learners = await countLearners(db, plugins, { owner: did, session });
+  return Promise.all(plugins.map(async (plugin) => {
+    const s = await readState(direct(db), plugin, did);
+    const { title, textLanguages } = currentFields(s);
+    const { teaches } = s.course;
+    return {
+      plugin, title: title && Object.keys(title).length ? title : { [textLanguages[0]!]: s.pluginTitle }, teaches, textLanguages, changed: hasChanges(s),
+      learners: learners.get(plugin) ?? 0,
+    };
+  }));
+}
+
 /**
  * A new course: an empty draft at an address nobody else can then take. No plugin is written before
  * the first publication, so no public route can show it. Whether the account may is asked before.
@@ -443,7 +459,7 @@ export function editorRoutes(db: Database, accounts: AccountVerifier, uploaders 
   app.get("/", async (c) => {
     requests.check(clientIp(c));
     const did = await accounts.verify(c.req.header("authorization"), ACCOUNT_METHODS.editorOwnCourses);
-    return c.json({ mayStart: await mayStart(did), unpublished: await unpublished(db, did) } satisfies OwnCoursesResponse);
+    return c.json({ mayStart: await mayStart(did), unpublished: await unpublished(db, did), published: await publishedCourses(db, did, c.req.header(LEARNER_SESSION_HEADER)) } satisfies OwnCoursesResponse);
   });
   app.post("/", async (c) => {
     requests.check(clientIp(c));

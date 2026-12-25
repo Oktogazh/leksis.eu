@@ -15,6 +15,7 @@ import { Hono } from "hono";
 import { AccountError, type AccountVerifier } from "../account/verify";
 import { loadCorpusDir } from "../corpus/format";
 import { writeCorpus } from "../corpus/import";
+import { ensureCorpusCollections } from "../corpus/schema";
 import { accountChanged } from "../leaderboards/members";
 import { learnRoutes } from "../learning/routes";
 import { ensureLearningCollections } from "../learning/schema";
@@ -40,13 +41,13 @@ const lines = (rows: LearnerRow[], lessons = ["1", "2", "3"], numbers = numberPe
 
 test("the devices of an account are one person: the furthest lesson, the latest day, the level last played", () => {
   assert.deepEqual(lines([
-    row("a", { did: ANA, named: ANA, course: progress({ "3": 5 }), language: level(520, 4) }),
+    row("a", { did: ANA, course: progress({ "3": 5 }), language: level(520, 4) }),
     row("b", { did: ANA, course: progress({ "1": 9 }), language: level(611.6, 22) }),
   ]), [{ did: ANA, reached: 3, day: "2026-12-22", rating: 612 }]);
 });
 
-test("without a name: a number, a rounded level, and nothing that leads to the account or the session", () => {
-  const all = lines([row("secretA", { did: ANA, language: level(611.6, 22) }), row("secretB", { language: level(630, 3) })]);
+test("without an account, or with one not in use: a number, a rounded level, and nothing that leads to the account or the session", () => {
+  const all = lines([row("secretA", { did: ANA, away: true, language: level(611.6, 22) }), row("secretB", { language: level(630, 3) })]);
   assert.deepEqual(all.map((l) => Object.keys(l).sort()), [["day", "number", "rating", "reached"], ["day", "number", "rating", "reached"]]);
   assert.deepEqual(all.map((l) => [l.day, l.rating]), [["2026-12-22", 600], ["2026-12-03", 650]]);
   assert.doesNotMatch(JSON.stringify(all), /secret|did/);
@@ -66,7 +67,7 @@ test("a number stays, is never given twice, and goes for good with a name", () =
   assert.deepEqual([first.last, Object.values(first.numbers).sort()], [3, [1, 2, 3]]);
   assert.deepEqual(numberPeople(peopleOf([row("c"), row("b"), row("a")]), first), first);
   // `a` takes a name, `b` and `c` turn out to be one person, `d` is new.
-  const next = numberPeople(peopleOf([row("a", { named: ANA }), row("b", { did: BOB }), row("c", { did: BOB }), row("d")]), first);
+  const next = numberPeople(peopleOf([row("a", { did: ANA }), row("b", { did: BOB, away: true }), row("c", { did: BOB, away: true }), row("d")]), first);
   assert.deepEqual([next.last, Object.values(next.numbers).sort()], [4, [Math.min(first.numbers.b!, first.numbers.c!), 4].sort()]);
   // The name taken away: not the number it had.
   assert.equal(numberPeople(peopleOf([row("a")]), next).numbers.a, 5);
@@ -119,8 +120,6 @@ test("the learners of a course", { skip: !process.env.LEARNERS_TEST_DB }, async 
       languages: { [course.teaches]: level(523, 22) }, courses: { "lxc-learning": added }, ...more,
     });
   const link = (account: string, session: string) => call("PUT", "/learn/me/account", M.linkLearner, account, session);
-  const show = (account: string, session: string) => call("PUT", "/learn/me/name", M.showLearnerName, account, session);
-  const hide = (account: string) => call("DELETE", "/learn/me/name", M.hideLearnerName, account);
 
   await t.test("nobody yet", async () => {
     const r = await read(OWNER);
@@ -131,7 +130,7 @@ test("the learners of a course", { skip: !process.env.LEARNERS_TEST_DB }, async 
   });
 
   await t.test("the owner alone, and neither a browser's word nor another method's", async () => {
-    await learner("ana1", { named: ANA });
+    await learner("ana1", { did: ANA });
     for (const [who, status] of [[undefined, 401], [OTHER, 403], [ANA, 403]] as const) {
       const r = await read(who, "ana1");
       assert.equal(r.status, status);
@@ -141,7 +140,7 @@ test("the learners of a course", { skip: !process.env.LEARNERS_TEST_DB }, async 
     await learner("lent", { did: OWNER, board: OWNER, named: OWNER });
     assert.equal((await read(OTHER, "lent", `/editor/lxc-learning/learners?did=${OWNER}`)).status, 403);
     assert.equal((await read(undefined, "lent")).status, 401);
-    for (const method of [M.editorCourse, M.editorVersions, M.showLearnerName]) assert.equal((await call("GET", "/editor/lxc-learning/learners", method, OWNER)).status, 401);
+    for (const method of [M.editorCourse, M.editorVersions, M.linkLearner]) assert.equal((await call("GET", "/editor/lxc-learning/learners", method, OWNER)).status, 401);
     await db.query(aql`UPDATE "lxc-learning" WITH { ownerDID: ${OTHER} } IN plugins`);
     assert.equal((await read(OWNER)).status, 403, "no longer the owner");
     await db.query(aql`UPDATE "lxc-learning" WITH { ownerDID: ${OWNER} } IN plugins`);
@@ -155,27 +154,24 @@ test("the learners of a course", { skip: !process.env.LEARNERS_TEST_DB }, async 
     await db.query(aql`FOR l IN learners FILTER l._key IN ["own1", "own2", "own3", "own4", "lent", "ana1"] REMOVE l IN learners`);
   });
 
-  await t.test("a name only for those who agreed to that", async () => {
+  await t.test("the name of those who log in, a number for the others", async () => {
     await learner("ana1");
     await learner("ana2", {}, progress({ "3": 21 }));
     await learner("bob1");
-    await learner("cat1", { board: CAT });
-    await learner("left", {}, progress({ "1": 22 }, null));
-    // As every tab of v0.40.0 does: that is about votes.
-    for (const [who, s] of [[ANA, "ana1"], [ANA, "ana2"], [BOB, "bob1"]] as const) assert.equal((await link(who, s)).status, 200);
+    // Linked as before ADR-0032, and not opened since.
+    await learner("cat1", { board: CAT, named: CAT });
+    await learner("left", { did: OTHER }, progress({ "1": 22 }, null));
     assert.deepEqual(await names(), []);
-    assert.equal((await seen()).total, 3, "two devices of one account count once; who took the course off is not there");
+    assert.equal((await seen()).total, 4, "who took the course off is not there");
     for (const word of ["did:", "ana1", "bob1", "cat1", "523"]) assert.ok(!(await text()).includes(word), word);
     const before = await numbers();
     assert.deepEqual(await numbers(), before);
 
-    assert.equal((await call("PUT", "/learn/me/name", M.linkLearner, ANA, "ana1")).status, 401);
-    assert.equal((await call("PUT", "/learn/me/name", M.showLearnerName, ANA)).status, 401);
-    const view = (await (await show(ANA, "ana1")).json()) as LearnerView;
-    assert.deepEqual([view.named, view.did], [ANA, ANA]);
+    for (const s of ["ana1", "ana2"]) assert.equal((await link(ANA, s)).status, 200);
+    const view = (await (await link(ANA, "ana1")).json()) as LearnerView;
+    assert.deepEqual([view.did, "named" in view], [ANA, false]);
     const after = await seen();
-    assert.deepEqual(after.learners.filter((l) => "did" in l), [{ did: ANA, reached: 3, day: "2026-12-22", rating: 523 }]);
-    assert.ok(!(await text()).includes(BOB));
+    assert.deepEqual(after.learners.filter((l) => "did" in l), [{ did: ANA, reached: 3, day: "2026-12-22", rating: 523 }], "two devices of one account count once");
     assert.equal((await numbers()).length, 2);
     assert.ok((await numbers()).every((n) => before.includes(n)), "the others keep theirs");
   });
@@ -190,44 +186,34 @@ test("the learners of a course", { skip: !process.env.LEARNERS_TEST_DB }, async 
     }
     assert.equal(await ana(), 523);
     // Without a name too.
-    await db.collection("learners").save({ _key: "tablet", secretHash: "tablet", known: [], languages: {}, courses: {}, createdAt: at(1), did: BOB, hidden: [course.teaches] });
+    await db.collection("learners").save({ _key: "tablet", secretHash: "tablet", known: [], languages: {}, courses: {}, createdAt: at(1), did: CAT, hidden: [course.teaches] });
     assert.equal((await seen()).learners.filter((l) => l.rating === null).length, 1);
     await db.collection("learners").remove("tablet");
   });
 
-  await t.test("the name goes at once: refused, removed from the account, account closed, session lent", async () => {
+  await t.test("the name goes at once: account closed, session lent, data deleted", async () => {
     const known = await numbers();
-    assert.equal((await call("DELETE", "/learn/me/name", M.unlinkLearner, ANA)).status, 401);
-    assert.equal((await hide(BOB)).status, 200);
-    assert.deepEqual(await names(), [ANA], "another account's word changes nothing");
-    await hide(ANA);
-    assert.deepEqual(await names(), []);
-    assert.equal((await numbers()).filter((n) => !known.includes(n)).length, 1);
-    assert.ok(Math.max(...(await numbers())) > 3, "not the number she had before");
-
-    await show(ANA, "ana1");
-    assert.equal((await call("DELETE", "/learn/me/account", M.unlinkLearner, ANA)).status, 200);
-    assert.deepEqual(await names(), []);
-    // Named, and its votes not weighed: no `did` to find it by.
-    await show(ANA, "ana2");
-    assert.deepEqual(await names(), [ANA]);
-    await call("DELETE", "/learn/me/account", M.unlinkLearner, ANA);
-    assert.deepEqual(await names(), []);
-
-    for (const status of ["deleted", "deactivated", "takendown"]) {
-      await show(ANA, "ana1");
-      await accountChanged(db, ANA, { active: true });
-      assert.deepEqual(await names(), [ANA]);
+    for (const status of ["deactivated", "takendown", "deleted"]) {
+      await link(ANA, "ana1");
+      await link(ANA, "ana2");
+      assert.deepEqual(await names(), [ANA], status);
       await accountChanged(db, ANA, { active: false, status });
       assert.deepEqual(await names(), [], status);
+      assert.ok(Math.max(...(await numbers())) > Math.max(...known), "not a number that would tell whose it was");
       await accountChanged(db, ANA, { active: true });
-      assert.deepEqual(await names(), [], "asked again first");
+      assert.deepEqual(await names(), status === "deleted" ? [] : [ANA], status);
     }
+    await link(ANA, "ana1");
+    await link(BOB, "ana1");
+    assert.deepEqual(await names(), [BOB], "whose session it is now");
 
-    await show(ANA, "ana1");
-    const view = (await (await link(BOB, "ana1")).json()) as LearnerView;
-    assert.deepEqual([view.named, view.did], [null, BOB]);
-    assert.deepEqual(await names(), [], "neither the old name nor the new account's");
+    await ensureCorpusCollections(db);
+    await link(ANA, "ana2");
+    assert.deepEqual((await names()).sort(), [ANA, BOB].sort());
+    const { total } = await seen();
+    assert.equal((await call("DELETE", "/learn/me/data", M.deleteLearnerData, ANA)).status, 200);
+    assert.deepEqual(await names(), [BOB]);
+    assert.equal((await seen()).total, total - 1);
   });
 
   await t.test("many learners: everybody counted, the latest sent, numbers all different, two readers agree", async () => {
@@ -235,7 +221,7 @@ test("the learners of a course", { skip: !process.env.LEARNERS_TEST_DB }, async 
     const [one, two] = await Promise.all([seen(), seen()]);
     assert.deepEqual(one, two);
     assert.deepEqual([one.total > 1500, one.learners.length], [true, COURSE_LEARNERS.rows]);
-    assert.equal(new Set(await numbers()).size, COURSE_LEARNERS.rows);
+    assert.equal(new Set(await numbers()).size, COURSE_LEARNERS.rows - (await names()).length);
     assert.ok(one.learners[0]!.day >= one.learners.at(-1)!.day);
     const q = { plugin: "lxc-learning", teaches: course.teaches, lessons: ["1"], owner: OWNER };
     assert.equal((await courseLearners(db, q, NOW)).week, one.total - 1500);

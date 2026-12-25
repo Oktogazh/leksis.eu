@@ -1,5 +1,5 @@
 // The leaderboards (ADR-0030) in the whole app rendered by jsdom, in English and in French: the lists, one's own row,
-// and above all the choice to appear, which nothing makes for anybody.
+// and who is in them: everybody with an account (ADR-0032).
 // Layout, and the row that stays in view while one scrolls, need a browser.
 import { readFileSync, rmSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -23,25 +23,28 @@ const HANDLES: Record<string, string | null> = { [BOB]: LONG, [CAT]: null };
 
 // ---- the server --------------------------------------------------------------------------------
 
-let members: Set<string>;
+/** This browser's session is known to be ANA's. */
+let linked: boolean;
 let rows: LeaderboardRow[];
 let mine: Partial<Record<Leaderboard, OwnPlace>>;
 /** The calls to `/leaderboards…`: verb, path, what they carry. */
 let asked: { verb: string; path: string; q: URLSearchParams; word: string | null; session: string | null }[];
-let down: "" | "all" | "own" | "lost answer" = "";
+let down: "" | "all" | "own" = "";
 
 function answer(verb: string, path: string, q: URLSearchParams, word: string | null): unknown {
-  if (path === "/learn/me") return { learner: "l1", did: null, known: [], hidden: [], languages: {}, courses: {} };
+  if (path === "/learn/me") return { learner: "l1", did: linked ? ANA : null, known: [], hidden: [], languages: {}, courses: {} };
+  if (path === "/learn/me/account") {
+    linked = true;
+    return answer("GET", "/learn/me", q, word);
+  }
   if (path === "/learn/sessions") return { learner: "l1", secret: "s1" };
   if (path === "/leaderboards") {
-    const listed = rows.filter((r) => r.did !== ANA || members.has(ANA));
+    const listed = rows.filter((r) => r.did !== ANA || linked);
     return { list: q.get("list"), period: q.get("period"), language: q.get("language"), from: q.get("period") === "all" ? null : "2026-12-01T00:00:00.000Z", rows: listed };
   }
   if (path !== "/leaderboards/me") return undefined;
-  if (verb === "PUT") return members.add(ANA) && {};
-  if (verb === "DELETE") return members.delete(ANA), {};
   const places = Object.fromEntries((word ? LEADERBOARDS : EXERCISE_BOARDS).map((l) => [l, mine[l] ?? { rank: null, why: "none", exercises: 0 }]));
-  return { listed: word ? members.has(ANA) : null, places };
+  return { listed: word ? linked : null, places };
 }
 
 // ---- the page ----------------------------------------------------------------------------------
@@ -86,10 +89,6 @@ before(async () => {
     if (path.startsWith("/leaderboards")) {
       asked.push({ verb, path, q: url.searchParams, word, session: headers.get("x-learner-session") });
       if (down === "all" || (down === "own" && path.endsWith("/me"))) throw new TypeError("fetch failed");
-      if (down === "lost answer" && verb !== "GET") {
-        answer(verb, path, url.searchParams, word);
-        throw new TypeError("fetch failed");
-      }
     }
     return json(answer(verb, path, url.searchParams, word));
   }) as typeof fetch;
@@ -119,7 +118,7 @@ after(async () => {
 });
 beforeEach(() => {
   down = "";
-  members = new Set([BOB, CAT]);
+  linked = true;
   asked = [];
   rows = [
     { did: BOB, rank: 1, value: 1482, exercises: 312, language: "br" },
@@ -159,74 +158,50 @@ function button(text: string, within: Element = main()): HTMLElement {
 const table = () => [...main().querySelectorAll("ol > li")].map((li) => [...li.firstElementChild!.children].map((x) => x.textContent!));
 const ownRow = () => main().querySelector<HTMLElement>("li[aria-current]");
 const said = () => main().textContent!;
-const joins = () => asked.filter((a) => a.verb !== "GET").map((a) => [a.verb, a.word]);
 
 for (const language of LANGUAGES) {
   const number = (n: number) => new Intl.NumberFormat(language).format(n);
   const exercises = (n: number) => say(language, `boards.exercises_${n === 1 ? "one" : "other"}`, { n });
 
-  test(`${language}: looking never makes anybody appear, and one's place is one's own`, async () => {
+  test(`${language}: with an account one is in the lists, without having asked`, async () => {
     await open("/leaderboards", language);
     // The first of one's languages, fill the gap, this month.
     assert.deepEqual(asked.filter((a) => a.path === "/leaderboards").at(-1)!.q.toString(), "list=gap&period=month&language=br");
-    const you = say(language, "boards.you");
     assert.deepEqual(table(), [
       ["1", `${LONG}${exercises(312)}`, number(1482)],
+      ["2", `${say(language, "boards.you")}${exercises(1)}`, number(1377)],
       ["2", `${say(language, "choosing.someone")}${exercises(96)}`, number(1377)],
-      ["2", `${you}${say(language, "boards.onlyYou")}${exercises(1)}`, number(1377)],
     ]);
     assert.ok(ownRow()!.className.includes("sticky"));
-    assert.ok(said().includes(say(language, "boards.ask.public")), "what becomes public is said before the button");
-    // Every list, period and language, and the way back: still nothing asked.
-    for (const list of LEADERBOARDS) await open(`/leaderboards?l=br&list=${list}&period=week`, language);
     await click(button(say(language, "boards.all")));
     assert.match(at(), /l=\*/);
     assert.equal(asked.at(-1)!.q.get("language"), null);
-    assert.deepEqual(joins(), []);
-    assert.ok(!members.has(ANA));
+    assert.ok(asked.every((a) => a.verb === "GET"));
     for (const a of asked.filter((x) => x.path.endsWith("/me"))) assert.equal(a.word, `Bearer ${ACCOUNT_METHODS.getOwnPlaces}`);
     for (const a of asked.filter((x) => !x.path.endsWith("/me"))) assert.deepEqual([a.word, a.session], [null, null], "a list is asked for without saying who asks");
   });
 
-  test(`${language}: one press to appear, one press to stop`, async () => {
+  test(`${language}: just logged in, one's row takes its place once the session is linked`, async () => {
+    linked = false;
+    await open("/", language);
     await open("/leaderboards?l=br&list=gap&period=week", language);
-    await click(button(say(language, "boards.ask.agree")));
-    assert.deepEqual(joins(), [["PUT", `Bearer ${ACCOUNT_METHODS.joinLeaderboards}`]]);
-    assert.ok(said().includes(say(language, "boards.listed.title")));
-    assert.equal(doc().activeElement!.getAttribute("aria-labelledby"), "appearing");
-    // Now where it belongs, once.
+    await wait(200);
+    assert.ok(linked);
     assert.deepEqual(table().map(([rank, who]) => [rank, who!.startsWith(say(language, "boards.you"))]), [["1", false], ["2", true], ["2", false]]);
-    assert.ok(!said().includes(say(language, "boards.onlyYou")));
-    await click(button(say(language, "boards.listed.stop")));
-    assert.deepEqual(joins().at(-1), ["DELETE", `Bearer ${ACCOUNT_METHODS.leaveLeaderboards}`]);
-    assert.ok(!members.has(ANA));
-    assert.ok(said().includes(say(language, "boards.ask.title")));
-    assert.ok(ownRow()!.textContent!.includes(say(language, "boards.onlyYou")));
   });
 
-  test(`${language}: without an answer, nothing is taken for granted`, async () => {
+  test(`${language}: no connection`, async () => {
+    down = "all";
     await open("/leaderboards?l=br&list=gap&period=week", language);
-    await click(button(say(language, "boards.ask.agree")));
-    down = "all";
-    await click(button(say(language, "boards.listed.stop")));
-    assert.ok(said().includes(say(language, "boards.listed.failed")));
-    assert.ok(members.has(ANA));
-    // The request arrived, its answer did not: the next reading tells.
-    down = "lost answer";
-    await click(button(say(language, "boards.listed.stop")));
-    assert.ok(!members.has(ANA));
-    assert.ok(said().includes(say(language, "boards.ask.title")));
-    assert.ok(!main().querySelector("[role=alert]"));
-    down = "all";
-    await click(button(say(language, "boards.ask.agree")));
-    assert.ok(said().includes(say(language, "boards.ask.failed")));
+    assert.ok(main().querySelector("[role=alert]"));
     down = "own";
     await click(button(say(language, "learn.retry")));
     assert.ok(said().includes(say(language, "boards.ownFailed")));
-    assert.equal(table().length, 2, "the list shows without one's own place");
+    assert.equal(table().length, 3, "the list shows without one's own place");
   });
 
   test(`${language}: why one has no place, and what the lists cannot know`, async () => {
+    rows = rows.filter((r) => r.did !== ANA);
     await open("/leaderboards?l=br&list=progress&period=month", language);
     assert.ok(ownRow()!.textContent!.includes(say(language, "boards.why.few", { done: 7, needed: 20 })));
     assert.equal(table()[0]![2], `+${number(1482)}`);
@@ -247,11 +222,12 @@ for (const language of LANGUAGES) {
     session(NOBODY);
     dom.window.localStorage.clear();
     await open("/leaderboards?l=br&list=votes&period=week", language);
-    assert.equal(table().length, 3);
     await click(button(say(language, "boards.loginPlace")));
-    assert.ok(doc().querySelector("[role=dialog]"), "the login is offered");
-    assert.ok(![...main().querySelectorAll("button")].some((b) => b.textContent === say(language, "boards.ask.agree")));
-    assert.deepEqual(joins(), []);
+    const login = doc().querySelector("[role=dialog]")!;
+    assert.ok(login.textContent!.includes(say(language, "auth.public")), "what becomes public is said before logging in");
+    assert.equal(login.querySelector("a[target=_blank]")!.getAttribute("href"), "/docs/privacy");
+    await open("/leaderboards?l=br&list=gap&period=week", language);
+    assert.ok(ownRow()!.textContent!.includes(say(language, "boards.loginAppear")));
     assert.ok(asked.every((a) => a.word === null));
   });
 

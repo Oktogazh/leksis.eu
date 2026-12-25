@@ -15,6 +15,7 @@ import corpusFormat from "./corpus-format.md?raw";
 import exerciseSettings from "./exercise-settings.md?raw";
 import plugins from "./plugins.md?raw";
 import buildingACourse from "./building-a-course.md?raw";
+import privacy from "./privacy.md?raw";
 
 export interface DocPage {
   /** Its address, and the key of its title in the interface's language (`docs.titles`). */
@@ -42,6 +43,7 @@ export const DOC_PAGES: DocPage[] = [
   page("exercise-settings", exerciseSettings),
   page("plugins", plugins),
   page("building-a-course", buildingACourse),
+  page("privacy", privacy),
 ];
 
 /** The pages of a language, by slug. */

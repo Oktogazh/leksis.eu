@@ -294,7 +294,7 @@ test("rounds through the routes, on a small and a large corpus", { skip: !proces
     } } as unknown as AccountVerifier;
     const own = learnRoutes(db, { unlimited: true, accounts });
     const { secret, learner } = await call<LearnerSessionResponse>("", "POST", "/sessions");
-    const ask = async (verb: string, did?: string, as: string | null = secret, method: string = verb === "PUT" ? ACCOUNT_METHODS.linkLearner : ACCOUNT_METHODS.unlinkLearner) =>
+    const ask = async (verb: string, did?: string, as: string | null = secret, method: string = ACCOUNT_METHODS.linkLearner) =>
       own.request("/me/account", { method: verb, headers: { ...(as && { [LEARNER_SESSION_HEADER]: as }), ...(did && { authorization: `${method} ${did}` }) } });
     const query: Parameters<typeof levelOf>[0] = async <T,>(q: Parameters<Parameters<typeof levelOf>[0]>[0]) => (await db.query<T>(q)).all();
     const level = (did: string) => levelOf(query, did, "fr");
@@ -310,45 +310,22 @@ test("rounds through the routes, on a small and a large corpus", { skip: !proces
     assert.deepEqual([await level(ana), await level(bob)], [null, null]);
     const [st] = await query<{ unconfirmed: number; rating: { r: number }; plays: number }>(aql`RETURN DOCUMENT("learners", ${learner}).languages.fr`);
     assert.deepEqual([st!.unconfirmed, st!.rating.r, st!.plays], [S.confirmRounds, 640.4, 40], "the level itself is kept");
-    // Detached, on every device, and it does not come back settled either.
-    await db.collection("learners").update(learner, { languages: { fr: { unconfirmed: 0 } } });
-    assert.equal(await level(bob), 640);
-    const other = await call<LearnerSessionResponse>("", "POST", "/sessions");
-    await ask("PUT", bob, other.secret);
-    // The account's word, and nothing less: neither a session's secret alone nor a word given for something else.
-    assert.equal((await ask("DELETE", undefined, other.secret)).status, 401);
-    assert.equal((await ask("DELETE", bob, other.secret, ACCOUNT_METHODS.linkLearner)).status, 401);
-    await ask("DELETE", ana, other.secret);
-    assert.equal(await level(bob), 640, "another account's word changes nothing");
-    // From a browser that holds none of its sessions.
-    assert.equal((await ask("DELETE", bob, null)).status, 200);
-    assert.equal(await level(bob), null);
-    const attached = async () => (await query<string>(aql`FOR l IN learners FILTER l.did IN ${[ana, bob]} RETURN l._key`)).length;
-    assert.equal(await attached(), 0, "every session of the account");
-    assert.equal((await ask("DELETE", bob, null)).status, 200, "again: nothing left to do");
-    await ask("PUT", ana);
-    assert.equal(await level(ana), null);
-    // "My votes weigh 1": the levels stay as settled for the account itself, and cannot be lent meanwhile.
+    // Settled for Bob, then back to Ana: the same again.
     const settle = () => db.collection("learners").update(learner, { languages: { fr: { unconfirmed: 0 } } });
     await settle();
-    const stop = async (did?: string, method: string = ACCOUNT_METHODS.stopWeighing) =>
-      (await own.request("/me/weight", { method: "DELETE", headers: did ? { authorization: `${method} ${did}` } : { [LEARNER_SESSION_HEADER]: secret } })).status;
-    assert.deepEqual([await stop(), await stop(ana, ACCOUNT_METHODS.unlinkLearner), await stop(bob), await level(ana)], [401, 401, 200, 640], "the account's own word, for that");
-    await db.collection("learners").update(learner, { named: ana, board: ana });
-    assert.deepEqual([await stop(ana), await level(ana), await attached()], [200, null, 0]);
-    const [left] = await query<string[]>(aql`FOR l IN learners FILTER l._key == ${learner} RETURN [l.named, l.board]`);
-    assert.deepEqual(left, [ana, ana], "its name and the leaderboards are other agreements");
+    assert.equal(await level(bob), 640);
     await ask("PUT", ana);
-    assert.equal(await level(ana), 640, "agreed to again");
-    await stop(ana);
-    await ask("PUT", bob);
-    assert.equal(await level(bob), null, "lent");
-    await ask("PUT", ana);
-    await settle();
-    await stop(ana);
-    await ask("DELETE", ana, null);
-    await ask("PUT", bob);
-    assert.equal(await level(bob), null, "nor after everything was removed");
+    assert.deepEqual([await level(ana), await level(bob)], [null, null]);
+    // A session that had left an account before ADR-0032: that one takes it back as it was, another one does not.
+    for (const [who, r] of [[ana, 640], [bob, null]] as const) {
+      await settle();
+      await db.collection("learners").update(learner, { did: null, leftAccount: ana, named: ana, board: ana });
+      assert.equal(await level(who), null);
+      await ask("PUT", who);
+      assert.equal(await level(who), r);
+      const [old] = await query<unknown[]>(aql`FOR l IN learners FILTER l._key == ${learner} RETURN [l.did, l.leftAccount, l.named, l.board]`);
+      assert.deepEqual(old, [who, null, null, null], "one link is left");
+    }
     assert.equal((await app.request("/me/account", { method: "PUT", headers: { [LEARNER_SESSION_HEADER]: secret } })).status, 404, "without a verifier, no such route");
   });
 });

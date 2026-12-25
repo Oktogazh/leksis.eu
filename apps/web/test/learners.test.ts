@@ -1,5 +1,4 @@
-// Who follows a course (ADR-0031) in the whole app rendered by jsdom, in English and in French: the page of the owner,
-// and the question put to those who agreed to save their progress before it spoke of names.
+// Who follows a course (ADR-0031) in the whole app rendered by jsdom, in English and in French: the page of the owner.
 // Layout needs a browser.
 import { readFileSync, rmSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -7,7 +6,7 @@ import { after, before, beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { JSDOM } from "jsdom";
 import { build } from "vite";
-import { ACCOUNT_METHODS, LEKSIS_PROGRESS_COLLECTION, NO_PROGRESS, type CourseLearner, type CourseLearnersResponse } from "@leksis/types";
+import { ACCOUNT_METHODS, NO_PROGRESS, type CourseLearner, type CourseLearnersResponse } from "@leksis/types";
 import en from "../src/i18n/locales/en.json";
 
 const web = fileURLToPath(new URL("..", import.meta.url));
@@ -26,15 +25,12 @@ const PATH = "/plugins/br-course/learners";
 let list: CourseLearner[];
 let total: number;
 let status: number;
-let named: string | null;
-let courses: Record<string, unknown>;
 let asked: { verb: string; path: string; word: string | null; session: string | null }[];
 
-const me = () => ({ learner: "l1", did: ANA, named, known: [], hidden: [], languages: {}, courses });
+const me = () => ({ learner: "l1", did: ANA, known: [], hidden: [], languages: {}, courses: {} });
 function answer(verb: string, path: string): unknown {
   if (path === "/learn/sessions") return { learner: "l1", secret: "s1" };
   if (path === "/learn/me/progress") return { me: me(), progress: NO_PROGRESS };
-  if (path === "/learn/me/name") named = verb === "PUT" ? ANA : null;
   if (path.startsWith("/learn/me")) return me();
   if (path === "/editor/br-course/learners") return { pluginTitle: "Le breton en 3 mois", lessons: 9, today: "2026-12-24", total, week: Math.min(total, 2), learners: list } satisfies CourseLearnersResponse;
   return undefined;
@@ -52,16 +48,14 @@ type Page = {
 let page: Page;
 let dom: JSDOM;
 let root: ReturnType<Page["createRoot"]> | undefined;
-/** The progress is saved on the account already. */
 const agent = { com: { atproto: {
   server: { getServiceAuth: async ({ lxm }: { lxm: string }) => ({ data: { token: lxm } }) },
   repo: {
-    getRecord: async ({ collection }: { collection: string }) => (collection === LEKSIS_PROGRESS_COLLECTION && saved ? { data: { cid: "c1", value: saved } } : Promise.reject(Object.assign(new Error("none"), { error: "RecordNotFound" }))),
+    getRecord: async () => Promise.reject(Object.assign(new Error("none"), { error: "RecordNotFound" })),
     putRecord: async () => ({ data: { cid: "c2" } }),
     listRecords: async () => ({ data: { records: [] } }),
   },
 } } };
-let saved: Record<string, unknown> | null = null;
 const CONNECTED = { status: "connected", did: ANA, handle: "ana.test", agent, profile: { interfaceLanguage: "en", languages: ["br"] } };
 const NOBODY = { status: "disconnected", did: null, handle: null, agent: null, profile: null, loggedOut: true };
 const session = (s: unknown) => Object.defineProperty(globalThis, "testSession", { value: s, configurable: true });
@@ -113,7 +107,7 @@ after(async () => {
   dom.window.close();
 });
 beforeEach(() => {
-  [asked, status, saved, named, courses] = [[], 200, null, null, {}];
+  [asked, status] = [[], 200];
   list = [
     { did: BOB, reached: 7, day: "2026-12-24", rating: 1120 },
     { did: CAT, reached: 4, day: "2026-12-23", rating: 980 },
@@ -145,7 +139,6 @@ async function press(text: string) {
   await page.act(async () => void el.dispatchEvent(new dom.window.MouseEvent("click", { bubbles: true, cancelable: true })));
   await wait();
 }
-const names = () => asked.filter((a) => a.path === "/learn/me/name").map((a) => [a.verb, a.word, a.session]);
 
 for (const language of ["en", "fr"] as const) {
   const number = (n: number) => new Intl.NumberFormat(language).format(n);
@@ -157,6 +150,7 @@ for (const language of ["en", "fr"] as const) {
     assert.deepEqual([call.verb, call.word], ["GET", `Bearer ${ACCOUNT_METHODS.editorLearners}`]);
     assert.equal(doc().title, `${say(language, "learners.title")} · Leksis`);
     assert.ok(said().includes("Le breton en 3 mois"));
+    assert.ok(said().includes(say(language, "learners.about")));
     assert.ok(said().includes(`${say(language, "learners.count_other", { count: 3 })} · ${say(language, "learners.week", { n: 2 })}`));
     const day = new Intl.DateTimeFormat(language, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date("2025-12-20"));
     const rating = (n: number) => `${say(language, "learners.rating")} ${number(n)}`;
@@ -202,44 +196,5 @@ for (const language of ["en", "fr"] as const) {
     await open(PATH, language);
     assert.ok(find(say(language, "auth.logIn")));
     assert.ok(!asked.some((a) => a.path.startsWith("/editor")));
-  });
-
-  test(`${language}: progress saved before: asked about the name once a course is followed, and it can be hidden again`, async () => {
-    dom.window.localStorage.clear();
-    saved = { $type: LEKSIS_PROGRESS_COLLECTION, ...NO_PROGRESS, createdAt: "2026-12-23T00:00:00.000Z" };
-    dom.window.localStorage.setItem("leksis.practice.v1", JSON.stringify({ unsaved: {}, last: ANA, accounts: { [ANA]: { choice: "agreed", progress: "agreed", weighing: "agreed", progressSaved: true, saved: {} } } }));
-    await open("/progress", language);
-    assert.ok(!said().includes(say(language, "practice.askName.title")), "no course: nothing to ask");
-    courses = { "br-course": { addedAt: "2026-12-20T00:00:00.000Z", dismissedOn: null, lastLesson: null, lastOpenedAt: null, lessons: {} } };
-    await open("/progress", language);
-    for (const key of ["title", "text", "public"]) assert.ok(said().includes(say(language, `practice.askName.${key}`)), key);
-    assert.deepEqual(names(), [], "nothing before the answer");
-    await press(say(language, "practice.askName.agree"));
-    assert.deepEqual(names().map(([verb, word, s]) => [verb, word, !!s]), [["PUT", `Bearer ${ACCOUNT_METHODS.showLearnerName}`, true]]);
-    assert.ok(!said().includes(say(language, "practice.askName.title")));
-    await press(say(language, "practice.place.hideName"));
-    assert.deepEqual(names().at(-1)!.slice(0, 2), ["DELETE", `Bearer ${ACCOUNT_METHODS.hideLearnerName}`]);
-    assert.equal(named, null);
-    assert.ok(find(say(language, "practice.place.showName")));
-  });
-
-  test(`${language}: votes weigh 1 again without removing anything from the account`, async () => {
-    dom.window.localStorage.clear();
-    saved = { $type: LEKSIS_PROGRESS_COLLECTION, ...NO_PROGRESS, createdAt: "2026-12-23T00:00:00.000Z" };
-    dom.window.localStorage.setItem("leksis.practice.v1", JSON.stringify({ unsaved: {}, last: ANA, accounts: { [ANA]: { choice: "agreed", progress: "agreed", weighing: "agreed", naming: "refused", progressSaved: true, saved: {} } } }));
-    await open("/progress", language);
-    assert.ok(!find(say(language, "practice.place.weigh")));
-    await press(say(language, "practice.place.weighOne"));
-    assert.deepEqual(asked.filter((a) => a.verb === "DELETE").map((a) => [a.path, a.word]), [["/learn/me/weight", `Bearer ${ACCOUNT_METHODS.stopWeighing}`]]);
-    assert.ok(find(say(language, "practice.place.weigh")) && find(say(language, "practice.place.withdraw")));
-    assert.ok(saved, "the record stays");
-  });
-
-  test(`${language}: the first notice says it before anything is saved`, async () => {
-    dom.window.localStorage.clear();
-    await open("/progress", language);
-    assert.ok(said().includes(say(language, "practice.ask.owners")));
-    assert.ok(say(language, "practice.place.withdrawConfirm").length > 0);
-    assert.deepEqual(names(), []);
   });
 }

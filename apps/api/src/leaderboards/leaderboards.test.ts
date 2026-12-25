@@ -77,8 +77,8 @@ test("the leaderboards", { skip: !process.env.LEADERBOARDS_TEST_DB }, async (t) 
     assert.equal(r.status, 200, await r.clone().text());
     return (await r.json()) as OwnPlacesResponse;
   };
-  const join = async (who: Who) => assert.equal((await call("PUT", "/leaderboards/me", ACCOUNT_METHODS.joinLeaderboards, who)).status, 200);
-  const leave = async (who: Who) => assert.equal((await call("DELETE", "/leaderboards/me", ACCOUNT_METHODS.leaveLeaderboards, who)).status, 200);
+  /** As the app does each time it opens with somebody logged in. */
+  const join = async (who: Who) => assert.equal((await call("PUT", "/learn/me/account", ACCOUNT_METHODS.linkLearner, who)).status, 200);
   /** Everything a stranger can read. */
   const everything = async () => {
     const all: string[] = [];
@@ -99,9 +99,8 @@ test("the leaderboards", { skip: !process.env.LEADERBOARDS_TEST_DB }, async (t) 
   const learner = (key: string, languages: object, more: object = {}) =>
     db.collection("learners").save({ _key: key, secretHash: createHash("sha256").update(key).digest("hex"), did: null, languages, known: [], createdAt: LAST_MONTH, ...more });
 
-  // Bob saved his progress and agreed that his votes weigh by it: that is no agreement to appear.
   await learner("ana1", { br: level(700.4), fr: level(300) });
-  await learner("bob1", { br: level(900) }, { did: BOB });
+  await learner("bob1", { br: level(900) });
   await learner("cat1", { br: level(700.2) });
   await learner("dan1", { br: level(500) });
   await learner("nobody", { br: level(800) });
@@ -132,25 +131,21 @@ test("the leaderboards", { skip: !process.env.LEADERBOARDS_TEST_DB }, async (t) 
   await record(BOB, "vote", "open", 1, "a");
   await db.collection("contributions").save({ _key: "gone", uri: "x", did: ANA, at: Date.parse(THIS_WEEK), removed: true });
 
-  await t.test("nobody is listed before asking for it, whatever else they agreed to", async () => {
+  await t.test("nobody is listed who never logged in, whatever they are told of their own place", async () => {
     for (const list of LEADERBOARDS) for (const period of LEADERBOARD_PERIODS) for (const language of ["br", null]) assert.deepEqual((await board(list, period, language)).rows, []);
-    // Reading one's own place, logged in, from the browser one plays in, lists nobody and leaves no mark.
+    // Reading one's own place lists nobody and links nothing.
     for (const who of [ANA, BOB]) assert.equal((await own({ account: who, session: who === ANA ? "ana1" : "bob1" })).listed, false);
     assert.doesNotMatch(await everything(), /did:/);
-    assert.equal((await (await db.query(aql`FOR l IN learners FILTER l.board != null RETURN 1`)).all()).length, 0);
-    assert.equal((await db.collection("leaderboardMembers").count()).count, 0);
+    assert.equal((await (await db.query(aql`FOR l IN learners FILTER l.did != null RETURN 1`)).all()).length, 0);
   });
 
-  await t.test("asking needs the account's own word, for that very thing", async () => {
-    assert.equal((await call("PUT", "/leaderboards/me", "", { session: "bob1" })).status, 401, "a session alone");
-    assert.equal((await call("PUT", "/leaderboards/me", ACCOUNT_METHODS.linkLearner, { account: BOB })).status, 401, "the word given for votes");
-    assert.equal((await call("PUT", "/leaderboards/me", ACCOUNT_METHODS.getOwnPlaces, { account: BOB })).status, 401, "the word given to read one's place");
-    assert.equal((await call("PUT", "/learn/me/account", ACCOUNT_METHODS.linkLearner, { account: DAN, session: "dan1" })).status, 200);
-    assert.equal((await call("PUT", "/learn/me/account", ACCOUNT_METHODS.linkLearner, { account: BOB, session: "bob1" })).status, 200);
-    assert.doesNotMatch(await everything(), /did:/, "votes that weigh by one's level are another agreement");
+  await t.test("being listed takes the account's own word, for that very thing", async () => {
+    assert.equal((await call("PUT", "/learn/me/account", "", { session: "bob1" })).status, 401, "a session alone");
+    assert.equal((await call("PUT", "/learn/me/account", ACCOUNT_METHODS.getOwnPlaces, { account: BOB, session: "bob1" })).status, 401, "the word given to read one's place");
+    assert.doesNotMatch(await everything(), /did:/);
   });
 
-  await t.test("whoever asked is listed, alone, and the others leave no trace", async () => {
+  await t.test("whoever logged in is listed, and the others leave no trace", async () => {
     await join({ account: ANA, session: "ana1" });
     await join({ account: ANA, session: "ana1" });
     const { rows, from } = await board("rating");
@@ -241,25 +236,19 @@ test("the leaderboards", { skip: !process.env.LEADERBOARDS_TEST_DB }, async (t) 
     assert.equal((await shown("rating"))[0]![1], ANA);
   });
 
-  await t.test("hidden on a device linked in any way, a language is in no list, even once that link is taken back", async () => {
+  await t.test("hidden on any device of the account, a language is in no list, also on one linked before ADR-0032 and not opened since", async () => {
     const ana = async () => [(await shown("rating")).some(([, who]) => who === ANA), (await own({ account: ANA, session: "ana1" })).places.rating?.rank];
-    for (const link of ["did", "named", "leftAccount"]) {
-      // It never opened the leaderboards, and its exercises do not count.
+    for (const link of ["named", "board", "leftAccount"]) {
+      // Its exercises do not count until it is opened again.
       await learner("phone", { br: level(990) }, { [link]: ANA, hidden: ["br"] });
       assert.equal((await ana())[0], false, link);
       assert.deepEqual((await own({ account: ANA, session: "ana1" })).places.rating, { rank: 1, value: 700, exercises: 30, language: "br", hidden: true }, link);
       await db.collection("learners").remove("phone");
       assert.equal((await ana())[0], true, link);
     }
-    await learner("phone", { br: level(990) }, { hidden: ["br"] });
+    await learner("phone", { br: level(300, { lastPlayedAt: LAST_MONTH }) }, { hidden: ["br"] });
     assert.equal((await ana())[0], true, "a device linked in no way is unknown");
-    const say = async (verb: string, path: string, method: string) => assert.equal((await call(verb, path, method, { account: ANA, session: "phone" })).status, 200);
-    await say("PUT", "/learn/me/account", ACCOUNT_METHODS.linkLearner);
-    assert.equal((await ana())[0], false);
-    await say("DELETE", "/learn/me/weight", ACCOUNT_METHODS.stopWeighing);
-    assert.equal((await ana())[0], false, "votes that weigh 1 show nothing that was hidden");
-    await say("PUT", "/learn/me/name", ACCOUNT_METHODS.showLearnerName);
-    await say("DELETE", "/learn/me/name", ACCOUNT_METHODS.hideLearnerName);
+    await join({ account: ANA, session: "phone" });
     assert.equal((await ana())[0], false);
     // Shown again there.
     await db.collection("learners").update("phone", { hidden: [] });
@@ -270,42 +259,49 @@ test("the leaderboards", { skip: !process.env.LEADERBOARDS_TEST_DB }, async (t) 
     await db.collection("learners").remove("phone");
   });
 
-  await t.test("another browser of the account counts once the page is opened there, and for one account", async () => {
+  await t.test("another browser of the account counts once it is opened, and for one account", async () => {
     await learner("ana2", { br: level(650, { lastPlayedAt: "2026-12-23T09:00:00.000Z" }) });
     await plays("ana2", "br", THIS_WEEK, 10, 600, 650);
     assert.deepEqual((await shown("exercises"))[0], [1, ANA, 30]);
-    assert.deepEqual((await own({ account: ANA, session: "ana2" })).places.exercises, { rank: 1, value: 40, exercises: 40, language: "br" });
-    assert.deepEqual((await shown("exercises"))[0], [1, ANA, 40]);
+    assert.deepEqual((await own({ account: ANA, session: "ana2" })).places.exercises, { rank: 1, value: 30, exercises: 30, language: "br" }, "not before");
+    await join({ account: ANA, session: "ana2" });
+    assert.deepEqual((await shown("exercises"))[0], [1, ANA, 40], "counted again at once");
     // The level is the one of the browser last played on.
     assert.deepEqual((await shown("rating"))[0], [1, CAT, 700]);
-    // Lent to Dan, it is no longer Ana's.
-    await own({ account: DAN, session: "ana2" });
-    app = restart();
+    // Lent to Dan, it is no longer Ana's, and its level is to be confirmed.
+    await join({ account: DAN, session: "ana2" });
     assert.deepEqual(await shown("exercises"), [[1, DAN, 40], [2, ANA, 30], [3, CAT, 19]]);
     await db.collection("learners").remove("ana2");
     app = restart();
   });
 
-  await t.test("leaving takes effect at once, on every device, and nothing brings one back", async () => {
-    assert.ok((await everything()).includes(CAT));
-    await leave({ account: CAT });
+  await t.test("\"Delete my Leksis data\": nothing is left of the account, and the others lose nothing", async () => {
+    // One device linked as before ADR-0032, and one that Dan has now.
+    await learner("cat2", { br: level(400) }, { board: CAT });
+    await learner("cat3", { br: level(400) }, { did: DAN, leftAccount: CAT });
+    await plays("cat2", "br", THIS_WEEK, 3, 400, 400);
+    await db.collection("leaderboardMembers").save({ _key: createHash("sha256").update(CAT).digest("hex").slice(0, 32), did: CAT, since: LAST_MONTH });
+    await db.collection("courseLearnerNumbers").save({ _key: "some-course", last: 3, numbers: { cat1: 1, cat2: 2, nobody: 3 } });
+    await db.collection("editions").saveAll([{ _key: "e1", corpus: "open", language: "br", addedBy: CAT }, { _key: "e2", corpus: "open", language: "fr", addedBy: ANA }]);
+    const total = async () => (await db.collection("attempts").count()).count;
+    const before = await total();
+    const erase = (who: Who, method: string = ACCOUNT_METHODS.deleteLearnerData) => call("DELETE", "/learn/me/data", method, who);
+    assert.equal((await erase({ session: "cat1" }, "")).status, 401, "a session alone");
+    assert.equal((await erase({ account: CAT }, ACCOUNT_METHODS.linkLearner)).status, 401, "a word given for something else");
+    assert.equal(await total(), before);
+    // From a browser that holds none of its sessions.
+    assert.equal((await erase({ account: CAT })).status, 200);
     assert.ok(!(await everything()).includes(CAT));
+    assert.equal(await total(), before - 19 - 3);
+    const left = async (q: ReturnType<typeof aql>) => (await db.query(q)).all();
+    assert.deepEqual(await left(aql`FOR l IN learners FILTER l._key IN ["cat1", "cat2", "cat3"] RETURN [l._key, l.did, l.leftAccount]`), [["cat3", DAN, null]]);
+    assert.deepEqual(await left(aql`FOR m IN leaderboardMembers FILTER m.did == ${CAT} RETURN 1`), []);
+    assert.deepEqual(await left(aql`RETURN DOCUMENT("courseLearnerNumbers/some-course").numbers`), [{ nobody: 3 }], "no number is given again, nor kept");
+    assert.deepEqual(await left(aql`FOR e IN editions SORT e._key RETURN e.addedBy`), ["", ANA], "the languages they added stay");
+    assert.equal((await call("GET", "/learn/me", "", { session: "cat1" })).status, 401, "a device left open is told");
+    assert.equal((await erase({ account: CAT })).status, 200, "again: nothing left to do");
     assert.deepEqual(await shown("rating"), [[1, ANA, 700], [2, DAN, 500]]);
-    assert.equal((await (await db.query(aql`FOR l IN learners FILTER l.board == ${CAT} RETURN 1`)).all()).length, 0);
-    // A page left open, then the API started again.
-    assert.equal((await own({ account: CAT, session: "cat1" })).listed, false);
-    app = restart();
-    assert.ok(!(await everything()).includes(CAT));
-    await leave({ account: CAT });
-  });
-
-  await t.test("\"Remove from my account\" leaves too", async () => {
-    await join({ account: CAT, session: "cat1" });
-    assert.ok((await everything()).includes(CAT));
-    assert.equal((await call("DELETE", "/learn/me/account", ACCOUNT_METHODS.unlinkLearner, { account: CAT })).status, 200);
-    assert.ok(!(await everything()).includes(CAT));
-    assert.equal((await own({ account: CAT, session: "cat1" })).listed, false);
-    assert.deepEqual(await (await db.query(aql`FOR l IN learners FILTER ${CAT} IN [l.did, l.board, l.named, l.leftAccount] RETURN l._key`)).all(), [], "nothing is remembered");
+    await db.collection("learners").remove("cat3");
   });
 
   await t.test("an account not in use is not listed meanwhile, and a deleted one leaves", async () => {
@@ -313,27 +309,23 @@ test("the leaderboards", { skip: !process.env.LEADERBOARDS_TEST_DB }, async (t) 
     assert.ok(!(await everything()).includes(DAN));
     await accountChanged(db, DAN, { active: true });
     assert.ok((await everything()).includes(DAN));
-    await accountChanged(db, DAN, { active: false, status: "deleted" });
-    assert.ok(!(await everything()).includes(DAN));
-    await accountChanged(db, DAN, { active: true });
-    assert.ok(!(await everything()).includes(DAN), "it asks again if it wants to appear");
-    // Anybody of the network, never seen here.
-    await accountChanged(db, did("z"), { active: true });
-    assert.equal((await db.collection("leaderboardMembers").count()).count, 1);
-  });
-
-  await t.test("what the page says is what is listed, and asking again puts back an account taken for closed", async () => {
-    const since = async () => (await (await db.query(aql`FOR m IN leaderboardMembers FILTER m.did == ${DAN} RETURN UNSET(m, "_rev")`)).all()) as { since: string; inactive?: true }[];
-    await join({ account: DAN, session: "dan1" });
-    const [before] = await since();
+    // It was opened again, and that was never heard: its server signs for it.
     await accountChanged(db, DAN, { active: false, status: "deactivated" });
-    assert.equal((await own({ account: DAN, session: "dan1" })).listed, false);
-    assert.ok(!(await everything()).includes(DAN));
-    // It was opened again, and that was never heard.
-    await join({ account: DAN, session: "dan1" });
     assert.equal((await own({ account: DAN, session: "dan1" })).listed, true);
     assert.ok((await everything()).includes(DAN));
-    assert.deepEqual(await since(), [before], "and it asked when it did");
+    await accountChanged(db, DAN, { active: false, status: "deleted" });
+    await accountChanged(db, DAN, { active: true });
+    assert.ok(!(await everything()).includes(DAN));
+    // Anybody of the network, never seen here.
+    for (const active of [true, false]) await accountChanged(db, did("z"), { active });
+    assert.equal((await db.collection("leaderboardMembers").count()).count, 0);
+    // The levels it had are to be confirmed again, by whoever has the session next.
+    await join({ account: DAN, session: "dan1" });
+    app = restart();
+    assert.equal((await own({ account: DAN, session: "dan1" })).places.rating?.rank, null);
+    await db.collection("learners").update("dan1", { languages: { br: { unconfirmed: null } } }, { keepNull: false });
+    app = restart();
+    assert.ok((await everything()).includes(DAN));
   });
 
   await t.test("an account closed while the database is away, or failing, is not lost", async () => {
@@ -367,8 +359,7 @@ test("the leaderboards", { skip: !process.env.LEADERBOARDS_TEST_DB }, async (t) 
 
   await t.test("a longer list, cut without saying how many there are", async () => {
     const people = Array.from({ length: 70 }, (_, i) => ({ i, key: `p${i}`, who: `did:web:p${i}.test` }));
-    await db.collection("learners").saveAll(people.map(({ i, key, who }) => ({ _key: key, secretHash: createHash("sha256").update(key).digest("hex"), did: null, board: who, languages: { gv: level(200 + i) }, known: [] })));
-    await db.collection("leaderboardMembers").saveAll(people.map(({ key, who }) => ({ _key: createHash("sha256").update(who).digest("hex").slice(0, 32), did: who, since: key })));
+    await db.collection("learners").saveAll(people.map(({ i, key, who }) => ({ _key: key, secretHash: createHash("sha256").update(key).digest("hex"), did: who, languages: { gv: level(200 + i) }, known: [] })));
     await db.query(aql`FOR p IN ${people} FOR i IN 1..28 INSERT { learner: p.key, language: "gv", score: 1, receivedAt: ${THIS_WEEK}, learnerBefore: { r: 100 }, learnerAfter: { r: 101 } } INTO attempts`);
     const times: number[] = [];
     for (const period of LEADERBOARD_PERIODS) {

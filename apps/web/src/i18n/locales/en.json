@@ -40,7 +40,8 @@
     "errors": {
       "handleRequired": "Enter your handle to continue.",
       "signInFailed": "We couldn't reach that handle's server. Check the handle and try again."
-    }
+    },
+    "public": "Once logged in, your account name, your levels and what you do on Leksis are public."
   },
   "onboarding": {
     "title": "Welcome to Leksis",
@@ -603,7 +604,7 @@
     "consequenceEntry": "Entries: your version leaves the dictionary. If someone published an earlier version, theirs becomes current again; if yours was the only one, the entry disappears.",
     "consequenceRelation": "Translations: the assertion leaves the graph, so the words it linked stop being translations of each other.",
     "consequenceLanguage": "Language records: this withdraws the language's names and its entire grammar declaration — the labels, features and tables every reader of that language sees, not just your own view of it. If someone else has described the language too, their version takes over; if yours was the only one, the language itself leaves Leksis, and its words are left in a language nothing names.",
-    "profileKept": "Your preferences are kept: interface language and languages of interest. So are your practice days, which you can remove on the progress page. Nothing else is.",
+    "profileKept": "Your preferences are kept: interface language and languages of interest. So are your levels, courses and practice days: \"Delete my Leksis data\", on the progress page, removes everything at once.",
     "confirmLabel": "Type {{handle}} to confirm.",
     "progress": "Deleting… {{done}} of {{total}}.",
     "cancel": "Cancel",
@@ -1018,7 +1019,9 @@
     "closeMenu": "Close the menu",
     "interface": "Interface: {{language}}",
     "switch": "Learn, play or translate",
-    "leaderboards": "Leaderboards"
+    "leaderboards": "Leaderboards",
+    "teach": "Teach",
+    "privacy": "Terms of use and privacy"
   },
   "learn": {
     "barLabel": "Languages you practise",
@@ -1035,6 +1038,7 @@
     "skip": "Skip",
     "loading": "Drawing an item…",
     "nothing": "Nothing to play in this language yet.",
+    "nothingLinked": "There is nothing to play in this language yet: {{language}}. Choose another one.",
     "error": "Could not load an item: {{message}}",
     "retry": "Try again",
     "offlineEmpty": "You are offline and no item is kept ahead for this language.",
@@ -1190,7 +1194,8 @@
       "corpus-format": "The corpus format",
       "exercise-settings": "The settings that build an exercise",
       "plugins": "Plugins: building, loading, selling",
-      "building-a-course": "Building a course"
+      "building-a-course": "Building a course",
+      "privacy": "Terms of use and privacy"
     },
     "draft": "This translation is a draft, still to be verified."
   },
@@ -1250,59 +1255,16 @@
     "legendNone": "Nothing",
     "legendSome": "An exercise or a lesson opened",
     "legendFull": "A recording listened to in full",
-    "ask": {
-      "title": "Save your progress on your account?",
-      "text": "Your levels, your courses and your practice days are in this browser only. Saved on your account, they follow you to your other devices, and your votes on translations weigh by your levels.",
-      "public": "What is saved there is public: anyone could see your level in each language you play, hidden ones included, your courses, the lessons you opened, listened to or finished, which days you practised and how many exercises you answered. The score of a version is public too: where nobody else has voted, your level can be worked out from it, even after you remove your progress from your account.",
-      "devices": "Anyone could also see how many devices you play on, and how many exercises you did on each.",
-      "owners": "The owner of a course you follow sees your account name, the last lesson you reached, the day of your last visit and your level. You can hide your name again at any time.",
-      "agree": "Save on my account",
-      "refuse": "Keep in this browser"
-    },
-    "askMore": {
-      "title": "Save your levels and courses on your account too?",
-      "text": "Your account keeps your practice days only. With your levels, your courses and your finished lessons, you go on from where you were on your other devices, and your votes on translations weigh by your levels.",
-      "public": "What is saved there is public: anyone could see your level in each language you play, hidden ones included, your courses and the lessons you finished. The score of a version is public too: where nobody else has voted, your level can be worked out from it, even after you remove your progress from your account."
-    },
-    "askVotes": {
-      "title": "Should your votes weigh by your levels?",
-      "text": "Your levels are saved on your account. If you agree, your votes on translations weigh by the levels of this browser. Otherwise they weigh 1, like a newcomer's. You can change this at any time on your progress page, for your next votes.",
-      "public": "The score of a version is public. Where nobody else has voted, your level can be worked out from it, even after you remove your progress from your account.",
-      "agree": "Yes, by my levels",
-      "refuse": "No, 1 each"
-    },
-    "askName": {
-      "title": "Should the owners of your courses see your name?",
-      "text": "They see how far each learner is: the last lesson reached, the day of the last visit and the level. To them you are now a number, with a rounded level.",
-      "public": "If you agree, the owner of each course you follow sees your account name instead. You can hide it again at any time, but not make them forget what they saw.",
-      "agree": "Yes, show my name",
-      "refuse": "No, keep a number"
-    },
     "place": {
       "browser": "Kept in this browser only.",
       "login": "Log in to keep it on your account",
-      "loginReason": "Log in to keep your progress on your own account. You will be asked before anything is saved there.",
-      "agreed": "Your practice days, levels, courses and finished lessons are saved on your account, where anyone can see them.",
-      "daysOnly": "Your practice days are saved on your account, where anyone can see them. Your levels, courses and finished lessons are kept in this browser only.",
-      "saveMore": "Save them on my account too",
-      "weigh": "Let my votes weigh by my levels",
-      "weighOne": "Make my next votes weigh 1",
-      "showName": "Show my name to the owners of my courses",
-      "hideName": "Hide my name from the owners of my courses",
+      "loginReason": "Log in to keep your progress on your own account and find it on your other devices. Your levels, courses and practice days are then public.",
+      "account": "Your practice days, levels, courses and finished lessons are saved on your account, where anyone can see them.",
       "failed": "Your account cannot be reached: the latest days are kept in this browser and saved later.",
       "expired": "Your login has expired: the latest days are kept in this browser until you log in again.",
       "loginAgain": "Log in again",
       "tooLarge": "Your practice days are saved on your account. Your levels, courses and finished lessons have become too long for its server: the latest changes are kept in this browser only.",
-      "refused": "Your progress is kept in this browser only.",
-      "stillSaved_one": "{{count}} day is still on your account.",
-      "stillSaved_other": "{{count}} days are still on your account.",
-      "save": "Save on my account",
-      "withdraw": "Remove from my account",
-      "withdrawConfirm": "Remove your practice days, levels, courses and finished lessons from your account and keep them in this browser only? Your other devices keep the levels they already have, and no longer follow. You also stop appearing in the leaderboards, and the owners of your courses no longer see your name. Your next votes weigh 1; those already given keep their weight.",
-      "confirm": "Remove",
-      "cancel": "Cancel",
-      "removing": "Removing…",
-      "withdrawError": "Not everything could be removed. Try again."
+      "public": "What is public"
     }
   },
   "lesson": {
@@ -1339,7 +1301,7 @@
     "sentences_one": "{{count}} sentence",
     "sentences_other": "{{count}} sentences",
     "add": "Add this course",
-    "addNote": "Learn will then show your next lesson, and you can practise the sentences of the lessons you finish. The owner of the course sees the last lesson you reached, the day of your last visit and your level, under a number, or under your account name if you agreed to that.",
+    "addNote": "Learn will then show your next lesson, and you can practise the sentences of the lessons you finish. The owner of the course sees the last lesson you reached, the day of your last visit and your level, under your account name if you are logged in, or else under a number.",
     "kept_one": "The lesson you finished is still counted.",
     "kept_other": "The {{count}} lessons you finished are still counted.",
     "remove": "Remove course",
@@ -1402,7 +1364,7 @@
     "noRating": "No level",
     "more": "Show more",
     "latest": "Only the last {{n}} to come are listed.",
-    "about": "Only you see this page. Learners have a name here if they agreed to it. The others have a number, and a level rounded to 50; one who uses several devices may count more than once. Days are in universal time (UTC)."
+    "about": "Only you see this page. Learners who are logged in have their name here. The others have a number, and a level rounded to 50; one who uses several devices may count more than once. Days are in universal time (UTC)."
   },
   "versions": {
     "open": "See every version",
@@ -1453,10 +1415,6 @@
     "starting": "Starting…",
     "error": "Not started: {{message}}.",
     "openOwn": "Open it",
-    "own": "Your courses",
-    "ownNone": "Write a course here: nobody else sees it until you publish it.",
-    "ownNote": "Not published yet: only you can see them.",
-    "continue": "Continue",
     "never": "This course has never been published.",
     "delete": "Delete this course",
     "deleteConfirm": "Delete this course and everything written in it? It was never published, so nothing of it will be left. This cannot be undone.",
@@ -1466,6 +1424,7 @@
     "open": "Edit the course",
     "title": "Edit the course",
     "docTitle": "Edit · {{course}}",
+    "coursePage": "The page learners see",
     "back": "← {{course}}",
     "logIn": "Log in with the account that owns this plugin to edit its course.",
     "notOwner": "Only the owner of this plugin can edit its course.",
@@ -1995,11 +1954,10 @@
     "sameToday": "Fill the gap is the only exercise that gives a level today, so both lists are the same.",
     "enough": "Points gained by people who did {{needed}} exercises or more in the period.",
     "best": "For each person, their best language.",
-    "empty": "Nobody here yet. Only people who asked to appear are listed.",
+    "empty": "Nobody here yet for this language and this period.",
     "you": "You",
     "exercises_one": "{{n}} exercise",
     "exercises_other": "{{n}} exercises",
-    "onlyYou": "Only you can see this place.",
     "hidden": "Only you can see this place: this language is hidden on your progress page, here or on another device.",
     "why": {
       "none": "Nothing to count in this period.",
@@ -2009,20 +1967,39 @@
     },
     "loginPlace": "Log in to see your place.",
     "ownFailed": "Your place cannot be loaded now.",
-    "ask": {
-      "title": "Appear in the leaderboards?",
-      "text": "You are not listed: nobody is without having asked for it. This choice is apart from saving your progress and from the weight of your votes.",
-      "public": "If you appear, anyone can see, even without an account: your account name and, for each language, your level, your progress, and how many exercises, translations and votes you did, by week, by month and in all, from before today too. Languages hidden on your progress page are left out, if you hid them here or on a device linked to your account: one where you open this page logged in after asking to appear, or where you agreed that your votes weigh by your levels or that the owners of your courses see your name. Leksis cannot know what you hid elsewhere: hide it here too.",
-      "leave": "You can stop at any time, here, and are taken off every list at once.",
-      "agree": "Appear in the leaderboards",
-      "loginReason": "Log in to appear in the leaderboards, if you want to. You will be asked first.",
-      "failed": "No clear answer came, so you may not be listed yet. Try again."
-    },
-    "listed": {
-      "title": "You appear in the leaderboards",
-      "text": "Anyone can see the name of your account, your levels, your progress, and how many exercises, translations and votes you did. Your exercises count on every device where you open this page logged in.",
-      "stop": "Stop appearing",
-      "failed": "No clear answer came, so you may still be listed. Try again."
-    }
+    "loginAppear": "Log in to appear here: anyone can then see your name and your level."
+  },
+  "deleteData": {
+    "title": "Delete my Leksis data",
+    "text": "Your levels, courses, practice days, translations, votes, comments and dictionary entries, on your account and on Leksis.",
+    "open": "Delete my Leksis data…",
+    "confirmTitle": "Delete all your Leksis data?",
+    "goes": "Everything Leksis wrote on your account is deleted: progress, practice days, preferences, translations, votes, comments, dictionary entries and languages. So are the exercises and levels kept by Leksis, on every device. You leave the leaderboards and the pages of your teachers. This cannot be undone.",
+    "stays": "Your account itself stays, with everything that is not from Leksis. So do the courses you published, as people follow them, and your course drafts.",
+    "devices": "Log out of Leksis on your other devices first. One that is still logged in starts your progress again, from nothing.",
+    "submit": "Delete everything",
+    "failed": "Not everything could be deleted. Check your connection and try again: it goes on from what is left.",
+    "done": "Your Leksis data is deleted, and you are logged out."
+  },
+  "teach": {
+    "title": "Teach",
+    "back": "← Teach",
+    "lede": "A course is a series of lessons: a text, a recording if you have one, and sentences to practise. Learners follow it from their Learn page, at their own pace.",
+    "how": "How to build a course",
+    "own": "Your courses",
+    "none": "You have no course yet.",
+    "new": "New course",
+    "draft": "Not published",
+    "published": "Published",
+    "changed": "Changes not published yet",
+    "learners_one": "{{n}} learner",
+    "learners_other": "{{n}} learners",
+    "edit": "Edit",
+    "seeLearners": "Learners",
+    "preview": "Preview",
+    "versions": "Versions",
+    "logIn": "Log in to see your courses.",
+    "error": "Your courses could not be loaded: {{message}}",
+    "textsIn": "lessons in {{languages}}"
   }
 }

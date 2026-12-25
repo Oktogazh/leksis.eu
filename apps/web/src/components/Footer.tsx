@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
-import { DICTIONARY_BASE, navigateTo } from "../lib/routes";
+import { Link } from "./Link";
+import { DICTIONARY_BASE, docsPath, navigateTo } from "../lib/routes";
 
 export function Footer() {
   const { t } = useTranslation();
@@ -7,6 +8,8 @@ export function Footer() {
     <footer className="border-t">
       <div className="mx-auto flex w-full max-w-5xl flex-wrap justify-between gap-2 px-4 py-4 text-xs text-content-subtle sm:px-6">
         <span>{t("common.poweredBy")}</span>
+        <span className="flex flex-wrap gap-x-4 gap-y-1">
+        <Link href={docsPath("privacy")} onFollow={() => window.scrollTo(0, 0)} className="hover:text-primary hover:underline">{t("nav.privacy")}</Link>
         {/* The dictionary, out of the main navigation (ADR-0022): kept, reachable from here. */}
         <a
           href={DICTIONARY_BASE}
@@ -19,6 +22,7 @@ export function Footer() {
         >
           {t("nav.dictionary")}
         </a>
+        </span>
       </div>
     </footer>
   );

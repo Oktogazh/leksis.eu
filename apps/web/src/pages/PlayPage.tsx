@@ -7,7 +7,6 @@ import { evenLetters, GapText } from "../components/GapText";
 import { LanguageBar } from "../components/LanguageBar";
 import { LanguageChooser } from "../components/LanguageChooser";
 import { Link } from "../components/Link";
-import { PracticeNotice } from "../components/Practice";
 import { AskWhichIsBetter, Report, translationOf, type Correctable } from "../components/Report";
 import { VirtualKeyboard } from "../components/VirtualKeyboard";
 import {
@@ -29,13 +28,13 @@ import { joinAt, ZWJ } from "../lib/gap-text";
 import { graphemes, splitAtMaskWord } from "../lib/learn-masks";
 import { roundAction, sentenceSize, WIDE } from "../lib/play-screen";
 import { exerciseLeft, forgetExercise, leaveExercise } from "../lib/play-return";
-import { navigateTo, translatePath } from "../lib/routes";
+import { leaveLinkedLanguage, navigateTo, translatePath } from "../lib/routes";
 import { knownSentence, noteSentence } from "../lib/translate-next";
 import { useLanguageKeyboards } from "../lib/language-keyboards";
 import { useVirtualKeyboard } from "../lib/virtual-keyboard";
 import { usePageTitle } from "../lib/page-title";
 
-type Phase = "loading" | "answer" | "done" | "empty" | "error" | "closed";
+type Phase = "loading" | "answer" | "done" | "empty" | "error" | "closed" | "unknown";
 
 const ROUND_BUTTON = "ms-1 inline-block rounded-lg border px-3.5 py-1.5 align-middle font-sans text-sm font-medium leading-5 disabled:opacity-50";
 
@@ -53,15 +52,22 @@ const CLOSED: Record<number, "notAdded" | "noLessonDone" | "noSentence"> = { 403
  * Left to correct its sentence or its translation, the exercise is found again as it was (lib/play-return.ts).
  *
  * `course`: practise only the sentences of the lessons done in that course (plugin plan §4).
+ *
+ * `linked`: the language of a link sent to somebody, `/#cy`. Nothing to play in it is said, never replaced by
+ * another language.
  */
-export function PlayPage({ course }: { course: string | null }) {
+export function PlayPage({ course, linked = null }: { course: string | null; linked?: string | null }) {
   const { t, i18n } = useTranslation();
   const { preview, paths, answer, fetchCourse, fillReserve, knownCourse, localState, nextRound, noteRound, onLocalChange, setPreference, syncLessons } = useLearner();
   /** Null until the list has come. */
   const [languages, setLanguages] = useState<PlayableLanguage[] | null>(null);
   const [listError, setListError] = useState("");
-  const [left] = useState(() => (preview ? null : exerciseLeft(window.location.pathname + window.location.search)));
-  const [study, setStudy] = useState<string | null>(() => left?.study ?? new URLSearchParams(window.location.search).get("study") ?? localState().study);
+  const [left] = useState(() => {
+    const exercise = preview ? null : exerciseLeft(window.location.pathname + window.location.search);
+    return linked && exercise?.study !== linked ? null : exercise;
+  });
+  // A linked language is played once it is known that it can be.
+  const [study, setStudy] = useState<string | null>(() => left?.study ?? (linked ? null : (new URLSearchParams(window.location.search).get("study") ?? localState().study)));
   const { profile, did } = useSession();
   /** The language the lessons of the course are written in. */
   const [lessons, setLessons] = useState<string | null>(left?.lessons ?? null);
@@ -80,6 +86,8 @@ export function PlayPage({ course }: { course: string | null }) {
   const [contests, setContests] = useState(() => localState().contests);
   const input = useRef<HTMLInputElement>(null);
   const nextButton = useRef<HTMLButtonElement>(null);
+  const linkedRef = useRef(linked);
+  linkedRef.current = linked;
   /** The list of languages open: to practise another one, or for the hint. */
   const [picking, setPicking] = useState<"study" | "hint" | null>(null);
   const plus = useRef<HTMLButtonElement>(null);
@@ -121,6 +129,7 @@ export function PlayPage({ course }: { course: string | null }) {
       .then((r) => {
         setLanguages(r.languages);
         setStudy((s) => {
+          if (linkedRef.current) return s;
           // A draft may teach a language nobody can play yet.
           if (s && preview) return s;
           if (s && r.languages.some((l) => l.language === s)) return s;
@@ -133,10 +142,32 @@ export function PlayPage({ course }: { course: string | null }) {
       .catch((err) => {
         setListError(errorText(err));
         // Offline: keep the stored choice, the reserve may still hold items.
-        if (!localState().study) setPhase("empty");
+        if (!localState().study && !linkedRef.current) setPhase("empty");
       });
   }, [preview, localState]);
   useEffect(loadLanguages, [loadLanguages]);
+
+  // Also when the address changes on an open page.
+  useEffect(() => {
+    if (!linked || !(languages || listError)) return;
+    // Without the list, offline mostly, the reserve may still hold some of it.
+    if (!languages || languages.some((l) => l.language === linked)) {
+      setPicking(null);
+      return setStudy(linked);
+    }
+    loadId.current++;
+    setStudy(null);
+    setPhase("unknown");
+    setPicking("study");
+  }, [linked, languages, listError]);
+
+  // The link left the address, by Play in the menu for one, and nothing was chosen: back to what was played before.
+  useEffect(() => {
+    if (linked || phase !== "unknown" || study) return;
+    setPicking(null);
+    setStudy(localState().study);
+    loadLanguages();
+  }, [linked, phase, study, localState, loadLanguages]);
 
   // From the end of a lesson, the exercise is at the top; one left is where it was.
   // Braces matter: scrollTo returns a Promise in recent Chrome, and React would call it as a clean-up.
@@ -154,7 +185,11 @@ export function PlayPage({ course }: { course: string | null }) {
     // Another language's round takes it once it comes.
     flushSync(() => setPicking(null));
     if (language === study) focusRound();
-    if (!course) return setStudy(language);
+    if (!course) {
+      setStudy(language);
+      if (linked && language !== linked) leaveLinkedLanguage();
+      return;
+    }
     setPreference({ study: language });
     navigateTo(paths.playPath());
   };
@@ -352,6 +387,7 @@ export function PlayPage({ course }: { course: string | null }) {
         {picking === "study" && (
           <section className="rounded-2xl border bg-surface p-4 sm:p-5" aria-label={t("learn.addLanguage")}>
             <LanguageChooser tags={[...(study ? [study] : []), ...(languages ?? []).map((l) => l.language)]} button={plus} onSelect={choose} onClose={closePicker}>
+              {phase === "unknown" && linked && <p className="text-content">{t("learn.nothingLinked", { language: name(linked) })}</p>}
               {listState}
             </LanguageChooser>
           </section>
@@ -360,6 +396,14 @@ export function PlayPage({ course }: { course: string | null }) {
         <section hidden={picking === "study"} className="space-y-4 rounded-2xl border bg-surface p-4 sm:p-5" aria-live="polite">
           {phase === "loading" && <p className="py-8 text-content-muted">{t("learn.loading")}</p>}
           {phase === "empty" && <p className="py-8 text-content-muted">{navigator.onLine === false ? t("learn.offlineEmpty") : t("learn.nothing")}</p>}
+          {phase === "unknown" && linked && (
+            <div className="space-y-4 py-6">
+              <p className="text-content">{t("learn.nothingLinked", { language: name(linked) })}</p>
+              <button type="button" onClick={() => setPicking("study")} className="rounded-lg bg-primary px-4 py-2 font-medium text-primary-fg hover:bg-primary-hover">
+                {t("learn.addLanguage")}
+              </button>
+            </div>
+          )}
           {phase === "closed" && course && (
             <div className="space-y-4 py-6">
               <p className="text-content">{t(`course.closed.${closed}`)}</p>
@@ -567,7 +611,6 @@ export function PlayPage({ course }: { course: string | null }) {
             </Link>
           </p>
         )}
-        {!preview && <PracticeNotice />}
       </div>
     </main>
   );

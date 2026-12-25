@@ -1,6 +1,7 @@
 # ADR-0030 — Leaderboards, for those who chose to appear
 
-- **Status:** **Accepted** on 2026-12-24; built.
+- **Status:** **Accepted** on 2026-12-24; built. **Its consent parts are
+  superseded by ADR-0032**: everybody who logged in is listed, nobody asks to appear.
 - **Date:** 2026-12-24
 - **Deciders:** Alan Kersaudy (`docs/plan/night/PLAN-translate-and-leaderboards.md`, section 5, and drawing 7A). What is marked
   *default* was chosen in the build.

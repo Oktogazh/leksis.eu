@@ -78,23 +78,28 @@ export interface LocalProgress {
 }
 
 type Store = Record<string, LocalProgress>;
-let memory: Store = {};
+/** What the storage would not take, by its key: kept until the page is closed. */
+const memory: Record<string, Store> = {};
 
 /** Read from storage each time: another tab may have written since. */
 function readAll(): Store {
+  const key = learnerKey(STORAGE_KEY);
+  if (memory[key]) return memory[key];
   try {
-    return (JSON.parse(localStorage.getItem(learnerKey(STORAGE_KEY)) ?? "null") as Store | null) ?? memory;
+    return (JSON.parse(localStorage.getItem(key) ?? "null") as Store | null) ?? {};
   } catch {
-    return memory;
+    return {};
   }
 }
 
 function write(key: string, p: LocalProgress): void {
-  memory = { ...readAll(), [key]: p };
+  const all = { ...readAll(), [key]: p };
+  const at = learnerKey(STORAGE_KEY);
   try {
-    localStorage.setItem(learnerKey(STORAGE_KEY), JSON.stringify(memory));
+    localStorage.setItem(at, JSON.stringify(all));
+    delete memory[at];
   } catch {
-    // Storage full or unavailable: kept until the page is closed.
+    memory[at] = all;
   }
 }
 

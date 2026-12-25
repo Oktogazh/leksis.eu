@@ -1,11 +1,16 @@
-// The browsers' sessions an account is linked to, and what they hide.
+// The browsers' sessions an account is linked to (ADR-0032). One link, `learners.did`, made when somebody logs in: their
+// votes weigh by their levels, they are in the leaderboards, and the owners of the courses they follow see their name.
 //
-// Three agreements link a session, each in its own field: `did` (votes, ADR-0027), `board` (leaderboards, ADR-0030) and
-// `named` (owners of courses, ADR-0031). `leftAccount` stays when one of them is taken back, until everything is removed
-// from the account: a language hidden on that device must not show again because its owner wanted to be known by less. It
-// also keeps levels that weighed for an account from being lent to another one. It allows nothing else.
+// Before ADR-0032 there were three, each agreed to apart: `did`, `board` and `named`, and `leftAccount` once one was
+// taken back. Sessions not opened since may still carry the others. They allow nothing any more, but what was hidden on
+// such a device stays hidden, and levels that weighed for an account are not lent to another one.
 
+import { createHash } from "node:crypto";
 import { aql, type Database } from "arangojs";
+import { LEARNING_SETTINGS } from "@leksis/types";
+
+/** The key of an account in `leaderboardMembers`, which says which accounts are not in use now. */
+export const memberKey = (did: string): string => createHash("sha256").update(did).digest("hex").slice(0, 32);
 
 /** Languages hidden on any session linked to these accounts, now or before. A session linked in no way is unknown here. */
 export async function hiddenByAccount(db: Database, dids: readonly string[]): Promise<Map<string, string[]>> {
@@ -22,17 +27,57 @@ export async function hiddenByAccount(db: Database, dids: readonly string[]): Pr
   return new Map(rows);
 }
 
-/** No owner of a course sees this account's name any more, whatever the device. `did` is verified by the caller, or told by the network. */
-export async function hideName(db: Database, did: string): Promise<void> {
-  await db.query(aql`FOR l IN learners FILTER l.named == ${did} UPDATE l WITH { named: null, leftAccount: l.leftAccount || ${did} } IN learners OPTIONS { keepNull: false }`);
+/** Which of these accounts are not in use now, as their servers said. */
+export async function notInUse(db: Database, dids: readonly string[]): Promise<Set<string>> {
+  if (!dids.length) return new Set();
+  return new Set((await (await db.query(aql`
+    FOR m IN leaderboardMembers FILTER m._key IN ${[...new Set(dids)].map(memberKey)} AND m.inactive == true RETURN m.did`)).all()) as string[]);
 }
 
-/** No session counts for this account in the leaderboards any more. `did`: as above. */
-export async function unlinkBoards(db: Database, did: string): Promise<void> {
-  await db.query(aql`FOR l IN learners FILTER l.board == ${did} UPDATE l WITH { board: null, leftAccount: l.leftAccount || ${did} } IN learners OPTIONS { keepNull: false }`);
+/**
+ * The sessions chosen by `which` (on `x`) leave the account they had, for `did` or for nobody. Their levels are to be confirmed again
+ * before they weigh in votes: one strong session cannot be lent to several accounts.
+ */
+export async function moveSessions(db: Database, which: ReturnType<typeof aql>, did: string | null): Promise<void> {
+  await db.query(aql`
+    FOR x IN learners
+      FILTER ${which}
+      LET played = (FOR k IN ATTRIBUTES(x.languages) FILTER x.languages[k].plays > 0 RETURN k)
+      UPDATE x WITH { did: ${did}, board: null, named: null, leftAccount: null, languages: ZIP(played, (FOR k IN played RETURN { unconfirmed: ${LEARNING_SETTINGS.confirmRounds} })) } IN learners`);
 }
 
-/** The next votes of this account weigh 1, whatever the device. Nothing else changes. `did`: verified by the caller. */
-export async function stopWeighing(db: Database, did: string): Promise<void> {
-  await db.query(aql`FOR l IN learners FILTER l.did == ${did} UPDATE l WITH { did: null, leftAccount: ${did} } IN learners`);
+/** Every session of an account, however it was linked. Not those that another account has now. */
+const sessionsOf = (did: string) => aql`x.did == ${did} OR (x.did == null AND (x.board == ${did} OR x.named == ${did} OR x.leftAccount == ${did}))`;
+
+/** The account is gone from the network: its sessions are nobody's. */
+export const unlinkAccount = (db: Database, did: string): Promise<void> => moveSessions(db, sessionsOf(did), null);
+
+/**
+ * "Delete my Leksis data" (ADR-0032): all the server holds of an account's learning, on every device. `did` is verified by the
+ * caller. What the account published on its own server leaves with its records there (the firehose). All of it or nothing.
+ */
+export async function deleteLearnerData(db: Database, did: string): Promise<void> {
+  const trx = await db.beginTransaction({ write: ["learners", "attempts", "leaderboardMembers", "courseLearnerNumbers", "editions"] });
+  try {
+    const run = (q: ReturnType<typeof aql>) => trx.step(() => db.query(q));
+    const cursor = await run(aql`FOR x IN learners FILTER ${sessionsOf(did)} REMOVE x IN learners RETURN OLD._key`);
+    const keys = (await trx.step(() => cursor.all())) as string[];
+    // A session that another account has now stays with that one.
+    await run(aql`
+      FOR x IN learners
+        FILTER x.board == ${did} OR x.named == ${did} OR x.leftAccount == ${did}
+        UPDATE x WITH { board: x.board == ${did} ? null : x.board, named: x.named == ${did} ? null : x.named, leftAccount: x.leftAccount == ${did} ? null : x.leftAccount } IN learners`);
+    await run(aql`FOR a IN attempts FILTER a.learner IN ${keys} REMOVE a IN attempts`);
+    await run(aql`
+      FOR c IN courseLearnerNumbers
+        FILTER LENGTH(INTERSECTION(ATTRIBUTES(c.numbers), ${keys})) > 0
+        UPDATE c WITH { numbers: UNSET(c.numbers, ${keys}) } IN courseLearnerNumbers OPTIONS { mergeObjects: false }`);
+    await run(aql`FOR m IN leaderboardMembers FILTER m._key == ${memberKey(did)} REMOVE m IN leaderboardMembers`);
+    // The language stays in the corpus, for those who translate into it: only who added it is forgotten.
+    await run(aql`FOR e IN editions FILTER e.addedBy == ${did} UPDATE e WITH { addedBy: "" } IN editions`);
+    await trx.commit();
+  } catch (err) {
+    await trx.abort().catch(() => undefined);
+    throw err;
+  }
 }

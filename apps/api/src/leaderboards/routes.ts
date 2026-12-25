@@ -1,4 +1,4 @@
-// `/leaderboards` (ADR-0030). The lists are public and hold only the accounts that asked to appear. One's own places
+// `/leaderboards` (ADR-0030). The lists are public and hold everybody who logged in (ADR-0032). One's own places
 // are told to oneself alone, by one's session (`X-Learner-Session`), one's account (ADR-0025), or both.
 
 import { Hono, type Context } from "hono";
@@ -9,7 +9,7 @@ import { clientIp, languageParam, Limiter } from "../learning/routes";
 import { LearnError, LearningService } from "../learning/service";
 import { logError } from "../log";
 import { Boards } from "./boards";
-import { attachSession, joinBoards, leaveBoards } from "./members";
+import { isListed } from "./members";
 
 export function leaderboardRoutes(db: Database, accounts: AccountVerifier, now?: () => Date): Hono {
   const app = new Hono();
@@ -18,14 +18,13 @@ export function leaderboardRoutes(db: Database, accounts: AccountVerifier, now?:
   // By address. Generous, since a class may share one.
   const readers = new Limiter(3_000);
   const own = new Limiter(3_000);
-  const changes = new Limiter(400);
 
   app.onError((err, c) => {
     if (err instanceof LearnError || err instanceof AccountError) return c.json({ error: err.message }, err.status);
     logError(`${c.req.method} ${c.req.path} failed`, err);
     return c.json({ error: "database unavailable" }, 503);
   });
-  // Leaving takes effect at once: no copy may outlive it.
+  // Hiding a language or deleting one's data takes effect at once: no copy may outlive it.
   app.use("*", async (c, next) => {
     await next();
     c.header("Cache-Control", "no-store");
@@ -55,31 +54,7 @@ export function leaderboardRoutes(db: Database, accounts: AccountVerifier, now?:
     const authorization = c.req.header("authorization");
     if (!authorization && !learner) throw new LearnError(401, "log in or play to have a place");
     const did = authorization ? await accounts.verify(authorization, ACCOUNT_METHODS.getOwnPlaces) : null;
-    return c.json(await boards.own(did, learner, did !== null && (await attached(did, learner)), period, tag));
-  });
-
-  /** The exercises of a session not seen yet are added to the account's, if it asked to appear. */
-  async function attached(did: string, learner: string | null): Promise<boolean> {
-    const { listed, added } = await attachSession(db, did, learner);
-    if (added) await boards.forget(did);
-    return listed;
-  }
-
-  app.put("/me", async (c) => {
-    changes.check(clientIp(c));
-    const learner = await session(c);
-    const did = await accounts.verify(c.req.header("authorization"), ACCOUNT_METHODS.joinLeaderboards);
-    await joinBoards(db, did);
-    await attached(did, learner);
-    return c.json({});
-  });
-  // The account's word is enough, from any browser.
-  app.delete("/me", async (c) => {
-    changes.check(clientIp(c));
-    const did = await accounts.verify(c.req.header("authorization"), ACCOUNT_METHODS.leaveLeaderboards);
-    await leaveBoards(db, did);
-    await boards.forget(did);
-    return c.json({});
+    return c.json(await boards.own(did, learner, did !== null && (await isListed(db, did)), period, tag));
   });
 
   return app;

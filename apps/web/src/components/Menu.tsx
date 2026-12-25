@@ -4,7 +4,7 @@ import { useLoginPrompt } from "../auth/LoginPrompt";
 import { useSession } from "../auth/SessionProvider";
 import { currentEntry, mainEntries, MENU_ROW, type MenuEntry } from "../lib/menu";
 import { useExerciseLeft } from "../lib/play-return";
-import { DICTIONARY_BASE, docsPath, leaderboardsPath, learnPath, playPath, progressPath, storePath, translateHomePath, userPath, type Section } from "../lib/routes";
+import { DICTIONARY_BASE, docsPath, leaderboardsPath, learnPath, playPath, progressPath, storePath, teachPath, translateHomePath, userPath, type Section } from "../lib/routes";
 import { useAddedCourses } from "../lib/use-courses";
 import { InterfaceLanguageRow } from "./InterfaceLanguage";
 import { Link } from "./Link";
@@ -17,6 +17,7 @@ const HREF: Record<MenuEntry, string> = {
   progress: progressPath(),
   leaderboards: leaderboardsPath(),
   store: storePath(),
+  teach: teachPath(),
   docs: docsPath(),
   dictionary: DICTIONARY_BASE,
 };

@@ -493,7 +493,7 @@
 {"address":494,"text":"Entries: your version leaves the dictionary. If someone published an earlier version, theirs becomes current again; if yours was the only one, the entry disappears.","label":"deleteRecords.consequenceEntry"}
 {"address":495,"text":"Translations: the assertion leaves the graph, so the words it linked stop being translations of each other.","label":"deleteRecords.consequenceRelation"}
 {"address":496,"text":"Language records: this withdraws the language's names and its entire grammar declaration — the labels, features and tables every reader of that language sees, not just your own view of it. If someone else has described the language too, their version takes over; if yours was the only one, the language itself leaves Leksis, and its words are left in a language nothing names.","label":"deleteRecords.consequenceLanguage"}
-{"address":497,"text":"Your preferences are kept: interface language and languages of interest. So are your practice days, which you can remove on the progress page. Nothing else is.","label":"deleteRecords.profileKept"}
+{"address":497,"text":"Your preferences are kept: interface language and languages of interest. So are your levels, courses and practice days: \"Delete my Leksis data\", on the progress page, removes everything at once.","label":"deleteRecords.profileKept"}
 {"address":498,"text":"Type {{handle}} to confirm.","label":"deleteRecords.confirmLabel"}
 {"address":499,"text":"Deleting… {{done}} of {{total}}.","label":"deleteRecords.progress"}
 {"address":500,"text":"Cancel","label":"deleteRecords.cancel"}
@@ -988,32 +988,10 @@
 {"address":1034,"text":"Nothing","label":"practice.legendNone"}
 {"address":1035,"text":"An exercise or a lesson opened","label":"practice.legendSome"}
 {"address":1036,"text":"A recording listened to in full","label":"practice.legendFull"}
-{"address":1037,"text":"Save your progress on your account?","label":"practice.ask.title"}
-{"address":1038,"text":"Your levels, your courses and your practice days are in this browser only. Saved on your account, they follow you to your other devices, and your votes on translations weigh by your levels.","label":"practice.ask.text"}
-{"address":1039,"text":"What is saved there is public: anyone could see your level in each language you play, hidden ones included, your courses, the lessons you opened, listened to or finished, which days you practised and how many exercises you answered. The score of a version is public too: where nobody else has voted, your level can be worked out from it, even after you remove your progress from your account.","label":"practice.ask.public"}
-{"address":1040,"text":"Anyone could also see how many devices you play on, and how many exercises you did on each.","label":"practice.ask.devices"}
-{"address":1041,"text":"Save on my account","label":"practice.ask.agree"}
-{"address":1042,"text":"Keep in this browser","label":"practice.ask.refuse"}
-{"address":1043,"text":"Save your levels and courses on your account too?","label":"practice.askMore.title"}
-{"address":1044,"text":"Your account keeps your practice days only. With your levels, your courses and your finished lessons, you go on from where you were on your other devices, and your votes on translations weigh by your levels.","label":"practice.askMore.text"}
-{"address":1045,"text":"What is saved there is public: anyone could see your level in each language you play, hidden ones included, your courses and the lessons you finished. The score of a version is public too: where nobody else has voted, your level can be worked out from it, even after you remove your progress from your account.","label":"practice.askMore.public"}
 {"address":1046,"text":"Kept in this browser only.","label":"practice.place.browser"}
 {"address":1047,"text":"Log in to keep it on your account","label":"practice.place.login"}
-{"address":1048,"text":"Log in to keep your progress on your own account. You will be asked before anything is saved there.","label":"practice.place.loginReason"}
-{"address":1049,"text":"Your practice days, levels, courses and finished lessons are saved on your account, where anyone can see them.","label":"practice.place.agreed"}
-{"address":1050,"text":"Your practice days are saved on your account, where anyone can see them. Your levels, courses and finished lessons are kept in this browser only.","label":"practice.place.daysOnly"}
-{"address":1051,"text":"Save them on my account too","label":"practice.place.saveMore"}
+{"address":1048,"text":"Log in to keep your progress on your own account and find it on your other devices. Your levels, courses and practice days are then public.","label":"practice.place.loginReason"}
 {"address":1052,"text":"Your account cannot be reached: the latest days are kept in this browser and saved later.","label":"practice.place.failed"}
-{"address":1053,"text":"Your progress is kept in this browser only.","label":"practice.place.refused"}
-{"address":1054,"text":"{{count}} day is still on your account.","label":"practice.place.stillSaved_one"}
-{"address":1055,"text":"{{count}} days are still on your account.","label":"practice.place.stillSaved_other"}
-{"address":1056,"text":"Save on my account","label":"practice.place.save"}
-{"address":1057,"text":"Remove from my account","label":"practice.place.withdraw"}
-{"address":1058,"text":"Remove your practice days, levels, courses and finished lessons from your account and keep them in this browser only? Your other devices keep the levels they already have, and no longer follow. You also stop appearing in the leaderboards, and the owners of your courses no longer see your name. Your next votes weigh 1; those already given keep their weight.","label":"practice.place.withdrawConfirm"}
-{"address":1059,"text":"Remove","label":"practice.place.confirm"}
-{"address":1060,"text":"Cancel","label":"practice.place.cancel"}
-{"address":1061,"text":"Removing…","label":"practice.place.removing"}
-{"address":1062,"text":"Not everything could be removed. Try again.","label":"practice.place.withdrawError"}
 {"address":1063,"text":"Lesson {{n}} of {{total}}","label":"lesson.position"}
 {"address":1064,"text":"← {{course}}","label":"lesson.back"}
 {"address":1065,"text":"This lesson does not exist.","label":"lesson.notFound"}
@@ -1045,7 +1023,7 @@
 {"address":1095,"text":"{{count}} sentence","label":"course.sentences_one"}
 {"address":1096,"text":"{{count}} sentences","label":"course.sentences_other"}
 {"address":1097,"text":"Add this course","label":"course.add"}
-{"address":1098,"text":"Learn will then show your next lesson, and you can practise the sentences of the lessons you finish. The owner of the course sees the last lesson you reached, the day of your last visit and your level, under a number, or under your account name if you agreed to that.","label":"course.addNote"}
+{"address":1098,"text":"Learn will then show your next lesson, and you can practise the sentences of the lessons you finish. The owner of the course sees the last lesson you reached, the day of your last visit and your level, under your account name if you are logged in, or else under a number.","label":"course.addNote"}
 {"address":1099,"text":"The lesson you finished is still counted.","label":"course.kept_one"}
 {"address":1100,"text":"The {{count}} lessons you finished are still counted.","label":"course.kept_other"}
 {"address":1101,"text":"Remove course","label":"course.remove"}
@@ -1291,10 +1269,6 @@
 {"address":1341,"text":"{{count}} recordings listened to in full","label":"practice.listened_two","tags":["plural:two"]}
 {"address":1342,"text":"{{count}} recordings listened to in full","label":"practice.listened_few","tags":["plural:few"]}
 {"address":1343,"text":"{{count}} recordings listened to in full","label":"practice.listened_many","tags":["plural:many"]}
-{"address":1344,"text":"{{count}} days are still on your account.","label":"practice.place.stillSaved_zero","tags":["plural:zero"]}
-{"address":1345,"text":"{{count}} days are still on your account.","label":"practice.place.stillSaved_two","tags":["plural:two"]}
-{"address":1346,"text":"{{count}} days are still on your account.","label":"practice.place.stillSaved_few","tags":["plural:few"]}
-{"address":1347,"text":"{{count}} days are still on your account.","label":"practice.place.stillSaved_many","tags":["plural:many"]}
 {"address":1348,"text":"{{count}} min","label":"course.minutes_zero","tags":["plural:zero"]}
 {"address":1349,"text":"{{count}} min","label":"course.minutes_two","tags":["plural:two"]}
 {"address":1350,"text":"{{count}} min","label":"course.minutes_few","tags":["plural:few"]}
@@ -1705,10 +1679,6 @@
 {"address":1815,"text":"Starting…","label":"start.starting"}
 {"address":1816,"text":"Not started: {{message}}.","label":"start.error"}
 {"address":1817,"text":"Open it","label":"start.openOwn"}
-{"address":1818,"text":"Your courses","label":"start.own"}
-{"address":1819,"text":"Write a course here: nobody else sees it until you publish it.","label":"start.ownNone"}
-{"address":1820,"text":"Not published yet: only you can see them.","label":"start.ownNote"}
-{"address":1821,"text":"Continue","label":"start.continue"}
 {"address":1822,"text":"This course has never been published.","label":"start.never"}
 {"address":1823,"text":"Delete this course","label":"start.delete"}
 {"address":1824,"text":"Delete this course and everything written in it? It was never published, so nothing of it will be left. This cannot be undone.","label":"start.deleteConfirm"}
@@ -1833,12 +1803,6 @@
 {"address":1943,"text":"Vote for this version","label":"choosing.for"}
 {"address":1944,"text":"Vote against this version","label":"choosing.against"}
 {"address":1945,"text":"Score:","label":"choosing.score"}
-{"address":1946,"text":"Should your votes weigh by your levels?","label":"practice.askVotes.title"}
-{"address":1947,"text":"Your levels are saved on your account. If you agree, your votes on translations weigh by the levels of this browser. Otherwise they weigh 1, like a newcomer's. You can change this at any time on your progress page, for your next votes.","label":"practice.askVotes.text"}
-{"address":1948,"text":"The score of a version is public. Where nobody else has voted, your level can be worked out from it, even after you remove your progress from your account.","label":"practice.askVotes.public"}
-{"address":1949,"text":"Yes, by my levels","label":"practice.askVotes.agree"}
-{"address":1950,"text":"No, 1 each","label":"practice.askVotes.refuse"}
-{"address":1951,"text":"Let my votes weigh by my levels","label":"practice.place.weigh"}
 {"address":1952,"text":"Leaderboards","label":"nav.leaderboards"}
 {"address":1953,"text":"All","label":"boards.all"}
 {"address":1954,"text":"Another language","label":"boards.otherLanguage"}
@@ -1858,11 +1822,10 @@
 {"address":1968,"text":"Fill the gap is the only exercise that gives a level today, so both lists are the same.","label":"boards.sameToday"}
 {"address":1969,"text":"Points gained by people who did {{needed}} exercises or more in the period.","label":"boards.enough"}
 {"address":1970,"text":"For each person, their best language.","label":"boards.best"}
-{"address":1971,"text":"Nobody here yet. Only people who asked to appear are listed.","label":"boards.empty"}
+{"address":1971,"text":"Nobody here yet for this language and this period.","label":"boards.empty"}
 {"address":1972,"text":"You","label":"boards.you"}
 {"address":1973,"text":"{{n}} exercise","label":"boards.exercises_one"}
 {"address":1974,"text":"{{n}} exercises","label":"boards.exercises_other"}
-{"address":1975,"text":"Only you can see this place.","label":"boards.onlyYou"}
 {"address":1976,"text":"Only you can see this place: this language is hidden on your progress page, here or on another device.","label":"boards.hidden"}
 {"address":1977,"text":"Nothing to count in this period.","label":"boards.why.none"}
 {"address":1978,"text":"Your level is not settled yet. A few more exercises will do it.","label":"boards.why.unsettled"}
@@ -1870,29 +1833,10 @@
 {"address":1980,"text":"No points gained in this period.","label":"boards.why.noGain"}
 {"address":1981,"text":"Log in to see your place.","label":"boards.loginPlace"}
 {"address":1982,"text":"Your place cannot be loaded now.","label":"boards.ownFailed"}
-{"address":1983,"text":"Appear in the leaderboards?","label":"boards.ask.title"}
-{"address":1984,"text":"You are not listed: nobody is without having asked for it. This choice is apart from saving your progress and from the weight of your votes.","label":"boards.ask.text"}
-{"address":1985,"text":"If you appear, anyone can see, even without an account: your account name and, for each language, your level, your progress, and how many exercises, translations and votes you did, by week, by month and in all, from before today too. Languages hidden on your progress page are left out, if you hid them here or on a device linked to your account: one where you open this page logged in after asking to appear, or where you agreed that your votes weigh by your levels or that the owners of your courses see your name. Leksis cannot know what you hid elsewhere: hide it here too.","label":"boards.ask.public"}
-{"address":1986,"text":"You can stop at any time, here, and are taken off every list at once.","label":"boards.ask.leave"}
-{"address":1987,"text":"Appear in the leaderboards","label":"boards.ask.agree"}
-{"address":1988,"text":"Log in to appear in the leaderboards, if you want to. You will be asked first.","label":"boards.ask.loginReason"}
-{"address":1989,"text":"No clear answer came, so you may not be listed yet. Try again.","label":"boards.ask.failed"}
-{"address":1990,"text":"You appear in the leaderboards","label":"boards.listed.title"}
-{"address":1991,"text":"Anyone can see the name of your account, your levels, your progress, and how many exercises, translations and votes you did. Your exercises count on every device where you open this page logged in.","label":"boards.listed.text"}
-{"address":1992,"text":"Stop appearing","label":"boards.listed.stop"}
-{"address":1993,"text":"No clear answer came, so you may still be listed. Try again.","label":"boards.listed.failed"}
 {"address":1994,"text":"{{n}} exercises","label":"boards.exercises_zero","tags":["plural:zero"]}
 {"address":1995,"text":"{{n}} exercises","label":"boards.exercises_two","tags":["plural:two"]}
 {"address":1996,"text":"{{n}} exercises","label":"boards.exercises_few","tags":["plural:few"]}
 {"address":1997,"text":"{{n}} exercises","label":"boards.exercises_many","tags":["plural:many"]}
-{"address":1998,"text":"The owner of a course you follow sees your account name, the last lesson you reached, the day of your last visit and your level. You can hide your name again at any time.","label":"practice.ask.owners"}
-{"address":1999,"text":"Should the owners of your courses see your name?","label":"practice.askName.title"}
-{"address":2000,"text":"They see how far each learner is: the last lesson reached, the day of the last visit and the level. To them you are now a number, with a rounded level.","label":"practice.askName.text"}
-{"address":2001,"text":"If you agree, the owner of each course you follow sees your account name instead. You can hide it again at any time, but not make them forget what they saw.","label":"practice.askName.public"}
-{"address":2002,"text":"Yes, show my name","label":"practice.askName.agree"}
-{"address":2003,"text":"No, keep a number","label":"practice.askName.refuse"}
-{"address":2004,"text":"Show my name to the owners of my courses","label":"practice.place.showName"}
-{"address":2005,"text":"Hide my name from the owners of my courses","label":"practice.place.hideName"}
 {"address":2006,"text":"Learners","label":"learners.title"}
 {"address":2007,"text":"{{count}} learner","label":"learners.count_one"}
 {"address":2008,"text":"{{count}} learners","label":"learners.count_other"}
@@ -1907,7 +1851,7 @@
 {"address":2017,"text":"No level","label":"learners.noRating"}
 {"address":2018,"text":"Show more","label":"learners.more"}
 {"address":2019,"text":"Only the last {{n}} to come are listed.","label":"learners.latest"}
-{"address":2020,"text":"Only you see this page. Learners have a name here if they agreed to it. The others have a number, and a level rounded to 50; one who uses several devices may count more than once. Days are in universal time (UTC).","label":"learners.about"}
+{"address":2020,"text":"Only you see this page. Learners who are logged in have their name here. The others have a number, and a level rounded to 50; one who uses several devices may count more than once. Days are in universal time (UTC).","label":"learners.about"}
 {"address":2021,"text":"{{count}} learners","label":"learners.count_zero","tags":["plural:zero"]}
 {"address":2022,"text":"{{count}} learners","label":"learners.count_two","tags":["plural:two"]}
 {"address":2023,"text":"{{count}} learners","label":"learners.count_few","tags":["plural:few"]}
@@ -1942,6 +1886,47 @@
 {"address":2052,"text":"Your changes are not published.","label":"keyboards.leave"}
 {"address":2053,"text":"Close without publishing","label":"keyboards.leaveConfirm"}
 {"address":2054,"text":"Keep editing","label":"keyboards.stay"}
-{"address":2055,"text":"Make my next votes weigh 1","label":"practice.place.weighOne"}
 {"address":2056,"text":"Somebody changed one of these names while you were editing. Copy what you want to keep, close this window and open it again to start from theirs.","label":"languageRecord.stale"}
 {"address":2057,"text":"Reconnecting…","label":"auth.reconnecting"}
+{"address":2058,"text":"Once logged in, your account name, your levels and what you do on Leksis are public.","label":"auth.public"}
+{"address":2059,"text":"Teach","label":"nav.teach"}
+{"address":2060,"text":"Terms of use and privacy","label":"nav.privacy"}
+{"address":2061,"text":"There is nothing to play in this language yet: {{language}}. Choose another one.","label":"learn.nothingLinked"}
+{"address":2062,"text":"Terms of use and privacy","label":"docs.titles.privacy"}
+{"address":2063,"text":"Your practice days, levels, courses and finished lessons are saved on your account, where anyone can see them.","label":"practice.place.account"}
+{"address":2064,"text":"What is public","label":"practice.place.public"}
+{"address":2065,"text":"The page learners see","label":"editor.coursePage"}
+{"address":2066,"text":"Log in to appear here: anyone can then see your name and your level.","label":"boards.loginAppear"}
+{"address":2067,"text":"Delete my Leksis data","label":"deleteData.title"}
+{"address":2068,"text":"Your levels, courses, practice days, translations, votes, comments and dictionary entries, on your account and on Leksis.","label":"deleteData.text"}
+{"address":2069,"text":"Delete my Leksis data…","label":"deleteData.open"}
+{"address":2070,"text":"Delete all your Leksis data?","label":"deleteData.confirmTitle"}
+{"address":2071,"text":"Everything Leksis wrote on your account is deleted: progress, practice days, preferences, translations, votes, comments, dictionary entries and languages. So are the exercises and levels kept by Leksis, on every device. You leave the leaderboards and the pages of your teachers. This cannot be undone.","label":"deleteData.goes"}
+{"address":2072,"text":"Your account itself stays, with everything that is not from Leksis. So do the courses you published, as people follow them, and your course drafts.","label":"deleteData.stays"}
+{"address":2073,"text":"Log out of Leksis on your other devices first. One that is still logged in starts your progress again, from nothing.","label":"deleteData.devices"}
+{"address":2074,"text":"Delete everything","label":"deleteData.submit"}
+{"address":2075,"text":"Not everything could be deleted. Check your connection and try again: it goes on from what is left.","label":"deleteData.failed"}
+{"address":2076,"text":"Your Leksis data is deleted, and you are logged out.","label":"deleteData.done"}
+{"address":2077,"text":"Teach","label":"teach.title"}
+{"address":2078,"text":"← Teach","label":"teach.back"}
+{"address":2079,"text":"A course is a series of lessons: a text, a recording if you have one, and sentences to practise. Learners follow it from their Learn page, at their own pace.","label":"teach.lede"}
+{"address":2080,"text":"How to build a course","label":"teach.how"}
+{"address":2081,"text":"Your courses","label":"teach.own"}
+{"address":2082,"text":"You have no course yet.","label":"teach.none"}
+{"address":2083,"text":"New course","label":"teach.new"}
+{"address":2084,"text":"Not published","label":"teach.draft"}
+{"address":2085,"text":"Published","label":"teach.published"}
+{"address":2086,"text":"Changes not published yet","label":"teach.changed"}
+{"address":2087,"text":"{{n}} learner","label":"teach.learners_one"}
+{"address":2088,"text":"{{n}} learners","label":"teach.learners_other"}
+{"address":2089,"text":"Edit","label":"teach.edit"}
+{"address":2090,"text":"Learners","label":"teach.seeLearners"}
+{"address":2091,"text":"Preview","label":"teach.preview"}
+{"address":2092,"text":"Versions","label":"teach.versions"}
+{"address":2093,"text":"Log in to see your courses.","label":"teach.logIn"}
+{"address":2094,"text":"Your courses could not be loaded: {{message}}","label":"teach.error"}
+{"address":2095,"text":"lessons in {{languages}}","label":"teach.textsIn"}
+{"address":2096,"text":"{{n}} learners","label":"teach.learners_zero","tags":["plural:zero"]}
+{"address":2097,"text":"{{n}} learners","label":"teach.learners_two","tags":["plural:two"]}
+{"address":2098,"text":"{{n}} learners","label":"teach.learners_few","tags":["plural:few"]}
+{"address":2099,"text":"{{n}} learners","label":"teach.learners_many","tags":["plural:many"]}

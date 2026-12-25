@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { EXERCISE_BOARDS, LEADERBOARD, LEADERBOARD_PERIODS, LEADERBOARDS, type Leaderboard, type LeaderboardFigure, type LeaderboardResponse, type OwnPlace, type OwnPlacesResponse } from "@leksis/types";
 import { useLoginPrompt } from "../auth/LoginPrompt";
@@ -10,7 +10,8 @@ import { Segments } from "../components/Segments";
 import { SentenceAuthor } from "../components/SentenceAuthor";
 import { KNOWN_LANGUAGES } from "../lib/language-list";
 import { useLanguageName } from "../lib/language-names";
-import { fetchBoard, fetchOwnPlaces, joinLeaderboards, leaveLeaderboards } from "../lib/leaderboards";
+import { fetchBoard, fetchOwnPlaces } from "../lib/leaderboards";
+import { localState, onLocalChange } from "../lib/learn-client";
 import { useOwnLanguages } from "../lib/own-languages";
 import { usePageTitle } from "../lib/page-title";
 import { ALL_LANGUAGES, leaderboardsPath, navigateTo, progressPath, type LeaderboardsSection } from "../lib/routes";
@@ -19,8 +20,8 @@ import { ALL_LANGUAGES, leaderboardsPath, navigateTo, progressPath, type Leaderb
 type Read<T> = { of: string; is: T | "failed" };
 
 /**
- * The leaderboards (drawing 7A, ADR-0030): one list at a time, chosen in a menu, by language and period. It holds only
- * the accounts that asked to appear. One's own row is always in view, and seen by oneself alone unless one appears.
+ * The leaderboards (drawing 7A, ADR-0030): one list at a time, chosen in a menu, by language and period. Everybody with
+ * an account is in it (ADR-0032). One's own row is always in view, and seen by oneself alone without an account.
  */
 export function LeaderboardsPage({ section }: { section: LeaderboardsSection }) {
   const { t } = useTranslation();
@@ -42,8 +43,10 @@ export function LeaderboardsPage({ section }: { section: LeaderboardsSection }) 
   const again = useCallback(() => setTurn((n) => n + 1), []);
   const [board, setBoard] = useState<Read<LeaderboardResponse> | null>(null);
   const [mine, setMine] = useState<Read<OwnPlacesResponse | null> | null>(null);
-  const boardOf = `${list} ${period} ${chosen} ${turn}`;
-  const mineOf = `${did ?? ""} ${period} ${chosen} ${turn}`;
+  // Just logged in, one is in the lists once this browser's session is known to be the account's.
+  const linked = useSyncExternalStore(onLocalChange, () => did !== null && localState().me?.did === did);
+  const boardOf = `${list} ${period} ${chosen} ${turn} ${linked}`;
+  const mineOf = `${did ?? ""} ${period} ${chosen} ${turn} ${linked}`;
   useEffect(() => {
     let stale = false;
     const keep = (is: LeaderboardResponse | "failed") => !stale && setBoard({ of: boardOf, is });
@@ -74,7 +77,8 @@ export function LeaderboardsPage({ section }: { section: LeaderboardsSection }) 
   }, []);
 
   const rows = shown && shown !== "failed" ? shown.rows : [];
-  const listed = places && places !== "failed" ? places.listed : null;
+  /** Without an account, one's place among the exercises is known, and nobody else sees it. */
+  const login = EXERCISE_BOARDS.includes(list) ? "boards.loginAppear" : "boards.loginPlace";
   // Among the first ones, one's row is where it belongs; otherwise it comes last.
   const inside = did !== null && rows.some((r) => r.did === did);
   const place = places === "failed" || places === undefined ? undefined : (places?.places[list] ?? null);
@@ -143,10 +147,10 @@ export function LeaderboardsPage({ section }: { section: LeaderboardsSection }) 
                 <Row rank={place?.rank ?? null} figure={place && place.rank !== null ? place : null} list={list} all={language === null} own>
                   {t("boards.you")}
                   <span className="block text-sm text-content-muted">
-                    {!did && !EXERCISE_BOARDS.includes(list) ? (
-                      <button type="button" onClick={() => requestLogin(t("boards.loginPlace"))} className="text-start text-primary hover:underline">{t("boards.loginPlace")}</button>
+                    {!did ? (
+                      <button type="button" onClick={() => requestLogin(t(login))} className="text-start text-primary hover:underline">{t(login)}</button>
                     ) : (
-                      <WhyThere place={place} listed={listed === true} />
+                      <WhyThere place={place} />
                     )}
                   </span>
                 </Row>
@@ -156,8 +160,6 @@ export function LeaderboardsPage({ section }: { section: LeaderboardsSection }) 
         )}
       </section>
       {places === "failed" && shown !== "failed" && <Failed text={t("boards.ownFailed")} again={again} />}
-
-      <Appearing listed={listed} known={places !== undefined && places !== "failed"} onChanged={again} />
     </main>
   );
 }
@@ -214,71 +216,12 @@ function Row({ rank, figure, list, all, own, children }: { rank: number | null; 
 }
 
 /** Under "You": why there is no place, or who sees it. */
-function WhyThere({ place, listed }: { place: OwnPlace | null; listed: boolean }) {
+function WhyThere({ place }: { place: OwnPlace | null }) {
   const { t } = useTranslation();
   if (!place || (place.rank === null && place.why === "none")) return <>{t("boards.why.none")}</>;
   if (place.rank === null) {
     if (place.why === "few") return <>{t("boards.why.few", { done: place.exercises, needed: LEADERBOARD.progressExercises })}</>;
     return <>{t(place.why === "unsettled" ? "boards.why.unsettled" : "boards.why.noGain")}</>;
   }
-  if (place.hidden) return <>{t("boards.hidden")}</>;
-  return listed ? null : <>{t("boards.onlyYou")}</>;
-}
-
-/** The choice to appear, or to stop. Nothing is ever chosen for anybody. */
-function Appearing({ listed, known, onChanged }: { listed: boolean | null; known: boolean; onChanged: () => void }) {
-  const { t } = useTranslation();
-  const { agent, did } = useSession();
-  const { requestLogin } = useLoginPrompt();
-  const box = useRef<HTMLElement>(null);
-  const [busy, setBusy] = useState(false);
-  /** What was asked for without an answer. It may have arrived all the same: what is read next tells. */
-  const [unsure, setUnsure] = useState<boolean | null>(null);
-  /** What was last known: it stays in view while the lists are read again. */
-  const [last, setLast] = useState<{ did: string | null; listed: boolean | null } | null>(null);
-  useEffect(() => {
-    if (known) setLast({ did, listed });
-  }, [known, did, listed]);
-  const now = known ? listed : last?.did === did ? last.listed : null;
-
-  const change = async (join: boolean) => {
-    if (!agent || busy) return;
-    setBusy(true);
-    setUnsure(null);
-    try {
-      await (join ? joinLeaderboards(agent) : leaveLeaderboards(agent));
-      setLast({ did, listed: join });
-      // The button pressed is gone.
-      box.current?.focus({ preventScroll: true });
-    } catch {
-      setUnsure(join);
-    }
-    setBusy(false);
-    onChanged();
-  };
-  if (did && now === null) return null;
-  const button = "mt-3 rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-60";
-  const plain = `${button} border text-content hover:border-primary`;
-  return (
-    <section ref={box} tabIndex={-1} aria-labelledby="appearing" className="mt-4 rounded-2xl border bg-surface px-4 py-4 focus:outline-none">
-      <h2 id="appearing" className="font-semibold text-content">{t(now ? "boards.listed.title" : "boards.ask.title")}</h2>
-      {now ? (
-        <p className="mt-1 text-sm text-content-muted">{t("boards.listed.text")}</p>
-      ) : (
-        <>
-          <p className="mt-1 text-sm text-content-muted">{t("boards.ask.text")}</p>
-          <p className="mt-1 text-sm text-content">{t("boards.ask.public")}</p>
-          <p className="mt-1 text-sm text-content-muted">{t("boards.ask.leave")}</p>
-        </>
-      )}
-      {!did ? (
-        <button type="button" onClick={() => requestLogin(t("boards.ask.loginReason"))} className={plain}>{t("auth.logIn")}</button>
-      ) : now ? (
-        <button type="button" disabled={busy} onClick={() => void change(false)} className={plain}>{t("boards.listed.stop")}</button>
-      ) : (
-        <button type="button" disabled={busy} onClick={() => void change(true)} className={`${button} bg-primary text-primary-fg hover:bg-primary-hover`}>{t("boards.ask.agree")}</button>
-      )}
-      {unsure !== null && unsure !== now && <p role="alert" className="mt-2 text-sm text-danger">{t(now ? "boards.listed.failed" : "boards.ask.failed")}</p>}
-    </section>
-  );
+  return place.hidden ? <>{t("boards.hidden")}</> : null;
 }

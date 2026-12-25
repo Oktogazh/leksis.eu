@@ -8,6 +8,7 @@ import corpusFormat from "./corpus-format.md?raw";
 import exerciseSettings from "./exercise-settings.md?raw";
 import plugins from "./plugins.md?raw";
 import buildingACourse from "./building-a-course.md?raw";
+import privacy from "./privacy.md?raw";
 
 const pages: DocTranslation = {
   philosophy,
@@ -17,5 +18,6 @@ const pages: DocTranslation = {
   "exercise-settings": exerciseSettings,
   plugins,
   "building-a-course": buildingACourse,
+  privacy,
 };
 export default pages;

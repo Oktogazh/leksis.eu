@@ -79,15 +79,12 @@ vedette comme d’un mot dans une phrase.
 ## Ce qui est publié, et ce qui ne l’est pas
 
 On se connecte avec un compte AT Protocol. Vos réponses ne sont **publiées** nulle part : elles restent
-dans la base de données de Leksis. Là où vous en êtes (votre niveau dans chaque langue, vos cours, vos
-leçons terminées, vos jours de pratique) reste aussi dans votre navigateur et dans cette base, sauf si
-vous choisissez de l’enregistrer sur votre compte. Vos progrès vous suivent alors sur vos autres appareils,
-et ils sont **publics**, comme tout ce qui se trouve sur un compte AT Protocol. Leksis demande avant d’y
-écrire quoi que ce soit, et vous pouvez les en retirer à tout moment depuis la
-[page Progrès](/progress). Les [classements](/docs/courses#the-leaderboards) ne montrent que les personnes qui ont demandé à y
-apparaître, ce qui est un autre choix. Le propriétaire d’un cours voit où en sont ses apprenants, par un
-[numéro, sauf s’ils ont accepté d’être nommés](/docs/courses#what-the-owner-of-a-course-sees). À part cela, seul ce qui est fait pour être partagé est
-publié sous forme de fiches à votre nom : vos traductions, vos votes, vos commentaires et vos entrées du dictionnaire.
+dans la base de données de Leksis. Sans compte, là où vous en êtes (votre niveau dans chaque langue, vos cours, vos leçons terminées, vos
+jours de pratique) reste dans votre navigateur et dans cette base, sans aucun nom. Avec un compte, vos progrès y sont enregistrés, vous
+suivent sur vos autres appareils et sont **publics**, comme tout ce qui se trouve sur un compte AT Protocol. Votre place dans les
+[classements](/docs/courses#the-leaderboards), vos traductions, vos votes, vos commentaires et vos entrées du dictionnaire le sont aussi. Le
+propriétaire d’un cours [voit où en sont ses apprenants](/docs/courses#what-the-owner-of-a-course-sees).
+[Conditions d’utilisation et vie privée](/docs/privacy) dit tout au même endroit, et comment le supprimer.
 
 Les corpus (de grands ensembles de phrases, comme FLORES-200 ou une Bible) ne sont pas non plus publiés
 sous forme de fiches : ils sont bien trop lourds. Ils sont importés dans Leksis sous forme

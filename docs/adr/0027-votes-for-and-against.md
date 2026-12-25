@@ -1,6 +1,7 @@
 # ADR-0027 — Votes for and against, weighted by level
 
-- **Status:** **Accepted** on 2026-12-24; built; the screens are in ADR-0029.
+- **Status:** **Accepted** on 2026-12-24; built; the screens are in ADR-0029. **Its consent parts are
+  superseded by ADR-0032**: §4: no agreement is asked, logging in is enough.
 - **Date:** 2026-12-24
 - **Deciders:** Alan Kersaudy (`docs/plan/night/PLAN-translate-and-leaderboards.md`, section 1). What is marked
   *default* was chosen in the build.

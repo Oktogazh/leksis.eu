@@ -1,6 +1,7 @@
 # ADR-0031 — Who follows a course, for its owner
 
-- **Status:** **Accepted** on 2026-12-24; built.
+- **Status:** **Accepted** on 2026-12-24; built. **Its consent parts are
+  superseded by ADR-0032**: §3 and §4: a name follows the login, without an agreement of its own.
 - **Date:** 2026-12-24
 - **Deciders:** Alan Kersaudy (`docs/plan/night/PLAN-translate-and-leaderboards.md`, item 6, and drawing 8A). What is marked
   *default* was chosen in the build.

@@ -460,8 +460,8 @@ can be opened by you only.
 
 ## Starting a course in the app
 
-If your account is allowed to, [Plugins](/plugins) shows **Your courses** once you are logged in. Choose
-**Start a course** and give:
+The [Teach](/teach) page, just below Plugins in the menu, holds your courses, with their learners, preview and versions. If your
+account is allowed to start one, it also has **New course**. Give:
 
 - **its title**, which you can change later;
 - **the language taught**, and **the languages of its texts**, the main one first;
@@ -469,8 +469,8 @@ If your account is allowed to, [Plugins](/plugins) shows **Your courses** once y
   one that was ever used by another course is refused.
 
 The editor opens on an empty course. **Nobody else sees it, not even its name, until you publish it.** To
-publish, it needs at least one lesson, with a title and a text. Until then you find it again in **Your
-courses**, and **Delete this course** removes it for good and frees its address. A published course can no
+publish, it needs at least one lesson, with a title and a text. Until then only you find it, on the
+[Teach](/teach) page, and **Delete this course** removes it for good and frees its address. A published course can no
 longer be deleted.
 
 A new course has no sentences to practise: you can write some [from the recordings of its lessons](#sentences-from-a-recording).
@@ -522,9 +522,9 @@ changed. You can look at each as your learners had it, and **bring it back**:
 reached, the day of the last visit and the level in the language taught. Only you can open this page, and your own visits while logged in are
 not on it.
 
-- Those who agreed to it have the name of their account. The others have a number, which stays the same, and a level rounded to
+- Those who are logged in have the name of their account. The others have a number, which stays the same, and a level rounded to
   {{COURSE_LEARNERS.ratingStep}}. The [learners' page](/docs/courses#what-the-owner-of-a-course-sees) tells them what you see.
-- Someone without a name who uses several devices may count more than once. Someone who hides their name, or shows it, leaves the number they had for good.
+- Someone without a name who uses several devices may count more than once. Someone who logs in leaves the number they had for good.
 - Someone who removes the course from their Learn page is no longer listed.
 
 Once you have edited a course in the app, the copy in Leksis is the reference: sending the folder

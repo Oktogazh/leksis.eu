@@ -50,11 +50,10 @@ import {
   type RatingPoint,
 } from "@leksis/types";
 import { courseAccess, practicePool, practiceSegments } from "../courses/read";
-import { leaveBoards } from "../leaderboards/members";
 import { contestOutcome, contestReason, SENTENCE_KEPT } from "./contest";
 import { databaseSentences, drawSentence, ownRating, withDrafts, latelyIn, playedLately, recentLimit } from "./draw";
 import { thinHistory } from "./history";
-import { hideName } from "./linked";
+import { moveSessions } from "./linked";
 import { newPart, progressOf, takeUp } from "./progress";
 import { checkProposal, fitsRules, maskId, nextState, scoreAnswer, summarize } from "./masks";
 
@@ -125,47 +124,19 @@ export class LearningService {
         ),
       }]),
     );
-    return { learner: l._key, did: l.did, named: l.named ?? null, known: l.known, hidden: l.hidden ?? [], languages, courses };
+    return { learner: l._key, did: l.did, known: l.known, hidden: l.hidden ?? [], languages, courses };
   }
 
   /**
-   * The session is this account's (`did` verified by the caller). A session that leaves an account has its
-   * levels to confirm again before they weigh in votes: one strong session cannot be lent to several accounts.
+   * The session is this account's (`did` verified by the caller), and all that follows from it (ADR-0032). One that leaves an account
+   * has its levels to confirm again before they weigh in votes: a strong session cannot be lent to several accounts.
    */
   async setAccount(l: LearnerDoc, did: string): Promise<LearnerView> {
-    // Another account has not agreed to anything about names.
-    if (l.named && l.named !== did) {
-      await this.db.collection("learners").update(l._key, { named: null }, { keepNull: false });
-      l = { ...l, named: undefined };
-    }
     if (did === l.did) return this.view(l);
     const before = l.did ?? l.leftAccount;
-    if (before && before !== did) await this.leaveAccount(aql`x._key == ${l._key}`, did);
-    else await this.db.collection("learners").update(l._key, { did, leftAccount: null }, { keepNull: false });
+    if (before && before !== did) await moveSessions(this.db, aql`x._key == ${l._key}`, did);
+    else await this.db.collection("learners").update(l._key, { did, board: null, named: null, leftAccount: null }, { keepNull: false });
     return this.view({ ...l, did });
-  }
-
-  /** The owners of the courses followed in this session may see this account's name (`did` verified by the caller). */
-  async showName(l: LearnerDoc, did: string): Promise<LearnerView> {
-    if (did !== l.named) await this.db.collection("learners").update(l._key, { named: did });
-    return this.view({ ...l, named: did });
-  }
-
-  /** No session is this account's any more (`did` verified by the caller), whatever the device. Its name goes too, and it leaves the leaderboards. */
-  async removeAccount(did: string): Promise<void> {
-    // First the levels: only those that weighed, or may have, are to be confirmed again.
-    await this.leaveAccount(aql`x.did == ${did} OR (x.did == null AND x.leftAccount == ${did})`, null);
-    await hideName(this.db, did);
-    await leaveBoards(this.db, did);
-    await this.db.query(aql`FOR l IN learners FILTER l.leftAccount == ${did} UPDATE l WITH { leftAccount: null } IN learners OPTIONS { keepNull: false }`);
-  }
-
-  private async leaveAccount(which: ReturnType<typeof aql>, did: string | null): Promise<void> {
-    await this.db.query(aql`
-        FOR x IN learners
-          FILTER ${which}
-          LET played = (FOR k IN ATTRIBUTES(x.languages) FILTER x.languages[k].plays > 0 RETURN k)
-          UPDATE x WITH { did: ${did}, leftAccount: null, languages: ZIP(played, (FOR k IN played RETURN { unconfirmed: ${LEARNING_SETTINGS.confirmRounds} })) } IN learners`);
   }
 
   /** Replace the lists of languages sent: `known` (hint languages), `hidden` (progress and language bar). */

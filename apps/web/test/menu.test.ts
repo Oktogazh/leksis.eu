@@ -5,24 +5,24 @@ import type { LearnerView } from "@leksis/types";
 import { addedCourses, chooseCourse, coursePlace } from "../src/lib/course-place";
 import { addressFrom } from "../src/lib/course-address";
 import { currentEntry, mainEntries } from "../src/lib/menu";
-import { ALL_LANGUAGES, editPath, leaderboardsPath, learnLanguagePath, learnersPath, learnPath, lessonPath, normalizeLegacyRoutes, playPath, pluginPath, previewPath, sectionFromLocation, startCoursePath, storePath, translateHomePath, translatePath, versionsPath } from "../src/lib/routes";
+import { ALL_LANGUAGES, editPath, leaderboardsPath, learnLanguagePath, learnersPath, learnPath, lessonPath, normalizeLegacyRoutes, playPath, pluginPath, previewPath, sectionFromLocation, startCoursePath, storePath, teachPath, translateHomePath, translatePath, versionsPath } from "../src/lib/routes";
 
 function sectionOf(address: string) {
   const url = new URL(address, "https://leksis.test");
-  Object.defineProperty(globalThis, "window", { value: { location: { pathname: url.pathname, search: url.search } }, configurable: true });
+  Object.defineProperty(globalThis, "window", { value: { location: { pathname: url.pathname, search: url.search, hash: url.hash } }, configurable: true });
   return sectionFromLocation();
 }
 
 test("Learn is in the menu only with a plugin that has lessons", () => {
-  assert.deepEqual(mainEntries(true), ["learn", "play", "translate", "progress", "leaderboards", "store", "docs"]);
-  assert.deepEqual(mainEntries(false), ["play", "translate", "progress", "leaderboards", "store", "docs"]);
+  assert.deepEqual(mainEntries(true), ["learn", "play", "translate", "progress", "leaderboards", "store", "teach", "docs"]);
+  assert.deepEqual(mainEntries(false), ["play", "translate", "progress", "leaderboards", "store", "teach", "docs"]);
 });
 
 test("the addresses, old and new, and the entry each belongs to", () => {
   const entry = (address: string, added: string[] = []) => currentEntry(sectionOf(address), added);
-  assert.deepEqual(sectionOf("/"), { kind: "play", course: null });
-  assert.deepEqual(sectionOf("/?study=br&course=br-fluens"), { kind: "play", course: "br-fluens" });
-  assert.deepEqual(sectionOf(playPath("br", "br-fluens")), { kind: "play", course: "br-fluens" });
+  assert.deepEqual(sectionOf("/"), { kind: "play", course: null, language: null });
+  assert.deepEqual(sectionOf("/?study=br&course=br-fluens"), { kind: "play", course: "br-fluens", language: null });
+  assert.deepEqual(sectionOf(playPath("br", "br-fluens")), { kind: "play", course: "br-fluens", language: null });
   assert.deepEqual(sectionOf(learnPath()), { kind: "learn", course: null, language: null });
   assert.deepEqual(sectionOf(learnPath("br-fluens")), { kind: "learn", course: "br-fluens", language: null });
   assert.deepEqual(sectionOf(learnLanguagePath("br")), { kind: "learn", course: null, language: "br" });
@@ -30,20 +30,23 @@ test("the addresses, old and new, and the entry each belongs to", () => {
   assert.deepEqual(sectionOf(previewPath("br-fluens")), preview("course"));
   for (const page of ["learn", "practice", "play"] as const) assert.deepEqual(sectionOf(previewPath("br-fluens", page)), preview(page));
   assert.deepEqual(sectionOf(previewPath("br-fluens", "lesson", "kentel-1", 12)), preview("lesson", "kentel-1"));
-  assert.equal(entry(previewPath("br-fluens", "learn"), ["br-fluens"]), "store");
+  assert.equal(entry(previewPath("br-fluens", "learn"), ["br-fluens"]), "teach");
   // The versions, and the same pages on one of them.
   assert.deepEqual(sectionOf(versionsPath("br-fluens")), { kind: "versions", plugin: "br-fluens" });
   assert.deepEqual(sectionOf("/plugins/br-fluens/versions/last"), { kind: "versions", plugin: "br-fluens" });
   assert.deepEqual(sectionOf(previewPath("br-fluens", "course", null, null, 3)), { ...preview("course"), revision: 3 });
   assert.deepEqual(sectionOf(previewPath("br-fluens", "practice", null, null, 12)), { ...preview("practice"), revision: 12 });
   assert.deepEqual(sectionOf(previewPath("br-fluens", "lesson", "kentel-1", 12, 3)), { ...preview("lesson", "kentel-1"), revision: 3 });
-  assert.equal(entry(versionsPath("br-fluens"), ["br-fluens"]), "store");
+  assert.equal(entry(versionsPath("br-fluens"), ["br-fluens"]), "teach");
   assert.deepEqual(sectionOf(learnersPath("br-fluens")), { kind: "learners", plugin: "br-fluens" });
-  assert.equal(entry(learnersPath("br-fluens"), ["br-fluens"]), "store");
+  assert.equal(entry(learnersPath("br-fluens"), ["br-fluens"]), "teach");
   assert.equal(entry(storePath()), "store");
+  assert.deepEqual(sectionOf(teachPath()), { kind: "teach" });
+  assert.equal(entry(teachPath()), "teach");
+  assert.equal(entry(editPath("br-fluens")), "teach");
   // Starting a course is not under /plugins, where every name may be a plugin's.
   assert.deepEqual(sectionOf(startCoursePath()), { kind: "start" });
-  assert.equal(entry(startCoursePath()), "store");
+  assert.equal(entry(startCoursePath()), "teach");
   assert.equal(entry("/plugins/new-course"), "store");
   assert.equal(entry("/plugins/br-fluens"), "store");
   assert.equal(entry("/corpus/flores200"), "store");
@@ -143,4 +146,15 @@ test("the next lesson, and when it is recommended", () => {
   assert.deepEqual(place({ a: at(21) }, { lessons, rhythm: { every: "week" } }), [1, "b", 2, 5]);
   assert.deepEqual(place({ a: at(23) }, { lessons, rhythm: null }), [1, "b", 2, 0]);
   assert.deepEqual(place({ a: at(20), b: at(21), c: at(22), withdrawn: at(23) }), [3, null, null, null]);
+});
+
+test("a link to Play in one language", () => {
+  const language = (address: string) => (sectionOf(address) as { language?: string | null }).language;
+  assert.equal(language("/#cy"), "cy");
+  assert.equal(language("/#PT-br"), "pt-br", "capitals do not matter");
+  assert.equal(language("/#"), null);
+  assert.equal(language("/#state=ab&iss=https%3A%2F%2Fx.test&code=cd"), null, "back from a login");
+  assert.equal(language("/#main-content"), null, "the link to skip the menu");
+  assert.equal(language("/?course=br-fluens#cy"), null, "a course has its own language");
+  assert.equal(sectionOf("/docs#cy").kind, "docs");
 });

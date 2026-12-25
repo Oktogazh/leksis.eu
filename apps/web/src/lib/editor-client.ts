@@ -44,7 +44,7 @@ export const discardChanges = (agent: Agent, plugin: string, tag: string) => asA
 
 export async function fetchOwnCourses(agent: Agent): Promise<OwnCoursesResponse> {
   await settled();
-  return asAccount<OwnCoursesResponse>(agent, M.editorOwnCourses, "GET", "/editor");
+  return asAccount<OwnCoursesResponse>(agent, M.editorOwnCourses, "GET", "/editor", undefined, undefined, true);
 }
 export const startCourse = (agent: Agent, course: StartCourseRequest) => asAccount<StartCourseResponse>(agent, M.editorStart, "POST", "/editor", course);
 /** Only a course never published. What this browser kept of it goes too: another may take its address. */

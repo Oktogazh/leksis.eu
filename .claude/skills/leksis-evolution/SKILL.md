@@ -103,7 +103,7 @@ the arc must not stall loops 5 and 6.
 > after it arrived, and **layer 6 (export) is the next thing to build**. Content loop 6 (search + polish) is where the content sequence stands; search itself is
 > its unbuilt half.
 >
-> **Since 2026-12-20 the work is on the learning app** (ADR-0022 to ADR-0031), and the dictionary's loops above are paused:
+> **Since 2026-12-20 the work is on the learning app** (ADR-0022 to ADR-0032), and the dictionary's loops above are paused:
 > layer 6 and search wait for its turn.
 >
 > **One obligation trails the arc rather than blocking it.** The **published lexicons** lag the code

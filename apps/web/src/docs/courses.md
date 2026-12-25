@@ -26,13 +26,11 @@ As long as a course is on your Learn page, the account that owns it, and nobody 
 reached, the day you last opened a lesson or did an exercise in its language, and your level in that language, unless you hid the
 language [on a device linked to your account](#a-language-you-hide).
 
-The line has **a number instead of a name**, such as "Learner 3", and a level rounded to {{COURSE_LEARNERS.ratingStep}}. It has the name
-of your account only if you save your progress there **and** agreed to that. Leksis tells you before asking to save your progress; if you
-agreed before this existed, or on another device, it asks you apart, and you keep a number until you say yes. You can hide your name again
-on the [progress page](/progress).
+The line has **the name of your account** if you are logged in. Without an account you are a number, such as "Learner 3", with a level
+rounded to {{COURSE_LEARNERS.ratingStep}}.
 
-A number is not a perfect mask. In a course with few learners, its owner may guess who is who: when a number goes as a name comes, or from
-what your account shows to everybody.
+A number is not a perfect mask. In a course with few learners, its owner may guess who is who: when a number goes as a name comes, for
+example, because somebody has logged in.
 
 ### Any order, any pace
 
@@ -98,10 +96,8 @@ practice brings it back to zero, and that is all: no level, lesson or square is 
 
 Without an account, your progress is tied to the browser you use.
 
-If you log in, Leksis asks whether to save it on your account, unless you already agreed on another
-device. Say yes, and your levels, courses,
-finished lessons and practice days follow you to your other devices. Say no, and nothing is written
-there. You can change your mind on the [progress page](/progress).
+Once you log in, your levels, courses, finished lessons and practice days are saved on your account and follow you to your other
+devices.
 
 All your finished lessons are kept, up to {{COURSE.lessons}} for each course. The server of your account
 limits the size of a record: with thousands of finished lessons, it could refuse the latest changes.
@@ -119,41 +115,25 @@ see:
 
 Your answers are never saved there, right or wrong.
 
-Leksis then also knows that this browser's levels are yours, and your [votes](/docs/plugins#votes-which-version-is-shown)
-weigh by them. If you agreed before votes had a weight, or on another device, it asks you first, and your votes weigh 1
-until you say yes. **Make my next votes weigh 1**, on the [progress page](/progress), takes that back alone, on all your
-devices: your progress stays on your account, and the votes already given keep their weight.
+Leksis also knows that this browser's levels are yours. Your [votes](/docs/plugins#votes-which-version-is-shown) weigh by them, you are in
+the [leaderboards](#the-leaderboards), and the owners of your courses see [the name of your account](#what-the-owner-of-a-course-sees).
+None of this can be turned off apart. If you do not want your name shown, use an account that does not say who you are, or play without one.
 
-If you agreed to it, the owners of your courses see [the name of your account](#what-the-owner-of-a-course-sees).
-
-**To remove it all**, press **Remove from my account**, under the squares of the
-[progress page](/progress). The records are deleted from your account, and your progress stays in
-this browser. Your other devices keep the levels they already had, and no longer follow. Leksis no longer
-links any device's levels to your account: your next votes weigh 1, and those already given keep their weight. You also
-leave the [leaderboards](#the-leaderboards), and the owners of your courses no longer see your name. Leksis
-cannot take back a copy that someone else made while the records were public.
-
-"Delete all my records", on your contributor page, is for the dictionary: it leaves your progress
-alone.
+**To remove it all**, press **Delete my Leksis data** at the end of the [progress page](/progress).
+[Terms of use and privacy](/docs/privacy#deleting-everything) says what goes and what stays.
 
 ### A language you hide
 
-A language hidden on your progress page is in no leaderboard, and the owners of your courses do not see your level in it. Your
-progress on your account, if you save it there, still holds it.
+A language hidden on your progress page is in no leaderboard, and the owners of your courses do not see your level in it. The records on
+your account still hold it.
 
-Leksis applies this to your whole account, but it only knows **the devices linked to it**: those where you opened the leaderboards logged
-in after asking to appear, or agreed that your votes weigh by your levels, or that the owners of your courses see your name. If you hide
-a language on any other device, Leksis cannot know that it is you: hide it on a linked one too.
-
-If you take one of these agreements back, Leksis remembers that the device was linked to your account, only so that what you hid
-there stays hidden, so that its levels cannot be lent to another account, and so that, if you own a course, your own devices are not
-counted among its learners. **Remove from my account** erases that too.
+Leksis applies this to your whole account, but it only knows **the devices linked to it**: those where you have opened it logged in. What
+you hide while logged out is hidden for that browser alone.
 
 ## The leaderboards
 
 The [leaderboards](/leaderboards) hold six lists, for one language or for all, over a week, a month or all time.
-**Nobody is listed without having asked for it**, on that page. That choice is apart from saving your progress and from the
-weight of your votes: saying yes to one says nothing about the others.
+Everybody who plays logged in is there: anyone can see the name of their account and these figures, even without an account.
 
 | List | What it counts |
 |---|---|
@@ -164,15 +144,13 @@ weight of your votes: saying yes to one says nothing about the others.
 | Most progress | the points gained in the period, for those who did at least {{LEADERBOARD.progressExercises}} exercises in it |
 | Most votes | the versions you voted for or against, other than your own |
 
-**If you appear**, anyone can see the name of your account and these figures, what you did before you agreed included, even without
-an account. [Languages you hide](#a-language-you-hide) are left out. Your exercises count on each device where you open
-the leaderboards logged in.
+[Languages you hide](#a-language-you-hide) are left out. Your exercises count on each device you have opened Leksis on logged in, those
+you did there before logging in included.
 
-**If you do not**, you still see your own place, and nobody else does. Places are counted among those listed: the others leave no gap and no
-total that would give them away.
+**Without an account**, you still see your own place among the exercises, and nobody else does. Places are counted among those listed: the
+others leave no gap and no total that would give them away.
 
-**Stop appearing**, on the same page, takes you off every list at once. So does **Remove from my account**, or deleting your
-account.
+[Deleting your Leksis data](/docs/privacy#deleting-everything) takes you off every list. So does deleting your account.
 
 A week begins on Monday and a month on its first day, at midnight UTC. People with the same figure share a place. With every
 language together, levels and progress are those of each person's best language, and the rest is added up. Exercises are kept

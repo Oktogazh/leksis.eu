@@ -765,6 +765,16 @@ test("the routes: owner only, conflicts, publication, imports kept off", { skip:
     assert.equal((await remove((await check()).tag)).status, 409, "what was published stays");
     assert.equal((await call(OTHER, M.editorCourse, "GET", at)).status, 403);
     assert.ok(!(await own()).unpublished.some((x) => x.plugin === "qtr-first"));
+    // Then it is among those published, with its learners: not its owner, nor anybody else's courses.
+    const listed = async (as = OWNER) => (await own(as)).published.filter((x) => x.plugin === "qtr-first");
+    const asPublished = { plugin: "qtr-first", title: { en: "First steps" }, teaches: "qtr", textLanguages: ["en", "fr"], changed: false, learners: 0 };
+    assert.deepEqual([await listed(), await listed(OTHER)], [[asPublished], []]);
+    const courses = { "qtr-first": { addedAt: "2026-12-20T10:00:00.000Z", dismissedOn: null, lastLesson: null, lastOpenedAt: null, lessons: {} } };
+    await db.query(aql`FOR l IN ${[{ _key: "own-1", did: OWNER }, { _key: "own-2", did: null }]} INSERT MERGE(l, { secretHash: l._key, languages: {}, courses: ${courses} }) INTO learners`);
+    await put({ title: { en: "First steps", fr: "Premiers pas" } });
+    assert.deepEqual(await listed(), [{ ...asPublished, title: { en: "First steps", fr: "Premiers pas" }, changed: true, learners: 1 }]);
+    await db.query(aql`FOR k IN ["own-1", "own-2"] REMOVE k IN learners`);
+    await put({ title: { en: "First steps" } });
     // Its owner's sentences arrive later, under the same name.
     await writeCorpus(db, named, { ownerDID: OWNER, certified: true, now });
     assert.equal((await open()).pluginTitle, "First steps");

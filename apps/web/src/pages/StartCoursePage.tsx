@@ -11,7 +11,7 @@ import { fetchOwnCourses, startCourse } from "../lib/editor-client";
 import { HttpError } from "../lib/http-error";
 import { useLanguageName } from "../lib/language-names";
 import { usePageTitle } from "../lib/page-title";
-import { editPath, navigateTo, storePath } from "../lib/routes";
+import { editPath, navigateTo, teachPath } from "../lib/routes";
 
 /** What a course needs to exist. The editor, on an empty draft, does the rest. */
 export function StartCoursePage() {
@@ -19,7 +19,7 @@ export function StartCoursePage() {
   const { agent } = useSession();
   const [own, setOwn] = useState<OwnCoursesResponse | null>(null);
   const [failure, setFailure] = useState<Error | null>(null);
-  usePageTitle(t("start.title"), t("nav.store"));
+  usePageTitle(t("start.title"), t("nav.teach"));
 
   const load = useCallback(async () => {
     setOwn(null);
@@ -38,8 +38,8 @@ export function StartCoursePage() {
   };
   return (
     <main id="main-content" className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 sm:px-6">
-      <Link href={storePath()} className="text-sm text-primary hover:underline">
-        {t("store.back")}
+      <Link href={teachPath()} className="text-sm text-primary hover:underline">
+        {t("teach.back")}
       </Link>
       <h1 className="mt-4 text-3xl font-semibold tracking-tight text-content">{t("start.title")}</h1>
       {!own ? (

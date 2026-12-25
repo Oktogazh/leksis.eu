@@ -32,6 +32,15 @@ export function clearLearnerOwner(): boolean {
   return true;
 }
 
+/** What this browser keeps under an account's name, for its next login, is removed. */
+export function removeLearner(did: string): void {
+  try {
+    for (const base of KEPT) localStorage.removeItem(`${base}:${did}`);
+  } catch {
+    // No storage: nothing was kept.
+  }
+}
+
 /**
  * The session of this browser is now `did`'s. True when what was read before is not what they have:
  * another account was in use, or they come back to a session kept under their name.

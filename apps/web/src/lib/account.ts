@@ -3,7 +3,7 @@
 
 import type { Agent } from "@atproto/api";
 import { ACCOUNT_METHODS, LEKSIS_SERVICE_DID, type AccountMethod } from "@leksis/types";
-import { forgetAccount, forgetName, forgetWeighing, HttpError, localState, OfflineError, raw, setAccount } from "./learn-client";
+import { HttpError, linkKept, localState, OfflineError, raw, setAccount } from "./learn-client";
 
 async function authorization(agent: Agent, method: AccountMethod, signal?: AbortSignal): Promise<string> {
   try {
@@ -22,58 +22,23 @@ export async function asAccount<T>(agent: Agent, method: AccountMethod, verb: st
   return raw<T>(verb, path, body, withSession, { authorization: await authorization(agent, method, signal) });
 }
 
+/** As `linkAccount`, before their data is deleted: whatever is not linked would be left behind. Throws. */
+export async function linkAll(agent: Agent, did: string): Promise<void> {
+  const word = () => authorization(agent, ACCOUNT_METHODS.linkLearner);
+  if (localState().me?.did !== did) await setAccount(await word());
+  await linkKept(word, true);
+}
+
 /**
- * This browser's learner session is the account's: its votes then weigh by the levels its exercises
- * settled (ADR-0027). Only for those who agreed to it (`practice.ts`). `before`: the server already knew. If it no
- * longer does, that was taken back from another device: it is not given again without asking. Null: not known, the
- * next save of their progress tries again.
+ * This browser's learner session is the account's (ADR-0032): its votes weigh by the levels its exercises settled, it is
+ * in the leaderboards, and the owners of the courses followed here see its name. Never throws: said again with the next
+ * save when it could not be.
  */
-export async function linkAccount(agent: Agent, did: string, before: boolean): Promise<"done" | "gone" | null> {
-  const { me } = localState();
-  if (me?.did === did) return "done";
-  if (before) return me ? "gone" : null;
+export async function linkAccount(agent: Agent, did: string): Promise<void> {
   try {
-    await setAccount(await authorization(agent, ACCOUNT_METHODS.linkLearner));
-    return "done";
+    if (localState().me?.did !== did) await setAccount(await authorization(agent, ACCOUNT_METHODS.linkLearner));
+    await linkKept(() => authorization(agent, ACCOUNT_METHODS.linkLearner));
   } catch (err) {
     console.warn("learner session not attached to the account:", err);
-    return null;
   }
-}
-
-/** The account's next votes weigh 1, on any device. Throws when it could not be done. */
-export async function stopWeighing(agent: Agent): Promise<void> {
-  await asAccount(agent, ACCOUNT_METHODS.stopWeighing, "DELETE", "/learn/me/weight");
-  forgetWeighing();
-}
-
-/** None of the account's sessions is its own any more, on any device. Throws when it could not be done. */
-export async function unlinkAccount(agent: Agent): Promise<void> {
-  await asAccount(agent, ACCOUNT_METHODS.unlinkLearner, "DELETE", "/learn/me/account");
-  forgetAccount();
-}
-
-/**
- * The owners of the courses followed here see the account's name (ADR-0031). Only for those who agreed to it
- * (`practice.ts`). `before`: they already did. If they no longer do, the name was taken away from another device, or
- * the account was closed for a while: it is not given back without asking. Null: not known, to try again.
- */
-export async function showName(agent: Agent, did: string, before: boolean): Promise<"done" | "gone" | null> {
-  const named = localState().me?.named;
-  if (named === did) return "done";
-  // Undefined: the API is older than this page.
-  if (before) return named === undefined ? null : "gone";
-  try {
-    await setAccount(await authorization(agent, ACCOUNT_METHODS.showLearnerName), "name");
-    return "done";
-  } catch (err) {
-    console.warn("name not shown to the owners of courses:", err);
-    return null;
-  }
-}
-
-/** None of them sees it any more, on any device. Throws when it could not be done. */
-export async function hideName(agent: Agent): Promise<void> {
-  await asAccount(agent, ACCOUNT_METHODS.hideLearnerName, "DELETE", "/learn/me/name");
-  forgetName();
 }

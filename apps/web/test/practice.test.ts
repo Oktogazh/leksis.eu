@@ -117,36 +117,30 @@ beforeEach(async () => {
   pds = new FakePds();
 });
 
-test("nothing is written before the learner agrees, nor after a refusal", async () => {
+test("logged in, everything goes to the account without a question; what an older version noted of a refusal is not read", async () => {
   P.noteRound();
+  assert.equal(P.practiceView().place, "browser");
+  stored.set(KEY, JSON.stringify({ ...JSON.parse(stored.get(KEY)!), accounts: { "did:a": { saved: {}, choice: "refused", progress: "refused", weighing: "refused", naming: "refused", detach: true } } }));
   await connect();
   P.noteRound();
   await P.syncPractice();
-  assert.equal(P.practiceView().place, "ask");
-  P.choosePractice("refused");
-  P.noteRound();
-  await P.syncPractice();
-  assert.equal(pds.puts, 0);
-  assert.equal(shown(), 3);
+  assert.deepEqual([P.practiceView().place, pds.rounds(), shown()], ["account", 2, 2]);
 });
 
 test("the browser's days go to the account once", async () => {
   P.noteRound();
   P.noteLesson("fluens", "1", true);
   await connect();
-  P.choosePractice("agreed");
-  await P.syncPractice();
   await P.syncPractice();
   assert.equal(pds.puts, 1);
   assert.deepEqual(pds.records.get(today)!.value.lessons, [{ plugin: "fluens", lesson: "1", listened: true }]);
   assert.deepEqual([pds.rounds(), shown(), P.practiceView().unsaved], [1, 1, false]);
 });
 
-test("an account that has records has already agreed, and its day is added to", async () => {
+test("the account's day is added to", async () => {
   pds.elsewhere(today, 5);
   P.noteRound();
   await connect();
-  assert.equal(P.practiceView().place, "agreed");
   assert.deepEqual([pds.rounds(), shown()], [6, 6]);
 });
 
@@ -215,7 +209,7 @@ test("logged out the grid still shows; its new days join the account, never anot
   assert.deepEqual([pds.rounds(), shown()], [3, 3]);
   pds = new FakePds();
   await connect("did:b");
-  assert.deepEqual([pds.rounds(), shown(), P.practiceView().place], [0, 0, "ask"]);
+  assert.deepEqual([pds.rounds(), shown(), P.practiceView().place], [0, 0, "account"]);
 });
 
 test("what is done after logging out never goes to someone else who connects", async () => {
@@ -227,48 +221,40 @@ test("what is done after logging out never goes to someone else who connects", a
   pds = new FakePds();
   pds.elsewhere(today, 1);
   await connect("did:b");
-  assert.deepEqual([pds.rounds(), shown(), P.practiceView().place], [1, 1, "agreed"]);
+  assert.deepEqual([pds.rounds(), shown(), P.practiceView().place], [1, 1, "account"]);
   pds = first;
   await connect();
   assert.deepEqual([pds.rounds(), shown()], [7, 7]);
 });
 
-test("the days of a browser nobody had connected go to the first account, even one that refuses", async () => {
+test("the days of a browser nobody had connected go to the first account alone", async () => {
   P.noteRound();
   await connect();
-  P.choosePractice("refused");
   pds = new FakePds();
   pds.elsewhere(today, 1);
   await connect("did:b");
   assert.deepEqual([pds.rounds(), shown()], [1, 1]);
 });
 
-for (const trouble of [undefined, "lost", "down"] as const)
-  test(`withdrawing brings every day back to the browser, even if a deletion ends "${trouble}"`, async () => {
-    for (let i = 0; i < 130; i++) pds.elsewhere(shiftPracticeDate(today, -i), i);
-    await connect();
-    P.noteRound();
-    const all = shown();
-    let deletions = 0;
-    pds.trouble = (op) => (op === "delete" && ++deletions === 2 ? trouble : undefined);
-    if (trouble) {
-      await assert.rejects(P.withdrawPractice());
-      await P.syncPractice();
-      assert.equal(shown(), all);
-    }
-    await P.withdrawPractice();
-    await P.syncPractice();
-    assert.deepEqual([pds.records.size, shown(), P.practiceView().place], [0, all, "refused"]);
-    P.choosePractice("agreed");
-    await P.syncPractice();
-    assert.deepEqual([pds.rounds(), shown()], [all, all]);
-  });
+test("stopping waits for what is under way, then nothing is written; forgetting leaves nothing of the account here", async () => {
+  P.noteRound();
+  const connecting = connect();
+  await P.stopPractice();
+  await connecting;
+  const puts = pds.puts;
+  P.noteRound();
+  await P.syncPractice();
+  assert.equal(pds.puts, puts);
+  P.forgetPractice("did:a");
+  assert.equal(shown(), 0);
+  assert.deepEqual(JSON.parse(stored.get(KEY)!), { unsaved: {}, accounts: {}, last: null });
+});
 
-test("with its server down, an account is not asked anything and nothing is lost", async () => {
+test("with its server down, nothing is lost, and the page says it", async () => {
   only("list", "down");
   P.noteRound();
   await connect();
-  assert.deepEqual([P.practiceView().place, shown()], ["loading", 1]);
+  assert.deepEqual([P.practiceView().failed, shown()], [true, 1]);
 });
 
 // ---- the progress record ------------------------------------------------------------------------
@@ -287,43 +273,19 @@ const connectAll = async (did = "did:a") => {
 const rounds = (p: LearnerProgress | undefined) => p?.languages[0]?.parts.reduce((sum, x) => sum + x.rounds, 0);
 const elsewhere = (p: LearnerProgress) => (pds.progress = { cid: `e${rounds(p)}`, value: { $type: LEKSIS_PROGRESS_COLLECTION, ...p, createdAt: "" } });
 
-test("levels are written only once agreed to, and then once", async () => {
+test("levels are written, once", async () => {
   mine = played("a", 3);
   P.noteRound();
   await connectAll();
-  assert.deepEqual([P.practiceView().place, pds.progress], ["ask", null]);
-  P.choosePractice("agreed");
-  await P.syncPractice();
   await P.syncPractice();
   assert.deepEqual([rounds(pds.progress?.value), pds.progressPuts, pds.puts], [3, 1, 1]);
-  assert.deepEqual([P.practiceView().progress, P.practiceView().progressSaved], ["agreed", true]);
 });
 
-test("someone who agreed to the days alone is asked again before their levels are written", async () => {
-  mine = played("a", 3);
-  await connect();
-  P.choosePractice("agreed");
-  // As the version before this one left it.
-  const s = JSON.parse(stored.get(KEY)!);
-  delete s.accounts["did:a"].progress;
-  stored.set(KEY, JSON.stringify(s));
-  P.noteRound();
-  await connectAll();
-  assert.deepEqual([P.practiceView().progress, pds.progress, pds.rounds()], ["ask", null, 1]);
-  P.chooseProgress("refused");
-  P.noteRound();
-  await P.syncPractice();
-  assert.deepEqual([P.practiceView().place, P.practiceView().progress, pds.progress, pds.rounds()], ["agreed", "refused", null, 2]);
-  P.chooseProgress("agreed");
-  await P.syncPractice();
-  assert.equal(rounds(pds.progress!.value), 3);
-});
-
-test("a second device takes up the record without being asked, and adds its own rounds", async () => {
+test("a second device takes up the record, and adds its own rounds", async () => {
   elsewhere(played("b", 40));
   mine = played("a", 3);
   await connectAll();
-  assert.deepEqual([rounds(mine), rounds(pds.progress!.value), P.practiceView().place], [43, 43, "agreed"]);
+  assert.deepEqual([rounds(mine), rounds(pds.progress!.value), P.practiceView().place], [43, 43, "account"]);
   assert.ok(sameProgress(mine, pds.progress!.value));
 });
 
@@ -347,241 +309,19 @@ test("another device writing in between, or an answer that never comes, loses no
   assert.deepEqual([rounds(mine), rounds(pds.progress!.value), pds.progressPuts], [59, 59, 2]);
 });
 
-test("removed from the account: nothing goes back without asking, here or on another device", async () => {
+test("the server is told whose session it is at every save, whatever becomes of the rest, and no more once logged out", async () => {
   mine = played("a", 3);
-  P.noteRound();
-  await connectAll();
-  P.choosePractice("agreed");
-  await P.syncPractice();
-  await P.withdrawPractice();
-  await P.syncPractice();
-  assert.deepEqual([pds.progress, pds.records.size, P.practiceView().place, P.practiceView().progressSaved], [null, 0, "refused", false]);
-  P.choosePractice("agreed");
-  await P.syncPractice();
-  assert.equal(rounds(pds.progress!.value), 3);
-  // Another device removes everything.
-  pds.progress = null;
-  pds.records.clear();
-  P.noteRound();
+  let told = 0;
+  P.connectPractice(pds.agent(), "did:a", async () => mine, false, async () => void told++);
   await P.syncPractice(false);
+  assert.ok(told >= 1);
+  only("list", "down");
+  told = 0;
   await P.syncPractice();
-  assert.deepEqual([pds.progress, P.practiceView().place], [null, "ask"]);
-});
-
-// ---- whose levels ------------------------------------------------------------------------------
-
-/** What the server is told: whose session this is, or that no session is the account's. */
-let told: string[];
-let refuses = false;
-/** What it knows: these levels weigh in the account's votes. */
-let weighs = false;
-/** What it is told about the name the owners of courses see, and whether they see it. */
-let named: string[] = [];
-let inView = false;
-const connectOwner = async () => {
-  const say = (word: string) => async () => {
-    if (refuses) throw new Error("no answer");
-    told.push(`${word}, ${pds.progress ? "record there" : "record gone"}`);
-  };
-  P.connectPractice(pds.agent(), "did:a", async (_did, record) => (mine = mergeProgress(mine, record ?? NO_PROGRESS)), false, {
-    link: async (before) => { if (refuses) return null; if (before && !weighs) return "gone"; await say("link")(); weighs = true; return "done"; },
-    unweigh: async () => { await say("unweigh")(); weighs = false; },
-    unlink: async () => { await say("unlink")(); inView = weighs = false; },
-    show: async (before) => { if (refuses) return null; if (before && !inView) return "gone"; named.push("show"); inView = true; return "done"; },
-    hide: async () => { if (refuses) throw new Error("no answer"); named.push("hide"); inView = false; },
-  });
+  assert.equal(told, 1);
+  P.connectPractice(null, null, null, true);
   await P.syncPractice();
-};
-const account = () => (JSON.parse(stored.get(KEY)!) as { accounts: Record<string, { detach?: true; weighing?: string }> }).accounts["did:a"]!;
-
-test("the levels weigh in votes for those who agreed to the notice that says so, and for nobody else", async () => {
-  [mine, told] = [played("a", 3), []];
-  P.noteRound();
-  await connectOwner();
-  assert.deepEqual([told, P.practiceView().weighing], [[], "browser"]);
-  P.choosePractice("agreed");
-  await P.syncPractice(false);
-  assert.ok(told.length > 0 && told.every((x) => x === "link, record there"), told.join());
-  // As v0.40.0 left it, its notice having said nothing of votes: still saved, not linked, and asked.
-  const s = JSON.parse(stored.get(KEY)!);
-  delete s.accounts["did:a"].weighing;
-  stored.set(KEY, JSON.stringify(s));
-  told = [];
-  mine = mergeProgress(mine, played("a", 9));
-  await connectOwner();
-  assert.deepEqual([told, P.practiceView().progress, P.practiceView().weighing, rounds(pds.progress!.value)], [[], "agreed", "ask", 9]);
-  P.chooseWeighing("refused");
-  await P.syncPractice();
-  assert.deepEqual([told, P.practiceView().weighing, P.practiceView().progress], [["unweigh, record there"], "refused", "agreed"], "for every device");
-  told = [];
-  P.chooseWeighing("agreed");
-  await P.syncPractice(false);
-  assert.ok(told.length > 0 && !told.some((x) => x.startsWith("unlink")));
-});
-
-test("\"my votes weigh 1\", after a yes: that alone is taken back, on every device, until the server has heard it", async () => {
-  [mine, told, named, inView, weighs] = [played("a", 3), [], [], false, false];
-  P.noteRound();
-  await connectOwner();
-  P.choosePractice("agreed");
-  await P.syncPractice();
-  assert.deepEqual([weighs, inView], [true, true]);
-  told = [];
-  refuses = true;
-  P.chooseWeighing("refused");
-  await P.syncPractice();
-  assert.deepEqual([weighs, P.practiceView().weighing], [true, "refused"]);
-  refuses = false;
-  await P.syncPractice();
-  await P.syncPractice();
-  assert.deepEqual([told, weighs], [["unweigh, record there"], false], "once");
-  assert.deepEqual([P.practiceView().progress, P.practiceView().progressSaved, P.practiceView().naming, inView], ["agreed", true, "agreed", true], "the rest stays");
-  // A change of mind, then taken back from another device: this one does not link it again.
-  P.chooseWeighing("agreed");
-  await P.syncPractice();
-  assert.equal(weighs, true);
-  weighs = false;
-  told = [];
-  await P.syncPractice();
-  await P.syncPractice();
-  assert.deepEqual([told, weighs, P.practiceView().weighing, P.practiceView().naming], [[], false, "refused", "agreed"]);
-});
-
-test("a second device follows the record without its levels weighing before it is asked", async () => {
-  [mine, told] = [played("a", 3), []];
-  elsewhere(played("b", 40));
-  await connectOwner();
-  assert.deepEqual([told, P.practiceView().progress, P.practiceView().weighing], [[], "agreed", "ask"]);
-});
-
-test("removing starts with whose levels they are; without an answer nothing is lost, and it is asked again", async () => {
-  [mine, told] = [played("a", 3), []];
-  P.noteRound();
-  await connectOwner();
-  P.choosePractice("agreed");
-  await P.syncPractice();
-  told = [];
-  refuses = true;
-  await assert.rejects(P.withdrawPractice());
-  assert.ok(pds.progress, "still there, and so is the button that removes it");
-  await P.syncPractice();
-  assert.equal(account().detach, true);
-  refuses = false;
-  await P.syncPractice();
-  assert.deepEqual([told, account().detach], [["unlink, record there"], undefined], "by itself");
-  await P.withdrawPractice();
-  await P.syncPractice();
-  assert.deepEqual([told.length, pds.progress, P.practiceView().weighing], [2, null, "browser"]);
-});
-
-test("removed from another device: this one says so too, until the server has heard it", async () => {
-  [mine, told] = [played("a", 3), []];
-  P.noteRound();
-  await connectOwner();
-  P.choosePractice("agreed");
-  await P.syncPractice();
-  told = [];
-  pds.progress = null;
-  pds.records.clear();
-  refuses = true;
-  await P.syncPractice();
-  assert.deepEqual([P.practiceView().place, account().detach], ["ask", true]);
-  refuses = false;
-  await connectOwner();
-  await P.syncPractice();
-  assert.deepEqual([told, account().detach], [["unlink, record gone"], undefined], "once");
-  // Agreed to again: linked again, and nothing left to undo.
-  P.choosePractice("agreed");
-  await P.syncPractice();
-  assert.ok(told.slice(1).every((x) => x.startsWith("link")) && told.length > 1);
-});
-
-test("the owners of courses see a name after a yes to the notice that says so, and no other yes", async () => {
-  [mine, told, named, inView] = [played("a", 3), [], [], false];
-  P.noteRound();
-  await connectOwner();
-  assert.deepEqual([named, P.practiceView().naming], [[], "browser"]);
-  P.choosePractice("agreed");
-  await P.syncPractice();
-  assert.deepEqual([inView, P.practiceView().naming], [true, "agreed"]);
-  // As v0.40.0 left it, or a later answer about votes alone.
-  const s = JSON.parse(stored.get(KEY)!);
-  for (const k of ["naming", "named", "weighing"]) delete s.accounts["did:a"][k];
-  stored.set(KEY, JSON.stringify(s));
-  [named, inView] = [[], false];
-  await connectOwner();
-  P.chooseWeighing("agreed");
-  await P.syncPractice();
-  assert.deepEqual([named, P.practiceView().naming, P.practiceView().weighing], [[], "ask", "agreed"]);
-  // No, without an answer from the server: said until it is heard.
-  refuses = true;
-  P.chooseNaming("refused");
-  await P.syncPractice();
-  assert.equal(P.practiceView().naming, "refused");
-  refuses = false;
-  await P.syncPractice();
-  await P.syncPractice();
-  assert.deepEqual(named, ["hide"]);
-  P.chooseNaming("agreed");
-  await P.syncPractice();
-  assert.equal(inView, true);
-});
-
-test("a name taken away elsewhere is not given back; removing one's progress takes it too", async () => {
-  [mine, told, named, inView] = [played("a", 3), [], [], false];
-  P.noteRound();
-  await connectOwner();
-  P.choosePractice("agreed");
-  await P.syncPractice();
-  [named, inView] = [[], false];
-  await P.syncPractice();
-  assert.deepEqual([named, inView, P.practiceView().naming, P.practiceView().weighing], [[], false, "refused", "agreed"]);
-  P.chooseNaming("agreed");
-  await P.syncPractice();
-  assert.equal(inView, true);
-  await P.withdrawPractice();
-  await P.syncPractice();
-  assert.deepEqual([inView, P.practiceView().naming], [false, "browser"]);
-  // Agreed to again, after the notice was shown again.
-  P.choosePractice("agreed");
-  await P.syncPractice();
-  assert.deepEqual([inView, P.practiceView().naming], [true, "agreed"]);
-});
-
-test("days alone, removed from another device: nothing goes back without asking", async () => {
-  mine = NO_PROGRESS;
-  P.noteLesson("fluens", "1", false);
-  await connectAll();
-  P.choosePractice("agreed");
-  await P.syncPractice();
-  assert.deepEqual([pds.records.size, pds.progress], [1, null]);
-  pds.records.clear();
-  P.noteRound();
-  await P.syncPractice(false);
-  await P.syncPractice();
-  assert.deepEqual([pds.records.size, P.practiceView().place], [0, "ask"]);
-  P.choosePractice("agreed");
-  await P.syncPractice();
-  assert.deepEqual([pds.rounds(), P.practiceView().place], [1, "agreed"]);
-});
-
-test("a removal under way, or cut short, on another device: nothing is written, and the days left do not count as agreement", async () => {
-  mine = played("a", 3);
-  pds.elsewhere(shiftPracticeDate(today, -1), 4);
-  elsewhere(played("b", 40));
-  await connectAll();
-  // The other device has deleted the progress record, not the days yet.
-  pds.progress = null;
-  P.noteRound();
-  const puts = pds.puts;
-  await P.syncPractice(false);
-  P.noteRound();
-  await P.syncPractice();
-  assert.deepEqual([pds.puts - puts, pds.progress, P.practiceView().place], [0, null, "ask"]);
-  // Agreed to again on the other device.
-  elsewhere(played("b", 41));
-  await P.syncPractice();
-  assert.equal(P.practiceView().place, "agreed");
+  assert.equal(told, 1);
 });
 
 test("a record that cannot be read is left as it is, and the days are still saved", async () => {

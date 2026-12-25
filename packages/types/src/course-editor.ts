@@ -59,12 +59,26 @@ export interface CourseEditorView {
   changed: boolean;
 }
 
-/** GET /editor: what the account may start, and what it started and never published. */
+/** GET /editor: what the account may start, and its courses. */
 export interface OwnCoursesResponse {
   /** Whether the account is one of those allowed to upload (ADR-0022 §10). */
   mayStart: boolean;
   /** The last one changed first. */
-  unpublished: { plugin: string; title: Localized; teaches: string; textLanguages: string[] }[];
+  unpublished: OwnCourse[];
+  /** By their addresses. */
+  published: PublishedCourse[];
+}
+export interface OwnCourse {
+  plugin: string;
+  title: Localized;
+  teaches: string;
+  textLanguages: string[];
+}
+export interface PublishedCourse extends OwnCourse {
+  /** The draft has changes that learners do not see. */
+  changed: boolean;
+  /** As on the page of its learners. */
+  learners: number;
 }
 /** POST /editor: an empty draft, that nobody else sees. */
 export interface StartCourseRequest {
@@ -185,8 +199,8 @@ export interface RestoreVersionResponse {
 
 /** Somebody who added the course, as its owner sees them (ADR-0031). */
 export type CourseLearner = (
-  | { /** Their account: they agreed that the owner sees its name. */ did: string }
-  | { /** Theirs in this course as long as they have no name, and never given to anybody else. */ number: number }
+  | { /** Their account, when they log in. */ did: string }
+  | { /** Without an account: theirs in this course, and never given to anybody else. */ number: number }
 ) & {
   /** Place of the furthest lesson opened or finished, among those published: 1 is the first, 0 none. */
   reached: number;

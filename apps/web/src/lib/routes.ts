@@ -1,4 +1,4 @@
-import { LEADERBOARD_PERIODS, LEADERBOARDS, normalizeLanguageTag, normalizeOclc, type Leaderboard, type LeaderboardPeriod } from "@leksis/types";
+import { isValidLanguageTag, LEADERBOARD_PERIODS, LEADERBOARDS, normalizeLanguageTag, normalizeOclc, type Leaderboard, type LeaderboardPeriod } from "@leksis/types";
 
 // Path-based routing: one canonical URL per resource page — /entry/<key>,
 // /language/<tag> — while the query string stays reserved for parameterized
@@ -26,11 +26,13 @@ const DICTIONARY_RESOURCES = new Set(["entry", "language", "user", "source"]);
 
 /** The app's top-level sections. Play is the home. */
 export type Section =
-  /** `course`: practise only the lessons done in that course. */
-  | { kind: "play"; course: string | null }
+  /** `course`: practise only the lessons done in that course. `language`: the one a link asks for, `/#cy`. */
+  | { kind: "play"; course: string | null; language: string | null }
   /** The lessons of the courses added: this one's, or else those in this language. */
   | { kind: "learn"; course: string | null; language: string | null }
   | { kind: "store" }
+  /** One's own courses (plan of 25 December, H). */
+  | { kind: "teach" }
   /** Starting a course. Not under /plugins, where every name may be a plugin's. */
   | { kind: "start" }
   /** `language`: the one whose rating history is open. */
@@ -105,6 +107,7 @@ export function sectionFromLocation(): Section {
     return { kind: "learn", course: query.get("course"), language: query.get("language") };
   }
   if (head === "new-course" && segments.length === 1) return { kind: "start" };
+  if (head === "teach" && segments.length === 1) return { kind: "teach" };
   if (plugins && segments.length === 1) return { kind: "store" };
   if (head === "progress" && segments.length === 1) {
     return { kind: "progress", language: new URLSearchParams(window.location.search).get("language") };
@@ -158,10 +161,24 @@ export function sectionFromLocation(): Section {
   if (head === "corpus" && segments.length === 2) {
     return { kind: "corpus", key: decodeURIComponent(second!), language: new URLSearchParams(window.location.search).get("l") };
   }
-  return { kind: "play", course: new URLSearchParams(window.location.search).get("course") };
+  const course = new URLSearchParams(window.location.search).get("course");
+  return { kind: "play", course, language: course || head ? null : linkedLanguage(window.location.hash) };
+}
+
+/** The language of a link such as `/#cy`. Coming back from a login puts something else there. */
+export function linkedLanguage(hash: string): string | null {
+  const tag = normalizeLanguageTag(hash.slice(1));
+  return isValidLanguageTag(tag) ? tag : null;
+}
+
+/** Another language was chosen: the address no longer names the one of the link. */
+export function leaveLinkedLanguage(): void {
+  window.history.replaceState(null, "", window.location.pathname + window.location.search);
+  window.dispatchEvent(new PopStateEvent("popstate"));
 }
 
 export const storePath = (): string => "/plugins";
+export const teachPath = (): string => "/teach";
 export const startCoursePath = (): string => "/new-course";
 export const progressPath = (language?: string | null): string =>
   language ? `/progress?language=${encodeURIComponent(language)}` : "/progress";

@@ -238,8 +238,8 @@ const enter = async () => {
   await page.act(async () => void $("form")!.dispatchEvent(new dom.window.Event("submit", { bubbles: true, cancelable: true })));
   await wait();
 };
-async function open(language: "en" | "fr") {
-  if (root) await page.act(async () => root!.unmount());
+async function open(language: "en" | "fr", linked: string | null = null, afresh = true) {
+  if (root && afresh) await page.act(async () => root!.unmount());
   // One left to correct it would be found again (test/translate.test.ts).
   page.forgetExercise();
   if (language === "fr") {
@@ -253,8 +253,8 @@ async function open(language: "en" | "fr") {
     page.i18n.addResourceBundle("fr", "translation", tree);
   }
   await page.i18n.changeLanguage(language);
-  root = page.createRoot($("#root")!);
-  await page.act(async () => root!.render(page.createElement(page.LoginPromptProvider, { children: page.createElement(page.PlayPage, { course: null }) })));
+  if (!root || afresh) root = page.createRoot($("#root")!);
+  await page.act(async () => root!.render(page.createElement(page.LoginPromptProvider, { children: page.createElement(page.PlayPage, { course: null, linked }) })));
   await wait();
 }
 /** A wrong answer twice, or a skip twice: the second time with the translation. */
@@ -844,4 +844,29 @@ test("Arabic: the letters typed stay one text, joined to the word, over as many 
   await type("تا");
   await enter();
   assert.deepEqual([...$("main")!.querySelectorAll<HTMLElement>("p:not([dir]) > :is(del, strong)")].map((e) => [e.textContent, e.dir]), [["تا", "rtl"], ["oant", "rtl"]], "apart from the points after them");
+});
+
+test("a link to a language opens it; one with nothing to play says so and offers the others", async () => {
+  drawn = UKRAINIAN;
+  await open("en", "uk");
+  assert.equal($("nav [aria-pressed=true]")!.querySelector("bdi")!.lang, "uk");
+  assert.ok($("form p[lang=uk]"));
+
+  dom.window.history.replaceState(null, "", "/#xx");
+  drawn = BRETON;
+  await open("en", "xx");
+  assert.ok(!$("form p[lang]"), "no other language instead");
+  assert.match(text(), /nothing to play in this language yet: xx/);
+  // Play in the menu: the link is gone, and what was played before is back.
+  dom.window.history.replaceState(null, "", "/");
+  await open("en", null, false);
+  assert.ok($("form p[lang=br]") && !text().includes("nothing to play in this language yet"));
+
+  dom.window.history.replaceState(null, "", "/#xx");
+  await open("en", "xx");
+  await click([...dom.window.document.querySelectorAll<HTMLButtonElement>("section button")].find((b) => b.textContent!.includes("Brezhoneg"))!);
+  assert.ok($("form p[lang=br]"));
+  assert.equal(dom.window.location.hash, "", "the address no longer names the other one");
+  assert.equal(JSON.parse(dom.window.localStorage.getItem("leksis.learn.v1")!).study, "br");
+  dom.window.history.replaceState(null, "", "/?study=br");
 });

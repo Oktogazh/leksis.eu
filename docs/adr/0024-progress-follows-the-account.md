@@ -1,6 +1,7 @@
 # ADR-0024 — Progress follows the account
 
-- **Status:** **Accepted** on 2026-12-23; built.
+- **Status:** **Accepted** on 2026-12-23; built. **Its consent parts are
+  superseded by ADR-0032**: saving is no longer asked, and "Remove from my account" is replaced.
 - **Date:** 2026-12-23
 - **Deciders:** Alan Kersaudy ("it should follow the accounts across several devices. So the user's
   individual progress should be stored in their PDSs", 22 December). The defaults below were taken in

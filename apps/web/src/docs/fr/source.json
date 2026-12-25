@@ -18,8 +18,8 @@
       "## Rhythm": "9839397dee",
       "## Checking your course": "1f0222784a",
       "## After publication": "1cde54cb1f",
-      "## Starting a course in the app": "e44175c211",
-      "## Editing in the app": "cdee86e3a6",
+      "## Starting a course in the app": "70b2468a0a",
+      "## Editing in the app": "7eee1a6ab2",
       "### Sentences from a recording": "dd5fb44802"
     },
     "corpus-format": {
@@ -33,15 +33,15 @@
     "courses": {
       "# Learning with a course": "d4528d095e",
       "## Adding a course": "91b63fc579",
-      "### What the owner of a course sees": "db36577d03",
+      "### What the owner of a course sees": "04bc113fc5",
       "### Any order, any pace": "cde5c1f690",
       "## Following a lesson": "87ecf5bee5",
       "## The lesson to take next": "a6e217153b",
       "## Practising finished lessons": "0d63d76838",
       "## Practice days": "4107cf30fb",
-      "## Saving your progress on your account": "99733df2fe",
-      "### A language you hide": "5a7c9b3e38",
-      "## The leaderboards": "39e9ba6860"
+      "## Saving your progress on your account": "7846560bd7",
+      "### A language you hide": "1eebb16f28",
+      "## The leaderboards": "7b66fdcf26"
     },
     "exercise-settings": {
       "# The settings that build an exercise": "8870727023",
@@ -64,7 +64,7 @@
       "## One scale, across languages and across methods": "c6557a5e87",
       "## Learners and teachers are the same people": "c435ceba02",
       "## The dictionary": "3aa131c4f4",
-      "## What is published, and what is not": "650df0c7e0",
+      "## What is published, and what is not": "b786c696e7",
       "## What evaluates stays open, what teaches may be private": "8d558bda6f",
       "## Where to go next": "a5f7ea2164"
     },
@@ -74,8 +74,17 @@
       "## Loading a plugin": "a580e56fd0",
       "## Public and private plugins": "0c1a6fb6c0",
       "## Translating a corpus": "c4e94d3816",
-      "## Votes: which version is shown": "7756fbdd58",
+      "## Votes: which version is shown": "8d4043b729",
       "## Selling a plugin (later)": "ed199a0bde"
+    },
+    "privacy": {
+      "# Terms of use and privacy": "a19afb3cae",
+      "## With an account": "a0708922e7",
+      "## If you follow a course": "8b97fc27df",
+      "## Without an account": "c8a032b58b",
+      "## What your browser keeps, and whom it talks to": "d1ad8bf05f",
+      "## Deleting everything": "b6d69f8861",
+      "## Using Leksis": "d7817691ae"
     },
     "rating": {
       "# The rating algorithm": "cb4232d746",
@@ -86,7 +95,7 @@
       "## Change 2: a learner's rating never drops below 0": "f2425bbf79",
       "## Bounds on RD": "ffb4c625c9",
       "## Time away": "0aa5741b07",
-      "## Changing device": "336866f043",
+      "## Changing device": "534986a933",
       "## Worked rounds": "71e0b9bfee",
       "### While your level is unknown": "0d1084348f",
       "### Once your level is settled": "e085ac46b8",

@@ -5,8 +5,8 @@
 //     kept in this browser's localStorage, every round is kept server-side;
 //  2. offline: a small reserve of ready rounds (item + exercise document + chosen mask) per
 //     studied language, and a queue of answers that is sent when the network returns;
-//  3. an AT Proto account: the session is kept under its name (learner-owner.ts), and if the learner
-//     agrees, where they stand follows them through their PDS (`exchangeProgress`, practice.ts).
+//  3. an AT Proto account: the session is kept under its name (learner-owner.ts), and where they stand
+//     follows them through their PDS (`exchangeProgress`, practice.ts).
 
 import { comparer } from "@leksis/glicko";
 import {
@@ -38,7 +38,7 @@ import {
   type RatingHistoryResponse,
 } from "@leksis/types";
 import { HttpError, OfflineError } from "./http-error";
-import { clearLearnerOwner, learnerKey, learnerOwner, setLearnerOwner } from "./learner-owner";
+import { clearLearnerOwner, removeLearner, learnerKey, learnerOwner, setLearnerOwner } from "./learner-owner";
 import { provisionalMask } from "./learn-masks";
 
 export { HttpError, OfflineError };
@@ -93,9 +93,11 @@ export interface LocalState {
   contests: number;
   /** Sessions of what was done logged out before coming back to this one: their progress is still to be added. */
   joining: string[];
+  /** Of those, the ones that were added and are still to be linked to the account (`linkKept`). */
+  joined: string[];
 }
 
-export const empty = (): LocalState => ({ secret: null, learner: null, queue: [], reserve: {}, ratings: {}, me: null, study: null, hint: null, keyboard: true, ownKeyboards: [], contests: 0, joining: [] });
+export const empty = (): LocalState => ({ secret: null, learner: null, queue: [], reserve: {}, ratings: {}, me: null, study: null, hint: null, keyboard: true, ownKeyboards: [], contests: 0, joining: [], joined: [] });
 
 let S: LocalState = load();
 function load(): LocalState {
@@ -141,9 +143,16 @@ export function connectLearner(did: string): void {
   void joinSessions();
 }
 
+let deleted: string | null = null;
+/** Their data was deleted: what this browser keeps for the account goes too, when it logs out. */
+export const forgetLearner = (did: string): void => void (deleted = did);
+
 /** Logged out: the levels, courses and lessons of the account leave the pages. True when there were some. */
 export function disconnectLearner(): boolean {
+  const did = learnerOwner();
   if (!clearLearnerOwner()) return false;
+  if (did && did === deleted) removeLearner(did);
+  deleted = null;
   S = load();
   listeners.forEach((f) => f());
   return true;
@@ -153,6 +162,7 @@ export function disconnectLearner(): boolean {
 async function joinSessions(): Promise<void> {
   const owner = learnerOwner();
   for (const secret of S.joining) {
+    let known = true;
     try {
       const { progress } = await raw<ProgressResponse>("PUT", "/learn/me/progress", { progress: null }, false, { [LEARNER_SESSION_HEADER]: secret });
       if (learnerOwner() !== owner) return;
@@ -164,8 +174,9 @@ async function joinSessions(): Promise<void> {
       // A session the server has forgotten has nothing to add; the rest is tried at the next visit.
       if (learnerOwner() !== owner) return;
       if (!(err instanceof HttpError) || err.status !== 401) continue;
+      known = false;
     }
-    S = { ...S, joining: S.joining.filter((x) => x !== secret) };
+    S = { ...S, joining: S.joining.filter((x) => x !== secret), joined: known ? [...S.joined, secret] : S.joined };
     save();
   }
 }
@@ -218,7 +229,8 @@ export async function http<T>(method: string, path: string, body?: unknown, extr
     if (learnerOwner() !== owner) throw err;
     if (err instanceof HttpError && err.status === 401) {
       // Unless another call replaced it meanwhile.
-      if (S.secret === used) S = { ...S, secret: null, learner: null, me: null };
+      // Its levels are gone with it: their data was deleted from another device, or the database was reset.
+      if (S.secret === used) S = { ...S, secret: null, learner: null, me: null, ratings: {} };
       await ensureSession();
       return raw<T>(method, path, body, true, extra);
     }
@@ -534,33 +546,32 @@ export async function exchangeProgress(did: string, progress: LearnerProgress | 
   return res.progress;
 }
 
-/** Say whose session this is (`account`), or whose name the owners of its courses see (`name`): `authorization`, the account's own word. */
-export async function setAccount(authorization: string, what: "account" | "name" = "account"): Promise<void> {
+/** Say whose session this is. `authorization`: the account's own word. */
+export async function setAccount(authorization: string): Promise<void> {
   const latest = levelReader();
-  const me = await http<LearnerView>("PUT", `/learn/me/${what}`, undefined, { authorization });
-  if (S.me) S = { ...S, me: { ...S.me, did: me.did, named: me.named } };
+  const me = await http<LearnerView>("PUT", "/learn/me/account", undefined, { authorization });
+  if (S.me) S = { ...S, me: { ...S.me, did: me.did } };
   else takeLearner(me, latest());
   save();
 }
 
-/** The server was told that this session is nobody's any more. */
-export function forgetAccount(): void {
-  forgetName();
-  forgetWeighing();
-}
-
-/** …or that its levels weigh in no votes any more. */
-export function forgetWeighing(): void {
-  if (!S.me?.did) return;
-  S = { ...S, me: { ...S.me, did: null } };
-  save();
-}
-
-/** …or that no owner of a course sees the account's name any more. */
-export function forgetName(): void {
-  if (!S.me?.named) return;
-  S = { ...S, me: { ...S.me, named: null } };
-  save();
+/**
+ * What was done logged out, and added since, is the account's too: its answers count in the leaderboards, no teacher sees the
+ * same person twice, and it goes with "Delete my Leksis data". `all`: also what could not be added yet.
+ */
+export async function linkKept(authorization: () => Promise<string>, all = false): Promise<void> {
+  const owner = learnerOwner();
+  for (const secret of [...S.joined, ...(all ? S.joining : [])]) {
+    try {
+      await raw("PUT", "/learn/me/account", undefined, false, { [LEARNER_SESSION_HEADER]: secret, authorization: await authorization() });
+    } catch (err) {
+      // One the server has forgotten is nobody's.
+      if (!(err instanceof HttpError) || err.status !== 401) throw err;
+    }
+    if (learnerOwner() !== owner) return;
+    S = { ...S, joined: S.joined.filter((x) => x !== secret) };
+    save();
+  }
 }
 
 let courseWrites = 0;

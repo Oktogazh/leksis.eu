@@ -18,6 +18,7 @@ import { LessonPage } from "./pages/LessonPage";
 import { EditCoursePage } from "./pages/EditCoursePage";
 import { EditLessonPage } from "./pages/EditLessonPage";
 import { StartCoursePage } from "./pages/StartCoursePage";
+import { TeachPage } from "./pages/TeachPage";
 import { PreviewPage } from "./pages/PreviewPage";
 import { LearnersPage } from "./pages/LearnersPage";
 import { VersionsPage } from "./pages/VersionsPage";
@@ -27,8 +28,9 @@ import { DocsPage } from "./pages/DocsPage";
 import { interfaceReady, subscribeInterface } from "./i18n";
 import { fetchLanguages } from "./lib/api";
 import { syncLessons } from "./lib/course-client";
-import { hideName, linkAccount, showName, stopWeighing, unlinkAccount } from "./lib/account";
+import { linkAccount } from "./lib/account";
 import { connectLearner, disconnectLearner, exchangeProgress, localState, onLocalChange } from "./lib/learn-client";
+import { onDeletedElsewhere } from "./lib/delete-data";
 import { connectPractice, progressChanged } from "./lib/practice";
 import { fetchStatuses } from "./lib/corpus-client";
 import { forgetExercise, keepExerciseFor } from "./lib/play-return";
@@ -69,11 +71,13 @@ function useSection(): Section {
 function SectionPage({ section }: { section: Section }) {
   switch (section.kind) {
     case "play":
-      return <PlayPage key={section.course ?? ""} course={section.course} />;
+      return <PlayPage key={section.course ?? ""} course={section.course} linked={section.language} />;
     case "learn":
       return <LearnPage course={section.course} language={section.language} />;
     case "store":
       return <StorePage />;
+    case "teach":
+      return <TeachPage />;
     case "start":
       return <StartCoursePage />;
     case "progress":
@@ -139,14 +143,14 @@ export default function App() {
       // Lessons finished offline first, so that they are in what the server gives back.
       await syncLessons();
       return exchangeProgress(account, record);
-    }, loggedOut, agent && did ? {
-      link: (before) => linkAccount(agent, did, before), unweigh: () => stopWeighing(agent), unlink: () => unlinkAccount(agent), show: (before) => showName(agent, did, before), hide: () => hideName(agent),
-    } : null);
+    }, loggedOut, agent && did ? () => linkAccount(agent, did) : null);
     connectTranslations(agent, did, fetchStatuses);
     setWho(did);
     setExpected(did ?? (loggedOut ? null : rememberedAccount()));
     setReady(true);
   }, [status, loggedOut, agent, did]);
+
+  useEffect(() => onDeletedElsewhere(() => window.location.reload()), []);
 
   // A level, a course or a hidden language changed: the account's record follows.
   useEffect(() => {

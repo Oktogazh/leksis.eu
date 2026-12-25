@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { errorText } from "../lib/data-texts";
 import type { LearnerView } from "@leksis/types";
+import { DeleteData } from "../components/DeleteData";
 import { PracticeSection } from "../components/Practice";
 import { Link } from "../components/Link";
 import { RatingHistory } from "../components/RatingHistory";
@@ -272,6 +273,7 @@ export function ProgressPage({ language: open }: { language: string | null }) {
           </ul>
         </section>
       )}
+      <DeleteData />
     </main>
   );
 }

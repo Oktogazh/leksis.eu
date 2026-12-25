@@ -1,5 +1,5 @@
-// The leaderboards (ADR-0030). The lists are public. One's own places are told by one's session, one's account, or
-// both; appearing in the lists is the account's word alone.
+// The leaderboards (ADR-0030, ADR-0032). The lists are public. One's own places are told by one's session, one's account,
+// or both.
 
 import type { Agent } from "@atproto/api";
 import { ACCOUNT_METHODS, type Leaderboard, type LeaderboardPeriod, type LeaderboardResponse, type OwnPlacesResponse } from "@leksis/types";
@@ -17,7 +17,3 @@ export async function fetchOwnPlaces(agent: Agent | null, period: LeaderboardPer
   if (agent) return asAccount(agent, ACCOUNT_METHODS.getOwnPlaces, "GET", path, undefined, undefined, true);
   return localState().secret ? raw("GET", path) : null;
 }
-
-/** Only ever called when they press the button beside what becomes public. */
-export const joinLeaderboards = (agent: Agent): Promise<unknown> => asAccount(agent, ACCOUNT_METHODS.joinLeaderboards, "PUT", "/leaderboards/me", undefined, undefined, true);
-export const leaveLeaderboards = (agent: Agent): Promise<unknown> => asAccount(agent, ACCOUNT_METHODS.leaveLeaderboards, "DELETE", "/leaderboards/me");

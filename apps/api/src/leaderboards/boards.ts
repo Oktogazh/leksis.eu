@@ -2,7 +2,7 @@
 // and the sentences and votes received. Nothing is stored for them.
 //
 // Who is listed, and which languages they hide, is read for every answer. Only the figures are kept a while, by
-// account, so that leaving takes effect at once and a list opened by a whole class is counted once.
+// account, so that hiding a language or deleting one's data takes effect at once (ADR-0032) and a list opened by a whole class is counted once.
 //
 // Places are counted among those listed. Nobody else leaves a gap, a total or a tie in them.
 
@@ -11,7 +11,7 @@ import {
   LEADERBOARD, LEADERBOARDS, EXERCISE_BOARDS, LEKSIS_SEGMENT_COLLECTION, LEKSIS_VOTE_COLLECTION, periodStart, VOTES,
   type Leaderboard, type LeaderboardFigure, type LeaderboardPeriod, type LeaderboardResponse, type LeaderboardRow, type OwnPlace, type OwnPlacesResponse,
 } from "@leksis/types";
-import { hiddenByAccount } from "../learning/linked";
+import { hiddenByAccount, notInUse } from "../learning/linked";
 
 /** Somebody as the lists count them. */
 interface Person {
@@ -126,9 +126,13 @@ function figure(list: Leaderboard, stats: Stats, language: string | null, hidden
 /** The figures are counted again after this long, or twenty times what counting took. */
 const KEEP_MS = 60_000;
 
+/** One's figures are those of these sessions: one more, and they are counted again. */
+const keyOf = ({ did, sessions }: Person): string => [did, ...sessions].join(" ");
+
 interface Kept {
   from: number | null;
   until: number;
+  /** By `keyOf`. */
   stats: Map<string, Stats>;
 }
 
@@ -139,41 +143,38 @@ export class Boards {
     private now: () => Date = () => new Date(),
   ) {}
 
-  /** The accounts that asked to appear, as they are at this moment. */
+  /** Every account in use with a session linked to it, as they are at this moment. */
   private async members(): Promise<(Person & { did: string })[]> {
-    const members = (await (await this.db.query(aql`
-      FOR m IN leaderboardMembers
-        FILTER m.inactive != true
-        RETURN { did: m.did, sessions: (FOR l IN learners FILTER l.board == m.did RETURN l._key) }`)).all()) as { did: string; sessions: string[] }[];
+    const linked = (await (await this.db.query(aql`
+      FOR l IN learners FILTER l.did != null
+        COLLECT did = l.did INTO sessions = l._key
+        RETURN { did, sessions: SORTED(sessions) }`)).all()) as { did: string; sessions: string[] }[];
+    const away = await notInUse(this.db, linked.map((m) => m.did));
+    const members = linked.filter((m) => !away.has(m.did));
     const hidden = await hiddenByAccount(this.db, members.map((m) => m.did));
     return members.map((m) => ({ ...m, hidden: hidden.get(m.did) ?? [] }));
   }
 
-  /** One count at a time for a period; the accounts it did not hold yet are added to it. */
+  /** One count at a time for a period. The accounts it did not hold yet, or not with these sessions, are added to it. */
   private async stats(period: LeaderboardPeriod, members: (Person & { did: string })[]): Promise<Map<string, Stats>> {
     const next = (this.kept.get(period) ?? Promise.resolve(null)).catch(() => null).then(async (old): Promise<Kept> => {
       const from = periodStart(period, this.now());
       const began = Date.now();
       const fresh = old && old.until > began && old.from === (from?.getTime() ?? null);
-      const missing = fresh ? members.filter((m) => !old.stats.has(m.did)) : members;
+      const missing = fresh ? members.filter((m) => !old.stats.has(keyOf(m))) : members;
       if (fresh && !missing.length) return old;
       const counted = await count(this.db, missing, from);
-      const stats = new Map([...(fresh ? old.stats : []), ...missing.map((m, i) => [m.did, counted[i]!] as const)]);
+      const stats = new Map([...(fresh ? old.stats : []), ...missing.map((m, i) => [keyOf(m), counted[i]!] as const)]);
       return { from: from?.getTime() ?? null, stats, until: fresh ? old.until : Date.now() + Math.max(KEEP_MS, 20 * (Date.now() - began)) };
     });
     this.kept.set(period, next);
     return (await next).stats;
   }
 
-  /** An account joined, left, or plays from one more browser: its figures are counted again. */
-  async forget(did: string): Promise<void> {
-    for (const kept of this.kept.values()) (await kept.catch(() => null))?.stats.delete(did);
-  }
-
   private rows(list: Leaderboard, language: string | null, members: (Person & { did: string })[], stats: Map<string, Stats>): LeaderboardRow[] {
     const found = members.flatMap((m) => {
       if (language !== null && m.hidden.includes(language)) return [];
-      const f = figure(list, stats.get(m.did) ?? {}, language, m.hidden);
+      const f = figure(list, stats.get(keyOf(m)) ?? {}, language, m.hidden);
       return "value" in f ? [{ ...f, did: m.did }] : [];
     });
     found.sort((a, b) => b.value - a.value || (a.did < b.did ? -1 : 1));
@@ -195,10 +196,10 @@ export class Boards {
     const members = await this.members();
     const stats = await this.stats(period, members);
     let me: Person | undefined = listed ? members.find((m) => m.did === did) : undefined;
-    let mine = me && stats.get(me.did!);
+    let mine = me && stats.get(keyOf(me));
     if (!me || !mine) {
       const [found] = (await (await this.db.query(aql`
-        LET own = (FOR l IN learners FILTER l._key == ${learner} OR (${did} != null AND l.board == ${did}) RETURN { key: l._key, hidden: l.hidden })
+        LET own = (FOR l IN learners FILTER l._key == ${learner} OR (${did} != null AND l.did == ${did}) RETURN { key: l._key, hidden: l.hidden })
         RETURN { sessions: own[*].key, hidden: UNIQUE(FLATTEN(own[*].hidden[*])) }`)).all()) as Omit<Person, "did">[];
       const linked = did === null ? [] : ((await hiddenByAccount(this.db, [did])).get(did) ?? []);
       me = { did, sessions: found!.sessions, hidden: [...found!.hidden, ...linked] };

@@ -349,6 +349,28 @@ export function connectTranslations(agent: Agent | null, did: string | null, sta
 /** Logged out: the languages, places and settings of the account are forgotten. Its texts not sent yet stay, for its next login. */
 export const forgetPlaces = (): void => update((s) => Object.assign(s, { at: {}, languages: [], from: null, settings: usual() }));
 
+/** Nothing is written on the account any more, until it connects again or what this gives is called. What was under way ends first. */
+export async function stopTranslations(): Promise<() => void> {
+  const stopped = session;
+  session = null;
+  clearTimeout(retry);
+  await sending;
+  return () => {
+    if (session || !stopped) return;
+    session = stopped;
+    changed();
+    void send();
+  };
+}
+
+/** Their data was deleted: their texts, sent or not, and those being typed are forgotten. */
+export const forgetTranslations = (did: string): void =>
+  update((s) => {
+    s.outbox = s.outbox.filter((x) => x.did !== did);
+    s.votes = s.votes.filter((x) => x.did !== did);
+    s.drafts = {};
+  });
+
 /** The texts written logged out are this account's. */
 export function claimTranslations(): void {
   const did = session?.did;

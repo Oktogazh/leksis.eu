@@ -1,17 +1,15 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
-import { INTERFACE_CORPUS, type OwnCoursesResponse, type PluginSummary } from "@leksis/types";
-import { useSession } from "../auth/SessionProvider";
+import { INTERFACE_CORPUS, type PluginSummary } from "@leksis/types";
 import { Link } from "../components/Link";
 import { knownInterfaceLanguages, subscribeInterface } from "../i18n";
-import { courseState, courseTitle, pickLanguage, pickText } from "../lib/course-client";
+import { courseState, courseTitle, pickLanguage } from "../lib/course-client";
 import { coursePlace } from "../lib/course-place";
 import { dataText, errorText } from "../lib/data-texts";
-import { fetchOwnCourses } from "../lib/editor-client";
 import { fetchPlugins, localState, onLocalChange } from "../lib/learn-client";
 import { useLanguageName } from "../lib/language-names";
 import { useOwnLanguages } from "../lib/own-languages";
-import { corpusPath, editPath, learnPath, navigateTo, pluginPath, startCoursePath } from "../lib/routes";
+import { corpusPath, learnPath, navigateTo, pluginPath } from "../lib/routes";
 import { usePageTitle } from "../lib/page-title";
 import { useCourses } from "../lib/use-courses";
 
@@ -126,59 +124,6 @@ function MyLibrary() {
   );
 }
 
-/** For the accounts that may start a course, the way in; for whoever started one, the way back to it. */
-function OwnCourses() {
-  const { t, i18n } = useTranslation();
-  const name = useLanguageName();
-  const { agent } = useSession();
-  const [own, setOwn] = useState<OwnCoursesResponse | null>(null);
-  useEffect(() => {
-    setOwn(null);
-    if (!agent) return;
-    let stale = false;
-    // Everybody logged in is asked about: a failure says nothing here, and the page to start one says it.
-    fetchOwnCourses(agent)
-      .then((o) => !stale && setOwn(o))
-      .catch(() => undefined);
-    return () => {
-      stale = true;
-    };
-  }, [agent]);
-  if (!own || (!own.mayStart && !own.unpublished.length)) return null;
-  return (
-    <section aria-labelledby="own-courses" className="mt-5 rounded-2xl border bg-surface p-4">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <div className="min-w-0 flex-1 basis-56">
-          <h2 id="own-courses" className="font-semibold text-content">{t("start.own")}</h2>
-          <p className="text-sm text-content-muted">{t(own.unpublished.length ? "start.ownNote" : "start.ownNone")}</p>
-        </div>
-        {own.mayStart && (
-          <Link href={startCoursePath()} className="rounded-lg border px-3 py-2 text-sm text-content hover:border-primary">
-            {t("start.title")}
-          </Link>
-        )}
-      </div>
-      {own.unpublished.length > 0 && (
-        <ul className="mt-2 divide-y">
-          {own.unpublished.map((c) => (
-            <li key={c.plugin} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3 last:pb-0">
-              <div className="min-w-0 flex-1 basis-56">
-                <p className="break-words font-medium text-content">{pickText(c.title, i18n.language, c.textLanguages) || c.plugin}</p>
-                <p className="break-all text-sm text-content-muted">
-                  {name(c.teaches)} · {c.plugin}
-                </p>
-              </div>
-              <Link href={editPath(c.plugin)} className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-fg hover:bg-primary-hover">
-                {t("start.continue")}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  );
-}
-
 /** The plugins (ADR-0022 §9): one's own first, then all of them as cards with filters. */
 export function StorePage() {
   const { t, i18n } = useTranslation();
@@ -225,7 +170,6 @@ export function StorePage() {
     <main id="main-content" className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6">
       <h1 className="text-3xl font-semibold tracking-tight text-content">{t("store.title")}</h1>
       <MyLibrary />
-      <OwnCourses />
 
       {plugins && <TranslateSection plugins={plugins} />}
 

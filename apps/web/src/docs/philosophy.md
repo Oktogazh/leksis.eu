@@ -80,14 +80,12 @@ sentence.
 ## What is published, and what is not
 
 The AT Protocol account is the login. Your answers are **not** published anywhere: they stay in
-Leksis's own database. Where you stand (your level in each language, your courses, your finished
-lessons, your practice days) stays in your browser and in that database too, unless you choose to
-save it on your account. It then follows you to your other devices, and it is **public**, like
-everything on an AT Protocol account. Leksis asks before writing anything there, and you can remove
-it from the [progress page](/progress) at any time. The [leaderboards](/docs/courses#the-leaderboards) show only
-those who asked to appear there, which is another choice. The owner of a course sees how far its learners are, by
-[number unless they agreed to be named](/docs/courses#what-the-owner-of-a-course-sees). Otherwise, only what is meant to be shared is
-published as records under your name: your translations, votes and comments, and your entries in the dictionary.
+Leksis's own database. Without an account, where you stand (your level in each language, your courses, your finished lessons, your
+practice days) stays in your browser and in that database, under no name. With one, it is saved on your account, follows you to your
+other devices, and is **public**, like everything on an AT Protocol account. So are your place in the
+[leaderboards](/docs/courses#the-leaderboards), your translations, votes and comments, and your entries in the dictionary. The owner of a
+course [sees how far its learners are](/docs/courses#what-the-owner-of-a-course-sees).
+[Terms of use and privacy](/docs/privacy) says it all in one place, and how to delete it.
 
 Corpora (large collections of sentences, such as FLORES-200 or a Bible) are not published as
 records either: they are far too heavy. They are imported into Leksis as

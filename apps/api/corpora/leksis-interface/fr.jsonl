@@ -493,7 +493,7 @@
 {"address":494,"text":"Entrées : votre version quitte le dictionnaire. Si quelqu’un en avait publié une avant, la sienne redevient l’actuelle ; si la vôtre était la seule, l’entrée disparaît.","from":"en","sourceHash":"f26cc489ec","state":"to-verify"}
 {"address":495,"text":"Traductions : l’affirmation quitte le réseau, et les mots qu’elle reliait ne sont plus traductions l’un de l’autre.","from":"en","sourceHash":"3831bc016f","state":"to-verify"}
 {"address":496,"text":"Fiches de langue : les noms de la langue et toute sa grammaire déclarée sont retirés, c’est-à-dire les étiquettes, les traits et les tableaux que voient tous ses lecteurs, pas seulement vous. Si quelqu’un d’autre a aussi décrit la langue, sa version prend le relais ; si la vôtre était la seule, la langue quitte Leksis et ses mots restent dans une langue sans nom.","from":"en","sourceHash":"ba14c54448","state":"to-verify"}
-{"address":497,"text":"Vos préférences sont conservées : la langue de l’interface et les langues choisies. Vos jours de pratique aussi ; vous pouvez les retirer depuis la page de vos progrès. Rien d’autre n’est conservé.","from":"en","sourceHash":"eb6cbc83f1","state":"to-verify"}
+{"address":497,"text":"Vos préférences sont conservées : la langue de l’interface et les langues choisies. Vos niveaux, vos cours et vos jours de pratique aussi : « Supprimer mes données Leksis », sur la page Progrès, supprime tout d’un coup.","from":"en","sourceHash":"0c969acd18","state":"to-verify"}
 {"address":498,"text":"Tapez {{handle}} pour confirmer.","from":"en","sourceHash":"59e116255d","state":"to-verify"}
 {"address":499,"text":"Suppression… {{done}} sur {{total}}.","from":"en","sourceHash":"895ec40bba","state":"to-verify"}
 {"address":500,"text":"Annuler","from":"en","sourceHash":"19766ed6cc","state":"to-verify"}
@@ -988,32 +988,10 @@
 {"address":1034,"text":"Rien","from":"en","sourceHash":"67e1bca088","state":"to-verify"}
 {"address":1035,"text":"Un exercice ou une leçon ouverte","from":"en","sourceHash":"c5a4f930c2","state":"to-verify"}
 {"address":1036,"text":"Un enregistrement écouté en entier","from":"en","sourceHash":"3c1f38d757","state":"to-verify"}
-{"address":1037,"text":"Enregistrer vos progrès sur votre compte ?","from":"en","sourceHash":"275724887f","state":"to-verify"}
-{"address":1038,"text":"Vos niveaux, vos cours et vos jours de pratique ne sont que dans ce navigateur. Enregistrés sur votre compte, ils vous suivent sur vos autres appareils, et vos votes sur les traductions pèsent selon vos niveaux.","from":"en","sourceHash":"8f8744be94","state":"to-verify"}
-{"address":1039,"text":"Ce qui y est enregistré est public : tout le monde pourrait voir votre niveau dans chaque langue pratiquée, même masquée, vos cours, les leçons ouvertes, écoutées ou terminées, vos jours de pratique et le nombre d’exercices faits. Le score d’une version est public aussi : là où personne d’autre n’a voté, on peut en déduire votre niveau, même après avoir retiré vos progrès de votre compte.","from":"en","sourceHash":"ffa3f8fa53","state":"to-verify"}
-{"address":1040,"text":"On pourrait voir aussi sur combien d’appareils vous jouez, et le nombre d’exercices faits sur chacun.","from":"en","sourceHash":"bb997550a4","state":"to-verify"}
-{"address":1041,"text":"Enregistrer sur mon compte","from":"en","sourceHash":"d600df8743","state":"to-verify"}
-{"address":1042,"text":"Garder dans ce navigateur","from":"en","sourceHash":"4ea64db253","state":"to-verify"}
-{"address":1043,"text":"Enregistrer aussi vos niveaux et vos cours sur votre compte ?","from":"en","sourceHash":"2117671054","state":"to-verify"}
-{"address":1044,"text":"Votre compte ne garde que vos jours de pratique. Avec vos niveaux, vos cours et vos leçons terminées, vous reprenez où vous en étiez sur vos autres appareils, et vos votes sur les traductions pèsent selon vos niveaux.","from":"en","sourceHash":"fff3a2f3fd","state":"to-verify"}
-{"address":1045,"text":"Ce qui y est enregistré est public : tout le monde pourrait voir votre niveau dans chaque langue pratiquée, même masquée, vos cours et les leçons terminées. Le score d’une version est public aussi : là où personne d’autre n’a voté, on peut en déduire votre niveau, même après avoir retiré vos progrès de votre compte.","from":"en","sourceHash":"64f4291d5b","state":"to-verify"}
-{"address":1046,"text":"Conservés dans ce navigateur seulement.","from":"en","sourceHash":"262642b235","state":"to-verify"}
+{"address":1046,"text":"Gardés dans ce navigateur seulement.","from":"en","sourceHash":"262642b235","state":"to-verify"}
 {"address":1047,"text":"Se connecter pour les garder sur votre compte","from":"en","sourceHash":"1e553a5536","state":"to-verify"}
-{"address":1048,"text":"Connectez-vous pour garder vos progrès sur votre compte. Rien n’y sera enregistré sans vous le demander.","from":"en","sourceHash":"15b8abb12a","state":"to-verify"}
-{"address":1049,"text":"Vos jours de pratique, vos niveaux, vos cours et vos leçons terminées sont enregistrés sur votre compte, où tout le monde peut les voir.","from":"en","sourceHash":"dc8e05ca24","state":"to-verify"}
-{"address":1050,"text":"Vos jours de pratique sont enregistrés sur votre compte, où tout le monde peut les voir. Vos niveaux, vos cours et vos leçons terminées ne sont que dans ce navigateur.","from":"en","sourceHash":"faf0469897","state":"to-verify"}
-{"address":1051,"text":"Les enregistrer aussi sur mon compte","from":"en","sourceHash":"edfae639b3","state":"to-verify"}
+{"address":1048,"text":"Connectez-vous pour garder vos progrès sur votre compte et les retrouver sur vos autres appareils. Vos niveaux, vos cours et vos jours de pratique sont alors publics.","from":"en","sourceHash":"64c3900380","state":"to-verify"}
 {"address":1052,"text":"Votre compte est injoignable : les derniers jours sont gardés dans ce navigateur et seront enregistrés plus tard.","from":"en","sourceHash":"4a7f0e6fbd","state":"to-verify"}
-{"address":1053,"text":"Vos progrès ne sont que dans ce navigateur.","from":"en","sourceHash":"ff1308968b","state":"to-verify"}
-{"address":1054,"text":"{{count}} jour est encore sur votre compte.","from":"en","sourceHash":"a69dba5424","state":"to-verify"}
-{"address":1055,"text":"{{count}} jours sont encore sur votre compte.","from":"en","sourceHash":"24ad01bd71","state":"to-verify"}
-{"address":1056,"text":"Enregistrer sur mon compte","from":"en","sourceHash":"d600df8743","state":"to-verify"}
-{"address":1057,"text":"Retirer de mon compte","from":"en","sourceHash":"dcb73e623d","state":"to-verify"}
-{"address":1058,"text":"Retirer de votre compte vos jours de pratique, vos niveaux, vos cours et vos leçons terminées, et ne les garder que dans ce navigateur ? Vos autres appareils gardent les niveaux qu’ils ont déjà, mais ne suivront plus. Vous n’apparaissez plus dans les classements, et les propriétaires de vos cours ne voient plus votre nom. Vos prochains votes pèseront 1 ; ceux déjà donnés gardent leur poids.","from":"en","sourceHash":"29c559445f","state":"to-verify"}
-{"address":1059,"text":"Retirer","from":"en","sourceHash":"c3812fc4ac","state":"to-verify"}
-{"address":1060,"text":"Annuler","from":"en","sourceHash":"19766ed6cc","state":"to-verify"}
-{"address":1061,"text":"Retrait…","from":"en","sourceHash":"d4b09919ec","state":"to-verify"}
-{"address":1062,"text":"Tout n’a pas pu être retiré. Réessayez.","from":"en","sourceHash":"f337a9ea89","state":"to-verify"}
 {"address":1063,"text":"Leçon {{n}} sur {{total}}","from":"en","sourceHash":"045f6bc9cd","state":"to-verify"}
 {"address":1064,"text":"← {{course}}","from":"en","sourceHash":"4b0d5a9771","state":"to-verify"}
 {"address":1065,"text":"Cette leçon n’existe pas.","from":"en","sourceHash":"a0a5662b7b","state":"to-verify"}
@@ -1045,7 +1023,7 @@
 {"address":1095,"text":"{{count}} phrase","from":"en","sourceHash":"d896b7fced","state":"to-verify"}
 {"address":1096,"text":"{{count}} phrases","from":"en","sourceHash":"074f33381b","state":"to-verify"}
 {"address":1097,"text":"Ajouter ce cours","from":"en","sourceHash":"8229e593c4","state":"to-verify"}
-{"address":1098,"text":"La page Apprendre affichera alors votre prochaine leçon, et vous pourrez pratiquer les phrases des leçons terminées. Le propriétaire du cours voit la dernière leçon atteinte, le jour de votre dernière visite et votre niveau, sous un numéro, ou sous le nom de votre compte si vous l’avez accepté.","from":"en","sourceHash":"d10329892b","state":"to-verify"}
+{"address":1098,"text":"La page Apprendre affichera alors votre prochaine leçon, et vous pourrez pratiquer les phrases des leçons terminées. Le propriétaire du cours voit la dernière leçon atteinte, le jour de votre dernière visite et votre niveau, sous le nom de votre compte si vous êtes connecté, sinon sous un numéro.","from":"en","sourceHash":"d449f73a53","state":"to-verify"}
 {"address":1099,"text":"Votre leçon terminée ({{count}}) compte toujours.","from":"en","sourceHash":"2ca7f13f5d","state":"to-verify"}
 {"address":1100,"text":"Vos {{count}} leçons terminées comptent toujours.","from":"en","sourceHash":"fb05d978d0","state":"to-verify"}
 {"address":1101,"text":"Retirer le cours","from":"en","sourceHash":"74e604daff","state":"to-verify"}
@@ -1223,7 +1201,6 @@
 {"address":1335,"text":"{{count}} d’exercices","from":"en","sourceHash":"6496b252ce","state":"to-verify"}
 {"address":1339,"text":"{{count}} de leçons ouvertes","from":"en","sourceHash":"bc79998af4","state":"to-verify"}
 {"address":1343,"text":"{{count}} d’enregistrements écoutés en entier","from":"en","sourceHash":"b40a4a6633","state":"to-verify"}
-{"address":1347,"text":"{{count}} de jours sont encore sur votre compte.","from":"en","sourceHash":"24ad01bd71","state":"to-verify"}
 {"address":1351,"text":"{{count}} min","from":"en","sourceHash":"70ff3490c5","state":"to-verify"}
 {"address":1355,"text":"{{count}} de phrases","from":"en","sourceHash":"074f33381b","state":"to-verify"}
 {"address":1359,"text":"Vos {{count}} de leçons terminées comptent toujours.","from":"en","sourceHash":"fb05d978d0","state":"to-verify"}
@@ -1595,10 +1572,6 @@
 {"address":1815,"text":"Création…","from":"en","sourceHash":"bbe5fc3b9e","state":"to-verify"}
 {"address":1816,"text":"Le cours n’a pas été créé : {{message}}.","from":"en","sourceHash":"93b69a447f","state":"to-verify"}
 {"address":1817,"text":"L’ouvrir","from":"en","sourceHash":"acfe1b4061","state":"to-verify"}
-{"address":1818,"text":"Vos cours","from":"en","sourceHash":"e7767d318d","state":"to-verify"}
-{"address":1819,"text":"Écrivez un cours ici : personne d’autre ne le voit tant que vous ne l’avez pas publié.","from":"en","sourceHash":"48dae2410e","state":"to-verify"}
-{"address":1820,"text":"Pas encore publiés : personne d’autre ne les voit.","from":"en","sourceHash":"c8d3da7c4e","state":"to-verify"}
-{"address":1821,"text":"Continuer","from":"en","sourceHash":"31fbef1625","state":"to-verify"}
 {"address":1822,"text":"Ce cours n’a jamais été publié.","from":"en","sourceHash":"a5fb63cfcb","state":"to-verify"}
 {"address":1823,"text":"Supprimer ce cours","from":"en","sourceHash":"fc9a0292cc","state":"to-verify"}
 {"address":1824,"text":"Supprimer ce cours et tout ce qui y est écrit ? Il n’a jamais été publié : il n’en restera rien. C’est définitif.","from":"en","sourceHash":"2c4c0ab1e1","state":"to-verify"}
@@ -1714,12 +1687,6 @@
 {"address":1943,"text":"Voter pour cette version","from":"en","sourceHash":"3fa79c264c","state":"to-verify"}
 {"address":1944,"text":"Voter contre cette version","from":"en","sourceHash":"adc662dc2a","state":"to-verify"}
 {"address":1945,"text":"Score :","from":"en","sourceHash":"9689a814f3","state":"to-verify"}
-{"address":1946,"text":"Vos votes doivent-ils peser selon vos niveaux ?","from":"en","sourceHash":"595b305bb3","state":"to-verify"}
-{"address":1947,"text":"Vos niveaux sont enregistrés sur votre compte. Si vous acceptez, vos votes sur les traductions pèsent selon les niveaux de ce navigateur. Sinon, ils pèsent 1, comme ceux d’une nouvelle personne. Vous pouvez changer ce choix à tout moment sur votre page Progrès, pour vos prochains votes.","from":"en","sourceHash":"4eeea65c6c","state":"to-verify"}
-{"address":1948,"text":"Le score d’une version est public. Là où personne d’autre n’a voté, on peut en déduire votre niveau, même après avoir retiré vos progrès de votre compte.","from":"en","sourceHash":"e49abe714d","state":"to-verify"}
-{"address":1949,"text":"Oui, selon mes niveaux","from":"en","sourceHash":"9133f7c1d0","state":"to-verify"}
-{"address":1950,"text":"Non, 1 chacun","from":"en","sourceHash":"c572667cac","state":"to-verify"}
-{"address":1951,"text":"Faire peser mes votes selon mes niveaux","from":"en","sourceHash":"c13ef209e6","state":"to-verify"}
 {"address":1952,"text":"Classements","from":"en","sourceHash":"ec19ab6ac5","state":"to-verify"}
 {"address":1953,"text":"Toutes","from":"en","sourceHash":"a52ace420f","state":"to-verify"}
 {"address":1954,"text":"Une autre langue","from":"en","sourceHash":"e901fd851e","state":"to-verify"}
@@ -1739,11 +1706,10 @@
 {"address":1968,"text":"Le texte à trou est le seul exercice qui donne un niveau aujourd’hui : les deux classements sont donc les mêmes.","from":"en","sourceHash":"9bc3f7421c","state":"to-verify"}
 {"address":1969,"text":"Points gagnés par les personnes qui ont fait au moins {{needed}} exercices dans la période.","from":"en","sourceHash":"f47ba5c11d","state":"to-verify"}
 {"address":1970,"text":"Pour chaque personne, sa meilleure langue.","from":"en","sourceHash":"04cc188f83","state":"to-verify"}
-{"address":1971,"text":"Personne ici pour l’instant. Seules les personnes qui ont demandé à apparaître sont classées.","from":"en","sourceHash":"e98345e822","state":"to-verify"}
+{"address":1971,"text":"Personne ici pour l’instant, dans cette langue et sur cette période.","from":"en","sourceHash":"003af4f8a6","state":"to-verify"}
 {"address":1972,"text":"Vous","from":"en","sourceHash":"08b0419357","state":"to-verify"}
 {"address":1973,"text":"{{n}} exercice","from":"en","sourceHash":"0f0be161fb","state":"to-verify"}
 {"address":1974,"text":"{{n}} exercices","from":"en","sourceHash":"f641fe87ac","state":"to-verify"}
-{"address":1975,"text":"Cette place n’est visible que par vous.","from":"en","sourceHash":"be030437f2","state":"to-verify"}
 {"address":1976,"text":"Cette place n’est visible que par vous : cette langue est masquée sur votre page Progrès, ici ou sur un autre appareil.","from":"en","sourceHash":"02db2e737b","state":"to-verify"}
 {"address":1977,"text":"Rien à compter dans cette période.","from":"en","sourceHash":"437b98fed2","state":"to-verify"}
 {"address":1978,"text":"Votre niveau n’est pas encore établi. Il faut encore quelques exercices.","from":"en","sourceHash":"b18b5ac4a1","state":"to-verify"}
@@ -1751,26 +1717,7 @@
 {"address":1980,"text":"Aucun point gagné dans cette période.","from":"en","sourceHash":"3e32a72af1","state":"to-verify"}
 {"address":1981,"text":"Connectez-vous pour voir votre place.","from":"en","sourceHash":"7c83597a04","state":"to-verify"}
 {"address":1982,"text":"Impossible de charger votre place pour l’instant.","from":"en","sourceHash":"25504af0af","state":"to-verify"}
-{"address":1983,"text":"Apparaître dans les classements ?","from":"en","sourceHash":"1f856bf86b","state":"to-verify"}
-{"address":1984,"text":"Vous n’êtes pas dans les classements : personne n’y est sans l’avoir demandé. Ce choix est à part de l’enregistrement de vos progrès et du poids de vos votes.","from":"en","sourceHash":"d294914472","state":"to-verify"}
-{"address":1985,"text":"Si vous apparaissez, tout le monde peut voir, même sans compte : le nom de votre compte et, pour chaque langue, votre niveau, vos progrès et le nombre de vos exercices, traductions et votes, par semaine, par mois et en tout, y compris avant aujourd’hui. Les langues masquées sur votre page Progrès n’y sont pas, si vous les avez masquées ici ou sur un appareil relié à votre compte : là où vous ouvrez cette page avec votre compte après avoir demandé à apparaître, ou bien où vous avez accepté que vos votes pèsent selon vos niveaux ou que les propriétaires de vos cours voient votre nom. Leksis ne peut pas savoir ce que vous avez masqué ailleurs : masquez-le aussi ici.","from":"en","sourceHash":"de76313955","state":"to-verify"}
-{"address":1986,"text":"Vous pouvez arrêter à tout moment, ici : vous disparaissez aussitôt de tous les classements.","from":"en","sourceHash":"85c607ca23","state":"to-verify"}
-{"address":1987,"text":"Apparaître dans les classements","from":"en","sourceHash":"abae0e6468","state":"to-verify"}
-{"address":1988,"text":"Connectez-vous pour apparaître dans les classements, si vous le voulez. Rien ne se fera sans vous le demander.","from":"en","sourceHash":"5e96696b89","state":"to-verify"}
-{"address":1989,"text":"Pas de réponse claire : vous n’êtes peut-être pas encore dans les classements. Réessayez.","from":"en","sourceHash":"58604d9049","state":"to-verify"}
-{"address":1990,"text":"Vous apparaissez dans les classements","from":"en","sourceHash":"e0fa50c6cf","state":"to-verify"}
-{"address":1991,"text":"Tout le monde peut voir le nom de votre compte, vos niveaux, vos progrès et le nombre de vos exercices, traductions et votes. Vos exercices comptent sur chaque appareil où vous ouvrez cette page avec votre compte.","from":"en","sourceHash":"417b7e0e6e","state":"to-verify"}
-{"address":1992,"text":"Ne plus apparaître","from":"en","sourceHash":"32a3317d94","state":"to-verify"}
-{"address":1993,"text":"Pas de réponse claire : vous êtes peut-être encore dans les classements. Réessayez.","from":"en","sourceHash":"2dafc90439","state":"to-verify"}
 {"address":1997,"text":"{{n}} d’exercices","from":"en","sourceHash":"f641fe87ac","state":"to-verify"}
-{"address":1998,"text":"Le propriétaire d’un cours que vous suivez voit le nom de votre compte, la dernière leçon atteinte, le jour de votre dernière visite et votre niveau. Vous pouvez à tout moment masquer à nouveau votre nom.","from":"en","sourceHash":"e91db9e18a","state":"to-verify"}
-{"address":1999,"text":"Montrer votre nom aux propriétaires de vos cours ?","from":"en","sourceHash":"ded58d05ee","state":"to-verify"}
-{"address":2000,"text":"Ils voient où en est chaque personne : la dernière leçon atteinte, le jour de la dernière visite et le niveau. Pour eux, vous êtes maintenant un numéro, avec un niveau arrondi.","from":"en","sourceHash":"05b9e0bc48","state":"to-verify"}
-{"address":2001,"text":"Si vous acceptez, le propriétaire de chaque cours que vous suivez voit à la place le nom de votre compte. Vous pouvez à tout moment le masquer à nouveau, mais pas faire oublier ce qui a été vu.","from":"en","sourceHash":"c8abbfa438","state":"to-verify"}
-{"address":2002,"text":"Oui, montrer mon nom","from":"en","sourceHash":"35f0f27fb7","state":"to-verify"}
-{"address":2003,"text":"Non, garder un numéro","from":"en","sourceHash":"b08c9a182b","state":"to-verify"}
-{"address":2004,"text":"Montrer mon nom aux propriétaires de mes cours","from":"en","sourceHash":"4e90de4fc8","state":"to-verify"}
-{"address":2005,"text":"Masquer mon nom aux propriétaires de mes cours","from":"en","sourceHash":"6d2cf0220b","state":"to-verify"}
 {"address":2006,"text":"Apprenants","from":"en","sourceHash":"b8b5ae579b","state":"to-verify"}
 {"address":2007,"text":"{{count}} apprenant","from":"en","sourceHash":"eb326996d7","state":"to-verify"}
 {"address":2008,"text":"{{count}} apprenants","from":"en","sourceHash":"c074c56570","state":"to-verify"}
@@ -1785,7 +1732,7 @@
 {"address":2017,"text":"Pas de niveau","from":"en","sourceHash":"562cbc4bc9","state":"to-verify"}
 {"address":2018,"text":"En afficher plus","from":"en","sourceHash":"f5c9bd1314","state":"to-verify"}
 {"address":2019,"text":"Seules les {{n}} dernières personnes venues sont affichées.","from":"en","sourceHash":"3d1c8e0eb4","state":"to-verify"}
-{"address":2020,"text":"Personne d’autre que vous ne voit cette page. Une personne a un nom ici si elle l’a accepté. Les autres ont un numéro, et un niveau arrondi à 50 ; qui utilise plusieurs appareils peut compter plusieurs fois. Les jours sont en temps universel (UTC).","from":"en","sourceHash":"bb741d01b7","state":"to-verify"}
+{"address":2020,"text":"Personne d’autre que vous ne voit cette page. Les personnes connectées y ont leur nom. Les autres ont un numéro, et un niveau arrondi à 50 ; qui utilise plusieurs appareils peut compter plusieurs fois. Les jours sont en temps universel (UTC).","from":"en","sourceHash":"86a4577a8d","state":"to-verify"}
 {"address":2024,"text":"{{count}} d’apprenants","from":"en","sourceHash":"c074c56570","state":"to-verify"}
 {"address":2025,"text":"Les claviers d’une langue font partie de sa fiche, que vous publiez à votre nom. Connectez un compte pour les modifier.","from":"en","sourceHash":"90958714f5","state":"to-verify"}
 {"address":2026,"text":"Modifier les claviers à l’écran","from":"en","sourceHash":"9495727c01","state":"to-verify"}
@@ -1817,6 +1764,44 @@
 {"address":2052,"text":"Vos modifications ne sont pas publiées.","from":"en","sourceHash":"cb62f8319f","state":"to-verify"}
 {"address":2053,"text":"Fermer sans publier","from":"en","sourceHash":"f766ec0641","state":"to-verify"}
 {"address":2054,"text":"Continuer à modifier","from":"en","sourceHash":"e76fd2add0","state":"to-verify"}
-{"address":2055,"text":"Donner un poids de 1 à mes prochains votes","from":"en","sourceHash":"8a169cc19d","state":"to-verify"}
 {"address":2056,"text":"Quelqu’un a changé l’un de ces noms pendant que vous les modifiiez. Copiez ce que vous voulez garder, fermez cette fenêtre et rouvrez-la pour partir du sien.","from":"en","sourceHash":"fd71ed2257","state":"to-verify"}
 {"address":2057,"text":"Reconnexion…","from":"en","sourceHash":"27b80374e1","state":"to-verify"}
+{"address":2058,"text":"Une fois que vous êtes connecté, le nom de votre compte, vos niveaux et ce que vous faites sur Leksis sont publics.","from":"en","sourceHash":"a54d3ada4d","state":"to-verify"}
+{"address":2059,"text":"Enseigner","from":"en","sourceHash":"1ca03cb0f4","state":"to-verify"}
+{"address":2060,"text":"Conditions d’utilisation et vie privée","from":"en","sourceHash":"c95347f29a","state":"to-verify"}
+{"address":2061,"text":"Il n’y a encore rien à jouer dans cette langue : {{language}}. Choisissez-en une autre.","from":"en","sourceHash":"fa44979c13","state":"to-verify"}
+{"address":2062,"text":"Conditions d’utilisation et vie privée","from":"en","sourceHash":"c95347f29a","state":"to-verify"}
+{"address":2063,"text":"Vos jours de pratique, vos niveaux, vos cours et vos leçons terminées sont enregistrés sur votre compte, où tout le monde peut les voir.","from":"en","sourceHash":"dc8e05ca24","state":"to-verify"}
+{"address":2064,"text":"Ce qui est public","from":"en","sourceHash":"80df242cf9","state":"to-verify"}
+{"address":2065,"text":"La page que voient les apprenants","from":"en","sourceHash":"89b7dd8dc5","state":"to-verify"}
+{"address":2066,"text":"Connectez-vous pour apparaître ici : tout le monde peut alors voir votre nom et votre niveau.","from":"en","sourceHash":"374de136b5","state":"to-verify"}
+{"address":2067,"text":"Supprimer mes données Leksis","from":"en","sourceHash":"a5bb205c20","state":"to-verify"}
+{"address":2068,"text":"Vos niveaux, cours, jours de pratique, traductions, votes, commentaires et entrées du dictionnaire, sur votre compte et chez Leksis.","from":"en","sourceHash":"8d2fecb4ce","state":"to-verify"}
+{"address":2069,"text":"Supprimer mes données Leksis…","from":"en","sourceHash":"51b7fe50b8","state":"to-verify"}
+{"address":2070,"text":"Supprimer toutes vos données Leksis ?","from":"en","sourceHash":"8c3d4d602d","state":"to-verify"}
+{"address":2071,"text":"Tout ce que Leksis a écrit sur votre compte est supprimé : progrès, jours de pratique, préférences, traductions, votes, commentaires, entrées du dictionnaire et langues. Les exercices et les niveaux gardés par Leksis aussi, sur tous vos appareils. Vous quittez les classements et les pages de vos enseignants. C’est irréversible.","from":"en","sourceHash":"f4b5557c54","state":"to-verify"}
+{"address":2072,"text":"Votre compte lui-même reste, avec tout ce qui ne vient pas de Leksis. Les cours que vous avez publiés aussi, puisque des personnes les suivent, ainsi que vos brouillons de cours.","from":"en","sourceHash":"c93f169902","state":"to-verify"}
+{"address":2073,"text":"Déconnectez-vous d’abord de Leksis sur vos autres appareils. Un appareil encore connecté recommence vos progrès, à partir de rien.","from":"en","sourceHash":"dbd5f475c8","state":"to-verify"}
+{"address":2074,"text":"Tout supprimer","from":"en","sourceHash":"71eb8a08ff","state":"to-verify"}
+{"address":2075,"text":"Tout n’a pas pu être supprimé. Vérifiez votre connexion et réessayez : la suppression reprend là où elle en est.","from":"en","sourceHash":"fd163a579d","state":"to-verify"}
+{"address":2076,"text":"Vos données Leksis sont supprimées, et vous êtes déconnecté.","from":"en","sourceHash":"549bb42817","state":"to-verify"}
+{"address":2077,"text":"Enseigner","from":"en","sourceHash":"1ca03cb0f4","state":"to-verify"}
+{"address":2078,"text":"← Enseigner","from":"en","sourceHash":"a0972223d9","state":"to-verify"}
+{"address":2079,"text":"Un cours est une suite de leçons : un texte, un enregistrement si vous en avez un, et des phrases à pratiquer. Les apprenants le suivent depuis leur page Apprendre, à leur rythme.","from":"en","sourceHash":"1b4e88ab3a","state":"to-verify"}
+{"address":2080,"text":"Comment construire un cours","from":"en","sourceHash":"9820360514","state":"to-verify"}
+{"address":2081,"text":"Vos cours","from":"en","sourceHash":"e7767d318d","state":"to-verify"}
+{"address":2082,"text":"Vous n’avez pas encore de cours.","from":"en","sourceHash":"f67c4fda5d","state":"to-verify"}
+{"address":2083,"text":"Nouveau cours","from":"en","sourceHash":"3fc727d89f","state":"to-verify"}
+{"address":2084,"text":"Pas encore publié","from":"en","sourceHash":"c652001687","state":"to-verify"}
+{"address":2085,"text":"Publié","from":"en","sourceHash":"2ef42ec21d","state":"to-verify"}
+{"address":2086,"text":"Modifications pas encore publiées","from":"en","sourceHash":"007d028259","state":"to-verify"}
+{"address":2087,"text":"{{n}} apprenant","from":"en","sourceHash":"77f05ec3cc","state":"to-verify"}
+{"address":2088,"text":"{{n}} apprenants","from":"en","sourceHash":"6ba9a4d77f","state":"to-verify"}
+{"address":2089,"text":"Modifier","from":"en","sourceHash":"464c4ffd01","state":"to-verify"}
+{"address":2090,"text":"Apprenants","from":"en","sourceHash":"b8b5ae579b","state":"to-verify"}
+{"address":2091,"text":"Aperçu","from":"en","sourceHash":"324b134f57","state":"to-verify"}
+{"address":2092,"text":"Versions","from":"en","sourceHash":"f89ea27036","state":"to-verify"}
+{"address":2093,"text":"Connectez-vous pour voir vos cours.","from":"en","sourceHash":"e6766cd6b7","state":"to-verify"}
+{"address":2094,"text":"Impossible de charger vos cours : {{message}}","from":"en","sourceHash":"2d1d0256b5","state":"to-verify"}
+{"address":2095,"text":"leçons en {{languages}}","from":"en","sourceHash":"1aed773bd1","state":"to-verify"}
+{"address":2099,"text":"{{n}} apprenants","from":"en","sourceHash":"6ba9a4d77f","state":"to-verify"}

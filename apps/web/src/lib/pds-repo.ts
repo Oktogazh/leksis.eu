@@ -70,9 +70,27 @@ function timestamp(value: unknown): string | null {
   return Number.isNaN(new Date(value).getTime()) ? null : value;
 }
 
+type Read = (method: "describeRepo" | "listRecords", params: Record<string, string>) => Promise<unknown>;
+
+/** Anybody's repo, on the server the public directory names. */
+async function publicly(did: string): Promise<Read> {
+  const pds = await resolvePds(did);
+  return async (method, params) => {
+    const res = await fetch(`${pds}/xrpc/com.atproto.repo.${method}?${new URLSearchParams(params).toString()}`);
+    if (!res.ok) throw new Error(`${method} ${params.collection ?? ""} failed: ${res.status}`);
+    return res.json();
+  };
+}
+
+/** One's own repo, on the very server that will be written to, whatever the directory says. */
+const asOneself = (agent: Agent): Read => async (method, params) =>
+  method === "describeRepo"
+    ? (await agent.com.atproto.repo.describeRepo({ repo: params.repo! })).data
+    : (await agent.com.atproto.repo.listRecords({ repo: params.repo!, collection: params.collection!, limit: Number(params.limit), cursor: params.cursor })).data;
+
 /** Page through one collection, newest first. */
 async function listCollection(
-  pds: string,
+  read: Read,
   did: string,
   collection: string,
 ): Promise<{ records: RepoRecord[]; truncated: boolean }> {
@@ -80,11 +98,7 @@ async function listCollection(
   let cursor: string | undefined;
 
   for (let page = 0; page < MAX_PAGES; page++) {
-    const params = new URLSearchParams({ repo: did, collection, limit: String(PAGE_SIZE) });
-    if (cursor !== undefined) params.set("cursor", cursor);
-    const res = await fetch(`${pds}/xrpc/com.atproto.repo.listRecords?${params.toString()}`);
-    if (!res.ok) throw new Error(`listRecords ${collection} failed: ${res.status}`);
-    const body = (await res.json()) as ListRecordsResponse;
+    const body = (await read("listRecords", { repo: did, collection, limit: String(PAGE_SIZE), ...(cursor !== undefined && { cursor }) })) as ListRecordsResponse;
     const page_ = body.records ?? [];
 
     for (const record of page_) {
@@ -112,30 +126,25 @@ async function listCollection(
 }
 
 /**
- * Every eu.leksis.* record in one repo except a learner's progress, newest first. Throws when the repo
+ * Every eu.leksis.* record in one repo, newest first; with `own`, the repo logged in to, a learner's progress included. Throws when the repo
  * cannot be reached at all; a single collection failing takes the whole listing
  * with it, because a page that silently omitted someone's entries would read as
  * "they wrote none".
  */
-export async function listLeksisRecords(did: string): Promise<RepoRecords> {
-  const pds = await resolvePds(did);
+export async function listLeksisRecords(did: string, own?: Agent): Promise<RepoRecords> {
+  const read = own ? asOneself(own) : await publicly(did);
 
   // Discovered, not hardcoded: the lexicon family is designed to keep growing,
   // and a page listing "everything you published" should not need editing each
   // time it does.
-  const describeParams = new URLSearchParams({ repo: did });
-  const describe = await fetch(
-    `${pds}/xrpc/com.atproto.repo.describeRepo?${describeParams.toString()}`,
-  );
-  if (!describe.ok) throw new Error(`describeRepo failed: ${describe.status}`);
-  const collections = ((await describe.json()) as DescribeRepoResponse).collections ?? [];
+  const collections = ((await read("describeRepo", { repo: did })) as DescribeRepoResponse).collections ?? [];
   // A learner's progress is not a contribution: practice days and levels are neither listed here nor
-  // deleted with them. The progress page shows them, and is where they can be removed (lib/practice.ts).
+  // deleted with them. The progress page shows them; "Delete my Leksis data" removes them too (lib/delete-data.ts).
   const leksis = collections.filter(
-    (nsid) => nsid.startsWith(LEKSIS_NSID_PREFIX) && nsid !== LEKSIS_PRACTICE_COLLECTION && nsid !== LEKSIS_PROGRESS_COLLECTION,
+    (nsid) => nsid.startsWith(LEKSIS_NSID_PREFIX) && (own !== undefined || (nsid !== LEKSIS_PRACTICE_COLLECTION && nsid !== LEKSIS_PROGRESS_COLLECTION)),
   );
 
-  const pages = await Promise.all(leksis.map((nsid) => listCollection(pds, did, nsid)));
+  const pages = await Promise.all(leksis.map((nsid) => listCollection(read, did, nsid)));
 
   // Sorted by the record's own timestamp rather than by rkey: rkeys are TIDs
   // for entries and relations, but a language record is keyed by its tag and

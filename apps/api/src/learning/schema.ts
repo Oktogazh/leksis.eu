@@ -4,7 +4,7 @@
 import type { Database } from "arangojs";
 
 // `itemExclusions`: items taken out of play by contests (one document per exercise key).
-// `leaderboardMembers`: the accounts that asked to appear in the leaderboards (ADR-0030).
+// `leaderboardMembers`: the accounts that are not in use now, as the network said (ADR-0032).
 // `courseLearnerNumbers`: per course, the numbers its owner knows the learners without a name by (ADR-0031).
 export const LEARNING_COLLECTIONS = ["exercises", "attempts", "learners", "itemExclusions", "leaderboardMembers", "courseLearnerNumbers"] as const;
 

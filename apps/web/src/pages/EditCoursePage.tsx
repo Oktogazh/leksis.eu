@@ -9,12 +9,12 @@ import { useDraft } from "../components/editor/use-draft";
 import { LessonText, useCourseText } from "../components/LessonText";
 import { Link } from "../components/Link";
 import { pickLanguage, pickText, withText } from "../lib/course-client";
-import { dataText, errorText } from "../lib/data-texts";
+import { errorText } from "../lib/data-texts";
 import type { DraftState, DraftSync } from "../lib/draft-sync";
 import { checkWorkingCopy, deleteCourse, discardChanges, exportCourse, fetchEditorView, fieldsSource } from "../lib/editor-client";
 import { useLanguageName } from "../lib/language-names";
 import { placeKey, useEditorPlace } from "../lib/editor-place";
-import { editPath, learnersPath, navigateTo, pluginPath, previewPath, storePath, versionsPath } from "../lib/routes";
+import { editPath, learnersPath, navigateTo, pluginPath, previewPath, teachPath, versionsPath } from "../lib/routes";
 import { usePageTitle } from "../lib/page-title";
 
 /** The editor of a plugin's course, for its owner: its fields, its lessons, publication. */
@@ -29,10 +29,11 @@ export function EditCoursePage({ plugin }: { plugin: string }) {
 
   return (
     <main id="main-content" className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 sm:px-6">
-      {/* A course never published has no page yet. */}
-      <Link href={view && !view.published ? storePath() : pluginPath(plugin)} className="text-sm text-primary hover:underline">
-        {view && !view.published ? t("store.back") : t("editor.back", { course: view ? dataText(view.pluginTitle) : plugin })}
-      </Link>
+      <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 text-sm">
+        <Link href={teachPath()} className="text-primary hover:underline">{t("teach.back")}</Link>
+        {/* A course never published has no page yet. */}
+        {view?.published && <Link href={pluginPath(plugin)} className="text-primary hover:underline">{t("editor.coursePage")}</Link>}
+      </div>
       {sync && view && state.content ? (
         <Editor plugin={plugin} view={view} sync={sync} state={state} fields={state.content} onView={setView} />
       ) : (
@@ -124,7 +125,7 @@ function Editor({
     try {
       await sync.flush();
       await deleteCourse(agent!, did!, plugin, (await checkWorkingCopy(agent!, plugin)).tag);
-      navigateTo(storePath());
+      navigateTo(teachPath());
       window.scrollTo(0, 0);
     } catch (err) {
       setError(t("start.deleteError", { message: errorText(err) }));

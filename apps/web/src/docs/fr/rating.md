@@ -276,7 +276,7 @@ niveau bouge donc à nouveau plus vite, jusqu’à se stabiliser.
 
 ## Changer d’appareil
 
-Si vous [enregistrez vos progrès sur votre compte](/docs/courses#saving-your-progress-on-your-account), un autre
+Si vous êtes connecté, vos progrès sont [enregistrés sur votre compte](/docs/courses#saving-your-progress-on-your-account), et un autre
 appareil peut reprendre votre niveau. Les exercices sont comptés appareil par appareil, pour qu’aucun ne le soit
 deux fois :
 

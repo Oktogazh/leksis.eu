@@ -56,7 +56,9 @@ let restored: { status: number; body: unknown } = { status: 200, body: { changed
 const DRAFT = { ...VIEW, plugin: "p2", pluginTitle: "Cours neuf", published: null, fields: { ...FIELDS, title: { fr: "Cours neuf" }, lessons: [] }, lessons: [], tag: "n1" };
 /** Lesson 1 with a recording, once a test asks for it. */
 let recorded: Record<string, unknown> | null = null;
-let own: { mayStart: boolean; unpublished: unknown[] } = { mayStart: true, unpublished: [] };
+/** Logging in alone tells the server whose session this is: not the preview's doing. */
+const linking = (a: { path: string }) => ["/learn/sessions", "/learn/me", "/learn/me/account"].includes(a.path);
+let own: { mayStart: boolean; unpublished: unknown[]; published: unknown[] } = { mayStart: true, unpublished: [], published: [] };
 let started: { status: number; body: unknown } = { status: 201, body: { plugin: "p2" } };
 function answer(path: string): unknown {
   if (path === "/editor") return own;
@@ -144,7 +146,7 @@ beforeEach(() => {
   refused = null;
   versions = VERSIONS;
   recorded = null;
-  own = { mayStart: true, unpublished: [] };
+  own = { mayStart: true, unpublished: [], published: [] };
   started = { status: 201, body: { plugin: "p2" } };
   restored = { status: 200, body: { changed: true } };
   session(OWNER);
@@ -213,9 +215,9 @@ for (const language of ["en", "fr"] as const) {
     assert.ok(!main().includes(say(language, "learn.report.open")));
 
     assert.equal(stored(), was, "nothing in the browser");
-    const sent = asked.filter((a) => a.method !== "GET");
+    const sent = asked.filter((a) => a.method !== "GET" && !linking(a));
     assert.ok(sent.length > 0 && sent.every((a) => a.path === `/editor/${PLUGIN}/preview/next`), JSON.stringify(sent));
-    assert.ok(!asked.some((a) => a.path.startsWith("/learn") || a.path.startsWith("/courses/p1/")), JSON.stringify(asked.map((a) => a.path)));
+    assert.ok(!asked.some((a) => (a.path.startsWith("/learn") && !linking(a)) || a.path.startsWith("/courses/p1/")), JSON.stringify(asked.map((a) => a.path)));
 
     // Back to the lesson the exercises came from.
     await follow(say(language, "preview.back"));
@@ -266,7 +268,7 @@ for (const language of ["en", "fr"] as const) {
     await open(`/plugins/${PLUGIN}/preview/play`, language);
     marked(language);
     assert.ok(main().startsWith(say(language, "preview.play").split("{{")[0]!));
-    assert.ok(!asked.some((a) => a.path.startsWith("/learn")));
+    assert.ok(!asked.some((a) => a.path.startsWith("/learn") && !linking(a)));
   });
 
   test(`${language}: sentences from the recording: marked, written, translated, and saved in the lesson`, async () => {
@@ -460,7 +462,7 @@ for (const language of ["en", "fr"] as const) {
     }
   });
 
-  test(`${language}: starting a course: from Plugins to an empty draft, refused addresses, and deleted`, async () => {
+  test(`${language}: starting a course: from Teach to an empty draft, refused addresses, and deleted`, async () => {
     const text = (key: string, values: Record<string, unknown> = {}) => say(language, `start.${key}`).replace(/{{(\w+)}}/g, (_, k: string) => String(values[k]));
     const type = (i: number, value: string) => page.act(async () => {
       const input = doc().querySelectorAll<HTMLInputElement>("main form input")[i]!;
@@ -475,9 +477,10 @@ for (const language of ["en", "fr"] as const) {
     };
     const sent = () => asked.filter((a) => a.path === "/editor" && a.method === "POST").map((a) => a.body);
 
-    await open("/plugins", language);
-    assert.ok(main().includes(text("ownNone")));
-    await follow(text("title"), "main");
+    await open("/teach", language);
+    assert.ok(main().includes(say(language, "teach.none")));
+    assert.ok(doc().querySelector('main a[href="/docs/building-a-course"]'));
+    await follow(say(language, "teach.new"), "main");
     assert.equal(at(), "/new-course");
     assert.ok(button().disabled);
     await type(0, "Kentelioù nevez");
@@ -507,7 +510,7 @@ for (const language of ["en", "fr"] as const) {
     assert.equal(at(), "/plugins/p2/edit");
     assert.ok(main().includes(text("never")));
     const links = [...doc().querySelectorAll("main a")].map((a) => a.getAttribute("href"));
-    assert.ok(links.includes("/plugins") && !links.includes("/plugins/p2") && !links.includes("/plugins/p2/versions") && !links.includes("/plugins/p2/learners"), links.join(" "));
+    assert.ok(links.includes("/teach") && !links.includes("/plugins/p2") && !links.includes("/plugins/p2/versions") && !links.includes("/plugins/p2/learners"), links.join(" "));
     assert.ok(!main().includes(say(language, "editor.discard")));
     dom.window.localStorage.setItem("leksis.editor.v1|did:plc:owner|p2/1|x", "{}");
     dom.window.localStorage.setItem("leksis.editor.v1|did:plc:owner|p20|x", "{}");
@@ -515,7 +518,7 @@ for (const language of ["en", "fr"] as const) {
     assert.ok(!asked.some((a) => a.path === "/editor/p2/delete"), "asked first");
     await follow(text("delete"), "main [role=alertdialog]");
     assert.deepEqual(asked.filter((a) => a.path === "/editor/p2/delete").map((a) => a.body), [{ tag: "n2" }]);
-    assert.equal(at(), "/plugins");
+    assert.equal(at(), "/teach");
     assert.deepEqual(Object.keys(dom.window.localStorage).filter((k) => k.startsWith("leksis.editor.v1|did:plc:owner|p2")), ["leksis.editor.v1|did:plc:owner|p20|x"]);
     dom.window.localStorage.removeItem("leksis.editor.v1|did:plc:owner|p20|x");
 
@@ -523,25 +526,35 @@ for (const language of ["en", "fr"] as const) {
     assert.ok(main().includes(say(language, "versions.none")));
   });
 
-  test(`${language}: starting a course: who sees what`, async () => {
+  test(`${language}: Teach: one's own courses, for whoever has some, may start one, or is logged out`, async () => {
     const text = (key: string) => say(language, `start.${key}`);
-    own = { mayStart: false, unpublished: [] };
-    await open("/plugins", language);
-    assert.ok(!main().includes(text("own")));
+    const links = () => [...doc().querySelectorAll("main a")].map((a) => a.getAttribute("href"));
+    const course = (plugin: string, title: string) => ({ plugin, title: title ? { fr: title } : {}, teaches: "br", textLanguages: ["fr"] });
+    own = { mayStart: false, unpublished: [], published: [] };
+    await open("/teach", language);
+    assert.equal(doc().title, `${say(language, "nav.teach")} · Leksis`);
+    assert.ok(main().includes(say(language, "teach.none")) && main().includes(text("notAllowed")) && main().includes(say(language, "teach.lede")));
+    assert.ok(!links().includes("/new-course"));
     await open("/new-course", language);
     assert.ok(main().includes(text("notAllowed")));
     assert.equal(doc().querySelector("main form"), null);
     // Taken off the list since: what was started is still there to finish or delete.
-    own = { mayStart: false, unpublished: [{ plugin: "p2", title: { fr: "Cours neuf" }, teaches: "br", textLanguages: ["fr"] }] };
-    await open("/plugins", language);
-    assert.ok(main().includes("Cours neuf"));
-    assert.ok(!main().includes(text("title")));
-    await follow(text("continue"), "main");
-    assert.equal(at(), "/plugins/p2/edit");
+    own = { mayStart: false, unpublished: [course("p2", "Cours neuf")], published: [{ ...course("p1", "Cours publié"), changed: true, learners: 1 }, { ...course("p3", ""), changed: false, learners: 12 }] };
+    await open("/teach", language);
+    const rows = [...doc().querySelectorAll("main li")].map((li) => li.textContent!);
+    assert.deepEqual(rows.map((r) => [r.includes(say(language, "teach.draft")), r.includes(say(language, "teach.changed"))]), [[true, false], [false, true], [false, false]]);
+    assert.ok(rows[0]!.includes("Cours neuf") && rows[1]!.includes("Cours publié") && rows[2]!.includes("p3"));
+    assert.ok(rows[1]!.includes(say(language, "teach.learners_one").replace("{{n}}", "1")) && rows[2]!.includes(say(language, "teach.learners_other").replace("{{n}}", "12")));
+    for (const to of ["/plugins/p1/edit", "/plugins/p1/learners", "/plugins/p1/preview", "/plugins/p1/versions", "/plugins/p2/edit", "/plugins/p2/preview"]) assert.ok(links().includes(to), to);
+    assert.ok(!links().includes("/plugins/p2/learners") && !links().includes("/plugins/p2/versions"), "nobody follows a course never published");
+    // No longer among the plugins.
     asked = [];
-    session(NOBODY);
     await open("/plugins", language);
-    assert.ok(!main().includes(text("own")));
+    assert.ok(!main().includes("Cours neuf"));
+    session(NOBODY);
+    asked = [];
+    await open("/teach", language);
+    assert.ok(main().includes(say(language, "teach.logIn")) && main().includes(say(language, "teach.lede")));
     await open("/new-course", language);
     assert.ok(main().includes(text("logIn")));
     assert.deepEqual(asked.filter((a) => a.path.startsWith("/editor")), []);
