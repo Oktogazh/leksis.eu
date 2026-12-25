@@ -4,6 +4,20 @@ All notable changes to Leksis. Each section is one loop — a unit of work, not 
 unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
+*The section below is v0.50.0, released on 25 December 2026.*
+
+## Letters of a language, and sentences added in the app (v0.50.0)
+
+Slices G3 and E4 of `docs/plan/2026-12-25-public-by-default.md`, ADR-0037 and ADR-0038.
+
+- **A language says what its letters are.** Its page has a new card: the letters written with several characters, such as the Breton `c'h`, and whether
+  nouns take a capital. Exercises then cut its words that way. Anyone with an account can change it, as for the names of a language.
+- **The owner of a corpus adds sentences from Teach**: a sentence, its translation, its page. They are played and translated at once, and a later import
+  leaves them as they are.
+- A sentence added by mistake can be removed as long as nobody else has written or voted on it.
+- New routes: `GET /corpora/own`, `GET` and `POST /corpora/:corpus/added`, `DELETE /corpora/:corpus/added/:address`. `eu.leksis.language` has a new
+  optional field, `spelling`.
+
 *The section below is v0.49.0, released on 25 December 2026.*
 
 ## Staying logged in for months (v0.49.0)
