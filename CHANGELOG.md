@@ -4,9 +4,31 @@ All notable changes to Leksis. Each section is one loop — a unit of work, not 
 unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
-## Unreleased
+*The section below is v0.43.0, released on 25 December 2026.*
 
-*The section below is v0.42.0, released on 25 December 2026.*
+## Public by default, links to one language, and Teach (v0.43.0)
+
+Groups A6, B and H of `docs/plan/2026-12-25-public-by-default.md`.
+
+**Release notes: do not go back to v0.42.0 once this is deployed; fix forward.** Its code would list in the leaderboards nobody who logged in since.
+
+### Links to Play in one language
+
+- **`leksis.eu/#cy` opens Play in Welsh**, and so for any language code. The interface keeps its own language. A code with nothing to play says so
+  and offers the list. The language of the link survives a login.
+
+### Public by default (ADR-0032)
+
+- **No more questions.** With an account, progress is saved on it, votes weigh by level, everybody is in the leaderboards, and the owner of a course sees the names of
+  its learners. The three questions and their settings are gone. Without an account, one stays a number.
+- **A page "Terms of use and privacy"**, in English and in French, linked from the footer and from the login window, which now says what becomes public.
+- **"Delete my Leksis data"**, at the end of the progress page: the server's copy, every Leksis record on the account, and what the browser kept. It cannot be
+  undone. Published courses stay, since people follow them.
+
+### Teach
+
+- **A new entry in the side menu, below Plugins.** It holds one's courses, published or not, with their number of learners and whether they have unpublished changes, and
+  leads to the editor, the preview, the learners and the versions. New courses start there. "Your courses" is gone from the Plugins page.
 
 ## Staying logged in, and Leksis on the phone's home screen (v0.42.0)
 
