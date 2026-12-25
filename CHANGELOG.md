@@ -4,7 +4,26 @@ All notable changes to Leksis. Each section is one loop — a unit of work, not 
 unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
-*The section below is v0.44.0, released on 25 December 2026.*
+*The section below is v0.45.0, released on 25 December 2026.*
+
+## Relevance: tried or skipped (v0.45.0)
+
+Group D and G2 of `docs/plan/2026-12-25-public-by-default.md`.
+
+### A wrong try is worth something (ADR-0034)
+
+- **Wrong, then right with the translation, brings half the points of a win.** It brought none, as if one had skipped. Skipped, then right, still brings none.
+- **A gap found at once now counts for the gap**, a skipped one found with the translation against it, a wrong one then right for neither. A gap leaves when its relevance per
+  round is 0 or less, from six rounds on. In simulations fewer ordinary gaps are lost than before (1 % instead of 5 %).
+- Levels and gaps already there are not computed again.
+
+### Correcting a text is voting against it
+
+- **A sentence or translation corrected from "Something wrong with this exercise?"** also gets one's vote against the text that was shown, unless it was one's own.
+
+### Docs
+
+- **A page "Relevance"**, in English and in French: what each round says, two worked examples, when a gap leaves, and why it is not difficulty.
 
 ## The account is the storage, and a red dot (v0.44.0)
 
