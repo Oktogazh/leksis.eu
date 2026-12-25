@@ -4,6 +4,18 @@ All notable changes to Leksis. Each section is one loop — a unit of work, not 
 unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
+*The section below is v0.48.0, released on 25 December 2026.*
+
+## The documentation, as a small site (v0.48.0)
+
+Group G of `docs/plan/2026-12-25-public-by-default.md`, slice G1 (G2 went out with v0.45.0).
+
+- **Seven tabs and 33 chapters**, in English and French: Start, Exercises, Translate, Dictionary, Teach, Your data, For developers. The former pages are cut
+  into chapters; each shows the one before and the one after.
+- **Written for this release**: your first exercise, Leksis on a phone, eight chapters on the dictionary, records and lexicons, the API, running Leksis yourself.
+- **A search** in the reader's language, without accents or capitals. **Each part has a link of its own.**
+- **Links made before still work**: a part that moved is found in its new chapter.
+
 *The section below is v0.47.0, released on 25 December 2026.*
 
 ## The activity page (v0.47.0)
