@@ -6,7 +6,27 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 
 ## Unreleased
 
-*The section below is v0.41.0, released on 24 December 2026.*
+*The section below is v0.42.0, released on 25 December 2026.*
+
+## Staying logged in, and Leksis on the phone's home screen (v0.42.0)
+
+The first group of `docs/plan/2026-12-25-public-by-default.md`.
+
+- **A network failure no longer logs anybody out.** The login library forgot who was logged in whenever the session could not be
+  opened, for any reason, so every new tab was logged out. Leksis now keeps that note itself, says "Reconnecting…" and tries again, also
+  when the network or the tab comes back. Only a refusal by the account's server, a session that is really gone, or logging out ends a login.
+  After about fifteen seconds "Log in" is offered again, and the tries go on. This was reproduced in a browser with a server out of reach,
+  not on the phone where it was reported.
+- **Nobody is asked to log in while Leksis reconnects**, and an exercise or a lesson stays as it is when the session opens late. A login
+  prompt left open closes by itself; texts written meanwhile are proposed to that account, not sent without asking.
+- **Logging out of one account no longer touches another one** logged in to since in another tab.
+- **The login client's description comes with the app** instead of being fetched at each start, and the browser is asked to keep the
+  session's storage. A session still ends after two weeks at most: that is the next step of the plan (A3).
+- **Leksis can be added to a phone's home screen**: a manifest, icons, and its own window. It does not work offline from there yet. On an
+  iPhone it has its own storage, so it asks for one login of its own.
+- **The header's buttons are on the right again**, and the page says which way its language is written, so that a language written from
+  right to left mirrors it.
+- **Plugins show their name only**, without the blue box holding one letter.
 
 ## Votes by level, Translate and leaderboards (v0.41.0)
 
