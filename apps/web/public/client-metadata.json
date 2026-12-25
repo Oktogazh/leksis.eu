@@ -8,5 +8,7 @@
   "response_types": ["code"],
   "redirect_uris": ["https://leksis.eu/"],
   "scope": "atproto transition:generic",
-  "token_endpoint_auth_method": "none"
+  "token_endpoint_auth_method": "private_key_jwt",
+  "token_endpoint_auth_signing_alg": "ES256",
+  "jwks_uri": "https://leksis.eu/api/oauth/jwks.json"
 }

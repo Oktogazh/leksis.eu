@@ -55,6 +55,8 @@ what you did without it is dropped, since somebody else may have used the browse
   directory of the AT Protocol. They see your internet address, as any site you visit does.
 - When you log in with the name of your account, your browser asks bsky.social, the service of Bluesky, which server it is on, even if your
   account is elsewhere. It sees that name and your internet address.
+- When your login is opened or renewed, the server of Leksis signs a note that says to the server of your account: this is Leksis. That way you stay logged
+  in as long as you come back within a few months. It learns which server your account is on, not which account it is, and keeps nothing of it.
 - The server of Leksis keeps no log of visits. A request that fails may leave a technical note with the internet address it came from, used only to
   repair the server.
 - The recordings and images of a course come from where its teacher put them. That site sees your internet address too.

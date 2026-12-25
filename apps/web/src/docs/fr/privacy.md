@@ -57,6 +57,8 @@ public avec lui. S’il en a déjà, ce que vous avez fait sans lui est supprim�
   l’AT Protocol. Ils voient votre adresse internet, comme tout site que vous visitez.
 - Quand vous vous connectez avec le nom de votre compte, votre navigateur demande à bsky.social, le service de Bluesky, sur quel serveur il se
   trouve, même si votre compte est ailleurs. Ce service voit ce nom et votre adresse internet.
+- Quand votre connexion est ouverte ou renouvelée, le serveur de Leksis signe un mot qui dit au serveur de votre compte : ceci est Leksis. Vous restez
+  ainsi connecté tant que vous revenez avant quelques mois. Il apprend sur quel serveur est votre compte, pas de quel compte il s’agit, et n’en garde rien.
 - Le serveur de Leksis ne tient pas de journal des visites. Une demande qui échoue peut laisser une note technique avec l’adresse internet d’où elle
   vient, qui ne sert qu’à réparer le serveur.
 - Les enregistrements et les images d’un cours viennent de là où l’enseignant les a mis. Ce site voit aussi votre adresse internet.

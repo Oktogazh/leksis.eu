@@ -30,6 +30,8 @@ import { contributionRoutes } from "./contributions/routes";
 import { interfaceRoutes } from "./corpus/interface";
 import { courseRoutes } from "./courses/routes";
 import { editorRoutes } from "./courses/editor";
+import { oauthRoutes } from "./oauth/routes";
+import { LoginKey } from "./oauth/key";
 import { AccountVerifier } from "./account/verify";
 import { ensureCourseCollections } from "./courses/schema";
 import { ensureLearningCollections } from "./learning/schema";
@@ -330,6 +332,9 @@ app.route("/learn", learnRoutes(db, { accounts }));
 // The leaderboards (ADR-0030): everybody who logged in (ADR-0032).
 app.route("/leaderboards", leaderboardRoutes(db, accounts));
 app.route("/activity", activityRoutes(db));
+
+// Signs for the login of the site (ADR-0036).
+app.route("/oauth", oauthRoutes(new LoginKey(db)));
 
 // Corpora (ADR-0022): the store, the plugin page and the corpus viewer read these. Before them, the
 // pages where people translate (ADR-0026), whose /corpora/contributions is not a corpus.

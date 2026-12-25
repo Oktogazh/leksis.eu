@@ -26,6 +26,7 @@ export * from "./rate-limit.js";
 export * from "./corpus.js";
 export * from "./interface.js";
 export * from "./contribution.js";
+export * from "./oauth.js";
 
 /** Response shape for the API health-check endpoint. */
 export interface HealthResponse {

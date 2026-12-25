@@ -4,6 +4,7 @@
 **Date:** 2026-06-25
 **Deciders:** Alan (solo dev)
 **Amended by:** [ADR-0025](0025-verified-accounts-and-the-course-editor.md): login stays in the browser, but the API can now verify which account signs a request.
+[ADR-0036](0036-the-server-signs-the-login.md): the API holds a key and signs for Leksis as a client; the tokens stay in the browser.
 
 ## Context
 

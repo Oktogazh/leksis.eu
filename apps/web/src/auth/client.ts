@@ -1,12 +1,13 @@
 import { BrowserOAuthClient, buildLoopbackClientId, type OAuthClientMetadataInput } from "@atproto/oauth-client-browser";
 import clientMetadata from "./client-metadata.json";
+import { withServerKey, withoutKey } from "./server-key";
 
 // AT Protocol OAuth, entirely in the browser.
 //
-// There is no backend involvement: the SPA *is* the OAuth client. Tokens are
-// DPoP-bound and stored client-side (IndexedDB) by the library. See
-// docs/adr/0002 for why this fits an AppView (the API only ever reads the
-// firehose; writes go browser → the user's own PDS directly).
+// The SPA *is* the OAuth client. Tokens are DPoP-bound and stored client-side
+// (IndexedDB) by the library, and never reach our API (docs/adr/0002). On the
+// site itself, the API only signs for Leksis as a client, so that sessions
+// last (docs/adr/0036); a local run has no key.
 
 // `atproto` is the required base scope; `transition:generic` grants the broad
 // XRPC access needed to write `eu.leksis.*` records to the user's PDS.
@@ -75,7 +76,7 @@ export function getOAuthClient(): Promise<BrowserOAuthClient> {
     const clientId = resolveClientId();
     clientPromise =
       clientId === clientMetadata.client_id
-        ? Promise.resolve(new BrowserOAuthClient({ clientMetadata: clientMetadata as OAuthClientMetadataInput, handleResolver: HANDLE_RESOLVER }))
+        ? Promise.resolve(withServerKey(new BrowserOAuthClient({ clientMetadata: withoutKey(clientMetadata) as OAuthClientMetadataInput, handleResolver: HANDLE_RESOLVER }), clientMetadata, window.location.origin))
         : BrowserOAuthClient.load({ clientId, handleResolver: HANDLE_RESOLVER });
     // A failure is not kept: the next call tries again.
     clientPromise.catch(() => (clientPromise = null));

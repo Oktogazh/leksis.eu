@@ -523,6 +523,7 @@ never a real account; a restart of it changes its keys, so restart the API too.
 | K-23 | the header and right to left | the buttons at the end of the line at 375 px, 1024 px and 1400 px, mirrored with `dir="rtl"`, no sideways scroll; plugins by their name only |
 | K-25 | the account is the storage (ADR-0033) | the theme, the last language and Translate's settings found again in another browser; what was done logged out joins an account without progress, and is dropped by one that has some; logging out saves, then leaves only the keys and what is unsent. Automated: `account-settings.test.ts`, `logout.test.ts`, `practice.test.ts` |
 | K-26 | the red dot | on the corner of Learn in the switch, on every page, while a lesson of a course with a rhythm is recommended for today; gone once it is finished; read aloud as words. Automated: `notices.test.ts` |
+| K-27 | logging in with the server's key | asked for with a signature, a session opened before the key renewed without a new login, our server down: kept and tried again. Automated: `server-key.test.ts` (web, the library whole in front of the API's routes), `oauth.test.ts` (api, `OAUTH_TEST_DB=leksis_oauth_test`). After a release that touches it, on leksis.eu: `/api/oauth/jwks.json` answers, and logging in reaches the account's own page |
 
 **Translating, judging, commenting** (ADR-0026, ADR-0027, ADR-0029). On a scratch database holding `flores200`, `leksis-interface`,
 `uk-learning` and the two fixtures, **never on production, and never a language somebody is waiting to add himself**.
