@@ -10,6 +10,23 @@ import { readLocalPrefs } from "../lib/local-prefs";
 import { InterfaceLanguageRadios } from "./InterfaceLanguage";
 import { LanguageInterestPicker } from "./LanguageInterestPicker";
 
+const DONE_KEY = "leksis.onboarded";
+/** They answered here, maybe with no language at all: not asked again in this browser. */
+export function wasOnboarded(): boolean {
+  try {
+    return localStorage.getItem(DONE_KEY) !== null;
+  } catch {
+    return true;
+  }
+}
+function noteOnboarded(): void {
+  try {
+    localStorage.setItem(DONE_KEY, "1");
+  } catch {
+    // Never asked twice without storage: see above.
+  }
+}
+
 interface OnboardingFlowProps {
   languages: LanguageView[];
   /** Bubbled up so HomePage's language list gains a newly-registered language. */
@@ -47,6 +64,8 @@ export function OnboardingFlow({ languages, onLanguageCreated }: OnboardingFlowP
       setSaving(true);
       setError(null);
       try {
+        // Before: what follows the save looks at it.
+        noteOnboarded();
         await saveProfile(record);
         // On success the profile is set in context; HomePage swaps onboarding
         // out for the search surface. No local navigation needed.

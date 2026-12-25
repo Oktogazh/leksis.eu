@@ -12,7 +12,7 @@ import { LanguageSelector } from "../components/LanguageSelector";
 import { endonym } from "../lib/language-names";
 import { LandingPitch } from "../components/LandingPitch";
 import { LanguageResults } from "../components/LanguageResults";
-import { OnboardingFlow } from "../components/OnboardingFlow";
+import { OnboardingFlow, wasOnboarded } from "../components/OnboardingFlow";
 import { SearchResults } from "../components/SearchResults";
 import { SourceResults } from "../components/SourceResults";
 import type { CreateActions } from "../components/CreatePanel";
@@ -402,11 +402,13 @@ export function HomePage() {
   // homepage: the search surface is replaced by the onboarding flow until the
   // profile is written. `undefined` = still loading, so nothing flashes.
   //
+  // A profile without languages may be one that only keeps the settings (ADR-0033).
+  //
   // The connection check is load-bearing since ADR-0017: a visitor with no
   // account also has a null profile until they set a preference, and onboarding
   // them would demand two decisions from somebody who came to look up a word —
   // and then write the answers nowhere they asked for.
-  if (status === "connected" && profile === null) {
+  if (status === "connected" && (profile === null || (profile?.languages.length === 0 && !wasOnboarded()))) {
     return (
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 py-10 sm:px-6 sm:py-16">
         <OnboardingFlow languages={languages} onLanguageCreated={onLanguageCreated} />

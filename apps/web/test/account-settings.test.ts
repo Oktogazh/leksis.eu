@@ -121,3 +121,68 @@ test("the languages and the settings never undo each other, nor what a newer ver
   const { interfaceLanguage, languages, settings, later } = record.value;
   assert.deepEqual([interfaceLanguage, languages, settings, later], ["br", ["br"], { theme: "dark" }, 1]);
 });
+
+test("a setting changed and changed back leaves nothing to save over the account at the next login", async () => {
+  const settings = { theme: "dark", hint: "fr", keyboard: false, translate: { from: "fr" } };
+  record = { cid: "x", value: { interfaceLanguage: "en", languages: [], settings } };
+  await connect();
+  setTheme("light");
+  setTheme("dark");
+  await A.flushSettings();
+  usual();
+  await connect();
+  await A.flushSettings();
+  assert.deepEqual([puts, record.value.settings, L.localState().hint], [0, settings, "fr"]);
+});
+
+test("what could not be saved before a logout is saved at the next login, and only that", async () => {
+  record = { cid: "x", value: { interfaceLanguage: "en", languages: [], settings: { theme: "dark", hint: "fr", translate: { from: "fr", order: "newest" } } } };
+  await connect();
+  up = false;
+  L.setPreference({ hint: null });
+  T.chooseReadLanguage("br");
+  await A.flushSettings();
+  usual();
+  up = true;
+  await connect();
+  await A.flushSettings();
+  assert.deepEqual(record.value.settings, { theme: "dark", translate: { from: "br", order: "newest" } });
+  assert.equal(T.readLanguage(), "br");
+});
+
+test("a page left open does not undo what another device chose since", async () => {
+  record = { cid: "x", value: { interfaceLanguage: "en", languages: [], settings: { theme: "dark", hint: "fr", study: "br" } } };
+  await connect();
+  record = { cid: "y", value: { ...record.value, settings: { theme: "light", study: "br", translate: { from: "fr" } } } };
+  L.setPreference({ study: "cy" });
+  T.changeSettings({ difficulty: "any" });
+  await A.flushSettings();
+  assert.deepEqual(record.value.settings, { theme: "light", study: "cy", translate: { from: "fr", difficulty: "any" } });
+});
+
+test("changed before the account could be read: kept after the page is closed", async () => {
+  record = { cid: "x", value: { interfaceLanguage: "en", languages: [], settings: { theme: "dark", hint: "fr" } } };
+  setTheme("dark");
+  up = false;
+  await connect();
+  setTheme("light");
+  usual();
+  up = true;
+  await connect();
+  await A.flushSettings();
+  assert.deepEqual(record.value.settings, { theme: "light", hint: "fr" });
+});
+
+test("one account's choices waiting never go to another", async () => {
+  record = { cid: "x", value: { interfaceLanguage: "en", languages: [], settings: { theme: "dark" } } };
+  await connect();
+  up = false;
+  setTheme("light");
+  await A.flushSettings();
+  usual();
+  up = true;
+  A.connectSettings(agent, "did:b", () => "fr");
+  await settle();
+  await A.flushSettings();
+  assert.deepEqual([puts, chosenTheme()], [0, "dark"]);
+});

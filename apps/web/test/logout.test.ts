@@ -49,6 +49,19 @@ test("logged out, the pages hold nobody's levels; logging in again finds the sam
   L.disconnectLearner();
 });
 
+test("another tab already decided: its session stays the account's", async () => {
+  await L.http("GET", "/learn/me");
+  L.connectLearner("did:plc:tabs");
+  const secret = L.localState().secret;
+  const key = [...stored.keys()].find((k) => k.includes("leksis.learn.v1") && k.includes("did:plc:tabs"))!;
+  const { undecided, ...decided } = JSON.parse(stored.get(key)!);
+  assert.equal(undecided, true);
+  stored.set(key, JSON.stringify(decided));
+  L.decideLearner(true);
+  assert.deepEqual([L.localState().secret, L.undecidedLearner(), stored.has(key)], [secret, false, true]);
+  L.disconnectLearner();
+});
+
 test("a first login here: what was done logged out joins an account without progress, and is dropped by one that has some", async () => {
   for (const [did, has] of [["did:plc:new", false], ["did:plc:old", true]] as const) {
     await L.http("GET", "/learn/me");

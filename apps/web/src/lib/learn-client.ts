@@ -145,6 +145,13 @@ export const undecidedLearner = (): boolean => S.undecided === true;
 /** Whether the account already had progress of its own: what was done here logged out is then dropped (ADR-0033). */
 export function decideLearner(hasProgress: boolean): void {
   if (!S.undecided) return;
+  // Another tab may have decided already: what is stored is then the account's.
+  const stored = load();
+  if (stored.secret && !stored.undecided) {
+    S = stored;
+    listeners.forEach((f) => f());
+    return;
+  }
   const { undecided: _undecided, ...kept } = S;
   void _undecided;
   const did = learnerOwner();

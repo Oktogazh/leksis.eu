@@ -28,6 +28,7 @@ import { DocsPage } from "./pages/DocsPage";
 import { interfaceReady, subscribeInterface } from "./i18n";
 import { fetchLanguages } from "./lib/api";
 import { syncLessons } from "./lib/course-client";
+import { learnerOwner } from "./lib/learner-owner";
 import { linkAccount } from "./lib/account";
 import { connectLearner, decideLearner, disconnectLearner, exchangeProgress, localState, onLocalChange } from "./lib/learn-client";
 import { connectSettings } from "./lib/account-settings";
@@ -135,6 +136,12 @@ export default function App() {
     keepExerciseFor(did);
     // First: what leaves the pages below is not a choice of the account that was here.
     connectSettings(null, null, () => i18n.language);
+    const former = learnerOwner();
+    // Another account without a logout in between: nothing of the former one goes to it.
+    if (did && former !== null && former !== did) {
+      forgetPlaces();
+      forgetNext();
+    }
     if (did) connectLearner(did);
     else if (loggedOut && disconnectLearner()) {
       forgetPlaces();

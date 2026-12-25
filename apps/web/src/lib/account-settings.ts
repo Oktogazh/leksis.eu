@@ -14,7 +14,7 @@ import { onTranslationsChange, takeTranslateChoices, translateChoices } from "./
 
 const SAVE_AFTER_MS = 3_000;
 const RETRY_MS = 30_000;
-/** The account whose last choices are not on it yet. */
+/** By account, the choices that are not on it yet. */
 const WAITING_KEY = "leksis.settings.waiting";
 
 /** What was chosen here. In one order, so that two of them compare as text. */
@@ -39,8 +39,10 @@ function show(s: ProfileSettings): void {
 }
 
 let session: { agent: Agent; did: string; interfaceLanguage: () => string } | null = null;
-/** What the account holds, as text; null until it was read. */
-let saved: string | null = null;
+/** What the account holds; null until it was read. */
+let saved: Choices | null = null;
+/** What was chosen here when it was last looked at. */
+let shown: Choices = {};
 let timer: ReturnType<typeof setTimeout> | undefined;
 let applying = false;
 const appliedListeners = new Set<() => void>();
@@ -50,19 +52,44 @@ export function onSettingsApplied(f: () => void): () => void {
   return () => appliedListeners.delete(f);
 }
 
-const waiting = (): string | null => {
+/** Each setting by its name, those of Translate too (`translate.from`); null for one taken back. */
+type Choices = Record<string, unknown>;
+const APART = "translate.";
+function choicesOf({ translate, ...rest }: ProfileSettings): Choices {
+  return { ...rest, ...Object.fromEntries(Object.entries(translate ?? {}).map(([k, v]) => [APART + k, v])) };
+}
+function settingsOf(c: Choices): ProfileSettings {
+  const chosen = Object.entries(c).filter(([, v]) => v !== null);
+  const translate = Object.fromEntries(chosen.filter(([k]) => k.startsWith(APART)).map(([k, v]) => [k.slice(APART.length), v]));
+  return parseProfileSettings({ ...Object.fromEntries(chosen.filter(([k]) => !k.startsWith(APART))), translate });
+}
+/** What was chosen between the two. */
+function changes(before: Choices, now: Choices): Choices {
+  const keys = [...new Set([...Object.keys(before), ...Object.keys(now)])];
+  return Object.fromEntries(keys.filter((k) => JSON.stringify(before[k]) !== JSON.stringify(now[k])).map((k) => [k, now[k] ?? null]));
+}
+
+/** What each account does not have yet. */
+let kept: Record<string, Choices> | null = null;
+function allWaiting(): Record<string, Choices> {
   try {
-    return localStorage.getItem(WAITING_KEY);
-  } catch {
-    return null;
-  }
-};
-function noteWaiting(did: string | null): void {
-  try {
-    if (did) localStorage.setItem(WAITING_KEY, did);
-    else localStorage.removeItem(WAITING_KEY);
+    const v: unknown = JSON.parse(localStorage.getItem(WAITING_KEY) ?? "{}");
+    return typeof v === "object" && v !== null ? (v as Record<string, Choices>) : {};
   } catch {
     // No storage: known as long as the page is open.
+    return kept ?? {};
+  }
+}
+const waiting = (did: string): Choices => allWaiting()[did] ?? {};
+function noteWaiting(did: string, choices: Choices): void {
+  const { [did]: _former, ...others } = allWaiting();
+  void _former;
+  kept = Object.keys(choices).length ? { ...others, [did]: choices } : others;
+  try {
+    if (Object.keys(kept).length) localStorage.setItem(WAITING_KEY, JSON.stringify(kept));
+    else localStorage.removeItem(WAITING_KEY);
+  } catch {
+    // The same.
   }
 }
 
@@ -71,10 +98,12 @@ export function connectSettings(agent: Agent | null, did: string | null, interfa
   clearTimeout(timer);
   saved = null;
   session = agent && did ? { agent, did, interfaceLanguage } : null;
-  if (session) void read(chosenHere());
+  if (!session) return;
+  shown = choicesOf(chosenHere());
+  void read();
 }
 
-async function read(before: ProfileSettings): Promise<void> {
+async function read(): Promise<void> {
   const current = session!;
   let held: ProfileSettings | null = null;
   try {
@@ -84,26 +113,40 @@ async function read(before: ProfileSettings): Promise<void> {
     });
   } catch (err) {
     console.warn("settings not read from the account:", err);
-    if (session === current) timer = setTimeout(() => void read(before), RETRY_MS);
+    if (session === current) timer = setTimeout(() => void read(), RETRY_MS);
     return;
   }
   if (session !== current) return;
-  if (held && waiting() !== current.did) {
-    // Changed here while they were being read: that is the latest word. Not the language practised, which Play chooses by itself.
-    const now = chosenHere();
-    const mine = Object.fromEntries((["theme", "hint", "keyboard", "ownKeyboards", "translate"] as const).filter((k) => JSON.stringify(now[k]) !== JSON.stringify(before[k])).map((k) => [k, now[k]]));
+  const late = waiting(current.did);
+  const from = held ? choicesOf(held) : Object.keys(late).length ? choicesOf(chosenHere()) : null;
+  if (from) {
     applying = true;
-    show({ ...(held as ProfileSettings), ...mine });
+    show(settingsOf({ ...from, ...late }));
     applying = false;
     appliedListeners.forEach((f) => f());
   }
-  saved = JSON.stringify(held ?? {});
-  changed();
+  saved = held ? choicesOf(held) : {};
+  shown = choicesOf(chosenHere());
+  // What this browser adds to it: the late choices, or all of them for an account without any.
+  const more = held ? late : { ...choicesOf(chosenHere()), ...late };
+  noteWaiting(current.did, Object.fromEntries(Object.entries(more).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(saved![k] ?? null))));
+  soon();
 }
 
 function changed(): void {
-  if (!session || saved === null || applying || JSON.stringify(chosenHere()) === saved) return;
-  noteWaiting(session.did);
+  if (!session || applying) return;
+  const now = choicesOf(chosenHere());
+  const fresh = changes(shown, now);
+  shown = now;
+  // Play chooses the language by itself: not a choice as long as the account's is not known.
+  if (saved === null) delete fresh.study;
+  if (!Object.keys(fresh).length) return;
+  const all = { ...waiting(session.did), ...fresh };
+  noteWaiting(session.did, saved === null ? all : Object.fromEntries(Object.entries(all).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(saved![k] ?? null))));
+  soon();
+}
+function soon(): void {
+  if (!session || saved === null || !Object.keys(waiting(session.did)).length) return;
   clearTimeout(timer);
   timer = setTimeout(() => void save(), SAVE_AFTER_MS);
 }
@@ -112,21 +155,23 @@ onLocalChange(changed);
 onTranslationsChange(changed);
 
 let saving: Promise<void> = Promise.resolve();
+/** Only what was chosen here is written: another device may have changed the rest since. */
 function save(): Promise<void> {
   saving = saving.then(async () => {
     const current = session;
-    const settings = chosenHere();
-    const text = JSON.stringify(settings);
-    if (!current || saved === null || text === saved) return;
+    if (!current || saved === null) return;
+    const mine = waiting(current.did);
+    if (!Object.keys(mine).length) return;
     try {
       await changeProfile(current.agent, current.did, (now) => ({
         ...(now ?? { $type: LEKSIS_PROFILE_COLLECTION, interfaceLanguage: current.interfaceLanguage(), languages: [], createdAt: new Date().toISOString() }),
-        settings,
+        settings: settingsOf({ ...choicesOf(parseProfileSettings(now?.settings)), ...mine }),
       }));
+      // Whoever is there now: these are written. What was chosen again meanwhile is not.
+      noteWaiting(current.did, Object.fromEntries(Object.entries(waiting(current.did)).filter(([k, v]) => !(k in mine) || JSON.stringify(v) !== JSON.stringify(mine[k]))));
       if (session !== current) return;
-      saved = text;
-      noteWaiting(null);
-      changed();
+      saved = { ...saved, ...mine };
+      soon();
     } catch (err) {
       console.warn("settings not saved on the account:", err);
       if (session === current) timer = setTimeout(() => void save(), RETRY_MS);
@@ -152,10 +197,11 @@ export async function stopSettings(): Promise<() => void> {
     if (session || !stopped) return;
     session = stopped;
     saved = held;
-    changed();
+    if (saved) soon();
+    else void read();
   };
 }
 /** Their data was deleted: nothing waits to be saved for it. */
 export const forgetSettings = (did: string): void => {
-  if (waiting() === did) noteWaiting(null);
+  noteWaiting(did, {});
 };
