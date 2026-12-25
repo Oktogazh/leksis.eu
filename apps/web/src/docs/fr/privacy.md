@@ -17,6 +17,9 @@ passe. Tout le monde, même sans compte, peut alors voir :
 - votre place dans les [classements](/leaderboards) ;
 - les phrases que vous traduisez, vos votes pour et contre, vos commentaires, et ce que vous ajoutez au dictionnaire.
 
+La [page Activité](/activity) compte tout le monde ensemble, y compris les personnes sans compte, sans aucun nom. En dessous de cinq personnes, elle ne donne pas
+de chiffre.
+
 L’essentiel est gardé sous forme de fiches sur le serveur de votre compte, où toute autre application peut aussi le lire.
 
 **Les langues que quelqu’un apprend peuvent en dire beaucoup sur cette personne.** Si le nom de votre compte est le vôtre et que vous préférez ne

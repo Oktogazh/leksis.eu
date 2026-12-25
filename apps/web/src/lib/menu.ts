@@ -25,6 +25,9 @@ export function currentEntry(section: Section, added: readonly string[]): MenuEn
     case "plugin":
     case "corpus":
       return "store";
+    // In the footer, not in the menu.
+    case "activity":
+      return "leaderboards";
     default:
       return section.kind;
   }

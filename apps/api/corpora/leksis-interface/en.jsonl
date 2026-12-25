@@ -1936,3 +1936,42 @@
 {"address":2103,"text":"Found with the translation: half the points.","label":"learn.half"}
 {"address":2104,"text":"Relevance","label":"docs.titles.relevance"}
 {"address":2105,"text":"First","label":"translating.first"}
+{"address":2106,"text":"Activity","label":"nav.activity"}
+{"address":2107,"text":"What happens on Leksis, all together and without names. Counted once a night.","label":"activity.about"}
+{"address":2108,"text":"Not counted yet: come back tomorrow.","label":"activity.notCounted"}
+{"address":2109,"text":"This week","label":"activity.week"}
+{"address":2110,"text":"{{from}} to {{to}}","label":"activity.days"}
+{"address":2111,"text":"Active people","label":"activity.people"}
+{"address":2112,"text":"New people","label":"activity.newcomers"}
+{"address":2113,"text":"Active languages","label":"activity.languages"}
+{"address":2114,"text":"Exercises","label":"activity.exercises"}
+{"address":2115,"text":"Sentences written","label":"activity.sentences"}
+{"address":2116,"text":"Votes","label":"activity.votes"}
+{"address":2117,"text":"fewer than {{few}}","label":"activity.few"}
+{"address":2118,"text":"The week before: {{number}}","label":"activity.before"}
+{"address":2119,"text":"Active people by language","label":"activity.byLanguage"}
+{"address":2120,"text":"Fewer than {{few}} active people:","label":"activity.fewIn"}
+{"address":2121,"text":"What happened","label":"activity.happened"}
+{"address":2122,"text":"Nothing this week.","label":"activity.nothing"}
+{"address":2123,"text":"Growth","label":"activity.growth"}
+{"address":2124,"text":"Exercises are known since {{date}} only, so these figures say little yet.","label":"activity.little"}
+{"address":2125,"text":"Active people by month","label":"activity.months"}
+{"address":2126,"text":"so far","label":"activity.soFar"}
+{"address":2127,"text":"Who comes back","label":"activity.back"}
+{"address":2128,"text":"Of the people who began long enough ago, those active again in the week that starts so long after their first day.","label":"activity.backAbout"}
+{"address":2129,"text":"After {{count}} week","label":"activity.after_one"}
+{"address":2130,"text":"After {{count}} weeks","label":"activity.after_other"}
+{"address":2131,"text":"not known yet","label":"activity.notYet"}
+{"address":2132,"text":"Players who also translate or judge","label":"activity.alsoTranslate"}
+{"address":2133,"text":"Languages with {{number}} active people or more","label":"activity.big"}
+{"address":2134,"text":"Over the last {{number}} days.","label":"activity.lastDays"}
+{"address":2135,"text":"None yet.","label":"activity.noneYet"}
+{"address":2136,"text":"Sentences written by people, by month","label":"activity.sentencesByMonth"}
+{"address":2137,"text":"Active means an exercise, a sentence or a vote. Without an account, each browser counts as one person. Under {{few}} people, the figure is not given, so that nobody can be recognised.","label":"activity.who"}
+{"address":2138,"text":"First activity ever:","label":"activity.event.language"}
+{"address":2139,"text":"New plugin:","label":"activity.event.plugin"}
+{"address":2140,"text":"Course published:","label":"activity.event.course"}
+{"address":2141,"text":"After {{count}} weeks","label":"activity.after_zero","tags":["plural:zero"]}
+{"address":2142,"text":"After {{count}} weeks","label":"activity.after_two","tags":["plural:two"]}
+{"address":2143,"text":"After {{count}} weeks","label":"activity.after_few","tags":["plural:few"]}
+{"address":2144,"text":"After {{count}} weeks","label":"activity.after_many","tags":["plural:many"]}

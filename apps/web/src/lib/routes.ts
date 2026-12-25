@@ -38,6 +38,8 @@ export type Section =
   /** `language`: the one whose rating history is open. */
   | { kind: "progress"; language: string | null }
   | LeaderboardsSection
+  /** What happens on Leksis, in public totals (ADR-0035). */
+  | { kind: "activity" }
   | { kind: "plugin"; key: string }
   /** A lesson of a plugin's course. The hash may hold a second of its recording: `#215.5`. */
   | { kind: "lesson"; plugin: string; lesson: string }
@@ -107,6 +109,7 @@ export function sectionFromLocation(): Section {
     return { kind: "learn", course: query.get("course"), language: query.get("language") };
   }
   if (head === "new-course" && segments.length === 1) return { kind: "start" };
+  if (head === "activity" && segments.length === 1) return { kind: "activity" };
   if (head === "teach" && segments.length === 1) return { kind: "teach" };
   if (plugins && segments.length === 1) return { kind: "store" };
   if (head === "progress" && segments.length === 1) {
@@ -178,6 +181,7 @@ export function leaveLinkedLanguage(): void {
 }
 
 export const storePath = (): string => "/plugins";
+export const activityPath = (): string => "/activity";
 export const teachPath = (): string => "/teach";
 export const startCoursePath = (): string => "/new-course";
 export const progressPath = (language?: string | null): string =>

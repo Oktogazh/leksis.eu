@@ -16,6 +16,8 @@ without an account, can then see:
 - your place in the [leaderboards](/leaderboards);
 - the sentences you translate, your votes for and against, your comments, and what you add to the dictionary.
 
+The [activity page](/activity) counts everybody together, players without an account included, without any name. Under five people it gives no figure.
+
 Most of this is kept as records on the server of your account, where any other app can read it too.
 
 **The languages somebody learns can say a lot about them.** If the name of your account is your own and you would rather not be recognised,

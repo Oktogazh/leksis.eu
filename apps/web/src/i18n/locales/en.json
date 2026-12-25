@@ -1023,7 +1023,8 @@
     "lessonWaits": "a lesson is waiting",
     "leaderboards": "Leaderboards",
     "teach": "Teach",
-    "privacy": "Terms of use and privacy"
+    "privacy": "Terms of use and privacy",
+    "activity": "Activity"
   },
   "learn": {
     "barLabel": "Languages you practise",
@@ -2007,5 +2008,43 @@
     "logIn": "Log in to see your courses.",
     "error": "Your courses could not be loaded: {{message}}",
     "textsIn": "lessons in {{languages}}"
+  },
+  "activity": {
+    "about": "What happens on Leksis, all together and without names. Counted once a night.",
+    "notCounted": "Not counted yet: come back tomorrow.",
+    "week": "This week",
+    "days": "{{from}} to {{to}}",
+    "people": "Active people",
+    "newcomers": "New people",
+    "languages": "Active languages",
+    "exercises": "Exercises",
+    "sentences": "Sentences written",
+    "votes": "Votes",
+    "few": "fewer than {{few}}",
+    "before": "The week before: {{number}}",
+    "byLanguage": "Active people by language",
+    "fewIn": "Fewer than {{few}} active people:",
+    "happened": "What happened",
+    "nothing": "Nothing this week.",
+    "growth": "Growth",
+    "little": "Exercises are known since {{date}} only, so these figures say little yet.",
+    "months": "Active people by month",
+    "soFar": "so far",
+    "back": "Who comes back",
+    "backAbout": "Of the people who began long enough ago, those active again in the week that starts so long after their first day.",
+    "after_one": "After {{count}} week",
+    "after_other": "After {{count}} weeks",
+    "notYet": "not known yet",
+    "alsoTranslate": "Players who also translate or judge",
+    "big": "Languages with {{number}} active people or more",
+    "lastDays": "Over the last {{number}} days.",
+    "noneYet": "None yet.",
+    "sentencesByMonth": "Sentences written by people, by month",
+    "who": "Active means an exercise, a sentence or a vote. Without an account, each browser counts as one person. Under {{few}} people, the figure is not given, so that nobody can be recognised.",
+    "event": {
+      "language": "First activity ever:",
+      "plugin": "New plugin:",
+      "course": "Course published:"
+    }
   }
 }

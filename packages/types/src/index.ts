@@ -61,3 +61,4 @@ export * from "./progress.js";
 export * from "./leaderboard.js";
 export * from "./account.js";
 export * from "./course-editor.js";
+export * from "./activity.js";

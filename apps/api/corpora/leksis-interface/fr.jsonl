@@ -1811,3 +1811,39 @@
 {"address":2103,"text":"Trouvé avec la traduction : la moitié des points.","from":"en","sourceHash":"04a76188b6","state":"to-verify"}
 {"address":2104,"text":"La pertinence","from":"en","sourceHash":"e273617420","state":"to-verify"}
 {"address":2105,"text":"En premier","from":"en","sourceHash":"a151ceb171","state":"to-verify"}
+{"address":2106,"text":"Activité","from":"en","sourceHash":"38da1505ca","state":"to-verify"}
+{"address":2107,"text":"Ce qui se passe sur Leksis, tout confondu et sans aucun nom. Compté une fois par nuit.","from":"en","sourceHash":"be75b8c440","state":"to-verify"}
+{"address":2108,"text":"Pas encore compté : revenez demain.","from":"en","sourceHash":"ad2abc92ce","state":"to-verify"}
+{"address":2109,"text":"Cette semaine","from":"en","sourceHash":"8c4eef5ab2","state":"to-verify"}
+{"address":2110,"text":"Du {{from}} au {{to}}","from":"en","sourceHash":"0470017c51","state":"to-verify"}
+{"address":2111,"text":"Personnes actives","from":"en","sourceHash":"d80d261301","state":"to-verify"}
+{"address":2112,"text":"Nouvelles personnes","from":"en","sourceHash":"ce8e1ff310","state":"to-verify"}
+{"address":2113,"text":"Langues actives","from":"en","sourceHash":"409b225318","state":"to-verify"}
+{"address":2114,"text":"Exercices","from":"en","sourceHash":"988f06b363","state":"to-verify"}
+{"address":2115,"text":"Phrases écrites","from":"en","sourceHash":"ca9e0bfda0","state":"to-verify"}
+{"address":2116,"text":"Votes","from":"en","sourceHash":"cd8e974be2","state":"to-verify"}
+{"address":2117,"text":"moins de {{few}}","from":"en","sourceHash":"51c7cdd3f1","state":"to-verify"}
+{"address":2118,"text":"La semaine d’avant : {{number}}","from":"en","sourceHash":"244380451e","state":"to-verify"}
+{"address":2119,"text":"Personnes actives par langue","from":"en","sourceHash":"abc3500bd9","state":"to-verify"}
+{"address":2120,"text":"Moins de {{few}} personnes actives :","from":"en","sourceHash":"1569beb3a3","state":"to-verify"}
+{"address":2121,"text":"Ce qui s’est passé","from":"en","sourceHash":"483bd49023","state":"to-verify"}
+{"address":2122,"text":"Rien cette semaine.","from":"en","sourceHash":"197da1e4bf","state":"to-verify"}
+{"address":2123,"text":"Croissance","from":"en","sourceHash":"66b06e9965","state":"to-verify"}
+{"address":2124,"text":"Les exercices ne sont connus que depuis le {{date}} : ces chiffres disent encore peu de choses.","from":"en","sourceHash":"7e12ac7e7f","state":"to-verify"}
+{"address":2125,"text":"Personnes actives par mois","from":"en","sourceHash":"9fc445c30f","state":"to-verify"}
+{"address":2126,"text":"en cours","from":"en","sourceHash":"4e93f1dc7b","state":"to-verify"}
+{"address":2127,"text":"Qui revient","from":"en","sourceHash":"b7fe0be28e","state":"to-verify"}
+{"address":2128,"text":"Parmi les personnes arrivées depuis assez longtemps, celles qui étaient de nouveau actives pendant la semaine qui commence ce temps-là après leur premier jour.","from":"en","sourceHash":"a92bbf3238","state":"to-verify"}
+{"address":2129,"text":"Après {{count}} semaine","from":"en","sourceHash":"4acac67f9e","state":"to-verify"}
+{"address":2130,"text":"Après {{count}} semaines","from":"en","sourceHash":"2d6e521bf9","state":"to-verify"}
+{"address":2131,"text":"pas encore connu","from":"en","sourceHash":"53454c02bd","state":"to-verify"}
+{"address":2132,"text":"Joueurs qui traduisent ou évaluent aussi","from":"en","sourceHash":"eac2abe87a","state":"to-verify"}
+{"address":2133,"text":"Langues avec au moins {{number}} personnes actives","from":"en","sourceHash":"dd4c317a44","state":"to-verify"}
+{"address":2134,"text":"Sur les {{number}} derniers jours.","from":"en","sourceHash":"abc6679e0e","state":"to-verify"}
+{"address":2135,"text":"Aucune pour l’instant.","from":"en","sourceHash":"bd3ce63349","state":"to-verify"}
+{"address":2136,"text":"Phrases écrites par des personnes, par mois","from":"en","sourceHash":"f23ded0eae","state":"to-verify"}
+{"address":2137,"text":"Active : un exercice, une phrase ou un vote. Sans compte, chaque navigateur compte pour une personne. En dessous de {{few}} personnes, le chiffre n’est pas donné, pour que personne ne puisse être reconnu.","from":"en","sourceHash":"64c12c89ee","state":"to-verify"}
+{"address":2138,"text":"Première activité :","from":"en","sourceHash":"f29a040b20","state":"to-verify"}
+{"address":2139,"text":"Nouvelle extension :","from":"en","sourceHash":"d6196a8297","state":"to-verify"}
+{"address":2140,"text":"Cours publié :","from":"en","sourceHash":"1e1ea590ab","state":"to-verify"}
+{"address":2144,"text":"Après {{count}} semaines","from":"en","sourceHash":"2d6e521bf9","state":"to-verify"}

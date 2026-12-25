@@ -20,6 +20,8 @@ import { listLabels, sampleLabelEntry } from "./labels";
 import { getCognateNetwork } from "./cognates";
 import { getLanguageDashboard } from "./dashboard";
 import { db, pingDb } from "./db";
+import { startActivity } from "./activity/job";
+import { activityRoutes } from "./activity/routes";
 import { leaderboardRoutes } from "./leaderboards/routes";
 import { learnRoutes } from "./learning/routes";
 import { corpusRoutes } from "./corpus/routes";
@@ -327,6 +329,7 @@ app.route("/learn", learnRoutes(db, { accounts }));
 
 // The leaderboards (ADR-0030): everybody who logged in (ADR-0032).
 app.route("/leaderboards", leaderboardRoutes(db, accounts));
+app.route("/activity", activityRoutes(db));
 
 // Corpora (ADR-0022): the store, the plugin page and the corpus viewer read these. Before them, the
 // pages where people translate (ADR-0026), whose /corpora/contributions is not a corpus.
@@ -350,11 +353,16 @@ serve({ fetch: app.fetch, port }, (info) => {
   // Idempotent; db:init does the same on deploy. A failure here only logs.
   const learning = ensureLearningCollections(db).catch((err) => logError("learning: collections not ensured", err));
   // After its collections, which a first deploy does not have yet.
-  ensureCorpusCollections(db)
+  const corpora = ensureCorpusCollections(db)
     .catch((err) => logError("corpora: collections not ensured", err))
-    .then(() => learning)
+    .then(() => learning);
+  corpora
     .then(startJetstream)
     .catch((err) => logError("jetstream: failed to start", err));
   // The store reads `courses`: on the first deploy with courses it must not wait for db:init's rebuilds.
-  ensureCourseCollections(db).catch((err) => logError("courses: collections not ensured", err));
+  const courses = ensureCourseCollections(db).catch((err) => logError("courses: collections not ensured", err));
+  corpora
+    .then(() => courses)
+    .then(() => startActivity(db))
+    .catch((err) => logError("activity: failed to start", err));
 });
