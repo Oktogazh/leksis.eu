@@ -4,6 +4,18 @@ All notable changes to Leksis. Each section is one loop — a unit of work, not 
 unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
+*The section below is v0.47.0, released on 25 December 2026.*
+
+## The activity page (v0.47.0)
+
+Group F of `docs/plan/2026-12-25-public-by-default.md`, ADR-0035.
+
+- **A public page, `/activity`**, linked at the foot of every page: this week (active and new people, languages, exercises, sentences, votes, what happened), then growth
+  (people and sentences by month, who comes back after 1, 4 and 8 weeks, players who also translate, languages with 10 active people or more).
+- **Totals only, without names**, counted once a night by the API itself into one document. Fewer than five people are never counted exactly.
+- Exercises are known since 21 December 2026 only: the page says that its growth figures say little yet.
+- The privacy page mentions it. A test of the login that depended on the speed of the machine, and stopped the deploy of v0.45.0, no longer does.
+
 *The section below is v0.46.0, released on 25 December 2026.*
 
 ## Corpora that go first (v0.46.0)
