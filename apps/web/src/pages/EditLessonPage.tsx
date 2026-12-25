@@ -248,7 +248,7 @@ function Editor({
           <h2 className="text-xl font-semibold text-content">{t("editor.text")}</h2>
           <p className="mt-1 text-sm text-content-muted">
             {t("editor.textNote")}{" "}
-            <a href={docsPath("building-a-course")} target="_blank" rel="noreferrer" className="text-primary hover:underline">
+            <a href={docsPath("lesson-text")} target="_blank" rel="noreferrer" className="text-primary hover:underline">
               {t("editor.textDocs")}
             </a>
           </p>

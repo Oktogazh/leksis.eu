@@ -7,16 +7,10 @@
 // English page fails the tests until its translations follow: see `scripts/docs-translations.mjs`.
 
 import type en from "../i18n/locales/en.json";
+import { headingIds } from "./render";
 import { fillSettings } from "./settings";
-import philosophy from "./philosophy.md?raw";
-import courses from "./courses.md?raw";
-import rating from "./rating.md?raw";
-import corpusFormat from "./corpus-format.md?raw";
-import exerciseSettings from "./exercise-settings.md?raw";
-import plugins from "./plugins.md?raw";
-import buildingACourse from "./building-a-course.md?raw";
-import relevance from "./relevance.md?raw";
-import privacy from "./privacy.md?raw";
+
+const SOURCES = import.meta.glob<string>("./*.md", { query: "?raw", import: "default", eager: true });
 
 export interface DocPage {
   /** Its address, and the key of its title in the interface's language (`docs.titles`). */
@@ -35,18 +29,42 @@ const page = (slug: DocPage["slug"], source: string, language = "en"): DocPage =
   return { slug, title, markdown, language };
 };
 
-/** In reading order: the first page is what `/docs` opens on. */
-export const DOC_PAGES: DocPage[] = [
-  page("philosophy", philosophy),
-  page("courses", courses),
-  page("rating", rating),
-  page("relevance", relevance),
-  page("corpus-format", corpusFormat),
-  page("exercise-settings", exerciseSettings),
-  page("plugins", plugins),
-  page("building-a-course", buildingACourse),
-  page("privacy", privacy),
-];
+/** The tabs, and the chapters of each in reading order. The first chapter is what `/docs` opens on. */
+export const DOC_TABS = [
+  { key: "start", chapters: ["philosophy", "first-exercise", "courses", "leaderboards", "install"] },
+  { key: "exercises", chapters: ["gaps", "rating", "difficulty", "relevance", "next-exercise", "reporting"] },
+  { key: "translate", chapters: ["translating", "votes"] },
+  { key: "dictionary", chapters: ["records", "new-language", "keyboards", "grammar", "inflection", "entries", "relations", "sources"] },
+  { key: "teach", chapters: ["building-a-course", "lesson-text", "media", "editing-a-course", "learners", "plugins", "corpus-format"] },
+  { key: "data", chapters: ["privacy", "account"] },
+  { key: "developers", chapters: ["lexicons", "api", "self-hosting"] },
+] as const satisfies readonly { key: keyof (typeof en)["docs"]["tabs"]; chapters: readonly DocPage["slug"][] }[];
+
+export const DOC_PAGES: DocPage[] = DOC_TABS.flatMap((t) => t.chapters.map((slug) => page(slug, SOURCES[`./${slug}.md`] ?? "")));
+
+/** Pages cut into chapters on 25 December 2026, for the links made before. */
+const FORMER: Record<string, DocPage["slug"]> = {
+  "exercise-settings": "gaps",
+  "exercise-settings#saying-what-is-wrong": "reporting",
+  "exercise-settings#the-translation": "first-exercise",
+  "exercise-settings#your-rating-the-virtual-keyboard-playing-offline": "first-exercise",
+  "courses#saving-your-progress-on-your-account": "account",
+  "plugins#translating-a-corpus": "translating",
+};
+
+/** Where a part went, when the page `slug` does not have it (any more). Null: it is there, or nowhere. */
+export function movedTo(slug: string, hash: string): { slug: DocPage["slug"]; hash: string } | null {
+  const has = (p: DocPage) => headingIds(p.markdown).indexOf(hash);
+  const here = DOC_PAGES.find((p) => p.slug === slug);
+  if (hash && !(here && has(here) >= 0)) {
+    const former = `${slug}#${hash}`;
+    if (Object.hasOwn(FORMER, former)) return { slug: FORMER[former]!, hash: "" };
+    const there = DOC_PAGES.find((p) => has(p) >= 0);
+    // The title of a chapter: its top.
+    if (there) return { slug: there.slug, hash: has(there) === 0 ? "" : hash };
+  }
+  return !here && Object.hasOwn(FORMER, slug) ? { slug: FORMER[slug]!, hash: "" } : null;
+}
 
 /** The pages of a language, by slug. */
 export type DocTranslation = Partial<Record<DocPage["slug"], string>>;

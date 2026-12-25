@@ -73,7 +73,7 @@ Un objet JSON par ligne :
 | `from` | hors de la langue source | La langue à partir de laquelle ce texte a été traduit. Elle doit avoir une ligne à la même adresse. La langue source n’a pas de `from`. |
 | `state` | non | `translated`, traduit (par défaut), ou `to-verify`, à vérifier. Une adresse sans ligne est « à traduire ». |
 | `label` | non | L’adresse dans la source d’origine (`dev 1`, `GEN 1:1`), gardée pour en connaître la provenance. |
-| `difficulty` | non | La difficulté de départ, sur l’échelle des niveaux (voir [les réglages](/docs/exercise-settings#starting-difficulty)). |
+| `difficulty` | non | La difficulté de départ, sur l’échelle des niveaux (voir [les réglages](/docs/difficulty#starting-difficulty)). |
 | `tags` | non | Des mots libres : un point de grammaire, un registre. |
 | `sourceHash` | non | Sur une traduction : les 10 premiers chiffres hexadécimaux du SHA-256 du texte source dont elle est tirée. Quand le texte source n’est plus celui-là, la traduction est enregistrée comme `to-verify`. |
 

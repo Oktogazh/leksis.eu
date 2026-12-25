@@ -924,7 +924,7 @@
 {"address":963,"text":"Ce corpus appartient à une extension privée : ses phrases ne se rencontrent que dans les exercices.","from":"en","sourceHash":"44f18c47c1","state":"to-verify"}
 {"address":964,"text":"Ce corpus n’existe pas.","from":"en","sourceHash":"4f41e96769","state":"to-verify"}
 {"address":965,"text":"Référence","from":"en","sourceHash":"2955789aa4","state":"to-verify"}
-{"address":966,"text":"Pages de la documentation","from":"en","sourceHash":"a38eddd297","state":"to-verify"}
+{"address":966,"text":"Chapitres","from":"en","sourceHash":"9831375bc6","state":"to-verify"}
 {"address":967,"text":"Aucune page de documentation ne s’appelle « {{page}} ».","from":"en","sourceHash":"4c917d8be2","state":"to-verify"}
 {"address":968,"text":"Ouvrir la première page","from":"en","sourceHash":"2657fa7e7b","state":"to-verify"}
 {"address":969,"text":"Progrès","from":"en","sourceHash":"4664827f8e","state":"to-verify"}
@@ -1412,12 +1412,11 @@
 {"address":1655,"text":"Votre correction est enregistrée, merci.","from":"en","sourceHash":"9bd10954f8","state":"to-verify"}
 {"address":1656,"text":"L’envoi n’a pas abouti : {{message}}","from":"en","sourceHash":"026b68201f","state":"to-verify"}
 {"address":1657,"text":"De {{least}} à {{most}} phrases, selon la langue. Choisissez la vôtre et traduisez.","from":"en","sourceHash":"ea4ba53292","state":"to-verify"}
-{"address":1658,"text":"Philosophie","from":"en","sourceHash":"7f3d81eb08","state":"to-verify"}
+{"address":1658,"text":"Ce qu’est Leksis","from":"en","sourceHash":"b4e2c251be","state":"to-verify"}
 {"address":1659,"text":"Apprendre avec un cours","from":"en","sourceHash":"ee086d3e0a","state":"to-verify"}
-{"address":1660,"text":"Le calcul du niveau","from":"en","sourceHash":"b1a54edc1b","state":"to-verify"}
+{"address":1660,"text":"Votre niveau","from":"en","sourceHash":"5f0a407370","state":"to-verify"}
 {"address":1661,"text":"Le format des corpus","from":"en","sourceHash":"3eb14a3a81","state":"to-verify"}
-{"address":1662,"text":"Les réglages d’un exercice","from":"en","sourceHash":"e7c30f7028","state":"to-verify"}
-{"address":1663,"text":"Extensions : créer, charger, vendre","from":"en","sourceHash":"e5e1bf25f7","state":"to-verify"}
+{"address":1663,"text":"Créer une extension","from":"en","sourceHash":"a1b123e729","state":"to-verify"}
 {"address":1664,"text":"Créer un cours","from":"en","sourceHash":"aa122824fc","state":"to-verify"}
 {"address":1665,"text":"Vos jours de pratique sont enregistrés sur votre compte. Vos niveaux, vos cours et vos leçons terminées sont devenus trop longs pour son serveur : les derniers changements restent dans ce navigateur seulement.","from":"en","sourceHash":"2f226996d3","state":"to-verify"}
 {"address":1666,"text":"Une leçon supprimée portait ce nom. Des liens et les progrès des apprenants s’en servent encore : choisissez-en un autre.","from":"en","sourceHash":"46bfdcf654","state":"to-verify"}
@@ -1847,3 +1846,46 @@
 {"address":2139,"text":"Nouvelle extension :","from":"en","sourceHash":"d6196a8297","state":"to-verify"}
 {"address":2140,"text":"Cours publié :","from":"en","sourceHash":"1e1ea590ab","state":"to-verify"}
 {"address":2144,"text":"Après {{count}} semaines","from":"en","sourceHash":"2d6e521bf9","state":"to-verify"}
+{"address":2145,"text":"Votre premier exercice","from":"en","sourceHash":"c4526a33ab","state":"to-verify"}
+{"address":2146,"text":"Les classements","from":"en","sourceHash":"feac6ae711","state":"to-verify"}
+{"address":2147,"text":"Leksis sur un téléphone","from":"en","sourceHash":"7fa15faffc","state":"to-verify"}
+{"address":2148,"text":"Comment un trou est fait","from":"en","sourceHash":"a15829255e","state":"to-verify"}
+{"address":2149,"text":"La difficulté d’un trou","from":"en","sourceHash":"834c8cdcb3","state":"to-verify"}
+{"address":2150,"text":"Quel exercice vient ensuite","from":"en","sourceHash":"8a690a3d9a","state":"to-verify"}
+{"address":2151,"text":"Quelque chose ne va pas","from":"en","sourceHash":"c38126b53e","state":"to-verify"}
+{"address":2152,"text":"Écrire et juger","from":"en","sourceHash":"4339ad7e2e","state":"to-verify"}
+{"address":2153,"text":"Votes : quelle version s’affiche","from":"en","sourceHash":"752ef2c043","state":"to-verify"}
+{"address":2154,"text":"Ce qu’est une fiche","from":"en","sourceHash":"6c5e2cc8f2","state":"to-verify"}
+{"address":2155,"text":"Créer une langue","from":"en","sourceHash":"31e9d942bc","state":"to-verify"}
+{"address":2156,"text":"Les claviers à l’écran","from":"en","sourceHash":"713c76a537","state":"to-verify"}
+{"address":2157,"text":"Grammaire et étiquettes","from":"en","sourceHash":"ce45115ba5","state":"to-verify"}
+{"address":2158,"text":"Les tableaux de flexion","from":"en","sourceHash":"5bd2d0fa5d","state":"to-verify"}
+{"address":2159,"text":"Écrire une entrée","from":"en","sourceHash":"68192f38ad","state":"to-verify"}
+{"address":2160,"text":"Traductions et mots apparentés","from":"en","sourceHash":"cede34e01f","state":"to-verify"}
+{"address":2161,"text":"Sources et exemples","from":"en","sourceHash":"274ffffe8f","state":"to-verify"}
+{"address":2162,"text":"Le texte d’une leçon","from":"en","sourceHash":"29ae7e3664","state":"to-verify"}
+{"address":2163,"text":"Images et sons","from":"en","sourceHash":"222ec55a6c","state":"to-verify"}
+{"address":2164,"text":"Un cours dans l’application","from":"en","sourceHash":"c5b317bfee","state":"to-verify"}
+{"address":2165,"text":"Suivre vos apprenants","from":"en","sourceHash":"74d2e6cf70","state":"to-verify"}
+{"address":2166,"text":"Vos progrès sur votre compte","from":"en","sourceHash":"33778e5093","state":"to-verify"}
+{"address":2167,"text":"Fiches et lexiques","from":"en","sourceHash":"fa129df44b","state":"to-verify"}
+{"address":2168,"text":"L’API","from":"en","sourceHash":"f869fbbc13","state":"to-verify"}
+{"address":2169,"text":"Installer Leksis soi-même","from":"en","sourceHash":"8877c3fae0","state":"to-verify"}
+{"address":2170,"text":"Parties de la documentation","from":"en","sourceHash":"78bab63ba7","state":"to-verify"}
+{"address":2171,"text":"Chercher dans la documentation","from":"en","sourceHash":"3c1004b71f","state":"to-verify"}
+{"address":2172,"text":"Résultats de la recherche","from":"en","sourceHash":"e978b00de4","state":"to-verify"}
+{"address":2173,"text":"{{count}} résultat","from":"en","sourceHash":"be0c64afb1","state":"to-verify"}
+{"address":2174,"text":"{{count}} résultats","from":"en","sourceHash":"b6c504e026","state":"to-verify"}
+{"address":2175,"text":"Aucun résultat.","from":"en","sourceHash":"eb1fa11281","state":"to-verify"}
+{"address":2176,"text":"Chapitres précédent et suivant","from":"en","sourceHash":"df9d6504d0","state":"to-verify"}
+{"address":2177,"text":"Précédent","from":"en","sourceHash":"a57b08a480","state":"to-verify"}
+{"address":2178,"text":"Suivant","from":"en","sourceHash":"1ff57a29d7","state":"to-verify"}
+{"address":2179,"text":"Lien vers cette partie","from":"en","sourceHash":"6dba88301d","state":"to-verify"}
+{"address":2180,"text":"Débuter","from":"en","sourceHash":"e4bb9f1ece","state":"to-verify"}
+{"address":2181,"text":"Exercices","from":"en","sourceHash":"988f06b363","state":"to-verify"}
+{"address":2182,"text":"Traduire","from":"en","sourceHash":"8fe147696f","state":"to-verify"}
+{"address":2183,"text":"Dictionnaire","from":"en","sourceHash":"f12e2c9be9","state":"to-verify"}
+{"address":2184,"text":"Enseigner","from":"en","sourceHash":"1ca03cb0f4","state":"to-verify"}
+{"address":2185,"text":"Vos données","from":"en","sourceHash":"ee5ef73aae","state":"to-verify"}
+{"address":2186,"text":"Développeurs","from":"en","sourceHash":"6f79cf5c14","state":"to-verify"}
+{"address":2190,"text":"{{count}} résultats","from":"en","sourceHash":"b6c504e026","state":"to-verify"}

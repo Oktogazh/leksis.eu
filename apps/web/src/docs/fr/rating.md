@@ -1,4 +1,9 @@
-# Le calcul du niveau
+# Votre niveau
+
+Votre niveau dans une langue est un nombre. Tout le monde commence à {{GLICKO2.learnerRating}}. Trouver un trou le fait monter, le manquer le fait baisser, et une surprise le
+fait bouger plus qu’un résultat attendu. Il bouge vite au début, puis de moins en moins à mesure que Leksis vous connaît mieux.
+
+Le reste de cette page est le calcul exact, pour les curieux. Si vous voulez seulement jouer, vous pouvez vous arrêter ici.
 
 Leksis mesure les personnes et les exercices avec **Glicko-2** (Mark Glickman, *Example of the Glicko-2
 system*, 2013), avec deux changements décrits plus bas. Chaque nombre de cette page est lu dans le code qui
@@ -15,7 +20,7 @@ Chaque **personne** a, pour chaque langue qu’elle étudie, trois nombres :
   sait pas encore ») ;
 - une volatilité $\sigma$ (sigma) : à quel point ses résultats sont irréguliers.
 
-Chaque **trou** (un seul trou dans une seule phrase, voir [les réglages](/docs/exercise-settings)) a les
+Chaque **trou** (un seul trou dans une seule phrase, voir [Comment un trou est fait](/docs/gaps)) a les
 trois mêmes nombres : sa valeur, $r_\text{trou}$, est sa difficulté, et $\mathrm{RD}_\text{trou}$ dit à quel point cette
 difficulté est incertaine.
 
@@ -34,7 +39,7 @@ existaient déjà ont été conservés.
 
 **C’est votre vrai niveau qui compte les points.** Les trous qu’on vous donne sont choisis environ
 {{LEARNING_SETTINGS.targetOffset}} points sous votre niveau, pour que vous en trouviez environ sept sur dix au premier essai (voir
-[Quel trou vous jouez](/docs/exercise-settings#which-gap-you-play)). Ce niveau abaissé ne sert qu’à choisir le trou. Partout
+[Quel trou vous jouez](/docs/next-exercise#which-gap-you-play)). Ce niveau abaissé ne sert qu’à choisir le trou. Partout
 sur cette page, $r$ est votre vrai niveau.
 
 ## Comment un exercice est noté
@@ -275,7 +280,7 @@ niveau bouge donc à nouveau plus vite, jusqu’à se stabiliser.
 
 ## Changer d’appareil
 
-Si vous êtes connecté, vos progrès sont [enregistrés sur votre compte](/docs/courses#saving-your-progress-on-your-account), et un autre
+Si vous êtes connecté, vos progrès sont [enregistrés sur votre compte](/docs/account), et un autre
 appareil peut reprendre votre niveau. Les exercices sont comptés appareil par appareil, pour qu’aucun ne le soit
 deux fois :
 
@@ -365,3 +370,29 @@ Chaque fonction est pure, et chaque réponse est gardée dans un journal où l�
 d’avant et d’après et la version de l’algorithme. Rejouer le journal depuis le début redonne les mêmes valeurs (les
 dernières réponses dont dépend un poids s’y trouvent) ; tout changement d’une formule ou d’une constante de cette
 page change le nom de la version.
+
+## Combien de temps faut-il pour trouver votre niveau
+
+Tout le monde commence à {{GLICKO2.learnerRating}} : il vaut mieux commencer par réussir. Une simulation dans les tests
+(`apps/api/src/learning/levels.test.ts`) fait jouer à partir de là des personnes de plusieurs vrais niveaux, 40 pour chacun,
+dans une langue qui a des trous éprouvés à tous les niveaux. La réussite est celle du premier essai, et la moitié des trous
+manqués sont ensuite trouvés avec la traduction :
+
+| Vrai niveau | Réussite sur les 10 premiers exercices | Reste entre 65 % et 85 % à partir d’environ | Réussite après l’exercice 100 |
+|---|---|---|---|
+| 200 | 69 % | les premiers exercices | 70 % |
+| 500 | 85 % | les premiers exercices | 71 % |
+| 900 | 98 % | les premiers exercices | 71 % |
+| 1300 | 100 % | l’exercice 10 | 71 % |
+
+Là où aucun trou n’a encore été joué, mais où la difficulté des phrases est connue, la réussite peut descendre entre 55 et 65 %
+entre les exercices 10 et 50, tant que le niveau trouvé grâce aux premières bonnes réponses est trop haut ; elle remonte ensuite.
+Si l’on trouvait avec la traduction bien plus de trous que supposé, 70 % de ceux qu’on a manqués, le premier essai ne
+réussirait que 56 à 61 % du temps.
+
+Il faut pour cela des trous au niveau de la personne. Dans une langue que personne n’a encore jouée, et dont le corpus ne
+donne pas de difficultés et les phrases n’ont pas de votes, tous les nouveaux trous partent bas : une personne de bon niveau réussit presque à chaque fois,
+jusqu’à ce que des trous plus difficiles soient connus.
+
+Les exercices ordinaires puisent dans tous les corpus **certifiés** qui ont la langue que vous étudiez, y compris les phrases
+des extensions privées (voir [Extensions](/docs/plugins)).

@@ -39,7 +39,7 @@ Un trou est retiré pour de bon, pour tout le monde, quand il a eu au moins {{LE
 **{{LEARNING_SETTINGS.failRelevance}} ou moins**. Il n’est alors plus joué ni refait. Dans des simulations où l’on passe la moitié de ce que l’on ne trouve pas, environ 1 trou ordinaire
 sur 100 est perdu ainsi, et 7 à 9 sur 10 de ceux que la traduction donne et que peu de gens trouvent sans elle.
 
-Un trou s’en va aussi dès que quelqu’un [le signale](/docs/exercise-settings#saying-what-is-wrong), quelle que soit sa pertinence.
+Un trou s’en va aussi dès que quelqu’un [le signale](/docs/reporting), quelle que soit sa pertinence.
 
 ## La pertinence n’est pas la difficulté
 

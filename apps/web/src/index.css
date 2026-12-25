@@ -128,6 +128,21 @@
   .docs-prose a {
     @apply text-primary underline-offset-2 hover:underline;
   }
+  /* The link of a part (src/docs/render.ts): seen under the pointer, with the keyboard, and always on a touch screen. */
+  .docs-prose .part-link {
+    @apply ml-2 font-normal text-content-muted opacity-0 hover:no-underline focus-visible:opacity-100;
+  }
+  .docs-prose .part-link::before {
+    content: "#";
+  }
+  .docs-prose :is(h2, h3):hover .part-link {
+    @apply opacity-100;
+  }
+  @media (hover: none) {
+    .docs-prose .part-link {
+      @apply opacity-60;
+    }
+  }
   .docs-prose code {
     @apply rounded bg-surface-muted px-1 py-0.5 font-mono text-[0.9em];
   }

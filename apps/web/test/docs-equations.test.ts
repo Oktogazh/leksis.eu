@@ -80,7 +80,7 @@ for (const slug of slugs) {
 // ---- the rating --------------------------------------------------------------------------------
 
 const rating = new Equations(latex(page("rating", "en")).blocks);
-const settings = new Equations(latex(page("exercise-settings", "en")).blocks);
+const settings = new Equations(["gaps", "difficulty", "next-exercise"].flatMap((slug) => latex(page(slug, "en")).blocks));
 
 /** The number the page calls x₀: where its own f is zero. */
 const root = (values: Values): number => {
@@ -241,7 +241,7 @@ for (const language of LANGUAGES) {
 
   test(`${language}: where the gaps of the table start`, () => {
     const gaps = [[1, 8], [2, 8], [2, 4], [4, 5], [7, 8]] as const;
-    assert.deepEqual(rows(page("exercise-settings", language), at("starting-difficulty", "la-difficulté-de-départ")).map((r) => r.at(-1)),
+    assert.deepEqual(rows(page("difficulty", language), at("starting-difficulty", "la-difficulté-de-départ")).map((r) => r.at(-1)),
       gaps.map(([h, L]) => gapStart("b".repeat(L), "en", { start: 0, end: h }, null)));
   });
 }
@@ -260,5 +260,5 @@ test("the figures given in the text", () => {
   says("rating", `$c = ${certainty(GLICKO2.rdNew)}$ for a new learner, and $c = ${certainty(GLICKO2.rdMinLearner)}$ for a settled one`);
   const chance = (d: number) => Math.round(settings.from({ r: 700, r_mask: learnerTarget(700) + d }).get("P") * 100);
   const { nearMask } = LEARNING_SETTINGS;
-  says("exercise-settings", `${chance(0)} % at the target, ${chance(nearMask)} % at the hard end of the range and ${chance(-nearMask)} % at the easy one`);
+  says("next-exercise", `${chance(0)} % at the target, ${chance(nearMask)} % at the hard end of the range and ${chance(-nearMask)} % at the easy one`);
 });

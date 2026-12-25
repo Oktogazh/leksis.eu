@@ -65,8 +65,17 @@ export function renderDoc(markdown: string, english?: string, equations: DrawEqu
   draw = equations;
   const html = marked.parse(markdown) as string;
   if (english === undefined) return html;
-  const ids = [...renderDoc(english).matchAll(HEADING)].map((m) => m[2]!);
+  const ids = headingIds(english);
+  draw = equations;
   if (ids.length !== [...html.matchAll(HEADING)].length) return html;
   let n = 0;
   return html.replace(HEADING, (_, depth: string) => `<h${depth} id="${ids[n++]}"`);
 }
+
+/** The anchors of a page, in order; the first is its title's. */
+export const headingIds = (markdown: string): string[] => [...renderDoc(markdown).matchAll(HEADING)].map((m) => m[2]!);
+
+/** A link on each part, to copy its address. Its sign is drawn by the style sheet, so that the heading's text stays its own. */
+export const withPartLinks = (html: string, label: string): string =>
+  html.replace(/(<h([23]) id="([^"]*)">)([\s\S]*?)<\/h\2>/g, (_, open: string, depth: string, id: string, text: string) =>
+    `${open}${text}<a href="#${id}" class="part-link" aria-label="${escape(label).replaceAll('"', "&quot;")}"></a></h${depth}>`);

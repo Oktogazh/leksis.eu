@@ -74,7 +74,7 @@ One JSON object per line:
 | `from` | outside the source language | The language this text was translated from. That language must have a line at the same address. The source language has no `from`. |
 | `state` | no | `translated` (the default) or `to-verify`. An address with no line is "to translate". |
 | `label` | no | The address in the upstream source (`dev 1`, `GEN 1:1`), kept for provenance. |
-| `difficulty` | no | Starting difficulty on the rating scale (see [the settings](/docs/exercise-settings#starting-difficulty)). |
+| `difficulty` | no | Starting difficulty on the rating scale (see [the settings](/docs/difficulty#starting-difficulty)). |
 | `tags` | no | Free strings: a grammar point, a register. |
 | `sourceHash` | no | On a translation: the first 10 hexadecimal digits of the SHA-256 of the source text it was made from. When the source text is no longer that one, the translation is stored as `to-verify`. |
 

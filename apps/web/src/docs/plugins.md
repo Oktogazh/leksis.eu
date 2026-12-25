@@ -1,4 +1,4 @@
-# Plugins: building, loading, selling
+# Making a plugin
 
 A **plugin** is what the [Plugins](/plugins) page lists. It holds one or more
 [corpora](/docs/corpus-format), which supply sentences to the exercises, and it may carry a
@@ -63,7 +63,7 @@ npm run import-course -- courses/breton-first-steps --uploader your.handle
   is refused, even for the dry run of a corpus, and resolution fails closed. The dry run of a course
   needs no account, and checks the corpora it is given too. A course is published only by the owner
   of its plugin: the account that first loaded it. The same accounts, and no others, may
-  [start a course in the app](/docs/building-a-course#starting-a-course-in-the-app).
+  [start a course in the app](/docs/editing-a-course#starting-a-course-in-the-app).
 - **Certification.** Everything an allowed account loads is **certified**: normal play draws
   from it. Certification is what lets a corpus rate learners.
 - **Patches.** To correct or extend a corpus, change its files, bump `version`, and import
@@ -74,7 +74,7 @@ npm run import-course -- courses/breton-first-steps --uploader your.handle
   manifest names an `upstream` archive and an adapter that reads it, checked by its sha256.
 
 The owner of a plugin edits its course in the app: see
-[Building a course](/docs/building-a-course#editing-in-the-app). Sentences are still loaded by the
+[Building a course](/docs/editing-a-course#editing-in-the-app). Sentences are still loaded by the
 project.
 
 ## Public and private plugins
@@ -97,58 +97,6 @@ other certified sentence. The rule is:
 *what evaluates stays accessible, what teaches may be private*. Sentences measure levels and
 calibrate exercises, so they serve every learner; the lessons and media a teacher writes
 around them are theirs.
-
-## Translating a corpus
-
-**Translate**, at the top of the app, shows your languages, then every public corpus with what is left to write and to
-judge in the language chosen. **Any** takes all the corpora together. The plus adds a language. A corpus's own page
-opens the same screens.
-
-- **Write**: a sentence in the languages that help you, and a field for your version. **Send** publishes it on your own
-  account, in public, under the licence of the corpus, then shows the sentence in Judge. A text begun is kept. Without
-  a connection you can go on with a few more sentences: what you send is kept in the browser and leaves by itself later.
-- **Judge**: the versions of a sentence, the best first, each with its score between two thumbs. Thumb up votes for it,
-  thumb down against it, and the same thumb again takes the vote back. [Votes](#votes-which-version-is-shown) decide which
-  version shows. Those below 0 come last, and can still be voted on. **Write a better one** opens the sentence in Write.
-- **Yours**: what you wrote, the last first, each with its sentence, its score, and whether it is the one shown. A tap opens
-  it in Judge.
-
-The settings, behind the wheel, are remembered: sentences near your level or of any difficulty, mixed or in the order of
-the text, and the languages shown to help you. Anyone can prepare a translation; publishing it needs an account.
-
-## Votes: which version is shown
-
-Anyone with an account can vote **for** or **against** each version of a sentence, on as many versions as
-they like. Writing a version is already a vote for it. The **score** of a version is the sum of the votes
-for it, less the votes against it. The version with the highest score is shown, and used in exercises. A
-version below 0 is neither shown nor used, but it is kept, and later votes can bring it back.
-
-A vote weighs more when its author has shown a higher level in that language, in exercises:
-
-| Level | Weight of a vote |
-|---|---|
-| not settled yet | 1 |
-| 120 | 1 |
-| 300 | 4.6 |
-| 412 | 9.7 |
-| 500 | 16.8 |
-| 800 | 99 |
-| 1000 | 315 |
-
-The formula is 10 to the power of (level / {{VOTES.scale}}), minus 1. Five things to know:
-
-- **Your level counts once exercises have settled it**, which takes 15 to 60 of them for most people. Until then your votes weigh 1.
-- **The weight is fixed when Leksis receives the vote.** Playing afterwards does not change the votes you
-  already gave; to give one again with your present level, take it back first.
-- **Leksis tells nobody else what your vote weighs, but scores are public.** Where you alone voted on a version, your
-  level at that moment can be worked out from its score, even after you delete your Leksis data.
-- **Votes never change anyone's level.** Only exercises do.
-- **The texts that come with a corpus weigh 1**, like the vote of somebody whose level is not settled.
-
-The owner of a corpus can choose a version. It then stays ahead of those that existed at that moment, unless
-votes put it below 0.
-
-The app's own texts work the same way, its English included.
 
 ## Selling a plugin (later)
 

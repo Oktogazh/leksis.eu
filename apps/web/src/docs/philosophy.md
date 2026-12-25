@@ -1,4 +1,4 @@
-# Philosophy
+# What Leksis is
 
 Leksis is a dictionary and a language-learning app for languages that have few resources:
 few textbooks, few teachers, few people writing software for them. It is built on one idea:
@@ -42,7 +42,7 @@ everything about how gaps are made aims to remove guessing:
   keeps the exercise fair from one writing system to another;
 - gaps that are found only once the translation is shown, and gaps learners report, are
   dropped: they measure guessing, not the language (see
-  [the settings](/docs/exercise-settings)).
+  [the settings](/docs/gaps)).
 
 ## One scale, across languages and across methods
 
@@ -66,7 +66,7 @@ every language, can be measured and compared.
 
 Ability is shown first by your rating in the exercises. The same people propose
 translations and vote on each other's, and [the votes of people who have proven their level count for
-more](/docs/plugins#votes-which-version-is-shown). Definitions and recordings will follow. Leksis does not split its users into
+more](/docs/votes). Definitions and recordings will follow. Leksis does not split its users into
 "students" and "experts": anyone may climb from one to the other.
 
 ## The dictionary
@@ -83,7 +83,7 @@ The AT Protocol account is the login. Your answers are **not** published anywher
 Leksis's own database. Without an account, where you stand (your level in each language, your courses, your finished lessons, your
 practice days) stays in your browser and in that database, under no name. With one, it is saved on your account, follows you to your
 other devices, and is **public**, like everything on an AT Protocol account. So are your place in the
-[leaderboards](/docs/courses#the-leaderboards), your translations, votes and comments, and your entries in the dictionary. The owner of a
+[leaderboards](/docs/leaderboards), your translations, votes and comments, and your entries in the dictionary. The owner of a
 course [sees how far its learners are](/docs/courses#what-the-owner-of-a-course-sees).
 [Terms of use and privacy](/docs/privacy) says it all in one place, and how to delete it.
 
@@ -98,14 +98,3 @@ public. A teacher's plugin may one day be private and paid: its lessons and medi
 author. But its sentences still serve everyone, at random, inside normal play, because an
 exercise that measures a learner's level must be open to all. A private plugin cannot be
 browsed or chosen sentence by sentence; it can still be met by chance.
-
-## Where to go next
-
-- [Learning with a course](/docs/courses): adding one, the lesson due, practice days, and what is
-  public when you save your progress on your account.
-- [The rating algorithm](/docs/rating): Glicko-2, in full, with the two changes Leksis makes.
-- [The corpus format](/docs/corpus-format): how a corpus is laid out on disk.
-- [The settings that build an exercise](/docs/exercise-settings): how a gap is made and shown,
-  which gap you play, saying what is wrong, the life of a mask, how the next sentence is drawn.
-- [Plugins](/docs/plugins): building one, loading it, and (later) selling it.
-- [Building a course](/docs/building-a-course): for teachers, how to write lessons.

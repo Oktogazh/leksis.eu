@@ -924,7 +924,7 @@
 {"address":963,"text":"This corpus belongs to a private plugin: its sentences are only met in exercises.","label":"corpusView.private"}
 {"address":964,"text":"This corpus does not exist.","label":"corpusView.notFound"}
 {"address":965,"text":"Citation","label":"corpusView.citation"}
-{"address":966,"text":"Docs sections","label":"docs.label"}
+{"address":966,"text":"Chapters","label":"docs.label"}
 {"address":967,"text":"There is no docs page called “{{page}}”.","label":"docs.notFound"}
 {"address":968,"text":"Open the first page","label":"docs.backToFirst"}
 {"address":969,"text":"Progress","label":"nav.progress"}
@@ -1519,12 +1519,11 @@
 {"address":1655,"text":"Your correction is saved, thank you.","label":"learn.report.saved"}
 {"address":1656,"text":"This could not be sent: {{message}}","label":"learn.report.error"}
 {"address":1657,"text":"{{least}} to {{most}} sentences, depending on the language. Choose yours and translate.","label":"corpusView.ledeRange"}
-{"address":1658,"text":"Philosophy","label":"docs.titles.philosophy"}
+{"address":1658,"text":"What Leksis is","label":"docs.titles.philosophy"}
 {"address":1659,"text":"Learning with a course","label":"docs.titles.courses"}
-{"address":1660,"text":"The rating algorithm","label":"docs.titles.rating"}
+{"address":1660,"text":"Your level","label":"docs.titles.rating"}
 {"address":1661,"text":"The corpus format","label":"docs.titles.corpus-format"}
-{"address":1662,"text":"The settings that build an exercise","label":"docs.titles.exercise-settings"}
-{"address":1663,"text":"Plugins: building, loading, selling","label":"docs.titles.plugins"}
+{"address":1663,"text":"Making a plugin","label":"docs.titles.plugins"}
 {"address":1664,"text":"Building a course","label":"docs.titles.building-a-course"}
 {"address":1665,"text":"Your practice days are saved on your account. Your levels, courses and finished lessons have become too long for its server: the latest changes are kept in this browser only.","label":"practice.place.tooLarge"}
 {"address":1666,"text":"A deleted lesson had this name. Links and learners’ progress still use it: choose another.","label":"editor.lessonIdRetired"}
@@ -1975,3 +1974,49 @@
 {"address":2142,"text":"After {{count}} weeks","label":"activity.after_two","tags":["plural:two"]}
 {"address":2143,"text":"After {{count}} weeks","label":"activity.after_few","tags":["plural:few"]}
 {"address":2144,"text":"After {{count}} weeks","label":"activity.after_many","tags":["plural:many"]}
+{"address":2145,"text":"Your first exercise","label":"docs.titles.first-exercise"}
+{"address":2146,"text":"The leaderboards","label":"docs.titles.leaderboards"}
+{"address":2147,"text":"Leksis on a phone","label":"docs.titles.install"}
+{"address":2148,"text":"How a gap is made","label":"docs.titles.gaps"}
+{"address":2149,"text":"The difficulty of a gap","label":"docs.titles.difficulty"}
+{"address":2150,"text":"Which exercise comes next","label":"docs.titles.next-exercise"}
+{"address":2151,"text":"Something is wrong","label":"docs.titles.reporting"}
+{"address":2152,"text":"Writing and judging","label":"docs.titles.translating"}
+{"address":2153,"text":"Votes: which version is shown","label":"docs.titles.votes"}
+{"address":2154,"text":"What a record is","label":"docs.titles.records"}
+{"address":2155,"text":"Creating a language","label":"docs.titles.new-language"}
+{"address":2156,"text":"On-screen keyboards","label":"docs.titles.keyboards"}
+{"address":2157,"text":"Grammar and labels","label":"docs.titles.grammar"}
+{"address":2158,"text":"Inflection tables","label":"docs.titles.inflection"}
+{"address":2159,"text":"Writing an entry","label":"docs.titles.entries"}
+{"address":2160,"text":"Translations and cognates","label":"docs.titles.relations"}
+{"address":2161,"text":"Sources and examples","label":"docs.titles.sources"}
+{"address":2162,"text":"The text of a lesson","label":"docs.titles.lesson-text"}
+{"address":2163,"text":"Pictures and sound","label":"docs.titles.media"}
+{"address":2164,"text":"A course in the app","label":"docs.titles.editing-a-course"}
+{"address":2165,"text":"Following your learners","label":"docs.titles.learners"}
+{"address":2166,"text":"Your progress on your account","label":"docs.titles.account"}
+{"address":2167,"text":"Records and lexicons","label":"docs.titles.lexicons"}
+{"address":2168,"text":"The API","label":"docs.titles.api"}
+{"address":2169,"text":"Running Leksis yourself","label":"docs.titles.self-hosting"}
+{"address":2170,"text":"Parts of the docs","label":"docs.tabsLabel"}
+{"address":2171,"text":"Search the docs","label":"docs.search"}
+{"address":2172,"text":"Search results","label":"docs.results"}
+{"address":2173,"text":"{{count}} result","label":"docs.found_one"}
+{"address":2174,"text":"{{count}} results","label":"docs.found_other"}
+{"address":2175,"text":"Nothing found.","label":"docs.nothingFound"}
+{"address":2176,"text":"Previous and next chapters","label":"docs.around"}
+{"address":2177,"text":"Previous","label":"docs.previous"}
+{"address":2178,"text":"Next","label":"docs.next"}
+{"address":2179,"text":"Link to this part","label":"docs.partLink"}
+{"address":2180,"text":"Start","label":"docs.tabs.start"}
+{"address":2181,"text":"Exercises","label":"docs.tabs.exercises"}
+{"address":2182,"text":"Translate","label":"docs.tabs.translate"}
+{"address":2183,"text":"Dictionary","label":"docs.tabs.dictionary"}
+{"address":2184,"text":"Teach","label":"docs.tabs.teach"}
+{"address":2185,"text":"Your data","label":"docs.tabs.data"}
+{"address":2186,"text":"For developers","label":"docs.tabs.developers"}
+{"address":2187,"text":"{{count}} results","label":"docs.found_zero","tags":["plural:zero"]}
+{"address":2188,"text":"{{count}} results","label":"docs.found_two","tags":["plural:two"]}
+{"address":2189,"text":"{{count}} results","label":"docs.found_few","tags":["plural:few"]}
+{"address":2190,"text":"{{count}} results","label":"docs.found_many","tags":["plural:many"]}

@@ -234,8 +234,10 @@ for (const slug of slugs) {
     assert.doesNotMatch(article.textContent!, /unknown setting|\{\{[A-Z][A-Z0-9_]+[.}]/);
     assert.doesNotMatch(prose(article), /\*\*/, "bold that Markdown did not read");
     assert.equal(leftover(prose(main())), null);
-    assert.ok(main().querySelector("nav")!.textContent!.includes(french["docs.draft"]!));
-    assert.equal(main().querySelectorAll("nav li").length, slugs.length);
+    assert.ok(main().textContent!.includes(french["docs.draft"]!));
+    const [tabs, chapters] = main().querySelectorAll("nav");
+    assert.equal(tabs!.querySelectorAll("[aria-current]").length, 1);
+    assert.equal(chapters!.querySelector("[aria-current]")!.textContent, french[`docs.titles.${slug}`]);
     // Every link to a part of a page leads to one.
     for (const a of article.querySelectorAll("a")) {
       const [path, hash] = a.getAttribute("href")!.split("#") as [string, string?];

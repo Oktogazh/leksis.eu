@@ -1,4 +1,4 @@
-# Extensions : créer, charger, vendre
+# Créer une extension
 
 Une **extension** est ce que montre la page [Extensions](/plugins). Elle contient un ou plusieurs
 [corpus](/docs/corpus-format), qui fournissent des phrases aux exercices, et peut comporter un **cours** : des
@@ -62,7 +62,7 @@ npm run import-course -- courses/breton-first-steps --uploader your.handle
   est refusé, même pour l’essai à blanc d’un corpus, et si la vérification échoue, la réponse est non. L’essai à blanc
   d’un cours ne demande aucun compte, et vérifie aussi les corpus qu’on lui donne. Un cours n’est publié que par le
   propriétaire de son extension : le compte qui l’a chargée le premier. Les mêmes comptes, et aucun autre, peuvent
-  [commencer un cours dans l’application](/docs/building-a-course#starting-a-course-in-the-app).
+  [commencer un cours dans l’application](/docs/editing-a-course#starting-a-course-in-the-app).
 - **La certification.** Tout ce que charge un compte autorisé est **certifié** : les exercices ordinaires y puisent.
   C’est la certification qui permet à un corpus de mesurer des niveaux.
 - **Les corrections.** Pour corriger ou étendre un corpus, modifiez ses fichiers, augmentez `version` et importez à
@@ -73,7 +73,7 @@ npm run import-course -- courses/breton-first-steps --uploader your.handle
   (`upstream`) et un adaptateur qui la lit, vérifiée par son sha256.
 
 Le propriétaire d’une extension modifie son cours dans l’application : voir
-[Créer un cours](/docs/building-a-course#editing-in-the-app). Les phrases, elles, sont encore chargées par le projet.
+[Créer un cours](/docs/editing-a-course#editing-in-the-app). Les phrases, elles, sont encore chargées par le projet.
 
 ## Extensions publiques et privées
 
@@ -94,64 +94,6 @@ règle est :
 *ce qui évalue reste accessible, ce qui enseigne peut être privé*. Les phrases mesurent les niveaux et règlent les
 exercices, elles servent donc à tous ; les leçons et les médias qu’un enseignant crée autour d’elles lui
 appartiennent.
-
-## Traduire un corpus
-
-**Traduire**, en haut de l’application, montre vos langues, puis chaque corpus public avec ce qu’il reste à écrire et à
-juger dans la langue choisie. **Tous** réunit tous les corpus. Le plus ajoute une langue. La page d’un corpus ouvre les
-mêmes écrans.
-
-- **Écrire** : une phrase dans les langues qui vous aident, et un champ pour votre version. **Envoyer** la publie sur
-  votre propre compte, publiquement, sous la licence du corpus, puis montre la phrase dans Juger. Un texte commencé est
-  gardé. Sans connexion, vous pouvez continuer avec quelques phrases : ce que vous envoyez est gardé dans le navigateur
-  et part tout seul plus tard.
-- **Juger** : les versions d’une phrase, la meilleure d’abord, chacune avec son score entre deux pouces. Le pouce levé
-  vote pour, le pouce baissé vote contre, et le même pouce une seconde fois retire le vote. Les
-  [votes](#votes-which-version-is-shown) décident de la version qui s’affiche. Celles au-dessous de 0 viennent en dernier,
-  et on peut encore voter pour elles. **Écrire une meilleure version** ouvre la phrase dans Écrire.
-- **Vos textes** : ce que vous avez écrit, le plus récent d’abord, chaque texte avec sa phrase, son score, et s’il est
-  celui qui s’affiche. Un appui l’ouvre dans Juger.
-
-Les réglages, derrière la roue, sont gardés : phrases proches de votre niveau ou de toute difficulté, mélangées ou dans
-l’ordre du texte, et langues affichées pour vous aider. Tout le monde peut préparer une traduction ; il faut un compte
-pour la publier.
-
-## Votes : quelle version s’affiche
-
-Toute personne qui a un compte peut voter **pour** ou **contre** chaque version d’une phrase, et sur autant de
-versions qu’elle le souhaite. Écrire une version est déjà un vote pour elle. Le **score** d’une version est la somme
-des votes pour, moins les votes contre. La version dont le score est le plus haut s’affiche et sert dans les
-exercices. Une version au-dessous de 0 ne s’affiche pas et ne sert pas, mais elle est gardée, et d’autres votes
-peuvent la faire revenir.
-
-Un vote pèse plus quand la personne a montré un niveau plus élevé dans cette langue, par les exercices :
-
-| Niveau | Poids d’un vote |
-|---|---|
-| pas encore établi | 1 |
-| 120 | 1 |
-| 300 | 4,6 |
-| 412 | 9,7 |
-| 500 | 16,8 |
-| 800 | 99 |
-| 1000 | 315 |
-
-La formule est 10 à la puissance (niveau / {{VOTES.scale}}), moins 1. Cinq choses à savoir :
-
-- **Votre niveau compte une fois établi par les exercices**, ce qui en demande de 15 à 60 pour la plupart des gens. D’ici là, vos votes
-  pèsent 1.
-- **Le poids est fixé quand Leksis reçoit le vote.** Les exercices faits ensuite ne changent pas les votes déjà
-  donnés ; pour en redonner un avec votre niveau actuel, retirez-le d’abord.
-- **Leksis ne dit à personne d’autre combien pèse votre vote, mais les scores sont publics.** Là où vous êtes la seule
-  personne à avoir voté pour ou contre une version, on peut déduire de son score votre niveau à ce moment-là, même
-  après la suppression de vos données Leksis.
-- **Les votes ne changent le niveau de personne.** Seuls les exercices le font.
-- **Les textes fournis avec un corpus pèsent 1**, comme le vote d’une personne dont le niveau n’est pas établi.
-
-Le propriétaire d’un corpus peut choisir une version. Elle reste alors devant celles qui existaient à ce moment-là,
-sauf si des votes la font passer au-dessous de 0.
-
-Les textes de l’application suivent les mêmes règles, y compris en anglais.
 
 ## Vendre une extension (plus tard)
 

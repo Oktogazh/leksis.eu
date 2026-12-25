@@ -1,4 +1,4 @@
-# Philosophie
+# Ce qu’est Leksis
 
 Leksis est un dictionnaire et une application d’apprentissage pour les langues qui ont peu de moyens :
 peu de manuels, peu d’enseignants, peu de gens qui écrivent des logiciels pour elles. Le projet repose
@@ -41,7 +41,7 @@ dans la façon de faire les trous, cherche donc à écarter la devinette :
   d’une écriture à l’autre ;
 - les trous que l’on ne trouve qu’une fois la traduction affichée, et ceux que l’on signale, sont
   écartés : ils mesurent l’art de deviner, pas la langue (voir
-  [les réglages](/docs/exercise-settings)).
+  [les réglages](/docs/gaps)).
 
 ## Une seule échelle, pour toutes les langues et toutes les méthodes
 
@@ -65,7 +65,7 @@ d’avoir un cadre unique où chaque méthode, dans chaque langue, peut être me
 
 Vos capacités se voient d’abord à votre niveau dans les exercices. Les mêmes personnes proposent des
 traductions et votent sur celles des autres, et [le vote de celles qui ont prouvé leur niveau compte
-davantage](/docs/plugins#votes-which-version-is-shown). Les définitions et les enregistrements suivront. Leksis ne sépare pas les
+davantage](/docs/votes). Les définitions et les enregistrements suivront. Leksis ne sépare pas les
 « élèves » des « experts » : tout le monde peut passer des uns aux autres.
 
 ## Le dictionnaire
@@ -82,7 +82,7 @@ On se connecte avec un compte AT Protocol. Vos réponses ne sont **publiées** n
 dans la base de données de Leksis. Sans compte, là où vous en êtes (votre niveau dans chaque langue, vos cours, vos leçons terminées, vos
 jours de pratique) reste dans votre navigateur et dans cette base, sans aucun nom. Avec un compte, vos progrès y sont enregistrés, vous
 suivent sur vos autres appareils et sont **publics**, comme tout ce qui se trouve sur un compte AT Protocol. Votre place dans les
-[classements](/docs/courses#the-leaderboards), vos traductions, vos votes, vos commentaires et vos entrées du dictionnaire le sont aussi. Le
+[classements](/docs/leaderboards), vos traductions, vos votes, vos commentaires et vos entrées du dictionnaire le sont aussi. Le
 propriétaire d’un cours [voit où en sont ses apprenants](/docs/courses#what-the-owner-of-a-course-sees).
 [Conditions d’utilisation et vie privée](/docs/privacy) dit tout au même endroit, et comment le supprimer.
 
@@ -98,14 +98,3 @@ appartiennent à leur auteur. Mais ses phrases servent quand même à tout le mo
 exercices ordinaires, car un exercice qui mesure un niveau doit être ouvert à tous. On ne peut ni
 parcourir une extension privée, ni y choisir ses phrases une à une ; on peut toujours les rencontrer par
 hasard.
-
-## Pour continuer
-
-- [Apprendre avec un cours](/docs/courses) : ajouter un cours, la leçon à suivre, les jours de pratique, et
-  ce qui est public quand vous enregistrez vos progrès sur votre compte.
-- [Le calcul du niveau](/docs/rating) : Glicko-2 en entier, avec les deux changements que Leksis y apporte.
-- [Le format des corpus](/docs/corpus-format) : comment un corpus est rangé sur le disque.
-- [Les réglages d’un exercice](/docs/exercise-settings) : comment un trou est fait et montré, quel trou
-  vous jouez, comment dire ce qui ne va pas, la vie d’un trou, comment la phrase suivante est tirée.
-- [Extensions](/docs/plugins) : en créer une, la charger et (plus tard) la vendre.
-- [Créer un cours](/docs/building-a-course) : pour les enseignants, comment écrire des leçons.

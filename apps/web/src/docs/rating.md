@@ -1,4 +1,9 @@
-# The rating algorithm
+# Your level
+
+Your level in a language is a number. Everyone starts at {{GLICKO2.learnerRating}}. Finding a gap raises it, missing one lowers it, and a surprise moves it
+more than a result one could expect. It moves fast at first, then less and less as Leksis knows you better.
+
+The rest of this page is the exact calculation, for the curious. If you only want to play, you can stop here.
 
 Leksis rates learners and exercises with **Glicko-2** (Mark Glickman, *Example of the Glicko-2
 system*, 2013), with two changes described below. Every number on this page is read from the
@@ -14,7 +19,7 @@ Each **learner** has, for each language they study, three numbers:
 - a rating deviation $\mathrm{RD}$: how unsure the rating still is (high means "we don't know yet");
 - a volatility $\sigma$ (sigma): how erratic the learner's results are.
 
-Each **mask** (one gap in one sentence, see [the settings](/docs/exercise-settings)) has the
+Each **mask** (one gap in one sentence, see [How a gap is made](/docs/gaps)) has the
 same three numbers: its rating, $r_\text{mask}$, is its difficulty, and $\mathrm{RD}_\text{mask}$ says how unsure
 that difficulty is.
 
@@ -32,7 +37,7 @@ A new learner started at 1000 until 2026-12-22, then at 200 until 2026-12-23; wh
 rating kept it.
 
 **Your real level counts the points.** The gaps you are given are chosen about {{LEARNING_SETTINGS.targetOffset}} points
-under your level, so that you find about seven in ten on the first try (see [Which gap you play](/docs/exercise-settings#which-gap-you-play)).
+under your level, so that you find about seven in ten on the first try (see [Which gap you play](/docs/next-exercise#which-gap-you-play)).
 That lowered level only chooses the gap. Everywhere on this page, $r$ is your real level.
 
 ## How a round is scored
@@ -272,7 +277,7 @@ break therefore moves your rating faster again, until it settles.
 
 ## Changing device
 
-If you are logged in, your progress is [saved on your account](/docs/courses#saving-your-progress-on-your-account), and
+If you are logged in, your progress is [saved on your account](/docs/account), and
 another device can take up your level. Rounds are counted device by device, so that none is counted
 twice:
 
@@ -361,3 +366,28 @@ difficulty is less certain. Meanwhile the new mask moves a long way: it is the o
 Every function is pure and every answer is kept in an append-only log with the ratings before
 and after it and the algorithm version. Replaying the log from the start gives the same ratings
 back (the last answers that a weight depends on are in it); a change to any formula or constant on this page changes the version string.
+
+## How long it takes to find your level
+
+Everyone starts at {{GLICKO2.learnerRating}}: it is better to begin by succeeding. A simulation in
+the tests (`apps/api/src/learning/levels.test.ts`) plays learners of several true levels from
+there, 40 learners each, in a language that has proven masks at every level. Success is that of the first try, and half of the
+gaps missed are then found with the translation:
+
+| True level | Success over the first 10 rounds | Stays between 65 % and 85 % from about | Success after round 100 |
+|---|---|---|---|
+| 200 | 69 % | the first rounds | 70 % |
+| 500 | 85 % | the first rounds | 71 % |
+| 900 | 98 % | the first rounds | 71 % |
+| 1300 | 100 % | round 10 | 71 % |
+
+Where no gap has been played yet, but the sentences are rated, success may fall to 55 to 65 % between rounds 10 and 50, while
+the level found by the first right answers is too high; it then comes back. If learners found many more gaps with the
+translation than assumed, 70 % of those missed, the first try would succeed only 56 to 61 % of the time.
+
+This needs masks at the learner's level. In a language nobody has played yet, whose corpus gives
+no difficulties and whose sentences nobody has voted on, all new gaps start low: a strong learner keeps succeeding almost every time until
+harder gaps are known.
+
+Normal play draws from every **certified** corpus that has your studied language, including
+the sentences of private plugins (see [plugins](/docs/plugins)).

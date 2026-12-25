@@ -155,14 +155,14 @@ at first and says so. Slices: F1 totals and endpoint, F2 this week, F3 growth.
 Today: 7 long pages in one list. Proposed: tabs across the top, chapters down the side, one subject per chapter,
 previous and next, a search, a link to each heading.
 
-| Tab | Chapters |
+| Tab | Chapters, as built (v0.48.0) |
 |---|---|
-| Start | What Leksis is · Your first exercise · Your account · Installing it on a phone |
-| Exercises | How a gap is made · Your level · A gap's difficulty · **Relevance** · Which sentence comes next · Something is wrong · Settings |
-| Translate | Writing · Judging · How votes are weighed · Which version is shown · Corrections · Priority corpora |
-| Dictionary | Creating a language · **What a letter is** · **On-screen keyboards** · Grammar and labels · Inflection tables · Writing an entry · Translations and cognates · Sources and examples · What a record is |
-| Teach | Building a course · Following your learners · Making a plugin · The corpus format · Pictures and sound |
-| Your data | What is public · Where it is kept · Leaving with it or deleting it · Terms of use |
+| Start | What Leksis is · Your first exercise · Learning with a course · Leaderboards · Leksis on a phone |
+| Exercises | How a gap is made · Your level · The difficulty of a gap · Relevance · Which exercise comes next · Something is wrong |
+| Translate | Writing and judging (with corrections and the corpora that go first) · Votes |
+| Dictionary | What a record is · Creating a language · On-screen keyboards · Grammar and labels · Inflection tables · Writing an entry · Translations and cognates · Sources and examples. *What a letter is* comes with G3 |
+| Teach | Building a course · The text of a lesson · Pictures and sound · A course in the app · Following your learners · Making a plugin · The corpus format |
+| Your data | Terms of use and privacy, kept as one page · Your progress on your account |
 | For developers | Records and lexicons · The API · Running Leksis yourself |
 
 - **Relevance** in one place: what it answers (is this gap worth asking?), the table of D1, two worked examples, when a

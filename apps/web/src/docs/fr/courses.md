@@ -24,7 +24,7 @@ permet d’en changer. Vos cours sont aussi en haut de la page Extensions, sous 
 
 Tant qu’un cours est sur votre page Apprendre, le compte à qui il appartient, et personne d’autre, voit une ligne à votre sujet : la
 dernière leçon atteinte, le jour où vous avez ouvert une leçon ou fait un exercice dans sa langue pour la dernière fois, et votre niveau
-dans cette langue, sauf si vous l’avez masquée [sur un appareil relié à votre compte](#a-language-you-hide).
+dans cette langue, sauf si vous l’avez masquée [sur un appareil relié à votre compte](/docs/account#a-language-you-hide).
 
 La ligne porte **le nom de votre compte** si vous êtes connecté. Sans compte, vous êtes un numéro, comme « Apprenant 3 », avec un niveau
 arrondi à {{COURSE_LEARNERS.ratingStep}}.
@@ -92,70 +92,3 @@ La [page Progrès](/progress) montre un carré pour chaque jour de l’année é
 La **série**, montrée seulement dans Progrès, compte les jours au carré clair ou plein, jusqu’à aujourd’hui. Un jour qui
 n’est pas fini n’interrompt rien : jusqu’à minuit, vous gardez le nombre d’hier. Un jour entier sans
 pratique le ramène à zéro, et c’est tout : aucun niveau, aucune leçon, aucun carré n’est perdu.
-
-## Enregistrer vos progrès sur votre compte
-
-Sans compte, vos progrès sont liés au navigateur que vous utilisez.
-
-Une fois que vous êtes connecté, vos niveaux, vos cours, vos leçons terminées et vos jours de pratique sont enregistrés sur votre compte
-et vous suivent sur vos autres appareils.
-
-Toutes vos leçons terminées sont gardées, jusqu’à {{COURSE.lessons}} par cours. Le serveur de votre compte
-limite la taille d’une fiche : avec des milliers de leçons terminées, il pourrait refuser les derniers
-changements. Ils restent alors dans votre navigateur, et la page Progrès le dit.
-
-**Ce qui est enregistré sur votre compte est public**, comme tout ce qui se trouve sur un compte AT
-Protocol. N’importe qui pourrait voir :
-
-- votre niveau dans chaque langue que vous jouez, et les langues que vous avez masquées ;
-- les cours ajoutés ou retirés, et les leçons terminées, avec leurs dates ;
-- vos jours de pratique, le nombre d’exercices faits chaque jour, les leçons ouvertes et celles que vous
-  avez écoutées en entier ;
-- sur combien d’appareils vous jouez, et le nombre d’exercices faits sur chacun. Les appareils portent des
-  noms tirés au hasard, qui ne disent rien d’autre à leur sujet.
-
-Vos réponses n’y sont jamais enregistrées, justes ou fausses.
-
-Leksis sait aussi que les niveaux de ce navigateur sont les vôtres. Vos [votes](/docs/plugins#votes-which-version-is-shown) pèsent selon
-eux, vous êtes dans les [classements](#the-leaderboards), et les propriétaires de vos cours voient
-[le nom de votre compte](#what-the-owner-of-a-course-sees). Rien de cela ne se désactive à part. Si vous ne voulez pas que votre nom soit
-montré, utilisez un compte qui ne dit pas qui vous êtes, ou jouez sans compte.
-
-**Pour tout enlever**, appuyez sur **Supprimer mes données Leksis**, au bas de la [page Progrès](/progress).
-[Conditions d’utilisation et vie privée](/docs/privacy#deleting-everything) dit ce qui part et ce qui reste.
-
-### Une langue que vous masquez
-
-Une langue masquée sur votre page Progrès n’est dans aucun classement, et les propriétaires de vos cours n’y voient pas votre niveau.
-Les fiches de votre compte la contiennent toujours.
-
-Leksis l’applique à tout votre compte, mais ne connaît que **les appareils qui y sont reliés** : ceux où vous l’avez ouvert en étant
-connecté. Ce que vous masquez sans être connecté n’est masqué que pour ce navigateur.
-
-## Les classements
-
-Les [classements](/leaderboards) sont au nombre de six, pour une langue ou pour toutes, sur une semaine, un mois ou depuis toujours.
-Toutes les personnes qui jouent en étant connectées y sont : tout le monde peut voir le nom de leur compte et ces chiffres, même sans
-compte.
-
-| Classement | Ce qu’il compte |
-|---|---|
-| Tous les exercices : meilleur niveau | votre niveau, une fois établi par les exercices, si vous avez joué dans la période |
-| Texte à trou : meilleur niveau | la même chose, pour cet exercice. C’est le seul qui donne un niveau aujourd’hui : les deux classements sont donc les mêmes |
-| Le plus de traductions | les phrases dont vous avez écrit une version, sauf si les votes l’ont fait passer sous 0 |
-| Le plus d’exercices | les exercices qui ont compté pour votre niveau |
-| Le plus de progrès | les points gagnés dans la période, pour qui y a fait au moins {{LEADERBOARD.progressExercises}} exercices |
-| Le plus de votes | les versions pour ou contre lesquelles vous avez voté, sauf les vôtres |
-
-[Les langues que vous masquez](#a-language-you-hide) n’y sont pas. Vos exercices comptent sur chaque appareil où vous avez ouvert Leksis en
-étant connecté, y compris ceux que vous y aviez faits avant de vous connecter.
-
-**Sans compte**, vous voyez quand même votre place parmi les exercices, et personne d’autre ne la voit. Les places se comptent parmi les
-personnes classées : les autres ne laissent ni trou, ni total qui les trahirait.
-
-[Supprimer vos données Leksis](/docs/privacy#deleting-everything) vous retire de tous les classements, comme la suppression de votre compte.
-
-Une semaine commence le lundi et un mois le premier jour, à minuit UTC. Les personnes qui ont le même chiffre partagent la même place. Toutes
-langues confondues, le niveau et les progrès sont ceux de la meilleure langue de chaque personne, et le reste s’additionne. Les
-exercices sont gardés depuis le 21 décembre 2026 : les classements ne savent rien de ceux d’avant. Les chiffres peuvent dater de
-quelques minutes.

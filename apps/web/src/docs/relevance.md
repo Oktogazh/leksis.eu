@@ -39,7 +39,7 @@ A gap leaves for good, for everyone, once it has had at least {{LEARNING_SETTING
 **{{LEARNING_SETTINGS.failRelevance}} or less**. It is then neither played nor made again. In simulations where people skip half of what they do not find, about 1 ordinary gap in 100
 is lost this way, and 7 to 9 in 10 of the gaps that the translation gives away and that few find without it.
 
-A gap also leaves as soon as somebody [reports it](/docs/exercise-settings#saying-what-is-wrong), whatever its relevance.
+A gap also leaves as soon as somebody [reports it](/docs/reporting), whatever its relevance.
 
 ## Relevance is not difficulty
 
