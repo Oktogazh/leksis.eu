@@ -13,8 +13,11 @@ import {
   normalizeLanguageTag,
   SENTENCE_FILTERS,
   type AccountMethod,
+  type AddSentenceRequest,
+  type AddSentenceResponse,
   type ContributionsResponse,
   type HideCommentRequest,
+  type OwnCorporaResponse,
   JUDGE_ORDERS,
   JUDGE_SKIP_LIMIT,
   type JudgeOrder,
@@ -26,6 +29,7 @@ import {
 import { AccountError, type AccountVerifier } from "../account/verify";
 import { clientIp, Limiter } from "../learning/routes";
 import { logError } from "../log";
+import { AddedError, addedSentences, addSentence, ownCorpora, removeSentence } from "../corpus/added";
 import { LearnError } from "../learning/service";
 import { getComments, hideComment } from "./comments";
 import { getJudge, getWork, getWrite, type JudgeQuery } from "./judge";
@@ -50,7 +54,7 @@ export function contributionRoutes(db: Database, accounts: AccountVerifier): Hon
   const readers = new Limiter(3_000);
 
   app.onError((err, c) => {
-    if (err instanceof RouteError || err instanceof AccountError || err instanceof LearnError) return c.json({ error: err.message }, err.status);
+    if (err instanceof RouteError || err instanceof AccountError || err instanceof LearnError || err instanceof AddedError) return c.json({ error: err.message }, err.status);
     logError(`${c.req.method} ${c.req.path} failed`, err);
     return c.json({ error: "database unavailable" }, 503);
   });
@@ -159,6 +163,22 @@ export function contributionRoutes(db: Database, accounts: AccountVerifier): Hon
       author, language: language === undefined ? null : tag(language, "language"), corpus: oneCorpus(c), help: languages(c),
       before: whole(c.req.query("before"), "before", Number.MAX_SAFE_INTEGER, 0, Number.MAX_SAFE_INTEGER),
     }));
+  });
+
+  // What the owner of a corpus adds to it (ADR-0038).
+  app.get("/own", async (c) => c.json({ corpora: await ownCorpora(db, await caller(c, ACCOUNT_METHODS.getOwnCorpora)) } satisfies OwnCorporaResponse));
+  app.get("/:corpus/added", async (c) => {
+    const { did, corpus } = await owned(c, ACCOUNT_METHODS.getAddedSentences);
+    return c.json(await addedSentences(db, did, corpus.key));
+  });
+  app.post("/:corpus/added", small, async (c) => {
+    const { did, corpus } = await owned(c, ACCOUNT_METHODS.addSentence);
+    return c.json({ address: await addSentence(db, did, corpus, await body<AddSentenceRequest>(c)) } satisfies AddSentenceResponse, 201);
+  });
+  app.delete("/:corpus/added/:address", async (c) => {
+    const { did, corpus } = await owned(c, ACCOUNT_METHODS.removeSentence);
+    await removeSentence(db, did, corpus, whole(c.req.param("address"), "address", 0, 1, Number.MAX_SAFE_INTEGER));
+    return c.json({});
   });
 
   app.get("/:corpus/sentences", async (c) => {

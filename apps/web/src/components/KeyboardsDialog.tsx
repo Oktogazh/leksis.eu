@@ -7,7 +7,8 @@ import { keyboardsPublished } from "../lib/language-keyboards";
 import { latestLanguageRecord, publishLanguageRecord } from "../lib/language-record";
 import { keyboardFor } from "../lib/virtual-keyboard";
 import { Dialog } from "./Dialog";
-import { FIELD, Field, PRIMARY, QUIET, SECONDARY } from "./editor/parts";
+import { FIELD, Field, QUIET, SECONDARY } from "./editor/parts";
+import { LeaveOrPublish } from "./LeaveOrPublish";
 import { VirtualKeyboard } from "./VirtualKeyboard";
 
 const written = (keyboards: unknown) => JSON.stringify(keyboards ?? []);
@@ -237,33 +238,14 @@ export function KeyboardsDialog({ tag, languageName, onClose, onPublished }: { t
           )}
 
           {error && <p role="alert" className="mt-4 text-sm text-danger">{error}</p>}
-          {leaving && changed ? (
-            <div role="alertdialog" aria-label={t("keyboards.leave")} className="mt-5 flex flex-wrap items-center gap-2 rounded-lg bg-surface-muted p-3 text-sm text-content">
-              <p className="min-w-0 flex-1 basis-60">{t("keyboards.leave")}</p>
-              <button
-                type="button"
-                onClick={() => {
-                  left.delete(tag);
-                  onClose();
-                }}
-                className="rounded-lg border border-danger px-3 py-2 text-danger"
-              >
-                {t("keyboards.leaveConfirm")}
-              </button>
-              <button type="button" autoFocus onClick={stay} className={SECONDARY}>
-                {t("keyboards.stay")}
-              </button>
-            </div>
-          ) : (
-            <div className="mt-5 flex flex-wrap justify-end gap-3">
-              <button ref={cancelButton} type="button" onClick={close} disabled={submitting} className={SECONDARY}>
-                {t("languageRecord.cancel")}
-              </button>
-              <button type="button" onClick={() => void publish()} disabled={submitting || !changed} className={PRIMARY}>
-                {t(submitting ? "grammar.publishing" : "grammar.publish")}
-              </button>
-            </div>
-          )}
+          <LeaveOrPublish
+            leaving={leaving && changed} submitting={submitting} changed={changed} cancelButton={cancelButton}
+            onLeave={() => {
+              left.delete(tag);
+              onClose();
+            }}
+            onStay={stay} onCancel={close} onPublish={() => void publish()}
+          />
         </>
       )}
     </Dialog>

@@ -8,7 +8,7 @@ A **lexicon** is the schema of one kind of record. Those of Leksis are in the
 
 | Lexicon | Key | What it holds |
 |---|---|---|
-| `eu.leksis.language` | the tag | names, grammar and keyboards of a language |
+| `eu.leksis.language` | the tag | names, grammar, keyboards and spelling of a language |
 | `eu.leksis.entry` | generated | a word |
 | `eu.leksis.paradigm` | from its categories | inflection tables and their rules |
 | `eu.leksis.relation` | generated | same meaning, or opposite, between two sets of senses |

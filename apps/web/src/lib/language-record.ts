@@ -9,7 +9,7 @@
 // dated here by the server's clock, so that a device's wrong one does not matter.
 
 import type { Agent } from "@atproto/api";
-import { grammarIssues, isValidGrammar, isValidKeyboards, LEKSIS_LANGUAGE_COLLECTION, migrateGrammar, type LeksisLanguageRecord } from "@leksis/types";
+import { grammarIssues, isValidGrammar, isValidKeyboards, isValidSpelling, LEKSIS_LANGUAGE_COLLECTION, migrateGrammar, type LeksisLanguageRecord } from "@leksis/types";
 import { fetchCurrentLanguageRecord } from "./api";
 import { fetchLanguageRecord, parseLanguageRecord } from "./atproto-record";
 
@@ -20,11 +20,12 @@ const time = (record: LeksisLanguageRecord): number => Date.parse(record.created
 const errorName = (err: unknown): unknown => (err as { error?: unknown } | null)?.error;
 
 /** Not one the AppView refuses (`parseRecord` in its `ingest-language.ts`): a change of it would be refused too, unheard. */
-const accepted = ({ tag, translations, grammar, keyboards }: LeksisLanguageRecord): boolean => {
+const accepted = ({ tag, translations, grammar, keyboards, spelling }: LeksisLanguageRecord): boolean => {
   const now = migrateGrammar(grammar);
   return (
     translations.some((name) => name.languageID === tag && name.translation.trim() !== "") &&
     (keyboards === undefined || isValidKeyboards(keyboards)) &&
+    (spelling === undefined || isValidSpelling(spelling)) &&
     (grammar === undefined || (isValidGrammar(now) && grammarIssues(now).length === 0))
   );
 };

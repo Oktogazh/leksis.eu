@@ -34,7 +34,7 @@ export const DOC_TABS = [
   { key: "start", chapters: ["philosophy", "first-exercise", "courses", "leaderboards", "install"] },
   { key: "exercises", chapters: ["gaps", "rating", "difficulty", "relevance", "next-exercise", "reporting"] },
   { key: "translate", chapters: ["translating", "votes"] },
-  { key: "dictionary", chapters: ["records", "new-language", "keyboards", "grammar", "inflection", "entries", "relations", "sources"] },
+  { key: "dictionary", chapters: ["records", "new-language", "keyboards", "letters", "grammar", "inflection", "entries", "relations", "sources"] },
   { key: "teach", chapters: ["building-a-course", "lesson-text", "media", "editing-a-course", "learners", "plugins", "corpus-format"] },
   { key: "data", chapters: ["privacy", "account"] },
   { key: "developers", chapters: ["lexicons", "api", "self-hosting"] },

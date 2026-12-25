@@ -48,7 +48,7 @@ The validator and the importer live in `apps/api/src/corpus/`; the shipped corpo
 | `sourceLanguage` | yes | The language the others were translated from. It must have a file. |
 | `purpose` | no | `learning` (default): the sentences are played as exercises. `reference`: listed in Plugins and translated like any corpus, never played. The interface corpus, holding the app's own texts, is one. |
 | `priority` | no | A whole number from 1. [Translate](/translate) gives the sentences of these corpora before all others, 1 first, as long as some are left to write or to judge, whatever the level asked for. |
-| `addresses` | yes | The size of the corpus: every address is an integer from 1 to this number. |
+| `addresses` | yes | The size of the corpus: every address is an integer from 1 to this number, 1,000,000 at most. |
 | `description` | no | The first and last address of the sentences that describe the corpus to a reader. |
 | `difficultyBands` | no | Named ranges of starting difficulty, on the [rating](/docs/rating) scale. |
 | `plugin` | yes | The [plugin](/docs/plugins) the corpus belongs to: `id`, `title`, `summary`, `visibility` (`public` or `private`), `price` (`null` or a number, display only). |
@@ -113,3 +113,15 @@ rating that answers gave it. Removing a `difficulty` changes nothing.
 An **edition** (one corpus in one language) is what lets you watch a corpus grow language by
 language: the corpus page shows, for every language, how many addresses are translated, to
 verify, or still to translate.
+
+## Adding sentences in the app
+
+The owner of a corpus can add sentences without a file: [Teach](/teach) lists their corpora, each with **Add sentences**. A sentence, its
+translation if you have one, the page it comes from, and Add. It is in the exercises and in [Translate](/translate) at once.
+
+- **An import leaves these sentences alone.** Their addresses start at 1,000,001, which no file may use, so the two never meet. The page is
+  kept as the `label`.
+- **A sentence added by mistake can be removed**, as long as nobody else has written or voted on it.
+- To move them into the files, remove them from the page first: otherwise the corpus has them twice.
+
+The corpora written by the lessons of a course are not listed: their sentences are changed in the lesson.

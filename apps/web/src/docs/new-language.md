@@ -22,6 +22,7 @@ The tag cannot be changed afterwards, so take care:
 ## What next
 
 - [Its keyboards](/docs/keyboards), so that people can type it.
+- [What a letter is](/docs/letters), if it writes some letters with several characters.
 - [Its grammar](/docs/grammar), before writing many words: it says what a noun or a verb is called there.
 - [Its first words](/docs/entries).
 

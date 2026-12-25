@@ -33,6 +33,8 @@ export type Section =
   | { kind: "store" }
   /** One's own courses (plan of 25 December, H). */
   | { kind: "teach" }
+  /** The sentences one adds to a corpus of one's own (ADR-0038). */
+  | { kind: "add"; corpus: string }
   /** Starting a course. Not under /plugins, where every name may be a plugin's. */
   | { kind: "start" }
   /** `language`: the one whose rating history is open. */
@@ -111,6 +113,7 @@ export function sectionFromLocation(): Section {
   if (head === "new-course" && segments.length === 1) return { kind: "start" };
   if (head === "activity" && segments.length === 1) return { kind: "activity" };
   if (head === "teach" && segments.length === 1) return { kind: "teach" };
+  if (head === "teach" && segments.length === 2) return { kind: "add", corpus: decodeURIComponent(second!) };
   if (plugins && segments.length === 1) return { kind: "store" };
   if (head === "progress" && segments.length === 1) {
     return { kind: "progress", language: new URLSearchParams(window.location.search).get("language") };
@@ -183,6 +186,7 @@ export function leaveLinkedLanguage(): void {
 export const storePath = (): string => "/plugins";
 export const activityPath = (): string => "/activity";
 export const teachPath = (): string => "/teach";
+export const addSentencesPath = (corpus: string): string => `/teach/${encodeURIComponent(corpus)}`;
 export const startCoursePath = (): string => "/new-course";
 export const progressPath = (language?: string | null): string =>
   language ? `/progress?language=${encodeURIComponent(language)}` : "/progress";

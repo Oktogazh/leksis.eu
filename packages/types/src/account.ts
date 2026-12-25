@@ -35,6 +35,11 @@ export const ACCOUNT_METHODS = {
   /** PUT /corpora/:corpus/closed and POST /corpora/:corpus/sentences/:address/settle: its owner alone. */
   closeCorpus: "eu.leksis.corpus.setClosed",
   settleSentence: "eu.leksis.corpus.settleSentence",
+  /** GET /corpora/own, GET and POST /corpora/:corpus/added, DELETE /corpora/:corpus/added/:address: its owner alone. */
+  getOwnCorpora: "eu.leksis.corpus.getOwnCorpora",
+  getAddedSentences: "eu.leksis.corpus.getAddedSentences",
+  addSentence: "eu.leksis.corpus.addSentence",
+  removeSentence: "eu.leksis.corpus.removeSentence",
   /** GET /corpora/:corpus/sentences/:address/comments with the hidden ones, and PUT /corpora/:corpus/comments/hidden: the same. */
   getComments: "eu.leksis.corpus.getComments",
   hideComment: "eu.leksis.corpus.hideComment",

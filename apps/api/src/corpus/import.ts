@@ -10,6 +10,7 @@
 
 import { aql, type Database } from "arangojs";
 import {
+  ADDED_AFTER,
   neededIn,
   type CorpusDoc,
   type EditionDoc,
@@ -20,7 +21,7 @@ import {
   type TranslationEdge,
 } from "@leksis/types";
 import { reseedUnplayed, summarize } from "../learning/masks";
-import { settleCorpus } from "../contributions/settle";
+import { change, recount, settleCorpus } from "../contributions/settle";
 import type { Filed } from "../contributions/consensus";
 import type { LoadedCorpus } from "./format";
 import { editionKey, segmentKey, textHash, translationKey } from "./keys";
@@ -295,7 +296,7 @@ export async function writeCorpus(
     const cur = await retried(() => db.query(aql`
       LET people = (FOR v IN sentenceVersions FILTER v.corpus == ${m.id} AND v.language == ${tag} RETURN v.address)
       FOR s IN segments
-        FILTER s.origin.corpus == ${m.id} AND s.language == ${tag} AND s.origin.address NOT IN people
+        FILTER s.origin.corpus == ${m.id} AND s.language == ${tag} AND s.origin.address NOT IN people AND s.origin.address <= ${ADDED_AFTER}
         LET want = POSITION(${keys}, s._key)
         FILTER s.current != want
         UPDATE s WITH { current: want } IN segments
@@ -303,7 +304,7 @@ export async function writeCorpus(
     for (const v of await cur.all()) if (v === false) result.segmentsArchived++;
     await retried(() => db.query(aql`
       LET old = DOCUMENT("editions", ${plan.edition._key})
-      LET kept = (FOR a IN ATTRIBUTES(old.rows || {}) FILTER old.rows[a].contributed == true RETURN a)
+      LET kept = (FOR a IN ATTRIBUTES(old.rows || {}) FILTER old.rows[a].contributed == true OR TO_NUMBER(a) > ${ADDED_AFTER} RETURN a)
       INSERT MERGE(${plan.edition}, { rows: MERGE(${plan.edition.rows}, ZIP(kept, (FOR a IN kept RETURN old.rows[a]))) },
         old.addedBy == null ? {} : { addedBy: old.addedBy, addedAt: old.addedAt })
         INTO editions OPTIONS { overwriteMode: "replace" }`));
@@ -331,5 +332,12 @@ export async function writeCorpus(
       RETURN NEW.current`));
   for (const v of await arch.all()) if (v === false) result.edgesArchived++;
   result.contributed = await settleCorpus(db, m.id, filedLines(c));
+  // The files say nothing of the sentences their owner added in the app: every language is counted again with them.
+  const added = await db.query(aql`
+    FOR s IN segments FILTER s.origin.corpus == ${m.id} AND s.language == ${m.sourceLanguage} AND s.origin.address > ${ADDED_AFTER} LIMIT 1 RETURN 1`);
+  if ((await added.all()).length) {
+    const all = await db.query(aql`FOR e IN editions FILTER e.corpus == ${m.id} RETURN e.language`);
+    for (const language of (await all.all()) as string[]) await change(db, (query) => recount(db, query, m.id, language, m.sourceLanguage));
+  }
   return result;
 }

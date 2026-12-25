@@ -16,6 +16,7 @@ import { ingestLanguage, ingestLanguageDelete } from "./ingest-language";
 import { ingestParadigm, ingestParadigmDelete } from "./ingest-paradigm";
 import { ingestRelation, ingestRelationDelete } from "./ingest-relation";
 import { ingestSource, ingestSourceDelete } from "./ingest-source";
+import { loadSpellings } from "../languages-spelling";
 import { logError } from "../log";
 
 // Jetstream consumer (ADR-0003): the AppView indexes eu.leksis.* records from
@@ -160,6 +161,8 @@ export async function startJetstream(): Promise<void> {
   // Starting from now would skip all that was written while the API was stopped.
   for (;;) {
     try {
+      // Before the first record, which may change one.
+      await loadSpellings(db);
       cursor = await loadCursor();
       break;
     } catch (err) {

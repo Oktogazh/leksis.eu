@@ -35,6 +35,11 @@
             },
             "description": "On-screen keyboards to write this language with, the preferred one first. Applications that ask for text in this language show the first."
           },
+          "spelling": {
+            "type": "ref",
+            "ref": "#spelling",
+            "description": "What no text shows of how this language is written, for applications that cut words into letters. Optional; when present it says everything: an empty object is a language where every character is a letter."
+          },
           "createdAt": {
             "type": "string",
             "format": "datetime",
@@ -283,6 +288,26 @@
           "type": "string",
           "maxLength": 2048,
           "description": "Optional URL the reference links to."
+        }
+      }
+    },
+    "spelling": {
+      "type": "object",
+      "description": "The letters written with several characters, and the use of capitals.",
+      "properties": {
+        "letters": {
+          "type": "array",
+          "maxLength": 64,
+          "items": {
+            "type": "string",
+            "maxLength": 80,
+            "maxGraphemes": 8
+          },
+          "description": "The letters of the alphabet written with several characters, in lowercase (Breton ch and c'h), each once. Only letters and apostrophes; every kind of apostrophe is the same one."
+        },
+        "capitalNouns": {
+          "type": "boolean",
+          "description": "Every noun takes a capital, as in German, so a capital does not show a name."
         }
       }
     },

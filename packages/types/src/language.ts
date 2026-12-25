@@ -3,6 +3,7 @@
 // these shapes, and the ArangoDB `languages` collection move together.
 
 import type { Grammar } from "./grammar.js";
+import type { Spelling } from "./spelling.js";
 
 /** AT Proto collection NSID for language records. */
 export const LEKSIS_LANGUAGE_COLLECTION = "eu.leksis.language";
@@ -68,6 +69,8 @@ export interface LeksisLanguageRecord {
   grammar?: Grammar;
   /** On-screen keyboards for this language, the preferred one first (ADR-0022 §14). */
   keyboards?: LanguageKeyboard[];
+  /** What no text shows of its spelling, for the gaps of the exercises (ADR-0037). */
+  spelling?: Spelling;
   createdAt: string;
 }
 

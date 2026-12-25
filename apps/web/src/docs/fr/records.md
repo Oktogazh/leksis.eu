@@ -5,7 +5,7 @@ sur celui de Leksis. Leksis lit toutes ces fiches et montre le dictionnaire qu�
 
 | Fiche | Ce qu’elle contient |
 |---|---|
-| Langue | ses noms, sa [grammaire](/docs/grammar), ses [claviers](/docs/keyboards) |
+| Langue | ses noms, sa [grammaire](/docs/grammar), ses [claviers](/docs/keyboards), [ce qu’est une lettre](/docs/letters) |
 | Entrée | [un mot](/docs/entries) : graphies, définitions, formes |
 | Paradigme | [les tableaux de flexion](/docs/inflection) d’une sorte de mots |
 | Relation, parenté | [un lien](/docs/relations) entre deux mots |

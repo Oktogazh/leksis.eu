@@ -12,6 +12,7 @@ import { comparer } from "@leksis/glicko";
 import {
   checkGap,
   chooseGap,
+  declareSpelling,
   LEARNER_SESSION_HEADER,
   learnerTarget,
   LEARNING_SETTINGS,
@@ -36,6 +37,7 @@ import {
   type ProgressResponse,
   type Rating,
   type RatingHistoryResponse,
+  type Spelling,
 } from "@leksis/types";
 import { HttpError, OfflineError } from "./http-error";
 import { clearLearnerOwner, removeLearner, learnerKey, learnerOwner, setLearnerOwner } from "./learner-owner";
@@ -91,11 +93,13 @@ export interface LocalState {
   ownKeyboards: string[];
   /** Contests earned by correct answers and not spent yet (docs: "Saying what is wrong"). */
   contests: number;
+  /** What each language's record last said of its spelling, for the rounds played offline. */
+  spellings: Record<string, Spelling>;
   /** Done logged out, and taken by an account that may turn out to have its own progress (`decideLearner`). */
   undecided?: true;
 }
 
-export const empty = (): LocalState => ({ secret: null, learner: null, queue: [], reserve: {}, ratings: {}, me: null, study: null, hint: null, keyboard: true, ownKeyboards: [], contests: 0 });
+export const empty = (): LocalState => ({ secret: null, learner: null, queue: [], reserve: {}, ratings: {}, me: null, study: null, hint: null, keyboard: true, ownKeyboards: [], contests: 0, spellings: {} });
 
 let S: LocalState = load();
 function load(): LocalState {
@@ -107,6 +111,7 @@ function load(): LocalState {
     for (const [lang, rounds] of Object.entries(s.reserve ?? {})) {
       reserve[lang] = (rounds ?? []).filter((r) => typeof r?.key === "string" && Array.isArray(r?.masks) && typeof r?.isNew === "boolean");
     }
+    for (const [language, spelling] of Object.entries(s.spellings)) declareSpelling(language, spelling);
     return { ...s, reserve };
   } catch {
     return empty();
@@ -157,8 +162,8 @@ export function decideLearner(hasProgress: boolean): void {
   const did = learnerOwner();
   if (hasProgress && did) {
     removeLearner(did);
-    const { study, hint, keyboard, ownKeyboards } = S;
-    S = { ...empty(), study, hint, keyboard, ownKeyboards };
+    const { study, hint, keyboard, ownKeyboards, spellings } = S;
+    S = { ...empty(), study, hint, keyboard, ownKeyboards, spellings };
     // Answers to calls made with the former session are about nobody here.
     dropped++;
   } else S = kept;
@@ -356,6 +361,7 @@ function prepare(next: NextItemResponse, hintLanguage: string | null): Round {
   const text = exercise?.text ?? item.text;
   const masks = exercise?.masks ?? [];
   const target = learnerTarget(next.learner.rating.r);
+  if (next.spelling) declareSpelling(item.language, next.spelling);
   // An API older than this page (a deploy in progress) does not say which masks were played lately.
   const pick = chooseGap({ text, language: item.language, difficulty: item.difficulty }, masks, target, next.lately ?? []);
   const isNew = !!pick && "gap" in pick;
@@ -381,7 +387,11 @@ async function fetchRound({ language, course }: RoundSource, hints: readonly str
     q.set("hint", hint);
     q.set("hintElse", others.join(","));
   }
-  return roundFrom(() => http<NextItemResponse>("GET", `/learn/next?${q}`), hint);
+  return roundFrom(async () => {
+    const next = await http<NextItemResponse>("GET", `/learn/next?${q}`);
+    if (next.spelling) S = { ...S, spellings: { ...S.spellings, [next.item.language]: next.spelling } };
+    return next;
+  }, hint);
 }
 
 /** A playable round, from what `draw` gives. An item too short to mask is skipped: a few draws are tried. */

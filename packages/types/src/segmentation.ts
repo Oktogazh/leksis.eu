@@ -12,7 +12,7 @@
 
 import { graphemes } from "./graphemes.js";
 import { LEARNING_SETTINGS, type MaskKind } from "./learning.js";
-import { spellingOf } from "./spelling.js";
+import { plainLetter, spellingOf } from "./spelling.js";
 
 /** A run of letters between spaces and punctuation, as grapheme indices [start, end). */
 export interface WordRun {
@@ -32,7 +32,6 @@ export interface WordRun {
  */
 const LETTER = /^(?![\u02BB\u02BC])[\p{L}\p{Mc}][\p{L}\p{M}\u200C\u200D]*$/u;
 const DIGIT = /\p{N}/u;
-const APOSTROPHES = /[’‘ʻʼ]/g;
 
 /**
  * A first letter of the scripts written without spaces between words: the East Asian ones, and those Unicode's
@@ -53,7 +52,7 @@ interface Letter {
 function letterReader(g: readonly string[], language: string): (i: number) => Letter | null {
   const long = (spellingOf(language).letters ?? []).map((l) => ({ l, size: graphemes(l).length })).sort((a, b) => b.size - a.size);
   return (i) => {
-    const size = long.find(({ l, size }) => g.slice(i, i + size).join("").replace(APOSTROPHES, "'").toLowerCase() === l)?.size;
+    const size = long.find(({ l, size }) => plainLetter(g.slice(i, i + size).join("")) === l)?.size;
     if (size) return { start: i, end: i + size };
     return LETTER.test(g[i] ?? "") ? { start: i, end: i + 1 } : null;
   };

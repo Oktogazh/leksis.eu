@@ -35,6 +35,7 @@
     "reasonSource": "Describing a work publishes a record every citation of it will render from. Connect an account to describe it.",
     "reasonGrammar": "A language's grammar is declared in a record you author. Connect an account to edit it.",
     "reasonKeyboards": "A language's keyboards are part of its record, which you publish under your name. Connect an account to edit them.",
+    "reasonSpelling": "What a letter is in a language is part of its record, which you publish under your name. Connect an account to edit it.",
     "reasonTranslate": "A translation is an assertion you publish and stand behind. Connect an account to add or correct one.",
     "reasonCognate": "A cognate is an assertion you publish and stand behind. Connect an account to add one.",
     "errors": {
@@ -177,6 +178,24 @@
     "leave": "Your changes are not published.",
     "leaveConfirm": "Close without publishing",
     "stay": "Keep editing"
+  },
+  "spelling": {
+    "card": "Say what a letter is",
+    "cardHint": "Letters written with several characters, like Breton c'h. The exercises never cut them.",
+    "title": "What a letter is: {{language}}",
+    "intro": "What the exercises cannot see in a text. Publishing writes a new version of the language's record on your own PDS; the rest of the record is kept.",
+    "letters": "Letters written with several characters",
+    "lettersNote": "With a space between two letters, for example: ch c'h. Leave it empty if there are none.",
+    "capitals": "Every noun takes a capital",
+    "capitalsNote": "As in German. Elsewhere, a capital inside a sentence most often starts a name, and names are not hidden.",
+    "problem": {
+      "single": "“{{letter}}” is a single character: it is a letter already.",
+      "sign": "“{{letter}}” holds something else than letters and apostrophes.",
+      "long": "“{{letter}}” is too long for one letter.",
+      "twice": "“{{letter}}” is there twice.",
+      "tooMany": "{{n}} letters: {{max}} at most."
+    },
+    "stale": "Somebody changed this while you were editing. Copy what you want to keep, close this window and open it again to start from theirs."
   },
   "addLanguage": {
     "title": "Add a language",
@@ -1209,6 +1228,7 @@
       "records": "What a record is",
       "new-language": "Creating a language",
       "keyboards": "On-screen keyboards",
+      "letters": "What a letter is",
       "grammar": "Grammar and labels",
       "inflection": "Inflection tables",
       "entries": "Writing an entry",
@@ -2050,7 +2070,43 @@
     "versions": "Versions",
     "logIn": "Log in to see your courses.",
     "error": "Your courses could not be loaded: {{message}}",
-    "textsIn": "lessons in {{languages}}"
+    "textsIn": "lessons in {{languages}}",
+    "corpora": "Your corpora",
+    "addSentences": "Add sentences",
+    "seeCorpus": "See the corpus",
+    "corporaError": "Your corpora could not be loaded: {{message}}"
+  },
+  "addSentences": {
+    "title": "Add sentences",
+    "logIn": "Log in to add sentences to your corpus.",
+    "notYours": "Only the owner of a corpus can add sentences to it.",
+    "text": "Sentence in {{language}}",
+    "into": "Language of the translation",
+    "translation": "Translation in {{language}}",
+    "translationNote": "You can leave it empty: anyone can translate the sentence later.",
+    "page": "Page",
+    "pageNote": "Where the sentence comes from. Shown with the sentence, and kept for the next one.",
+    "send": "Add",
+    "sending": "Adding…",
+    "sent": "Added.",
+    "twice": "This corpus already has this sentence.",
+    "failed": "This did not work: {{message}}",
+    "problem": {
+      "empty": "Write a sentence first.",
+      "too-long": "This text is too long.",
+      "not-one-line": "A sentence is written on one line.",
+      "forbidden-characters": "This text has characters that cannot be shown."
+    },
+    "list": "Added here",
+    "count_one": "{{n}} sentence.",
+    "count_other": "{{n}} sentences.",
+    "last": "The last {{n}} are below.",
+    "remove": "Remove",
+    "removeLabel": "Remove “{{text}}”",
+    "removeConfirm": "Remove this sentence and its translations from the corpus?",
+    "kept": "Somebody has written or voted on this sentence: it stays.",
+    "about": "The sentences are in exercises and in Translate as soon as you add them. Importing the corpus again leaves them as they are.",
+    "more": "About corpora"
   },
   "activity": {
     "about": "What happens on Leksis, all together and without names. Counted once a night.",

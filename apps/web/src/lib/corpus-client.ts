@@ -3,7 +3,7 @@
 import type { Agent } from "@atproto/api";
 import {
   ACCOUNT_METHODS, CONTRIBUTIONS_LIMIT,
-  type CommentsResponse, type JudgeOrder, type JudgeResponse, type SentenceLanguagesResponse, type WorkResponse, type WriteResponse, type WrittenResponse, type ContributionsResponse, type ContributionStatus, type SentenceFilter, type SentenceResponse, type SentencesResponse, type SettleRequest,
+  type AddedSentencesResponse, type AddSentenceRequest, type AddSentenceResponse, type OwnCorporaResponse, type CommentsResponse, type JudgeOrder, type JudgeResponse, type SentenceLanguagesResponse, type WorkResponse, type WriteResponse, type WrittenResponse, type ContributionsResponse, type ContributionStatus, type SentenceFilter, type SentenceResponse, type SentencesResponse, type SettleRequest,
 } from "@leksis/types";
 import { asAccount } from "./account";
 import { HttpError, raw } from "./learn-client";
@@ -90,3 +90,11 @@ export const setClosed = (agent: Agent, corpus: string, closed: boolean): Promis
   asAccount(agent, ACCOUNT_METHODS.closeCorpus, "PUT", `/corpora/${encodeURIComponent(corpus)}/closed`, { closed });
 export const setCommentHidden = (agent: Agent, corpus: string, uri: string, hidden: boolean): Promise<unknown> =>
   asAccount(agent, ACCOUNT_METHODS.hideComment, "PUT", `/corpora/${encodeURIComponent(corpus)}/comments/hidden`, { uri, hidden });
+
+// ---- the sentences one adds to a corpus of one's own (ADR-0038)
+
+const addedPath = (corpus: string) => `/corpora/${encodeURIComponent(corpus)}/added`;
+export const fetchOwnCorpora = (agent: Agent): Promise<OwnCorporaResponse> => asAccount(agent, ACCOUNT_METHODS.getOwnCorpora, "GET", "/corpora/own");
+export const fetchAdded = (agent: Agent, corpus: string): Promise<AddedSentencesResponse> => asAccount(agent, ACCOUNT_METHODS.getAddedSentences, "GET", addedPath(corpus));
+export const addSentence = (agent: Agent, corpus: string, sentence: AddSentenceRequest): Promise<AddSentenceResponse> => asAccount(agent, ACCOUNT_METHODS.addSentence, "POST", addedPath(corpus), sentence);
+export const removeAdded = (agent: Agent, corpus: string, address: number): Promise<object> => asAccount(agent, ACCOUNT_METHODS.removeSentence, "DELETE", `${addedPath(corpus)}/${address}`);

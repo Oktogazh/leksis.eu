@@ -22,6 +22,7 @@ Ce code ne peut plus changer ensuite, faites donc attention :
 ## Et ensuite
 
 - [Ses claviers](/docs/keyboards), pour que l’on puisse l’écrire.
+- [Ce qu’est une lettre](/docs/letters), si elle en écrit certaines avec plusieurs caractères.
 - [Sa grammaire](/docs/grammar), avant d’écrire beaucoup de mots : elle dit comment s’y appellent un nom ou un verbe.
 - [Ses premiers mots](/docs/entries).
 

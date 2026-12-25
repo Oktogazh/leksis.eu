@@ -1,7 +1,8 @@
 # Plan: public by default, never disconnected, and what relevance means
 
-*25 December 2026. Status: **approved by Alan on 25 December**. Group A except A3 is released (v0.42.0), then A6, B and H
-(v0.43.0). The rest is not written. It follows Alan's feedback after v0.41.0.*
+*25 December 2026. Status: **approved by Alan on 25 December**. **Released** from v0.42.0 to
+v0.50.0: every group, A3, G3 and E4 included. Left: E2 is to be imported on the server by Alan, E3 waits for the rights holders.
+It follows Alan's feedback after v0.41.0.*
 
 Each slice leaves master deployable and is committed on Alan's word. A tag comes at the end of a group (A to H), after
 the testset pass and the local `docker compose build`.

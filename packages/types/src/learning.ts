@@ -5,6 +5,7 @@
 
 import type { CourseProgress, LearnerCourse } from "./lesson-progress.js";
 import type { LearnerProgress } from "./progress.js";
+import type { Spelling } from "./spelling.js";
 
 /** What an exercise is built on: a corpus segment, or a dictionary entry's headword (§15). */
 export type ItemKind = "segment" | "entry";
@@ -365,6 +366,8 @@ export interface NextItemResponse {
   learner: { rating: Rating; plays: number };
   /** The masks of the item this learner played lately: they are not relevant for them (`chooseGap`). */
   lately: string[];
+  /** What the gaps of its language follow today (`declareSpelling`). Absent from an API older than v0.50.0. */
+  spelling?: Spelling;
 }
 
 /** POST /learn/exercises body: create (or extend) the item's exercise document. */

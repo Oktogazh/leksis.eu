@@ -24,10 +24,11 @@
     "corpus-format": {
       "# The corpus format": "1bec3bfcdf",
       "## The directory": "f1d1f683d4",
-      "## `manifest.json`": "515528809f",
+      "## `manifest.json`": "b93af22838",
       "## `<tag>.jsonl`": "5a74105837",
       "## Validation": "b5387aac43",
-      "## What the importer writes": "5fd23d5037"
+      "## What the importer writes": "5fd23d5037",
+      "## Adding sentences in the app": "2b71be6598"
     },
     "courses": {
       "# Learning with a course": "d4528d095e",
@@ -64,7 +65,7 @@
     },
     "gaps": {
       "# How a gap is made": "0e1ca09db4",
-      "## Characters and words": "f405a25be2",
+      "## Characters and words": "c35bf370c5",
       "## Drawing a gap": "fd079adb7b",
       "## How a gap is shown": "58ee480e33"
     },
@@ -105,8 +106,14 @@
       "## Links between lessons": "ac6629b942",
       "## What is removed from a text": "fb3faebe71"
     },
+    "letters": {
+      "# What a letter is": "cc1c3ad945",
+      "## Letters written with several characters": "c8ccd8b0be",
+      "## Capitals": "aa44c66a22",
+      "## What changes": "860e7ae9ea"
+    },
     "lexicons": {
-      "# Records and lexicons": "d4916a96ea",
+      "# Records and lexicons": "bdac57067a",
       "## Rules worth knowing": "1e0ae6e4f0"
     },
     "media": {
@@ -118,7 +125,7 @@
       "# Creating a language": "c08535f025",
       "## Its tag": "bec9f07a90",
       "## Its names": "e982441d28",
-      "## What next": "5907b25164"
+      "## What next": "6ea87887b9"
     },
     "next-exercise": {
       "# Which exercise comes next": "4249366ce7",
@@ -169,7 +176,7 @@
       "## How long it takes to find your level": "b5ccee3bb2"
     },
     "records": {
-      "# What a record is": "ec787774e4",
+      "# What a record is": "f4e459b426",
       "## Nobody owns a word": "022a7bb86b",
       "## Withdrawing, or deleting": "ff10edf074"
     },

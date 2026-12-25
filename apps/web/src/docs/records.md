@@ -5,7 +5,7 @@ that of Leksis. Leksis reads all these records and shows the dictionary they mak
 
 | Record | What it holds |
 |---|---|
-| Language | its names, its [grammar](/docs/grammar), its [keyboards](/docs/keyboards) |
+| Language | its names, its [grammar](/docs/grammar), its [keyboards](/docs/keyboards), [what a letter is](/docs/letters) |
 | Entry | [a word](/docs/entries): spellings, definitions, forms |
 | Paradigm | [the inflection tables](/docs/inflection) of one kind of word |
 | Relation, cognate | [a link](/docs/relations) between two words |

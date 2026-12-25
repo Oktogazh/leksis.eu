@@ -553,3 +553,48 @@ export interface HideCommentRequest {
   uri: string;
   hidden: boolean;
 }
+
+// ---- sentences a corpus's owner adds in the app (ADR-0038)
+
+/** Their addresses come after this one, which no file may reach: an import never meets them. */
+export const ADDED_AFTER = 1_000_000;
+/** The longest name of a page, in characters. */
+export const PAGE_MAX_LENGTH = 100;
+
+/** One of the corpora an account owns, in answer to GET /corpora/own. */
+export interface OwnCorpus {
+  key: string;
+  title: string;
+  sourceLanguage: string;
+  languages: string[];
+}
+export interface OwnCorporaResponse {
+  corpora: OwnCorpus[];
+}
+
+/** POST /corpora/:corpus/added */
+export interface AddSentenceRequest {
+  text: string;
+  /** By language, other than the corpus's own. */
+  translations?: Record<string, string>;
+  /** Where it comes from: a page, a verse. */
+  page?: string;
+}
+export interface AddSentenceResponse {
+  address: number;
+}
+export interface AddedSentence {
+  address: number;
+  text: string;
+  page: string | null;
+  translations: Record<string, string>;
+  /** Nobody else wrote or voted on it: it can still be taken out. */
+  removable: boolean;
+}
+/** GET /corpora/:corpus/added, the last added first. */
+export interface AddedSentencesResponse {
+  corpus: OwnCorpus;
+  sentences: AddedSentence[];
+  /** Of all those added, not only the ones listed. */
+  total: number;
+}

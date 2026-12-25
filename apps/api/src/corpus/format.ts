@@ -7,6 +7,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
+  ADDED_AFTER,
   CORPUS_FORMAT_VERSION,
   isValidLanguageTag,
   normalizeLanguageTag,
@@ -48,6 +49,7 @@ export function manifestErrors(m: unknown): string[] {
   }
   const n = m.addresses;
   if (typeof n !== "number" || !Number.isInteger(n) || n < 1) e.push("manifest.addresses: positive integer");
+  else if (n > ADDED_AFTER) e.push(`manifest.addresses: ${ADDED_AFTER} at most, those after it are for sentences added in the app`);
   if (m.description !== undefined) {
     const d = m.description;
     if (

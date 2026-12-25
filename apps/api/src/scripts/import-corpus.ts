@@ -23,6 +23,7 @@ import { FLORES_ADAPTER, loadFlores } from "../corpus/flores";
 import { loadCorpusDir, manifestErrors, validateCorpus, type LoadedCorpus } from "../corpus/format";
 import { AddressHeld, keyIndex, planLanguage, writeCorpus } from "../corpus/import";
 import { admitUploader } from "../corpus/uploaders";
+import { loadSpellings } from "../languages-spelling";
 import { endOnError } from "../log";
 
 endOnError("corpus import failed");
@@ -113,6 +114,7 @@ const db = new Database({
   databaseName: dbName,
   auth: { username: process.env.ARANGO_USER ?? "root", password: process.env.ARANGO_PASSWORD ?? "" },
 });
+await loadSpellings(db);
 const result = await writeCorpus(db, corpus, ctx, (m) => console.log(m)).catch((e: Error) => (e instanceof AddressHeld ? fail(e.message) : Promise.reject(e)));
 console.log(
   `done: ${result.segmentsCreated} segments created, ${result.segmentsArchived} archived; ` +

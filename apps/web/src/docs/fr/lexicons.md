@@ -8,7 +8,7 @@ Un **lexique** est le schéma d’une sorte de fiche. Ceux de Leksis sont dans l
 
 | Lexique | Clé | Ce qu’il contient |
 |---|---|---|
-| `eu.leksis.language` | le code | noms, grammaire et claviers d’une langue |
+| `eu.leksis.language` | le code | noms, grammaire, claviers et orthographe d’une langue |
 | `eu.leksis.entry` | générée | un mot |
 | `eu.leksis.paradigm` | selon ses catégories | tableaux de flexion et leurs règles |
 | `eu.leksis.relation` | générée | même sens, ou contraire, entre deux ensembles de sens |

@@ -9,7 +9,7 @@ import { Secp256k1Keypair } from "@atproto/crypto";
 import { createServiceJwt } from "@atproto/xrpc-server";
 import {
   ACCOUNT_METHODS, commentRecord, LEKSIS_COMMENT_COLLECTION, LEKSIS_SEGMENT_COLLECTION, LEKSIS_SERVICE_DID, LEKSIS_VOTE_COLLECTION, segmentRecord, voteKey, voteRecord,
-  type AccountMethod, type CommentsResponse, type ContributionsResponse, type CorpusLine, type CorpusManifest, type CorpusViewResponse, type EditionDoc, type InterfaceResponse,
+  type AccountMethod, type AddedSentencesResponse, type AddSentenceResponse, type OwnCorporaResponse, type CommentsResponse, type ContributionsResponse, type CorpusLine, type CorpusManifest, type CorpusViewResponse, type EditionDoc, type InterfaceResponse,
   type JudgeResponse, type SentenceLanguagesResponse, type SentenceResponse, type SentencesResponse, type SentenceRef, type VoteSide, type WorkResponse, type WriteResponse, type WrittenResponse,
 } from "@leksis/types";
 import { aql, Database } from "arangojs";
@@ -759,5 +759,69 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
     calls = 0;
     await assert.rejects(ingestContributionEvent(shaky(99, { errorNum: 1501 }, true), event("bad"), waits));
     assert.equal(calls, 3);
+  });
+
+  await t.test("sentences its owner adds in the app: numbered apart, counted, played, and left alone by an import", async () => {
+    const own = (over: string[] = []): LoadedCorpus => ({
+      manifest: manifest("add", ["en", "fr"]),
+      lines: new Map([["en", lines(["A cat.", "A cow.", ...over])], ["fr", lines(["Un chat."], "en")]]),
+    });
+    await load(own());
+    const ask = async <T>(who: string, method: AccountMethod, verb: string, path: string, body?: unknown): Promise<{ status: number; json: T }> => {
+      const r = await app.request(path, { method: verb, headers: { "content-type": "application/json", authorization: await word(who, method) }, ...(body !== undefined && { body: JSON.stringify(body) }) });
+      return { status: r.status, json: (await r.json()) as T };
+    };
+    const add = (body: unknown, who = OWNER, corpus = "add") => ask<AddSentenceResponse>(who, ACCOUNT_METHODS.addSentence, "POST", `/corpora/${corpus}/added`, body);
+    const listed = async () => (await ask<AddedSentencesResponse>(OWNER, ACCOUNT_METHODS.getAddedSentences, "GET", "/corpora/add/added")).json;
+    const counts = async (language: string) => (await edition(language, "add")).counts;
+    // A service of its own: which corpora are played is kept for a minute.
+    const fresh = new LearningService(db);
+    const played = async () => (await fresh.next(learner, "qtq", "en"))?.hint?.text ?? null;
+
+    const { corpora } = (await ask<OwnCorporaResponse>(OWNER, ACCOUNT_METHODS.getOwnCorpora, "GET", "/corpora/own")).json;
+    assert.deepEqual(corpora.map((c) => c.key), ["add", "inv"], "not the app's own texts");
+    assert.deepEqual((await ask<OwnCorporaResponse>(ANA, ACCOUNT_METHODS.getOwnCorpora, "GET", "/corpora/own")).json, { corpora: [] });
+    assert.equal((await add({ text: "Mine." }, ANA)).status, 403);
+    assert.equal((await add({ text: "Mine." }, OWNER, "leksis-interface")).status, 403);
+    for (const bad of [{}, { text: " " }, { text: "a\nb" }, { text: "x", translations: { en: "x" } }, { text: "x", translations: { fr: "" } }, { text: "x", translations: { "not a tag": "x" } }, { text: "x", page: 3 }, { text: "x", page: "p".repeat(101) }])
+      assert.equal((await add(bad)).status, 400, JSON.stringify(bad));
+    assert.equal((await add({ text: "A cat." })).status, 409);
+    assert.deepEqual(await counts("en"), { translated: 2, toVerify: 0, toTranslate: 0 }, "nothing was written");
+
+    const first = await add({ text: " A dog. ", translations: { fr: "Un chien.", qtq: "Kiki." }, page: "p. 12" });
+    assert.deepEqual([first.status, first.json.address], [201, 1_000_001]);
+    assert.equal((await add({ text: "A hen." })).json.address, 1_000_002);
+    assert.deepEqual(await listed(), {
+      corpus: { key: "add", title: "add", sourceLanguage: "en", languages: ["en", "fr", "qtq"] }, total: 2,
+      sentences: [{ address: 1_000_002, text: "A hen.", page: null, translations: {}, removable: true }, { address: 1_000_001, text: "A dog.", page: "p. 12", translations: { fr: "Un chien.", qtq: "Kiki." }, removable: true }],
+    });
+    const after = async () => [await counts("en"), await counts("fr"), await counts("qtq")];
+    const expected = [{ translated: 4, toVerify: 0, toTranslate: 0 }, { translated: 2, toVerify: 0, toTranslate: 2 }, { translated: 1, toVerify: 0, toTranslate: 3 }];
+    assert.deepEqual(await after(), expected);
+    const shown = await sentence("fr", 1_000_001, "", "add");
+    assert.deepEqual([shown.text, shown.source?.text, shown.label], ["Un chien.", "A dog.", "p. 12"]);
+    assert.equal(await played(), "A dog.", "played, with its translation");
+
+    // The same files again, then one sentence more.
+    await load(own());
+    assert.deepEqual(await after(), expected);
+    await load(own(["A pig."]));
+    assert.deepEqual(await counts("en"), { translated: 5, toVerify: 0, toTranslate: 0 });
+    assert.equal((await listed()).total, 2);
+    await load(own());
+
+    // Anybody may translate one, which then stays.
+    const uri = await write(ANA, "fr", "Une poule.", ref("add", 1_000_002, "en", "A hen."));
+    assert.equal((await status(uri)).state, "indexed");
+    const out = (address: number, who = OWNER) => ask(who, ACCOUNT_METHODS.removeSentence, "DELETE", `/corpora/add/added/${address}`).then((r) => r.status);
+    assert.deepEqual([await out(1), await out(1_000_002), await out(1_000_001, ANA), await out(1_000_009)], [404, 409, 403, 404]);
+    await load(own());
+    assert.equal((await sentence("fr", 1_000_002, "", "add")).text, "Une poule.");
+
+    assert.equal(await out(1_000_001), 200);
+    assert.deepEqual((await listed()).sentences.map((s) => s.address), [1_000_002]);
+    assert.deepEqual(await after(), [{ translated: 3, toVerify: 0, toTranslate: 0 }, { translated: 1, toVerify: 1, toTranslate: 1 }, { translated: 0, toVerify: 0, toTranslate: 3 }]);
+    assert.equal(await played(), null);
+    assert.equal((await add({ text: "A dog." })).json.address, 1_000_003, "never the address of another");
   });
 });

@@ -2020,3 +2020,55 @@
 {"address":2188,"text":"{{count}} results","label":"docs.found_two","tags":["plural:two"]}
 {"address":2189,"text":"{{count}} results","label":"docs.found_few","tags":["plural:few"]}
 {"address":2190,"text":"{{count}} results","label":"docs.found_many","tags":["plural:many"]}
+{"address":2191,"text":"What a letter is in a language is part of its record, which you publish under your name. Connect an account to edit it.","label":"auth.reasonSpelling"}
+{"address":2192,"text":"Say what a letter is","label":"spelling.card"}
+{"address":2193,"text":"Letters written with several characters, like Breton c'h. The exercises never cut them.","label":"spelling.cardHint"}
+{"address":2194,"text":"What a letter is: {{language}}","label":"spelling.title"}
+{"address":2195,"text":"What the exercises cannot see in a text. Publishing writes a new version of the language's record on your own PDS; the rest of the record is kept.","label":"spelling.intro"}
+{"address":2196,"text":"Letters written with several characters","label":"spelling.letters"}
+{"address":2197,"text":"With a space between two letters, for example: ch c'h. Leave it empty if there are none.","label":"spelling.lettersNote"}
+{"address":2198,"text":"Every noun takes a capital","label":"spelling.capitals"}
+{"address":2199,"text":"As in German. Elsewhere, a capital inside a sentence most often starts a name, and names are not hidden.","label":"spelling.capitalsNote"}
+{"address":2200,"text":"“{{letter}}” is a single character: it is a letter already.","label":"spelling.problem.single"}
+{"address":2201,"text":"“{{letter}}” holds something else than letters and apostrophes.","label":"spelling.problem.sign"}
+{"address":2202,"text":"“{{letter}}” is too long for one letter.","label":"spelling.problem.long"}
+{"address":2203,"text":"“{{letter}}” is there twice.","label":"spelling.problem.twice"}
+{"address":2204,"text":"{{n}} letters: {{max}} at most.","label":"spelling.problem.tooMany"}
+{"address":2205,"text":"Somebody changed this while you were editing. Copy what you want to keep, close this window and open it again to start from theirs.","label":"spelling.stale"}
+{"address":2206,"text":"What a letter is","label":"docs.titles.letters"}
+{"address":2207,"text":"Your corpora","label":"teach.corpora"}
+{"address":2208,"text":"Add sentences","label":"teach.addSentences"}
+{"address":2209,"text":"See the corpus","label":"teach.seeCorpus"}
+{"address":2210,"text":"Your corpora could not be loaded: {{message}}","label":"teach.corporaError"}
+{"address":2211,"text":"Add sentences","label":"addSentences.title"}
+{"address":2212,"text":"Log in to add sentences to your corpus.","label":"addSentences.logIn"}
+{"address":2213,"text":"Only the owner of a corpus can add sentences to it.","label":"addSentences.notYours"}
+{"address":2214,"text":"Sentence in {{language}}","label":"addSentences.text"}
+{"address":2215,"text":"Language of the translation","label":"addSentences.into"}
+{"address":2216,"text":"Translation in {{language}}","label":"addSentences.translation"}
+{"address":2217,"text":"You can leave it empty: anyone can translate the sentence later.","label":"addSentences.translationNote"}
+{"address":2218,"text":"Page","label":"addSentences.page"}
+{"address":2219,"text":"Where the sentence comes from. Shown with the sentence, and kept for the next one.","label":"addSentences.pageNote"}
+{"address":2220,"text":"Add","label":"addSentences.send"}
+{"address":2221,"text":"Adding…","label":"addSentences.sending"}
+{"address":2222,"text":"Added.","label":"addSentences.sent"}
+{"address":2223,"text":"This corpus already has this sentence.","label":"addSentences.twice"}
+{"address":2224,"text":"This did not work: {{message}}","label":"addSentences.failed"}
+{"address":2225,"text":"Write a sentence first.","label":"addSentences.problem.empty"}
+{"address":2226,"text":"This text is too long.","label":"addSentences.problem.too-long"}
+{"address":2227,"text":"A sentence is written on one line.","label":"addSentences.problem.not-one-line"}
+{"address":2228,"text":"This text has characters that cannot be shown.","label":"addSentences.problem.forbidden-characters"}
+{"address":2229,"text":"Added here","label":"addSentences.list"}
+{"address":2230,"text":"{{n}} sentence.","label":"addSentences.count_one"}
+{"address":2231,"text":"{{n}} sentences.","label":"addSentences.count_other"}
+{"address":2232,"text":"The last {{n}} are below.","label":"addSentences.last"}
+{"address":2233,"text":"Remove","label":"addSentences.remove"}
+{"address":2234,"text":"Remove “{{text}}”","label":"addSentences.removeLabel"}
+{"address":2235,"text":"Remove this sentence and its translations from the corpus?","label":"addSentences.removeConfirm"}
+{"address":2236,"text":"Somebody has written or voted on this sentence: it stays.","label":"addSentences.kept"}
+{"address":2237,"text":"The sentences are in exercises and in Translate as soon as you add them. Importing the corpus again leaves them as they are.","label":"addSentences.about"}
+{"address":2238,"text":"About corpora","label":"addSentences.more"}
+{"address":2239,"text":"{{n}} sentences.","label":"addSentences.count_zero","tags":["plural:zero"]}
+{"address":2240,"text":"{{n}} sentences.","label":"addSentences.count_two","tags":["plural:two"]}
+{"address":2241,"text":"{{n}} sentences.","label":"addSentences.count_few","tags":["plural:few"]}
+{"address":2242,"text":"{{n}} sentences.","label":"addSentences.count_many","tags":["plural:many"]}

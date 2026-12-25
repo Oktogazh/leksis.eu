@@ -1889,3 +1889,52 @@
 {"address":2185,"text":"Vos données","from":"en","sourceHash":"ee5ef73aae","state":"to-verify"}
 {"address":2186,"text":"Développeurs","from":"en","sourceHash":"6f79cf5c14","state":"to-verify"}
 {"address":2190,"text":"{{count}} résultats","from":"en","sourceHash":"b6c504e026","state":"to-verify"}
+{"address":2191,"text":"Ce qu’est une lettre dans une langue fait partie de sa fiche, que vous publiez sous votre nom. Connectez un compte pour le modifier.","from":"en","sourceHash":"cf702ec165","state":"to-verify"}
+{"address":2192,"text":"Dire ce qu’est une lettre","from":"en","sourceHash":"f2b30e4588","state":"to-verify"}
+{"address":2193,"text":"Les lettres écrites avec plusieurs caractères, comme le c’h breton. Les exercices ne les coupent jamais.","from":"en","sourceHash":"cc3563447e","state":"to-verify"}
+{"address":2194,"text":"Ce qu’est une lettre : {{language}}","from":"en","sourceHash":"599c31fbf3","state":"to-verify"}
+{"address":2195,"text":"Ce que les exercices ne peuvent pas voir dans un texte. Publier écrit une nouvelle version de la fiche de la langue sur votre propre PDS ; le reste de la fiche est gardé.","from":"en","sourceHash":"2b92398ad5","state":"to-verify"}
+{"address":2196,"text":"Les lettres écrites avec plusieurs caractères","from":"en","sourceHash":"128f6c9481","state":"to-verify"}
+{"address":2197,"text":"Avec une espace entre deux lettres, par exemple : ch c’h. Laissez vide s’il n’y en a pas.","from":"en","sourceHash":"7f2755e7d6","state":"to-verify"}
+{"address":2198,"text":"Tous les noms prennent une majuscule","from":"en","sourceHash":"586b4e1a51","state":"to-verify"}
+{"address":2199,"text":"Comme en allemand. Ailleurs, une majuscule à l’intérieur d’une phrase commence le plus souvent un nom propre, et ils ne sont pas cachés.","from":"en","sourceHash":"6125c4c1e7","state":"to-verify"}
+{"address":2200,"text":"« {{letter}} » est un seul caractère : c’est déjà une lettre.","from":"en","sourceHash":"2bdd8fb18a","state":"to-verify"}
+{"address":2201,"text":"« {{letter}} » contient autre chose que des lettres et des apostrophes.","from":"en","sourceHash":"8f6ed22543","state":"to-verify"}
+{"address":2202,"text":"« {{letter}} » est trop long pour une seule lettre.","from":"en","sourceHash":"6e513360fb","state":"to-verify"}
+{"address":2203,"text":"« {{letter}} » y est deux fois.","from":"en","sourceHash":"492c560e14","state":"to-verify"}
+{"address":2204,"text":"{{n}} lettres : {{max}} au plus.","from":"en","sourceHash":"af7662e088","state":"to-verify"}
+{"address":2205,"text":"Quelqu’un a changé cela pendant que vous écriviez. Copiez ce que vous voulez garder, fermez cette fenêtre et rouvrez-la pour partir de sa version.","from":"en","sourceHash":"c3d12335b3","state":"to-verify"}
+{"address":2206,"text":"Ce qu’est une lettre","from":"en","sourceHash":"528461e37d","state":"to-verify"}
+{"address":2207,"text":"Vos corpus","from":"en","sourceHash":"01df1f49c0","state":"to-verify"}
+{"address":2208,"text":"Ajouter des phrases","from":"en","sourceHash":"67f612b421","state":"to-verify"}
+{"address":2209,"text":"Voir le corpus","from":"en","sourceHash":"79c2f248f5","state":"to-verify"}
+{"address":2210,"text":"Vos corpus n’ont pas pu être chargés : {{message}}","from":"en","sourceHash":"38725ec11c","state":"to-verify"}
+{"address":2211,"text":"Ajouter des phrases","from":"en","sourceHash":"67f612b421","state":"to-verify"}
+{"address":2212,"text":"Connectez-vous pour ajouter des phrases à votre corpus.","from":"en","sourceHash":"7a714248fd","state":"to-verify"}
+{"address":2213,"text":"Seul le propriétaire d’un corpus peut y ajouter des phrases.","from":"en","sourceHash":"2763ad87bc","state":"to-verify"}
+{"address":2214,"text":"Phrase en {{language}}","from":"en","sourceHash":"acd81c1ef6","state":"to-verify"}
+{"address":2215,"text":"Langue de la traduction","from":"en","sourceHash":"4a96a5d1bb","state":"to-verify"}
+{"address":2216,"text":"Traduction en {{language}}","from":"en","sourceHash":"cd94dd7f41","state":"to-verify"}
+{"address":2217,"text":"Vous pouvez la laisser vide : tout le monde pourra traduire la phrase plus tard.","from":"en","sourceHash":"6efc93bdd9","state":"to-verify"}
+{"address":2218,"text":"Page","from":"en","sourceHash":"0a30a815d6","state":"to-verify"}
+{"address":2219,"text":"D’où vient la phrase. Affichée avec la phrase, et gardée pour la suivante.","from":"en","sourceHash":"f292bc46d7","state":"to-verify"}
+{"address":2220,"text":"Ajouter","from":"en","sourceHash":"9fd728c66c","state":"to-verify"}
+{"address":2221,"text":"Ajout en cours…","from":"en","sourceHash":"c6de6f45c8","state":"to-verify"}
+{"address":2222,"text":"Ajoutée.","from":"en","sourceHash":"aa4a5187f8","state":"to-verify"}
+{"address":2223,"text":"Ce corpus a déjà cette phrase.","from":"en","sourceHash":"3261d4550b","state":"to-verify"}
+{"address":2224,"text":"Cela n’a pas fonctionné : {{message}}","from":"en","sourceHash":"051ff9d9e2","state":"to-verify"}
+{"address":2225,"text":"Écrivez d’abord une phrase.","from":"en","sourceHash":"26599ff088","state":"to-verify"}
+{"address":2226,"text":"Ce texte est trop long.","from":"en","sourceHash":"21dd6d4a40","state":"to-verify"}
+{"address":2227,"text":"Une phrase s’écrit sur une seule ligne.","from":"en","sourceHash":"9c6f894ccd","state":"to-verify"}
+{"address":2228,"text":"Ce texte a des caractères qui ne peuvent pas être affichés.","from":"en","sourceHash":"8f5faa5efc","state":"to-verify"}
+{"address":2229,"text":"Ajoutées ici","from":"en","sourceHash":"9851c5fac6","state":"to-verify"}
+{"address":2230,"text":"{{n}} phrase.","from":"en","sourceHash":"db0ad1871a","state":"to-verify"}
+{"address":2231,"text":"{{n}} phrases.","from":"en","sourceHash":"12456df8b2","state":"to-verify"}
+{"address":2232,"text":"Les {{n}} dernières sont ci-dessous.","from":"en","sourceHash":"66a359bd03","state":"to-verify"}
+{"address":2233,"text":"Retirer","from":"en","sourceHash":"c3812fc4ac","state":"to-verify"}
+{"address":2234,"text":"Retirer « {{text}} »","from":"en","sourceHash":"6b7edc0a60","state":"to-verify"}
+{"address":2235,"text":"Retirer cette phrase et ses traductions du corpus ?","from":"en","sourceHash":"b330f5aeb5","state":"to-verify"}
+{"address":2236,"text":"Quelqu’un a écrit ou voté sur cette phrase : elle reste.","from":"en","sourceHash":"997a41bbce","state":"to-verify"}
+{"address":2237,"text":"Les phrases sont dans les exercices et dans Traduire dès que vous les ajoutez. Une nouvelle importation du corpus les laisse telles quelles.","from":"en","sourceHash":"1f10635927","state":"to-verify"}
+{"address":2238,"text":"À propos des corpus","from":"en","sourceHash":"8b949f22f3","state":"to-verify"}
+{"address":2242,"text":"{{n}} phrases.","from":"en","sourceHash":"12456df8b2","state":"to-verify"}

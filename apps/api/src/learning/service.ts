@@ -24,6 +24,7 @@ import {
   normalizeLanguageTag,
   ownEntry,
   parseProgress,
+  spellingOf,
   type AttemptDoc,
   type AttemptRequest,
   type AttemptResponse,
@@ -350,6 +351,7 @@ export class LearningService {
       hint: await this.hint(item, hintLanguage),
       learner: { rating: st.rating, plays: st.plays },
       lately: latelyIn(draw, item),
+      spelling: spellingOf(item.language),
     };
   }
 

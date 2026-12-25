@@ -19,8 +19,8 @@ traits d’union, parenthèses et apostrophes compris. `peut-être` fait donc de
 trou (les nombres ne sont pas de la langue).
 
 Une seule apostrophe ne coupe pas : celle d’une **lettre écrite avec plusieurs caractères**, comme `c'h` en breton ou
-`o'` en ouzbek, quelle que soit la façon de la taper : `'`, `’`, `ʼ` ou `ʻ`. Aucun texte ne signale ces lettres : chaque
-langue concernée a donc sa propre liste (`packages/types/src/spelling.ts`).
+`o'` en ouzbek, quelle que soit la façon de la taper : `'`, `’`, `ʼ` ou `ʻ`. Aucun texte ne signale ces lettres :
+quelqu’un qui connaît la langue [dit donc lesquelles ce sont](/docs/letters).
 
 Certaines écritures ne mettent pas d’espace entre les mots : japonais, chinois, thaï, lao, khmer, birman… La ponctuation
 n’y sépare que les propositions, et rien dans le texte ne dit où un mot commence ou finit. Ces écritures sont

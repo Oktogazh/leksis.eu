@@ -1,17 +1,19 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { OwnCourse, OwnCoursesResponse, PublishedCourse } from "@leksis/types";
+import type { Agent } from "@atproto/api";
+import type { OwnCorpus, OwnCourse, OwnCoursesResponse, PublishedCourse } from "@leksis/types";
 import { useSession } from "../auth/SessionProvider";
 import { NotOpened, PRIMARY, SECONDARY } from "../components/editor/parts";
 import { Link } from "../components/Link";
 import { pickLanguage, pickText } from "../lib/course-client";
-import { errorText } from "../lib/data-texts";
+import { fetchOwnCorpora } from "../lib/corpus-client";
+import { dataText, errorText } from "../lib/data-texts";
 import { fetchOwnCourses } from "../lib/editor-client";
 import { useLanguageName } from "../lib/language-names";
 import { usePageTitle } from "../lib/page-title";
-import { docsPath, editPath, learnersPath, previewPath, startCoursePath, versionsPath } from "../lib/routes";
+import { addSentencesPath, corpusPath, docsPath, editPath, learnersPath, previewPath, startCoursePath, versionsPath } from "../lib/routes";
 
-/** The place of those who teach (plan of 25 December, H): one's own courses, and the way to start one. */
+/** The place of those who teach (plan of 25 December, H): one's own courses and corpora, and the way to start a course. */
 export function TeachPage() {
   const { t } = useTranslation();
   const { agent } = useSession();
@@ -56,12 +58,56 @@ export function TeachPage() {
         </section>
       )}
       {none && <p className="mt-5 text-content">{t("teach.none")}</p>}
+      {agent && <Corpora agent={agent} />}
       {own && !own.mayStart && <p className="mt-3 text-sm text-content-muted">{t("start.notAllowed")}</p>}
 
       <p className="mt-6 max-w-2xl text-sm text-content-muted">
         {t("teach.lede")} <Link href={docsPath("building-a-course")} className="text-primary hover:underline">{t("teach.how")}</Link>
       </p>
     </main>
+  );
+}
+
+/** The corpora one brought in: sentences are added there (ADR-0038). Nothing is said to those who have none. */
+function Corpora({ agent }: { agent: Agent }) {
+  const { t } = useTranslation();
+  const name = useLanguageName();
+  const [corpora, setCorpora] = useState<OwnCorpus[]>([]);
+  const [error, setError] = useState<Error | null>(null);
+  const load = useCallback(() => {
+    let stale = false;
+    setError(null);
+    fetchOwnCorpora(agent).then((r) => !stale && setCorpora(r.corpora), (err: Error) => !stale && setError(err));
+    return () => {
+      stale = true;
+    };
+  }, [agent]);
+  useEffect(load, [load]);
+  if (error) {
+    return (
+      <div role="alert" className="mt-6 space-y-3 text-content">
+        <p>{t("teach.corporaError", { message: errorText(error) })}</p>
+        <button type="button" onClick={load} className={SECONDARY}>{t("learn.retry")}</button>
+      </div>
+    );
+  }
+  if (!corpora.length) return null;
+  return (
+    <section aria-labelledby="own-corpora" className="mt-6">
+      <h2 id="own-corpora" className="text-xl font-semibold text-content">{t("teach.corpora")}</h2>
+      <ul className="mt-2 space-y-3">
+        {corpora.map((c) => (
+          <li key={c.key} className="rounded-2xl border bg-surface p-4">
+            <h3 className="break-words text-lg font-semibold text-content">{dataText(c.title)}</h3>
+            <p className="text-sm text-content-muted">{name(c.sourceLanguage)}</p>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <Link href={addSentencesPath(c.key)} className={PRIMARY}>{t("teach.addSentences")}<span className="sr-only"> {dataText(c.title)}</span></Link>
+              <Link href={corpusPath(c.key)} className={SECONDARY}>{t("teach.seeCorpus")}</Link>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

@@ -1,14 +1,17 @@
 import { aql } from "arangojs";
 import {
+  declareSpelling,
   grammarIssues,
   isValidGrammar,
   isValidKeyboards,
   isValidLanguageTag,
+  isValidSpelling,
   normalizeLanguageTag,
   RETIRED_GRAMMAR_KEYS,
   type Grammar,
   type GrammarInherent,
   type LanguageTranslation,
+  type Spelling,
 } from "@leksis/types";
 import { db } from "../db";
 import { grammarLabelRows, syncLanguageLabels, type DeclaredLabel } from "./labels";
@@ -77,6 +80,8 @@ interface LanguageDoc {
    * is likewise impossible in an indexed grammar.
    */
   inherent: GrammarInherent[];
+  /** What this version says of the spelling (ADR-0037), cached: the gaps are checked against it. */
+  spelling: Spelling | null;
   createdAt: string;
   indexedAt: string;
   current: boolean;
@@ -121,6 +126,7 @@ function parseRecord(record: unknown): {
   tag: string;
   translations: LanguageTranslation[];
   grammar: Grammar | null;
+  spelling: Spelling | null;
   createdAt: string;
 } | null {
   if (typeof record !== "object" || record === null) return null;
@@ -200,9 +206,15 @@ function parseRecord(record: unknown): {
     return null;
   }
 
+  // One nobody could follow would cut words wrongly in every exercise of the language.
+  if (r.spelling !== undefined && !isValidSpelling(r.spelling)) {
+    console.warn(`firehose: language "${tag}" rejected — its spelling is not well formed`);
+    return null;
+  }
+
   const createdAt =
     typeof r.createdAt === "string" ? r.createdAt : new Date().toISOString();
-  return { tag, translations, grammar, createdAt };
+  return { tag, translations, grammar, spelling: r.spelling ?? null, createdAt };
 }
 
 /**
@@ -244,6 +256,7 @@ export async function ingestLanguage(
     translations: parsed.translations,
     labels,
     inherent: parsed.grammar?.inherent ?? [],
+    spelling: parsed.spelling,
     createdAt: parsed.createdAt,
     indexedAt: new Date().toISOString(),
     current: true,
@@ -261,6 +274,7 @@ export async function ingestLanguage(
   // label joins the language's own list even before any entry uses it.
   await syncLocalLanguages(db, parsed.tag, parsed.translations);
   await syncLanguageLabels(db, parsed.tag, labels);
+  declareSpelling(parsed.tag, parsed.spelling);
   // Nothing recomputes the entries' `selectorKeys` here, deliberately: a
   // grammar edit would otherwise re-read every entry of the language on every
   // save. Each entry refreshes its own on its next republication, and whether a
@@ -315,6 +329,7 @@ export async function ingestLanguageDelete(recordURI: string): Promise<void> {
     recordURI: string;
     translations: LanguageTranslation[] | null;
     labels: DeclaredLabel[] | null;
+    spelling: Spelling | null;
   }>(aql`
     FOR l IN languages
       FILTER l.tag == ${tag}
@@ -324,10 +339,12 @@ export async function ingestLanguageDelete(recordURI: string): Promise<void> {
       RETURN {
         recordURI: NEW.recordURI,
         translations: NEW.translations,
-        labels: NEW.labels
+        labels: NEW.labels,
+        spelling: NEW.spelling
       }
   `);
   const promoted = await promotedCursor.next();
+  declareSpelling(tag, promoted?.spelling ?? null);
 
   if (promoted) {
     // The promoted version's own content, or nothing — never the deleted

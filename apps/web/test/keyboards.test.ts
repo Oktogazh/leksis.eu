@@ -354,6 +354,44 @@ for (const language of ["en", "fr"] as const) {
     assert.deepEqual([puts[0]!.record.translations, puts[0]!.record.keyboards], [[{ languageID: tag, translation: "new name" }], [{ rows: ["mine"] }]]);
   });
 
+  test(`${language}: what a letter is: each mistake said, published alone, never over somebody else's`, async () => {
+    records[current]!.spelling = { letters: ["dz"], later: 1 };
+    await open(`/dictionary/language/${tag}`, language);
+    await press(s("spelling.card"));
+    await wait();
+    const letters = () => box()!.querySelector<HTMLInputElement>("input:not([type=checkbox])")!;
+    const capitals = () => box()!.querySelector<HTMLInputElement>("input[type=checkbox]")!;
+    assert.deepEqual([letters().value, capitals().checked, button(s("grammar.publish"))!.disabled], ["dz", false, true]);
+    await write(letters(), "c dz DZ c-h");
+    for (const [problem, letter] of [["single", "c"], ["twice", "DZ"], ["sign", "c-h"]] as const) assert.ok(box()!.textContent!.includes(s(`spelling.problem.${problem}`, { letter })), problem);
+    await press(s("grammar.publish"));
+    assert.deepEqual([puts.length, doc().activeElement], [0, letters()]);
+    await escape();
+    assert.ok(box()!.textContent!.includes(s("keyboards.leave")));
+    await press(s("keyboards.stay"));
+
+    await write(letters(), " Dz  c’h ");
+    await page.act(async () => capitals().click());
+    records[current]!.spelling = { letters: ["theirs"] };
+    await press(s("grammar.publish"));
+    await wait();
+    assert.ok(box()!.textContent!.includes(s("spelling.stale")));
+    assert.equal(puts.length, 0);
+    records[current]!.spelling = { letters: ["dz"], later: 1 };
+    await press(s("grammar.publish"));
+    await wait();
+    assert.equal(box(), null);
+    const { createdAt: _, ...record } = puts[0]!.record;
+    const { createdAt: __, ...before } = RECORD();
+    assert.deepEqual(record, { ...before, spelling: { later: 1, letters: ["dz", "c’h"], capitalNouns: true } });
+
+    // The names, edited afterwards, keep it.
+    await names();
+    await write(nameIn(tag), "better");
+    await save();
+    assert.deepEqual(puts[1]!.record.spelling, record.spelling);
+  });
+
   /** The dialog of the names, and the field of one of them. */
   const names = async () => {
     await press(s("languagePage.editRecord"));

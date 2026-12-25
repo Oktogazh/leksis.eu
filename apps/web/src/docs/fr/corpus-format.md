@@ -47,7 +47,7 @@ sont dans `apps/api/src/corpus/` ; les corpus livrés avec Leksis, dans `apps/
 | `sourceLanguage` | oui | La langue à partir de laquelle les autres ont été traduites. Elle doit avoir un fichier. |
 | `purpose` | non | `learning` (par défaut) : les phrases sont jouées en exercices. `reference` : le corpus figure dans Extensions et se traduit comme les autres, mais n’est jamais joué. Le corpus de l’interface, qui contient les textes de l’application, en est un. |
 | `priority` | non | Un nombre entier à partir de 1. [Traduire](/translate) propose les phrases de ces corpus avant toutes les autres, 1 en premier, tant qu’il en reste à écrire ou à évaluer, quel que soit le niveau demandé. |
-| `addresses` | oui | La taille du corpus : chaque adresse est un nombre entier de 1 à ce nombre. |
+| `addresses` | oui | La taille du corpus : chaque adresse est un nombre entier de 1 à ce nombre, 1 000 000 au plus. |
 | `description` | non | La première et la dernière adresse des phrases qui donnent une idée du corpus. |
 | `difficultyBands` | non | Des plages nommées de difficulté de départ, sur l’échelle des [niveaux](/docs/rating). |
 | `plugin` | oui | L’[extension](/docs/plugins) à laquelle le corpus appartient : `id`, `title`, `summary`, `visibility` (`public` ou `private`), `price` (`null` ou un nombre, pour l’affichage seulement). |
@@ -110,3 +110,16 @@ la difficulté que les réponses lui ont donnée. Retirer une `difficulty` ne ch
 
 Une **édition** (un corpus dans une langue) permet de voir un corpus grandir langue par langue : la page du corpus
 montre, pour chaque langue, combien d’adresses sont traduites, à vérifier ou encore à traduire.
+
+## Ajouter des phrases dans l’application
+
+Le propriétaire d’un corpus peut y ajouter des phrases sans fichier : [Enseigner](/teach) montre ses corpus, chacun avec **Ajouter des
+phrases**. Une phrase, sa traduction si vous l’avez, la page d’où elle vient, puis Ajouter. Elle est aussitôt dans les exercices et dans
+[Traduire](/translate).
+
+- **Un import laisse ces phrases telles quelles.** Leurs adresses commencent à 1 000 001, qu’aucun fichier ne peut utiliser : les deux ne
+  se rencontrent jamais. La page est gardée dans `label`.
+- **Une phrase ajoutée par erreur peut être retirée**, tant que personne d’autre n’a écrit ou voté sur elle.
+- Pour les mettre dans les fichiers, retirez-les d’abord de la page : sinon le corpus les a deux fois.
+
+Les corpus qu’écrivent les leçons d’un cours n’y sont pas : leurs phrases se changent dans la leçon.

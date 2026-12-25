@@ -19,8 +19,8 @@ spaces, hyphens, parentheses and apostrophes alike. So `peut-être` is two words
 never masked (numbers are not language).
 
 One apostrophe does not cut: that of a **letter written with several characters**, such as Breton
-`c'h` or Uzbek `o'`, however it is typed: `'`, `’`, `ʼ` or `ʻ`. No text shows those letters, so each
-language has a list of its own (`packages/types/src/spelling.ts`).
+`c'h` or Uzbek `o'`, however it is typed: `'`, `’`, `ʼ` or `ʻ`. No text shows those letters, so
+somebody who knows the language [says which they are](/docs/letters).
 
 Some scripts write no space between their words: Japanese, Chinese, Thai, Lao, Khmer, Burmese…
 There, punctuation only separates clauses, and nothing in the text says where a word starts or ends.
