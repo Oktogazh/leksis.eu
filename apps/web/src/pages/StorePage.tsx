@@ -288,12 +288,7 @@ export function StorePage() {
               }}
               className="flex flex-col gap-3 rounded-2xl border bg-surface p-4 hover:border-primary"
             >
-              <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-lg font-semibold text-primary-fg" aria-hidden>
-                  {dataText(p.title).slice(0, 1)}
-                </span>
-                <h3 className="text-lg font-semibold text-content">{dataText(p.title)}</h3>
-              </div>
+              <h3 className="text-lg font-semibold text-content">{dataText(p.title)}</h3>
               <p className="flex-1 text-sm text-content-muted">{dataText(p.summary)}</p>
               {p.corpora.length > 0 && (
                 <p className="text-xs text-content-subtle">

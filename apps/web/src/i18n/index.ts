@@ -183,6 +183,7 @@ function show(tag: string): void {
   if (tag !== INTERFACE_SOURCE) install(tag);
   void i18n.changeLanguage(tag);
   document.documentElement.lang = tag;
+  document.documentElement.dir = i18n.dir(tag);
 }
 
 let api = "/api";

@@ -1,4 +1,5 @@
-import { BrowserOAuthClient, buildLoopbackClientId } from "@atproto/oauth-client-browser";
+import { BrowserOAuthClient, buildLoopbackClientId, type OAuthClientMetadataInput } from "@atproto/oauth-client-browser";
+import clientMetadata from "./client-metadata.json";
 
 // AT Protocol OAuth, entirely in the browser.
 //
@@ -64,16 +65,34 @@ function resolveClientId(): string {
   return `${window.location.origin}/client-metadata.json`;
 }
 
-// The client loads asynchronously (it fetches authorization-server metadata),
-// so memoise the promise and reuse the single instance everywhere.
+// Loading is asynchronous, so memoise the promise and reuse the single instance everywhere.
+// On the site itself, the metadata is the app's own copy of public/client-metadata.json (a test keeps
+// them the same): opening Leksis must not depend on one more request going through.
 let clientPromise: Promise<BrowserOAuthClient> | null = null;
 
 export function getOAuthClient(): Promise<BrowserOAuthClient> {
   if (!clientPromise) {
-    clientPromise = BrowserOAuthClient.load({
-      clientId: resolveClientId(),
-      handleResolver: HANDLE_RESOLVER,
-    });
+    const clientId = resolveClientId();
+    clientPromise =
+      clientId === clientMetadata.client_id
+        ? Promise.resolve(new BrowserOAuthClient({ clientMetadata: clientMetadata as OAuthClientMetadataInput, handleResolver: HANDLE_RESOLVER }))
+        : BrowserOAuthClient.load({ clientId, handleResolver: HANDLE_RESOLVER });
+    // A failure is not kept: the next call tries again.
+    clientPromise.catch(() => (clientPromise = null));
   }
   return clientPromise;
+}
+
+/**
+ * Starts over with a new client. A client opens the browser's database once: if that failed, or was cut, it
+ * reads no session ever again, and says that there is none.
+ */
+export function resetOAuthClient(): void {
+  const old = clientPromise;
+  clientPromise = null;
+  // Its way to close the database is a symbol that TypeScript's library does not know at our target.
+  const key = (Symbol as { asyncDispose?: symbol }).asyncDispose;
+  void old
+    ?.then((client) => key && (client as unknown as Record<symbol, (() => Promise<void>) | undefined>)[key]?.())
+    .catch(() => undefined);
 }

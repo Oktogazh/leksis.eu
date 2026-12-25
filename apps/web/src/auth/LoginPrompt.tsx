@@ -11,6 +11,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { SignInForm } from "../components/SignInForm";
 import { opener } from "../lib/focus-return";
+import { useSession } from "./SessionProvider";
 
 /*
  * "You need an account for that" — asked, not enforced by absence (ADR-0017).
@@ -42,6 +43,7 @@ const LoginPromptContext = createContext<LoginPromptValue | null>(null);
 
 export function LoginPromptProvider({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
+  const { status, reconnecting } = useSession();
   const [reason, setReason] = useState<string | null>(null);
   const open = reason !== null;
   /** What had focus when the prompt opened, so it can be given back. */
@@ -64,6 +66,12 @@ export function LoginPromptProvider({ children }: { children: ReactNode }) {
     // a dialog and landing at the top of the document has lost their place.
     returnFocusTo.current?.focus();
   }, []);
+
+  // The session that was being opened again did open. Before App's own effect, so that what they wrote is
+  // proposed to that account rather than sent to it.
+  useEffect(() => {
+    if (open && status === "connected") close();
+  }, [open, status, close]);
 
   useEffect(() => {
     if (!open) return;
@@ -96,6 +104,8 @@ export function LoginPromptProvider({ children }: { children: ReactNode }) {
             <p className="mt-1 text-sm text-content-muted">
               {reason !== "" ? reason : t("auth.promptDefault")}
             </p>
+
+            {reconnecting && <p role="status" className="mt-3 text-sm text-content-muted">{t("auth.reconnecting")}</p>}
 
             <SignInForm autoFocus />
 

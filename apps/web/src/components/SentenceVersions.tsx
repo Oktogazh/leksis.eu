@@ -51,7 +51,7 @@ function Yours({ note }: { note?: string }) {
  */
 export function SentenceVersions({ sentence }: { sentence: SentenceState & { details: SentenceResponse } }) {
   const { t, i18n } = useTranslation();
-  const { agent, did, status } = useSession();
+  const { agent, did, status, reconnecting } = useSession();
   const { requestLogin } = useLoginPrompt();
   const going = useGoing();
   const id = useId();
@@ -85,7 +85,7 @@ export function SentenceVersions({ sentence }: { sentence: SentenceState & { det
     if (Date.now() - since.current < SETTLE_MS) return;
     const counts = castVote(details, own, v, side);
     setAlready(counts ? null : v.text);
-    if (!counts || status !== "disconnected" || asked) return;
+    if (!counts || status !== "disconnected" || reconnecting || asked) return;
     asked = true;
     loginAsked();
     requestLogin(t("choosing.loginReason"), loginDropped);

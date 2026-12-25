@@ -19,7 +19,7 @@ import { TranslationsStatus } from "./TranslationsStatus";
 export function TranslateYours({ language, corpus }: { language: string; corpus: string | null }) {
   const { t, i18n } = useTranslation();
   const name = useLanguageName();
-  const { did, status } = useSession();
+  const { did, status, reconnecting } = useSession();
   const { requestLogin } = useLoginPrompt();
   const { outbox } = useSyncExternalStore(onTranslationsChange, translations);
   const [found, setFound] = useState<WrittenResponse | null>(null);
@@ -72,7 +72,8 @@ export function TranslateYours({ language, corpus }: { language: string; corpus:
   return (
     <>
       <h1 className="sr-only">{t("translating.yours")}</h1>
-      {status === "disconnected" && (
+      {reconnecting && <p role="status" className="mb-3 rounded-2xl border bg-surface p-4 text-sm text-content-muted">{t("auth.reconnecting")}</p>}
+      {status === "disconnected" && !reconnecting && (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-surface p-4 text-sm text-content">
           <p className="min-w-0 flex-1 basis-52">{t("translating.logInForYours")}</p>
           <button type="button" onClick={() => requestLogin(t("translating.logInForYours"))} className="rounded-lg border px-3 py-1.5 font-medium hover:border-primary">{t("auth.logIn")}</button>

@@ -22,7 +22,7 @@ function useOffered(): (InterfaceLanguage & { label: string })[] {
  */
 export function InterfaceLanguageRow() {
   const { t, i18n } = useTranslation();
-  const { status, profile, saveProfile } = useSession();
+  const { status, reconnecting, profile, saveProfile } = useSession();
   const offered = useOffered();
   const [error, setError] = useState<string | null>(null);
 
@@ -49,7 +49,7 @@ export function InterfaceLanguageRow() {
           value={i18n.language}
           onChange={(e) => void choose(e.target.value)}
           // Until the profile is read, its language would replace the choice.
-          disabled={status === "connected" && profile === undefined}
+          disabled={reconnecting || (status === "connected" && profile === undefined)}
           aria-label={t("profile.interfaceLabel")}
           className="absolute inset-0 w-full cursor-pointer opacity-0"
         >

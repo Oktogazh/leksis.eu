@@ -24,7 +24,7 @@ const HREF: Record<MenuEntry, string> = {
 /** What the menu holds, over the page or beside it. `onFollow`: something was chosen that leaves the menu. */
 function MenuContents({ section, onFollow }: { section: Section; onFollow?: () => void }) {
   const { t } = useTranslation();
-  const { status, did, handle, signOut } = useSession();
+  const { status, reconnecting, did, handle, signOut } = useSession();
   const { requestLogin } = useLoginPrompt();
   const added = useAddedCourses();
   const current = currentEntry(section, added);
@@ -77,7 +77,8 @@ function MenuContents({ section, onFollow }: { section: Section; onFollow?: () =
             </button>
           </>
         )}
-        {status === "disconnected" && (
+        {reconnecting && <p role="status" className="px-2.5 py-2 text-sm text-content-muted">{t("auth.reconnecting")}</p>}
+        {status === "disconnected" && !reconnecting && (
           <button
             type="button"
             onClick={() => {

@@ -189,7 +189,7 @@ before(async () => {
     root: web, configFile: false, logLevel: "error",
     plugins: [{
       name: "play-test", enforce: "pre",
-      resolveId: (id) => (id === ENTRY ? `\0${ENTRY}` : /auth\/SessionProvider$/.test(id) ? "\0session" : null),
+      resolveId: (id) => (id === ENTRY ? `\0${ENTRY}` : /\/SessionProvider$/.test(id) ? "\0session" : null),
       load: (id) => virtual[id.slice(1)] ?? null,
     }],
     build: { ssr: true, outDir, emptyOutDir: true, rollupOptions: { input: ENTRY, output: { entryFileNames: "play.mjs" } } },

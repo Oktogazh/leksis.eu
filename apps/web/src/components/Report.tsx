@@ -34,7 +34,7 @@ export function Report({ round, result, given, contests, onCorrect, onDone }: {
   onDone: () => void;
 }) {
   const { t } = useTranslation();
-  const { status } = useSession();
+  const { status, reconnecting } = useSession();
   const { obstacle } = useSyncExternalStore(onTranslationsChange, translations);
   const [choosing, setChoosing] = useState(false);
   const { busy, error, done, corrected } = useSaid(round.receivedAt);
@@ -82,7 +82,8 @@ export function Report({ round, result, given, contests, onCorrect, onDone }: {
         </button>
       )}
       {/* Logged out or offline, it is only in this browser. */}
-      {corrected && (status === "disconnected" || obstacle ? <TranslationsStatus /> : <p className="text-sm text-content">{t("learn.report.saved")}</p>)}
+      {corrected && reconnecting && <p role="status" className="text-sm text-content-muted">{t("auth.reconnecting")}</p>}
+      {corrected && !reconnecting && (status === "disconnected" || obstacle ? <TranslationsStatus /> : <p className="text-sm text-content">{t("learn.report.saved")}</p>)}
       {error && <p role="alert" className="text-sm text-danger">{t("learn.report.error", { message: error })}</p>}
       {choosing && (
         <Dialog title={t("learn.report.title")} onClose={() => setChoosing(false)}>

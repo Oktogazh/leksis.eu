@@ -23,6 +23,7 @@
     "handlePlaceholder": "alice.bsky.social",
     "logIn": "Log in",
     "connecting": "Redirecting to your PDS…",
+    "reconnecting": "Reconnecting…",
     "disconnect": "Log out",
     "promptTitle": "Connect your account",
     "promptDefault": "Reading Leksis needs no account. Contributing to it does — so that what you write lives on your own server, under your name.",

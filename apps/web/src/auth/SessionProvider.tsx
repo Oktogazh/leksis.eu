@@ -12,11 +12,13 @@ import { Agent } from "@atproto/api";
 import type { BrowserOAuthClient } from "@atproto/oauth-client-browser";
 import type { LeksisProfileRecord } from "@leksis/types";
 import i18n, { applyInterfaceLanguage } from "../i18n";
-import { getOAuthClient } from "./client";
+import { getOAuthClient, resetOAuthClient } from "./client";
 import { clearDevSession, devSignIn, initDevSession } from "./dev-session";
+import { forgetAccount, isMissing, keepStorage, rememberAccount, rememberedAccount, restoreAccount } from "./restore";
 import { comeBack, noteReturn } from "./return-to";
 import { fetchProfile, putProfile } from "../lib/profile";
 import { readLocalPrefs, writeLocalPrefs } from "../lib/local-prefs";
+import { loginDropped } from "../lib/translations";
 
 // The live OAuth session type, derived from the client API so we don't depend
 // on the name being re-exported.
@@ -32,6 +34,8 @@ interface SessionContextValue {
    * without a connection, or its server is down.
    */
   loggedOut: boolean;
+  /** Disconnected, with a login that is still there and being opened again. */
+  reconnecting: boolean;
   did: string | null;
   handle: string | null;
   /** Authenticated AT Proto agent for XRPC calls; null while disconnected. */
@@ -48,6 +52,11 @@ interface SessionContextValue {
   /** Revoke the session and return to the disconnected state. */
   signOut: () => Promise<void>;
 }
+
+/** How long the page waits for the session before it opens without it. */
+const PATIENCE_MS = 4_000;
+/** "Log in" is offered again after that: the tries go on, but nobody is left without a way in. */
+const OFFER_LOGIN_MS = 15_000;
 
 const SessionContext = createContext<SessionContextValue | null>(null);
 
@@ -68,6 +77,7 @@ async function resolveHandle(agent: Agent, did: string): Promise<string> {
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<Status>("loading");
   const [loggedOut, setLoggedOut] = useState(false);
+  const [reconnecting, setReconnecting] = useState(false);
   const [did, setDid] = useState<string | null>(null);
   const [handle, setHandle] = useState<string | null>(null);
   const [agent, setAgent] = useState<Agent | null>(null);
@@ -75,6 +85,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<LeksisProfileRecord | null | undefined>(undefined);
   const sessionRef = useRef<OAuthSession | null>(null);
   const didInit = useRef<boolean>(false);
+  const stopRestoring = useRef<() => void>(() => {});
 
   useEffect(() => {
     // Run exactly once, even under StrictMode's double-invoke — re-running
@@ -106,41 +117,91 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         }
 
         const client = await getOAuthClient();
-        // Restores a stored session, or processes the OAuth callback if we just
-        // came back from the PDS (and cleans the params out of the URL).
-        const result = await client.init();
-        comeBack();
-        if (result?.session) {
-          const session = result.session;
-          sessionRef.current = session;
-          const authed = new Agent(session);
-          setAgent(authed);
-          setDid(session.did);
-          setStatus("connected");
-          setHandle(await resolveHandle(authed, session.did));
-          // Load the profile after connecting. A missing record leaves
-          // `profile` null (onboarding); a real fetch failure also leaves it
-          // null so the user isn't wedged on a blank screen.
-          try {
-            const loaded = await fetchProfile(authed, session.did);
-            if (loaded) applyInterfaceLanguage(loaded.interfaceLanguage);
-            setProfile(loaded);
-          } catch (err) {
-            console.error("could not load profile:", err);
-            setProfile(null);
-          }
-        } else {
-          // Offline, the login library may have let go of a login it could not renew.
-          setLoggedOut(navigator.onLine !== false);
-          disconnect();
+        // Coming back from the PDS: the library reads the answer, and cleans it out of the URL.
+        if (client.readCallbackParams() && client.findRedirectUrl()) {
+          const result = await client.init();
+          comeBack();
+          if (result?.session) return await connected(result.session);
         }
       } catch (err) {
         console.error("OAuth init failed", err);
-        comeBack();
-        disconnect();
+        // They did not log in: what they wrote is not for the account that may be restored below.
+        loginDropped();
       }
+      comeBack();
+      restore();
     })();
   }, []);
+
+  function restore() {
+    let offered = false;
+    const waiting = () => {
+      clearTimeout(patience);
+      setReconnecting(!offered);
+      disconnect(false);
+    };
+    // The page does not wait for a slow network: it opens logged out, and connects when the session does.
+    const patience = setTimeout(waiting, PATIENCE_MS);
+    // By the clock, since a try can hang without failing.
+    const offer = setTimeout(() => {
+      offered = true;
+      waiting();
+    }, OFFER_LOGIN_MS);
+    const settled = () => {
+      clearTimeout(patience);
+      clearTimeout(offer);
+    };
+    const stop = restoreAccount({
+      open: async (account) => {
+        try {
+          return await (await getOAuthClient()).restore(account);
+        } catch (err) {
+          if (isMissing(err)) resetOAuthClient();
+          throw err;
+        }
+      },
+      opened: (session) => {
+        settled();
+        void connected(session);
+      },
+      waiting,
+      over: () => {
+        settled();
+        setReconnecting(false);
+        setLoggedOut(true);
+        disconnect();
+      },
+    });
+    stopRestoring.current = () => {
+      settled();
+      stop();
+    };
+  }
+
+  async function connected(session: OAuthSession) {
+    rememberAccount(session.did);
+    keepStorage();
+    sessionRef.current = session;
+    const authed = new Agent(session);
+    setReconnecting(false);
+    // Those kept in this browser were shown while the session was opening.
+    setProfile(undefined);
+    setAgent(authed);
+    setDid(session.did);
+    setStatus("connected");
+    setHandle(await resolveHandle(authed, session.did));
+    // Load the profile after connecting. A missing record leaves
+    // `profile` null (onboarding); a real fetch failure also leaves it
+    // null so the user isn't wedged on a blank screen.
+    try {
+      const loaded = await fetchProfile(authed, session.did);
+      if (loaded) applyInterfaceLanguage(loaded.interfaceLanguage);
+      setProfile(loaded);
+    } catch (err) {
+      console.error("could not load profile:", err);
+      setProfile(null);
+    }
+  }
 
   /**
    * Enter the disconnected state, serving the visitor's *local* preferences as
@@ -150,11 +211,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
    * `profile` means "this reader's settings", and where they are stored is the
    * session's business, not the search bar's (ADR-0017). The interface language
    * is applied here too, so a returning visitor's chosen locale survives having
-   * no account at all.
+   * no account at all. Not while a session is being opened: the account's own
+   * language would replace it a moment later.
    */
-  function disconnect() {
+  function disconnect(withLanguage = true) {
     const local = readLocalPrefs();
-    if (local !== null) applyInterfaceLanguage(local.interfaceLanguage);
+    if (withLanguage && local !== null) applyInterfaceLanguage(local.interfaceLanguage);
     setProfile(local);
     setStatus("disconnected");
   }
@@ -162,11 +224,19 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const signIn = useCallback(async (input: string) => {
     noteReturn();
     if (devSignIn()) return;
-    const client = await getOAuthClient();
-    const cleaned = input.trim().replace(/^@/, "");
-    // Redirects the whole page to the user's PDS; on success nothing after this
-    // line runs. It only returns/throws when the handle can't be resolved.
-    await client.signIn(cleaned, { ui_locales: i18n.language });
+    // The former account must not open while they log in, perhaps to another one.
+    const restoring = rememberedAccount() !== null && sessionRef.current === null;
+    stopRestoring.current();
+    try {
+      const client = await getOAuthClient();
+      const cleaned = input.trim().replace(/^@/, "");
+      // Redirects the whole page to the user's PDS; on success nothing after this
+      // line runs. It only returns/throws when the handle can't be resolved.
+      await client.signIn(cleaned, { ui_locales: i18n.language });
+    } catch (err) {
+      if (restoring) restore();
+      throw err;
+    }
   }, []);
 
   /**
@@ -191,6 +261,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   );
 
   const signOut = useCallback(async () => {
+    stopRestoring.current();
+    if (sessionRef.current) forgetAccount(sessionRef.current.did);
     try {
       await sessionRef.current?.signOut();
     } catch (err) {
@@ -199,6 +271,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     clearDevSession();
     sessionRef.current = null;
     setLoggedOut(true);
+    setReconnecting(false);
     setAgent(null);
     setDid(null);
     setHandle(null);
@@ -209,8 +282,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<SessionContextValue>(
-    () => ({ status, loggedOut, did, handle, agent, profile, saveProfile, signIn, signOut }),
-    [status, loggedOut, did, handle, agent, profile, saveProfile, signIn, signOut],
+    () => ({ status, loggedOut, reconnecting, did, handle, agent, profile, saveProfile, signIn, signOut }),
+    [status, loggedOut, reconnecting, did, handle, agent, profile, saveProfile, signIn, signOut],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

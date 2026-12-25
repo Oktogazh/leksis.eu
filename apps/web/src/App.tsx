@@ -1,5 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
+import { rememberedAccount } from "./auth/restore";
 import { useSession } from "./auth/SessionProvider";
 import { LoginPromptProvider } from "./auth/LoginPrompt";
 import { Header } from "./components/Header";
@@ -114,6 +115,8 @@ export default function App() {
   const [ready, setReady] = useState(false);
   /** Whose pages are shown: they start afresh once somebody logs out. */
   const [who, setWho] = useState<string | null>(null);
+  /** The same, but already the account being opened again: an exercise or a lesson stays when it connects. */
+  const [expected, setExpected] = useState<string | null>(null);
   const textsReady = useSyncExternalStore(subscribeInterface, interfaceReady);
 
   // Refreshes the kept language names (lib/language-names.ts). The kept ones serve until then,
@@ -141,6 +144,7 @@ export default function App() {
     } : null);
     connectTranslations(agent, did, fetchStatuses);
     setWho(did);
+    setExpected(did ?? (loggedOut ? null : rememberedAccount()));
     setReady(true);
   }, [status, loggedOut, agent, did]);
 
@@ -178,7 +182,7 @@ export default function App() {
         <div className="flex flex-1">
           <MenuColumn section={section} />
           <div className="flex min-w-0 flex-1 flex-col">
-            <SectionPage key={who ?? ""} section={section} />
+            <SectionPage key={(section.kind === "play" || section.kind === "lesson" ? expected : who) ?? ""} section={section} />
             <Footer />
           </div>
         </div>

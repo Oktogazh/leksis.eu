@@ -1819,3 +1819,4 @@
 {"address":2054,"text":"Continuer à modifier","from":"en","sourceHash":"e76fd2add0","state":"to-verify"}
 {"address":2055,"text":"Donner un poids de 1 à mes prochains votes","from":"en","sourceHash":"8a169cc19d","state":"to-verify"}
 {"address":2056,"text":"Quelqu’un a changé l’un de ces noms pendant que vous les modifiiez. Copiez ce que vous voulez garder, fermez cette fenêtre et rouvrez-la pour partir du sien.","from":"en","sourceHash":"fd71ed2257","state":"to-verify"}
+{"address":2057,"text":"Reconnexion…","from":"en","sourceHash":"27b80374e1","state":"to-verify"}

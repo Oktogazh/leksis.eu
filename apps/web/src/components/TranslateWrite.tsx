@@ -31,7 +31,7 @@ const FIELD = "block w-full whitespace-pre-wrap break-words px-3 py-2.5 font-ser
 export function TranslateWrite({ section, language }: { section: TranslateSection; language: string }) {
   const { t } = useTranslation();
   const name = useLanguageName();
-  const { did, status } = useSession();
+  const { did, status, reconnecting } = useSession();
   const { requestLogin } = useLoginPrompt();
   useSyncExternalStore(onTranslationsChange, translations);
   const { near, exercise } = useExerciseLeft();
@@ -220,7 +220,7 @@ export function TranslateWrite({ section, language }: { section: TranslateSectio
     pass("write", wanted, place, !at?.fix);
     noteSent(language, place);
     navigateTo(judge);
-    if (status === "disconnected" && !asked) {
+    if (status === "disconnected" && !reconnecting && !asked) {
       asked = true;
       loginAsked();
       // Once Judge is there: the focus goes back to it.

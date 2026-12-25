@@ -16,7 +16,7 @@ import { MenuButton } from "./Menu";
  */
 export function Header({ section }: { section: Section }) {
   const { t } = useTranslation();
-  const { status } = useSession();
+  const { status, reconnecting } = useSession();
   const { requestLogin } = useLoginPrompt();
 
   return (
@@ -24,11 +24,13 @@ export function Header({ section }: { section: Section }) {
       <div className="mx-auto flex min-h-[3.5rem] w-full max-w-5xl items-center gap-1 px-4 py-1.5 sm:px-6 xl:max-w-none">
         <MenuButton section={section} />
         <Brand className="hidden text-lg sm:block" />
-        <div className="flex min-w-0 flex-1 items-center justify-center gap-3 sm:flex-none sm:ltr:ml-auto sm:rtl:mr-auto">
+        <div className="flex min-w-0 flex-1 items-center justify-center gap-3 sm:flex-none sm:ms-auto">
           <Switch section={section} />
           <div className="hidden sm:block">
             {status === "connected" ? (
               <AccountMenu />
+            ) : reconnecting ? (
+              <span role="status" className="text-sm text-content-muted">{t("auth.reconnecting")}</span>
             ) : (
               // Rendered only once the session is known: offering "Log in" while
               // a stored session is still restoring makes the header flicker

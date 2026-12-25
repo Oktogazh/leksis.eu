@@ -46,14 +46,9 @@ export function PluginPage({ pluginKey }: { pluginKey: string }) {
       {plugin && (
         <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
           <div className="space-y-4">
-            <div className="flex items-center gap-3">
-              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-xl font-semibold text-primary-fg" aria-hidden>
-                {dataText(plugin.title).slice(0, 1)}
-              </span>
-              <div>
-                <h1 className="text-3xl font-semibold tracking-tight text-content">{dataText(plugin.title)}</h1>
-                <p className="text-xs text-content-subtle">{plugin.ownerDID}</p>
-              </div>
+            <div>
+              <h1 className="text-3xl font-semibold tracking-tight text-content">{dataText(plugin.title)}</h1>
+              <p className="text-xs text-content-subtle">{plugin.ownerDID}</p>
             </div>
             <p className="text-content">{dataText(plugin.summary)}</p>
             <PluginBadges plugin={plugin} />

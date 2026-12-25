@@ -64,8 +64,9 @@ export function Confirm({ label, question, name, onConfirm }: { label: string; q
 /** What was not loaded, and why; null when the draft is there. */
 export function NotOpened({ state, onRetry, logIn }: { state: DraftState<unknown>; onRetry: () => void; logIn?: string }) {
   const { t } = useTranslation();
-  const { status, agent } = useSession();
+  const { status, agent, reconnecting } = useSession();
   const { requestLogin } = useLoginPrompt();
+  if (reconnecting) return <p role="status" className="mt-4 text-content-muted">{t("auth.reconnecting")}</p>;
   if (status !== "connected" || !agent) {
     return (
       <div className="mt-4 space-y-3 text-content">

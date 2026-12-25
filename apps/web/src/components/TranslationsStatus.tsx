@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { useLoginPrompt } from "../auth/LoginPrompt";
+import { useSession } from "../auth/SessionProvider";
 import { navigateTo, translatePath } from "../lib/routes";
 import { claimTranslations, dismiss, dismissVote, loginAsked, loginDropped, onTranslationsChange, send, translations, type Sent, type SentVote } from "../lib/translations";
 
@@ -13,10 +14,11 @@ const REFUSALS = ["closed", "placeholders", "unknown-sentence"] as const;
 export function TranslationsStatus() {
   const { t } = useTranslation();
   const { requestLogin } = useLoginPrompt();
+  const { reconnecting } = useSession();
   const { waiting, unclaimed, problems, votes, obstacle, connected } = useSyncExternalStore(onTranslationsChange, translations);
   // Texts are counted; votes are only named.
   const [kept, unsigned] = [waiting.length + votes.waiting.length, unclaimed.length + votes.unclaimed.length];
-  const loggedOut = kept > 0 && (!connected || obstacle === "expired");
+  const loggedOut = kept > 0 && !reconnecting && (!connected || obstacle === "expired");
 
   const button = "shrink-0 rounded-lg border bg-surface px-3 py-1.5 text-sm font-medium text-content hover:border-primary";
   const box = "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl border border-warning/50 bg-warning/5 px-4 py-3 text-sm text-content";
