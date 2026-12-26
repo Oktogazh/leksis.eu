@@ -4,6 +4,12 @@ All notable changes to Leksis. Each section is one loop — a unit of work, not 
 unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
+*The section below is v0.54.1, released on 26 December 2026.*
+
+## The version in the menu (v0.54.1)
+
+- **The side menu ends with the version of the site**, read from `apps/web/package.json`, so a release changes it by itself.
+
 *The section below is v0.54.0, released on 26 December 2026.*
 
 ## Every version is an option (v0.54.0)

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { version } from "../../package.json";
 import { useLoginPrompt } from "../auth/LoginPrompt";
 import { useSession } from "../auth/SessionProvider";
 import { currentEntry, mainEntries, MENU_ROW, type MenuEntry } from "../lib/menu";
@@ -97,6 +98,7 @@ function MenuContents({ section, onFollow }: { section: Section; onFollow?: () =
           </button>
         )}
       </div>
+      <p className="mt-2 border-t px-2.5 pt-2 text-xs text-content-muted">v{version}</p>
     </>
   );
 }
