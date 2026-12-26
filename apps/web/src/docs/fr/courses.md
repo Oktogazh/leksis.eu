@@ -20,6 +20,9 @@ nouveau ce cours.
 Avec plusieurs cours, Apprendre s’ouvre sur celui dont vous avez ouvert une leçon en dernier, et une liste
 permet d’en changer. Vos cours sont aussi en haut de la page Extensions, sous **Ma bibliothèque**.
 
+**Partager**, sur un cours, une leçon ou une extension, donne son lien : par le menu de partage d’un téléphone, copié sur un ordinateur. Le
+lien ne dit rien de vous.
+
 ### Ce que voit le propriétaire d’un cours
 
 Tant qu’un cours est sur votre page Apprendre, le compte à qui il appartient, et personne d’autre, voit une ligne à votre sujet : la

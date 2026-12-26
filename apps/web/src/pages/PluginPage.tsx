@@ -5,10 +5,11 @@ import { useSession } from "../auth/SessionProvider";
 import { BackLink } from "../components/BackLink";
 import { CourseSection } from "../components/CourseSection";
 import { Link } from "../components/Link";
+import { ShareButton } from "../components/ShareButton";
 import { dataText, errorText } from "../lib/data-texts";
 import { fetchPlugin, HttpError } from "../lib/learn-client";
 import { useLanguageName } from "../lib/language-names";
-import { corpusPath, playPath, storePath } from "../lib/routes";
+import { corpusPath, playPath, pluginPath, storePath } from "../lib/routes";
 import { usePageTitle } from "../lib/page-title";
 import { PluginBadges, pluginLanguages } from "./StorePage";
 
@@ -51,6 +52,8 @@ export function PluginPage({ pluginKey }: { pluginKey: string }) {
             </div>
             <p className="text-content">{dataText(plugin.summary)}</p>
             <PluginBadges plugin={plugin} />
+            {/* Nobody else can open a private one. */}
+            {plugin.visibility !== "private" && <p><ShareButton title={dataText(plugin.title)} path={pluginPath(plugin.key)} /></p>}
             {/* A course has its own way in. */}
             {!plugin.course && (
               <div className="flex flex-wrap gap-2">

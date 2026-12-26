@@ -8,10 +8,11 @@ import { LessonPlayer, type LessonPlayerHandle } from "../components/LessonPlaye
 import { LessonText, timecodesOf, useCourseText } from "../components/LessonText";
 import { courseTitle, pickLanguage, pickText } from "../lib/course-client";
 import { Link } from "../components/Link";
+import { ShareButton } from "../components/ShareButton";
 import { errorText } from "../lib/data-texts";
 import { HttpError } from "../lib/learn-client";
 import { useLearner } from "../lib/learner";
-import { navigateTo } from "../lib/routes";
+import { lessonPath, navigateTo } from "../lib/routes";
 import { usePageTitle } from "../lib/page-title";
 
 /** While playing: how often what was heard is kept in the browser, and sent. */
@@ -80,7 +81,7 @@ export function LessonPage({ plugin, lessonId }: { plugin: string; lessonId: str
 /** `asOwner`: a private plugin, read by its owner; its course cannot be added. */
 function Lesson({ lesson, asOwner }: { lesson: LessonView; asOwner: boolean }) {
   const { t, i18n } = useTranslation();
-  const { courseState, lessonProgress, localState, noteLesson, onLocalChange, paths, progressChanged, recordLesson, syncLessons } = useLearner();
+  const { courseState, lessonProgress, localState, noteLesson, onLocalChange, paths, preview, progressChanged, recordLesson, syncLessons } = useLearner();
   const { course, media } = lesson;
   const plugin = course.plugin;
   // The shorter of what the course states and what the file says: stated too long, a recording would
@@ -202,9 +203,10 @@ function Lesson({ lesson, asOwner }: { lesson: LessonView; asOwner: boolean }) {
     <>
       <BackLink href={added ? paths.learnPath(plugin) : paths.pluginPath(plugin)} to={ofCourse} />
       <p className="text-sm text-content-muted">{t("lesson.position", { n: lesson.position, total: course.lessons })}</p>
-      <h1 className="mb-5 mt-1 text-3xl font-semibold tracking-tight text-content" lang={language}>
+      <h1 className="mt-1 text-3xl font-semibold tracking-tight text-content" lang={language}>
         {title}
       </h1>
+      <div className="mb-5 mt-2">{!preview && !asOwner && <ShareButton title={`${title} · ${ofCourse}`} path={lessonPath(plugin, lesson.id)} />}</div>
 
       {media && (
         <LessonPlayer

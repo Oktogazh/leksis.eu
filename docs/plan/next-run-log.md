@@ -25,3 +25,7 @@ Breton's; server files; any other deletion.
   an edited lesson leads back to the course's editor; from Play, Write/Judge/Yours lead back to the exercise ("← Breton exercise"); in a preview the
   way back is in the band at the top, and a previewed lesson keeps the learner's own; "Edit the course" no longer has a button from the preview.
 - Working method: `scratchpad/webtests.py` runs the web tests in three processes; the API tests take over two minutes, run them in the background.
+- Section 15 (sharing): built, without server files. `lib/share.ts`, `ShareButton`. Defaults: the phone's sheet on touch screens, the link copied elsewhere,
+  the link shown when the browser refuses; from Learn the course's page is shared; nothing on private plugins and previews. **Left for Alan:** the preview
+  of a shared link (title, picture) needs a page made by the server for robots, hence probably a rule in `Caddyfile`.
+- **Group 1 is finished** (3, 4, 5, 6, 15). Next: group 2, section 7 (chapters). First check whether the live Breton course was edited in the app.

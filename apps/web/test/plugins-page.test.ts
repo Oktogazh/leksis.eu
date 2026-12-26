@@ -136,6 +136,42 @@ for (const [language, title] of [["en", "Plugins"], ["fr", "Extensions"]] as con
     assert.deepEqual([...dom.window.document.querySelectorAll(".xl\\:block nav ul")].map((ul) => ul.children.length), [2, 6, 1], "a line between them");
   });
 
+  test(`${language}: sharing: the phone's sheet, else the link copied, else the link shown`, async () => {
+    const said = (key: string) => (language === "fr" ? french[key]! : english.find((l) => l.label === key)!.text);
+    const nav = dom.window.navigator;
+    const has = (name: string, value: unknown) => Object.defineProperty(nav, name, { value, configurable: true });
+    const matchMedia = dom.window.matchMedia;
+    const press = async () => {
+      const button = [...main().querySelectorAll("button")].find((b) => b.textContent === said("share.button"))!;
+      await page.act(async () => void button.dispatchEvent(new dom.window.MouseEvent("click", { bubbles: true })));
+      await wait();
+      return main().querySelector("[role=status]")!.textContent;
+    };
+    const url = "https://leksis.test/plugins/br-fluens";
+    try {
+      await load("/plugins/br-fluens", language);
+      assert.equal(await press(), said("share.refused"), "a browser without a clipboard");
+      assert.equal(main().querySelector<HTMLInputElement>("input[readonly]")!.value, url);
+      const copied: string[] = [];
+      has("clipboard", { writeText: async (text: string) => void copied.push(text) });
+      const sheet: unknown[] = [];
+      has("share", async (what: unknown) => void sheet.push(what));
+      assert.equal(await press(), said("share.copied"), "a computer copies, also when it has a sheet");
+      assert.equal(main().querySelector("input[readonly]"), null);
+      assert.deepEqual([copied, sheet], [[url], []]);
+      dom.window.matchMedia = ((query: string) => ({ matches: query.includes("coarse"), addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia;
+      assert.equal(await press(), "");
+      assert.deepEqual([copied, sheet], [[url], [{ title: PLUGIN.title, url }]], "a title and an address, nothing about the person");
+      has("share", async () => Promise.reject(Object.assign(new Error("closed"), { name: "AbortError" })));
+      assert.equal(await press(), "", "a sheet closed is not a failure");
+      assert.equal(copied.length, 1);
+    } finally {
+      dom.window.matchMedia = matchMedia;
+      has("clipboard", undefined);
+      has("share", undefined);
+    }
+  });
+
   test(`${language}: the menu closed, the focus is on its button, also when the click did not give it, as in Safari`, async () => {
     await load("/plugins", language);
     const { document, Event, MouseEvent, HTMLDialogElement } = dom.window;

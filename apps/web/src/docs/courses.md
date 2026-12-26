@@ -20,6 +20,9 @@ add it back.
 With several courses, Learn opens on the one whose lesson you opened last, and a list lets you switch.
 Your courses are also at the top of Plugins, under **My library**.
 
+**Share**, on a course, a lesson or a plugin, gives its link: through the share sheet of a phone, copied on a computer. The link says
+nothing about you.
+
 ### What the owner of a course sees
 
 As long as a course is on your Learn page, the account that owns it, and nobody else, sees a line about you: the last lesson you

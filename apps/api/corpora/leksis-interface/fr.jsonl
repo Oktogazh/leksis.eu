@@ -1931,3 +1931,7 @@
 {"address":2238,"text":"À propos des corpus","from":"en","sourceHash":"8b949f22f3","state":"to-verify"}
 {"address":2242,"text":"{{n}} phrases.","from":"en","sourceHash":"12456df8b2","state":"to-verify"}
 {"address":2243,"text":"← {{page}}","from":"en","sourceHash":"dbbfb65654","state":"to-verify"}
+{"address":2244,"text":"Partager","from":"en","sourceHash":"29887a5ff9","state":"to-verify"}
+{"address":2245,"text":"Lien copié.","from":"en","sourceHash":"71af38a2d5","state":"to-verify"}
+{"address":2246,"text":"Votre navigateur n’a pas permis la copie. Voici le lien :","from":"en","sourceHash":"67cb0dacf4","state":"to-verify"}
+{"address":2247,"text":"Lien à partager","from":"en","sourceHash":"3ce7b02feb","state":"to-verify"}

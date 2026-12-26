@@ -3,12 +3,13 @@ import { useTranslation } from "react-i18next";
 import { ownEntry, type CourseView, type LessonSummary } from "@leksis/types";
 import { LanguageBar } from "../components/LanguageBar";
 import { Link } from "../components/Link";
+import { ShareButton } from "../components/ShareButton";
 import { courseMinutes, courseTitle, pickLanguage, pickText, syncLessons } from "../lib/course-client";
 import { chooseCourse, coursePlace } from "../lib/course-place";
 import { useLanguageName } from "../lib/language-names";
 import { fetchMe, localState, setPreference } from "../lib/learn-client";
 import { useLearner } from "../lib/learner";
-import { learnLanguagePath, learnPath, navigateTo, storePath } from "../lib/routes";
+import { learnLanguagePath, learnPath, navigateTo, pluginPath, storePath } from "../lib/routes";
 import { usePageTitle } from "../lib/page-title";
 import { useCourses } from "../lib/use-courses";
 
@@ -79,7 +80,7 @@ export function LearnPage({ course: asked, language }: { course: string | null; 
 /** The lessons of a course, with the one to take next. */
 export function LearnCourse({ course }: { course: CourseView }) {
   const { t, i18n } = useTranslation();
-  const { courseState, localState, onLocalChange, paths } = useLearner();
+  const { courseState, localState, onLocalChange, paths, preview } = useLearner();
   const { plugin, lessons, textLanguages } = course;
   const { me } = useSyncExternalStore(onLocalChange, localState);
   const { done } = courseState(plugin, me);
@@ -96,6 +97,7 @@ export function LearnCourse({ course }: { course: CourseView }) {
           {t("course.see")}
         </Link>
       </p>
+      {!preview && <p className="mt-2"><ShareButton title={courseTitle(course, i18n.language)} path={pluginPath(plugin)} /></p>}
 
       {next && (
         <section className={`mt-3 flex items-center gap-4 rounded-2xl border px-4 py-3 ${next.days ? "bg-surface" : "border-primary/40 bg-primary/10"}`}>

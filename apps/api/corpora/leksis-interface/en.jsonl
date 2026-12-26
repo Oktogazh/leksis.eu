@@ -2065,3 +2065,7 @@
 {"address":2241,"text":"{{n}} sentences.","label":"addSentences.count_few","tags":["plural:few"]}
 {"address":2242,"text":"{{n}} sentences.","label":"addSentences.count_many","tags":["plural:many"]}
 {"address":2243,"text":"← {{page}}","label":"nav.back"}
+{"address":2244,"text":"Share","label":"share.button"}
+{"address":2245,"text":"Link copied.","label":"share.copied"}
+{"address":2246,"text":"Your browser did not allow copying. Here is the link:","label":"share.refused"}
+{"address":2247,"text":"Link to share","label":"share.link"}

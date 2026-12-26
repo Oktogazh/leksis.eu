@@ -1045,6 +1045,12 @@
     "activity": "Activity",
     "back": "← {{page}}"
   },
+  "share": {
+    "button": "Share",
+    "copied": "Link copied.",
+    "refused": "Your browser did not allow copying. Here is the link:",
+    "link": "Link to share"
+  },
   "learn": {
     "barLabel": "Languages you practise",
     "addLanguage": "Practise another language",
