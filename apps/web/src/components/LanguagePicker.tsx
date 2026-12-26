@@ -6,7 +6,7 @@ import { addLanguage } from "../lib/corpus-client";
 import { translatedName, useLanguageName } from "../lib/language-names";
 import { findLanguages, type FoundLanguage } from "../lib/language-search";
 import { HttpError } from "../lib/learn-client";
-import { progressOf, useOwnLanguages } from "../lib/own-languages";
+import { progressOf, workIn, useOwnLanguages } from "../lib/own-languages";
 import { corpusPath, navigateTo, translatePath } from "../lib/routes";
 import { Link } from "./Link";
 
@@ -82,6 +82,7 @@ export function LanguagePicker({ view }: { view: CorpusViewResponse }) {
   const row = (tag: string, match: string | null = null) => {
     const e = editions.get(tag);
     const p = e && progressOf(e);
+    const todo = workIn(e);
     const isSource = tag === corpus.sourceLanguage;
     const label = name(tag);
     // The name that was found, else the one in the interface language: a name in itself says nothing to many.
@@ -94,7 +95,7 @@ export function LanguagePicker({ view }: { view: CorpusViewResponse }) {
             {other && other.toLowerCase() !== label.toLowerCase() && <bdi className="text-sm text-content-muted">{other} </bdi>}
             <span className="text-xs text-content-subtle">{tag}</span>
           </p>
-          {e && p && !isSource && (
+          {e && p && (
             <div className="mt-1 flex items-center gap-2">
               <EditionBar edition={e} />
               <span className="w-12 shrink-0 text-right font-mono text-xs text-content-muted">
@@ -106,14 +107,14 @@ export function LanguagePicker({ view }: { view: CorpusViewResponse }) {
           {isSource && <p className="text-sm text-content-muted">{t("corpusView.source")}</p>}
           {!e && <p className="text-sm text-content-muted">{t("corpusView.absent")}</p>}
         </div>
-        {view.browsable && e && p && (isSource || p.share === 1 || closed) && (
+        {view.browsable && e && p && (p.share === 1 || closed) && (
           <Link href={corpusPath(corpus.key, tag)} className={plain}>
             {t("corpusView.read")}
           </Link>
         )}
-        {mayTranslate && p && !isSource && p.share < 1 && (
-          <Link href={translatePath("write", tag, corpus.key)} className={primary}>
-            {t("store.translate")}
+        {mayTranslate && e && todo && (
+          <Link href={translatePath(todo, tag, corpus.key)} className={primary}>
+            {t(todo === "judge" ? "translating.judge" : "store.translate")}
           </Link>
         )}
         {mayTranslate && !e && (
@@ -126,7 +127,7 @@ export function LanguagePicker({ view }: { view: CorpusViewResponse }) {
   };
 
   // The languages to work on before those that are complete.
-  const mine = own.filter((l) => l !== corpus.sourceLanguage && (editions.has(l) || mayTranslate)).sort((a, b) => Number(complete(a)) - Number(complete(b)));
+  const mine = own.filter((l) => editions.has(l) || mayTranslate).sort((a, b) => Number(complete(a)) - Number(complete(b)));
   function complete(l: string): boolean {
     const e = editions.get(l);
     return e !== undefined && progressOf(e).share === 1;

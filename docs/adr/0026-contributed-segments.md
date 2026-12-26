@@ -9,7 +9,7 @@
   other, its original staying in the entry; built with the dictionary's turn) and the 2026-12-21 rule that no
   sentence of a corpus can be read outside play.
 - **Carries out:** ADR-0022 §12 (translations are edges, one edition per language).
-- **Amended by:** ADR-0029 (24 December), its screens; ADR-0027 (24 December): the vote record of §2, all of §3 but its points 5 and 6, `standings` in
+- **Amended by:** ADR-0040 (26 December): an original is worked on like any text, and its author can say that the meaning is the same; ADR-0029 (24 December), its screens; ADR-0027 (24 December): the vote record of §2, all of §3 but its points 5 and 6, `standings` in
   §7, and the interface's English, which a record can now correct.
 - **Supersedes, for corpora:** the rollout of `docs/design/weighted-voting.md`. Its formulas are kept.
 

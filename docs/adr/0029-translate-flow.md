@@ -5,6 +5,7 @@
 - **Date:** 2026-12-24
 - **Deciders:** Alan Kersaudy (`docs/plan/night/PLAN-translate-and-leaderboards.md`, "The flow"). What is marked *default* was
   chosen in the build.
+- **Amended by:** ADR-0040: a corpus's pages also lead to Judge, in its own language too.
 - **Amends:** ADR-0026: its screens. The records, the votes (ADR-0027) and the outbox do not change.
 
 ## Context

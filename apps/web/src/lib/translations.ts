@@ -297,8 +297,11 @@ export function saveTranslation(record: LeksisSegmentRecord, first: boolean, lic
     const last = s.outbox.filter((x) => placeOfRecord(x.record) === place && x.did === did).at(-1);
     if (last?.record.text === record.text) return;
     // Nobody can have seen it yet: corrected on the spot, without a second record.
-    if (last?.state === "waiting" && !last.tried) last.record = { ...last.record, text: record.text, createdAt: record.createdAt };
-    else s.outbox.push({ id: newRecordKey(), did, record, first, state: "waiting" });
+    if (last?.state === "waiting" && !last.tried) {
+      const before = { ...last.record };
+      delete before.sameMeaning;
+      last.record = { ...before, text: record.text, ...(record.sameMeaning && { sameMeaning: true as const }), createdAt: record.createdAt };
+    } else s.outbox.push({ id: newRecordKey(), did, record, first, state: "waiting" });
   });
   settled.delete(place);
   void send();

@@ -11,7 +11,7 @@ import { setClosed } from "../lib/corpus-client";
 import { dataText, errorText } from "../lib/data-texts";
 import { useLanguageName } from "../lib/language-names";
 import { fetchCorpus, HttpError } from "../lib/learn-client";
-import { licenceName, progressOf, sentenceRange } from "../lib/own-languages";
+import { licenceName, progressOf, workIn, sentenceRange } from "../lib/own-languages";
 import { corpusPath, pluginPath, storePath, translatePath } from "../lib/routes";
 import { usePageTitle } from "../lib/page-title";
 
@@ -122,6 +122,7 @@ function InLanguage({ view, language }: { view: CorpusViewResponse; language: st
   const { corpus } = view;
   const edition = view.editions.find((e) => e.language === language);
   const progress = edition && progressOf(edition);
+  const todo = workIn(edition);
   const mayTranslate = view.browsable && !(corpus.closed && did !== view.plugin.ownerDID);
   const n = (x: number) => x.toLocaleString(i18n.language);
   return (
@@ -131,7 +132,8 @@ function InLanguage({ view, language }: { view: CorpusViewResponse; language: st
           <h1 className="text-2xl font-semibold tracking-tight text-content sm:text-3xl">
             <bdi>{name(language)}</bdi>
           </h1>
-          {edition && progress && language !== corpus.sourceLanguage && (
+          {language === corpus.sourceLanguage && <p className="mt-1 text-sm text-content-muted">{t("corpusView.source")}</p>}
+          {edition && progress && (
             <div className="mt-2 max-w-md">
               <EditionBar edition={edition} />
               <p className="mt-1 text-sm text-content-muted">{t("translating.progress", { done: n(progress.done), total: n(progress.total) })}</p>
@@ -139,9 +141,9 @@ function InLanguage({ view, language }: { view: CorpusViewResponse; language: st
           )}
           {!edition && <p className="mt-1 text-sm text-content-muted">{t("corpusView.absent")}</p>}
         </div>
-        {mayTranslate && language !== corpus.sourceLanguage && (!progress || progress.share < 1) && (
-          <Link href={translatePath("write", language, corpus.key)} className="rounded-lg bg-primary px-4 py-2 font-medium text-primary-fg hover:bg-primary-hover">
-            {t("store.translate")}
+        {mayTranslate && todo && (
+          <Link href={translatePath(todo, language, corpus.key)} className="rounded-lg bg-primary px-4 py-2 font-medium text-primary-fg hover:bg-primary-hover">
+            {t(todo === "judge" ? "translating.judge" : "store.translate")}
           </Link>
         )}
       </div>

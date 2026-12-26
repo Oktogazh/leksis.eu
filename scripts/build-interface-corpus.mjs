@@ -77,7 +77,8 @@ maxAddress = Math.max(maxAddress, manifest.addresses ?? 0);
 const lines = strings.map(([label, text]) => {
   let address = previous.get(label);
   if (address === undefined) address = ++maxAddress;
-  return tags.has(label) ? { address, text, label, tags: tags.get(label) } : { address, text, label };
+  // To verify, as the translations are: nobody has judged it yet either.
+  return { address, text, state: "to-verify", label, ...(tags.has(label) && { tags: tags.get(label) }) };
 });
 lines.sort((a, b) => a.address - b.address);
 

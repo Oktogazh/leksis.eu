@@ -24,6 +24,12 @@ Après un exercice, **La phrase est fausse** et **La traduction est fausse** ouv
 correction est une version comme une autre, et compte comme un vote contre le texte qu’elle remplace, sauf si ce texte était le vôtre. Voir
 [Quelque chose ne va pas](/docs/reporting).
 
+## Les phrases d’origine
+
+Chaque corpus a une langue à partir de laquelle les autres sont traduites. Ses phrases se jugent et se réécrivent comme celles de toute autre langue.
+Un meilleur texte s’écrit à partir du texte actuel, et la page dit lequel. Quand le texte affiché change, ses traductions redeviennent à vérifier, sauf si son auteur a coché
+**Le sens est le même : ses traductions restent telles quelles.** Cela vaut tant que les votes laissent le nouveau texte à 0 ou plus.
+
 ## Les corpus à traduire en premier
 
 Certains corpus portent la mention **En premier** : un petit ensemble de phrases de tous les jours, utile dans toutes les langues. Avec **Tous**, Écrire vous donne

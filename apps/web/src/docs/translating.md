@@ -22,6 +22,12 @@ After an exercise, **The sentence is wrong** and **The translation is wrong** op
 correction is a version like any other, and counts as a vote against the text it replaces, unless that text was yours. See
 [Something is wrong](/docs/reporting).
 
+## The original sentences
+
+Each corpus has one language the others are translated from. Its sentences are judged and written better like those of any other language.
+A better text is written from the present one, and the page says which. When the text shown changes, its translations go back to be verified, unless its author ticked
+**The meaning is the same: its translations stay as they are.** That holds as long as votes keep the new text at 0 or above.
+
 ## Corpora that go first
 
 Some corpora are marked **First**: a small set of everyday sentences, worth having in every language. With **Any**, Write gives you those before the

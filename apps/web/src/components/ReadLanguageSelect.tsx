@@ -23,7 +23,8 @@ export function ReadLanguageSelect({ view, language, value, onChange }: { view: 
   const name = useLanguageName();
   const own = useOwnLanguages();
   const source = view.corpus.sourceLanguage;
-  const all = view.editions.filter((e) => e.language !== language && progressOf(e).done > 0).map((e) => e.language);
+  // The corpus's own language is read alone until another is chosen beside it.
+  const all = view.editions.filter((e) => (e.language !== language || language === source) && progressOf(e).done > 0).map((e) => e.language);
   const near = [...new Set([value, source, ...own])].filter((l) => all.includes(l));
   const others = all.filter((l) => !near.includes(l)).sort((a, b) => name(a).localeCompare(name(b)));
   const option = (l: string) => (

@@ -24,7 +24,7 @@ import {
   type SentenceVersion,
 } from "@leksis/types";
 import { editionKey, segmentKey, translationKey } from "../corpus/keys";
-import { IMPORT, inTurn, tally, type Base, type Filed, type Outcome, type Ruling, type Sentence } from "./consensus";
+import { IMPORT, inTurn, sameTexts, tally, type Base, type Filed, type Outcome, type Ruling, type Sentence } from "./consensus";
 
 export type Query = <T>(q: ReturnType<typeof aql>) => Promise<T[]>;
 
@@ -131,7 +131,7 @@ async function filedNow(query: Query, p: Place): Promise<Filed[]> {
     LET row = DOCUMENT("editions", ${editionKey(p.corpus, p.language)}).rows[${String(p.address)}]
     FILTER row != null AND row.contributed != true
     LET s = DOCUMENT("segments", row.segment)
-    LET source = FIRST(FOR e IN translations FILTER e._to == s._id AND e.outdated != true
+    LET source = FIRST(FOR e IN translations FILTER e._to == s._id AND e.outdated != true AND e.carried != true
       LET f = DOCUMENT(e._from) FILTER f.language == row.from
       SORT f.current DESC LIMIT 1 RETURN f.text)
     RETURN { text: s.text, state: row.was || row.state, at: s.createdAt,
@@ -217,7 +217,7 @@ async function gather(query: Query, docs: SentenceDoc[], infos: Map<string, Corp
       rulings: d.rulings,
       records: (by.get(d._key) ?? []).flatMap(({ uri, did, at, level = null, record: r }): Sentence["records"] => {
         const base = baseOf(d.language, r.renders);
-        if (r.$type === LEKSIS_SEGMENT_COLLECTION) return [{ kind: "segment", uri, did, at, level, text: r.text, replaces: r.replaces ?? null, base }];
+        if (r.$type === LEKSIS_SEGMENT_COLLECTION) return [{ kind: "segment", uri, did, at, level, text: r.text, replaces: r.replaces ?? null, sameMeaning: r.sameMeaning === true, base }];
         // Former votes are kept as they came.
         const v = parseVoteRecord(r);
         return v ? [{ kind: "vote", uri, did, at, level, text: v.text, side: v.vote === "for" ? 1 : -1, base, source: v.renders.text }] : [];
@@ -249,16 +249,17 @@ export async function accountVotes(db: Database, info: CorpusInfo, p: Place, vot
   return { votes, ...weight };
 }
 
-/** The texts shown now at some addresses of a corpus: `language:address` → the segment. */
-async function shownTexts(query: Query, corpus: string, languages: string[], addresses: number[]): Promise<Map<string, { key: string; text: string }>> {
-  const found = await query<{ at: string; key: string; text: string }>(aql`
+/** The texts shown now at some addresses of a corpus: `language:address` → the segment, and the texts that mean the same. */
+async function shownTexts(query: Query, corpus: string, languages: string[], addresses: number[]): Promise<Map<string, { key: string; text: string; same: Set<string> }>> {
+  const found = await query<{ at: string; key: string; text: string; versions: SentenceVersion[] | null }>(aql`
     FOR l IN ${languages}
       LET rows = DOCUMENT("editions", CONCAT(${corpus}, ":", l)).rows
       FILTER rows != null
       FOR a IN ${addresses.map(String)}
         FILTER rows[a] != null
-        RETURN { at: CONCAT(l, ":", a), key: rows[a].segment, text: DOCUMENT("segments", rows[a].segment).text }`);
-  return new Map(found.map((f) => [f.at, f]));
+        RETURN { at: CONCAT(l, ":", a), key: rows[a].segment, text: DOCUMENT("segments", rows[a].segment).text,
+          versions: rows[a].contributed == true ? DOCUMENT("sentenceVersions", CONCAT(${corpus}, ".", l, ".", a)).versions : null }`);
+  return new Map(found.map((f) => [f.at, { key: f.key, text: f.text, same: sameTexts(f.versions ?? [], f.text) }]));
 }
 
 const iso = (at: number) => new Date(at).toISOString();
@@ -275,7 +276,7 @@ async function apply(query: Query, info: CorpusInfo, d: SentenceDoc, sentence: S
   const baseLanguages = [...new Set([info.sourceLanguage, ...out.versions.flatMap((v) => (v.base ? [v.base.language] : []))])].filter((l) => l !== language);
   const shown = await shownTexts(query, corpus, [language, ...baseLanguages], [address]);
   const before = shown.get(`${language}:${address}`)?.key ?? null;
-  const outdated = (base: Base | null) => base !== null && shown.get(`${base.language}:${address}`)?.text !== base.text;
+  const outdated = (base: Base | null) => base !== null && !shown.get(`${base.language}:${address}`)?.same.has(base.text);
   /** A language the corpus does not have at this address is no source. */
   const from = (base: Base | null) => base && (shown.has(`${base.language}:${address}`) ? base.language : info.sourceLanguage);
 
@@ -315,12 +316,12 @@ async function apply(query: Query, info: CorpusInfo, d: SentenceDoc, sentence: S
         const old = outdated(cur.base);
         return source ? [{
           _key: translationKey(source.key, curKey), _from: `segments/${source.key}`, _to: `segments/${curKey}`,
-          preference: old ? 0 : 1, corpus, current: true, outdated: old, createdAt: new Date().toISOString(),
+          preference: old ? 0 : 1, corpus, current: true, outdated: old, carried: l === cur.base?.language && source.text !== cur.base.text, createdAt: new Date().toISOString(),
         }] : [];
       });
     await query(aql`
       FOR e IN ${edges} UPSERT { _key: e._key } INSERT e
-        UPDATE { current: true, outdated: e.outdated, preference: e.preference } IN translations`);
+        UPDATE { current: true, outdated: e.outdated, preference: e.preference, carried: e.carried } IN translations`);
   }
   await query(aql`
     FOR s IN segments
@@ -357,6 +358,7 @@ async function apply(query: Query, info: CorpusInfo, d: SentenceDoc, sentence: S
       versions: out.versions.map((v) => ({
         text: v.text, authors: v.authors, uri: v.uri, createdAt: iso(v.at), status: v.status, score: v.score,
         agreements: v.agreements, from: from(v.base), outdated: outdated(v.base),
+        ...(v.replaces !== null && { replaces: v.replaces }), ...(v.sameAs.length && { sameAs: v.sameAs }),
       })),
       history: out.history.map((h) => ({ ...h, at: iso(h.at) })),
       refused: Object.fromEntries([...out.refused].map(([uri, reason]) => [contributionKey(uri), reason])),
@@ -364,7 +366,10 @@ async function apply(query: Query, info: CorpusInfo, d: SentenceDoc, sentence: S
     };
     await query(aql`REPLACE ${d._key} WITH ${doc} IN sentenceVersions`);
   }
-  return before === keptKey ? "same" : before === null ? "first" : "changed";
+  if (before !== keptKey) return before === null ? "first" : "changed";
+  // The same text, but what it means the same as may be others now.
+  const meant = (versions: Parameters<typeof sameTexts>[0]) => JSON.stringify(kept ? [...sameTexts(versions, kept.text)].sort() : []);
+  return meant(d.versions) === meant(untouched ? [] : out.versions) ? "same" : "changed";
 }
 
 /** Count an edition again: what is translated, among what this language needs. */
@@ -402,25 +407,32 @@ export async function openEdition(query: Query, corpus: string, language: string
 /**
  * The text of these sentences changed in `language`. What was translated from it is to verify again:
  * still shown, still a hint, linked to the new text as made from an earlier one. When the text it was
- * made from comes back, so does its state. Lines of the files only: those people wrote on are worked
+ * made from comes back, or one that means the same, so does its state. Lines of the files only: those people wrote on are worked
  * out again from their records.
  */
 async function carryOver(query: Query, corpus: string, language: string, addresses: number[]): Promise<void> {
   const list = addresses.map(String);
-  await query(aql`
+  const shown = await shownTexts(query, corpus, [language], addresses);
+  const same = Object.fromEntries(addresses.map((a) => [String(a), [...(shown.get(`${language}:${a}`)?.same ?? [])].map((x) => `segments/${segmentKey(corpus, language, a, x)}`)]));
+  // `carried`: a link made here, which says nothing of what the translation was made from.
+  const links = await query<{ fresh: string; to: string; good: boolean }>(aql`
     LET rows = DOCUMENT("editions", ${editionKey(corpus, language)}).rows
     FOR a IN ${list}
       FILTER rows[a] != null
       LET fresh = rows[a].segment
-      LET ends = UNIQUE(FOR s IN segments
+      FOR s IN segments
         FILTER s.origin.corpus == ${corpus} AND s.language == ${language} AND s.origin.address == TO_NUMBER(a) AND s._key != fresh
         FOR e IN translations FILTER e._from == s._id
           LET t = DOCUMENT(e._to) FILTER t.current == true
-          RETURN t._key)
-      FOR t IN ends
-        INSERT { _key: SUBSTRING(SHA256(CONCAT(fresh, ">", t)), 0, 24), _from: CONCAT("segments/", fresh), _to: CONCAT("segments/", t),
-          preference: 0, corpus: ${corpus}, current: true, outdated: true, createdAt: DATE_ISO8601(DATE_NOW()) }
-        INTO translations OPTIONS { overwriteMode: "ignore" }`);
+          COLLECT f = fresh, to = t._key AGGREGATE good = MAX(e._from IN ${same}[a] AND e.outdated != true AND e.carried != true)
+          RETURN { fresh: f, to, good }`);
+  const edges = links.map(({ fresh, to, good }) => ({
+    _key: translationKey(fresh, to), _from: `segments/${fresh}`, _to: `segments/${to}`,
+    preference: good ? 1 : 0, corpus, current: true, outdated: !good, carried: true, createdAt: new Date().toISOString(),
+  }));
+  await query(aql`
+    FOR e IN ${edges} UPSERT { _key: e._key } INSERT e
+      UPDATE (OLD.carried == true OR OLD.outdated == true ? { current: true, outdated: e.outdated, preference: e.preference, carried: true } : {}) IN translations`);
   await query(aql`
     LET mine = DOCUMENT("editions", ${editionKey(corpus, language)}).rows
     FOR e IN editions

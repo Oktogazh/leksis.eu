@@ -1323,11 +1323,11 @@
 {"address":1563,"text":"écarté","from":"en","sourceHash":"5a0457ca6a","state":"to-verify"}
 {"address":1564,"text":"remplacé","from":"en","sourceHash":"6c1aa50442","state":"to-verify"}
 {"address":1565,"text":"Corriger la phrase lue ({{language}})","from":"en","sourceHash":"acd9b540c3","state":"to-verify"}
-{"address":1566,"text":"C’est la phrase d’origine. Si elle change, ses traductions redeviennent « à vérifier » dans toutes les langues.","from":"en","sourceHash":"030a96cb9c","state":"to-verify"}
+{"address":1566,"text":"Voici la phrase d’origine : les autres langues sont traduites à partir d’elle. Si son sens change, ses traductions redeviennent « à vérifier ».","from":"en","sourceHash":"340914bd2d","state":"to-verify"}
 {"address":1567,"text":"Fermer","from":"en","sourceHash":"7d9eb7acb1","state":"to-verify"}
 {"address":1572,"text":"Les juger une par une","from":"en","sourceHash":"2cd5b52609","state":"to-verify"}
 {"address":1573,"text":"Les juger une par une","from":"en","sourceHash":"2cd5b52609","state":"to-verify"}
-{"address":1574,"text":"Ce sont les phrases d’origine. Ouvrez-en une pour la corriger.","from":"en","sourceHash":"85db85e3b0","state":"to-verify"}
+{"address":1574,"text":"Les autres langues sont traduites à partir de ces phrases. Comme les autres, on peut les juger et mieux les écrire.","from":"en","sourceHash":"662f0a380a","state":"to-verify"}
 {"address":1580,"text":"Ce corpus est à vous","from":"en","sourceHash":"52c41f2bc9","state":"to-verify"}
 {"address":1581,"text":"Tout le monde peut le traduire et le corriger.","from":"en","sourceHash":"f99fd65fd2","state":"to-verify"}
 {"address":1582,"text":"Personne d’autre que vous ne peut le modifier. Ce que d’autres envoient entre-temps est refusé.","from":"en","sourceHash":"9cbdb584b9","state":"to-verify"}
@@ -1960,3 +1960,6 @@
 {"address":2276,"text":"Navigateurs sans compte","from":"en","sourceHash":"ae20b7fae7","state":"to-verify"}
 {"address":2277,"text":"Seulement sans compte :","from":"en","sourceHash":"1d7d816678","state":"to-verify"}
 {"address":2281,"text":"{{count}} autres personnes sont comptées sans leur nom : elles l’avaient masqué, ou leur compte n’est pas utilisé en ce moment.","from":"en","sourceHash":"dacd6a31b8","state":"to-verify"}
+{"address":2282,"text":"Le sens est le même : ses traductions restent telles quelles.","from":"en","sourceHash":"13c3adb036","state":"to-verify"}
+{"address":2283,"text":"même sens","from":"en","sourceHash":"68e048a4c3","state":"to-verify"}
+{"address":2284,"text":"Écrit à partir de :","from":"en","sourceHash":"981070a0b3","state":"to-verify"}

@@ -39,3 +39,9 @@ Breton's; server files; any other deletion.
   (`eraseLearnerNumbers`: the documents of `courseLearnerNumbers` only; tried on a scratch database, **not yet run on production**, since nothing is
   released). Defaults: an account not in use now is counted without a line; whoever had hidden the name, or never agreed to it, is counted
   without a line until they add the course again; on the activity page all figures are about accounts, and browsers without one are one figure of the week.
+- **Section 11 (the source language like the others): built.** ADR-0040, testset row T-21. The fault: the pages of a corpus offered to write only, so French,
+  every text written, had no button, and English was left out on purpose. It did not depend on being signed in. A new test shows it on the former pages, and both
+  languages now have "Judge", then "Translate" as soon as a text is missing. Defaults: "The meaning is the same" is unticked at first, and offered for originals only;
+  the interface's English is "to verify" like its French, the originals of the other corpora stay as their files say. One correction with 204 languages of
+  600 sentences each: about 0.1 s. **For Alan:** `eu.leksis.segment` has a new optional field, so the lexicon is to be published again.
+- **Groups 1, 2 and 3 are on master, not released** (no browser this run). Next: Alan, or a run with him present: see the screens, the docker build, the tag.

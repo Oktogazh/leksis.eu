@@ -240,6 +240,30 @@ for (const language of ["en", "fr"] as const) {
     assert.match(digits(main().textContent!), language === "fr" ? /2009 phrases, les mêmes/ : /2009 sentences, the same/);
   });
 
+  test(`${language}: the corpus's own language has the same buttons as the others: write what is missing, else judge`, async () => {
+    const said = (key: string) => (language === "fr" ? french[key]! : english.find((l) => l.label === key)!.text);
+    const buttons = () => [...main().querySelectorAll("a")].filter((a) => a.getAttribute("href")!.startsWith("/translate/")).map((a) => [a.textContent, a.getAttribute("href")]);
+    const before = INTERFACE.editions;
+    try {
+      // As leksis.eu had them: every text written, none judged.
+      INTERFACE.editions = [{ language: "en", counts: counts(0, 1444), completion: 0 }, { language: "fr", counts: counts(1, 1482), completion: 0.1 }];
+      const judge = (l: string) => [said("translating.judge"), `/translate/${l}/judge?corpus=leksis-interface`];
+      await load(corpusPath("leksis-interface"), language);
+      assert.deepEqual(buttons().sort(), [judge("en"), judge("fr")]);
+      for (const l of ["en", "fr"]) {
+        await load(corpusPath("leksis-interface", l), language);
+        assert.deepEqual(buttons(), [judge(l)]);
+        assert.equal(main().querySelectorAll("[role=group] button").length, 4, "the same lists");
+        assert.equal(main().textContent!.includes(said("corpusView.source")), l === "en");
+      }
+      INTERFACE.editions = [{ language: "en", counts: counts(1444, 0), completion: 100 }, { language: "fr", counts: counts(1400, 0, 83), completion: 94 }];
+      await load(corpusPath("leksis-interface"), language);
+      assert.deepEqual(buttons(), [[said("store.translate"), "/translate/fr/write?corpus=leksis-interface"]], "nothing left to do in English");
+    } finally {
+      INTERFACE.editions = before;
+    }
+  });
+
   test(`${language}: with Chrome's names, a language to add shows its name, also when typed by its code`, async () => {
     const restore = namesAsInChrome();
     try {

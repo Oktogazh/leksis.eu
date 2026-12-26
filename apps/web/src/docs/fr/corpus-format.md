@@ -71,7 +71,7 @@ Un objet JSON par ligne :
 | `address` | oui | Un nombre entier de 1 à `addresses`, unique dans le fichier. |
 | `text` | oui | Non vide, sur une seule ligne, sans espace au début ni à la fin. |
 | `from` | hors de la langue source | La langue à partir de laquelle ce texte a été traduit. Elle doit avoir une ligne à la même adresse. La langue source n’a pas de `from`. |
-| `state` | non | `translated`, traduit (par défaut), ou `to-verify`, à vérifier. Une adresse sans ligne est « à traduire ». |
+| `state` | non | `translated`, traduit (par défaut), ou `to-verify`, à vérifier, dans la langue source aussi. Une adresse sans ligne est « à traduire ». |
 | `label` | non | L’adresse dans la source d’origine (`dev 1`, `GEN 1:1`), gardée pour en connaître la provenance. |
 | `difficulty` | non | La difficulté de départ, sur l’échelle des niveaux (voir [les réglages](/docs/difficulty#starting-difficulty)). |
 | `tags` | non | Des mots libres : un point de grammaire, un registre. |

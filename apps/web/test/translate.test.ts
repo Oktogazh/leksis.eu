@@ -726,7 +726,12 @@ for (const language of LANGUAGES) {
       assert.equal(field().value, text);
       await type(`${text} Ya.`);
       assert.ok(doc().querySelector("main mark"), "what changed is marked");
+      // Only what others are translated from: whether it still means the same.
+      const same = $<HTMLInputElement>("main input[type=checkbox]");
+      assert.equal(same !== null, reason === "sentence");
+      if (same) await click(same);
       await follow(say(language, "translating.send"));
+      assert.deepEqual(written.map((w) => w.record.sameMeaning), [reason === "sentence" ? true : undefined]);
       assert.deepEqual(written.map((w) => [w.record.language, w.record.text, w.record.replaces]), [[target, `${text} Ya.`, text]]);
       assert.deepEqual([...votes.values()].map((v) => [v.text, v.vote]), [[text, "against"]], "correcting it says that it was wrong");
       assert.deepEqual([written[0]!.record.renders.language, written[0]!.record.renders.text], ["br", SENTENCE], "the original, corrected or not");

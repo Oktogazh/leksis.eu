@@ -32,6 +32,12 @@ export function progressOf(e: EditionSummary): { done: number; total: number; sh
   return { done, total, share: total ? Math.min(done / total, done < total ? 0.999 : 1) : 1 };
 }
 
+/** What a corpus's page offers to do in a language, its own included: write what is missing, else judge what is to verify. */
+export function workIn(e: EditionSummary | undefined): "write" | "judge" | null {
+  if (!e || e.counts.toTranslate > 0) return "write";
+  return e.counts.toVerify + (e.counts.disputed ?? 0) > 0 ? "judge" : null;
+}
+
 /**
  * How many sentences a corpus has: the fewest and the most a language needs. They differ where some are
  * left out for some languages (plural forms). Not the corpus's `addresses`, which count withdrawn ones too.

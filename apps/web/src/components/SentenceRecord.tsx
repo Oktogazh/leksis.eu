@@ -37,6 +37,17 @@ export function SentenceHistory({ details }: { details: SentenceResponse }) {
       .filter((v) => !told.has(v.text) && v.status !== "current")
       .map((v) => ({ at: v.createdAt, text: v.text, author: v.authors[0]!, why: t(`choosing.status.${v.status as "waiting" | "set-aside" | "superseded"}`), now: false })),
   ].sort((a, b) => b.at.localeCompare(a.at));
+  /** The text of the same language it was written from. */
+  const writtenFrom = (text: string) => {
+    const v = details.versions.find((x) => x.text === text);
+    if (!v?.replaces) return null;
+    return (
+      <p className="mt-0.5 break-words text-xs text-content-muted">
+        {t("choosing.writtenFrom")} <q lang={details.language} dir={textDirection(details.language)}>{v.replaces}</q>
+        {v.sameAs?.includes(v.replaces) && <> · {t("choosing.sameAs")}</>}
+      </p>
+    );
+  };
   const day = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium" });
   return (
     <details className="group mt-4">
@@ -46,6 +57,7 @@ export function SentenceHistory({ details }: { details: SentenceResponse }) {
         {lines.map((l, i) => (
           <li key={i} className={`border-l-2 pl-3 text-sm ${l.now ? "border-primary" : ""}`}>
             <p lang={details.language} dir={textDirection(details.language)} className="break-words text-content">{l.text}</p>
+            {writtenFrom(l.text)}
             <p className="mt-0.5 text-xs text-content-muted">
               {l.now && <span className="font-medium text-primary">{t("choosing.shown")} · </span>}
               {l.why} · <SentenceAuthor author={l.author} link /> · <time dateTime={l.at}>{day.format(new Date(l.at))}</time>

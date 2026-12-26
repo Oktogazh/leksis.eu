@@ -49,33 +49,27 @@ export function SentenceTable({ view, language, mayTranslate }: { view: CorpusVi
     void load(0);
   }, [load]);
 
-  // The corpus's own sentences have nothing to translate.
-  const mayCorrect = mayTranslate && isSource;
-  const disputed = view.editions.find((e) => e.language === language)?.counts.disputed ?? 0;
-  const filters = SENTENCE_FILTERS.filter((f) => !isSource || (disputed > 0 && (f === "all" || f === "disputed")));
-  const inTurn = mayTranslate && !isSource && (filter === "disputed" || filter === "to-verify") ? rows[0] : undefined;
+  const inTurn = mayTranslate && (filter === "disputed" || filter === "to-verify") ? rows[0] : undefined;
 
   const n = (x: number) => x.toLocaleString(i18n.language);
   const cell = "min-w-0 font-serif text-base leading-relaxed";
   return (
     <section className="mt-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        {filters.length > 0 && (
-          <div role="group" aria-label={t("translating.filter.label")} className="flex flex-wrap gap-2">
-            {filters.map((f) => (
-              <button
-                key={f}
-                type="button"
-                aria-pressed={filter === f}
-                onClick={() => setFilter(f)}
-                className={`rounded-full border px-3 py-1 text-sm ${filter === f ? "border-primary bg-primary/10 font-medium text-content" : "bg-surface text-content-muted hover:border-primary"}`}
-              >
-                {t(`translating.filter.${f}`)}
-                {filter === f && total !== null && <span className="ml-1.5 font-mono text-xs">{n(total)}</span>}
-              </button>
-            ))}
-          </div>
-        )}
+        <div role="group" aria-label={t("translating.filter.label")} className="flex flex-wrap gap-2">
+          {SENTENCE_FILTERS.map((f) => (
+            <button
+              key={f}
+              type="button"
+              aria-pressed={filter === f}
+              onClick={() => setFilter(f)}
+              className={`rounded-full border px-3 py-1 text-sm ${filter === f ? "border-primary bg-primary/10 font-medium text-content" : "bg-surface text-content-muted hover:border-primary"}`}
+            >
+              {t(`translating.filter.${f}`)}
+              {filter === f && total !== null && <span className="ml-1.5 font-mono text-xs">{n(total)}</span>}
+            </button>
+          ))}
+        </div>
         <ReadLanguageSelect view={view} language={language} value={from} onChange={setFrom} />
       </div>
       {inTurn && (
@@ -83,7 +77,7 @@ export function SentenceTable({ view, language, mayTranslate }: { view: CorpusVi
           {t(filter === "disputed" ? "choosing.chooseInTurn" : "choosing.verifyInTurn")}
         </Link>
       )}
-      {mayCorrect && <p className="mt-4 text-sm text-content-muted">{t("choosing.tableNotice")}</p>}
+      {isSource && <p className="mt-4 text-sm text-content-muted">{t("choosing.tableNotice")}</p>}
 
       {failed && (
         <p className="mt-4 text-sm text-content">
@@ -108,7 +102,7 @@ export function SentenceTable({ view, language, mayTranslate }: { view: CorpusVi
                 <span lang={r.source.language} dir={textDirection(r.source.language)} className={`${cell} text-content-muted`}>{r.source.text}</span>
                 <span className="min-w-0">
                   {text && r.source.language !== language && <span lang={language} dir={textDirection(language)} className={`${cell} block text-content`}>{text}</span>}
-                  {(!isSource || r.disputed) && <span className={`text-xs ${state.tone}`}>{state.label}</span>}
+                  <span className={`text-xs ${state.tone}`}>{state.label}</span>
                 </span>
               </>
             );
@@ -116,8 +110,8 @@ export function SentenceTable({ view, language, mayTranslate }: { view: CorpusVi
             return (
               <li key={r.address}>
                 {mayTranslate ? (
-                  // An original is corrected; a sentence that has a text is judged, one that has none is written.
-                  <Link href={translatePath(isSource || text === null ? "write" : "judge", language, corpus, { sentence: { corpus, address: r.address }, fix: isSource })} className={`${grid} hover:bg-surface-muted`}>
+                  // A sentence that has a text is judged, one that has none is written.
+                  <Link href={translatePath(text === null ? "write" : "judge", language, corpus, { sentence: { corpus, address: r.address } })} className={`${grid} hover:bg-surface-muted`}>
                     {content}
                   </Link>
                 ) : (

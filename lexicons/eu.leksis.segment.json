@@ -33,6 +33,10 @@
             "maxGraphemes": 2000,
             "description": "The text that was shown in `language` when this one was written. Left out for a first translation."
           },
+          "sameMeaning": {
+            "type": "boolean",
+            "description": "Its author says that it means what `replaces` meant, so what was translated from that text still holds. Counts only with `replaces`, and as long as this version is not below 0."
+          },
           "createdAt": {
             "type": "string",
             "format": "datetime",

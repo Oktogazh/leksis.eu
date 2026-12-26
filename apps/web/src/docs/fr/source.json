@@ -27,7 +27,7 @@
       "# The corpus format": "1bec3bfcdf",
       "## The directory": "f1d1f683d4",
       "## `manifest.json`": "b93af22838",
-      "## `<tag>.jsonl`": "5a74105837",
+      "## `<tag>.jsonl`": "6f43c8cd6e",
       "## Validation": "b5387aac43",
       "## What the importer writes": "5fd23d5037",
       "## Adding sentences in the app": "2b71be6598"
@@ -212,6 +212,7 @@
     "translating": {
       "# Writing and judging": "3bb84e005d",
       "## Correcting a text": "ec22484bb5",
+      "## The original sentences": "dbffdbf94d",
       "## Corpora that go first": "164e139937"
     },
     "votes": {

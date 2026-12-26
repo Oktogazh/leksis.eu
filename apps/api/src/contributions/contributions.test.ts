@@ -276,6 +276,70 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
     assert.deepEqual((await edition("fr")).rows["2"], { state: "translated", segment: frKey, from: "en" });
   });
 
+  await t.test("a source text said to mean the same leaves its translations as they are, until it is voted down", async () => {
+    const states = async () => [(await sentence("en", 1)).text, (await sentence("fr", 1)).state, (await sentence("gv", 1)).outdated, (await sentence("kw", 1)).outdated];
+    const cornish = await write(CAT, "kw", "Onan ki.", en[0]);
+    const first = await sentence("fr", 1);
+    assert.deepEqual(await states(), ["One dog.", "translated", false, false]);
+    const better = async (text: string, sameMeaning: boolean) => {
+      const uri = `at://${ANA}/${LEKSIS_SEGMENT_COLLECTION}/r${n}`;
+      await send({ did: ANA, uri, record: segmentRecord({ text, language: "en", renders: en[0], replaces: "One dog.", sameMeaning, at: new Date(clock) }) });
+      return uri;
+    };
+    const same = await better("A dog.", true);
+    const up = await vote(BOB, "en", "A dog.", en[0]);
+    assert.deepEqual(await states(), ["A dog.", "translated", false, false]);
+    const version = (await sentence("en", 1)).versions[0]!;
+    assert.deepEqual([version.replaces, version.sameAs, version.from], ["One dog.", ["One dog."], null], "it names what it was written from");
+    const linked = async () => (await db.query(aql`FOR v, e IN 1..1 ANY ${"segments/" + (await edition("fr")).rows["1"]!.segment} translations
+      FILTER e.current AND v.language == "en" RETURN [v.text, e.outdated == true]`)).all();
+    assert.deepEqual(await linked(), [["A dog.", false]], "still its hint");
+    let before = await everything();
+    await load(invented());
+    assert.equal(await everything(), before, "an import changes nothing");
+    // A translation made from it, and somebody who begins to translate from the French since.
+    const late = await write(CAT, "cy", "Un ci.", ref("inv", 1, "en", "A dog."));
+    // Voted down: what it said of its meaning goes with it.
+    const [down, more] = [await vote(CAT, "en", "A dog.", en[0], "against"), await vote(OWNER, "en", "A dog.", en[0], "against")];
+    await vote(BOB, "en", "A dog.", en[0], "against");
+    assert.deepEqual(await states(), ["One dog.", "translated", false, false]);
+    assert.equal((await sentence("cy", 1)).outdated, true, "made from a text set aside");
+    for (const u of [down, more, up, late, same]) await remove(u);
+
+    // The same text, without saying so: to verify again. Then saying so, without another change.
+    const other = await better("A dog.", false);
+    const again = await vote(BOB, "en", "A dog.", en[0]);
+    assert.deepEqual(await states(), ["A dog.", "to-verify", false, true]);
+    const said = await better("A dog.", true);
+    assert.deepEqual(await states(), ["A dog.", "translated", false, false]);
+    await remove(said);
+    assert.deepEqual(await states(), ["A dog.", "to-verify", false, true]);
+    before = await everything();
+    await settleCorpus(db, "inv");
+    assert.equal(await everything(), before);
+    for (const u of [other, again, cornish]) await remove(u);
+    assert.deepEqual([(await sentence("fr", 1)).text, (await sentence("fr", 1)).state], [first.text, "translated"]);
+    await db.query(aql`FOR e IN editions FILTER e.corpus == "inv" AND e.language IN ["kw", "cy"] REMOVE e IN editions`);
+    await db.query(aql`FOR c IN corpora FILTER c._key == "inv" UPDATE c WITH { languages: ["en", "fr", "gv"] } IN corpora`);
+    for (const e of events) if (e.record && [cornish, late].includes(e.uri)) e.record = undefined;
+  });
+
+  await t.test("in its own language too, a sentence of the files can wait to be judged, and be judged", async () => {
+    const files = invented();
+    files.lines.set("en", files.lines.get("en")!.map((l) => (l.address === 4 ? { ...l, state: "to-verify" as const } : l)));
+    await load(files);
+    const work = async () => (await get<WorkResponse>("/corpora/work?language=en")).corpora.find((c) => c.corpus === "inv")!;
+    assert.deepEqual([(await work()).toWrite, (await work()).toJudge], [0, 1]);
+    assert.deepEqual((await get<JudgeResponse>(`/corpora/judge?language=en&corpus=inv&voter=${ANA}`)).next, { corpus: "inv", address: 4 });
+    assert.deepEqual((await edition("en")).counts, { translated: 3, toVerify: 1, toTranslate: 0 });
+    assert.deepEqual((await get<SentencesResponse>("/corpora/inv/sentences?language=en&filter=to-verify")).sentences.map((s) => s.address), [4]);
+    const yes = await vote(ANA, "en", "Four dogs.", en[3]);
+    assert.deepEqual([(await sentence("en", 4)).state, (await work()).toJudge], ["translated", 0]);
+    await remove(yes);
+    await load(invented());
+    assert.equal((await work()).toJudge, 0);
+  });
+
   await t.test("imports leave what people wrote, and bring their own new texts beside it", async () => {
     await write(ANA, "fr", "Trois toutous.", en[2], "Trois chiens.");
     await vote(BOB, "fr", "Trois toutous.", en[2]);
