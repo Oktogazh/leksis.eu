@@ -10,3 +10,6 @@ dist/
 # Exercice à trous (elo) : fichiers d'import construits localement
 /data/elo/import/
 /data/elo/sources/
+
+# The app password of a bot (scripts/push-corpus.mjs)
+bot.env
