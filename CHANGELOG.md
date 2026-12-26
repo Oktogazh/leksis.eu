@@ -4,6 +4,19 @@ All notable changes to Leksis. Each section is one loop — a unit of work, not 
 unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
+*The section below is v0.54.0, released on 26 December 2026.*
+
+## Every version is an option (v0.54.0)
+
+ADR-0044, amends ADR-0026 to ADR-0029, ADR-0034 and ADR-0040.
+
+- **Several versions by one person are several options**, all in Judge. None takes the place of another; the best score is shown, and the older one between equals.
+- **No corpus is ever finished**: every sentence with a text is to judge until you have said something of it, and Write gives sentences to say better once none is missing.
+- **A sentence you judged does not come back**, unless somebody writes another version since.
+- **Which sentence comes next** follows what a vote changes there, then your level. A new page of the docs says it whole.
+- **Remove a version of yours in Judge.** Deleting a record, there or elsewhere, now takes the text out of the database with its links and its exercise. The points stay.
+- A version below 0 is still shown when it is the best one, and no exercise uses it. The owner's former choices no longer count.
+
 *The section below is v0.53.0, released on 26 December 2026.*
 
 ## Adding a plugin in the app, notifications (v0.53.0)
