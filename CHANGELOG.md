@@ -4,6 +4,22 @@ All notable changes to Leksis. Each section is one loop — a unit of work, not 
 unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
+*The section below is v0.53.0, released on 26 December 2026.*
+
+## Adding a plugin in the app, notifications (v0.53.0)
+
+ADR-0043, and ADR-0042, which amends ADR-0022 and ADR-0027.
+
+- **Add a plugin from Teach**, with the files of its corpus: they are checked, then added after a yes. Choosing corrected files replaces the sentences.
+- **The editor of a corpus shows what people did** on each sentence: versions written, votes for and against, comments, by language. A list shows
+  these sentences alone.
+- **"Settle for this one (owner)" is gone**, with its route: votes decide.
+- **Notifications on the home screen** (ADR-0043): when a lesson waits, a number on the icon of the installed app and a message once a day from
+  9:00, turned on for each device from Learn. On an iPhone the app must be on the home screen. The message is sent empty; the words are on the device.
+- **Docs**: a page that lists every notification (there is one), and a new part, Tutorials, with "Install the web app" for iPhone and Android.
+- New routes: `GET /learn/notifications/key`, `PUT` and `DELETE /learn/me/notifications`. New collection: `noticeDevices`.
+- New route: `POST /corpora/import`. Gone: `POST /corpora/:corpus/sentences/:address/settle`.
+
 *The section below is v0.52.0, released on 26 December 2026.*
 
 ## Editing a corpus in Teach (v0.52.0)
