@@ -111,7 +111,8 @@ phrases. Tous les autres champs, et la façon de dire à quel point une phrase e
   "textLanguages": ["en"],
   "title": { "en": "Breton, first steps" },
   "description": { "en": "description.en.md" },
-  "rhythm": { "every": "day", "reviewEvery": 7 },
+  "rhythm": { "every": "day" },
+  "chapters": [{ "before": "1", "title": { "en": "Week 1" } }],
   "lessons": [
     {
       "id": "1",
@@ -151,6 +152,7 @@ jamais ignoré.
 | `title` | non | Le titre dans chaque langue des textes. Sans lui, c’est le titre de l’extension qui s’affiche. Obligatoire si vous n’avez pas de phrases, car l’extension prend alors le titre du cours. |
 | `description` | non | Ce qu’est le cours, affiché sur sa page. Donnez le nom d’un fichier Markdown pour chaque langue des textes. |
 | `rhythm` | non | À quelle fréquence une leçon est conseillée : voir [Le rythme](#rhythm). |
+| `chapters` | non | Des titres au-dessus de groupes de leçons : voir [Les chapitres](#chapters). |
 | `lessons` | oui | De 1 à {{COURSE.lessons}} leçons. Leur ordre dans la liste est celui du cours. |
 
 ### Une leçon
@@ -208,16 +210,34 @@ phrases et se pratiquent en plus de celles de `practice` :
 Une fois votre cours ajouté et une leçon terminée, ses phrases deviennent des exercices : quelques lettres sont cachées, et il faut les
 retrouver. Vous n’écrivez pas les exercices. C’est Leksis qui fait les trous et [mesure leur difficulté](/docs/rating).
 
+## Les chapitres
+
+```json
+"chapters": [
+  { "before": "1", "title": { "en": "Week 1" } },
+  { "before": "8", "title": { "en": "Week 2" } }
+]
+```
+
+Un chapitre est un titre dans la liste des leçons. Il commence à la leçon nommée dans `before` et va jusqu’au chapitre suivant. À partir de
+deux chapitres, un menu « Aller à » apparaît au-dessus de la liste. Un chapitre ne change rien d’autre : ni texte, ni adresse, ni effet sur
+la progression.
+
+- `before` est l’`id` d’une leçon. Deux chapitres ne peuvent pas commencer à la même leçon.
+- `title` est donné dans au moins une des langues des textes.
+- Un cours a au plus {{COURSE.chapters}} chapitres. Les leçons placées avant le premier ne sont sous aucun titre.
+
+Un cours écrit avant les chapitres peut encore avoir `reviewEvery` dans son `rhythm`. Retirez-le : ce champ n’existe plus, et un fichier qui
+le contient est refusé.
+
 ## Le rythme
 
 ```json
-"rhythm": { "every": "day", "reviewEvery": 7 }
+"rhythm": { "every": "day" }
 ```
 
-- `every` vaut `day` (jour), `week` (semaine) ou `free` (libre). Il dit quand la leçon suivante est annoncée aux personnes qui ont ajouté
-  le cours : le lendemain d’une leçon terminée, sept jours après, ou tout de suite.
-- `reviewEvery` est facultatif : un nombre entier, 2 ou plus. Avec 7, les leçons 7, 14, 21… portent la mention « Révision » dans la liste.
-  Cela ne change rien d’autre.
+`every` vaut `day` (jour), `week` (semaine) ou `free` (libre). Il dit quand la leçon suivante est annoncée aux personnes qui ont ajouté
+le cours : le lendemain d’une leçon terminée, sept jours après, ou tout de suite.
 
 Sans `rhythm`, chacun suit le cours à son rythme, comme avec `free`.
 

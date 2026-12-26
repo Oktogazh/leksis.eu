@@ -11,6 +11,7 @@ import { BackLink } from "../components/BackLink";
 import { Link } from "../components/Link";
 import { pickLanguage, pickText, withText } from "../lib/course-client";
 import { errorText } from "../lib/data-texts";
+import type { CourseOrder } from "../lib/chapters";
 import type { DraftState, DraftSync } from "../lib/draft-sync";
 import { checkWorkingCopy, deleteCourse, discardChanges, exportCourse, fetchEditorView, fieldsSource } from "../lib/editor-client";
 import { useLanguageName } from "../lib/language-names";
@@ -100,15 +101,21 @@ function Editor({
   const description = fields.description?.[language] ?? "";
   const text = useCourseText(description, plugin);
   const used = (tag: string) =>
-    !!fields.title?.[tag]?.trim() || !!fields.description?.[tag]?.trim() || view.lessons.some((l) => l.languages.includes(tag) || !!l.title[tag]?.trim());
+    !!fields.title?.[tag]?.trim() || !!fields.description?.[tag]?.trim() || fields.chapters?.some((c) => c.title[tag]?.trim()) || view.lessons.some((l) => l.languages.includes(tag) || !!l.title[tag]?.trim());
 
   const removeLanguage = () => {
     const without = (texts: CourseFields["title"]) => Object.fromEntries(Object.entries(texts ?? {}).filter(([l]) => l !== language));
-    change({ textLanguages: languages.filter((l) => l !== language), title: without(fields.title), description: without(fields.description) });
+    change({ textLanguages: languages.filter((l) => l !== language), title: without(fields.title), description: without(fields.description), ...(fields.chapters ? { chapters: fields.chapters.map((c) => ({ ...c, title: without(c.title) })) } : {}) });
   };
 
   const { rhythm } = fields;
-  const setRhythm = (every: CourseRhythmUnit, reviewEvery: number | undefined) => change({ rhythm: { every, ...(reviewEvery ? { reviewEvery } : {}) } });
+  /** A course without chapters has no such field, rather than an empty one. */
+  const setOrder = ({ lessons, chapters }: CourseOrder) => {
+    const { chapters: _before, ...rest } = fields;
+    void _before;
+    setPublished("");
+    sync.change({ ...rest, lessons, ...(chapters.length ? { chapters } : {}) });
+  };
 
   const discard = async () => {
     setError("");
@@ -253,7 +260,7 @@ function Editor({
           <div className="space-y-3">
             <Field label={t("editor.rhythm")}>
               {(id) => (
-                <select id={id} value={rhythm?.every ?? "free"} onChange={(e) => setRhythm(e.target.value as CourseRhythmUnit, rhythm?.reviewEvery)} className={FIELD}>
+                <select id={id} value={rhythm?.every ?? "free"} onChange={(e) => change({ rhythm: { every: e.target.value as CourseRhythmUnit } })} className={FIELD}>
                   {COURSE_RHYTHM_UNITS.map((u) => (
                     <option key={u} value={u}>
                       {t(`editor.every.${u}`)}
@@ -262,26 +269,6 @@ function Editor({
                 </select>
               )}
             </Field>
-            <label className="flex items-center gap-2 text-sm text-content">
-              <input type="checkbox" checked={!!rhythm?.reviewEvery} onChange={(e) => setRhythm(rhythm?.every ?? "free", e.target.checked ? 7 : undefined)} />
-              {t("editor.review")}
-            </label>
-            {!!rhythm?.reviewEvery && (
-              <label className="flex items-center gap-2 text-sm text-content">
-                {t("editor.reviewEvery")}
-                <input
-                  type="number"
-                  min={2}
-                  max={COURSE_LIMITS.lessons}
-                  value={rhythm.reviewEvery}
-                  onChange={(e) => {
-                    const n = Math.floor(e.target.valueAsNumber);
-                    if (n >= 2) setRhythm(rhythm.every, n);
-                  }}
-                  className={`${FIELD} w-20`}
-                />
-              </label>
-            )}
           </div>
         </div>
 
@@ -310,11 +297,14 @@ function Editor({
       <LessonList
         plugin={plugin}
         order={fields.lessons}
+        chapters={fields.chapters ?? []}
+        language={language}
+        languages={languages}
         known={known}
         titleOf={titleOf}
         removed={view.removed ?? []}
         retired={view.retired ?? []}
-        onChange={(lessons) => change({ lessons })}
+        onChange={setOrder}
       />
 
       <section className="flex flex-wrap items-center gap-3 border-t pt-4">
@@ -327,7 +317,7 @@ function Editor({
           <Confirm label={t("editor.discard")} question={t("editor.discardConfirm", { version: view.published.version })} onConfirm={() => void discard()} />
         )}
       </section>
-      <SaveBar sync={sync} state={state} describe={(f) => [Object.values(f.title ?? {}).join(" / "), ...Object.values(f.description ?? {}), f.lessons.join(", ")].filter(Boolean).join("\n\n")} />
+      <SaveBar sync={sync} state={state} describe={(f) => [Object.values(f.title ?? {}).join(" / "), ...Object.values(f.description ?? {}), ...(f.chapters ?? []).map((c) => Object.values(c.title).join(" / ")), f.lessons.join(", ")].filter(Boolean).join("\n\n")} />
     </div>
   );
 }

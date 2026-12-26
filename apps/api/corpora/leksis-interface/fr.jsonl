@@ -1034,7 +1034,6 @@
 {"address":1110,"text":"Une leçon par jour est conseillée.","from":"en","sourceHash":"75d2dd54dd","state":"to-verify"}
 {"address":1111,"text":"Une leçon par semaine est conseillée.","from":"en","sourceHash":"35139d0dfb","state":"to-verify"}
 {"address":1112,"text":"À votre rythme.","from":"en","sourceHash":"98d39982c0","state":"to-verify"}
-{"address":1113,"text":"Révision","from":"en","sourceHash":"aff0766a52","state":"to-verify"}
 {"address":1114,"text":"Dernière ouverte","from":"en","sourceHash":"e300685029","state":"to-verify"}
 {"address":1115,"text":"Vous pratiquez les leçons terminées du cours","from":"en","sourceHash":"87a38d9796","state":"to-verify"}
 {"address":1116,"text":"Tout pratiquer","from":"en","sourceHash":"8fd02c7630","state":"to-verify"}
@@ -1084,8 +1083,6 @@
 {"address":1161,"text":"Une leçon par jour","from":"en","sourceHash":"6724c35f02","state":"to-verify"}
 {"address":1162,"text":"Une leçon par semaine","from":"en","sourceHash":"dae00f815f","state":"to-verify"}
 {"address":1163,"text":"Au rythme de chacun","from":"en","sourceHash":"df0fd825f7","state":"to-verify"}
-{"address":1164,"text":"Une leçon sur n est une révision","from":"en","sourceHash":"a4cae5fc1d","state":"to-verify"}
-{"address":1165,"text":"Une leçon sur","from":"en","sourceHash":"c0be326383","state":"to-verify"}
 {"address":1166,"text":"Écrire","from":"en","sourceHash":"3f00927a71","state":"to-verify"}
 {"address":1167,"text":"Aperçu","from":"en","sourceHash":"324b134f57","state":"to-verify"}
 {"address":1168,"text":"Rien d’écrit pour l’instant.","from":"en","sourceHash":"4f01da04ff","state":"to-verify"}
@@ -1096,7 +1093,7 @@
 {"address":1173,"text":"Tout ce texte est montré aux apprenants.","from":"en","sourceHash":"7cf542d15f","state":"to-verify"}
 {"address":1174,"text":"À vérifier dans cette leçon","from":"en","sourceHash":"a268ea5ef2","state":"to-verify"}
 {"address":1175,"text":"Leçons","from":"en","sourceHash":"cb4ad503e3","state":"to-verify"}
-{"address":1176,"text":"Leur ordre ici est celui du cours.","from":"en","sourceHash":"9d6889dbbb","state":"to-verify"}
+{"address":1176,"text":"Leur ordre ici est celui du cours. Un chapitre est un titre au-dessus des leçons qui le suivent.","from":"en","sourceHash":"85f617c78e","state":"to-verify"}
 {"address":1177,"text":"Leçon {{id}} (sans titre)","from":"en","sourceHash":"804556840d","state":"to-verify"}
 {"address":1178,"text":"Modifiée","from":"en","sourceHash":"2a6141e43b","state":"to-verify"}
 {"address":1179,"text":"Monter {{lesson}}","from":"en","sourceHash":"f4b3b55fd9","state":"to-verify"}
@@ -1433,7 +1430,6 @@
 {"address":1682,"text":"est vide","from":"en","sourceHash":"86aaa00d0f","state":"to-verify"}
 {"address":1683,"text":"dépasse {{max}} caractères","from":"en","sourceHash":"b594fa87c8","state":"to-verify"}
 {"address":1684,"text":"doit être day (jour), week (semaine) ou free (libre)","from":"en","sourceHash":"8d3ff089b9","state":"to-verify"}
-{"address":1685,"text":"doit être un nombre entier, 2 ou plus","from":"en","sourceHash":"b0bec60fd5","state":"to-verify"}
 {"address":1686,"text":"doit contenir de 1 à {{max}} leçons","from":"en","sourceHash":"5b3cb73db3","state":"to-verify"}
 {"address":1687,"text":"{{lesson}} est déjà le nom d’une autre leçon","from":"en","sourceHash":"e13bfc3202","state":"to-verify"}
 {"address":1688,"text":"pas de titre en {{language}}, alors que le texte existe","from":"en","sourceHash":"065fe0836f","state":"to-verify"}
@@ -1467,7 +1463,6 @@
 {"address":1716,"text":"langue enseignée","from":"en","sourceHash":"94d9728d67","state":"to-verify"}
 {"address":1717,"text":"rythme","from":"en","sourceHash":"add8bed82d","state":"to-verify"}
 {"address":1718,"text":"rythme conseillé","from":"en","sourceHash":"c5828cae3b","state":"to-verify"}
-{"address":1719,"text":"leçons de révision","from":"en","sourceHash":"24bc62d88e","state":"to-verify"}
 {"address":1720,"text":"leçons","from":"en","sourceHash":"314a6b4966","state":"to-verify"}
 {"address":1721,"text":"enregistrement","from":"en","sourceHash":"721c9525ad","state":"to-verify"}
 {"address":1722,"text":"lien de l’enregistrement","from":"en","sourceHash":"19272f8d77","state":"to-verify"}
@@ -1935,3 +1930,18 @@
 {"address":2245,"text":"Lien copié.","from":"en","sourceHash":"71af38a2d5","state":"to-verify"}
 {"address":2246,"text":"Votre navigateur n’a pas permis la copie. Voici le lien :","from":"en","sourceHash":"67cb0dacf4","state":"to-verify"}
 {"address":2247,"text":"Lien à partager","from":"en","sourceHash":"3ce7b02feb","state":"to-verify"}
+{"address":2248,"text":"Aller à","from":"en","sourceHash":"a8aa078b7e","state":"to-verify"}
+{"address":2249,"text":"Choisir un chapitre","from":"en","sourceHash":"d1813638fb","state":"to-verify"}
+{"address":2250,"text":"chapitres","from":"en","sourceHash":"18ab26282a","state":"to-verify"}
+{"address":2251,"text":"+ Chapitre","from":"en","sourceHash":"6de24a68af","state":"to-verify"}
+{"address":2252,"text":"Ajouter un chapitre ici","from":"en","sourceHash":"19cbe174e9","state":"to-verify"}
+{"address":2253,"text":"Ajouter un chapitre avant {{lesson}}","from":"en","sourceHash":"72c3cf2bc0","state":"to-verify"}
+{"address":2254,"text":"Titre du chapitre","from":"en","sourceHash":"0b815e3c9b","state":"to-verify"}
+{"address":2255,"text":"Chapitre sans titre","from":"en","sourceHash":"480380d569","state":"to-verify"}
+{"address":2256,"text":"Retirer le chapitre {{chapter}} : ses leçons restent","from":"en","sourceHash":"a077a03637","state":"to-verify"}
+{"address":2257,"text":"{{chapter}} commence maintenant à {{lesson}}.","from":"en","sourceHash":"c51eeb4920","state":"to-verify"}
+{"address":2258,"text":"doit contenir de 1 à {{max}} chapitres","from":"en","sourceHash":"db07b944c2","state":"to-verify"}
+{"address":2259,"text":"{{lesson}} n’est pas une leçon du cours","from":"en","sourceHash":"27ffe57d1a","state":"to-verify"}
+{"address":2260,"text":"un autre chapitre commence à la leçon {{lesson}}","from":"en","sourceHash":"bb5f47ddec","state":"to-verify"}
+{"address":2261,"text":"chapters","from":"en","sourceHash":"18ab26282a","state":"to-verify"}
+{"address":2262,"text":"chapitre {{n}}","from":"en","sourceHash":"4685471499","state":"to-verify"}

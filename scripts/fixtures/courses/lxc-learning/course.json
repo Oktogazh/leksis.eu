@@ -6,7 +6,11 @@
   "textLanguages": ["en", "fr"],
   "title": { "en": "Leksis test course (lxc-02)", "fr": "Cours de test Leksis (lxc-02)" },
   "description": { "en": "description.en.md" },
-  "rhythm": { "every": "day", "reviewEvery": 3 },
+  "rhythm": { "every": "day" },
+  "chapters": [
+    { "before": "1", "title": { "en": "Water", "fr": "L’eau" } },
+    { "before": "3", "title": { "en": "Land" } }
+  ],
   "lessons": [
     {
       "id": "1",

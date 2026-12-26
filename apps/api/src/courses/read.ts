@@ -22,7 +22,7 @@ async function published(db: Database, plugin: string): Promise<Published | null
         RETURN { key: l._key, id: l.lesson, title: l.title, duration: l.media.duration, sentences: LENGTH(l.practice.addresses || []) + LENGTH(l.sentences || []) })
     RETURN {
       course: { plugin: p._key, title: c.title, pluginTitle: p.title, description: c.description, teaches: c.teaches,
-        textLanguages: c.textLanguages, rhythm: c.rhythm, version: c.version, revision: c.revision },
+        textLanguages: c.textLanguages, rhythm: c.rhythm, chapters: c.chapters, version: c.version, revision: c.revision },
       lessons: (FOR l IN found RETURN UNSET(l, "key")),
       keys: found[*].key,
       private: p.visibility == "private",

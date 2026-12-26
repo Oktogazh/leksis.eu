@@ -1034,7 +1034,6 @@
 {"address":1110,"text":"One lesson a day is recommended.","label":"course.rhythm.day"}
 {"address":1111,"text":"One lesson a week is recommended.","label":"course.rhythm.week"}
 {"address":1112,"text":"At your own pace.","label":"course.rhythm.free"}
-{"address":1113,"text":"Review","label":"course.review"}
 {"address":1114,"text":"Last opened","label":"course.lastOpened"}
 {"address":1115,"text":"Practising the lessons you finished in","label":"course.practising"}
 {"address":1116,"text":"Practise everything instead","label":"course.leave"}
@@ -1084,8 +1083,6 @@
 {"address":1161,"text":"A lesson a day","label":"editor.every.day"}
 {"address":1162,"text":"A lesson a week","label":"editor.every.week"}
 {"address":1163,"text":"At the learner's own pace","label":"editor.every.free"}
-{"address":1164,"text":"Every n-th lesson is a review","label":"editor.review"}
-{"address":1165,"text":"One lesson in","label":"editor.reviewEvery"}
 {"address":1166,"text":"Write","label":"editor.write"}
 {"address":1167,"text":"Preview","label":"editor.preview"}
 {"address":1168,"text":"Nothing written yet.","label":"editor.previewEmpty"}
@@ -1096,7 +1093,7 @@
 {"address":1173,"text":"Everything in this text is shown to learners.","label":"editor.nothingRemoved"}
 {"address":1174,"text":"To check in this lesson","label":"editor.issues"}
 {"address":1175,"text":"Lessons","label":"editor.lessons"}
-{"address":1176,"text":"Their order here is the order of the course.","label":"editor.lessonsNote"}
+{"address":1176,"text":"Their order here is the order of the course. A chapter is a heading over the lessons that follow it.","label":"editor.lessonsNote"}
 {"address":1177,"text":"Lesson {{id}} (no title)","label":"editor.noTitle"}
 {"address":1178,"text":"Changed","label":"editor.changed"}
 {"address":1179,"text":"Move {{lesson}} up","label":"editor.up"}
@@ -1540,7 +1537,6 @@
 {"address":1682,"text":"is empty","label":"courseCheck.messages.empty"}
 {"address":1683,"text":"is longer than {{max}} characters","label":"courseCheck.messages.tooLong"}
 {"address":1684,"text":"must be day, week or free","label":"courseCheck.messages.every"}
-{"address":1685,"text":"must be a whole number, 2 or more","label":"courseCheck.messages.reviewEvery"}
 {"address":1686,"text":"must list 1 to {{max}} lessons","label":"courseCheck.messages.lessons"}
 {"address":1687,"text":"{{lesson}} is used by another lesson","label":"courseCheck.messages.lessonTwice"}
 {"address":1688,"text":"no title in {{language}}, although the text exists","label":"courseCheck.messages.noTitle"}
@@ -1574,7 +1570,6 @@
 {"address":1716,"text":"teaches","label":"courseCheck.places.teaches"}
 {"address":1717,"text":"rhythm","label":"courseCheck.places.rhythm"}
 {"address":1718,"text":"rhythm.every","label":"courseCheck.places.rhythmEvery"}
-{"address":1719,"text":"rhythm.reviewEvery","label":"courseCheck.places.rhythmReviewEvery"}
 {"address":1720,"text":"lessons","label":"courseCheck.places.lessons"}
 {"address":1721,"text":"media","label":"courseCheck.places.media"}
 {"address":1722,"text":"media.url","label":"courseCheck.places.mediaUrl"}
@@ -2069,3 +2064,18 @@
 {"address":2245,"text":"Link copied.","label":"share.copied"}
 {"address":2246,"text":"Your browser did not allow copying. Here is the link:","label":"share.refused"}
 {"address":2247,"text":"Link to share","label":"share.link"}
+{"address":2248,"text":"Go to","label":"course.goTo"}
+{"address":2249,"text":"Choose a chapter","label":"course.chooseChapter"}
+{"address":2250,"text":"chapters","label":"versions.fields.chapters"}
+{"address":2251,"text":"+ Chapter","label":"editor.chapterAdd"}
+{"address":2252,"text":"Add a chapter here","label":"editor.chapterHere"}
+{"address":2253,"text":"Add a chapter before {{lesson}}","label":"editor.chapterBefore"}
+{"address":2254,"text":"Title of the chapter","label":"editor.chapterTitle"}
+{"address":2255,"text":"Chapter without a title","label":"editor.chapterUntitled"}
+{"address":2256,"text":"Remove the chapter {{chapter}}: its lessons stay","label":"editor.chapterRemove"}
+{"address":2257,"text":"{{chapter}} now begins at {{lesson}}.","label":"editor.chapterMoved"}
+{"address":2258,"text":"must list 1 to {{max}} chapters","label":"courseCheck.messages.chapters"}
+{"address":2259,"text":"{{lesson}} is not a lesson of the course","label":"courseCheck.messages.chapterLesson"}
+{"address":2260,"text":"another chapter begins at lesson {{lesson}}","label":"courseCheck.messages.chapterTwice"}
+{"address":2261,"text":"chapters","label":"courseCheck.places.chapters"}
+{"address":2262,"text":"chapter {{n}}","label":"courseCheck.places.chapter"}

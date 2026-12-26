@@ -112,7 +112,8 @@ to say how hard a sentence is, is in [the corpus format](/docs/corpus-format).
   "textLanguages": ["en"],
   "title": { "en": "Breton, first steps" },
   "description": { "en": "description.en.md" },
-  "rhythm": { "every": "day", "reviewEvery": 7 },
+  "rhythm": { "every": "day" },
+  "chapters": [{ "before": "1", "title": { "en": "Week 1" } }],
   "lessons": [
     {
       "id": "1",
@@ -152,6 +153,7 @@ misspelt one is never ignored.
 | `title` | no | The title in each text language. Without it, the title of the plugin is shown. Required if you have no sentences, because the plugin then takes its title from the course. |
 | `description` | no | What the course is, shown on its page. Give the name of a Markdown file for each text language. |
 | `rhythm` | no | How often a lesson is recommended: see [Rhythm](#rhythm). |
+| `chapters` | no | Headings over groups of lessons: see [Chapters](#chapters). |
 | `lessons` | yes | From 1 to {{COURSE.lessons}} lessons. Their order in the list is the order of the course. |
 
 ### A lesson
@@ -212,16 +214,34 @@ Once a learner has added your course and finished a lesson, its sentences become
 letters are hidden, and the learner finds them. You do not write the exercises. The gaps are made
 and [rated](/docs/rating) by Leksis.
 
+## Chapters
+
+```json
+"chapters": [
+  { "before": "1", "title": { "en": "Week 1" } },
+  { "before": "8", "title": { "en": "Week 2" } }
+]
+```
+
+A chapter is a heading in the list of lessons. It begins at the lesson named in `before` and goes on until the
+next chapter. From two chapters on, learners get a menu, "Go to", above the list. A chapter changes nothing
+else: no text, no address, no effect on progress.
+
+- `before` is the `id` of a lesson. Two chapters cannot begin at the same lesson.
+- `title` is given in at least one of the languages of the texts.
+- A course has at most {{COURSE.chapters}} chapters. Lessons before the first one stand under no heading.
+
+A course written before chapters existed may still have `reviewEvery` in its `rhythm`. Take it out: this field no
+longer exists, and a file that has it is refused.
+
 ## Rhythm
 
 ```json
-"rhythm": { "every": "day", "reviewEvery": 7 }
+"rhythm": { "every": "day" }
 ```
 
-- `every` is `day`, `week` or `free`. It says when the next lesson is announced to those who added
-  the course: the day after a finished lesson, seven days after it, or at once.
-- `reviewEvery` is optional: a whole number, 2 or more. With 7, lessons 7, 14, 21… carry the word
-  "Review" in the list. It changes nothing else.
+`every` is `day`, `week` or `free`. It says when the next lesson is announced to those who added
+the course: the day after a finished lesson, seven days after it, or at once.
 
 Without `rhythm`, the course goes at the learner's own pace, as with `free`.
 

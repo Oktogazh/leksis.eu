@@ -20,8 +20,13 @@ export const COURSE_RHYTHM_UNITS: readonly CourseRhythmUnit[] = ["day", "week", 
 
 export interface CourseRhythm {
   every: CourseRhythmUnit;
-  /** Every n-th lesson is a review. */
-  reviewEvery?: number;
+}
+
+/** A heading in the list of lessons, over those from `before` to the next chapter. It holds nothing else. */
+export interface CourseChapter {
+  /** The id of its first lesson. */
+  before: string;
+  title: Localized;
 }
 
 /** A recording: a file the app plays in its own player. There is no embedded player. */
@@ -83,6 +88,8 @@ export interface CourseContent {
   /** Markdown per text language. In `course.json`, the path of the Markdown file instead. */
   description?: Localized;
   rhythm?: CourseRhythm;
+  /** In any order: each one's place is that of its first lesson. */
+  chapters?: CourseChapter[];
   /** In course order. */
   lessons: LessonContent[];
 }
@@ -159,9 +166,11 @@ export const COURSE_MESSAGES = {
   empty: "is empty",
   tooLong: "is longer than {{max}} characters",
   every: "must be day, week or free",
-  reviewEvery: "must be a whole number, 2 or more",
   lessons: "must list 1 to {{max}} lessons",
   lessonTwice: "{{lesson}} is used by another lesson",
+  chapters: "must list 1 to {{max}} chapters",
+  chapterLesson: "{{lesson}} is not a lesson of the course",
+  chapterTwice: "another chapter begins at lesson {{lesson}}",
   noTitle: "no title in {{language}}, although the text exists",
   mediaKind: "must be file: a recording is a link to a file",
   mediaUrl: "must be a direct https link",
@@ -220,6 +229,7 @@ export function courseIssue(
 
 export const COURSE_LIMITS = {
   lessons: 1000,
+  chapters: 200,
   textLanguages: 50,
   /** Addresses one lesson may introduce. */
   addresses: 1000,
@@ -303,7 +313,7 @@ export function courseShapeIssues(v: unknown, { manifest = false }: { manifest?:
   }
   fields(v, "", [
     ...(manifest ? ["formatVersion"] : []),
-    "plugin", "version", "teaches", "textLanguages", "title", "description", "rhythm", "lessons",
+    "plugin", "version", "teaches", "textLanguages", "title", "description", "rhythm", "chapters", "lessons",
   ]);
   if (manifest && v.formatVersion !== COURSE_FORMAT_VERSION) bad("formatVersion", "exactly", { value: COURSE_FORMAT_VERSION });
   if (typeof v.plugin !== "string" || !COURSE_ID_RE.test(v.plugin)) bad("plugin", "id");
@@ -346,11 +356,8 @@ export function courseShapeIssues(v: unknown, { manifest = false }: { manifest?:
     const r = v.rhythm;
     if (!isObj(r)) bad("rhythm", "object");
     else {
-      fields(r, "rhythm", ["every", "reviewEvery"]);
+      fields(r, "rhythm", ["every"]);
       if (!COURSE_RHYTHM_UNITS.includes(r.every as CourseRhythmUnit)) bad("rhythm.every", "every");
-      if (r.reviewEvery !== undefined && !(Number.isInteger(r.reviewEvery) && (r.reviewEvery as number) >= 2)) {
-        bad("rhythm.reviewEvery", "reviewEvery");
-      }
     }
   }
 
@@ -428,6 +435,24 @@ export function courseShapeIssues(v: unknown, { manifest = false }: { manifest?:
       });
     }
   });
+
+  if (v.chapters !== undefined) {
+    const all = v.chapters;
+    if (!Array.isArray(all) || all.length === 0 || all.length > COURSE_LIMITS.chapters) {
+      bad("chapters", "chapters", { max: COURSE_LIMITS.chapters });
+      return issues;
+    }
+    const begun = new Set<unknown>();
+    all.forEach((c: unknown, i) => {
+      const at = `chapters[${i}]`;
+      if (!isObj(c)) return bad(at, "object");
+      fields(c, at, ["before", "title"]);
+      if (typeof c.before !== "string" || !ids.has(c.before)) bad(`${at}.before`, "chapterLesson", { lesson: String(c.before) }, "unknown-lesson");
+      else if (begun.has(c.before)) bad(`${at}.before`, "chapterTwice", { lesson: c.before }, "duplicate");
+      begun.add(c.before);
+      localized(c.title, `${at}.title`, COURSE_LIMITS.title, true);
+    });
+  }
   return issues;
 }
 
@@ -531,6 +556,7 @@ export function courseDirectory(c: CourseContent): Record<string, string> {
     ...(c.title ? { title: c.title } : {}),
     ...(c.description ? { description: write(c.description, (tag) => `description.${tag}.md`) } : {}),
     ...(c.rhythm ? { rhythm: c.rhythm } : {}),
+    ...(c.chapters ? { chapters: c.chapters } : {}),
     lessons: c.lessons.map((l) => ({
       id: l.id,
       title: l.title,
@@ -558,7 +584,10 @@ export interface CourseRevision {
   textLanguages: string[];
   title: Localized | null;
   description: Localized | null;
+  /** Published before chapters existed, it may still have a `reviewEvery`, which nothing reads. */
   rhythm: CourseRhythm | null;
+  /** Left out when there are none, as before they existed. */
+  chapters?: CourseChapter[];
   /** In course order: the lesson's id and its `lessons` key. */
   lessons: { id: string; key: string }[];
   /** Once `app`, the database is the master copy and an import leaves the course alone. */
@@ -653,6 +682,8 @@ export interface CourseView {
   teaches: string;
   textLanguages: string[];
   rhythm: CourseRhythm | null;
+  /** Null when there are none; absent from an older API. */
+  chapters?: CourseChapter[] | null;
   version: string;
   revision: number;
   /** In course order. */

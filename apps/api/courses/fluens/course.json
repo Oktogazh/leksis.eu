@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "plugin": "fluens",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "teaches": "br",
   "textLanguages": [
     "fr"
@@ -13,9 +13,22 @@
     "fr": "description.fr.md"
   },
   "rhythm": {
-    "every": "day",
-    "reviewEvery": 7
+    "every": "day"
   },
+  "chapters": [
+    {
+      "before": "1",
+      "title": {
+        "fr": "Sizhun 1"
+      }
+    },
+    {
+      "before": "8",
+      "title": {
+        "fr": "Sizhun 2"
+      }
+    }
+  ],
   "lessons": [
     {
       "id": "1",

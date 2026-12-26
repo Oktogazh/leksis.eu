@@ -101,6 +101,7 @@ const codes = (c: unknown, k = corpora as Map<string, Set<number> | null>) => ch
 
 test("a good course has no issue; bad content is explained", () => {
   assert.deepEqual(codes(course()), []);
+  assert.deepEqual(codes(course({ chapters: [{ before: "2", title: { en: "Two" } }, { before: "1", title: { en: "One" } }] })), []);
   const text = (en: string) => course({ lessons: [{ ...course().lessons[0]!, text: { en } }, course().lessons[1]!] });
   assert.deepEqual(codes(text("[a](#10.5)")), ["error:time-beyond-end"]);
   assert.deepEqual(codes(text("[a](lesson:9)")), ["error:unknown-lesson"]);
@@ -120,6 +121,13 @@ test("shape errors", () => {
     [{ ...course(), home: true }, "unknown-field"],
     [{ ...course(), teaches: "Breton!" }, "shape"],
     [{ ...course(), rhythm: { every: "month" } }, "shape"],
+    [{ ...course(), rhythm: { every: "day", reviewEvery: 7 } }, "unknown-field"],
+    [{ ...course(), chapters: [] }, "shape"],
+    [{ ...course(), chapters: [{ before: "9", title: { en: "X" } }] }, "unknown-lesson"],
+    [{ ...course(), chapters: [{ before: "1", title: { en: "X" } }, { before: "1", title: { en: "Y" } }] }, "duplicate"],
+    [{ ...course(), chapters: [{ before: "1", title: { fr: "X" } }] }, "shape"],
+    [{ ...course(), chapters: [{ before: "1", title: {} }] }, "shape"],
+    [{ ...course(), chapters: [{ before: "1", title: { en: "X" }, text: { en: "x" } }] }, "unknown-field"],
     [{ ...course(), lessons: [] }, "shape"],
     [{ ...course(), lessons: [course().lessons[1], course().lessons[1]] }, "duplicate"],
     [first({ text: { en: " " } }), "missing-text"],

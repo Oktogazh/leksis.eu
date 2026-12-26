@@ -29,7 +29,7 @@ import { saveLessonProgress } from "./progress";
 import { practicePool } from "./read";
 import { courseRoutes } from "./routes";
 import { ensureCourseCollections } from "./schema";
-import { assembleCourse, contentTag, currentFields, draftFieldsIssues, draftLessonIssues, draftsOf, hasChanges, neverPublished, publishedFields, publishedLesson, removedLessons, retiredLessons, versionChanges, type CourseState } from "./working-copy";
+import { assembleCourse, contentTag, currentFields, draftFieldsIssues, draftLessonIssues, draftsOf, hasChanges, neverPublished, previewCourse, publishedFields, publishedLesson, removedLessons, retiredLessons, versionChanges, type CourseState } from "./working-copy";
 
 const fixtures = join(dirname(fileURLToPath(import.meta.url)), "../../../../scripts/fixtures");
 const { course } = (await loadCourseDir(join(fixtures, "courses/lxc-learning"))) as { course: CourseContent };
@@ -105,6 +105,28 @@ test("what changed from one version to the next", () => {
   assert.deepEqual(versionChanges(before, { ...before, version: "2.0.0", publishedAt: "later" }), none);
   assert.deepEqual(versionChanges(before, rev([["0", "z"], ["1", "a"], ["3", "d"]])), { ...none, added: ["0"], removed: ["2"], changed: ["3"] }, "moved along by another is not moved");
   assert.deepEqual(versionChanges(before, rev([["2", "b"], ["1", "a"], ["3", "c"]], { title: { en: "x" }, rhythm: null })), { ...none, moved: true, fields: ["title", "rhythm"] });
+});
+
+test("chapters: in the draft, the preview and the versions; an older version's reviewEvery is read and left out", () => {
+  const s = stateOf(course);
+  assert.deepEqual(currentFields(s).chapters, course.chapters);
+  assert.deepEqual(previewCourse(assembleCourse(s), 1, "").chapters, course.chapters);
+  const old = { ...s.course, rhythm: { every: "day", reviewEvery: 7 } } as unknown as CourseState["course"];
+  delete old.chapters;
+  const before = { ...s, course: old };
+  assert.deepEqual([currentFields(before).rhythm, "chapters" in currentFields(before)], [{ every: "day" }, false]);
+  assert.deepEqual(draftFieldsIssues(currentFields(before)), [], "it can be saved again");
+  assert.deepEqual(versionChanges(old, { ...old, chapters: course.chapters! }).fields, ["chapters"]);
+  // The same in a draft saved before.
+  const { lessons, ...fields } = currentFields(s);
+  const drafted = { ...s, drafts: [{ ...draft, _key: "lxc-learning", kind: "course" as const, course: { ...fields, rhythm: old.rhythm!, chapters: [{ before: "1", title: { en: "A", fr: " " } }] }, lessons }] };
+  assert.deepEqual(assembleCourse(drafted).chapters, [{ before: "1", title: { en: "A" } }], "an empty title is left out");
+  assert.deepEqual(assembleCourse(drafted).rhythm, { every: "day" });
+  assert.deepEqual(draftFieldsIssues({ ...fields, lessons, chapters: [{ before: "1", title: { en: "" } }] }), []);
+  assert.notDeepEqual(draftFieldsIssues({ ...fields, lessons, chapters: [{ before: "1", title: "x" }] }), []);
+  // Saved by a page that does not know them, its lesson taken out: kept in the draft, left out of what is published.
+  assert.deepEqual(draftFieldsIssues({ ...fields, lessons: ["2"], chapters: [{ before: "1", title: { en: "x" } }] }), []);
+  assert.equal(assembleCourse({ ...drafted, drafts: [{ ...drafted.drafts[0]!, lessons: ["2"] }] }).chapters, undefined);
 });
 
 test("a draft may be empty, never misshapen", () => {

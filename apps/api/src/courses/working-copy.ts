@@ -14,6 +14,7 @@ import {
   type CourseFields,
   type CourseIssue,
   type CourseRevision,
+  type CourseRhythm,
   type CourseView,
   type LessonContent,
   type LessonDoc,
@@ -40,12 +41,16 @@ export const neverPublished = (plugin: string, by: string): CourseDoc => ({
   lessons: [], source: "app", publishedBy: by, publishedAt: "",
 });
 
+/** `reviewEvery` left the format with chapters: a version or a draft older than them may still have it. */
+const rhythmOf = (r: CourseRhythm | null | undefined) => (r ? { rhythm: { every: r.every } } : {});
+
 export const publishedFields = (c: CourseRevision): CourseFields => ({
   teaches: c.teaches,
   textLanguages: c.textLanguages,
   ...(c.title ? { title: c.title } : {}),
   ...(c.description ? { description: c.description } : {}),
-  ...(c.rhythm ? { rhythm: c.rhythm } : {}),
+  ...rhythmOf(c.rhythm),
+  ...(c.chapters ? { chapters: c.chapters } : {}),
   lessons: c.lessons.map((l) => l.id),
 });
 
@@ -58,7 +63,7 @@ export function publishedLesson(s: Pick<CourseState, "lessons">, id: string): Le
 
 export function currentFields(s: Pick<CourseState, "course" | "drafts">): CourseFields {
   const d = s.drafts.find((x) => x.kind === "course");
-  return d?.kind === "course" ? ({ ...d.course, lessons: d.lessons } as CourseFields) : publishedFields(s.course);
+  return d?.kind === "course" ? ({ ...d.course, ...rhythmOf(d.course.rhythm), lessons: d.lessons } as CourseFields) : publishedFields(s.course);
 }
 
 export function currentLesson(s: Pick<CourseState, "lessons" | "drafts">, id: string): LessonContent {
@@ -96,7 +101,9 @@ export function removedLessons(s: Pick<CourseState, "course" | "drafts" | "used"
 
 /** A field left empty in the editor is a field left out. */
 export function assembleCourse(s: CourseState): CourseContent {
-  const { title, description, lessons, ...fields } = currentFields(s);
+  const { title, description, chapters, lessons, ...fields } = currentFields(s);
+  // A page that does not know chapters may have taken out the lesson one begins at.
+  const kept = (chapters ?? []).filter((c) => lessons.includes(c.before));
   const [major, minor, patch] = s.course.version.split(".");
   return {
     plugin: s.course.plugin,
@@ -104,6 +111,7 @@ export function assembleCourse(s: CourseState): CourseContent {
     ...fields,
     ...(Object.keys(written(title)).length ? { title: written(title) } : {}),
     ...(Object.keys(written(description)).length ? { description: written(description) } : {}),
+    ...(kept.length ? { chapters: kept.map((c) => ({ ...c, title: written(c.title) })) } : {}),
     lessons: lessons.map((id) => {
       const l = currentLesson(s, id);
       return { ...l, title: written(l.title), text: written(l.text), ...(l.sentences ? { sentences: cleanSentences(l.sentences) } : {}) };
@@ -121,6 +129,7 @@ export function previewCourse(c: CourseContent, revision: number, pluginTitle: s
     teaches: c.teaches,
     textLanguages: c.textLanguages,
     rhythm: c.rhythm ?? null,
+    chapters: c.chapters ?? null,
     version: c.version,
     revision,
     lessons: c.lessons.map((l) => ({ id: l.id, title: l.title, duration: l.media?.duration ?? null, sentences: (l.practice?.addresses.length ?? 0) + (l.sentences?.length ?? 0) })),
@@ -135,7 +144,7 @@ export const hasChanges = (s: CourseState): boolean => {
 
 // ---- Versions -----------------------------------------------------------------------------
 
-const FIELDS = ["title", "description", "teaches", "textLanguages", "rhythm"] as const;
+const FIELDS = ["title", "description", "teaches", "textLanguages", "rhythm", "chapters"] as const;
 
 export function versionChanges(before: CourseRevision, after: CourseRevision): VersionChanges {
   const [old, now] = [new Map(before.lessons.map((l) => [l.id, l.key])), new Map(after.lessons.map((l) => [l.id, l.key]))];
@@ -145,7 +154,7 @@ export function versionChanges(before: CourseRevision, after: CourseRevision): V
     removed: [...old.keys()].filter((id) => !now.has(id)),
     changed: kept.filter((id) => old.get(id) !== now.get(id)),
     moved: kept.some((id, i) => stayed[i] !== id),
-    fields: FIELDS.filter((f) => canonical(before[f]) !== canonical(after[f])),
+    fields: FIELDS.filter((f) => canonical(before[f] ?? null) !== canonical(after[f] ?? null)),
   };
 }
 
@@ -194,7 +203,10 @@ export function draftLessonIssues(id: string, lesson: unknown): CourseIssue[] {
 
 export function draftFieldsIssues(fields: unknown): CourseIssue[] {
   if (!isObj(fields) || !Array.isArray(fields.lessons)) return [courseIssue("error", "shape", "fields", "courseFields")];
-  const { lessons, ...rest } = fields;
+  const { lessons, chapters: given, ...rest } = fields;
+  // One whose lesson is gone may be saved too: publishing leaves it out.
+  const placed = Array.isArray(given) ? given.filter((c) => !isObj(c) || (lessons as unknown[]).includes(c.before)).map((c: unknown) => (isObj(c) ? { ...c, title: filled(c.title) } : c)) : given;
+  const chapters = Array.isArray(placed) && !placed.length ? undefined : placed;
   const language = Array.isArray(rest.textLanguages) && typeof rest.textLanguages[0] === "string" ? rest.textLanguages[0] : "en";
   // An empty list may be saved: publishing refuses it.
   const ids: unknown[] = (lessons as unknown[]).length ? (lessons as unknown[]) : ["1"];
@@ -202,6 +214,7 @@ export function draftFieldsIssues(fields: unknown): CourseIssue[] {
     ...rest,
     ...(rest.title === undefined ? {} : { title: filled(rest.title) }),
     ...(rest.description === undefined ? {} : { description: filled(rest.description) }),
+    ...(chapters === undefined ? {} : { chapters }),
     lessons: ids.map((id) => ({ id, title: { [language]: "x" }, text: { [language]: "x" } })),
   };
   return judge(candidate as unknown as CourseContent).filter((i) => i.at !== "plugin" && i.at !== "version");

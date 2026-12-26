@@ -29,3 +29,6 @@ Breton's; server files; any other deletion.
   the link shown when the browser refuses; from Learn the course's page is shared; nothing on private plugins and previews. **Left for Alan:** the preview
   of a shared link (title, picture) needs a page made by the server for robots, hence probably a rule in `Caddyfile`.
 - **Group 1 is finished** (3, 4, 5, 6, 15). Next: group 2, section 7 (chapters). First check whether the live Breton course was edited in the app.
+- **Section 7 (chapters): built.** The live Breton course is still at its first import (revision 1, 1.0.1), so nobody edited it in the app: "Sizhun 1" and
+  "Sizhun 2" are in its files (1.0.2) and the import of the next release adds them. Defaults: a chapter is a row of the editor's list, "+ Chapter"
+  beside a lesson; a chapter without a lesson disappears; the "Go to" menu is a list to choose from. Amends ADR-0023; testset row K-30.

@@ -1,10 +1,12 @@
-import { useEffect, useSyncExternalStore } from "react";
+import { Fragment, useEffect, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { ownEntry, type CourseView, type LessonSummary } from "@leksis/types";
+import { ChapterMenu, ChapterTitle } from "../components/ChapterMenu";
 import { LanguageBar } from "../components/LanguageBar";
 import { Link } from "../components/Link";
 import { ShareButton } from "../components/ShareButton";
 import { courseMinutes, courseTitle, pickLanguage, pickText, syncLessons } from "../lib/course-client";
+import { lessonGroups } from "../lib/chapters";
 import { chooseCourse, coursePlace } from "../lib/course-place";
 import { useLanguageName } from "../lib/language-names";
 import { fetchMe, localState, setPreference } from "../lib/learn-client";
@@ -85,6 +87,7 @@ export function LearnCourse({ course }: { course: CourseView }) {
   const { me } = useSyncExternalStore(onLocalChange, localState);
   const { done } = courseState(plugin, me);
   const { finished, next } = coursePlace(course, done);
+  const groups = lessonGroups(lessons, course.chapters);
 
   return (
     <>
@@ -116,20 +119,25 @@ export function LearnCourse({ course }: { course: CourseView }) {
         </section>
       )}
 
-      <ol className="mt-2 divide-y">
-        {lessons.map((l) =>
-          l === next?.lesson ? null : (
-            <li key={l.id}>
-              <Link href={paths.lessonPath(plugin, l.id)} className="flex min-h-[2.75rem] items-center justify-between gap-4 py-2.5 hover:text-primary">
-                <span className="min-w-0 text-content">
-                  <Title lesson={l} languages={textLanguages} />
-                </span>
-                <span className="shrink-0 text-sm text-content-muted">{ownEntry(done, l.id) === undefined ? <Minutes lesson={l} /> : t("course.finished")}</span>
-              </Link>
-            </li>
-          ),
-        )}
-      </ol>
+      <ChapterMenu groups={groups} languages={textLanguages} />
+      {groups.map((g) => (
+        <Fragment key={g.from}>
+          {g.title && <ChapterTitle level="h2" title={g.title} from={g.from} languages={textLanguages} className="mt-6" />}
+          <ol className="mt-2 divide-y">
+            {/* The lesson shown above is not said twice, unless its chapter would have nothing under it. */}
+            {g.lessons.filter((l) => l !== next?.lesson || (g.title && g.lessons.length === 1)).map((l) => (
+              <li key={l.id}>
+                <Link href={paths.lessonPath(plugin, l.id)} className="flex min-h-[2.75rem] items-center justify-between gap-4 py-2.5 hover:text-primary">
+                  <span className="min-w-0 text-content">
+                    <Title lesson={l} languages={textLanguages} />
+                  </span>
+                  <span className="shrink-0 text-sm text-content-muted">{ownEntry(done, l.id) === undefined ? <Minutes lesson={l} /> : t("course.finished")}</span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </Fragment>
+      ))}
 
       {lessons.some((l) => l.sentences > 0 && ownEntry(done, l.id) !== undefined) && (
         <p className="mt-4">

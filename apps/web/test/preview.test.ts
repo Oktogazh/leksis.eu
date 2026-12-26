@@ -314,6 +314,26 @@ for (const language of ["en", "fr"] as const) {
     assert.deepEqual([area().value, area().selectionStart, area().selectionEnd, area().scrollTop, dom.window.scrollY], ["A draft text.", 2, 7, 40, 120]);
   });
 
+  test(`${language}: chapters over the lessons, on the course page and in Learn, and a menu from two on`, async () => {
+    const course = COURSE as { chapters?: unknown };
+    try {
+      for (const chapters of [undefined, [{ before: "2", title: { fr: "Sizhun 1" } }], [{ before: "1", title: { fr: "Sizhun 1" } }, { before: "2", title: { fr: "Sizhun 2" } }]]) {
+        course.chapters = chapters;
+        for (const page of ["", "/learn"]) {
+          await open(`/plugins/${PLUGIN}/preview${page}`, language);
+          const inside = doc().querySelector("main")!;
+          const titles = [...inside.querySelectorAll('[id^="chapter-"]')].map((h) => h.textContent);
+          assert.deepEqual(titles, (chapters ?? []).map((c) => c.title.fr), page);
+          const menu = [...inside.querySelectorAll("select")].filter((x) => x.closest("label")!.textContent!.startsWith(say(language, "course.goTo")));
+          assert.equal(menu.length, titles.length > 1 ? 1 : 0);
+          assert.equal(inside.querySelectorAll("ol").length, Math.max(1, titles.length + (chapters?.length === 1 ? 1 : 0)));
+        }
+      }
+    } finally {
+      delete course.chapters;
+    }
+  });
+
   test(`${language}: the course in Learn, and Play at large, where the preview stops`, async () => {
     await open(`/plugins/${PLUGIN}/preview/learn`, language);
     marked(language);

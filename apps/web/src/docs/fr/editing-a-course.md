@@ -28,6 +28,8 @@ Personne d’autre n’a ce bouton, et Leksis vérifie votre compte à chaque de
 - **Le cours** : son titre, sa description, ses langues, son rythme et l’ordre des leçons. Le titre est aussi le nom de l’extension. Vous
   pouvez ajouter une leçon ou en retirer une. Tant que vous n’avez pas publié, ajouter une leçon avec le même nom court fait revenir celle que
   vous avez retirée.
+- **Chapitres** : des titres au-dessus de groupes de leçons, comme les semaines d’un cours. **+ Chapitre**, à côté d’une leçon, en
+  met un avant elle. Les flèches le déplacent, et un chapitre qui n’a plus de leçon disparaît.
 - **Le texte d’une leçon** s’écrit d’un côté et s’affiche de l’autre, comme les apprenants le verront. Ce qui en est
   [retiré](/docs/lesson-text#what-is-removed-from-a-text) est listé en dessous.
 - **L’enregistrement** : collez son lien et choisissez **Tester et utiliser**. Leksis lit le fichier et mesure sa durée.

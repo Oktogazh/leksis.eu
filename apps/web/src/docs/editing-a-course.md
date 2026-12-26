@@ -30,6 +30,8 @@ the course**. Nobody else has this button, and Leksis checks your account at eve
 - **The course**: its title, its description, its languages, its rhythm, and the order of the lessons.
   The title is also the name of the plugin. You can add a lesson or take one out. Until you publish,
   adding a lesson with the same short name brings back the one you took out.
+- **Chapters** are headings over groups of lessons, such as the weeks of a course. **+ Chapter**, beside a lesson,
+  puts one before it. The arrows move it, and a chapter left without a lesson disappears.
 - **The text of a lesson** is written on one side and shown on the other as learners will see it.
   What is [removed](/docs/lesson-text#what-is-removed-from-a-text) is listed under it.
 - **The recording**: paste its link and choose **Test and use**. Leksis plays the file and reads its

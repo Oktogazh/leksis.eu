@@ -56,6 +56,7 @@ export function planCourse(c: CourseContent, ctx: PublishContext): CoursePlan {
       title: c.title ?? null,
       description: c.description ?? null,
       rhythm: c.rhythm ?? null,
+      ...(c.chapters ? { chapters: c.chapters } : {}),
       lessons: lessons.map((l) => ({ id: l.lesson, key: l._key })),
       source: ctx.source,
       publishedBy: ctx.by,
@@ -68,7 +69,7 @@ export function planCourse(c: CourseContent, ctx: PublishContext): CoursePlan {
 const comparable = (r: Omit<CourseRevision, "revision">) =>
   canonical({
     version: r.version, teaches: r.teaches, textLanguages: r.textLanguages, title: r.title,
-    description: r.description, rhythm: r.rhythm, lessons: r.lessons.map((l) => l.key),
+    description: r.description, rhythm: r.rhythm, chapters: r.chapters ?? null, lessons: r.lessons.map((l) => l.key),
   });
 
 /** The name a publication from the editor gives the plugin; undefined for a course without a title. */

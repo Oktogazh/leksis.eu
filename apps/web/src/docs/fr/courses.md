@@ -38,7 +38,7 @@ disparaît au moment où un nom arrive, parce que quelqu’un s’est connecté.
 ### Dans l’ordre et au rythme voulus
 
 Toutes les leçons sont ouvertes dès le début. Suivez-les dans l’ordre que vous voulez, autant par jour que
-vous le souhaitez.
+vous le souhaitez. Quand un cours a plusieurs chapitres, **Aller à**, au-dessus des leçons, vous mène à l’un d’eux.
 
 ## Suivre une leçon
 

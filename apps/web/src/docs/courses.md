@@ -37,7 +37,8 @@ example, because somebody has logged in.
 
 ### Any order, any pace
 
-Every lesson is open from the start. Take them in any order, as many a day as you like.
+Every lesson is open from the start. Take them in any order, as many a day as you like. When a course has several
+chapters, **Go to** above its lessons takes you to one of them.
 
 ## Following a lesson
 

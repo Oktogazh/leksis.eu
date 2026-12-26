@@ -145,6 +145,19 @@ Ordered by Alan Kersaudy on 2026-12-23 (`docs/plan/night/QUEUE-2026-12-23.md`, i
    (default).
 6. **"My library" is the courses added** (default): no other plugin can be added.
 
+## Amendment — 2026-12-26: chapters replace the review lessons
+
+Ordered by Alan Kersaudy (`docs/plan/next-run.md`, section 7).
+
+1. **A chapter is a heading over lessons**: `chapters: [{ before: <lesson id>, title }]` on the course. It begins at a
+   lesson and goes on until the next one. It has no text, no recording and no address, and progress ignores it.
+2. **`rhythm.reviewEvery` leaves the format.** A new version that has it is refused; published versions are never
+   rewritten, so an earlier one is read and the field ignored, also when it is brought back as a draft.
+3. **The course page and Learn show the headings**, with a "Go to" menu from two chapters on.
+4. **In the editor a chapter is a row of the list** (default): a lesson moved by one step goes into the next chapter
+   before it passes the lessons there, a chapter left without a lesson disappears, and the only lesson of a chapter
+   takes it along when it is moved.
+
 ## Amendment — 2026-12-23: the Store becomes Plugins
 
 Ordered by Alan Kersaudy on 2026-12-23 (`docs/plan/night/QUEUE-2026-12-23.md`, item E2).

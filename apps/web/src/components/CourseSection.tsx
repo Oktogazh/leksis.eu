@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { nextLesson, ownEntry, type CourseView, type LessonSummary } from "@leksis/types";
 import { courseMinutes, courseTitle, pickLanguage, pickText } from "../lib/course-client";
 import { errorText } from "../lib/data-texts";
 import { useLearner } from "../lib/learner";
 import { editPath } from "../lib/routes";
+import { lessonGroups } from "../lib/chapters";
+import { ChapterMenu, ChapterTitle } from "./ChapterMenu";
 import { LessonText, useCourseText } from "./LessonText";
 import { Link } from "./Link";
 
@@ -95,6 +97,7 @@ function Course({ course, isPrivate, isOwner }: { course: CourseView; isPrivate:
 
   const done = lessons.filter((l) => ownEntry(state.done, l.id) !== undefined);
   const next = nextLesson(lessons, state.done);
+  const groups = lessonGroups(lessons, course.chapters);
   const every = rhythm?.every ?? "free";
   const practisable = done.some((l) => l.sentences > 0);
 
@@ -149,40 +152,43 @@ function Course({ course, isPrivate, isOwner }: { course: CourseView; isPrivate:
       {language && <LessonText html={text.html} language={language} current={null} onSecond={null} />}
 
       <div>
-        <h3 className="text-lg font-semibold text-content">{t("course.lessons")}</h3>
+        <h2 className="text-lg font-semibold text-content">{t("course.lessons")}</h2>
         <p className="mt-1 text-sm text-content-muted">
           {t(`course.rhythm.${every}`)} {t("course.allOpen")}
         </p>
-        <ol className="mt-3 divide-y overflow-hidden rounded-2xl border bg-surface">
-          {lessons.map((l, i) => (
-            <LessonRow
-              key={l.id}
-              lesson={l}
-              languages={textLanguages}
-              href={isPrivate && !isOwner ? null : paths.lessonPath(plugin, l.id)}
-              done={ownEntry(state.done, l.id) !== undefined}
-              last={state.lastLesson === l.id}
-              review={!!rhythm?.reviewEvery && (i + 1) % rhythm.reviewEvery === 0}
-            />
-          ))}
-        </ol>
+        <ChapterMenu groups={groups} languages={textLanguages} />
+        {groups.map((g) => (
+          <Fragment key={g.from}>
+            {g.title && <ChapterTitle level="h3" title={g.title} from={g.from} languages={textLanguages} className="mt-6" />}
+            <ol start={g.from} className="mt-3 divide-y overflow-hidden rounded-2xl border bg-surface">
+              {g.lessons.map((l) => (
+                <LessonRow
+                  key={l.id}
+                  lesson={l}
+                  languages={textLanguages}
+                  href={isPrivate && !isOwner ? null : paths.lessonPath(plugin, l.id)}
+                  done={ownEntry(state.done, l.id) !== undefined}
+                  last={state.lastLesson === l.id}
+                />
+              ))}
+            </ol>
+          </Fragment>
+        ))}
       </div>
     </section>
   );
 }
 
-function LessonRow({ lesson, languages, href, done, last, review }: {
+function LessonRow({ lesson, languages, href, done, last }: {
   lesson: LessonSummary;
   languages: readonly string[];
   href: string | null;
   done: boolean;
   last: boolean;
-  review: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const minutes = courseMinutes(lesson);
   const notes = [
-    review && t("course.review"),
     minutes !== null && t("course.minutes", { count: minutes }),
     lesson.sentences > 0 && t("course.sentences", { count: lesson.sentences }),
   ].filter(Boolean);
