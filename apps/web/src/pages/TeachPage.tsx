@@ -11,7 +11,7 @@ import { dataText, errorText } from "../lib/data-texts";
 import { fetchOwnCourses } from "../lib/editor-client";
 import { useLanguageName } from "../lib/language-names";
 import { usePageTitle } from "../lib/page-title";
-import { addSentencesPath, corpusPath, docsPath, editPath, learnersPath, previewPath, startCoursePath, versionsPath } from "../lib/routes";
+import { addPluginPath, addSentencesPath, corpusPath, docsPath, editPath, learnersPath, previewPath, startCoursePath, versionsPath } from "../lib/routes";
 
 /** The place of those who teach (plan of 25 December, H): one's own courses and corpora, and the way to start a course. */
 export function TeachPage() {
@@ -37,7 +37,12 @@ export function TeachPage() {
     <main id="main-content" className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-semibold tracking-tight text-content">{t("teach.title")}</h1>
-        {own?.mayStart && <Link href={startCoursePath()} className={PRIMARY}>{t("teach.new")}</Link>}
+        {own?.mayStart && (
+          <div className="flex flex-wrap gap-2">
+            <Link href={startCoursePath()} className={PRIMARY}>{t("teach.new")}</Link>
+            <Link href={addPluginPath()} className={SECONDARY}>{t("teach.addPlugin")}</Link>
+          </div>
+        )}
       </div>
 
       {agent && error ? (

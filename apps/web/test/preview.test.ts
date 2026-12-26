@@ -198,7 +198,7 @@ for (const language of ["en", "fr"] as const) {
       [`/plugins/${PLUGIN}`, plugins!, "/plugins"], ["/plugins/none", plugins!, "/plugins"],
       ["/corpus/c", "Cours brouillon", `/plugins/${PLUGIN}`], ["/corpus/c?l=br", "Frazennoù", "/corpus/c"], ["/corpus/none", plugins!, "/plugins"],
       [`/plugins/${PLUGIN}/lesson/1`, "Cours brouillon", `/plugins/${PLUGIN}`], [`/plugins/${PLUGIN}/lesson/9`, PLUGIN, `/plugins/${PLUGIN}`],
-      ["/new-course", teach!, "/teach"], ["/teach/c", teach!, "/teach"], [`/plugins/${PLUGIN}/edit`, teach!, "/teach"], [`/plugins/${PLUGIN}/learners`, teach!, "/teach"], [`/plugins/${PLUGIN}/versions`, teach!, "/teach"],
+      ["/new-course", teach!, "/teach"], ["/new-plugin", teach!, "/teach"], ["/teach/c", teach!, "/teach"], [`/plugins/${PLUGIN}/edit`, teach!, "/teach"], [`/plugins/${PLUGIN}/learners`, teach!, "/teach"], [`/plugins/${PLUGIN}/versions`, teach!, "/teach"],
       [`/plugins/${PLUGIN}/edit/1`, edit!, `/plugins/${PLUGIN}/edit`],
       ["/dictionary/entry/br-x-1", dictionary!, "/dictionary"], ["/dictionary/language/br", dictionary!, "/dictionary"], ["/dictionary/source/123", dictionary!, "/dictionary"], ["/dictionary/user/did:plc:x", dictionary!, "/dictionary"],
     ];

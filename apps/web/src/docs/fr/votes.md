@@ -30,7 +30,4 @@ La formule est 10 à la puissance (niveau / {{VOTES.scale}}), moins 1. Cinq chos
 - **Les votes ne changent le niveau de personne.** Seuls les exercices le font.
 - **Les textes fournis avec un corpus pèsent 1**, comme le vote d’une personne dont le niveau n’est pas établi.
 
-Le propriétaire d’un corpus peut choisir une version. Elle reste alors devant celles qui existaient à ce moment-là,
-sauf si des votes la font passer au-dessous de 0.
-
 Les textes de l’application suivent les mêmes règles, y compris en anglais.

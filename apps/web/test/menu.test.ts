@@ -47,6 +47,7 @@ test("the addresses, old and new, and the entry each belongs to", () => {
   // Starting a course is not under /plugins, where every name may be a plugin's.
   assert.deepEqual(sectionOf(startCoursePath()), { kind: "start" });
   assert.equal(entry(startCoursePath()), "teach");
+  assert.deepEqual([sectionOf("/new-plugin"), entry("/new-plugin")], [{ kind: "bring" }, "teach"]);
   assert.equal(entry("/plugins/new-course"), "store");
   assert.equal(entry("/plugins/br-fluens"), "store");
   assert.equal(entry("/corpus/flores200"), "store");

@@ -27,7 +27,4 @@ The formula is 10 to the power of (level / {{VOTES.scale}}), minus 1. Five thing
 - **Votes never change anyone's level.** Only exercises do.
 - **The texts that come with a corpus weigh 1**, like the vote of somebody whose level is not settled.
 
-The owner of a corpus can choose a version. It then stays ahead of those that existed at that moment, unless
-votes put it below 0.
-
 The app's own texts work the same way, its English included.

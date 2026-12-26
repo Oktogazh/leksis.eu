@@ -125,6 +125,8 @@ Pour en ajouter une, ouvrez **Ajouter une phrase** : la phrase, sa traduction s
   aucun import ne la ramène. Les leçons qui la citent continuent sans elle.
 - **Rien n’est effacé.** Choisissez « Retirées » dans la liste pour voir ces phrases et en remettre une, avec ses traductions et ce que des
   personnes y ont écrit ou voté.
+- **Ce que les gens ont fait est montré** sous chaque phrase, par langue : versions écrites, votes pour et contre, commentaires. Choisissez
+  « Avec des votes, des versions ou des commentaires » dans la liste pour ne voir que ces phrases.
 - Pour mettre dans les fichiers des phrases ajoutées ici, retirez-les d’abord de la page : sinon le corpus les a deux fois.
 
 Les corpus qu’écrivent les leçons d’un cours n’y sont pas : leurs phrases se changent dans la leçon.

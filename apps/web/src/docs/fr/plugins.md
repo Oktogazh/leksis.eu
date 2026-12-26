@@ -42,8 +42,12 @@ personnes qui jouent.
 
 ## Charger une extension
 
-Une extension se charge avec une commande, lancée à la racine du
-[dépôt de Leksis](https://github.com/Oktogazh/leksis.eu) et qui écrit dans la base de données de Leksis. Les chemins
+**Dans l’application** : ouvrez [Enseigner](/teach), puis **Ajouter une extension**, et choisissez `manifest.json` avec tous les fichiers
+`.jsonl`. Les fichiers sont d’abord vérifiés, et ce qui ne va pas est indiqué. Rien n’est ajouté avant votre accord. Choisissez de nouveau les
+fichiers corrigés pour remplacer les phrases : ce que les gens ont écrit et voté reste. Les fichiers peuvent peser 9 Mo ensemble au plus.
+
+**Avec une commande**, pour les gros corpus et les cours écrits dans des fichiers, une extension se charge depuis la racine du
+[dépôt de Leksis](https://github.com/Oktogazh/leksis.eu), dans la base de données de Leksis. Les chemins
 partent de `apps/api`. Commencez toujours par un essai à blanc (`--dry-run`) : il valide le dossier entier et dit ce
 qui serait écrit, sans se connecter à la base. Le corpus passe en premier, puis le cours s’il y en a un.
 

@@ -1403,7 +1403,6 @@
 {"address":1522,"text":"Shown now","state":"to-verify","label":"choosing.shown"}
 {"address":1526,"text":"You wrote this one: that already counts as your vote for it.","state":"to-verify","label":"choosing.own"}
 {"address":1529,"text":"Your vote:","state":"to-verify","label":"choosing.yourChoice"}
-{"address":1538,"text":"Settle for this one (owner)","state":"to-verify","label":"choosing.settle"}
 {"address":1539,"text":"This could not be settled: {{message}}","state":"to-verify","label":"choosing.settleError"}
 {"address":1540,"text":"Your vote is kept. Log in to publish it: votes are public, under your account’s name.","state":"to-verify","label":"choosing.loginReason"}
 {"address":1541,"text":"No connection. Your votes are kept here and will be sent by themselves.","state":"to-verify","label":"choosing.offline"}
@@ -1962,7 +1961,7 @@
 {"address":2144,"text":"After {{count}} weeks","state":"to-verify","label":"activity.after_many","tags":["plural:many"]}
 {"address":2145,"text":"Your first exercise","state":"to-verify","label":"docs.titles.first-exercise"}
 {"address":2146,"text":"The leaderboards","state":"to-verify","label":"docs.titles.leaderboards"}
-{"address":2147,"text":"Leksis on a phone","state":"to-verify","label":"docs.titles.install"}
+{"address":2147,"text":"Install the web app","state":"to-verify","label":"docs.titles.install"}
 {"address":2148,"text":"How a gap is made","state":"to-verify","label":"docs.titles.gaps"}
 {"address":2149,"text":"The difficulty of a gap","state":"to-verify","label":"docs.titles.difficulty"}
 {"address":2150,"text":"Which exercise comes next","state":"to-verify","label":"docs.titles.next-exercise"}
@@ -2111,5 +2110,77 @@
 {"address":2306,"text":"Put back “{{text}}”","state":"to-verify","label":"addSentences.putBackLabel"}
 {"address":2307,"text":"Removed: “{{text}}”","state":"to-verify","label":"addSentences.removed"}
 {"address":2308,"text":"Put back: “{{text}}”","state":"to-verify","label":"addSentences.back"}
-{"address":2309,"text":"Somebody has written or voted on this sentence. Remove it all the same? Nothing they wrote is lost, and you can put it back later.","state":"to-verify","label":"addSentences.removeContributed"}
+{"address":2309,"text":"People wrote, voted or commented on this sentence. Remove it all the same? Nothing they wrote is lost, and you can put it back later.","state":"to-verify","label":"addSentences.removeContributed"}
 {"address":2310,"text":"About corpora","state":"to-verify","label":"addSentences.moreAbout"}
+{"address":2311,"text":"this account cannot add a plugin","state":"to-verify","label":"serverErrors.known.mayNotAddPlugin"}
+{"address":2312,"text":"this name is taken by another plugin","state":"to-verify","label":"serverErrors.known.nameTaken"}
+{"address":2313,"text":"another import is running, try again in a minute","state":"to-verify","label":"serverErrors.known.importRunning"}
+{"address":2314,"text":"Add a plugin","state":"to-verify","label":"teach.addPlugin"}
+{"address":2315,"text":"With votes, versions or comments","state":"to-verify","label":"addSentences.views.contributed"}
+{"address":2316,"text":"What people did","state":"to-verify","label":"addSentences.people"}
+{"address":2317,"text":"{{n}} version written","state":"to-verify","label":"addSentences.figures.written_one"}
+{"address":2318,"text":"{{n}} versions written","state":"to-verify","label":"addSentences.figures.written_other"}
+{"address":2319,"text":"{{n}} vote for","state":"to-verify","label":"addSentences.figures.for_one"}
+{"address":2320,"text":"{{n}} votes for","state":"to-verify","label":"addSentences.figures.for_other"}
+{"address":2321,"text":"{{n}} vote against","state":"to-verify","label":"addSentences.figures.against_one"}
+{"address":2322,"text":"{{n}} votes against","state":"to-verify","label":"addSentences.figures.against_other"}
+{"address":2323,"text":"{{n}} comment","state":"to-verify","label":"addSentences.figures.comments_one"}
+{"address":2324,"text":"{{n}} comments","state":"to-verify","label":"addSentences.figures.comments_other"}
+{"address":2325,"text":"Add a plugin","state":"to-verify","label":"addPlugin.title"}
+{"address":2326,"text":"Log in to add a plugin.","state":"to-verify","label":"addPlugin.logIn"}
+{"address":2327,"text":"Your account cannot add a plugin yet. For now, only a few accounts can.","state":"to-verify","label":"addPlugin.notAllowed"}
+{"address":2328,"text":"A plugin brings sentences and their translations, from files on your computer.","state":"to-verify","label":"addPlugin.intro"}
+{"address":2329,"text":"How to write these files","state":"to-verify","label":"addPlugin.format"}
+{"address":2330,"text":"Files of the plugin","state":"to-verify","label":"addPlugin.files"}
+{"address":2331,"text":"Choose manifest.json and all the .jsonl files of its folder together. Nothing is added before you say so.","state":"to-verify","label":"addPlugin.filesNote"}
+{"address":2332,"text":"Checking the files…","state":"to-verify","label":"addPlugin.checking"}
+{"address":2333,"text":"Adding…","state":"to-verify","label":"addPlugin.adding"}
+{"address":2334,"text":"The file manifest.json is missing: choose it together with the others.","state":"to-verify","label":"addPlugin.noManifest"}
+{"address":2335,"text":"These files are too large to be added here.","state":"to-verify","label":"addPlugin.tooLarge"}
+{"address":2336,"text":"These files could not be read.","state":"to-verify","label":"addPlugin.unreadable"}
+{"address":2337,"text":"This did not work: {{message}}","state":"to-verify","label":"addPlugin.failed"}
+{"address":2338,"text":"version {{version}}","state":"to-verify","label":"addPlugin.version"}
+{"address":2339,"text":"{{n}} sentence","state":"to-verify","label":"addPlugin.sentences_one"}
+{"address":2340,"text":"{{n}} sentences","state":"to-verify","label":"addPlugin.sentences_other"}
+{"address":2341,"text":"There is something to correct in the files:","state":"to-verify","label":"addPlugin.problems"}
+{"address":2342,"text":"Some languages do not have every sentence: they can be translated in the app.","state":"to-verify","label":"addPlugin.partial"}
+{"address":2343,"text":"Everybody will see it in Plugins, and its sentences will be in exercises and in Translate.","state":"to-verify","label":"addPlugin.public"}
+{"address":2344,"text":"Only you will be able to use it.","state":"to-verify","label":"addPlugin.private"}
+{"address":2345,"text":"You already have this plugin. Its sentences will be replaced by those of these files; what people wrote and voted stays, and so do the sentences you added or removed in the app.","state":"to-verify","label":"addPlugin.replaces"}
+{"address":2346,"text":"Add this plugin","state":"to-verify","label":"addPlugin.add"}
+{"address":2347,"text":"Replace its sentences","state":"to-verify","label":"addPlugin.replace"}
+{"address":2348,"text":"Done. Its sentences are there now.","state":"to-verify","label":"addPlugin.done"}
+{"address":2349,"text":"See the plugin","state":"to-verify","label":"addPlugin.see"}
+{"address":2350,"text":"{{n}} versions written","state":"to-verify","label":"addSentences.figures.written_zero","tags":["plural:zero"]}
+{"address":2351,"text":"{{n}} versions written","state":"to-verify","label":"addSentences.figures.written_two","tags":["plural:two"]}
+{"address":2352,"text":"{{n}} versions written","state":"to-verify","label":"addSentences.figures.written_few","tags":["plural:few"]}
+{"address":2353,"text":"{{n}} versions written","state":"to-verify","label":"addSentences.figures.written_many","tags":["plural:many"]}
+{"address":2354,"text":"{{n}} votes for","state":"to-verify","label":"addSentences.figures.for_zero","tags":["plural:zero"]}
+{"address":2355,"text":"{{n}} votes for","state":"to-verify","label":"addSentences.figures.for_two","tags":["plural:two"]}
+{"address":2356,"text":"{{n}} votes for","state":"to-verify","label":"addSentences.figures.for_few","tags":["plural:few"]}
+{"address":2357,"text":"{{n}} votes for","state":"to-verify","label":"addSentences.figures.for_many","tags":["plural:many"]}
+{"address":2358,"text":"{{n}} votes against","state":"to-verify","label":"addSentences.figures.against_zero","tags":["plural:zero"]}
+{"address":2359,"text":"{{n}} votes against","state":"to-verify","label":"addSentences.figures.against_two","tags":["plural:two"]}
+{"address":2360,"text":"{{n}} votes against","state":"to-verify","label":"addSentences.figures.against_few","tags":["plural:few"]}
+{"address":2361,"text":"{{n}} votes against","state":"to-verify","label":"addSentences.figures.against_many","tags":["plural:many"]}
+{"address":2362,"text":"{{n}} comments","state":"to-verify","label":"addSentences.figures.comments_zero","tags":["plural:zero"]}
+{"address":2363,"text":"{{n}} comments","state":"to-verify","label":"addSentences.figures.comments_two","tags":["plural:two"]}
+{"address":2364,"text":"{{n}} comments","state":"to-verify","label":"addSentences.figures.comments_few","tags":["plural:few"]}
+{"address":2365,"text":"{{n}} comments","state":"to-verify","label":"addSentences.figures.comments_many","tags":["plural:many"]}
+{"address":2366,"text":"{{n}} sentences","state":"to-verify","label":"addPlugin.sentences_zero","tags":["plural:zero"]}
+{"address":2367,"text":"{{n}} sentences","state":"to-verify","label":"addPlugin.sentences_two","tags":["plural:two"]}
+{"address":2368,"text":"{{n}} sentences","state":"to-verify","label":"addPlugin.sentences_few","tags":["plural:few"]}
+{"address":2369,"text":"{{n}} sentences","state":"to-verify","label":"addPlugin.sentences_many","tags":["plural:many"]}
+{"address":2370,"text":"When a lesson is waiting, this device can tell you: a message once a day, and a number on the icon of Leksis.","state":"to-verify","label":"notices.about"}
+{"address":2371,"text":"Turn on notifications","state":"to-verify","label":"notices.turnOn"}
+{"address":2372,"text":"Notifications are on for this device.","state":"to-verify","label":"notices.on"}
+{"address":2373,"text":"Turn off","state":"to-verify","label":"notices.turnOff"}
+{"address":2374,"text":"Notifications of Leksis are blocked on this device. Allow them in its settings, then come back here.","state":"to-verify","label":"notices.refused"}
+{"address":2375,"text":"To be told on this device when a lesson is waiting, put Leksis on your home screen first.","state":"to-verify","label":"notices.install"}
+{"address":2376,"text":"How to install the web app","state":"to-verify","label":"notices.how"}
+{"address":2377,"text":"Notifications could not be turned on: {{message}}","state":"to-verify","label":"notices.error"}
+{"address":2378,"text":"About notifications","state":"to-verify","label":"notices.more"}
+{"address":2379,"text":"A lesson is waiting","state":"to-verify","label":"notices.lesson.title"}
+{"address":2380,"text":"Open Leksis to take your next lesson.","state":"to-verify","label":"notices.lesson.body"}
+{"address":2381,"text":"Notifications","state":"to-verify","label":"docs.titles.notifications"}
+{"address":2382,"text":"Tutorials","state":"to-verify","label":"docs.tabs.tutorials"}

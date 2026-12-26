@@ -1296,7 +1296,6 @@
 {"address":1522,"text":"Affichée","from":"en","sourceHash":"746c248988","state":"to-verify"}
 {"address":1526,"text":"C’est vous qui l’avez écrite : cela compte déjà comme votre vote pour elle.","from":"en","sourceHash":"2bcd0a06c4","state":"to-verify"}
 {"address":1529,"text":"Votre vote :","from":"en","sourceHash":"3a9ce2ec7a","state":"to-verify"}
-{"address":1538,"text":"Trancher pour celle-ci (propriétaire)","from":"en","sourceHash":"38e1b03dc2","state":"to-verify"}
 {"address":1539,"text":"L’opération n’a pas abouti : {{message}}","from":"en","sourceHash":"681e38792f","state":"to-verify"}
 {"address":1540,"text":"Votre vote est gardé. Connectez-vous pour le publier : les votes sont publics, sous le nom de votre compte.","from":"en","sourceHash":"d98eb646f2","state":"to-verify"}
 {"address":1541,"text":"Pas de connexion. Vos votes sont gardés ici et partiront d’eux-mêmes.","from":"en","sourceHash":"9787e40f77","state":"to-verify"}
@@ -1834,7 +1833,7 @@
 {"address":2144,"text":"Après {{count}} semaines","from":"en","sourceHash":"2d6e521bf9","state":"to-verify"}
 {"address":2145,"text":"Votre premier exercice","from":"en","sourceHash":"c4526a33ab","state":"to-verify"}
 {"address":2146,"text":"Les classements","from":"en","sourceHash":"feac6ae711","state":"to-verify"}
-{"address":2147,"text":"Leksis sur un téléphone","from":"en","sourceHash":"7fa15faffc","state":"to-verify"}
+{"address":2147,"text":"Installer l’application web","from":"en","sourceHash":"bd5946ac4f","state":"to-verify"}
 {"address":2148,"text":"Comment un trou est fait","from":"en","sourceHash":"a15829255e","state":"to-verify"}
 {"address":2149,"text":"La difficulté d’un trou","from":"en","sourceHash":"834c8cdcb3","state":"to-verify"}
 {"address":2150,"text":"Quel exercice vient ensuite","from":"en","sourceHash":"8a690a3d9a","state":"to-verify"}
@@ -1977,5 +1976,62 @@
 {"address":2306,"text":"Remettre « {{text}} »","from":"en","sourceHash":"40445d2d6d","state":"to-verify"}
 {"address":2307,"text":"Retirée : « {{text}} »","from":"en","sourceHash":"f6d1393b7e","state":"to-verify"}
 {"address":2308,"text":"Remise : « {{text}} »","from":"en","sourceHash":"483e662828","state":"to-verify"}
-{"address":2309,"text":"Quelqu’un a écrit ou voté sur cette phrase. La retirer quand même ? Rien de ce qui a été écrit n’est perdu, et vous pourrez la remettre plus tard.","from":"en","sourceHash":"02b78f0c27","state":"to-verify"}
+{"address":2309,"text":"Des gens ont écrit, voté ou commenté sur cette phrase. La retirer quand même ? Rien de ce qu’ils ont écrit n’est perdu, et vous pourrez la remettre plus tard.","from":"en","sourceHash":"cf16c5f89b","state":"to-verify"}
 {"address":2310,"text":"À propos des corpus","from":"en","sourceHash":"8b949f22f3","state":"to-verify"}
+{"address":2311,"text":"ce compte ne peut pas ajouter d’extension","from":"en","sourceHash":"4d63a8a69b","state":"to-verify"}
+{"address":2312,"text":"ce nom est pris par une autre extension","from":"en","sourceHash":"1577b60ab6","state":"to-verify"}
+{"address":2313,"text":"un autre ajout est en cours, réessayez dans une minute","from":"en","sourceHash":"cafa4d6149","state":"to-verify"}
+{"address":2314,"text":"Ajouter une extension","from":"en","sourceHash":"98bbc50a63","state":"to-verify"}
+{"address":2315,"text":"Avec des votes, des versions ou des commentaires","from":"en","sourceHash":"8d04ea85d6","state":"to-verify"}
+{"address":2316,"text":"Ce que les gens ont fait","from":"en","sourceHash":"a3001a982c","state":"to-verify"}
+{"address":2317,"text":"{{n}} version écrite","from":"en","sourceHash":"6bd23717f7","state":"to-verify"}
+{"address":2318,"text":"{{n}} versions écrites","from":"en","sourceHash":"6399e1e3a1","state":"to-verify"}
+{"address":2319,"text":"{{n}} vote pour","from":"en","sourceHash":"d7c1e53b9d","state":"to-verify"}
+{"address":2320,"text":"{{n}} votes pour","from":"en","sourceHash":"496ae2748c","state":"to-verify"}
+{"address":2321,"text":"{{n}} vote contre","from":"en","sourceHash":"9c19ba195e","state":"to-verify"}
+{"address":2322,"text":"{{n}} votes contre","from":"en","sourceHash":"16443edd6d","state":"to-verify"}
+{"address":2323,"text":"{{n}} commentaire","from":"en","sourceHash":"c721a5e80c","state":"to-verify"}
+{"address":2324,"text":"{{n}} commentaires","from":"en","sourceHash":"d2b3504d4c","state":"to-verify"}
+{"address":2325,"text":"Ajouter une extension","from":"en","sourceHash":"98bbc50a63","state":"to-verify"}
+{"address":2326,"text":"Connectez-vous pour ajouter une extension.","from":"en","sourceHash":"4eb40d024e","state":"to-verify"}
+{"address":2327,"text":"Votre compte ne peut pas encore ajouter d’extension. Pour l’instant, seuls quelques comptes le peuvent.","from":"en","sourceHash":"861f19b93d","state":"to-verify"}
+{"address":2328,"text":"Une extension apporte des phrases et leurs traductions, depuis des fichiers de votre ordinateur.","from":"en","sourceHash":"e233262f13","state":"to-verify"}
+{"address":2329,"text":"Comment écrire ces fichiers","from":"en","sourceHash":"702043527f","state":"to-verify"}
+{"address":2330,"text":"Fichiers de l’extension","from":"en","sourceHash":"075a988d14","state":"to-verify"}
+{"address":2331,"text":"Choisissez ensemble manifest.json et tous les fichiers .jsonl de son dossier. Rien n’est ajouté avant votre accord.","from":"en","sourceHash":"27a929d163","state":"to-verify"}
+{"address":2332,"text":"Vérification des fichiers…","from":"en","sourceHash":"2504021803","state":"to-verify"}
+{"address":2333,"text":"Ajout…","from":"en","sourceHash":"c6de6f45c8","state":"to-verify"}
+{"address":2334,"text":"Le fichier manifest.json manque : choisissez-le avec les autres.","from":"en","sourceHash":"3b129a7941","state":"to-verify"}
+{"address":2335,"text":"Ces fichiers sont trop gros pour être ajoutés ici.","from":"en","sourceHash":"3a86ea46c9","state":"to-verify"}
+{"address":2336,"text":"Ces fichiers n’ont pas pu être lus.","from":"en","sourceHash":"426b2173e5","state":"to-verify"}
+{"address":2337,"text":"Cela n’a pas fonctionné : {{message}}","from":"en","sourceHash":"051ff9d9e2","state":"to-verify"}
+{"address":2338,"text":"version {{version}}","from":"en","sourceHash":"030c867787","state":"to-verify"}
+{"address":2339,"text":"{{n}} phrase","from":"en","sourceHash":"26553ccaef","state":"to-verify"}
+{"address":2340,"text":"{{n}} phrases","from":"en","sourceHash":"bc11a15563","state":"to-verify"}
+{"address":2341,"text":"Il y a quelque chose à corriger dans les fichiers :","from":"en","sourceHash":"0eedd826ed","state":"to-verify"}
+{"address":2342,"text":"Certaines langues n’ont pas toutes les phrases : on pourra les traduire dans l’application.","from":"en","sourceHash":"0feb350b16","state":"to-verify"}
+{"address":2343,"text":"Tout le monde la verra dans Extensions, et ses phrases seront dans les exercices et dans Traduire.","from":"en","sourceHash":"cf40258a00","state":"to-verify"}
+{"address":2344,"text":"Elle ne servira qu’à vous.","from":"en","sourceHash":"878ec1341c","state":"to-verify"}
+{"address":2345,"text":"Vous avez déjà cette extension. Ses phrases seront remplacées par celles de ces fichiers ; ce que les gens ont écrit et voté reste, ainsi que les phrases que vous avez ajoutées ou retirées dans l’application.","from":"en","sourceHash":"8b02ef2a6e","state":"to-verify"}
+{"address":2346,"text":"Ajouter cette extension","from":"en","sourceHash":"8291c841e2","state":"to-verify"}
+{"address":2347,"text":"Remplacer ses phrases","from":"en","sourceHash":"6c1b37a331","state":"to-verify"}
+{"address":2348,"text":"C’est fait. Ses phrases sont là maintenant.","from":"en","sourceHash":"072a8c3be1","state":"to-verify"}
+{"address":2349,"text":"Voir l’extension","from":"en","sourceHash":"74669afbb1","state":"to-verify"}
+{"address":2353,"text":"{{n}} de versions écrites","from":"en","sourceHash":"6399e1e3a1","state":"to-verify"}
+{"address":2357,"text":"{{n}} de votes pour","from":"en","sourceHash":"496ae2748c","state":"to-verify"}
+{"address":2361,"text":"{{n}} de votes contre","from":"en","sourceHash":"16443edd6d","state":"to-verify"}
+{"address":2365,"text":"{{n}} de commentaires","from":"en","sourceHash":"d2b3504d4c","state":"to-verify"}
+{"address":2369,"text":"{{n}} de phrases","from":"en","sourceHash":"bc11a15563","state":"to-verify"}
+{"address":2370,"text":"Quand une leçon vous attend, cet appareil peut vous prévenir : un message une fois par jour, et un nombre sur l’icône de Leksis.","from":"en","sourceHash":"b57b7f615f","state":"to-verify"}
+{"address":2371,"text":"Activer les notifications","from":"en","sourceHash":"92dfd3632b","state":"to-verify"}
+{"address":2372,"text":"Les notifications sont activées sur cet appareil.","from":"en","sourceHash":"86464505d0","state":"to-verify"}
+{"address":2373,"text":"Désactiver","from":"en","sourceHash":"06f0e210b2","state":"to-verify"}
+{"address":2374,"text":"Les notifications de Leksis sont bloquées sur cet appareil. Autorisez-les dans ses réglages, puis revenez ici.","from":"en","sourceHash":"623c23bbae","state":"to-verify"}
+{"address":2375,"text":"Pour que cet appareil vous prévienne quand une leçon vous attend, mettez d’abord Leksis sur votre écran d’accueil.","from":"en","sourceHash":"9d41d069bf","state":"to-verify"}
+{"address":2376,"text":"Comment installer l’application web","from":"en","sourceHash":"e2ad36c960","state":"to-verify"}
+{"address":2377,"text":"Les notifications n’ont pas pu être activées : {{message}}","from":"en","sourceHash":"c38c93e312","state":"to-verify"}
+{"address":2378,"text":"À propos des notifications","from":"en","sourceHash":"28e686cf3e","state":"to-verify"}
+{"address":2379,"text":"Une leçon vous attend","from":"en","sourceHash":"9755639df9","state":"to-verify"}
+{"address":2380,"text":"Ouvrez Leksis pour prendre votre prochaine leçon.","from":"en","sourceHash":"1cadd5f3ae","state":"to-verify"}
+{"address":2381,"text":"Les notifications","from":"en","sourceHash":"788011833a","state":"to-verify"}
+{"address":2382,"text":"Tutoriels","from":"en","sourceHash":"8d9f66992d","state":"to-verify"}

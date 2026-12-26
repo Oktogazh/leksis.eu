@@ -19,6 +19,7 @@ import { LessonPage } from "./pages/LessonPage";
 import { EditCoursePage } from "./pages/EditCoursePage";
 import { EditLessonPage } from "./pages/EditLessonPage";
 import { StartCoursePage } from "./pages/StartCoursePage";
+import { AddPluginPage } from "./pages/AddPluginPage";
 import { AddSentencesPage } from "./pages/AddSentencesPage";
 import { TeachPage } from "./pages/TeachPage";
 import { PreviewPage } from "./pages/PreviewPage";
@@ -84,6 +85,8 @@ function SectionPage({ section }: { section: Section }) {
       return <TeachPage />;
     case "add":
       return <AddSentencesPage key={section.corpus} corpus={section.corpus} />;
+    case "bring":
+      return <AddPluginPage />;
     case "start":
       return <StartCoursePage />;
     case "progress":

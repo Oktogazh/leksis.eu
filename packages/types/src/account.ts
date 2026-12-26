@@ -32,9 +32,10 @@ export const ACCOUNT_METHODS = {
   editorDelete: "eu.leksis.editor.deleteCourse",
   /** PUT /corpora/:corpus/languages/:tag, for anyone on an open corpus. */
   addCorpusLanguage: "eu.leksis.corpus.addLanguage",
-  /** PUT /corpora/:corpus/closed and POST /corpora/:corpus/sentences/:address/settle: its owner alone. */
+  /** PUT /corpora/:corpus/closed: its owner alone. */
   closeCorpus: "eu.leksis.corpus.setClosed",
-  settleSentence: "eu.leksis.corpus.settleSentence",
+  /** POST /corpora/import: a corpus from its files, for the accounts that may bring one in. */
+  importCorpus: "eu.leksis.corpus.importCorpus",
   /** GET /corpora/own, POST /corpora/:corpus/added, GET /corpora/:corpus/edit, DELETE and PUT /corpora/:corpus/edit/:address: its owner alone. */
   getOwnCorpora: "eu.leksis.corpus.getOwnCorpora",
   editSentences: "eu.leksis.corpus.editSentences",

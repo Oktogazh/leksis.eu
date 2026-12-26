@@ -42,7 +42,11 @@ who plays.
 
 ## Loading a plugin
 
-A plugin is loaded with a command, run from the root of the
+**In the app**: open [Teach](/teach), then **Add a plugin**, and choose `manifest.json` with all the `.jsonl` files. The files are checked first,
+and what is wrong in them is said. Nothing is added before you say so. Choose corrected files again to replace the sentences: what people
+wrote and voted stays. The files may weigh 9 MB together at most.
+
+**With a command**, for larger corpora and for courses written in files, a plugin is loaded from the root of the
 [Leksis repository](https://github.com/Oktogazh/leksis.eu) against the Leksis database. The paths are
 relative to `apps/api`. Always start with a dry run: it validates the whole directory and says what
 would be written, without connecting to the database. The corpus goes first, then the course if there

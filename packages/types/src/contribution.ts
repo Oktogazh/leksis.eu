@@ -523,13 +523,6 @@ export interface ContributionsResponse {
 }
 export const CONTRIBUTIONS_LIMIT = 50;
 
-/** POST /corpora/:corpus/sentences/:address/settle, for the corpus's owner. */
-export interface SettleRequest {
-  language: string;
-  /** The version to show, among the present ones. */
-  text: string;
-}
-
 /** One comment on a sentence, as served. */
 export interface CommentView {
   uri: string;
@@ -585,8 +578,8 @@ export interface AddSentenceRequest {
 export interface AddSentenceResponse {
   address: number;
 }
-/** What the owner of a corpus looks at: every sentence, those added in the app, those taken out (ADR-0041). */
-export const EDIT_VIEWS = ["all", "added", "removed"] as const;
+/** What the owner of a corpus looks at: every sentence, those people wrote on, those added in the app, those taken out (ADR-0041). */
+export const EDIT_VIEWS = ["all", "contributed", "added", "removed"] as const;
 export type EditView = (typeof EDIT_VIEWS)[number];
 /** Sentences in one answer. */
 export const EDIT_LIMIT = 50;
@@ -596,8 +589,17 @@ export interface EditSentence {
   page: string | null;
   /** In the languages asked for, or in one the corpus has when it has none of them. */
   translations: Record<string, string>;
-  /** Somebody wrote or voted on it, in any language. */
-  contributed: boolean;
+  /** What people did with it, one line per language, the busiest first; empty when nobody did anything. */
+  people: SentencePeople[];
+}
+/** What people wrote about a sentence in one language. Only what counts: nothing refused or withdrawn. */
+export interface SentencePeople {
+  language: string;
+  /** Texts written by people, not those of the files. */
+  written: number;
+  for: number;
+  against: number;
+  comments: number;
 }
 /**
  * GET /corpora/:corpus/edit?view=&q=&after=&with=: in the order of the corpus, the last added or taken out first in the two
@@ -608,4 +610,25 @@ export interface EditSentencesResponse {
   sentences: EditSentence[];
   /** Of all those found, not only the ones listed. */
   total: number;
+}
+
+// ---- a corpus brought in from the app (ADR-0042)
+
+/** POST /corpora/import: the files of a corpus, by name: `manifest.json` and one `.jsonl` for each language. */
+export interface ImportCorpusRequest {
+  files: Record<string, string>;
+  /** `true`: say what they hold and what is wrong, write nothing. */
+  check: boolean;
+}
+/** The largest import, in bytes. */
+export const IMPORT_MAX_BYTES = 10 * 1024 * 1024;
+export interface ImportCorpusResponse {
+  /** What is wrong, in the words of the importer. Nothing is written as long as there is something. */
+  errors: string[];
+  warnings: string[];
+  /** Null when the files cannot be read as a corpus. */
+  corpus: { key: string; plugin: string; title: string; version: string; languages: string[]; sentences: number; visibility: "public" | "private" } | null;
+  /** The account has this corpus already: its files are replaced, what people wrote stays. */
+  replaces: boolean;
+  written: boolean;
 }

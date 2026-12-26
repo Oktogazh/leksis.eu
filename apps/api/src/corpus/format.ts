@@ -177,14 +177,17 @@ export function parseJsonl(text: string, name: string): { lines: CorpusLine[]; e
   return { lines, errors };
 }
 
+/** Load a corpus directory, as `loadCorpus` does. */
+export const loadCorpusDir = (dir: string) => loadCorpus((name) => readFile(join(dir, name), "utf-8"));
+
 /**
- * Load a corpus directory. Returns the corpus and the errors met while reading it (an
+ * Load a corpus from its files, each read by its name. Returns the corpus and the errors met while reading it (an
  * unreadable manifest or file, a malformed line); validation proper is `validateCorpus`.
  */
-export async function loadCorpusDir(dir: string): Promise<{ corpus: LoadedCorpus | null; errors: string[] }> {
+export async function loadCorpus(read: (name: string) => Promise<string>): Promise<{ corpus: LoadedCorpus | null; errors: string[] }> {
   let manifest: unknown;
   try {
-    manifest = JSON.parse(await readFile(join(dir, "manifest.json"), "utf-8"));
+    manifest = JSON.parse(await read("manifest.json"));
   } catch (err) {
     return { corpus: null, errors: [`manifest.json: ${(err as Error).message}`] };
   }
@@ -192,14 +195,14 @@ export async function loadCorpusDir(dir: string): Promise<{ corpus: LoadedCorpus
   if (merr.length) return { corpus: null, errors: merr };
   const m = manifest as CorpusManifest;
   if (m.upstream) {
-    return { corpus: null, errors: [`${dir}: lines come from upstream (${m.upstream.adapter}); use that adapter`] };
+    return { corpus: null, errors: [`manifest.json: lines come from upstream (${m.upstream.adapter}); use that adapter`] };
   }
   const lines = new Map<string, CorpusLine[]>();
   const errors: string[] = [];
   for (const [tag, file] of Object.entries(m.files)) {
     let text: string;
     try {
-      text = await readFile(join(dir, file), "utf-8");
+      text = await read(file);
     } catch (err) {
       errors.push(`${file}: ${(err as Error).message}`);
       continue;

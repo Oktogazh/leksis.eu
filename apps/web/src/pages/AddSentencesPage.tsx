@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { cleanSegmentText, isContributionLanguage, normalizeLanguageTag, PAGE_MAX_LENGTH, SEGMENT_MAX_GRAPHEMES, segmentTextProblem, EDIT_VIEWS, type EditSentence, type EditSentencesResponse, type EditView, type OwnCorpus } from "@leksis/types";
+import { cleanSegmentText, isContributionLanguage, normalizeLanguageTag, PAGE_MAX_LENGTH, SEGMENT_MAX_GRAPHEMES, segmentTextProblem, EDIT_VIEWS, type EditSentence, type EditSentencesResponse, type EditView, type OwnCorpus, type SentencePeople } from "@leksis/types";
 import { useSession } from "../auth/SessionProvider";
 import { CARD, Confirm, Field, FIELD, NotOpened, PRIMARY, QUIET, SECONDARY } from "../components/editor/parts";
 import { BackLink } from "../components/BackLink";
@@ -176,6 +176,10 @@ function SentenceList({ found: { corpus, sentences, total }, view, failure, onVi
     return () => clearTimeout(timer);
   }, [typed, onSearch]);
 
+  /** `2 versions written, 3 votes for`: only what there is. */
+  const figures = (p: SentencePeople) => (["written", "for", "against", "comments"] as const).filter((k) => p[k])
+    .map((k) => t(`addSentences.figures.${k}`, { count: p[k], n: p[k].toLocaleString(i18n.language) })).join(", ");
+
   const move = async (s: EditSentence) => {
     if (!agent || busy) return;
     setBusy(true);
@@ -219,6 +223,11 @@ function SentenceList({ found: { corpus, sentences, total }, view, failure, onVi
                 {name(l)}: <bdi lang={l}>{text}</bdi>
               </p>
             ))}
+            {s.people.length > 0 && (
+              <ul aria-label={t("addSentences.people")} className="mt-2 space-y-0.5 border-s-2 ps-3 text-sm text-content">
+                {s.people.map((p) => <li key={p.language}>{name(p.language)}: {figures(p)}</li>)}
+              </ul>
+            )}
             <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-content-muted">
               {s.page && <span className="min-w-0 break-words">{s.page}</span>}
               {view === "removed" ? (
@@ -226,7 +235,7 @@ function SentenceList({ found: { corpus, sentences, total }, view, failure, onVi
               ) : (
                 <>
                   <Link href={translatePath("write", corpus.sourceLanguage, corpus.key, { sentence: { corpus: corpus.key, address: s.address }, fix: true })} aria-label={t("addSentences.editLabel", { text: s.text })} className={QUIET}>{t("addSentences.edit")}</Link>
-                  <Confirm label={t("addSentences.remove")} name={t("addSentences.removeLabel", { text: s.text })} question={t(s.contributed ? "addSentences.removeContributed" : "addSentences.removeConfirm")} onConfirm={() => void move(s)} />
+                  <Confirm label={t("addSentences.remove")} name={t("addSentences.removeLabel", { text: s.text })} question={t(s.people.length ? "addSentences.removeContributed" : "addSentences.removeConfirm")} onConfirm={() => void move(s)} />
                 </>
               )}
             </div>

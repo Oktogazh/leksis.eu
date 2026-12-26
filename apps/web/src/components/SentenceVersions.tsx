@@ -4,8 +4,6 @@ import type { SentenceResponse, VoteSide } from "@leksis/types";
 import { useLoginPrompt } from "../auth/LoginPrompt";
 import { useSession } from "../auth/SessionProvider";
 import { castVote, inOrder, versionsToJudge, type JudgedVersion } from "../lib/choosing";
-import { settleSentence } from "../lib/corpus-client";
-import { errorText } from "../lib/data-texts";
 import { textDirection } from "../lib/language-search";
 import { formatScore } from "../lib/scores";
 import { loginAsked, loginDropped, ownText, translations } from "../lib/translations";
@@ -51,25 +49,19 @@ function Yours({ note }: { note?: string }) {
  */
 export function SentenceVersions({ sentence }: { sentence: SentenceState & { details: SentenceResponse } }) {
   const { t, i18n } = useTranslation();
-  const { agent, did, status, reconnecting } = useSession();
+  const { did, status, reconnecting } = useSession();
   const { requestLogin } = useLoginPrompt();
   const going = useGoing();
   const id = useId();
-  const { details, own, refresh } = sentence;
+  const { details, own } = sentence;
   const { language, corpus, address } = details;
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
   /** The version one wrote and tried to vote for again. */
   const [already, setAlready] = useState<string | null>(null);
-  /** The version the owner has just settled for: the order on the page stays, so it is said. */
-  const [settled, setSettled] = useState<string | null>(null);
   const place = `${corpus}/${language}/${address}`;
   const since = useRef(0);
   useEffect(() => {
     since.current = Date.now();
-    setError("");
     setAlready(null);
-    setSettled(null);
   }, [place]);
 
   const order = useRef<{ place: string; texts: string[] }>({ place, texts: [] });
@@ -78,8 +70,7 @@ export function SentenceVersions({ sentence }: { sentence: SentenceState & { det
     order.current = { place, texts: versions.map((v) => v.text) };
   });
 
-  const isOwner = did !== null && details.owner === did;
-  const closed = details.closed && !isOwner;
+  const closed = details.closed && !(did !== null && details.owner === did);
 
   function say(v: JudgedVersion, side: VoteSide) {
     if (Date.now() - since.current < SETTLE_MS) return;
@@ -90,23 +81,6 @@ export function SentenceVersions({ sentence }: { sentence: SentenceState & { det
     loginAsked();
     requestLogin(t("choosing.loginReason"), loginDropped);
   }
-  async function settle(text: string) {
-    if (!agent || busy) return;
-    const asked = since.current;
-    setBusy(true);
-    setError("");
-    setSettled(null);
-    try {
-      await settleSentence(agent, corpus, address, { language, text });
-      if (since.current === asked) setSettled(text);
-      refresh();
-    } catch (err) {
-      setError(t("choosing.settleError", { message: errorText(err) }));
-    } finally {
-      setBusy(false);
-    }
-  }
-
   return (
     <>
       <ul aria-label={t("choosing.versions")} className="divide-y">
@@ -115,11 +89,6 @@ export function SentenceVersions({ sentence }: { sentence: SentenceState & { det
             <p id={`${id}-${i}`} lang={language} dir={textDirection(language)} className="break-words font-serif text-xl leading-snug text-content">{v.text}</p>
             {v.yours && <Yours {...(v.going && v.going !== "indexed" && { note: going(v.going) })} />}
             <div className="mt-2 flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
-              {isOwner && versions.length > 1 && (
-                <button type="button" disabled={busy} onClick={() => void settle(v.text)} aria-describedby={`${id}-${i}`} className="me-auto py-1 text-start text-sm text-content-muted underline underline-offset-2 hover:text-content disabled:opacity-50">
-                  {t("choosing.settle")}
-                </button>
-              )}
               <div role="group" aria-labelledby={`${id}-${i}`} className="flex items-stretch overflow-hidden rounded-full border bg-surface">
                 <Thumb side="for" pressed={v.side === "for"} disabled={closed} onPress={() => say(v, "for")} />
                 <span className="flex min-w-[4.5rem] items-center justify-center px-1 font-mono text-base tabular-nums text-content">
@@ -129,13 +98,11 @@ export function SentenceVersions({ sentence }: { sentence: SentenceState & { det
                 <Thumb side="against" pressed={v.side === "against"} disabled={closed} onPress={() => say(v, "against")} />
               </div>
             </div>
-            {settled === v.text && <p role="status" className="mt-2 text-sm text-content-muted">{t("choosing.shown")}</p>}
             {already === v.text && <p role="status" className="mt-2 text-sm text-content-muted">{t("choosing.own")}</p>}
           </li>
         ))}
       </ul>
       {closed && <p className="py-3 text-sm text-content-muted">{t("translating.refused.closed")}</p>}
-      {error && <p role="alert" className="py-3 text-sm text-danger">{error}</p>}
     </>
   );
 }

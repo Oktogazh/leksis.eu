@@ -20,36 +20,39 @@ import {
   type ContributionsResponse,
   type EditView,
   type HideCommentRequest,
+  IMPORT_MAX_BYTES,
+  type ImportCorpusRequest,
   type OwnCorporaResponse,
   JUDGE_ORDERS,
   JUDGE_SKIP_LIMIT,
   type JudgeOrder,
   type SentenceFilter,
   type SentenceLanguagesResponse,
-  type SettleRequest,
   WRITE_AHEAD_LIMIT,
 } from "@leksis/types";
 import { AccountError, type AccountVerifier } from "../account/verify";
 import { clientIp, Limiter } from "../learning/routes";
 import { logError } from "../log";
 import { AddedError, addSentence, editSentences, ownCorpora, putSentenceBack, removeSentence } from "../corpus/added";
+import { bringCorpus } from "../corpus/bring";
+import { Uploaders } from "../corpus/uploaders";
 import { LearnError } from "../learning/service";
 import { getComments, hideComment } from "./comments";
 import { getJudge, getWork, getWrite, type JudgeQuery } from "./judge";
 import { getContributions, getSentence, getSentences, getWritten, textsElsewhere } from "./read";
-import { change, corpusInfo, corpusSentences, direct, isClosed, openEdition, rule, sentenceKey, type CorpusInfo, type SentenceDoc } from "./settle";
+import { change, corpusInfo, corpusSentences, direct, isClosed, openEdition, type CorpusInfo } from "./settle";
 
 /** Languages one account may have added and that still hold no sentence. */
 const MAX_EMPTY_LANGUAGES = 5;
 const KEY = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
 class RouteError extends Error {
-  constructor(public status: 400 | 403 | 404 | 409, message: string) {
+  constructor(public status: 400 | 403 | 404 | 409 | 503, message: string) {
     super(message);
   }
 }
 
-export function contributionRoutes(db: Database, accounts: AccountVerifier): Hono {
+export function contributionRoutes(db: Database, accounts: AccountVerifier, uploaders = new Uploaders()): Hono {
   const app = new Hono();
   const requests = new Limiter(1_000);
   /** By address. Generous, since a class may share one: each call goes through whole corpora. */
@@ -170,6 +173,17 @@ export function contributionRoutes(db: Database, accounts: AccountVerifier): Hon
 
   // What the owner of a corpus adds to it (ADR-0038).
   app.get("/own", async (c) => c.json({ corpora: await ownCorpora(db, await caller(c, ACCOUNT_METHODS.getOwnCorpora)) } satisfies OwnCorporaResponse));
+  // The files of a corpus, checked, then written (ADR-0042). Who asks is known before the files are read.
+  app.post("/import", async (c, next) => {
+    const did = await caller(c, ACCOUNT_METHODS.importCorpus);
+    const may = await uploaders.may(did).catch(() => {
+      throw new RouteError(503, "the account's identity cannot be read now, try again");
+    });
+    if (!may) throw new RouteError(403, "this account cannot add a plugin");
+    c.set("did" as never, did as never);
+    await next();
+  }, bodyLimit({ maxSize: IMPORT_MAX_BYTES, onError: (c) => c.json({ error: "too long" }, 413) }), async (c) =>
+    c.json(await bringCorpus(db, c.get("did" as never) as string, await body<ImportCorpusRequest>(c))));
   app.post("/:corpus/added", small, async (c) => {
     const { did, corpus } = await owned(c, ACCOUNT_METHODS.addSentence);
     return c.json({ address: await addSentence(db, did, corpus, await body<AddSentenceRequest>(c)) } satisfies AddSentenceResponse, 201);
@@ -277,24 +291,6 @@ export function contributionRoutes(db: Database, accounts: AccountVerifier): Hon
       await query(aql`UPDATE ${corpus.key} WITH { closures: ${next} } IN corpora`);
     });
     return c.json({ closed });
-  });
-
-  // The owner chooses among the versions there are.
-  app.post("/:corpus/sentences/:address/settle", small, async (c) => {
-    const { did, corpus } = await owned(c, ACCOUNT_METHODS.settleSentence);
-    const b = await body<SettleRequest>(c);
-    const language = tag(typeof b.language === "string" ? b.language : "", "language");
-    const address = whole(c.req.param("address"), "address", 0, 1, Number.MAX_SAFE_INTEGER);
-    const now = await getSentence(db, corpus, language, address, corpus.sourceLanguage, []);
-    if (!now?.versions.some((v) => v.text === b.text)) throw new RouteError(404, "no such version of this sentence");
-    const base = language === corpus.sourceLanguage ? null : now.source;
-    await change(db, async (query) => {
-      const place = { corpus: corpus.key, language, address };
-      await rule(db, query, place, { text: b.text!, at: Date.now(), base, by: did });
-      const [doc] = await query<Pick<SentenceDoc, "versions">>(aql`FOR v IN sentenceVersions FILTER v._key == ${sentenceKey(place)} RETURN KEEP(v, "versions")`);
-      if (doc?.versions[0]?.text !== b.text) throw new RouteError(409, "this version was withdrawn");
-    });
-    return c.json({});
   });
 
   return app;

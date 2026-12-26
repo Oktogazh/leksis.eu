@@ -3,7 +3,7 @@
 import type { Agent } from "@atproto/api";
 import {
   ACCOUNT_METHODS, CONTRIBUTIONS_LIMIT,
-  type EditSentencesResponse, type EditView, type AddSentenceRequest, type AddSentenceResponse, type OwnCorporaResponse, type CommentsResponse, type JudgeOrder, type JudgeResponse, type SentenceLanguagesResponse, type WorkResponse, type WriteResponse, type WrittenResponse, type ContributionsResponse, type ContributionStatus, type SentenceFilter, type SentenceResponse, type SentencesResponse, type SettleRequest,
+  type EditSentencesResponse, type EditView, type ImportCorpusResponse, type AddSentenceRequest, type AddSentenceResponse, type OwnCorporaResponse, type CommentsResponse, type JudgeOrder, type JudgeResponse, type SentenceLanguagesResponse, type WorkResponse, type WriteResponse, type WrittenResponse, type ContributionsResponse, type ContributionStatus, type SentenceFilter, type SentenceResponse, type SentencesResponse,
 } from "@leksis/types";
 import { asAccount } from "./account";
 import { HttpError, raw } from "./learn-client";
@@ -83,9 +83,6 @@ export const fetchComments = (corpus: string, language: string, address: number,
 export const addLanguage = (agent: Agent, corpus: string, language: string): Promise<unknown> =>
   asAccount(agent, ACCOUNT_METHODS.addCorpusLanguage, "PUT", `/corpora/${encodeURIComponent(corpus)}/languages/${encodeURIComponent(language)}`);
 
-/** For the corpus's owner: which version is shown, and whether others may write. */
-export const settleSentence = (agent: Agent, corpus: string, address: number, body: SettleRequest): Promise<unknown> =>
-  asAccount(agent, ACCOUNT_METHODS.settleSentence, "POST", `/corpora/${encodeURIComponent(corpus)}/sentences/${address}/settle`, body);
 export const setClosed = (agent: Agent, corpus: string, closed: boolean): Promise<unknown> =>
   asAccount(agent, ACCOUNT_METHODS.closeCorpus, "PUT", `/corpora/${encodeURIComponent(corpus)}/closed`, { closed });
 export const setCommentHidden = (agent: Agent, corpus: string, uri: string, hidden: boolean): Promise<unknown> =>
@@ -105,3 +102,7 @@ export const fetchEditSentences = (agent: Agent, corpus: string, { view, search,
   asAccount(agent, ACCOUNT_METHODS.editSentences, "GET", `${editPath(corpus)}?${new URLSearchParams({ view, after: String(after), ...(search && { q: search }), ...(languages.length && { with: languages.join(",") }) })}`);
 export const removeSentence = (agent: Agent, corpus: string, address: number): Promise<object> => asAccount(agent, ACCOUNT_METHODS.removeSentence, "DELETE", `${editPath(corpus)}/${address}`);
 export const putSentenceBack = (agent: Agent, corpus: string, address: number): Promise<object> => asAccount(agent, ACCOUNT_METHODS.putSentenceBack, "PUT", `${editPath(corpus)}/${address}`);
+
+/** The files of a corpus, by name (ADR-0042): checked only, or written. */
+export const importCorpus = (agent: Agent, files: Record<string, string>, check: boolean): Promise<ImportCorpusResponse> =>
+  asAccount(agent, ACCOUNT_METHODS.importCorpus, "POST", "/corpora/import", { files, check });

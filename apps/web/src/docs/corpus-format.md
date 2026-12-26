@@ -127,6 +127,8 @@ To add one, open **Add a sentence**: the sentence, its translation if you have o
   brings it back. The lessons that name it go on without it.
 - **Nothing is erased.** Choose "Removed" in the list to see these sentences and put one back, with its translations and what people wrote
   or voted on it.
+- **What people did is shown** under each sentence, by language: versions written, votes for and against, comments. Choose "With votes, versions
+  or comments" in the list to see only these sentences.
 - To move sentences added here into the files, remove them from the page first: otherwise the corpus has them twice.
 
 The corpora written by the lessons of a course are not listed: their sentences are changed in the lesson.

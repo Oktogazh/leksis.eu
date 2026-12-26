@@ -1051,6 +1051,21 @@
     "refused": "Your browser did not allow copying. Here is the link:",
     "link": "Link to share"
   },
+  "notices": {
+    "about": "When a lesson is waiting, this device can tell you: a message once a day, and a number on the icon of Leksis.",
+    "turnOn": "Turn on notifications",
+    "on": "Notifications are on for this device.",
+    "turnOff": "Turn off",
+    "refused": "Notifications of Leksis are blocked on this device. Allow them in its settings, then come back here.",
+    "install": "To be told on this device when a lesson is waiting, put Leksis on your home screen first.",
+    "how": "How to install the web app",
+    "error": "Notifications could not be turned on: {{message}}",
+    "more": "About notifications",
+    "lesson": {
+      "title": "A lesson is waiting",
+      "body": "Open Leksis to take your next lesson."
+    }
+  },
   "learn": {
     "barLabel": "Languages you practise",
     "addLanguage": "Practise another language",
@@ -1220,7 +1235,8 @@
       "first-exercise": "Your first exercise",
       "courses": "Learning with a course",
       "leaderboards": "The leaderboards",
-      "install": "Leksis on a phone",
+      "install": "Install the web app",
+      "notifications": "Notifications",
       "gaps": "How a gap is made",
       "rating": "Your level",
       "difficulty": "The difficulty of a gap",
@@ -1264,6 +1280,7 @@
     "partLink": "Link to this part",
     "tabs": {
       "start": "Start",
+      "tutorials": "Tutorials",
       "exercises": "Exercises",
       "translate": "Translate",
       "dictionary": "Dictionary",
@@ -1797,7 +1814,6 @@
     "shown": "Shown now",
     "own": "You wrote this one: that already counts as your vote for it.",
     "yourChoice": "Your vote:",
-    "settle": "Settle for this one (owner)",
     "settleError": "This could not be settled: {{message}}",
     "loginReason": "Your vote is kept. Log in to publish it: votes are public, under your account’s name.",
     "offline": "No connection. Your votes are kept here and will be sent by themselves.",
@@ -1988,7 +2004,10 @@
       "draftTooLong": "the unpublished texts of this course are too long",
       "publishedStays": "a published course cannot be deleted",
       "neverPublished": "this course was never published",
-      "lessonCorpusTaken": "the name of the corpus of these lessons is taken by another corpus"
+      "lessonCorpusTaken": "the name of the corpus of these lessons is taken by another corpus",
+      "mayNotAddPlugin": "this account cannot add a plugin",
+      "nameTaken": "this name is taken by another plugin",
+      "importRunning": "another import is running, try again in a minute"
     },
     "account": "your account could not be verified",
     "other": "the server answered with an error ({{status}})",
@@ -2084,6 +2103,7 @@
     "own": "Your courses",
     "none": "You have no course yet.",
     "new": "New course",
+    "addPlugin": "Add a plugin",
     "draft": "Not published",
     "published": "Published",
     "changed": "Changes not published yet",
@@ -2129,8 +2149,20 @@
     "show": "Show",
     "views": {
       "all": "All the sentences",
+      "contributed": "With votes, versions or comments",
       "added": "Added here",
       "removed": "Removed"
+    },
+    "people": "What people did",
+    "figures": {
+      "written_one": "{{n}} version written",
+      "written_other": "{{n}} versions written",
+      "for_one": "{{n}} vote for",
+      "for_other": "{{n}} votes for",
+      "against_one": "{{n}} vote against",
+      "against_other": "{{n}} votes against",
+      "comments_one": "{{n}} comment",
+      "comments_other": "{{n}} comments"
     },
     "none": "No sentence here.",
     "more": "Show more",
@@ -2145,9 +2177,36 @@
     "remove": "Remove",
     "removeLabel": "Remove “{{text}}”",
     "removeConfirm": "Remove this sentence and its translations from the corpus? You can put it back later.",
-    "removeContributed": "Somebody has written or voted on this sentence. Remove it all the same? Nothing they wrote is lost, and you can put it back later.",
+    "removeContributed": "People wrote, voted or commented on this sentence. Remove it all the same? Nothing they wrote is lost, and you can put it back later.",
     "about": "A sentence you add is in exercises and in Translate at once; one you remove leaves them at once. Importing the corpus again changes neither.",
     "moreAbout": "About corpora"
+  },
+  "addPlugin": {
+    "title": "Add a plugin",
+    "logIn": "Log in to add a plugin.",
+    "notAllowed": "Your account cannot add a plugin yet. For now, only a few accounts can.",
+    "intro": "A plugin brings sentences and their translations, from files on your computer.",
+    "format": "How to write these files",
+    "files": "Files of the plugin",
+    "filesNote": "Choose manifest.json and all the .jsonl files of its folder together. Nothing is added before you say so.",
+    "checking": "Checking the files…",
+    "adding": "Adding…",
+    "noManifest": "The file manifest.json is missing: choose it together with the others.",
+    "tooLarge": "These files are too large to be added here.",
+    "unreadable": "These files could not be read.",
+    "failed": "This did not work: {{message}}",
+    "version": "version {{version}}",
+    "sentences_one": "{{n}} sentence",
+    "sentences_other": "{{n}} sentences",
+    "problems": "There is something to correct in the files:",
+    "partial": "Some languages do not have every sentence: they can be translated in the app.",
+    "public": "Everybody will see it in Plugins, and its sentences will be in exercises and in Translate.",
+    "private": "Only you will be able to use it.",
+    "replaces": "You already have this plugin. Its sentences will be replaced by those of these files; what people wrote and voted stays, and so do the sentences you added or removed in the app.",
+    "add": "Add this plugin",
+    "replace": "Replace its sentences",
+    "done": "Done. Its sentences are there now.",
+    "see": "See the plugin"
   },
   "activity": {
     "about": "What happens on Leksis, all together and without names. Counted once a night.",

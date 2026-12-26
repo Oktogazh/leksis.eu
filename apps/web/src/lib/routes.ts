@@ -35,6 +35,8 @@ export type Section =
   | { kind: "teach" }
   /** The sentences one adds to a corpus of one's own (ADR-0038). */
   | { kind: "add"; corpus: string }
+  /** Bringing in a plugin from its files (ADR-0042). */
+  | { kind: "bring" }
   /** Starting a course. Not under /plugins, where every name may be a plugin's. */
   | { kind: "start" }
   /** `language`: the one whose rating history is open. */
@@ -110,6 +112,7 @@ export function sectionFromLocation(): Section {
     const query = new URLSearchParams(window.location.search);
     return { kind: "learn", course: query.get("course"), language: query.get("language") };
   }
+  if (head === "new-plugin" && segments.length === 1) return { kind: "bring" };
   if (head === "new-course" && segments.length === 1) return { kind: "start" };
   if (head === "activity" && segments.length === 1) return { kind: "activity" };
   if (head === "teach" && segments.length === 1) return { kind: "teach" };
@@ -187,6 +190,7 @@ export const storePath = (): string => "/plugins";
 export const activityPath = (): string => "/activity";
 export const teachPath = (): string => "/teach";
 export const addSentencesPath = (corpus: string): string => `/teach/${encodeURIComponent(corpus)}`;
+export const addPluginPath = (): string => "/new-plugin";
 export const startCoursePath = (): string => "/new-course";
 export const progressPath = (language?: string | null): string =>
   language ? `/progress?language=${encodeURIComponent(language)}` : "/progress";

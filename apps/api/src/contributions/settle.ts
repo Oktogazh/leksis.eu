@@ -511,15 +511,6 @@ export async function settleOne(db: Database, query: Query, place: Place): Promi
   await settle(db, query, place.language, [place]);
 }
 
-/** Add a ruling of the owner, or anything else kept with the sentence. */
-export async function rule(db: Database, query: Query, place: Place, ruling: Ruling & { by: string }): Promise<void> {
-  await openSentence(query, place);
-  await query(aql`
-    LET v = DOCUMENT("sentenceVersions", ${sentenceKey(place)})
-    UPDATE v WITH { rulings: PUSH(v.rulings, ${ruling}) } IN sentenceVersions`);
-  await settle(db, query, place.language, [place]);
-}
-
 /**
  * After an import, or when everything must be worked out again: what the files now hold for the
  * sentences people wrote on, then every one of them. `filed`: per language, the files' lines.

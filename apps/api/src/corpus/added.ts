@@ -7,6 +7,7 @@ import {
   ADDED_AFTER,
   cleanSegmentText,
   INTERFACE_CORPUS,
+  LEKSIS_SEGMENT_COLLECTION,
   isContributionLanguage,
   normalizeLanguageTag,
   PAGE_MAX_LENGTH,
@@ -19,6 +20,7 @@ import {
   type EditSentencesResponse,
   type EditView,
   type OwnCorpus,
+  type SentencePeople,
 } from "@leksis/types";
 import { change, corpusSentences, direct, openEdition, recount, settleOne, type CorpusInfo, type Query } from "../contributions/settle";
 import type { LoadedCorpus } from "./format";
@@ -184,6 +186,34 @@ export async function putSentenceBack(db: Database, did: string, info: CorpusInf
 /** For searching: without accents, capitals or the shape of an apostrophe. */
 const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[’ʼ]/g, "'");
 
+/** What people did with these sentences of a corpus, or with all of them (null): address → by language. */
+async function peopleOn(db: Database, corpus: string, addresses: number[] | null): Promise<Map<number, SentencePeople[]>> {
+  if (addresses && !addresses.length) return new Map();
+  const languages = await direct(db)<string>(aql`FOR e IN editions FILTER e.corpus == ${corpus} RETURN e.language`);
+  const sentences = addresses
+    ? aql`(FOR l IN ${languages} FOR a IN ${addresses} RETURN CONCAT(${corpus}, ".", l, ".", a))`
+    : aql`UNION_DISTINCT(
+        (FOR l IN ${languages} FOR v IN sentenceVersions FILTER v.corpus == ${corpus} AND v.language == l RETURN v._key),
+        (FOR c IN comments FILTER c.corpus == ${corpus} AND c.removed != true RETURN c.sentence))`;
+  const found = await direct(db)<SentencePeople & { address: number }>(aql`
+    LET sentences = ${sentences}
+    FOR key IN sentences
+      LET refused = DOCUMENT("sentenceVersions", key).refused || {}
+      LET records = (FOR c IN contributions
+        FILTER c.sentence == key AND c.removed != true AND !HAS(refused, c._key)
+        RETURN c.record["$type"] == ${LEKSIS_SEGMENT_COLLECTION} ? "written" : c.record.vote == "against" ? "against" : "for")
+      LET comments = LENGTH(FOR c IN comments FILTER c.sentence == key AND c.removed != true RETURN 1)
+      FILTER LENGTH(records) + comments > 0
+      LET place = SPLIT(key, ".")
+      RETURN { address: TO_NUMBER(place[2]), language: place[1], comments,
+        written: LENGTH(records[* FILTER CURRENT == "written" RETURN 1]),
+        "for": LENGTH(records[* FILTER CURRENT == "for" RETURN 1]), against: LENGTH(records[* FILTER CURRENT == "against" RETURN 1]) }`);
+  const sum = (p: SentencePeople) => p.written + p.for + p.against + p.comments;
+  const out = new Map<number, SentencePeople[]>();
+  for (const { address, ...p } of found.sort((a, b) => sum(b) - sum(a) || (a.language < b.language ? -1 : 1))) out.set(address, [...(out.get(address) ?? []), p]);
+  return out;
+}
+
 export async function editSentences(
   db: Database, did: string, corpus: string, { view, search, after, help }: { view: EditView; search: string; after: number; help: string[] },
 ): Promise<EditSentencesResponse> {
@@ -197,7 +227,8 @@ export async function editSentences(
           SORT removed[a].at DESC, TO_NUMBER(a)
           RETURN { address: TO_NUMBER(a), text: s.text, page: s.origin.label }`)
     : (await corpusSentences(db, query, corpus, own.sourceLanguage)).map((s) => ({ address: s.address, text: s.text, page: s.label }));
-  const list = view === "added" ? found.filter((s) => s.address > ADDED_AFTER).reverse() : found;
+  const people = await peopleOn(db, corpus, view === "contributed" ? null : []);
+  const list = view === "added" ? found.filter((s) => s.address > ADDED_AFTER).reverse() : view === "contributed" ? found.filter((s) => people.has(s.address)) : found;
 
   const others = own.languages.filter((l) => l !== own.sourceLanguage);
   const asked = help.filter((l) => others.includes(l));
@@ -224,14 +255,9 @@ export async function editSentences(
   }
   const page = kept.slice(after, after + EDIT_LIMIT);
   const addresses = page.map((s) => s.address);
-  const [translated, contributed] = await Promise.all([
-    texts(addresses),
-    query<number>(aql`
-      FOR l IN ${own.languages} FOR v IN sentenceVersions
-        FILTER v.corpus == ${corpus} AND v.language == l AND v.address IN ${addresses} RETURN DISTINCT v.address`),
-  ]);
+  const [translated, said] = await Promise.all([texts(addresses), view === "contributed" ? people : peopleOn(db, corpus, addresses)]);
   return {
     corpus: own, total: kept.length,
-    sentences: page.map((s): EditSentence => ({ ...s, translations: translated.get(s.address) ?? {}, contributed: contributed.includes(s.address) })),
+    sentences: page.map((s): EditSentence => ({ ...s, translations: translated.get(s.address) ?? {}, people: said.get(s.address) ?? [] })),
   };
 }

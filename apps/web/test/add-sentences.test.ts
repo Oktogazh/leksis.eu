@@ -6,7 +6,7 @@ import { after, before, beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { JSDOM } from "jsdom";
 import { build } from "vite";
-import { ACCOUNT_METHODS, NO_PROGRESS, type EditSentence, type AddSentenceRequest } from "@leksis/types";
+import { ACCOUNT_METHODS, NO_PROGRESS, type EditSentence, type AddSentenceRequest, type ImportCorpusRequest, type ImportCorpusResponse } from "@leksis/types";
 import en from "../src/i18n/locales/en.json";
 
 const web = fileURLToPath(new URL("..", import.meta.url));
@@ -24,6 +24,9 @@ const BOOK = { key: "br-book", title: "Ul levr", sourceLanguage: "br", languages
 let list: EditSentence[];
 let removed: EditSentence[];
 let refuse: number;
+let may: boolean;
+let brought: ImportCorpusRequest[];
+let reply: Partial<ImportCorpusResponse>;
 let sent: AddSentenceRequest[];
 let asked: { verb: string; path: string; word: string | null; session: string | null }[];
 
@@ -32,12 +35,17 @@ function answer(verb: string, path: string, body: unknown, query: URLSearchParam
   if (path === "/learn/sessions") return { learner: "l1", secret: "s1" };
   if (path === "/learn/me/progress") return { me: me(), progress: NO_PROGRESS };
   if (path.startsWith("/learn/me")) return me();
-  if (path === "/editor") return { mayStart: false, unpublished: [], published: [] };
+  if (path === "/editor") return { mayStart: may, unpublished: [], published: [] };
+  if (path === "/corpora/import") {
+    brought.push(body as ImportCorpusRequest);
+    const corpus = { key: "starter", plugin: "starter", title: "Starter", version: "1.0.0", languages: ["en", "fr"], sentences: 291, visibility: "public" as const };
+    return { errors: [], warnings: [], corpus, replaces: false, written: !(body as ImportCorpusRequest).check, ...reply };
+  }
   if (path === "/corpora/own") return { corpora: [BOOK] };
   if (path === "/corpora/br-book/added" && verb === "POST") {
     const { text, translations = {}, page = null } = body as AddSentenceRequest;
     sent.push(body as AddSentenceRequest);
-    list.push({ address: 1_000_001 + list.length, text, translations, page, contributed: false });
+    list.push({ address: 1_000_001 + list.length, text, translations, page, people: [] });
     return { address: list.at(-1)!.address };
   }
   if (path === "/corpora/br-book/edit") {
@@ -126,6 +134,7 @@ after(async () => {
 });
 beforeEach(() => {
   [asked, list, removed, sent, refuse] = [[], [], [], [], 0];
+  [may, brought, reply] = [true, [], {}];
   session(CONNECTED);
 });
 
@@ -207,10 +216,13 @@ for (const language of ["en", "fr"] as const) {
   });
 
   test(`${language}: one is removed after a question, then put back`, async () => {
-    const row = (address: number, text: string, contributed = false): EditSentence => ({ address, text, translations: { fr: `fr ${text}` }, page: "kentel 1", contributed });
-    list = [row(1, "Unan."), row(2, "Daou.", true)];
+    const row = (address: number, text: string, people: EditSentence["people"] = []): EditSentence => ({ address, text, translations: { fr: `fr ${text}` }, page: "kentel 1", people });
+    list = [row(1, "Unan."), row(2, "Daou.", [{ language: "fr", written: 2, for: 1, against: 3, comments: 0 }])];
     await open("/teach/br-book", language);
     assert.ok(said().includes("fr Unan.") && said().includes("kentel 1"));
+    const figures = [["written_other", 2], ["for_one", 1], ["against_other", 3]].map(([k, n]) => s(`figures.${k}`, { n })).join(", ");
+    assert.ok(said().includes(`Français: ${figures}`), said());
+    assert.equal(main().querySelectorAll(`[aria-label="${s("people")}"]`).length, 1, "nothing where nobody did anything");
     const rewrite = find(s("edit")) as HTMLAnchorElement;
     assert.equal(rewrite.getAttribute("href"), "/translate/br/write?corpus=br-book&n=br-book.1&fix=1");
     await press(s("remove"));
@@ -230,7 +242,7 @@ for (const language of ["en", "fr"] as const) {
   });
 
   test(`${language}: searched, and read fifty at a time`, async () => {
-    list = Array.from({ length: 120 }, (_, i) => ({ address: i + 1, text: `Frazenn ${i + 1}.`, translations: {}, page: null, contributed: false }));
+    list = Array.from({ length: 120 }, (_, i) => ({ address: i + 1, text: `Frazenn ${i + 1}.`, translations: {}, page: null, people: [] }));
     await open("/teach/br-book", language);
     const rows = () => main().querySelectorAll("li").length;
     assert.equal(rows(), 50);
@@ -240,6 +252,42 @@ for (const language of ["en", "fr"] as const) {
     await type(s("search"), "frazenn 12");
     await wait(400);
     assert.deepEqual([rows(), asked.filter((a) => a.path.endsWith("/edit")).length], [2, 5], "one question for the whole word");
+  });
+
+  test(`${language}: a plugin is brought in from its files, checked first`, async () => {
+    const p = (key: string, values?: Record<string, unknown>) => say(language, `addPlugin.${key}`, values);
+    const choose = async (files: Record<string, string>) => {
+      const el = main().querySelector<HTMLInputElement>('input[type="file"]')!;
+      Object.defineProperty(el, "files", { value: Object.entries(files).map(([name, text]) => ({ name, size: text.length, text: async () => text })), configurable: true });
+      await page.act(async () => void el.dispatchEvent(new dom.window.Event("change", { bubbles: true })));
+      await wait();
+    };
+    await open("/teach", language);
+    await press(say(language, "teach.addPlugin"));
+    assert.equal(dom.window.location.pathname, "/new-plugin");
+    await choose({ "en.jsonl": "x" });
+    assert.deepEqual([alert(), brought], [p("noManifest"), []]);
+
+    const files = { "manifest.json": "{}", "en.jsonl": "x" };
+    reply = { errors: ["en:1: not valid"] };
+    await choose({ ...files, "build.py": "no" });
+    assert.deepEqual(brought, [{ files, check: true }]);
+    assert.ok(said().includes("en:1: not valid") && !find(p("add")));
+
+    reply = {};
+    await choose(files);
+    assert.ok(said().includes("Starter") && said().includes(p("sentences_other", { n: 291 })) && said().includes(p("public")));
+    await press(p("add"));
+    assert.deepEqual(brought.at(-1), { files, check: false });
+    assert.equal(asked.at(-1)!.word, `Bearer ${ACCOUNT_METHODS.importCorpus}`);
+    assert.ok(said().includes(p("done")) && !find(p("add")));
+    assert.equal((find(p("see")) as HTMLAnchorElement).getAttribute("href"), "/plugins/starter");
+
+    may = false;
+    await open("/teach", language);
+    assert.equal(find(say(language, "teach.addPlugin")), undefined);
+    await open("/new-plugin", language);
+    assert.ok(said().includes(p("notAllowed")) && !main().querySelector("input"));
   });
 
   test(`${language}: a stranger, and a visitor`, async () => {
