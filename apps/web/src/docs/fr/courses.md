@@ -8,8 +8,8 @@ suivre un. Les cours sont en tête de liste dans [Extensions](/plugins).
 
 Ouvrez un cours dans Extensions et appuyez sur **Ajouter ce cours**. Trois choses se passent alors :
 
-- **Apprendre** apparaît dans le menu et en haut de l’écran, à côté de **Jouer**, avec les leçons et celle
-  qui est à suivre ;
+- **Apprendre** apparaît dans le menu et en haut de l’écran, après **Jouer** et **Traduire**, avec les leçons
+  et celle qui est à suivre ;
 - vous pouvez pratiquer les phrases des leçons que vous terminez ;
 - sa langue devient celle dans laquelle vous jouez.
 

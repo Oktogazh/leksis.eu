@@ -10,6 +10,8 @@ import { InterfaceLanguageRow } from "./InterfaceLanguage";
 import { Link } from "./Link";
 import { ThemeRow } from "./ThemeToggle";
 
+const OTHER = ["progress", "leaderboards", "store", "teach", "docs"] as const;
+
 const HREF: Record<MenuEntry, string> = {
   learn: learnPath(),
   play: playPath(),
@@ -51,7 +53,7 @@ function MenuContents({ section, onFollow }: { section: Section; onFollow?: () =
   return (
     <>
       <nav aria-label={t("nav.label")}>
-        <ul>{mainEntries(added.length > 0).map(entry)}</ul>
+        <ul>{[...mainEntries(added.length > 0), ...OTHER].map(entry)}</ul>
         <ul className="mt-2 border-t pt-2">{entry("dictionary")}</ul>
       </nav>
       <InterfaceLanguageRow />

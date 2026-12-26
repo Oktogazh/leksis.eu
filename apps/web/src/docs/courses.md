@@ -8,7 +8,7 @@ and sentences to practise. You need no account to follow one. Courses are listed
 
 Open a course in Plugins and press **Add this course**. Three things follow:
 
-- **Learn** appears in the menu and at the top of the screen, next to **Play**, with the lessons and the
+- **Learn** appears in the menu and at the top of the screen, after **Play** and **Translate**, with the lessons and the
   one to take next;
 - you can practise the sentences of the lessons you finish;
 - its language becomes the one you play in.

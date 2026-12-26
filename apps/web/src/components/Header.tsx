@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useSession } from "../auth/SessionProvider";
 import { useLoginPrompt } from "../auth/LoginPrompt";
-import { currentEntry } from "../lib/menu";
+import { currentEntry, mainEntries } from "../lib/menu";
 import { useNotices } from "../lib/notices";
 import { useExerciseLeft } from "../lib/play-return";
 import { learnPath, playPath, translateHomePath, type Section } from "../lib/routes";
@@ -12,7 +12,7 @@ import { Link } from "./Link";
 import { MenuButton } from "./Menu";
 
 /**
- * The menu button, the way between Learn, Play and Translate, and the account. The rest is in the menu,
+ * The menu button, the way between Play, Translate and Learn, and the account. The rest is in the menu,
  * with the account and the app's name too on a phone, where the header has no room for them.
  */
 export function Header({ section }: { section: Section }) {
@@ -62,17 +62,13 @@ function Switch({ section }: { section: Section }) {
   const { exercise } = useExerciseLeft();
   const current = currentEntry(section, added);
   const notices = useNotices(t);
-  const entries = [
-    ...(added.length ? [["learn", learnPath()] as const] : []),
-    ["play", exercise?.path ?? playPath()] as const,
-    ["translate", translateHomePath()] as const,
-  ];
+  const href = { play: exercise?.path ?? playPath(), translate: translateHomePath(), learn: learnPath() };
   return (
     <nav aria-label={t("nav.switch")} className="flex min-w-0 rounded-full border p-0.5 text-sm">
-      {entries.map(([key, href]) => (
+      {mainEntries(added.length > 0).map((key) => (
         <span key={key} className="relative flex min-w-0">
           <Link
-            href={href}
+            href={href[key]}
             current={key === current}
             className={`min-w-0 truncate rounded-full px-3 py-1.5 focus:outline-none focus-visible:ring-2 sm:px-4 ${key === current ? "bg-primary font-medium text-primary-fg" : "text-content-muted hover:text-content"}`}
           >

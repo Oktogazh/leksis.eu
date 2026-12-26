@@ -1370,7 +1370,7 @@
 {"address":1613,"text":"Ouvrir le menu","from":"en","sourceHash":"fc798c613b","state":"to-verify"}
 {"address":1614,"text":"Fermer le menu","from":"en","sourceHash":"d992820f3c","state":"to-verify"}
 {"address":1615,"text":"Interface : {{language}}","from":"en","sourceHash":"e4cc44c655","state":"to-verify"}
-{"address":1616,"text":"Apprendre, jouer ou traduire","from":"en","sourceHash":"dcb0ce0729","state":"to-verify"}
+{"address":1616,"text":"Jouer, traduire ou apprendre","from":"en","sourceHash":"3568a34f24","state":"to-verify"}
 {"address":1617,"text":"Ma bibliothèque","from":"en","sourceHash":"fbc3b89e6a","state":"to-verify"}
 {"address":1618,"text":"Toutes les extensions","from":"en","sourceHash":"4e69f8251c","state":"to-verify"}
 {"address":1619,"text":"Aujourd’hui : leçon {{n}}","from":"en","sourceHash":"118c369ad0","state":"to-verify"}

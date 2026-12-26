@@ -1477,7 +1477,7 @@
 {"address":1613,"text":"Open the menu","label":"nav.openMenu"}
 {"address":1614,"text":"Close the menu","label":"nav.closeMenu"}
 {"address":1615,"text":"Interface: {{language}}","label":"nav.interface"}
-{"address":1616,"text":"Learn, play or translate","label":"nav.switch"}
+{"address":1616,"text":"Play, translate or learn","label":"nav.switch"}
 {"address":1617,"text":"My library","label":"store.library"}
 {"address":1618,"text":"All plugins","label":"store.all"}
 {"address":1619,"text":"Today: lesson {{n}}","label":"course.today"}

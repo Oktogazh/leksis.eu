@@ -128,6 +128,13 @@ for (const [language, title] of [["en", "Plugins"], ["fr", "Extensions"]] as con
     }
   });
 
+  test(`${language}: Play comes first, then Translate, in the menu and at the top`, async () => {
+    await load("/plugins", language);
+    const links = (within: string) => [...dom.window.document.querySelectorAll(`${within} a`)].map((x) => x.getAttribute("href"));
+    assert.deepEqual(links("header nav"), ["/", "/translate"]);
+    assert.deepEqual(links(".xl\\:block nav"), ["/", "/translate", "/progress", "/leaderboards", "/plugins", "/teach", "/docs", "/dictionary"]);
+  });
+
   test(`${language}: the menu closed, the focus is on its button, also when the click did not give it, as in Safari`, async () => {
     await load("/plugins", language);
     const { document, Event, MouseEvent, HTMLDialogElement } = dom.window;

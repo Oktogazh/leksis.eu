@@ -14,8 +14,8 @@ function sectionOf(address: string) {
 }
 
 test("Learn is in the menu only with a plugin that has lessons", () => {
-  assert.deepEqual(mainEntries(true), ["learn", "play", "translate", "progress", "leaderboards", "store", "teach", "docs"]);
-  assert.deepEqual(mainEntries(false), ["play", "translate", "progress", "leaderboards", "store", "teach", "docs"]);
+  assert.deepEqual(mainEntries(true), ["play", "translate", "learn"]);
+  assert.deepEqual(mainEntries(false), ["play", "translate"]);
 });
 
 test("the addresses, old and new, and the entry each belongs to", () => {
