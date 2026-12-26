@@ -1,11 +1,13 @@
 import { Fragment, useEffect, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
+import { useSession } from "../auth/SessionProvider";
 import { ownEntry, type CourseView, type LessonSummary } from "@leksis/types";
 import { ChapterMenu, ChapterTitle } from "../components/ChapterMenu";
+import { Closed } from "../components/CourseSection";
 import { LanguageBar } from "../components/LanguageBar";
 import { Link } from "../components/Link";
 import { ShareButton } from "../components/ShareButton";
-import { courseMinutes, courseTitle, pickLanguage, pickText, syncLessons } from "../lib/course-client";
+import { courseMinutes, courseTitle, openLessons, pickLanguage, pickText, syncLessons } from "../lib/course-client";
 import { lessonGroups } from "../lib/chapters";
 import { chooseCourse, coursePlace } from "../lib/course-place";
 import { useLanguageName } from "../lib/language-names";
@@ -85,7 +87,9 @@ export function LearnCourse({ course }: { course: CourseView }) {
   const { courseState, localState, onLocalChange, paths, preview } = useLearner();
   const { plugin, lessons, textLanguages } = course;
   const { me } = useSyncExternalStore(onLocalChange, localState);
-  const { done } = courseState(plugin, me);
+  const { did } = useSession();
+  const { added, done } = courseState(plugin, me);
+  const open = preview ? lessons.length : openLessons(course, { connected: !!did, added });
   const { finished, next } = coursePlace(course, done);
   const groups = lessonGroups(lessons, course.chapters);
 
@@ -131,7 +135,7 @@ export function LearnCourse({ course }: { course: CourseView }) {
                   <span className="min-w-0 text-content">
                     <Title lesson={l} languages={textLanguages} />
                   </span>
-                  <span className="shrink-0 text-sm text-content-muted">{ownEntry(done, l.id) === undefined ? <Minutes lesson={l} /> : t("course.finished")}</span>
+                  <span className="shrink-0 text-sm text-content-muted">{lessons.indexOf(l) >= open ? <Closed note={t(did ? "course.onceAdded" : "course.withAccount")} /> : ownEntry(done, l.id) === undefined ? <Minutes lesson={l} /> : t("course.finished")}</span>
                 </Link>
               </li>
             ))}

@@ -7,6 +7,7 @@ import {
   cleanSegmentText,
   courseIssue,
   courseShapeIssues,
+  FREE_LESSONS,
   type ContentTag,
   type CourseContent,
   type CourseDoc,
@@ -132,6 +133,7 @@ export function previewCourse(c: CourseContent, revision: number, pluginTitle: s
     chapters: c.chapters ?? null,
     version: c.version,
     revision,
+    freeLessons: FREE_LESSONS,
     lessons: c.lessons.map((l) => ({ id: l.id, title: l.title, duration: l.media?.duration ?? null, sentences: (l.practice?.addresses.length ?? 0) + (l.sentences?.length ?? 0) })),
   };
 }

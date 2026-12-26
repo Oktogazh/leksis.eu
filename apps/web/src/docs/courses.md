@@ -1,7 +1,8 @@
 # Learning with a course
 
 A **course** is a series of lessons written by a teacher: a text to read, often a recording to hear,
-and sentences to practise. You need no account to follow one. Courses are listed first in
+and sentences to practise. The first {{COURSE.free}} lessons of each are open to everyone; the rest, and
+following the course from [Learn](/learn), take a free account. Courses are listed first in
 [Plugins](/plugins).
 
 ## Adding a course
@@ -37,7 +38,10 @@ example, because somebody has logged in.
 
 ### Any order, any pace
 
-Every lesson is open from the start. Take them in any order, as many a day as you like. When a course has several
+The first {{COURSE.free}} lessons are open to everyone. The others open once you are logged in and have added the course: they cost
+nothing, and a lock marks them until then. A course of {{COURSE.free}} lessons or fewer is open whole.
+
+Take the lessons in any order, as many a day as you like. When a course has several
 chapters, **Go to** above its lessons takes you to one of them.
 
 ## Following a lesson
@@ -68,7 +72,7 @@ recommends:
 - The next lesson is the first one not finished after the last one you finished. If you start at
   lesson 5, lesson 6 comes next; the lessons you skipped come at the end.
 - Missing days do not add up: one lesson is shown, never a pile of them.
-- You need not wait for that day: every lesson can be opened at any time.
+- You need not wait for that day: no lesson waits for its day to open.
 
 Days are those of your device, in your time zone.
 

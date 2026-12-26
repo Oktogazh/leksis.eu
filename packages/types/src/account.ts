@@ -7,7 +7,7 @@ export const LEKSIS_SERVICE_DID = "did:web:leksis.eu";
 
 /** The method a token is asked for: one per route, so that a token for one opens no other. */
 export const ACCOUNT_METHODS = {
-  /** GET /courses/:plugin/lessons/:lesson, for the owner of a private plugin. */
+  /** GET /courses/:plugin/lessons/:lesson, beyond the free ones, or for the owner of a private plugin. */
   getLesson: "eu.leksis.course.getLesson",
   /** The course editor, `/editor/:plugin…`: for the plugin's owner alone. */
   editorCourse: "eu.leksis.editor.getCourse",

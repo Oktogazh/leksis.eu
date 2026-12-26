@@ -1,8 +1,8 @@
 # Apprendre avec un cours
 
 Un **cours** est une série de leçons écrites par un enseignant : un texte à lire, souvent un
-enregistrement à écouter, et des phrases à pratiquer. Il n’est pas nécessaire d’avoir un compte pour en
-suivre un. Les cours sont en tête de liste dans [Extensions](/plugins).
+enregistrement à écouter, et des phrases à pratiquer. Les {{COURSE.free}} premières leçons de
+chacun sont ouvertes à tous ; les autres, et le suivi du cours dans [Apprendre](/learn), demandent un compte gratuit. Les cours sont en tête de liste dans [Extensions](/plugins).
 
 ## Ajouter un cours
 
@@ -37,7 +37,10 @@ disparaît au moment où un nom arrive, parce que quelqu’un s’est connecté.
 
 ### Dans l’ordre et au rythme voulus
 
-Toutes les leçons sont ouvertes dès le début. Suivez-les dans l’ordre que vous voulez, autant par jour que
+Les {{COURSE.free}} premières leçons sont ouvertes à tous. Les autres s’ouvrent une fois que vous avez un compte et que vous avez ajouté le cours : elles
+ne coûtent rien, et un cadenas les marque jusque-là. Un cours de {{COURSE.free}} leçons ou moins est entièrement ouvert.
+
+Suivez les leçons dans l’ordre que vous voulez, autant par jour que
 vous le souhaitez. Quand un cours a plusieurs chapitres, **Aller à**, au-dessus des leçons, vous mène à l’un d’eux.
 
 ## Suivre une leçon
@@ -68,7 +71,7 @@ l’enseignant recommande :
 - La prochaine leçon est la première qui n’est pas terminée après la dernière que vous avez terminée. Si
   vous commencez par la leçon 5, la leçon 6 vient ensuite ; les leçons sautées viennent à la fin.
 - Les jours manqués ne s’accumulent pas : une seule leçon est montrée, jamais toute une pile.
-- Rien n’oblige à attendre ce jour : chaque leçon peut être ouverte à tout moment.
+- Rien n’oblige à attendre ce jour : aucune leçon n’attend son jour pour s’ouvrir.
 
 Les jours sont ceux de votre appareil, dans votre fuseau horaire.
 

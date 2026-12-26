@@ -16,7 +16,8 @@ import {
   type PlayedRange,
 } from "@leksis/types";
 import { LearnError } from "../learning/service";
-import { courseAccess, getLesson } from "./read";
+import { addRefusal } from "./access";
+import { courseGate, lessonLength } from "./read";
 
 /** Most stretches one request may send. */
 const MAX_SENT = 1000;
@@ -56,14 +57,14 @@ export async function saveLessonProgress(
 ): Promise<LessonProgress> {
   if (!COURSE_ID_RE.test(plugin) || !LESSON_ID_RE.test(lesson)) throw new LearnError(400, "invalid lesson");
   const played = parsePlayed(body.played);
-  const found = await getLesson(db, plugin, lesson);
+  const found = await lessonLength(db, plugin, lesson);
   if (found === "private") throw new LearnError(403, "the lessons of this plugin are private");
   if (!found) throw new LearnError(404, "lesson not found");
 
   let after!: LessonProgress;
   await updateCourse(db, learner, plugin, (course) => {
     const at = new Date().toISOString();
-    after = nextProgress(ownEntry(course?.lessons, lesson), { played, finished: body.finished === true }, found.media?.duration ?? null, at);
+    after = nextProgress(ownEntry(course?.lessons, lesson), { played, finished: body.finished === true }, found.duration, at);
     return {
       lastLesson: body.opened === true ? lesson : (course?.lastLesson ?? null),
       lastOpenedAt: body.opened === true ? at : (course?.lastOpenedAt ?? null),
@@ -74,20 +75,19 @@ export async function saveLessonProgress(
 }
 
 /** Add or remove a course, or put its home banner away for a day. Nothing of the progress is deleted. */
-export async function saveLearnerCourse(db: Database, learner: string, plugin: string, body: LearnerCourseRequest): Promise<LearnerDoc> {
+export async function saveLearnerCourse(db: Database, { _key: learner, did }: Pick<LearnerDoc, "_key" | "did">, plugin: string, body: LearnerCourseRequest): Promise<LearnerDoc> {
   if (!COURSE_ID_RE.test(plugin)) throw new LearnError(400, "invalid course");
   const { added, dismissedOn } = body;
   if (added === undefined && dismissedOn === undefined) throw new LearnError(400, "send added or dismissedOn");
   if (added !== undefined && typeof added !== "boolean") throw new LearnError(400, "added must be true or false");
   if (dismissedOn !== undefined && !isPracticeDate(dismissedOn)) throw new LearnError(400, "dismissedOn must be a day, YYYY-MM-DD");
-  if (added === true) {
-    // A course that is gone or private can still be removed.
-    const found = await courseAccess(db, plugin);
-    if (!found) throw new LearnError(404, "course not found");
-    if (found === "private") throw new LearnError(403, "the lessons of this plugin are private");
-  }
+  // A course that is gone or private can still be removed.
+  const gate = added === true ? await courseGate(db, plugin) : null;
+  if (added === true && !gate) throw new LearnError(404, "course not found");
   const at = new Date().toISOString();
   return updateCourse(db, learner, plugin, (course) => {
+    const refused = gate && addRefusal(gate, { account: !!did, added: !!course?.addedAt });
+    if (refused) throw new LearnError(403, refused);
     if (!course && added !== true) throw new LearnError(404, "course not added");
     return {
       lastLesson: course?.lastLesson ?? null,

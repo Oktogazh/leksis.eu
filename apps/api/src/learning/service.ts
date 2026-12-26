@@ -50,7 +50,7 @@ import {
   type RatingHistoryResponse,
   type RatingPoint,
 } from "@leksis/types";
-import { courseAccess, practicePool, practiceSegments } from "../courses/read";
+import { courseGate, practicePool, practiceSegments } from "../courses/read";
 import { contestOutcome, contestReason, SENTENCE_KEPT } from "./contest";
 import { databaseSentences, drawSentence, ownRating, withDrafts, latelyIn, playedLately, recentLimit } from "./draw";
 import { thinHistory } from "./history";
@@ -167,7 +167,7 @@ export class LearningService {
     // As when adding one by hand, a private course cannot be added.
     const closed = new Set<string>();
     for (const { plugin } of claim?.courses ?? []) {
-      if (!ownEntry(l.courses, plugin)?.addedAt && (await courseAccess(this.db, plugin)) !== "open") closed.add(plugin);
+      if (!ownEntry(l.courses, plugin)?.addedAt && (await courseGate(this.db, plugin))?.private !== false) closed.add(plugin);
     }
     const learners = this.db.collection("learners");
     for (let i = 0; i < 10; i++) {

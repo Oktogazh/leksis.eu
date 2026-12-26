@@ -32,3 +32,6 @@ Breton's; server files; any other deletion.
 - **Section 7 (chapters): built.** The live Breton course is still at its first import (revision 1, 1.0.1), so nobody edited it in the app: "Sizhun 1" and
   "Sizhun 2" are in its files (1.0.2) and the import of the next release adds them. Defaults: a chapter is a row of the editor's list, "+ Chapter"
   beside a lesson; a chapter without a lesson disappears; the "Go to" menu is a list to choose from. Amends ADR-0023; testset row K-30.
+- **Section 8 (free lessons): built.** ADR-0039, `apps/api/src/courses/access.ts`, tested on the routes with `EDITOR_TEST_DB`; testset row K-31. Defaults: 7 for every
+  course, not in the file format nor the editor; an account must also add the course; a course added earlier without an account stays; the message
+  before adding already says that the owner sees the name of the account.

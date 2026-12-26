@@ -230,6 +230,14 @@ la progression.
 Un cours écrit avant les chapitres peut encore avoir `reviewEvery` dans son `rhythm`. Retirez-le : ce champ n’existe plus, et un fichier qui
 le contient est refusé.
 
+## Qui peut ouvrir les leçons
+
+Les {{COURSE.free}} premières leçons de chaque cours sont ouvertes à tous. Les autres s’ouvrent pour qui a un compte et a ajouté le cours. Elles
+ne coûtent rien. La liste les montre toutes, avec un cadenas sur celles qui sont fermées. Le nombre est le même pour tous les cours pour
+l’instant.
+
+Les enregistrements restent des fichiers publics : qui connaît l’adresse de l’un d’eux peut l’écouter.
+
 ## Le rythme
 
 ```json
@@ -241,7 +249,7 @@ le cours : le lendemain d’une leçon terminée, sept jours après, ou tout de
 
 Sans `rhythm`, chacun suit le cours à son rythme, comme avec `free`.
 
-Un rythme est une **recommandation, jamais un verrou**. Toutes les leçons sont ouvertes dès le premier jour. Si vos textes disent « hier »
+Un rythme est une **recommandation, jamais un verrou**. Aucune leçon n’attend son jour pour s’ouvrir. Si vos textes disent « hier »
 ou « demain », pensez que certaines personnes liront deux leçons le même jour, ou aucune pendant une semaine.
 
 ## Vérifier votre cours

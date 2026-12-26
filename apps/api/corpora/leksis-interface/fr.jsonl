@@ -1019,7 +1019,7 @@
 {"address":1095,"text":"{{count}} phrase","from":"en","sourceHash":"d896b7fced","state":"to-verify"}
 {"address":1096,"text":"{{count}} phrases","from":"en","sourceHash":"074f33381b","state":"to-verify"}
 {"address":1097,"text":"Ajouter ce cours","from":"en","sourceHash":"8229e593c4","state":"to-verify"}
-{"address":1098,"text":"La page Apprendre affichera alors votre prochaine leçon, et vous pourrez pratiquer les phrases des leçons terminées. Le propriétaire du cours voit la dernière leçon atteinte, le jour de votre dernière visite et votre niveau, sous le nom de votre compte si vous êtes connecté, sinon sous un numéro.","from":"en","sourceHash":"d449f73a53","state":"to-verify"}
+{"address":1098,"text":"Apprendre vous montrera alors votre prochaine leçon, et vous pourrez pratiquer les phrases des leçons terminées. Le propriétaire du cours voit le nom de votre compte, la dernière leçon atteinte, le jour de votre dernière visite et votre niveau. Retirer le cours vous enlève de cette liste.","from":"en","sourceHash":"8db0103182","state":"to-verify"}
 {"address":1099,"text":"Votre leçon terminée ({{count}}) compte toujours.","from":"en","sourceHash":"2ca7f13f5d","state":"to-verify"}
 {"address":1100,"text":"Vos {{count}} leçons terminées comptent toujours.","from":"en","sourceHash":"fb05d978d0","state":"to-verify"}
 {"address":1101,"text":"Retirer le cours","from":"en","sourceHash":"74e604daff","state":"to-verify"}
@@ -1945,3 +1945,14 @@
 {"address":2260,"text":"un autre chapitre commence à la leçon {{lesson}}","from":"en","sourceHash":"bb5f47ddec","state":"to-verify"}
 {"address":2261,"text":"chapters","from":"en","sourceHash":"18ab26282a","state":"to-verify"}
 {"address":2262,"text":"chapitre {{n}}","from":"en","sourceHash":"4685471499","state":"to-verify"}
+{"address":2263,"text":"Cette leçon s’ouvre avec un compte","from":"en","sourceHash":"381d2187cd","state":"to-verify"}
+{"address":2264,"text":"Cette leçon s’ouvre une fois le cours ajouté","from":"en","sourceHash":"d0d25c284c","state":"to-verify"}
+{"address":2265,"text":"Les premières leçons d’un cours sont ouvertes à tous. Pour les autres, il faut un compte, sur Bluesky ou sur un autre serveur du même réseau, et y ajouter le cours. C’est gratuit : votre progression vous suit sur tous vos appareils, et le propriétaire du cours voit qui le suit.","from":"en","sourceHash":"535ab55989","state":"to-verify"}
+{"address":2266,"text":"Le cours est sur votre compte, mais ce navigateur n’est pas encore reconnu comme le vôtre. Réessayez dans un instant.","from":"en","sourceHash":"202d046573","state":"to-verify"}
+{"address":2267,"text":"Se connecter ou créer un compte","from":"en","sourceHash":"6ad646f334","state":"to-verify"}
+{"address":2268,"text":"Pour suivre un cours, il faut un compte, sur Bluesky ou sur un autre serveur du même réseau. C’est gratuit : votre progression vous suit sur tous vos appareils, et le propriétaire du cours voit qui le suit.","from":"en","sourceHash":"5f116ca3db","state":"to-verify"}
+{"address":2269,"text":"Les {{n}} premières leçons sont ouvertes à tous, les autres avec un compte gratuit. Suivez-les dans l’ordre que vous voulez : manquer un jour ne coûte rien.","from":"en","sourceHash":"33210cdce1","state":"to-verify"}
+{"address":2270,"text":"Les {{n}} premières leçons sont ouvertes, les autres le seront une fois le cours ajouté. Suivez-les dans l’ordre que vous voulez : manquer un jour ne coûte rien.","from":"en","sourceHash":"cb0c966811","state":"to-verify"}
+{"address":2271,"text":"avec un compte","from":"en","sourceHash":"4e39ade801","state":"to-verify"}
+{"address":2272,"text":"une fois le cours ajouté","from":"en","sourceHash":"21aeb68031","state":"to-verify"}
+{"address":2273,"text":"il faut un compte pour ajouter un cours","from":"en","sourceHash":"bfc28476b0","state":"to-verify"}

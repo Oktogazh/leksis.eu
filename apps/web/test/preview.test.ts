@@ -52,6 +52,9 @@ const VERSIONS = {
   versions: [published(3, { ...NONE, removed: ["2"], fields: ["title"] }), published(2, { ...NONE, changed: Array.from({ length: 15 }, (_, i) => `${i + 1}`), moved: true }), published(1, null)],
 };
 let versions = VERSIONS;
+/** The page of a lesson that is closed for whoever asks. */
+let withCourse = false;
+let closedWhy: "account" | "add" | null = null;
 let restored: { status: number; body: unknown } = { status: 200, body: { changed: true } };
 /** A course started in the app and never published. */
 const DRAFT = { ...VIEW, plugin: "p2", pluginTitle: "Cours neuf", published: null, fields: { ...FIELDS, title: { fr: "Cours neuf" }, lessons: [] }, lessons: [], tag: "n1" };
@@ -79,7 +82,7 @@ function answer(path: string): unknown {
   if (path === `/editor/${PLUGIN}/sentences`) return { language: "br", corpora: [] };
   if (path === `/courses/${PLUGIN}`) return COURSE;
   if (path === `/courses/${PLUGIN}/lessons/1`) return lessonView(0);
-  if (path === `/corpora/plugins/${PLUGIN}`) return { key: PLUGIN, title: "Cours brouillon", summary: "", ownerDID: "did:plc:x", visibility: "public", price: null, certified: true, course: null, corpora: [] };
+  if (path === `/corpora/plugins/${PLUGIN}`) return { key: PLUGIN, title: "Cours brouillon", summary: "", ownerDID: "did:plc:x", visibility: "public", price: null, certified: true, course: withCourse ? { teaches: "br", lessons: 2, textLanguages: ["fr"], title: null } : null, corpora: [] };
   if (path === "/corpora/c") {
     return {
       corpus: { key: "c", title: "Frazennoù", summary: "", licence: null, citation: "", version: "1.0.0", addresses: 2, sourceLanguage: "br", languages: ["br"], purpose: "learning", closed: false },
@@ -104,6 +107,7 @@ let root: ReturnType<Page["createRoot"]> | undefined;
 const agent = { com: { atproto: { server: { getServiceAuth: async () => ({ data: { token: "a.b.c" } }) }, repo: { getRecord: async () => Promise.reject(new Error("no account in this test")) } } } };
 const OWNER = { status: "connected", did: "did:plc:owner", handle: "owner.test", agent, profile: { interfaceLanguage: "en" } };
 const NOBODY = { status: "disconnected", did: null, handle: null, agent: null, profile: null };
+const OTHER = { ...OWNER, did: "did:plc:other", handle: "other.test" };
 const session = (s: unknown) => Object.defineProperty(globalThis, "testSession", { value: s, configurable: true });
 
 before(async () => {
@@ -125,6 +129,11 @@ before(async () => {
     if (refused && path.startsWith("/editor/")) return new Response(JSON.stringify({ error: refused.error }), { status: refused.status });
     if (path === `/editor/${PLUGIN}/restore`) return new Response(JSON.stringify(restored.body), { status: restored.status });
     if (path === "/editor" && init?.method === "POST") return new Response(JSON.stringify(started.body), { status: started.status });
+    if (closedWhy && path === `/courses/${PLUGIN}/lessons/2`) {
+      const { text: _t, media: _m, practice: _p, ...lesson } = lessonView(1);
+      void [_t, _m, _p];
+      return new Response(JSON.stringify({ error: "closed", why: closedWhy, lesson: { ...lesson, title: { fr: "Leçon fermée" }, duration: 120 } }), { status: 403 });
+    }
     const body = answer(path);
     return new Response(JSON.stringify(body ?? { error: "not in this test" }), { status: body ? 200 : 404 });
   }) as typeof fetch;
@@ -155,6 +164,7 @@ after(async () => {
 beforeEach(() => {
   asked = [];
   refused = null;
+  closedWhy = null;
   versions = VERSIONS;
   recorded = null;
   own = { mayStart: true, unpublished: [], published: [] };
@@ -455,6 +465,41 @@ for (const language of ["en", "fr"] as const) {
       }
     } finally {
       doc().createElement = create;
+    }
+  });
+
+  test(`${language}: beyond the free lessons: a lock in the list, and a closed lesson says what it takes`, async () => {
+    const course = COURSE as { freeLessons?: number };
+    course.freeLessons = 1;
+    withCourse = true;
+    try {
+      for (const [who, why, note, title] of [[NOBODY, "account", "course.withAccount", "lesson.closedAccount"], [OTHER, "add", "course.onceAdded", "lesson.closedAdd"]] as const) {
+        session(who);
+        closedWhy = why;
+        await open(`/plugins/${PLUGIN}`, language);
+        const rows = [...doc().querySelectorAll("main ol li")].map((li) => li.textContent!.includes(say(language, note)));
+        assert.deepEqual(rows, [false, true]);
+        assert.ok(main().includes(say(language, who === NOBODY ? "course.freeThenAccount" : "course.freeThenAdd").replace("{{n}}", "1")));
+        await open(`/plugins/${PLUGIN}/lesson/2`, language);
+        assert.equal(doc().querySelector("main h1")!.textContent, "Leçon fermée");
+        assert.ok(main().includes(say(language, title)));
+        assert.doesNotMatch(main(), /Texte de brouillon/);
+        const button = [...doc().querySelectorAll<HTMLButtonElement>("main button")].find((b) => b.textContent === say(language, who === NOBODY ? "lesson.logIn" : "course.add"));
+        assert.ok(button);
+        if (who === NOBODY) {
+          await page.act(async () => button.click());
+          assert.ok(doc().querySelector("[role=dialog]")!.textContent!.includes(say(language, "lesson.closedWhy")));
+          // The course cannot be added either: the same window, and nothing is sent.
+          await open(`/plugins/${PLUGIN}`, language);
+          asked = [];
+          await page.act(async () => [...doc().querySelectorAll<HTMLButtonElement>("main button")].find((b) => b.textContent === say(language, "course.add"))!.click());
+          assert.ok(doc().querySelector("[role=dialog]")!.textContent!.includes(say(language, "course.accountToAdd")));
+          assert.deepEqual(asked.filter((a) => a.method === "PUT" && a.path.startsWith("/learn/me/courses")), []);
+        }
+      }
+    } finally {
+      delete course.freeLessons;
+      withCourse = false;
     }
   });
 

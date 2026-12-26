@@ -1,10 +1,14 @@
 import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { nextLesson, ownEntry, type CourseView, type LessonSummary } from "@leksis/types";
-import { courseMinutes, courseTitle, pickLanguage, pickText } from "../lib/course-client";
+import { courseMinutes, courseTitle, openLessons, pickLanguage, pickText } from "../lib/course-client";
 import { errorText } from "../lib/data-texts";
 import { useLearner } from "../lib/learner";
 import { editPath } from "../lib/routes";
+import { useLoginPrompt } from "../auth/LoginPrompt";
+import { useSession } from "../auth/SessionProvider";
+import { linkAll } from "../lib/account";
+import { undecidedLearner } from "../lib/learn-client";
 import { lessonGroups } from "../lib/chapters";
 import { ChapterMenu, ChapterTitle } from "./ChapterMenu";
 import { LessonText, useCourseText } from "./LessonText";
@@ -29,13 +33,19 @@ export function AddCourseButton({ plugin, teaches, onAdded }: { plugin: string; 
 
 /** Adding a course also makes its language the one studied; removing it leaves that as it is. `onSet`: once done. */
 function useAdding(plugin: string, teaches: string, onSet?: () => void) {
-  const { setCourseAdded, setPreference } = useLearner();
+  const { t } = useTranslation();
+  const { setCourseAdded, setPreference, preview } = useLearner();
+  const { agent, did } = useSession();
+  const { requestLogin } = useLoginPrompt();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const set = async (added: boolean) => {
+    if (added && !preview && !did) return requestLogin(t("course.accountToAdd"));
     setBusy(true);
     setError("");
     try {
+      // Just after the login, this browser may not be known as the account's yet.
+      if (added && !preview && agent && did && !undecidedLearner()) await linkAll(agent, did);
       await setCourseAdded(plugin, added);
       if (added) setPreference({ study: teaches });
       onSet?.();
@@ -76,7 +86,8 @@ export function CourseSection({ plugin, isPrivate, isOwner }: { plugin: string; 
 
 function Course({ course, isPrivate, isOwner }: { course: CourseView; isPrivate: boolean; isOwner: boolean }) {
   const { t, i18n } = useTranslation();
-  const { courseState, localState, onLocalChange, paths } = useLearner();
+  const { courseState, localState, onLocalChange, paths, preview } = useLearner();
+  const { did } = useSession();
   const { plugin, lessons, rhythm, textLanguages } = course;
   const { me } = useSyncExternalStore(onLocalChange, localState);
   const state = courseState(plugin, me);
@@ -98,6 +109,7 @@ function Course({ course, isPrivate, isOwner }: { course: CourseView; isPrivate:
   const done = lessons.filter((l) => ownEntry(state.done, l.id) !== undefined);
   const next = nextLesson(lessons, state.done);
   const groups = lessonGroups(lessons, course.chapters);
+  const open = isPrivate || isOwner || preview ? lessons.length : openLessons(course, { connected: !!did, added: state.added });
   const every = rhythm?.every ?? "free";
   const practisable = done.some((l) => l.sentences > 0);
 
@@ -154,14 +166,14 @@ function Course({ course, isPrivate, isOwner }: { course: CourseView; isPrivate:
       <div>
         <h2 className="text-lg font-semibold text-content">{t("course.lessons")}</h2>
         <p className="mt-1 text-sm text-content-muted">
-          {t(`course.rhythm.${every}`)} {t("course.allOpen")}
+          {t(`course.rhythm.${every}`)} {open < lessons.length ? t(did ? "course.freeThenAdd" : "course.freeThenAccount", { n: open }) : t("course.allOpen")}
         </p>
         <ChapterMenu groups={groups} languages={textLanguages} />
         {groups.map((g) => (
           <Fragment key={g.from}>
             {g.title && <ChapterTitle level="h3" title={g.title} from={g.from} languages={textLanguages} className="mt-6" />}
             <ol start={g.from} className="mt-3 divide-y overflow-hidden rounded-2xl border bg-surface">
-              {g.lessons.map((l) => (
+              {g.lessons.map((l, k) => (
                 <LessonRow
                   key={l.id}
                   lesson={l}
@@ -169,6 +181,7 @@ function Course({ course, isPrivate, isOwner }: { course: CourseView; isPrivate:
                   href={isPrivate && !isOwner ? null : paths.lessonPath(plugin, l.id)}
                   done={ownEntry(state.done, l.id) !== undefined}
                   last={state.lastLesson === l.id}
+                  closed={g.from + k <= open ? null : t(did ? "course.onceAdded" : "course.withAccount")}
                 />
               ))}
             </ol>
@@ -179,12 +192,24 @@ function Course({ course, isPrivate, isOwner }: { course: CourseView; isPrivate:
   );
 }
 
-function LessonRow({ lesson, languages, href, done, last }: {
+/** The lock of a lesson that does not open yet, and what it takes. */
+export function Closed({ note }: { note: string }) {
+  return (
+    <span className="shrink-0 text-xs text-content-muted">
+      <span aria-hidden>🔒 </span>
+      {note}
+    </span>
+  );
+}
+
+function LessonRow({ lesson, languages, href, done, last, closed }: {
   lesson: LessonSummary;
   languages: readonly string[];
   href: string | null;
   done: boolean;
   last: boolean;
+  /** What it takes to open it. */
+  closed: string | null;
 }) {
   const { t, i18n } = useTranslation();
   const minutes = courseMinutes(lesson);
@@ -206,6 +231,7 @@ function LessonRow({ lesson, languages, href, done, last }: {
         </span>
         <span className="block text-xs text-content-muted">{notes.join(" · ")}</span>
       </span>
+      {closed && <Closed note={closed} />}
       {done && <span className="sr-only">{t("lesson.done")}</span>}
       {last && <span className="shrink-0 text-xs text-primary">{t("course.lastOpened")}</span>}
     </>

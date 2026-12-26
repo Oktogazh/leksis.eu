@@ -234,6 +234,14 @@ else: no text, no address, no effect on progress.
 A course written before chapters existed may still have `reviewEvery` in its `rhythm`. Take it out: this field no
 longer exists, and a file that has it is refused.
 
+## Who can open the lessons
+
+The first {{COURSE.free}} lessons of every course are open to everyone. The others open for whoever has an account and
+has added the course. They cost nothing. The list shows them all, with a lock on those that are closed. The number is
+the same for every course for now.
+
+The recordings stay public files: whoever knows the address of one can hear it.
+
 ## Rhythm
 
 ```json
@@ -245,7 +253,7 @@ the course: the day after a finished lesson, seven days after it, or at once.
 
 Without `rhythm`, the course goes at the learner's own pace, as with `free`.
 
-A rhythm is a **recommendation, never a lock**. Every lesson is open from the first day. If your
+A rhythm is a **recommendation, never a lock**. No lesson waits for its day. If your
 texts say "yesterday" or "tomorrow", remember that some learners will read two lessons in one day,
 or none for a week.
 

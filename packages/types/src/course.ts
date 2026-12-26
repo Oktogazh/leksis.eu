@@ -247,6 +247,9 @@ export const COURSE_LIMITS = {
   drafts: 20_000_000,
 } as const;
 
+/** The first lessons of every course are open to everybody; the others take an account that added the course (ADR-0039). */
+export const FREE_LESSONS = 7;
+
 /** Also a corpus and plugin id. Contains no dot: the database keys are joined with dots. */
 export const COURSE_ID_RE = /^[a-z0-9][a-z0-9-]{0,63}$/;
 /** Addresses kept for the project's own plugins: nobody starts a course there. */
@@ -686,6 +689,8 @@ export interface CourseView {
   chapters?: CourseChapter[] | null;
   version: string;
   revision: number;
+  /** How many of its first lessons are open to everybody. Absent from an older API: all of them. */
+  freeLessons?: number;
   /** In course order. */
   lessons: LessonSummary[];
 }
@@ -705,4 +710,12 @@ export interface LessonView {
   previous: LessonSummary | null;
   next: LessonSummary | null;
   course: Pick<CourseView, "plugin" | "title" | "pluginTitle" | "teaches" | "textLanguages" | "rhythm"> & { lessons: number };
+}
+
+/** 403 to a lesson that takes an account, or the course added: what its page shows of it all the same. */
+export interface ClosedLesson {
+  error: string;
+  /** `account`: nobody known asks; `add`: this account has not added the course. */
+  why: "account" | "add";
+  lesson: Omit<LessonView, "text" | "media" | "practice" | "sentences"> & { duration: number | null };
 }

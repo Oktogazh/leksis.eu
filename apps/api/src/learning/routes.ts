@@ -130,7 +130,7 @@ export function learnRoutes(db: Database, opts: { unlimited?: boolean; accounts?
   app.put("/me/courses/:plugin", async (c) => {
     const l = await learner(c);
     limit(writes, l._key);
-    return c.json(S.view(await saveLearnerCourse(db, l._key, c.req.param("plugin"), await body<LearnerCourseRequest>(c))));
+    return c.json(S.view(await saveLearnerCourse(db, l, c.req.param("plugin"), await body<LearnerCourseRequest>(c))));
   });
 
   app.put("/me/courses/:plugin/lessons/:lesson", async (c) => {

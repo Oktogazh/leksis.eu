@@ -9,6 +9,7 @@ import {
   listenedInFull,
   mergePlayed,
   ownEntry,
+  type ClosedLesson,
   type CourseView,
   type LearnerView,
   type LessonProgress,
@@ -30,14 +31,24 @@ export async function fetchCourse(plugin: string): Promise<CourseView> {
   known.set(plugin, course);
   return course;
 }
-/** `agent`: the connected account, which may read the lessons of its own private plugin. */
+/** What the server says of a lesson it keeps closed. */
+export function closedLesson(err: unknown): ClosedLesson | null {
+  const body = err instanceof HttpError && err.status === 403 ? (err.body as Partial<ClosedLesson> | null) : null;
+  return body?.why && body.lesson ? (body as ClosedLesson) : null;
+}
+
+/** How many lessons, from the first, open for this person: all of them for an account that added the course. */
+export const openLessons = (course: Pick<CourseView, "freeLessons" | "lessons">, { connected, added }: { connected: boolean; added: boolean }): number =>
+  (connected && added) || course.freeLessons === undefined ? course.lessons.length : Math.min(course.freeLessons, course.lessons.length);
+
+/** `agent`: the connected account, which opens what is closed to others: a course it added, its own private plugin. */
 export async function fetchLesson(plugin: string, lesson: string, agent: Agent | null): Promise<{ lesson: LessonView; asOwner: boolean }> {
   const path = `/courses/${encodeURIComponent(plugin)}/lessons/${encodeURIComponent(lesson)}`;
   try {
     return { lesson: await raw<LessonView>("GET", path, undefined, false), asOwner: false };
   } catch (err) {
     if (!agent || !(err instanceof HttpError) || err.status !== 403) throw err;
-    return { lesson: await asAccount<LessonView>(agent, ACCOUNT_METHODS.getLesson, "GET", path), asOwner: true };
+    return { lesson: await asAccount<LessonView>(agent, ACCOUNT_METHODS.getLesson, "GET", path), asOwner: !closedLesson(err) };
   }
 }
 

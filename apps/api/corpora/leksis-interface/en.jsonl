@@ -1019,7 +1019,7 @@
 {"address":1095,"text":"{{count}} sentence","label":"course.sentences_one"}
 {"address":1096,"text":"{{count}} sentences","label":"course.sentences_other"}
 {"address":1097,"text":"Add this course","label":"course.add"}
-{"address":1098,"text":"Learn will then show your next lesson, and you can practise the sentences of the lessons you finish. The owner of the course sees the last lesson you reached, the day of your last visit and your level, under your account name if you are logged in, or else under a number.","label":"course.addNote"}
+{"address":1098,"text":"Learn will then show your next lesson, and you can practise the sentences of the lessons you finish. The owner of the course sees the name of your account, the last lesson you reached, the day of your last visit and your level. Removing the course takes you off that list.","label":"course.addNote"}
 {"address":1099,"text":"The lesson you finished is still counted.","label":"course.kept_one"}
 {"address":1100,"text":"The {{count}} lessons you finished are still counted.","label":"course.kept_other"}
 {"address":1101,"text":"Remove course","label":"course.remove"}
@@ -2079,3 +2079,14 @@
 {"address":2260,"text":"another chapter begins at lesson {{lesson}}","label":"courseCheck.messages.chapterTwice"}
 {"address":2261,"text":"chapters","label":"courseCheck.places.chapters"}
 {"address":2262,"text":"chapter {{n}}","label":"courseCheck.places.chapter"}
+{"address":2263,"text":"This lesson opens with an account","label":"lesson.closedAccount"}
+{"address":2264,"text":"This lesson opens once the course is added","label":"lesson.closedAdd"}
+{"address":2265,"text":"The first lessons of a course are open to everyone. The others take an account, on Bluesky or on any other server of the same network, and the course added to it. It costs nothing: it keeps your progress on all your devices, and the owner of the course sees who follows it.","label":"lesson.closedWhy"}
+{"address":2266,"text":"The course is on your account, but this browser is not yet known as yours. Try again in a moment.","label":"lesson.closedSoon"}
+{"address":2267,"text":"Log in or create an account","label":"lesson.logIn"}
+{"address":2268,"text":"Following a course takes an account, on Bluesky or on any other server of the same network. It costs nothing: it keeps your progress on all your devices, and the owner of the course sees who follows it.","label":"course.accountToAdd"}
+{"address":2269,"text":"The first {{n}} lessons are open to everyone, the others with a free account. Take them in any order: missing a day costs nothing.","label":"course.freeThenAccount"}
+{"address":2270,"text":"The first {{n}} lessons are open now, the others once you add the course. Take them in any order: missing a day costs nothing.","label":"course.freeThenAdd"}
+{"address":2271,"text":"with an account","label":"course.withAccount"}
+{"address":2272,"text":"once the course is added","label":"course.onceAdded"}
+{"address":2273,"text":"adding a course takes an account","label":"serverErrors.known.accountToAdd"}

@@ -37,6 +37,7 @@ export function courseRoutes(db: Database, accounts: AccountVerifier): Hono {
       return accounts.verify(sent, ACCOUNT_METHODS.getLesson);
     });
     if (found === "private") return c.json({ error: "the lessons of this plugin are private" }, 403);
+    if (found && "why" in found) return c.json(found, 403);
     // The text is Markdown as written: only `@leksis/course` may turn it into HTML.
     return found ? c.json(found) : c.json({ error: "lesson not found" }, 404);
   });

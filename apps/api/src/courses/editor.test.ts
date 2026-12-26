@@ -27,6 +27,7 @@ import { loadCourseDir } from "./load";
 import { planCourse, publishCourse } from "./publish";
 import { saveLessonProgress } from "./progress";
 import { practicePool } from "./read";
+import { learnRoutes } from "../learning/routes";
 import { courseRoutes } from "./routes";
 import { ensureCourseCollections } from "./schema";
 import { assembleCourse, contentTag, currentFields, draftFieldsIssues, draftLessonIssues, draftsOf, hasChanges, neverPublished, previewCourse, publishedFields, publishedLesson, removedLessons, retiredLessons, versionChanges, type CourseState } from "./working-copy";
@@ -652,6 +653,40 @@ test("the routes: owner only, conflicts, publication, imports kept off", { skip:
     await db.query(aql`UPDATE ${own} WITH { fromLessons: true } IN corpora`);
     await write("1", {});
     await publish();
+  });
+
+  await t.test("free lessons: the first seven for everybody, the others for the owner and accounts that added the course", async () => {
+    const lessons = Array.from({ length: 9 }, (_, i) => ({ ...course.lessons[0]!, id: `${i + 1}`, title: { en: `L${i + 1}` }, text: { en: "SECRET text" }, practice: undefined, sentences: undefined }));
+    assert.equal((await publishCourse(db, { ...course, plugin: "qtr-long", chapters: undefined, lessons } as CourseContent, { by: OWNER, source: "app", now })).status, "published");
+    const learn = learnRoutes(db, { unlimited: true, accounts });
+    const read = (as: string | null, id: number) => call(as, M.getLesson, "GET", `/courses/qtr-long/lessons/${id}`) as Promise<{ status: number; body: { why?: string; text?: unknown; lesson?: object } }>;
+    const view = (await call(null, M.getLesson, "GET", "/courses/qtr-long")).body as { freeLessons: number; lessons: unknown[] };
+    assert.deepEqual([view.freeLessons, view.lessons.length], [7, 9]);
+    assert.equal((await read(null, 7)).status, 200);
+    for (const [as, why] of [[null, "account"], [STRANGER, "add"]] as const) {
+      const r = await read(as, 8);
+      assert.deepEqual([r.status, r.body.why], [403, why]);
+      assert.doesNotMatch(JSON.stringify(r.body), /SECRET|t-rex|"media"|"practice"/);
+      assert.match(JSON.stringify(r.body), /"L8".*"duration":2\.07/);
+    }
+    assert.equal((await read(OWNER, 9)).status, 200);
+
+    const { secret } = (await (await learn.request("/sessions", { method: "POST", headers: { "x-forwarded-for": "t" } })).json()) as { secret: string };
+    const put = (path: string, body: unknown) => learn.request(path, { method: "PUT", headers: { "x-learner-session": secret, "content-type": "application/json", "x-forwarded-for": "t" }, body: JSON.stringify(body) });
+    const added = await put("/me/courses/qtr-long", { added: true });
+    assert.deepEqual([added.status, await added.json()], [403, { error: "adding a course takes an account" }]);
+    // Added before the rule: it stays, may be said again, and opens nothing without the account.
+    await db.query(aql`FOR l IN learners FILTER l.courses["qtr-long"] == null AND l.did == null SORT l.createdAt DESC LIMIT 1 UPDATE l WITH { courses: { "qtr-long": { addedAt: ${now}, lastLesson: null, lastOpenedAt: null, lessons: {} } } } IN learners`);
+    assert.equal((await put("/me/courses/qtr-long", { added: true })).status, 200);
+    assert.equal((await put("/me/courses/qtr-long/lessons/8", { finished: true })).status, 200, "what was heard before still counts");
+    assert.equal((await read(STRANGER, 8)).status, 403);
+    await db.query(aql`FOR l IN learners FILTER l.courses["qtr-long"] != null UPDATE l WITH { did: ${STRANGER} } IN learners`);
+    assert.equal((await read(STRANGER, 8)).status, 200);
+    assert.equal((await read(OTHER, 8)).status, 403);
+    assert.equal((await put("/me/courses/qtr-long", { added: false })).status, 200);
+    assert.equal((await read(STRANGER, 8)).status, 403, "removed, it closes again");
+    assert.equal((await put("/me/courses/qtr-long", { added: true })).status, 200, "with an account");
+    await db.query(aql`FOR l IN learners FILTER l.courses["qtr-long"] != null REMOVE l IN learners`);
   });
 
   await t.test("starting a course: who may, which address, nobody else sees it, deleted or published", async () => {

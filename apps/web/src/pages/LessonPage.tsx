@@ -1,15 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
-import { daysToNextLesson, listenedInFull, mergePlayed, parseTimecode, type LessonSummary, type LessonView, type PlayedRange } from "@leksis/types";
+import { daysToNextLesson, listenedInFull, mergePlayed, parseTimecode, type ClosedLesson, type LessonSummary, type LessonView, type PlayedRange } from "@leksis/types";
+import { useLoginPrompt } from "../auth/LoginPrompt";
 import { useSession } from "../auth/SessionProvider";
 import { BackLink } from "../components/BackLink";
 import { AddCourseButton } from "../components/CourseSection";
 import { LessonPlayer, type LessonPlayerHandle } from "../components/LessonPlayer";
 import { LessonText, timecodesOf, useCourseText } from "../components/LessonText";
-import { courseTitle, pickLanguage, pickText } from "../lib/course-client";
+import { closedLesson, courseMinutes, courseTitle, pickLanguage, pickText } from "../lib/course-client";
 import { Link } from "../components/Link";
 import { ShareButton } from "../components/ShareButton";
 import { errorText } from "../lib/data-texts";
+import { linkAll } from "../lib/account";
 import { HttpError } from "../lib/learn-client";
 import { useLearner } from "../lib/learner";
 import { lessonPath, navigateTo } from "../lib/routes";
@@ -31,7 +33,9 @@ const anchor = (hash: string) => {
 export function LessonPage({ plugin, lessonId }: { plugin: string; lessonId: string }) {
   const { t } = useTranslation();
   const { agent } = useSession();
-  const { fetchLesson, paths } = useLearner();
+  const { courseState, fetchLesson, localState, onLocalChange, paths } = useLearner();
+  const { me } = useSyncExternalStore(onLocalChange, localState);
+  const { added } = courseState(plugin, me);
   const [found, setFound] = useState<{ lesson: LessonView; asOwner: boolean } | null>(null);
   const [error, setError] = useState<Error | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -47,11 +51,21 @@ export function LessonPage({ plugin, lessonId }: { plugin: string; lessonId: str
     };
   }, [plugin, lessonId, attempt, agent, fetchLesson]);
 
+  const closed = closedLesson(error);
+  // It opens by itself once the course is added, or once this browser is known as the account's.
+  const isClosed = useRef(false);
+  isClosed.current = !!closed;
+  useEffect(() => {
+    if (isClosed.current) setAttempt((n) => n + 1);
+  }, [added, me?.did]);
+
   const status = error instanceof HttpError ? error.status : 0;
   return (
     <main id="main-content" className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 sm:px-6">
       {found ? (
         <Lesson lesson={found.lesson} asOwner={found.asOwner} />
+      ) : closed ? (
+        <Closed closed={closed} added={added} onRetry={() => setAttempt((n) => n + 1)} />
       ) : (
         <>
           <BackLink href={paths.pluginPath(plugin)} to={plugin} />
@@ -75,6 +89,53 @@ export function LessonPage({ plugin, lessonId }: { plugin: string; lessonId: str
         </>
       )}
     </main>
+  );
+}
+
+/** A lesson that takes an account, or the course added: its title, why, and the way in. */
+function Closed({ closed: { lesson, why }, added, onRetry }: { closed: ClosedLesson; added: boolean; onRetry: () => void }) {
+  const { t, i18n } = useTranslation();
+  const { agent, did } = useSession();
+  const { requestLogin } = useLoginPrompt();
+  const { paths } = useLearner();
+  const { course } = lesson;
+  const minutes = courseMinutes({ ...lesson, sentences: 0 });
+  const title = pickText(lesson.title, i18n.language, course.textLanguages);
+  usePageTitle(title, courseTitle(course, i18n.language));
+  const button = "rounded-lg bg-primary px-4 py-2 font-medium text-primary-fg hover:bg-primary-hover";
+  return (
+    <>
+      <BackLink href={added ? paths.learnPath(course.plugin) : paths.pluginPath(course.plugin)} to={courseTitle(course, i18n.language)} />
+      <p className="text-sm text-content-muted">
+        {t("lesson.position", { n: lesson.position, total: course.lessons })}
+        {minutes !== null && ` · ${t("course.minutes", { count: minutes })}`}
+      </p>
+      <h1 className="mt-1 text-3xl font-semibold tracking-tight text-content" lang={pickLanguage(lesson.title, i18n.language, course.textLanguages)}>
+        {title}
+      </h1>
+      <section className="mt-6 space-y-3 rounded-2xl border bg-surface p-4">
+        <h2 className="font-medium text-content">
+          <span aria-hidden>🔒 </span>
+          {t(did ? "lesson.closedAdd" : "lesson.closedAccount")}
+        </h2>
+        <p className="text-sm text-content-muted">{t(did ? (added ? "lesson.closedSoon" : "course.addNote") : "lesson.closedWhy")}</p>
+        {!did ? (
+          <button type="button" onClick={() => requestLogin(t("lesson.closedWhy"))} className={button}>
+            {t("lesson.logIn")}
+          </button>
+        ) : added || why === "account" ? (
+          <button type="button" onClick={() => void (agent ? linkAll(agent, did).catch(() => undefined) : Promise.resolve()).then(onRetry)} className={button}>
+            {t("lesson.retry")}
+          </button>
+        ) : (
+          <AddCourseButton plugin={course.plugin} teaches={course.teaches} onAdded={onRetry} />
+        )}
+      </section>
+      <nav aria-label={t("lesson.nav")} className="mt-4 grid gap-3 sm:grid-cols-2">
+        <Neighbour lesson={lesson.previous} label={t("lesson.previous")} plugin={course.plugin} languages={course.textLanguages} />
+        <Neighbour lesson={lesson.next} label={t("lesson.next")} plugin={course.plugin} languages={course.textLanguages} end />
+      </nav>
+    </>
   );
 }
 
