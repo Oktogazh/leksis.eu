@@ -147,6 +147,11 @@ export interface CorpusDoc {
   closures?: { from: string; to: string | null }[];
   /** Holds the sentences written in the lessons of the plugin's course: only a publication writes it. */
   fromLessons?: true;
+  /**
+   * The sentences its owner took out in the app (ADR-0041), by address, with the line each language had. An import
+   * leaves them out as long as they are here; putting one back starts from these lines.
+   */
+  removed?: Record<string, { at: string; rows: Record<string, EditionRow> }>;
   importedBy: string;
   importedAt: string;
 }

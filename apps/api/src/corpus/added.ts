@@ -1,5 +1,6 @@
-// The sentences the owner of a corpus adds in the app (ADR-0038). Stored like those of the files, at addresses no
-// file may use, so that an import leaves them alone (`ADDED_AFTER`).
+// The sentences of a corpus, for its owner, who adds some in the app (ADR-0038) and takes some out (ADR-0041). Those added are
+// stored like those of the files, at addresses no file may use, so that an import leaves them alone (`ADDED_AFTER`). Those taken
+// out are remembered with the corpus (`removed`), so that an import does not bring them back.
 
 import { aql, type Database } from "arangojs";
 import {
@@ -10,13 +11,16 @@ import {
   normalizeLanguageTag,
   PAGE_MAX_LENGTH,
   segmentTextProblem,
-  type AddedSentence,
-  type AddedSentencesResponse,
+  EDIT_LIMIT,
   type AddSentenceRequest,
   type CorpusLine,
+  type EditionRow,
+  type EditSentence,
+  type EditSentencesResponse,
+  type EditView,
   type OwnCorpus,
 } from "@leksis/types";
-import { change, corpusSentences, direct, openEdition, recount, type CorpusInfo, type Query } from "../contributions/settle";
+import { change, corpusSentences, direct, openEdition, recount, settleOne, type CorpusInfo, type Query } from "../contributions/settle";
 import type { LoadedCorpus } from "./format";
 import { keyIndex, planLanguage } from "./import";
 
@@ -27,7 +31,6 @@ export class AddedError extends Error {
 }
 /** Languages a sentence may be given in at once. */
 const MAX_TRANSLATIONS = 20;
-const LISTED = 50;
 
 /** The corpora an account may add to: not those the lessons of a course write, nor the app's own texts, which are its code. */
 export async function ownCorpora(db: Database, did: string): Promise<OwnCorpus[]> {
@@ -108,52 +111,127 @@ export async function addSentence(db: Database, did: string, info: CorpusInfo, b
   });
 }
 
-/** Take one out. As with an import that no longer holds it, its texts are kept and no longer shown. */
+/** The segments of these languages at an address, and the links between them, follow the lines shown: `shown`, or none. */
+async function showOnly(query: Query, corpus: string, address: number, languages: string[], shown: string[]): Promise<void> {
+  await query(aql`
+    FOR l IN ${languages}
+      FOR s IN segments
+        FILTER s.origin.corpus == ${corpus} AND s.language == l AND s.origin.address == ${address}
+        LET want = s._key IN ${shown}
+        FILTER s.current != want
+        UPDATE s WITH { current: want } IN segments`);
+  await query(aql`
+    FOR l IN ${languages}
+      FOR s IN segments
+        FILTER s.origin.corpus == ${corpus} AND s.language == l AND s.origin.address == ${address}
+        FOR v, e IN 1..1 INBOUND s translations
+          LET live = s.current == true AND v.current == true
+          FILTER e.current != live
+          UPDATE e WITH { current: live } IN translations`);
+}
+
+/**
+ * Take a sentence out, in every language. Its texts are kept and no longer shown, as with an import that no longer holds it. What
+ * people wrote and their votes stay as they are, and count again if it is put back.
+ */
 export async function removeSentence(db: Database, did: string, info: CorpusInfo, address: number): Promise<void> {
   const { key, sourceLanguage } = info;
   await open(db, did, key);
   await change(db, async (query) => {
-    const [found] = await query<{ there: boolean; written: boolean; languages: string[] }>(aql`
-      LET tags = DOCUMENT("corpora", ${key}).languages
-      RETURN {
-        there: DOCUMENT("editions", CONCAT(${key}, ":", ${sourceLanguage})).rows[${String(address)}] != null,
-        written: LENGTH(FOR l IN tags FOR v IN sentenceVersions FILTER v.corpus == ${key} AND v.language == l AND v.address == ${address} LIMIT 1 RETURN 1) > 0,
-        languages: (FOR l IN tags FILTER DOCUMENT("editions", CONCAT(${key}, ":", l)).rows[${String(address)}] != null RETURN l) }`);
-    if (address <= ADDED_AFTER || !found!.there) throw new AddedError(404, "no such sentence was added here");
-    if (found!.written) throw new AddedError(409, "somebody has written or voted on this sentence");
+    const found = await query<{ language: string; row: EditionRow }>(aql`
+      FOR e IN editions FILTER e.corpus == ${key} AND e.rows[${String(address)}] != null RETURN { language: e.language, row: e.rows[${String(address)}] }`);
+    if (!found.some((f) => f.language === sourceLanguage)) throw new AddedError(404, "this corpus has no such sentence");
+    const languages = found.map((f) => f.language);
+    const removed = { [String(address)]: { at: new Date().toISOString(), rows: Object.fromEntries(found.map((f) => [f.language, f.row])) } };
+    await query(aql`UPDATE ${key} WITH { removed: ${removed} } IN corpora OPTIONS { mergeObjects: true }`);
+    await showOnly(query, key, address, languages, []);
     await query(aql`
-      FOR l IN ${found!.languages}
-        FOR s IN segments
-          FILTER s.origin.corpus == ${key} AND s.language == l AND s.origin.address == ${address} AND s.current == true
-          UPDATE s WITH { current: false } IN segments`);
-    await query(aql`
-      FOR l IN ${found!.languages}
-        FOR s IN segments
-          FILTER s.origin.corpus == ${key} AND s.language == l AND s.origin.address == ${address}
-          FOR v, e IN 1..1 INBOUND s translations
-            FILTER e.current == true
-            UPDATE e WITH { current: false } IN translations`);
-    await query(aql`
-      FOR l IN ${found!.languages}
+      FOR l IN ${languages}
         LET e = DOCUMENT("editions", CONCAT(${key}, ":", l))
         UPDATE e WITH { rows: UNSET(e.rows, ${String(address)}) } IN editions OPTIONS { mergeObjects: false }`);
-    for (const language of found!.languages) await recount(db, query, key, language, sourceLanguage);
-    await count(query, key, found!.languages, -1);
+    for (const language of languages) await recount(db, query, key, language, sourceLanguage);
+    await count(query, key, languages, -1);
   });
 }
 
-export async function addedSentences(db: Database, did: string, corpus: string): Promise<AddedSentencesResponse> {
+/** Put one back as it was, then work out again what people said about it, meanwhile too. */
+export async function putSentenceBack(db: Database, did: string, info: CorpusInfo, address: number): Promise<void> {
+  const { key, sourceLanguage } = info;
+  await open(db, did, key);
+  await change(db, async (query) => {
+    const [rows] = await query<Record<string, EditionRow> | null>(aql`RETURN DOCUMENT("corpora", ${key}).removed[${String(address)}].rows`);
+    if (!rows) throw new AddedError(404, "this sentence was not taken out");
+    const languages = Object.keys(rows);
+    await query(aql`
+      LET c = DOCUMENT("corpora", ${key})
+      UPDATE c WITH { removed: UNSET(c.removed, ${String(address)}) } IN corpora OPTIONS { mergeObjects: false }`);
+    await query(aql`
+      FOR l IN ${languages}
+        UPDATE CONCAT(${key}, ":", l) WITH { rows: { [${String(address)}]: ${rows}[l] } } IN editions OPTIONS { mergeObjects: true }`);
+    await showOnly(query, key, address, languages, Object.values(rows).flatMap((r) => (r.rejected ? [] : [r.segment])));
+    for (const language of languages) await recount(db, query, key, language, sourceLanguage);
+    await count(query, key, languages, 1);
+    const said = await query<string>(aql`
+      FOR e IN editions
+        FILTER e.corpus == ${key}
+        LET sentence = CONCAT(${key}, ".", e.language, ".", ${address})
+        FILTER DOCUMENT("sentenceVersions", sentence) != null OR LENGTH(FOR c IN contributions FILTER c.sentence == sentence LIMIT 1 RETURN 1) > 0
+        SORT e.language != ${sourceLanguage}, e.language RETURN e.language`);
+    for (const language of said) await settleOne(db, query, { corpus: key, language, address });
+  });
+}
+
+/** For searching: without accents, capitals or the shape of an apostrophe. */
+const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[’ʼ]/g, "'");
+
+export async function editSentences(
+  db: Database, did: string, corpus: string, { view, search, after, help }: { view: EditView; search: string; after: number; help: string[] },
+): Promise<EditSentencesResponse> {
   const own = await open(db, did, corpus);
-  const [found] = await direct(db)<{ total: number; sentences: AddedSentence[] }>(aql`
-    LET listed = (FOR s IN segments
-      FILTER s.origin.corpus == ${corpus} AND s.language == ${own.sourceLanguage} AND s.origin.address > ${ADDED_AFTER} AND s.current == true
-      SORT s.origin.address DESC RETURN { address: s.origin.address, text: s.text, page: s.origin.label })
-    RETURN { total: LENGTH(listed), sentences: (FOR a IN SLICE(listed, 0, ${LISTED})
-      LET others = (FOR l IN ${own.languages} FILTER l != ${own.sourceLanguage}
-        FOR s IN segments FILTER s.origin.corpus == ${corpus} AND s.language == l AND s.origin.address == a.address AND s.current == true
-        RETURN [l, s.text])
-      LET written = LENGTH(FOR l IN ${own.languages}
-        FOR v IN sentenceVersions FILTER v.corpus == ${corpus} AND v.language == l AND v.address == a.address LIMIT 1 RETURN 1)
-      RETURN MERGE(a, { translations: ZIP(others[*][0], others[*][1]), removable: written == 0 })) }`);
-  return { corpus: own, ...found! };
+  const query = direct(db);
+  const found: { address: number; text: string; page: string | null }[] = view === "removed"
+    ? await query(aql`
+        LET removed = DOCUMENT("corpora", ${corpus}).removed || {}
+        FOR a IN ATTRIBUTES(removed)
+          LET s = DOCUMENT("segments", removed[a].rows[${own.sourceLanguage}].segment)
+          SORT removed[a].at DESC, TO_NUMBER(a)
+          RETURN { address: TO_NUMBER(a), text: s.text, page: s.origin.label }`)
+    : (await corpusSentences(db, query, corpus, own.sourceLanguage)).map((s) => ({ address: s.address, text: s.text, page: s.label }));
+  const list = view === "added" ? found.filter((s) => s.address > ADDED_AFTER).reverse() : found;
+
+  const others = own.languages.filter((l) => l !== own.sourceLanguage);
+  const asked = help.filter((l) => others.includes(l));
+  const languages = asked.length ? asked : others.slice(0, 1);
+  const texts = async (addresses: number[]): Promise<Map<number, Record<string, string>>> => {
+    const rows = await query<[number, string, string]>(aql`
+      FOR l IN ${languages}
+        LET rows = ${view} == "removed" ? null : DOCUMENT("editions", CONCAT(${corpus}, ":", l)).rows
+        LET removed = ${view} == "removed" ? DOCUMENT("corpora", ${corpus}).removed : null
+        FOR a IN ${addresses}
+          LET row = rows == null ? removed[TO_STRING(a)].rows[l] : rows[TO_STRING(a)]
+          FILTER row != null
+          RETURN [a, l, DOCUMENT("segments", row.segment).text]`);
+    const out = new Map<number, Record<string, string>>();
+    for (const [a, l, text] of rows) out.set(a, { ...out.get(a), [l]: text });
+    return out;
+  };
+
+  const wanted = fold(cleanSegmentText(search));
+  let kept = list;
+  if (wanted) {
+    const translated = await texts(list.map((s) => s.address));
+    kept = list.filter((s) => [s.text, s.page ?? "", ...Object.values(translated.get(s.address) ?? {})].some((x) => fold(x).includes(wanted)));
+  }
+  const page = kept.slice(after, after + EDIT_LIMIT);
+  const addresses = page.map((s) => s.address);
+  const [translated, contributed] = await Promise.all([
+    texts(addresses),
+    query<number>(aql`
+      FOR l IN ${own.languages} FOR v IN sentenceVersions
+        FILTER v.corpus == ${corpus} AND v.language == l AND v.address IN ${addresses} RETURN DISTINCT v.address`),
+  ]);
+  return {
+    corpus: own, total: kept.length,
+    sentences: page.map((s): EditSentence => ({ ...s, translations: translated.get(s.address) ?? {}, contributed: contributed.includes(s.address) })),
+  };
 }

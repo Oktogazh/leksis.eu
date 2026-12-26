@@ -57,3 +57,6 @@ Breton's; server files; any other deletion.
 - Screens seen with the stand-in accounts on that copy, computer and 375 px, English and French: activity, the course editor, versions, learners, the course and a closed lesson
   logged out, Play in Breton, rewriting an original, a new keyboard.
 - Asked for next: a corpus editor in Teach (see the sentences, remove some); there is no screen to add a plugin from files, only the import commands.
+- **v0.51.0 is live** (11:17): 4 browsers' course additions and the numbers of 1 course erased; 7 of 9 lessons open; no keyboard for Breton.
+- The corpus editor is built (ADR-0041), tried on a copy of the local database with an import of the files in between. Alan approved its release, v0.52.0.
+- The lexicons wait for the app password of `lexicons.leksis.eu`, which Alan puts in `.env.local`.

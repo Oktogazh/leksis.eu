@@ -9,7 +9,7 @@ import { Secp256k1Keypair } from "@atproto/crypto";
 import { createServiceJwt } from "@atproto/xrpc-server";
 import {
   ACCOUNT_METHODS, commentRecord, LEKSIS_COMMENT_COLLECTION, LEKSIS_SEGMENT_COLLECTION, LEKSIS_SERVICE_DID, LEKSIS_VOTE_COLLECTION, segmentRecord, voteKey, voteRecord,
-  type AccountMethod, type AddedSentencesResponse, type AddSentenceResponse, type OwnCorporaResponse, type CommentsResponse, type ContributionsResponse, type CorpusLine, type CorpusManifest, type CorpusViewResponse, type EditionDoc, type InterfaceResponse,
+  type AccountMethod, type EditSentencesResponse, type AddSentenceResponse, type OwnCorporaResponse, type CommentsResponse, type ContributionsResponse, type CorpusLine, type CorpusManifest, type CorpusViewResponse, type CourseContent, type EditionDoc, type InterfaceResponse,
   type JudgeResponse, type SentenceLanguagesResponse, type SentenceResponse, type SentencesResponse, type SentenceRef, type VoteSide, type WorkResponse, type WriteResponse, type WrittenResponse,
 } from "@leksis/types";
 import { aql, Database } from "arangojs";
@@ -19,6 +19,7 @@ import type { LoadedCorpus } from "../corpus/format";
 import { writeCorpus } from "../corpus/import";
 import { interfaceRoutes } from "../corpus/interface";
 import { corpusRoutes } from "../corpus/routes";
+import { practiceCorpora } from "../courses/publish";
 import { ensureCourseCollections } from "../courses/schema";
 import { ensureLearningCollections } from "../learning/schema";
 import { LearningService } from "../learning/service";
@@ -795,7 +796,7 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
     assert.equal(calls, 3);
   });
 
-  await t.test("sentences its owner adds in the app: numbered apart, counted, played, and left alone by an import", async () => {
+  await t.test("sentences its owner adds, takes out and puts back in the app, all left alone by an import", async () => {
     const own = (over: string[] = []): LoadedCorpus => ({
       manifest: manifest("add", ["en", "fr"]),
       lines: new Map([["en", lines(["A cat.", "A cow.", ...over])], ["fr", lines(["Un chat."], "en")]]),
@@ -806,7 +807,9 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
       return { status: r.status, json: (await r.json()) as T };
     };
     const add = (body: unknown, who = OWNER, corpus = "add") => ask<AddSentenceResponse>(who, ACCOUNT_METHODS.addSentence, "POST", `/corpora/${corpus}/added`, body);
-    const listed = async () => (await ask<AddedSentencesResponse>(OWNER, ACCOUNT_METHODS.getAddedSentences, "GET", "/corpora/add/added")).json;
+    const edit = async (query: string) => (await ask<EditSentencesResponse>(OWNER, ACCOUNT_METHODS.editSentences, "GET", `/corpora/add/edit?${query}`)).json;
+    const listed = () => edit("view=added&with=fr,qtq");
+    const seen = async (query: string) => (await edit(query)).sentences.map((s) => s.address);
     const counts = async (language: string) => (await edition(language, "add")).counts;
     // A service of its own: which corpora are played is kept for a minute.
     const fresh = new LearningService(db);
@@ -827,7 +830,7 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
     assert.equal((await add({ text: "A hen." })).json.address, 1_000_002);
     assert.deepEqual(await listed(), {
       corpus: { key: "add", title: "add", sourceLanguage: "en", languages: ["en", "fr", "qtq"] }, total: 2,
-      sentences: [{ address: 1_000_002, text: "A hen.", page: null, translations: {}, removable: true }, { address: 1_000_001, text: "A dog.", page: "p. 12", translations: { fr: "Un chien.", qtq: "Kiki." }, removable: true }],
+      sentences: [{ address: 1_000_002, text: "A hen.", page: null, translations: {}, contributed: false }, { address: 1_000_001, text: "A dog.", page: "p. 12", translations: { fr: "Un chien.", qtq: "Kiki." }, contributed: false }],
     });
     const after = async () => [await counts("en"), await counts("fr"), await counts("qtq")];
     const expected = [{ translated: 4, toVerify: 0, toTranslate: 0 }, { translated: 2, toVerify: 0, toTranslate: 2 }, { translated: 1, toVerify: 0, toTranslate: 3 }];
@@ -844,18 +847,66 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
     assert.equal((await listed()).total, 2);
     await load(own());
 
-    // Anybody may translate one, which then stays.
-    const uri = await write(ANA, "fr", "Une poule.", ref("add", 1_000_002, "en", "A hen."));
-    assert.equal((await status(uri)).state, "indexed");
-    const out = (address: number, who = OWNER) => ask(who, ACCOUNT_METHODS.removeSentence, "DELETE", `/corpora/add/added/${address}`).then((r) => r.status);
-    assert.deepEqual([await out(1), await out(1_000_002), await out(1_000_001, ANA), await out(1_000_009)], [404, 409, 403, 404]);
+    // Finding one: without accents or capitals, in the translations shown and the pages too.
+    assert.deepEqual(await seen(""), [1, 2, 1_000_001, 1_000_002]);
+    assert.deepEqual([await seen("q=A COW"), await seen("q=chien&with=fr"), await seen("q=p.%2012"), await seen("q=nothing"), await seen("after=3")], [[2], [1_000_001], [1_000_001], [], [1_000_002]]);
+    assert.equal((await ask(OWNER, ACCOUNT_METHODS.editSentences, "GET", "/corpora/add/edit?view=other")).status, 400);
+    assert.equal((await ask(ANA, ACCOUNT_METHODS.editSentences, "GET", "/corpora/add/edit")).status, 403);
+
+    const move = (method: AccountMethod, verb: string) => (address: number, who = OWNER, corpus = "add") => ask(who, method, verb, `/corpora/${corpus}/edit/${address}`).then((r) => r.status);
+    const out = move(ACCOUNT_METHODS.removeSentence, "DELETE");
+    const back = move(ACCOUNT_METHODS.putSentenceBack, "PUT");
+    assert.deepEqual([await out(1, ANA), await out(1_000_009), await out(1, OWNER, "leksis-interface"), await back(1), await back(1, ANA)], [403, 404, 403, 404, 403]);
+
+    // One added, taken out.
+    assert.equal(await out(1_000_001), 200);
+    assert.deepEqual(await seen("view=added"), [1_000_002]);
+    const without = [{ translated: 3, toVerify: 0, toTranslate: 0 }, { translated: 1, toVerify: 0, toTranslate: 2 }, { translated: 0, toVerify: 0, toTranslate: 3 }];
+    assert.deepEqual(await after(), without);
+    assert.equal(await played(), null);
     await load(own());
-    assert.equal((await sentence("fr", 1_000_002, "", "add")).text, "Une poule.");
+    assert.deepEqual(await after(), without, "an import does not bring it back");
+    assert.equal(await back(1_000_001), 200);
+    assert.deepEqual(await after(), expected);
+    assert.deepEqual(await listed(), {
+      corpus: { key: "add", title: "add", sourceLanguage: "en", languages: ["en", "fr", "qtq"] }, total: 2,
+      sentences: [{ address: 1_000_002, text: "A hen.", page: null, translations: {}, contributed: false }, { address: 1_000_001, text: "A dog.", page: "p. 12", translations: { fr: "Un chien.", qtq: "Kiki." }, contributed: false }],
+    });
+    assert.equal(await played(), "A dog.");
+
+    // One of the files, which still have it: out of every language, and a lesson that names it is still good.
+    assert.equal(await out(1), 200);
+    const fewer = [{ translated: 3, toVerify: 0, toTranslate: 0 }, { translated: 1, toVerify: 0, toTranslate: 2 }, { translated: 1, toVerify: 0, toTranslate: 2 }];
+    assert.deepEqual(await after(), fewer);
+    await load(own());
+    await load(own(["A pig."]));
+    await load(own());
+    assert.deepEqual(await after(), fewer);
+    assert.deepEqual([await seen(""), await seen("view=removed")], [[2, 1_000_001, 1_000_002], [1]]);
+    assert.deepEqual((await edit("view=removed&with=fr")).sentences[0], { address: 1, text: "A cat.", page: "x 1", translations: { fr: "Un chat." }, contributed: false });
+    const lesson = { teaches: "en", plugin: "add", lessons: [{ practice: { corpus: "add", addresses: [1, 2] } }] } as unknown as CourseContent;
+    assert.ok((await practiceCorpora(db, lesson)).get("add")!.has(1));
+    assert.equal(await back(1), 200);
+    assert.deepEqual(await after(), expected);
+    assert.equal((await sentence("fr", 1, "", "add")).text, "Un chat.");
+
+    // One people wrote on: their records wait, and what they withdraw meanwhile is withdrawn.
+    const hen = ref("add", 1_000_002, "en", "A hen.");
+    const uri = await write(ANA, "fr", "Une poule.", hen);
+    const other = await write(BOB, "fr", "La poule.", hen);
+    assert.equal((await status(uri)).state, "indexed");
+    assert.ok((await listed()).sentences[0]!.contributed);
+    assert.equal((await counts("fr")).disputed, 1);
+    assert.equal(await out(1_000_002), 200);
+    await load(own());
+    await ingestContribution(db, { did: BOB, uri: other, cid: "gone", at: (clock += 1000) });
+    assert.deepEqual([(await after())[1], await seen("view=added")], [{ translated: 2, toVerify: 0, toTranslate: 1 }, [1_000_001]]);
+    assert.equal(await back(1_000_002), 200);
+    assert.deepEqual(await counts("fr"), { translated: 2, toVerify: 1, toTranslate: 1 }, "one version is left: nothing to choose between");
+    const again = await sentence("fr", 1_000_002, "", "add");
+    assert.deepEqual([again.text, again.versions.map((v) => v.text)], ["Une poule.", ["Une poule."]]);
 
     assert.equal(await out(1_000_001), 200);
-    assert.deepEqual((await listed()).sentences.map((s) => s.address), [1_000_002]);
-    assert.deepEqual(await after(), [{ translated: 3, toVerify: 0, toTranslate: 0 }, { translated: 1, toVerify: 1, toTranslate: 1 }, { translated: 0, toVerify: 0, toTranslate: 3 }]);
-    assert.equal(await played(), null);
     assert.equal((await add({ text: "A dog." })).json.address, 1_000_003, "never the address of another");
   });
 });

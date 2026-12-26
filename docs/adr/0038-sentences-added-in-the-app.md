@@ -1,6 +1,6 @@
 # ADR-0038 — The owner of a corpus adds sentences in the app
 
-- **Status:** **Accepted** on 2026-12-25; built.
+- **Status:** **Accepted** on 2026-12-25; built. §4 amended by ADR-0041.
 - **Date:** 2026-12-25
 - **Deciders:** Alan Kersaudy (`docs/plan/2026-12-25-public-by-default.md`, E4). What is marked *default* was chosen in the build.
 - **Amends:** ADR-0022 §3 (a corpus comes only from files).

@@ -20,7 +20,9 @@ async function published(db: Database, plugin: string): Promise<Published | null
     LET found = (
       FOR ref IN c.lessons
         LET l = DOCUMENT("lessons", ref.key) FILTER l != null
-        RETURN { key: l._key, id: l.lesson, title: l.title, duration: l.media.duration, sentences: LENGTH(l.practice.addresses || []) + LENGTH(l.sentences || []) })
+        LET removed = DOCUMENT("corpora", l.practice.corpus).removed || {}
+        LET practised = LENGTH(FOR a IN l.practice.addresses || [] FILTER removed[TO_STRING(a)] == null RETURN 1)
+        RETURN { key: l._key, id: l.lesson, title: l.title, duration: l.media.duration, sentences: practised + LENGTH(l.sentences || []) })
     RETURN {
       course: { plugin: p._key, title: c.title, pluginTitle: p.title, description: c.description, teaches: c.teaches,
         textLanguages: c.textLanguages, rhythm: c.rhythm, freeLessons: c.freeLessons, chapters: c.chapters, version: c.version, revision: c.revision },
@@ -67,7 +69,9 @@ export async function getLesson(db: Database, plugin: string, lesson: string, ac
     return { error: access === "account" ? "this lesson takes an account" : "add the course to open this lesson", why: access, lesson: { ...shown, duration: p.lessons[i]!.duration ?? null } };
   }
   const doc = (await db.collection("lessons").document(p.keys[i]!)) as LessonDoc;
-  return lessonView({ ...p.course, lessons: p.lessons }, i, doc);
+  const view = lessonView({ ...p.course, lessons: p.lessons }, i, doc);
+  // Without the sentences taken out of the corpus since (ADR-0041).
+  return { ...view, sentences: p.lessons[i]!.sentences };
 }
 
 /** The lesson at place `i` of a course, with what its page shows around it. */

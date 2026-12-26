@@ -114,14 +114,19 @@ An **edition** (one corpus in one language) is what lets you watch a corpus grow
 language: the corpus page shows, for every language, how many addresses are translated, to
 verify, or still to translate.
 
-## Adding sentences in the app
+## Editing a corpus in the app
 
-The owner of a corpus can add sentences without a file: [Teach](/teach) lists their corpora, each with **Add sentences**. A sentence, its
-translation if you have one, the page it comes from, and Add. It is in the exercises and in [Translate](/translate) at once.
+The owner of a corpus sees all its sentences without a file: [Teach](/teach) lists their corpora, each with **Edit the sentences**. They can
+search them, and add, rewrite or remove some.
+
+To add one, open **Add a sentence**: the sentence, its translation if you have one, the page it comes from, and Add. It is in the exercises and in [Translate](/translate) at once.
 
 - **An import leaves these sentences alone.** Their addresses start at 1,000,001, which no file may use, so the two never meet. The page is
   kept as the `label`.
-- **A sentence added by mistake can be removed**, as long as nobody else has written or voted on it.
-- To move them into the files, remove them from the page first: otherwise the corpus has them twice.
+- **Any sentence can be removed**, those of the files too. It leaves the exercises and [Translate](/translate) in every language, and no import
+  brings it back. The lessons that name it go on without it.
+- **Nothing is erased.** Choose "Removed" in the list to see these sentences and put one back, with its translations and what people wrote
+  or voted on it.
+- To move sentences added here into the files, remove them from the page first: otherwise the corpus has them twice.
 
 The corpora written by the lessons of a course are not listed: their sentences are changed in the lesson.

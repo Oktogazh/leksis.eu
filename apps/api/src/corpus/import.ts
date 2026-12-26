@@ -246,12 +246,16 @@ export class AddressHeld extends Error {}
 /** Write a validated corpus. The caller has validated it and checked the uploader. */
 export async function writeCorpus(
   db: Database,
-  c: LoadedCorpus,
+  files: LoadedCorpus,
   ctx: ImportContext,
   log: (m: string) => void = () => undefined,
 ): Promise<ImportResult> {
   await ensureCorpusCollections(db, log);
   await ensureCourseCollections(db);
+  // What its owner took out in the app stays out, though the files still have it (ADR-0041).
+  const gone = await db.query(aql`RETURN ATTRIBUTES(DOCUMENT("corpora", ${files.manifest.id}).removed || {})[* RETURN TO_NUMBER(CURRENT)]`);
+  const removed = new Set((await gone.next()) as number[]);
+  const c: LoadedCorpus = removed.size ? { ...files, lines: new Map([...files.lines].map(([tag, lines]) => [tag, lines.filter((l) => !removed.has(l.address))])) } : files;
   const m = c.manifest;
   const { plugin, corpus } = planCorpus(c, ctx);
 
@@ -278,7 +282,7 @@ export async function writeCorpus(
   await retried(() => db.query(aql`
     LET old = DOCUMENT("corpora", ${corpus._key})
     LET added = (FOR e IN editions FILTER e.corpus == ${corpus._key} AND e.addedBy != null RETURN e.language)
-    INSERT MERGE(${corpus}, { languages: SORTED_UNIQUE(APPEND(${corpus.languages}, added)) }, old.closures == null ? {} : { closures: old.closures })
+    INSERT MERGE(${corpus}, { languages: SORTED_UNIQUE(APPEND(${corpus.languages}, added)) }, old.closures == null ? {} : { closures: old.closures }, old.removed == null ? {} : { removed: old.removed })
       INTO corpora OPTIONS { overwriteMode: "replace" }`));
 
   const idx = keyIndex(c);
@@ -331,7 +335,7 @@ export async function writeCorpus(
       UPDATE e WITH { current: live } IN translations
       RETURN NEW.current`));
   for (const v of await arch.all()) if (v === false) result.edgesArchived++;
-  result.contributed = await settleCorpus(db, m.id, filedLines(c));
+  result.contributed = await settleCorpus(db, m.id, filedLines(files));
   // The files say nothing of the sentences their owner added in the app: every language is counted again with them.
   const added = await db.query(aql`
     FOR s IN segments FILTER s.origin.corpus == ${m.id} AND s.language == ${m.sourceLanguage} AND s.origin.address > ${ADDED_AFTER} LIMIT 1 RETURN 1`);

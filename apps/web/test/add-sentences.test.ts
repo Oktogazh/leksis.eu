@@ -1,4 +1,4 @@
-// Adding sentences to a corpus of one's own (ADR-0038) in the whole app rendered by jsdom, in English and in French.
+// Editing the sentences of a corpus of one's own (ADR-0038, ADR-0041) in the whole app rendered by jsdom, in English and in French.
 // Layout needs a browser.
 import { readFileSync, rmSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -6,7 +6,7 @@ import { after, before, beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { JSDOM } from "jsdom";
 import { build } from "vite";
-import { ACCOUNT_METHODS, NO_PROGRESS, type AddedSentence, type AddSentenceRequest } from "@leksis/types";
+import { ACCOUNT_METHODS, NO_PROGRESS, type EditSentence, type AddSentenceRequest } from "@leksis/types";
 import en from "../src/i18n/locales/en.json";
 
 const web = fileURLToPath(new URL("..", import.meta.url));
@@ -21,13 +21,14 @@ const BOOK = { key: "br-book", title: "Ul levr", sourceLanguage: "br", languages
 
 // ---- the server --------------------------------------------------------------------------------
 
-let list: AddedSentence[];
+let list: EditSentence[];
+let removed: EditSentence[];
 let refuse: number;
 let sent: AddSentenceRequest[];
 let asked: { verb: string; path: string; word: string | null; session: string | null }[];
 
 const me = () => ({ learner: "l1", did: ANA, known: [], hidden: [], languages: {}, courses: {} });
-function answer(verb: string, path: string, body: unknown): unknown {
+function answer(verb: string, path: string, body: unknown, query: URLSearchParams): unknown {
   if (path === "/learn/sessions") return { learner: "l1", secret: "s1" };
   if (path === "/learn/me/progress") return { me: me(), progress: NO_PROGRESS };
   if (path.startsWith("/learn/me")) return me();
@@ -36,12 +37,19 @@ function answer(verb: string, path: string, body: unknown): unknown {
   if (path === "/corpora/br-book/added" && verb === "POST") {
     const { text, translations = {}, page = null } = body as AddSentenceRequest;
     sent.push(body as AddSentenceRequest);
-    list.unshift({ address: 1_000_001 + list.length, text, translations, page, removable: true });
-    return { address: list[0]!.address };
+    list.push({ address: 1_000_001 + list.length, text, translations, page, contributed: false });
+    return { address: list.at(-1)!.address };
   }
-  if (path === "/corpora/br-book/added") return { corpus: BOOK, sentences: list, total: list.length };
-  if (path.startsWith("/corpora/br-book/added/") && verb === "DELETE") {
-    list = list.filter((s) => String(s.address) !== path.split("/").at(-1));
+  if (path === "/corpora/br-book/edit") {
+    const view = query.get("view");
+    const all = (view === "removed" ? removed : list).filter((x) => (view !== "added" || x.address > 1_000_000) && x.text.toLowerCase().includes((query.get("q") ?? "").toLowerCase()));
+    const after = Number(query.get("after"));
+    return { corpus: BOOK, sentences: all.slice(after, after + 50), total: all.length };
+  }
+  if (path.startsWith("/corpora/br-book/edit/")) {
+    const mine = (x: EditSentence) => String(x.address) === path.split("/").at(-1);
+    if (verb === "DELETE") [removed, list] = [[...list.filter(mine), ...removed], list.filter((x) => !mine(x))];
+    else [list, removed] = [[...list, ...removed.filter(mine)], removed.filter((x) => !mine(x))];
     return {};
   }
   return undefined;
@@ -89,8 +97,8 @@ before(async () => {
     if (url.hostname !== "leksis.test") return json(undefined);
     const [path, verb, headers] = [url.pathname.replace(/^\/api/, ""), init?.method ?? "GET", new Headers(init?.headers)];
     asked.push({ verb, path, word: headers.get("authorization"), session: headers.get("x-learner-session") });
-    if (path.includes("/added") && refuse) return json({ error: "no" }, refuse);
-    return json(answer(verb, path, init?.body ? JSON.parse(String(init.body)) : undefined));
+    if (/\/(added|edit)/.test(path) && refuse) return json({ error: "no" }, refuse);
+    return json(answer(verb, path, init?.body ? JSON.parse(String(init.body)) : undefined, url.searchParams));
   }) as typeof fetch;
   const ENTRY = "virtual:add-sentences";
   const virtual: Record<string, string> = {
@@ -117,7 +125,7 @@ after(async () => {
   dom.window.close();
 });
 beforeEach(() => {
-  [asked, list, sent, refuse] = [[], [], [], 0];
+  [asked, list, removed, sent, refuse] = [[], [], [], [], 0];
   session(CONNECTED);
 });
 
@@ -165,9 +173,9 @@ for (const language of ["en", "fr"] as const) {
   test(`${language}: from Teach, a sentence with its translation and its page, then the next one`, async () => {
     await open("/teach", language);
     assert.equal(asked.find((a) => a.path === "/corpora/own")!.word, `Bearer ${ACCOUNT_METHODS.getOwnCorpora}`);
-    await press(`${say(language, "teach.addSentences")} Ul levr`);
+    await press(`${say(language, "teach.editSentences")} Ul levr`);
     assert.equal(dom.window.location.pathname, "/teach/br-book");
-    assert.ok(!said().includes(s("list")), "nothing was added yet");
+    assert.ok(said().includes(s("none")));
     await type(s("into"), "fr");
     await type(text(), " Ur c'hazh\nzo. ");
     await type(translation(), "Il y a un chat.");
@@ -198,15 +206,40 @@ for (const language of ["en", "fr"] as const) {
     assert.deepEqual([alert(), sent.length], [null, 1]);
   });
 
-  test(`${language}: one is removed after a question, one somebody wrote on is not`, async () => {
-    list = [{ address: 1_000_002, text: "Unan.", translations: {}, page: null, removable: true }, { address: 1_000_001, text: "Daou.", translations: {}, page: null, removable: false }];
+  test(`${language}: one is removed after a question, then put back`, async () => {
+    const row = (address: number, text: string, contributed = false): EditSentence => ({ address, text, translations: { fr: `fr ${text}` }, page: "kentel 1", contributed });
+    list = [row(1, "Unan."), row(2, "Daou.", true)];
     await open("/teach/br-book", language);
-    assert.equal([...main().querySelectorAll("li")].filter((li) => li.textContent!.includes(s("kept"))).length, 1);
+    assert.ok(said().includes("fr Unan.") && said().includes("kentel 1"));
+    const rewrite = find(s("edit")) as HTMLAnchorElement;
+    assert.equal(rewrite.getAttribute("href"), "/translate/br/write?corpus=br-book&n=br-book.1&fix=1");
     await press(s("remove"));
     assert.ok(said().includes(s("removeConfirm")) && list.length === 2, "nothing before the answer");
     await press(s("remove"));
-    assert.deepEqual(list.map((x) => x.text), ["Daou."]);
-    assert.ok(!said().includes("Unan."));
+    assert.deepEqual([list.map((x) => x.text), asked.at(-1)!.word], [["Daou."], `Bearer ${ACCOUNT_METHODS.removeSentence}`]);
+    assert.ok(said().includes(s("removed", { text: "Unan." })) && !said().includes("fr Unan."));
+    await press(s("remove"));
+    assert.ok(said().includes(s("removeContributed")), "somebody wrote on this one");
+
+    await type(s("show"), "removed");
+    await wait();
+    assert.ok(said().includes("fr Unan.") && !said().includes("fr Daou."));
+    await press(s("putBack"));
+    assert.deepEqual([list.length, removed.length, asked.at(-1)!.word], [2, 0, `Bearer ${ACCOUNT_METHODS.putSentenceBack}`]);
+    assert.ok(said().includes(s("back", { text: "Unan." })) && said().includes(s("none")));
+  });
+
+  test(`${language}: searched, and read fifty at a time`, async () => {
+    list = Array.from({ length: 120 }, (_, i) => ({ address: i + 1, text: `Frazenn ${i + 1}.`, translations: {}, page: null, contributed: false }));
+    await open("/teach/br-book", language);
+    const rows = () => main().querySelectorAll("li").length;
+    assert.equal(rows(), 50);
+    await press(s("more"));
+    await press(s("more"));
+    assert.deepEqual([rows(), find(s("more"))], [120, undefined]);
+    await type(s("search"), "frazenn 12");
+    await wait(400);
+    assert.deepEqual([rows(), asked.filter((a) => a.path.endsWith("/edit")).length], [2, 5], "one question for the whole word");
   });
 
   test(`${language}: a stranger, and a visitor`, async () => {

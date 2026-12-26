@@ -1892,12 +1892,11 @@
 {"address":2205,"text":"Quelqu’un a changé cela pendant que vous écriviez. Copiez ce que vous voulez garder, fermez cette fenêtre et rouvrez-la pour partir de sa version.","from":"en","sourceHash":"c3d12335b3","state":"to-verify"}
 {"address":2206,"text":"Ce qu’est une lettre","from":"en","sourceHash":"528461e37d","state":"to-verify"}
 {"address":2207,"text":"Vos corpus","from":"en","sourceHash":"01df1f49c0","state":"to-verify"}
-{"address":2208,"text":"Ajouter des phrases","from":"en","sourceHash":"67f612b421","state":"to-verify"}
 {"address":2209,"text":"Voir le corpus","from":"en","sourceHash":"79c2f248f5","state":"to-verify"}
 {"address":2210,"text":"Vos corpus n’ont pas pu être chargés : {{message}}","from":"en","sourceHash":"38725ec11c","state":"to-verify"}
-{"address":2211,"text":"Ajouter des phrases","from":"en","sourceHash":"67f612b421","state":"to-verify"}
-{"address":2212,"text":"Connectez-vous pour ajouter des phrases à votre corpus.","from":"en","sourceHash":"7a714248fd","state":"to-verify"}
-{"address":2213,"text":"Seul le propriétaire d’un corpus peut y ajouter des phrases.","from":"en","sourceHash":"2763ad87bc","state":"to-verify"}
+{"address":2211,"text":"Phrases du corpus","from":"en","sourceHash":"2bf2cdec39","state":"to-verify"}
+{"address":2212,"text":"Connectez-vous pour modifier votre corpus.","from":"en","sourceHash":"46f3e860b5","state":"to-verify"}
+{"address":2213,"text":"Seul le propriétaire d’un corpus peut le modifier.","from":"en","sourceHash":"536b91ff0a","state":"to-verify"}
 {"address":2214,"text":"Phrase en {{language}}","from":"en","sourceHash":"acd81c1ef6","state":"to-verify"}
 {"address":2215,"text":"Langue de la traduction","from":"en","sourceHash":"4a96a5d1bb","state":"to-verify"}
 {"address":2216,"text":"Traduction en {{language}}","from":"en","sourceHash":"cd94dd7f41","state":"to-verify"}
@@ -1913,16 +1912,14 @@
 {"address":2226,"text":"Ce texte est trop long.","from":"en","sourceHash":"21dd6d4a40","state":"to-verify"}
 {"address":2227,"text":"Une phrase s’écrit sur une seule ligne.","from":"en","sourceHash":"9c6f894ccd","state":"to-verify"}
 {"address":2228,"text":"Ce texte a des caractères qui ne peuvent pas être affichés.","from":"en","sourceHash":"8f5faa5efc","state":"to-verify"}
-{"address":2229,"text":"Ajoutées ici","from":"en","sourceHash":"9851c5fac6","state":"to-verify"}
+{"address":2229,"text":"Phrases","from":"en","sourceHash":"9fce2e3ccc","state":"to-verify"}
 {"address":2230,"text":"{{n}} phrase.","from":"en","sourceHash":"db0ad1871a","state":"to-verify"}
 {"address":2231,"text":"{{n}} phrases.","from":"en","sourceHash":"12456df8b2","state":"to-verify"}
-{"address":2232,"text":"Les {{n}} dernières sont ci-dessous.","from":"en","sourceHash":"66a359bd03","state":"to-verify"}
 {"address":2233,"text":"Retirer","from":"en","sourceHash":"c3812fc4ac","state":"to-verify"}
 {"address":2234,"text":"Retirer « {{text}} »","from":"en","sourceHash":"6b7edc0a60","state":"to-verify"}
-{"address":2235,"text":"Retirer cette phrase et ses traductions du corpus ?","from":"en","sourceHash":"b330f5aeb5","state":"to-verify"}
-{"address":2236,"text":"Quelqu’un a écrit ou voté sur cette phrase : elle reste.","from":"en","sourceHash":"997a41bbce","state":"to-verify"}
-{"address":2237,"text":"Les phrases sont dans les exercices et dans Traduire dès que vous les ajoutez. Une nouvelle importation du corpus les laisse telles quelles.","from":"en","sourceHash":"1f10635927","state":"to-verify"}
-{"address":2238,"text":"À propos des corpus","from":"en","sourceHash":"8b949f22f3","state":"to-verify"}
+{"address":2235,"text":"Retirer cette phrase et ses traductions du corpus ? Vous pourrez la remettre plus tard.","from":"en","sourceHash":"fdaa9cd789","state":"to-verify"}
+{"address":2237,"text":"Une phrase ajoutée est aussitôt dans les exercices et dans Traduire ; une phrase retirée les quitte aussitôt. Importer de nouveau le corpus n’y change rien.","from":"en","sourceHash":"18ea381bc0","state":"to-verify"}
+{"address":2238,"text":"Afficher la suite","from":"en","sourceHash":"f5c9bd1314","state":"to-verify"}
 {"address":2242,"text":"{{n}} phrases.","from":"en","sourceHash":"12456df8b2","state":"to-verify"}
 {"address":2243,"text":"← {{page}}","from":"en","sourceHash":"dbbfb65654","state":"to-verify"}
 {"address":2244,"text":"Partager","from":"en","sourceHash":"29887a5ff9","state":"to-verify"}
@@ -1965,3 +1962,20 @@
 {"address":2291,"text":"Une session, c’est un navigateur, un jour donné, avec au moins un exercice fait. Ces sessions n’entrent dans aucun autre chiffre de cette page.","from":"en","sourceHash":"1a99555215","state":"to-verify"}
 {"address":2292,"text":"Sessions :","from":"en","sourceHash":"7bb2d21db6","state":"to-verify"}
 {"address":2293,"text":"Langues :","from":"en","sourceHash":"02fff3ed8d","state":"to-verify"}
+{"address":2294,"text":"Modifier les phrases","from":"en","sourceHash":"c2e28faf9e","state":"to-verify"}
+{"address":2295,"text":"Ajouter une phrase","from":"en","sourceHash":"b1c8272154","state":"to-verify"}
+{"address":2296,"text":"Rechercher","from":"en","sourceHash":"49c266baaa","state":"to-verify"}
+{"address":2297,"text":"Dans les phrases, les traductions affichées et les pages.","from":"en","sourceHash":"9308863703","state":"to-verify"}
+{"address":2298,"text":"Afficher","from":"en","sourceHash":"0df6f1cad3","state":"to-verify"}
+{"address":2299,"text":"Toutes les phrases","from":"en","sourceHash":"8b99308343","state":"to-verify"}
+{"address":2300,"text":"Ajoutées ici","from":"en","sourceHash":"9851c5fac6","state":"to-verify"}
+{"address":2301,"text":"Retirées","from":"en","sourceHash":"4118fb4fed","state":"to-verify"}
+{"address":2302,"text":"Aucune phrase ici.","from":"en","sourceHash":"5b6abd7ff6","state":"to-verify"}
+{"address":2303,"text":"Réécrire","from":"en","sourceHash":"272f25fe45","state":"to-verify"}
+{"address":2304,"text":"Réécrire « {{text}} »","from":"en","sourceHash":"dd0569b52d","state":"to-verify"}
+{"address":2305,"text":"Remettre","from":"en","sourceHash":"4a0ee41d77","state":"to-verify"}
+{"address":2306,"text":"Remettre « {{text}} »","from":"en","sourceHash":"40445d2d6d","state":"to-verify"}
+{"address":2307,"text":"Retirée : « {{text}} »","from":"en","sourceHash":"f6d1393b7e","state":"to-verify"}
+{"address":2308,"text":"Remise : « {{text}} »","from":"en","sourceHash":"483e662828","state":"to-verify"}
+{"address":2309,"text":"Quelqu’un a écrit ou voté sur cette phrase. La retirer quand même ? Rien de ce qui a été écrit n’est perdu, et vous pourrez la remettre plus tard.","from":"en","sourceHash":"02b78f0c27","state":"to-verify"}
+{"address":2310,"text":"À propos des corpus","from":"en","sourceHash":"8b949f22f3","state":"to-verify"}

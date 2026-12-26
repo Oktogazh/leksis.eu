@@ -111,15 +111,20 @@ la difficulté que les réponses lui ont donnée. Retirer une `difficulty` ne ch
 Une **édition** (un corpus dans une langue) permet de voir un corpus grandir langue par langue : la page du corpus
 montre, pour chaque langue, combien d’adresses sont traduites, à vérifier ou encore à traduire.
 
-## Ajouter des phrases dans l’application
+## Modifier un corpus dans l’application
 
-Le propriétaire d’un corpus peut y ajouter des phrases sans fichier : [Enseigner](/teach) montre ses corpus, chacun avec **Ajouter des
-phrases**. Une phrase, sa traduction si vous l’avez, la page d’où elle vient, puis Ajouter. Elle est aussitôt dans les exercices et dans
+Le propriétaire d’un corpus en voit toutes les phrases sans fichier : [Enseigner](/teach) montre ses corpus, chacun avec **Modifier les
+phrases**. Il peut y chercher, en ajouter, en réécrire ou en retirer.
+
+Pour en ajouter une, ouvrez **Ajouter une phrase** : la phrase, sa traduction si vous l’avez, la page d’où elle vient, puis Ajouter. Elle est aussitôt dans les exercices et dans
 [Traduire](/translate).
 
 - **Un import laisse ces phrases telles quelles.** Leurs adresses commencent à 1 000 001, qu’aucun fichier ne peut utiliser : les deux ne
   se rencontrent jamais. La page est gardée dans `label`.
-- **Une phrase ajoutée par erreur peut être retirée**, tant que personne d’autre n’a écrit ou voté sur elle.
-- Pour les mettre dans les fichiers, retirez-les d’abord de la page : sinon le corpus les a deux fois.
+- **Toute phrase peut être retirée**, celles des fichiers aussi. Elle quitte les exercices et [Traduire](/translate) dans toutes les langues, et
+  aucun import ne la ramène. Les leçons qui la citent continuent sans elle.
+- **Rien n’est effacé.** Choisissez « Retirées » dans la liste pour voir ces phrases et en remettre une, avec ses traductions et ce que des
+  personnes y ont écrit ou voté.
+- Pour mettre dans les fichiers des phrases ajoutées ici, retirez-les d’abord de la page : sinon le corpus les a deux fois.
 
 Les corpus qu’écrivent les leçons d’un cours n’y sont pas : leurs phrases se changent dans la leçon.

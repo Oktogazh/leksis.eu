@@ -181,13 +181,16 @@ export async function publishCourse(db: Database, c: CourseContent, ctx: Publish
   }
 }
 
-/** The addresses each corpus has in the language taught, for `checkCourse`; null when it does not exist. */
+/**
+ * The addresses each corpus has in the language taught, for `checkCourse`; null when it does not exist. Those its owner took out
+ * too (ADR-0041): a lesson that names one is still good, and plays the others.
+ */
 export async function practiceCorpora(db: Database, c: CourseContent): Promise<Map<string, Set<number> | null>> {
   const ids = [...new Set(c.lessons.flatMap((l) => (l.practice ? [l.practice.corpus] : [])))];
   const cursor = await db.query(aql`
     FOR id IN ${ids}
       LET rows = DOCUMENT("editions", CONCAT(id, ":", ${c.teaches})).rows
-      RETURN { id, exists: DOCUMENT("corpora", id) != null, addresses: ATTRIBUTES(rows || {}) }`);
+      RETURN { id, exists: DOCUMENT("corpora", id) != null, addresses: APPEND(ATTRIBUTES(rows || {}), ATTRIBUTES(DOCUMENT("corpora", id).removed || {})) }`);
   const found = (await cursor.all()) as { id: string; exists: boolean; addresses: string[] }[];
   const corpora = new Map(found.map((f) => [f.id, f.exists ? new Set(f.addresses.map(Number)) : null]));
   // The sentences of the lessons themselves: those there will be once this course is published.

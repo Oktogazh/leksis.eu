@@ -9,13 +9,16 @@ import { aql, type Database } from "arangojs";
 import {
   ACCOUNT_METHODS,
   CONTRIBUTIONS_LIMIT,
+  EDIT_VIEWS,
   isContributionLanguage,
   normalizeLanguageTag,
+  SEGMENT_MAX_GRAPHEMES,
   SENTENCE_FILTERS,
   type AccountMethod,
   type AddSentenceRequest,
   type AddSentenceResponse,
   type ContributionsResponse,
+  type EditView,
   type HideCommentRequest,
   type OwnCorporaResponse,
   JUDGE_ORDERS,
@@ -29,7 +32,7 @@ import {
 import { AccountError, type AccountVerifier } from "../account/verify";
 import { clientIp, Limiter } from "../learning/routes";
 import { logError } from "../log";
-import { AddedError, addedSentences, addSentence, ownCorpora, removeSentence } from "../corpus/added";
+import { AddedError, addSentence, editSentences, ownCorpora, putSentenceBack, removeSentence } from "../corpus/added";
 import { LearnError } from "../learning/service";
 import { getComments, hideComment } from "./comments";
 import { getJudge, getWork, getWrite, type JudgeQuery } from "./judge";
@@ -167,17 +170,27 @@ export function contributionRoutes(db: Database, accounts: AccountVerifier): Hon
 
   // What the owner of a corpus adds to it (ADR-0038).
   app.get("/own", async (c) => c.json({ corpora: await ownCorpora(db, await caller(c, ACCOUNT_METHODS.getOwnCorpora)) } satisfies OwnCorporaResponse));
-  app.get("/:corpus/added", async (c) => {
-    const { did, corpus } = await owned(c, ACCOUNT_METHODS.getAddedSentences);
-    return c.json(await addedSentences(db, did, corpus.key));
-  });
   app.post("/:corpus/added", small, async (c) => {
     const { did, corpus } = await owned(c, ACCOUNT_METHODS.addSentence);
     return c.json({ address: await addSentence(db, did, corpus, await body<AddSentenceRequest>(c)) } satisfies AddSentenceResponse, 201);
   });
-  app.delete("/:corpus/added/:address", async (c) => {
+  // Its sentences as its owner sees them, taken out and put back (ADR-0041).
+  app.get("/:corpus/edit", async (c) => {
+    const { did, corpus } = await owned(c, ACCOUNT_METHODS.editSentences);
+    const view = c.req.query("view") ?? "all";
+    if (!(EDIT_VIEWS as readonly string[]).includes(view)) throw new RouteError(400, `view: ${EDIT_VIEWS.join(", ")}`);
+    const search = c.req.query("q") ?? "";
+    if (search.length > SEGMENT_MAX_GRAPHEMES) throw new RouteError(400, "invalid q");
+    return c.json(await editSentences(db, did, corpus.key, { view: view as EditView, search, after: whole(c.req.query("after"), "after", 0, 0, Number.MAX_SAFE_INTEGER), help: languages(c) }));
+  });
+  app.delete("/:corpus/edit/:address", async (c) => {
     const { did, corpus } = await owned(c, ACCOUNT_METHODS.removeSentence);
     await removeSentence(db, did, corpus, whole(c.req.param("address"), "address", 0, 1, Number.MAX_SAFE_INTEGER));
+    return c.json({});
+  });
+  app.put("/:corpus/edit/:address", async (c) => {
+    const { did, corpus } = await owned(c, ACCOUNT_METHODS.putSentenceBack);
+    await putSentenceBack(db, did, corpus, whole(c.req.param("address"), "address", 0, 1, Number.MAX_SAFE_INTEGER));
     return c.json({});
   });
 

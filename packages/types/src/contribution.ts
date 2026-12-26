@@ -585,18 +585,27 @@ export interface AddSentenceRequest {
 export interface AddSentenceResponse {
   address: number;
 }
-export interface AddedSentence {
+/** What the owner of a corpus looks at: every sentence, those added in the app, those taken out (ADR-0041). */
+export const EDIT_VIEWS = ["all", "added", "removed"] as const;
+export type EditView = (typeof EDIT_VIEWS)[number];
+/** Sentences in one answer. */
+export const EDIT_LIMIT = 50;
+export interface EditSentence {
   address: number;
   text: string;
   page: string | null;
+  /** In the languages asked for, or in one the corpus has when it has none of them. */
   translations: Record<string, string>;
-  /** Nobody else wrote or voted on it: it can still be taken out. */
-  removable: boolean;
+  /** Somebody wrote or voted on it, in any language. */
+  contributed: boolean;
 }
-/** GET /corpora/:corpus/added, the last added first. */
-export interface AddedSentencesResponse {
+/**
+ * GET /corpora/:corpus/edit?view=&q=&after=&with=: in the order of the corpus, the last added or taken out first in the two
+ * other views. `after`: how many to skip.
+ */
+export interface EditSentencesResponse {
   corpus: OwnCorpus;
-  sentences: AddedSentence[];
-  /** Of all those added, not only the ones listed. */
+  sentences: EditSentence[];
+  /** Of all those found, not only the ones listed. */
   total: number;
 }

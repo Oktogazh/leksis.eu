@@ -68,7 +68,7 @@ export function TeachPage() {
   );
 }
 
-/** The corpora one brought in: sentences are added there (ADR-0038). Nothing is said to those who have none. */
+/** The corpora one brought in: their sentences are edited there (ADR-0038, ADR-0041). Nothing is said to those who have none. */
 function Corpora({ agent }: { agent: Agent }) {
   const { t } = useTranslation();
   const name = useLanguageName();
@@ -101,7 +101,7 @@ function Corpora({ agent }: { agent: Agent }) {
             <h3 className="break-words text-lg font-semibold text-content">{dataText(c.title)}</h3>
             <p className="text-sm text-content-muted">{name(c.sourceLanguage)}</p>
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <Link href={addSentencesPath(c.key)} className={PRIMARY}>{t("teach.addSentences")}<span className="sr-only"> {dataText(c.title)}</span></Link>
+              <Link href={addSentencesPath(c.key)} className={PRIMARY}>{t("teach.editSentences")}<span className="sr-only"> {dataText(c.title)}</span></Link>
               <Link href={corpusPath(c.key)} className={SECONDARY}>{t("teach.seeCorpus")}</Link>
             </div>
           </li>

@@ -113,13 +113,15 @@ export interface CorpusInfo {
   /** Of a private plugin: its owner alone writes there. */
   private: boolean;
   closures: { from: string; to: string | null }[];
+  /** Addresses its owner took out: nothing is worked out there until they are put back. */
+  removed: number[];
 }
 export async function corpusInfo(query: Query, corpus: string): Promise<CorpusInfo | null> {
   const [c] = await query<CorpusInfo>(aql`
     LET c = DOCUMENT("corpora", ${corpus}) FILTER c != null
     LET p = DOCUMENT("plugins", c.plugin)
     RETURN { key: c._key, owner: p.ownerDID, private: p.visibility == "private", version: c.version,
-      sourceLanguage: c.sourceLanguage, licence: c.licence, closures: c.closures || [] }`);
+      sourceLanguage: c.sourceLanguage, licence: c.licence, closures: c.closures || [], removed: ATTRIBUTES(c.removed || {})[* RETURN TO_NUMBER(CURRENT)] }`);
   return c ?? null;
 }
 export const isClosed = (c: Pick<CorpusInfo, "closures">, at = Date.now()): boolean =>
@@ -473,7 +475,7 @@ export async function settle(db: Database, query: Query, language: string, place
     const info = await corpusInfo(query, corpus);
     if (info) infos.set(corpus, info);
   }
-  const known = docs.filter((d) => infos.has(d.corpus));
+  const known = docs.filter((d) => infos.has(d.corpus) && !infos.get(d.corpus)!.removed.includes(d.address));
   if (!known.length) return;
   const sentences = await gather(query, known, infos);
 
@@ -503,7 +505,8 @@ export async function settle(db: Database, query: Query, language: string, place
 /** Start or keep the document of a sentence, then work it out again. Nothing to do in a language the corpus does not have. */
 export async function settleOne(db: Database, query: Query, place: Place): Promise<void> {
   const [there] = await query<1>(aql`FOR e IN editions FILTER e._key == ${editionKey(place.corpus, place.language)} RETURN 1`);
-  if (!there) return;
+  // Taken out of the corpus: its records wait, and count again when it is put back.
+  if (!there || (await corpusInfo(query, place.corpus))?.removed.includes(place.address)) return;
   await openSentence(query, place);
   await settle(db, query, place.language, [place]);
 }

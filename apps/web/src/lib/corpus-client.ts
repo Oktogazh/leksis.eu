@@ -3,7 +3,7 @@
 import type { Agent } from "@atproto/api";
 import {
   ACCOUNT_METHODS, CONTRIBUTIONS_LIMIT,
-  type AddedSentencesResponse, type AddSentenceRequest, type AddSentenceResponse, type OwnCorporaResponse, type CommentsResponse, type JudgeOrder, type JudgeResponse, type SentenceLanguagesResponse, type WorkResponse, type WriteResponse, type WrittenResponse, type ContributionsResponse, type ContributionStatus, type SentenceFilter, type SentenceResponse, type SentencesResponse, type SettleRequest,
+  type EditSentencesResponse, type EditView, type AddSentenceRequest, type AddSentenceResponse, type OwnCorporaResponse, type CommentsResponse, type JudgeOrder, type JudgeResponse, type SentenceLanguagesResponse, type WorkResponse, type WriteResponse, type WrittenResponse, type ContributionsResponse, type ContributionStatus, type SentenceFilter, type SentenceResponse, type SentencesResponse, type SettleRequest,
 } from "@leksis/types";
 import { asAccount } from "./account";
 import { HttpError, raw } from "./learn-client";
@@ -95,6 +95,13 @@ export const setCommentHidden = (agent: Agent, corpus: string, uri: string, hidd
 
 const addedPath = (corpus: string) => `/corpora/${encodeURIComponent(corpus)}/added`;
 export const fetchOwnCorpora = (agent: Agent): Promise<OwnCorporaResponse> => asAccount(agent, ACCOUNT_METHODS.getOwnCorpora, "GET", "/corpora/own");
-export const fetchAdded = (agent: Agent, corpus: string): Promise<AddedSentencesResponse> => asAccount(agent, ACCOUNT_METHODS.getAddedSentences, "GET", addedPath(corpus));
 export const addSentence = (agent: Agent, corpus: string, sentence: AddSentenceRequest): Promise<AddSentenceResponse> => asAccount(agent, ACCOUNT_METHODS.addSentence, "POST", addedPath(corpus), sentence);
-export const removeAdded = (agent: Agent, corpus: string, address: number): Promise<object> => asAccount(agent, ACCOUNT_METHODS.removeSentence, "DELETE", `${addedPath(corpus)}/${address}`);
+
+// ---- the sentences of a corpus of one's own, taken out and put back (ADR-0041)
+
+const editPath = (corpus: string) => `/corpora/${encodeURIComponent(corpus)}/edit`;
+/** `languages`: those to read the translations in. */
+export const fetchEditSentences = (agent: Agent, corpus: string, { view, search, after, languages }: { view: EditView; search: string; after: number; languages: string[] }): Promise<EditSentencesResponse> =>
+  asAccount(agent, ACCOUNT_METHODS.editSentences, "GET", `${editPath(corpus)}?${new URLSearchParams({ view, after: String(after), ...(search && { q: search }), ...(languages.length && { with: languages.join(",") }) })}`);
+export const removeSentence = (agent: Agent, corpus: string, address: number): Promise<object> => asAccount(agent, ACCOUNT_METHODS.removeSentence, "DELETE", `${editPath(corpus)}/${address}`);
+export const putSentenceBack = (agent: Agent, corpus: string, address: number): Promise<object> => asAccount(agent, ACCOUNT_METHODS.putSentenceBack, "PUT", `${editPath(corpus)}/${address}`);
