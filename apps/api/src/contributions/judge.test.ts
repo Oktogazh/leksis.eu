@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Database } from "arangojs";
 import type { AccountVerifier } from "../account/verify";
-import { chooseToJudge, goFirst, MOST_RATED, rateSome, sentenceDifficulty, type ToJudge } from "./judge";
+import { chooseToJudge, drawNeed, goFirst, MOST_RATED, needOf, rateSome, sentenceDifficulty, type Need, type ToJudge } from "./judge";
 import { contributionRoutes } from "./routes";
 
 const at = (address: number, difficulty: number | null): ToJudge => ({ corpus: "c", address, difficulty });
@@ -39,6 +39,21 @@ test("without a near one: of unknown difficulty first, else the nearest", () => 
   assert.ok(draws(far, 100).get(2)! > 3200);
   assert.ok(draws([at(1, 2000), at(2, 1900)], 100).size === 2);
   assert.equal(chooseToJudge([], 100, "mixed"), null);
+});
+
+test("what a vote is worth: close versions come most, one that was checked still comes", () => {
+  assert.deepEqual(
+    [needOf({ state: "translated" }, 0), needOf({ state: "to-verify" }, 3), needOf({ state: "translated" }, 3.1), needOf({ state: "to-verify" }, undefined), needOf({ state: "translated" }, undefined)],
+    ["close", "close", "several", "unchecked", "checked"],
+  );
+  const shares = (there: Need[]) => {
+    const got = new Map<string, number>();
+    for (let i = 0; i < 1500; i++) { const n = drawNeed(new Set(there), () => (i + 0.5) / 1500)!; got.set(n, (got.get(n) ?? 0) + 1); }
+    return there.map((n) => got.get(n));
+  };
+  assert.deepEqual(shares(["close", "several", "unchecked", "checked"]), [800, 400, 200, 100]);
+  assert.deepEqual(shares(["unchecked", "checked"]), [1000, 500], "only those there are");
+  assert.equal(drawNeed(new Set()), null);
 });
 
 test("the corpora that go first, as long as they have something left", () => {

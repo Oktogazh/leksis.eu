@@ -8,6 +8,9 @@
 // Votes go the same way. Theirs is one record for each version, written over or deleted when
 // the person changes their mind (`voteKey`): only the last word on each is kept to be sent.
 //
+// Every text saved is one more version, beside the others of the same person (ADR-0044). To take one
+// out is to delete its record: that waits in line with the votes.
+//
 // Logged out, texts and votes wait here without an owner. They are taken by the account that logs in from the
 // page where people translate; to an account that logged in from elsewhere they are only proposed,
 // since publishing them puts a name on them.
@@ -40,7 +43,7 @@ export interface Sent {
   reason?: string;
 }
 
-/** A vote, or its withdrawal, on its way. */
+/** A vote, its withdrawal, or the withdrawal of a text, on its way. */
 export interface SentVote {
   id: string;
   did: string | null;
@@ -49,6 +52,8 @@ export interface SentVote {
   /** The vote; the one taken back when `remove`. */
   record: LeksisVoteRecord;
   remove?: true;
+  /** With `remove`: `key` is that of a text, which `record` quotes. */
+  written?: true;
   state: Sent["state"];
   reason?: string;
   /** What the PDS answered: the API may still know the vote it replaces. */
@@ -133,6 +138,8 @@ const placeOfRecord = (r: LeksisSegmentRecord | LeksisVoteRecord): string => pla
 /** The person's own text of a sentence, when what the API serves may not have it yet. */
 export interface OwnText {
   text: string;
+  /** The key of its record. */
+  id: string;
   state: Sent["state"] | "indexed";
   /** Once indexed: `waiting` means that another text has a higher score. */
   version?: SentenceVersion["status"];
@@ -160,7 +167,7 @@ let session: { agent: Agent; did: string } | null = null;
 let ask: ((uris: string[]) => Promise<ContributionStatus[]>) | null = null;
 let obstacle: Obstacle = null;
 /** Own texts the API has, or that were refused: what was fetched before does not show them. */
-const settled = new Map<string, OwnText>();
+const settled = new Map<string, OwnText[]>();
 
 export function translations(): TranslationsView {
   if (view) return view;
@@ -182,13 +189,16 @@ export function onTranslationsChange(f: () => void): () => void {
   return () => listeners.delete(f);
 }
 
-export function ownText(corpus: string, language: string, address: number): OwnText | null {
+/** The first one written comes first. */
+export function ownTexts(corpus: string, language: string, address: number): OwnText[] {
   const place = placeOf(corpus, language, address);
   const did = session?.did ?? null;
-  const last = translations().outbox.filter((x) => placeOfRecord(x.record) === place && (did === null || x.did === null || x.did === did)).at(-1);
-  // One that was not accepted is shown apart, with its reason: the sentence keeps the text it had.
-  return last && last.state !== "refused" && last.state !== "failed" ? { text: last.record.text, state: last.state } : (settled.get(place) ?? null);
+  // One that was not accepted is shown apart, with its reason.
+  const going = translations().outbox.filter((x) => placeOfRecord(x.record) === place && (did === null || x.did === null || x.did === did) && x.state !== "refused" && x.state !== "failed");
+  return [...(settled.get(place) ?? []), ...going.map((x) => ({ text: x.record.text, id: x.id, state: x.state }))];
 }
+/** The last one. */
+export const ownText = (corpus: string, language: string, address: number): OwnText | null => ownTexts(corpus, language, address).at(-1) ?? null;
 
 /** The person's votes on a sentence that the API may not have yet, the last one last. */
 export function ownVotes(corpus: string, language: string, address: number): SentVote[] {
@@ -285,7 +295,7 @@ export function newRecordKey(): string {
   return encode(lastTid, 11) + encode(Math.floor(Math.random() * 1024), 2);
 }
 
-/** Save a text: it is kept here at once, and written on the PDS behind. `licence`: what the person was told; undefined when it was not known. */
+/** Save a text, one more version of the sentence: it is kept here at once, and written on the PDS behind. `licence`: what the person was told; undefined when it was not known. */
 export function saveTranslation(record: LeksisSegmentRecord, first: boolean, licence: string | null | undefined): void {
   const place = placeOfRecord(record);
   const did = session?.did ?? null;
@@ -294,13 +304,31 @@ export function saveTranslation(record: LeksisSegmentRecord, first: boolean, lic
     if (licence !== undefined && !s.told.includes(licence ?? "")) s.told.push(licence ?? "");
     // What was refused is replaced by the new try.
     s.outbox = s.outbox.filter((x) => !(placeOfRecord(x.record) === place && x.did === did && (x.state === "failed" || x.state === "refused")));
-    const last = s.outbox.filter((x) => placeOfRecord(x.record) === place && x.did === did).at(-1);
-    if (last?.record.text === record.text) return;
-    // Nobody can have seen it yet: corrected on the spot, without a second record.
-    if (last?.state === "waiting" && !last.tried) last.record = { ...last.record, text: record.text, createdAt: record.createdAt };
-    else s.outbox.push({ id: newRecordKey(), did, record, first, state: "waiting" });
+    if (s.outbox.some((x) => placeOfRecord(x.record) === place && x.did === did && x.record.text === record.text)) return;
+    s.outbox.push({ id: newRecordKey(), did, record, first, state: "waiting" });
   });
-  settled.delete(place);
+  void send();
+}
+
+/**
+ * Take one's own version out: its records are deleted from the account, and Leksis forgets the text. `known`: the keys of those the API
+ * knows; those on their way are found here. `about` quotes the text.
+ */
+export function withdrawText(about: LeksisVoteRecord, known: readonly string[]): void {
+  const place = placeOfRecord(about);
+  const did = session?.did ?? null;
+  const here = (settled.get(place) ?? []).filter((x) => x.text === about.text).map((x) => x.id);
+  settled.set(place, (settled.get(place) ?? []).filter((x) => x.text !== about.text));
+  update((s) => {
+    const going = s.outbox.filter((x) => placeOfRecord(x.record) === place && x.did === did && x.record.text === about.text);
+    s.outbox = s.outbox.filter((x) => !going.includes(x));
+    // One that never left has no record to delete.
+    const keys = new Set([...known, ...here, ...going.filter((x) => x.state !== "waiting" || x.tried).map((x) => x.id)]);
+    s.votes = [
+      ...s.votes.filter((x) => !keys.has(x.key)),
+      ...[...keys].map((key): SentVote => ({ id: newRecordKey(), did, key, record: about, remove: true, written: true, state: "waiting", at: Date.now() })),
+    ];
+  });
   void send();
 }
 
@@ -441,13 +469,13 @@ async function sendAll(): Promise<void> {
     const next = text ?? said;
     if (!current || !next) return;
     const note = (change: Partial<Sent & SentVote>) => update((s) => void Object.assign([...s.outbox, ...s.votes].find((x) => x.id === next.id) ?? {}, change));
-    // Known to be offline: it is not even tried, and can still be corrected on the spot.
+    // Known to be offline: it is not even tried.
     if (navigator.onLine === false) return later("offline");
     if (text) note({ tried: true });
     let cid: string | undefined;
     try {
       const { repo } = current.agent.com.atproto;
-      if (said?.remove) await repo.deleteRecord({ repo: current.did, collection: LEKSIS_VOTE_COLLECTION, rkey: said.key });
+      if (said?.remove) await repo.deleteRecord({ repo: current.did, collection: said.written ? LEKSIS_SEGMENT_COLLECTION : LEKSIS_VOTE_COLLECTION, rkey: said.key });
       else if (said) cid = (await repo.putRecord({ repo: current.did, collection: LEKSIS_VOTE_COLLECTION, rkey: said.key, record: { ...said.record } })).data.cid;
       else await repo.putRecord({ repo: current.did, collection: LEKSIS_SEGMENT_COLLECTION, rkey: next.id, record: { ...next.record } });
     } catch (err) {
@@ -495,7 +523,7 @@ function heard(x: SentVote, f: ContributionStatus | undefined): boolean {
 
 async function askNow(): Promise<void> {
   const uriOf = (x: Sent) => `at://${x.did}/${LEKSIS_SEGMENT_COLLECTION}/${x.id}`;
-  const uriOfVote = (x: SentVote) => `at://${x.did}/${LEKSIS_VOTE_COLLECTION}/${x.key}`;
+  const uriOfVote = (x: SentVote) => `at://${x.did}/${x.written ? LEKSIS_SEGMENT_COLLECTION : LEKSIS_VOTE_COLLECTION}/${x.key}`;
   const isWritten = (x: Pick<Sent, "state">) => x.state === "written";
   const { outbox, votes } = read();
   const written = [...outbox.filter(isWritten).map(uriOf), ...votes.filter(isWritten).map(uriOfVote)].slice(0, 50);
@@ -513,7 +541,7 @@ async function askNow(): Promise<void> {
         }
         // Known by the API, or deleted by its author.
         const place = placeOfRecord(x.record);
-        if (f.state === "indexed") settled.set(place, { text: x.record.text, state: "indexed", ...(f.version && { version: f.version }) });
+        if (f.state === "indexed") settled.set(place, [...(settled.get(place) ?? []), { text: x.record.text, id: x.id, state: "indexed", ...(f.version && { version: f.version }) }]);
         return false;
       });
       s.votes = s.votes.filter((x) => {

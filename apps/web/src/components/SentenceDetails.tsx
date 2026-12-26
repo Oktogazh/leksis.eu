@@ -58,7 +58,7 @@ export function SentenceDetails({ corpus, language, row, sentence, scope }: { co
               .sort((a, b) => (a?.address ?? row.address) - (b?.address ?? row.address))
               .map((n) => {
                 if (!n) return <li key="here" className="border-l-2 border-primary pl-3 text-sm font-medium text-content" lang={row.source.language} dir={textDirection(row.source.language)}>{row.source.text}</li>;
-                const text = ownText(corpus, language, n.address)?.text ?? n.text;
+                const text = n.text ?? ownText(corpus, language, n.address)?.text;
                 return (
                   <li key={n.address} className="border-l-2 pl-3 text-sm">
                     <p lang={n.source.language} dir={textDirection(n.source.language)} className="text-content-muted">{n.source.text}</p>

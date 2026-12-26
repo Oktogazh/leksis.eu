@@ -2,8 +2,12 @@
 
 Anyone with an account can vote **for** or **against** each version of a sentence, on as many versions as
 they like. Writing a version is already a vote for it. The **score** of a version is the sum of the votes
-for it, less the votes against it. The version with the highest score is shown, and used in exercises. A
-version below 0 is neither shown nor used, but it is kept, and later votes can bring it back.
+for it, less the votes against it. The version with the highest score is shown, and used in exercises. Between equals, the
+older one is shown: being the last one written gives no advantage.
+
+Every version is an option, whoever wrote it, however many the same person wrote, and whatever its score. It leaves only when
+[its author removes it](/docs/translating). When even the best one is below 0, it is still shown and judged, but no exercise uses the sentence in that
+language.
 
 A vote weighs more when its author has shown a higher level in that language, in exercises:
 

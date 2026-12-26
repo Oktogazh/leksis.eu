@@ -27,7 +27,7 @@ import { COMMENTS_PER_WINDOW } from "./comments";
 import { ingestContribution, ingestContributionEvent, LANGUAGES_PER_DAY, RECORDS_PER_SENTENCE, type ContributionEvent } from "./ingest";
 import { rebuildAccount } from "./rebuild";
 import { contributionRoutes } from "./routes";
-import { settleCorpus } from "./settle";
+import { settleCorpus, sweepWithdrawn } from "./settle";
 import type { Uploaders } from "../corpus/uploaders";
 
 const did = (c: string) => `did:plc:${c.repeat(24)}`;
@@ -239,17 +239,38 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
     assert.equal(kept.record, undefined, "nothing of a deleted record is kept");
   });
 
-  await t.test("replacing one's own text: at once; the exercises of the old one are left aside", async () => {
-    await write(ANA, "gv", "Shey ushtey.", en[1]);
-    const item = (await (await db.query(aql`FOR s IN segments FILTER s.text == "Shey ushtey." RETURN s._key`)).next()) as string;
-    await service.createExercise({ kind: "segment", key: item }, [{ kind: "word-part", start: 1, end: 3 }]);
-    const mine = await write(ANA, "gv", "Daa voddey.", en[1], "Shey ushtey.");
+  await t.test("two versions by one person are two options; deleting a record takes its text, links and gaps out, and leaves the rounds", async () => {
+    const a = await write(ANA, "gv", "Shey ushtey.", en[1]);
+    const keyOf = async (x: string) => (await (await db.query(aql`FOR s IN segments FILTER s.text == ${x} RETURN s._key`)).next()) as string | undefined;
+    const old = (await keyOf("Shey ushtey."))!;
+    const { exercise } = { exercise: `s:${old}` };
+    await service.createExercise({ kind: "segment", key: old }, [{ kind: "word-part", start: 1, end: 3 }]);
+    await db.query(aql`INSERT { _key: "round", exercise: ${exercise}, learner: ${learner._key}, language: "gv" } INTO attempts`);
+    const b = await write(ANA, "gv", "Daa voddey.", en[1], "Shey ushtey.");
+    const both = await sentence("gv", 2);
+    assert.deepEqual([both.disputed, both.versions.map((v) => [v.text, v.status])], [true, [["Shey ushtey.", "current"], ["Daa voddey.", "waiting"]]], "the last one is not the best for being the last");
+    const yes = await vote(BOB, "gv", "Daa voddey.", en[1]);
     assert.equal(await text("gv", 2), "Daa voddey.");
     for (let i = 0; i < 12; i++) assert.notEqual((await service.next(learner, "gv", "en"))!.item.text, "Shey ushtey.");
-    const drawn = await service.item({ kind: "segment", key: (await (await db.query(aql`FOR s IN segments FILTER s.text == "Daa voddey." RETURN s._key`)).next()) as string });
-    assert.equal(await db.collection("exercises").document(`s:${drawn.key}`, { graceful: true }), null, "ratings start afresh");
-    await remove(mine);
-    assert.equal(await text("gv", 2), "Shey ushtey.");
+    // Somebody else holds the same text: it stays, as theirs.
+    const same = await write(CAT, "gv", "Shey ushtey.", en[1]);
+    await remove(a);
+    const [kept] = await (await db.query(aql`FOR s IN segments FILTER s._key == ${old} RETURN [s.author, s.origin.record]`)).all();
+    assert.deepEqual([kept, !!(await db.collection("exercises").document(exercise, { graceful: true }))], [[CAT, same], true]);
+    await remove(same);
+    const links = async (key: string) => (await (await db.query(aql`RETURN LENGTH(FOR e IN translations FILTER ${`segments/${key}`} IN [e._from, e._to] RETURN 1)`)).next()) as number;
+    assert.deepEqual([await keyOf("Shey ushtey."), await links(old), await db.collection("exercises").document(exercise, { graceful: true })], [undefined, 0, null]);
+    assert.ok(await db.collection("attempts").document("round"), "what was played stays");
+    await db.collection("attempts").remove("round");
+    assert.deepEqual((await sentence("gv", 2)).versions.map((v) => v.text), ["Daa voddey."]);
+    // One left from before deletions did this.
+    const [left] = await (await db.query(aql`FOR s IN segments FILTER s.text == "Daa voddey." RETURN s`)).all();
+    await db.collection("segments").save({ ...left, _id: undefined, _rev: undefined, _key: "leftover", text: "Left.", current: false, origin: { ...left.origin, address: 3 } });
+    assert.equal(await sweepWithdrawn(db), 1);
+    assert.deepEqual([await sweepWithdrawn(db), await keyOf("Left.")], [0, undefined]);
+    for (const u of [b, yes]) await remove(u);
+    assert.deepEqual([await text("gv", 2), await keyOf("Daa voddey.")], [null, undefined]);
+    await write(ANA, "gv", "Shey ushtey.", en[1]);
   });
 
   await t.test("a better source text leaves its translations as they are: its versions share one meaning", async () => {
@@ -302,15 +323,27 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
     files.lines.set("en", files.lines.get("en")!.map((l) => (l.address === 4 ? { ...l, state: "to-verify" as const } : l)));
     await load(files);
     const work = async () => (await get<WorkResponse>("/corpora/work?language=en")).corpora.find((c) => c.corpus === "inv")!;
-    assert.deepEqual([(await work()).toWrite, (await work()).toJudge], [0, 1]);
-    assert.deepEqual((await get<JudgeResponse>(`/corpora/judge?language=en&corpus=inv&voter=${ANA}`)).next, { corpus: "inv", address: 4 });
+    assert.deepEqual([(await work()).toWrite, (await work()).toJudge], [0, 4], "a corpus with every text is all to judge");
+    const given = new Map<number, number>();
+    for (let i = 0; i < 300; i++) { const { address } = (await get<JudgeResponse>(`/corpora/judge?language=en&corpus=inv&voter=${ANA}`)).next!; given.set(address, (given.get(address) ?? 0) + 1); }
+    assert.ok(given.size === 4 && given.get(4)! > 130, `the one nobody checked comes most, the others too: ${[...given]}`);
     assert.deepEqual((await edition("en")).counts, { translated: 3, toVerify: 1, toTranslate: 0 });
     assert.deepEqual((await get<SentencesResponse>("/corpora/inv/sentences?language=en&filter=to-verify")).sentences.map((s) => s.address), [4]);
     const yes = await vote(ANA, "en", "Four dogs.", en[3]);
-    assert.deepEqual([(await sentence("en", 4)).state, (await work()).toJudge], ["translated", 0]);
+    const mine = async () => (await get<WorkResponse>(`/corpora/work?language=en&voter=${ANA}`)).corpora.find((c) => c.corpus === "inv")!.toJudge;
+    assert.deepEqual([(await sentence("en", 4)).state, (await work()).toJudge, await mine()], ["translated", 4, 3], "judged: not given to her again");
+    // Nothing is missing: Write gives sentences to say better, first the one nobody checked.
+    const better = async (more: string) => (await get<WriteResponse>(`/corpora/write?language=en&corpus=inv${more}`));
     await remove(yes);
+    const again = await better("&limit=1");
+    assert.deepEqual([again.left, again.next.map((x) => [x.address, x.text])], [0, [[4, "Four dogs."]]]);
+    const hers = await write(ANA, "en", "Four dogs!", en[3], "Four dogs.");
+    assert.deepEqual((await better(`&limit=10&order=text&voter=${ANA}`)).next.map((x) => x.address), [1, 2, 3], "not one she wrote");
+    assert.equal(await mine(), 3);
+    const his = await write(BOB, "en", "Dogs, four.", en[3], "Four dogs.");
+    assert.equal(await mine(), 4, "another version since: it comes back");
+    for (const u of [hers, his]) await remove(u);
     await load(invented());
-    assert.equal((await work()).toJudge, 0);
   });
 
   await t.test("imports leave what people wrote, and bring their own new texts beside it", async () => {
@@ -433,11 +466,11 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
     assert.deepEqual(await scores(), [["A.", 10.7]]);
     await remove(c);
 
-    // Against, enough of it: not shown, not played, not counted, but kept; and it can come back.
+    // Against, enough of it: still there to judge, and not played as long as nothing better is.
     const against = await vote(BOB, "gv", "A.", R, "against");
     let s = await sentence("gv", 4, `&voter=${BOB}`);
-    assert.deepEqual([s.text, s.state, s.versions.map((v) => [v.text, v.score, v.status]), s.votes.map((v) => v.vote)], [null, "to-translate", [["A.", -89.3, "set-aside"]], ["against"]]);
-    assert.equal((await edition("gv")).rows["4"], undefined);
+    assert.deepEqual([s.text, s.state, s.versions.map((v) => [v.text, v.score, v.status]), s.votes.map((v) => v.vote)], ["A.", "to-verify", [["A.", -89.3, "current"]], ["against"]]);
+    assert.equal((await edition("gv")).rows["4"]!.rejected, true);
     assert.equal((await (await db.query(aql`FOR x IN segments FILTER x.language == "gv" AND x.text == "A." RETURN x.current`)).next()), false);
     const rating = async () => (await (await db.query(aql`FOR l IN learners FILTER l.did == ${ANA} RETURN l.languages.gv.rating`)).next()) as unknown;
     const before = await rating();
@@ -449,7 +482,7 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
     await level(BOB, "en", 800);
     const no = await vote(BOB, "en", "Four dogs.", R, "against");
     s = await sentence("en", 4);
-    assert.deepEqual([s.text, s.state, s.versions[0]!.status], ["Four dogs.", "to-verify", "set-aside"]);
+    assert.deepEqual([s.text, s.state, s.versions[0]!.status], ["Four dogs.", "to-verify", "current"]);
     assert.equal((await edition("en")).rows["4"]!.rejected, true);
     const drawn = new Set<string>();
     for (let i = 0; i < 25; i++) drawn.add((await service.next(learner, "en", "fr"))!.item.text);
@@ -484,7 +517,7 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
     assert.deepEqual([after.toWrite, after.toJudge], [before.toWrite - 1, before.toJudge + 1]);
     assert.equal((await judge(`&voter=${ANA}&corpus=inv&order=text&after=inv.3`)).next, null, "not one's own");
     const seen = new Set<number>();
-    for (let i = 0; i < 40; i++) seen.add((await judge(`&voter=${CAT}`)).next!.address);
+    for (let i = 0; i < 60; i++) seen.add((await judge(`&voter=${CAT}`)).next!.address);
     assert.ok(seen.has(4));
     const first = await judge(`&voter=${CAT}&corpus=inv&order=text&after=inv.3&level=400`);
     // ANA is the only one to have judged it: its difficulty is her level, and is not told.
@@ -497,7 +530,7 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
     const has = (await get<SentenceLanguagesResponse>("/corpora/inv/sentences/4/languages?language=cy")).languages;
     assert.deepEqual(new Map(has.map((l) => [l.language, l.text])).get("gv"), "Kiare.");
     assert.ok(!has.some((l) => l.language === "cy"));
-    assert.deepEqual(all.next[3], { corpus: "inv", address: 4, label: "x 4", licence: null, sourceLanguage: "en", texts: [{ language: "gv", text: "Kiare." }, { language: "fr", text: "Quatre chiens." }], languages: has.length });
+    assert.deepEqual(all.next[3], { corpus: "inv", address: 4, label: "x 4", licence: null, sourceLanguage: "en", texts: [{ language: "gv", text: "Kiare." }, { language: "fr", text: "Quatre chiens." }], languages: has.length, text: null });
     assert.deepEqual(all.next[1]!.texts.map((x) => x.language).at(-1), "fr");
     assert.deepEqual((await toWrite("&corpus=inv&order=text&with=de&limit=1")).next[0]!.texts, [{ language: "en", text: "One dog." }]);
     assert.equal((await sentence("cy", 4)).languages, has.length);
@@ -532,10 +565,10 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
     const his1 = async (more: string) => (await get<WrittenResponse>(`/corpora/written?author=${BOB}&language=gv${more}`)).texts;
     assert.deepEqual([his!.source, (await his1("&with=cy,gv,fr,en"))[0]!.source], [{ language: "en", text: "Four dogs." }, { language: "fr", text: "Quatre chiens." }]);
     assert.deepEqual([(await his1("&corpus=inv"))[0]!.text, (await his1("&corpus=leksis-interface")).length], ["Kiare moddee vooar.", 0]);
-    // Below 0 with nothing else to show: said by its status, not by another text.
+    // Below 0 with nothing else to show: still the one shown.
     await remove(a);
     const down = await vote(ANA, "gv", "Kiare moddee vooar.", en[3], "against");
-    assert.deepEqual([(await his1(""))[0]!.version, (await his1(""))[0]!.shown], [{ status: "set-aside", score: -77.8 }, null]);
+    assert.deepEqual([(await his1(""))[0]!.version, (await his1(""))[0]!.shown], [{ status: "current", score: -77.8 }, null]);
     await remove(down);
     for (const path of ["/corpora/work", "/corpora/judge?language=gv&order=x", "/corpora/judge?language=gv&level=x", "/corpora/judge?language=gv&order=text&after=3", "/corpora/write?language=gv&limit=11", "/corpora/written", `/corpora/written?author=${ANA}&corpus=X`, "/corpora/work?language=gv&voter=me"]) assert.equal((await app.request(path)).status, 400, path);
     for (const u of [a, b, v]) await remove(u);

@@ -146,7 +146,7 @@ export async function nextToWrite(a: Asked): Promise<Place | null> {
   for (let i = 0; i < 2 && !ahead(a).length; i++) await fill(a, line);
   const [next] = ahead(a);
   if (!next) return null;
-  noteSentence(a.language, { text: null, closed: false, owner: null, ...knownSentence(a.language, next), ...next, readWith: a.help.join() });
+  noteSentence(a.language, { closed: false, owner: null, ...knownSentence(a.language, next), ...next, readWith: a.help.join() });
   return { corpus: next.corpus, address: next.address };
 }
 

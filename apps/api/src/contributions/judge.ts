@@ -1,24 +1,22 @@
-// What is left to do in a language, and which sentence is given to somebody who judges (ADR-0027 §6) or
-// writes (ADR-0029).
+// What there is to do in a language, and which sentence is given to somebody who judges or writes (ADR-0044 §2 and §3).
 //
-// To judge: a text nobody has checked, or a sentence with several versions, unless this account has
-// said something about each of them.
+// To judge: every sentence with a text, until this account has said something about it: a vote on a version, or a
+// version of its own. It comes back once somebody writes another version. No corpus is ever finished for good.
+//
+// To write: every sentence without a text; when there is none, those that have one, to say better.
+//
+// The page of the docs that says all of this is `choosing-sentences.md`: a change here is a change there.
 
 import { aql, type Database } from "arangojs";
 import {
-  neededIn, openVersions,
-  type EditionRow, type JudgeOrder, type JudgeResponse, type SentenceVersion, type ToWrite, type WorkResponse, type WriteResponse,
+  CHOICE, neededIn, openVersions,
+  LEKSIS_SEGMENT_COLLECTION, type EditionRow, type JudgeOrder, type JudgeResponse, type SentenceVersion, type ToWrite, type WorkResponse, type WriteResponse,
 } from "@leksis/types";
 import { editionKey } from "../corpus/keys";
 import { textsElsewhere } from "./read";
 import { corpusSentences, direct, isClosed, sentenceKey, type CorpusInfo, type SourceSentence } from "./settle";
 
-/** A sentence is near somebody's level within this many points. */
-const NEAR = 200;
-/** The one given is drawn among this many of the nearest, so that two people do not get the same. */
-const AMONG = 10;
-/** One in this many is drawn from anywhere: a first voter does not decide for good who sees a sentence. */
-const ANYWHERE = 5;
+const { near: NEAR, among: AMONG, anywhere: ANYWHERE, close: CLOSE, odds: ODDS } = CHOICE;
 /** Sentences are rated by this many at a time, until enough are near… */
 const BATCH = 300;
 /** …and never more than this many for one call. */
@@ -52,12 +50,33 @@ export function chooseToJudge<T extends ToJudge>(list: readonly T[], level: numb
   const far = (x: ToJudge) => (x.difficulty === null || level === null ? null : Math.abs(x.difficulty - level));
   if (order === "text") return list.find((x) => (far(x) ?? 0) <= NEAR) ?? list[0] ?? null;
   if (level === null || rng() < 1 / ANYWHERE) return any(all);
+  return nearest(list, level, rng);
+}
+
+/** One among those nearest to a level. */
+function nearest<T extends ToJudge>(list: readonly T[], level: number, rng: () => number): T | null {
+  const any = (from: readonly T[]) => from[Math.floor(rng() * from.length)] ?? null;
+  const far = (x: ToJudge) => (x.difficulty === null ? null : Math.abs(x.difficulty - level));
   const known = list.filter((x) => far(x) !== null).sort((a, b) => far(a)! - far(b)!);
   const near = known.filter((x) => far(x)! <= NEAR);
   if (near.length) return any(near.slice(0, AMONG));
   // Better a sentence nobody has rated than one known to be far.
   const unknown = list.filter((x) => x.difficulty === null);
   return unknown.length ? any(unknown) : any(known.slice(0, AMONG));
+}
+
+/** What a vote is worth on a sentence, from the most to the least. */
+export type Need = keyof typeof ODDS;
+
+/** `gap`: between the scores of the two best versions; undefined when there is one version. */
+export const needOf = (row: Pick<EditionRow, "state">, gap: number | undefined): Need =>
+  gap !== undefined ? (gap <= CLOSE ? "close" : "several") : row.state === "to-verify" ? "unchecked" : "checked";
+
+/** One of the needs there are, each with its odds: the first ones come more often, and the last one still comes. */
+export function drawNeed(there: ReadonlySet<Need>, rng: () => number = Math.random): Need | null {
+  const list = (Object.keys(ODDS) as Need[]).filter((n) => there.has(n));
+  let at = rng() * list.reduce((a, n) => a + ODDS[n], 0);
+  return list.find((n) => (at -= ODDS[n]) < 0) ?? list.at(-1) ?? null;
 }
 
 /**
@@ -82,11 +101,10 @@ export async function rateSome<T extends { graded: number | null }>(
 }
 
 type Row = EditionRow & { address: number };
-/** What an account wrote or voted on, and the sentence as it read it. */
+/** What an account wrote or voted on, and when. */
 interface Said {
-  text: string;
-  read: string;
-  from: string;
+  at: number;
+  wrote: boolean;
 }
 interface Work {
   corpus: string;
@@ -101,14 +119,16 @@ interface Work {
   /** How hard the corpus says each sentence is, in its own language. */
   graded: Map<number, number>;
   toJudge: Row[];
+  /** Those with a text, that this account has not written: to say better once none is missing. */
+  toImprove: { s: SourceSentence; row: Row }[];
 }
 
 interface Lines {
   rev: string;
   /** Addresses that have a text. */
   done: Set<number>;
-  /** Those to verify, or with several versions, in order. */
-  open: Row[];
+  /** Those that have a text, in order. */
+  rows: Row[];
 }
 const editions = new WeakMap<Database, Map<string, Lines>>();
 
@@ -125,7 +145,7 @@ async function linesOf(db: Database, keys: string[]): Promise<Map<string, Lines>
       const [found] = await query<{ rev: string; rows: Record<string, EditionRow> }>(aql`FOR e IN editions FILTER e._key == ${key} RETURN { rev: e._rev, rows: e.rows }`);
       if (!found) continue;
       const rows = Object.entries(found.rows).map(([a, r]): Row => ({ ...r, address: Number(a) })).sort((a, b) => a.address - b.address);
-      lines = { rev: found.rev, done: new Set(rows.map((r) => r.address)), open: rows.filter((r) => r.state === "to-verify" || r.disputed === true) };
+      lines = { rev: found.rev, done: new Set(rows.map((r) => r.address)), rows };
     }
     // The one used longest ago is the first to go.
     kept.delete(key);
@@ -154,7 +174,7 @@ async function work(db: Database, language: string, voter: string | null, only: 
   if (voter !== null) {
     for (const x of await query<Said & { sentence: string }>(aql`
       FOR c IN contributions FILTER c.did == ${voter} AND c.language == ${language} AND c.sentence != null
-        RETURN { sentence: c.sentence, text: c.record.text || c.record.preferred, read: c.record.renders.text, from: c.record.renders.language }`)) said.set(x.sentence, [...(said.get(x.sentence) ?? []), x]);
+        RETURN { sentence: c.sentence, at: c.at, wrote: c.record.$type == ${LEKSIS_SEGMENT_COLLECTION} }`)) said.set(x.sentence, [...(said.get(x.sentence) ?? []), x]);
   }
   const versions = new Map((await query<{ key: string; versions: SentenceVersion[] }>(aql`
     FOR v IN sentenceVersions FILTER v._key IN ${[...said.keys()]} RETURN { key: v._key, versions: v.versions }`)).map((v) => [v.key, v.versions]));
@@ -164,19 +184,19 @@ async function work(db: Database, language: string, voter: string | null, only: 
     if (isClosed(c) && c.owner !== voter) continue;
     const needed = new Map((await corpusSentences(db, query, c.key, c.sourceLanguage)).filter((s) => neededIn(language, s.tags ?? undefined)).map((s) => [s.address, s]));
     if (!needed.size) continue;
-    const { done, open: all } = lines.get(editionKey(c.key, language)) ?? { done: new Set<number>(), open: [] };
+    const { done, rows: all } = lines.get(editionKey(c.key, language)) ?? { done: new Set<number>(), rows: [] };
+    const mineAt = (address: number) => said.get(sentenceKey({ corpus: c.key, language, address }));
     const toJudge = all.filter((r) => {
       if (!needed.has(r.address)) return false;
-      const mine = said.get(sentenceKey({ corpus: c.key, language, address: r.address }));
+      const mine = mineAt(r.address);
       if (!mine) return true;
-      // Its source changed since they judged it: to judge again.
-      if (r.outdated && !mine.some((m) => m.from !== c.sourceLanguage || m.read === needed.get(r.address)!.text)) return true;
-      const there = versions.get(sentenceKey({ corpus: c.key, language, address: r.address })) ?? [];
-      const open = openVersions(there);
-      return (open.length ? open : there.filter((v) => v.status !== "superseded")).some((v) => !mine.some((m) => m.text === v.text));
+      // Judged, whichever of its versions they voted on: only what somebody else wrote since brings it back.
+      const last = Math.max(...mine.map((m) => m.at));
+      return openVersions(versions.get(sentenceKey({ corpus: c.key, language, address: r.address })) ?? []).some((v) => !v.authors.includes(voter!) && Date.parse(v.createdAt) > last);
     });
+    const toImprove = all.flatMap((row) => (needed.has(row.address) && !mineAt(row.address)?.some((m) => m.wrote) ? [{ s: needed.get(row.address)!, row }] : []));
     const toWrite = [...needed.values()].filter((s) => !done.has(s.address));
-    out.push({ corpus: c.key, title: c.title, sourceLanguage: c.sourceLanguage, licence: c.licence, priority: c.priority, total: needed.size, toWrite, toJudge,
+    out.push({ corpus: c.key, title: c.title, sourceLanguage: c.sourceLanguage, licence: c.licence, priority: c.priority, total: needed.size, toWrite, toJudge, toImprove,
       graded: new Map([...needed.values()].flatMap((s) => (s.difficulty === null ? [] : [[s.address, s.difficulty] as const]))) });
   }
   return out;
@@ -187,6 +207,8 @@ export async function getWork(db: Database, language: string, voter: string | nu
   return { language, corpora: found.map((w) => ({ corpus: w.corpus, title: w.title, total: w.total, toWrite: w.toWrite.length, toJudge: w.toJudge.length,
     ...(w.priority !== null && w.toWrite.length + w.toJudge.length > 0 && { first: true as const }) })) };
 }
+
+const textOf = async (db: Database, segment: string): Promise<string | null> => (await direct(db)<string>(aql`RETURN DOCUMENT("segments", ${segment}).text`))[0] ?? null;
 
 /** `graded`: how hard its corpus says it is, in its own language. `difficulty` stays null until it is rated. */
 type Found<T> = { corpus: string; language: string; address: number; segment: string; graded: number | null; difficulty: number | null; it: T };
@@ -241,23 +263,54 @@ export function goFirst<T extends { corpus: string }>(rest: T[], works: readonly
 const candidates = <T>(db: Database, rest: Found<T>[], q: JudgeQuery, enough: number, rng: () => number) =>
   q.level === null ? Promise.resolve(rest) : rateSome(rest, q.level, q.order, enough, (some) => rated(db, some), rng);
 
+/** The sentence to judge (ADR-0044 §3). In the order of the text when that is what the person chose; otherwise by what a vote is worth. */
 export async function getJudge(db: Database, q: JudgeQuery, rng: () => number = Math.random): Promise<JudgeResponse> {
   const found = await work(db, q.language, q.voter, q.corpus);
   const all = found.flatMap((w) => w.toJudge.map((it): Found<Row> => ({ corpus: w.corpus, language: q.language, address: it.address, segment: it.segment, graded: w.graded.get(it.address) ?? null, difficulty: null, it })));
-  const rest = goFirst(remaining(all, found.map((w) => w.corpus), q), found);
+  const rest = remaining(all, found.map((w) => w.corpus), q);
   // The difficulty is not told: with a single voter, it is their level.
-  const next = chooseToJudge(await candidates(db, rest, q, q.order === "text" ? 1 : AMONG, rng), q.level, q.order, rng, rest);
-  return { next: next && { corpus: next.corpus, address: next.address }, left: all.length };
+  const answer = (next: Found<Row> | null): JudgeResponse => ({ next: next && { corpus: next.corpus, address: next.address }, left: all.length });
+  if (q.order === "text") {
+    const first = goFirst(rest, found);
+    return answer(chooseToJudge(await candidates(db, first, q, 1, rng), q.level, q.order, rng, first));
+  }
+  const any = (list: Found<Row>[]) => list[Math.floor(rng() * list.length)] ?? null;
+  if (rng() < 1 / ANYWHERE) return answer(any(rest));
+  const gaps = await gapsOf(db, rest.filter((x) => x.it.disputed).map(sentenceKey));
+  const needs = rest.map((x) => needOf(x.it, gaps.get(sentenceKey(x))));
+  const need = drawNeed(new Set(needs), rng);
+  const group = goFirst(rest.filter((_, i) => needs[i] === need), found);
+  return answer(q.level === null ? any(group) : nearest(await candidates(db, group, q, AMONG, rng), q.level, rng));
+}
+
+/** Between the scores of the two best versions of these sentences, where there are two. */
+async function gapsOf(db: Database, keys: string[]): Promise<Map<string, number>> {
+  if (!keys.length) return new Map();
+  return new Map(await direct(db)<[string, number]>(aql`
+    FOR v IN sentenceVersions
+      FILTER v._key IN ${keys}
+      LET best = (FOR x IN v.versions FILTER x.status IN ["current", "waiting"] SORT x.score DESC LIMIT 2 RETURN x.score)
+      FILTER LENGTH(best) == 2
+      RETURN [v._key, best[0] - best[1]]`));
 }
 
 /**
  * Sentences to write, in the order to take them. Nothing says how hard they are in this language: they
- * are as hard as in the corpus's own.
+ * are as hard as in the corpus's own. Once none is missing, those that have a text come, to be said better: first
+ * those nobody has checked.
  */
 export async function getWrite(db: Database, q: JudgeQuery & { help: readonly string[]; limit: number }, rng: () => number = Math.random): Promise<WriteResponse> {
   const found = await work(db, q.language, q.voter, q.corpus);
-  const all = found.flatMap((w) => w.toWrite.map((s): Found<{ w: Work; s: SourceSentence }> => ({ corpus: w.corpus, language: w.sourceLanguage, address: s.address, segment: s.segment, graded: s.difficulty, difficulty: null, it: { w, s } })));
-  let rest = goFirst(remaining(all, found.map((w) => w.corpus), q), found);
+  type One = Found<{ w: Work; s: SourceSentence; row: Row | null }>;
+  const one = (w: Work, s: SourceSentence, row: Row | null): One => ({ corpus: w.corpus, language: w.sourceLanguage, address: s.address, segment: s.segment, graded: s.difficulty, difficulty: null, it: { w, s, row } });
+  const order = found.map((w) => w.corpus);
+  const all = found.flatMap((w) => w.toWrite.map((s) => one(w, s, null)));
+  let rest = goFirst(remaining(all, order, q), found);
+  if (!all.length) {
+    const better = remaining(found.flatMap((w) => w.toImprove.map(({ s, row }) => one(w, s, row))), order, q);
+    const unchecked = better.filter((x) => x.it.row!.state === "to-verify");
+    rest = goFirst(q.order === "mixed" && unchecked.length ? unchecked : better, found);
+  }
   let from = await candidates(db, rest, q, q.order === "text" ? q.limit : AMONG + q.limit, rng);
   const next: ToWrite[] = [];
   while (next.length < q.limit) {
@@ -267,13 +320,13 @@ export async function getWrite(db: Database, q: JudgeQuery & { help: readonly st
     const others = <T extends ToJudge>(list: T[]) => list.filter((y) => placeName(y) !== placeName(x));
     from = q.order === "text" ? from.slice(from.indexOf(x) + 1) : others(from);
     rest = others(rest);
-    const { w, s } = x.it;
+    const { w, s, row } = x.it;
     const elsewhere = new Map((await textsElsewhere(db, w.corpus, q.language, s.address)).map((t) => [t.language, t.text]));
     const texts = q.help.flatMap((language) => (elsewhere.has(language) ? [{ language, text: elsewhere.get(language)! }] : []));
     next.push({
       corpus: w.corpus, address: s.address, label: s.label ?? null, licence: w.licence ?? null, sourceLanguage: w.sourceLanguage,
       texts: texts.length || w.sourceLanguage === q.language ? texts : [{ language: w.sourceLanguage, text: s.text }],
-      languages: elsewhere.size,
+      languages: elsewhere.size, text: row && (await textOf(db, row.segment)),
     });
   }
   return { next, left: all.length };

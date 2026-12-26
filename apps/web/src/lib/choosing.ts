@@ -4,7 +4,7 @@
 
 import { openVersions, VOTES, voteRecord, type LeksisVoteRecord, type SentenceResponse, type SentenceVersion, type VoteSide } from "@leksis/types";
 import { corpusPath } from "./routes";
-import { vote, type OwnText, type SentVote } from "./translations";
+import { vote, withdrawText, type OwnText, type SentVote } from "./translations";
 
 /** Asking "Which one is better?" after an exercise. Off: Alan's remark on question 10 of the plan. */
 export const ASK_WHICH_IS_BETTER: boolean = import.meta.env?.VITE_ASK_WHICH_IS_BETTER === "1";
@@ -20,9 +20,14 @@ interface Voice {
 /** The API tells the account alone what its votes weigh. Not told, when the login is over for instance: a newcomer's, until the vote arrives. */
 const weightOf = (x: { weight?: number }): number => x.weight ?? VOTES.unsettled;
 
+const keyOf = (uri: string) => uri.slice(uri.lastIndexOf("/") + 1);
+/** The keys of the texts this person is taking out. */
+const withdrawn = (own: readonly SentVote[]) => new Set(own.flatMap((x) => (x.remove && x.written ? [x.key] : [])));
+
 /** What this person says, the last word last: what the API knows, then what is on its way. */
 function said(d: SentenceResponse, own: readonly SentVote[]): Voice[] {
-  const known = d.votes.map((v): Voice => ({ text: v.text, vote: v.vote, weight: weightOf(v), key: v.written ? null : v.uri.slice(v.uri.lastIndexOf("/") + 1) }));
+  const out = withdrawn(own);
+  const known = d.votes.filter((v) => !(v.written && out.has(keyOf(v.uri)))).map((v): Voice => ({ text: v.text, vote: v.vote, weight: weightOf(v), key: v.written ? null : keyOf(v.uri) }));
   return [
     ...known.filter((v) => !own.some((x) => x.key === v.key)),
     ...own.filter((x) => !x.remove).map((x): Voice => ({ text: x.record.text, vote: x.record.vote, weight: weightOf(d), key: x.key })),
@@ -44,25 +49,29 @@ export interface JudgedVersion {
 }
 
 /**
- * The versions to judge, the best first: those below 0 too, last, since votes can bring them back; not
- * those their author replaced. `mine`: one's own text, which the API may not have yet.
+ * The versions to judge, the best first: every one that somebody holds, whatever its score and however many each person
+ * wrote (ADR-0044). `mine`: one's own texts, which the API may not have yet.
  */
-export function versionsToJudge(d: SentenceResponse, own: readonly SentVote[], mine: OwnText | null, did: string | null): JudgedVersion[] {
+export function versionsToJudge(d: SentenceResponse, own: readonly SentVote[], mine: readonly OwnText[], did: string | null): JudgedVersion[] {
   const voices = said(d, own);
-  const by = (v: SentenceVersion) => did !== null && v.authors.includes(did);
-  const going = mine && !d.versions.some((v) => v.text === mine.text && by(v)) ? mine : null;
+  const wrote = (v: SentenceVersion) => did !== null && v.authors.includes(did);
+  // Taken out, and still in what was read.
+  const out = withdrawn(own);
+  const left = new Set(d.votes.filter((v) => v.written && out.has(keyOf(v.uri))).map((v) => v.text));
+  const by = (v: SentenceVersion) => wrote(v) && !left.has(v.text);
+  const goingOf = (text: string) => mine.find((m) => m.text === text && !d.versions.some((v) => v.text === text && by(v))) ?? null;
   const writing: Pick<Voice, "vote" | "weight"> = { vote: "for", weight: weightOf(d) };
   const judged = (text: string, score: number, yours: boolean): JudgedVersion => {
-    const isGoing = going?.text === text;
+    const going = goingOf(text);
     // Texts leave before votes: a vote on its way is the last word.
-    const now = about(voices.filter((v) => own.some((x) => x.key === v.key)), text) ?? (isGoing ? writing : about(voices, text));
+    const now = about(voices.filter((v) => own.some((x) => x.key === v.key)), text) ?? (going ? writing : about(voices, text));
     const before = about(said(d, []), text);
-    return { text, score: Math.round((score - signed(before) + signed(now)) * 10) / 10 || 0, side: now?.vote ?? null, yours: yours || isGoing, going: isGoing ? going.state : null };
+    return { text, score: Math.round((score - signed(before) + signed(now)) * 10) / 10 || 0, side: now?.vote ?? null, yours: yours || going !== null, going: going?.state ?? null };
   };
-  /** One's own that nobody else is for: the API sets it aside once the new one arrives. */
-  const replaced = (v: SentenceVersion) => going !== null && v.text !== going.text && by(v) && v.authors.length === 1 && v.agreements === 0;
-  const list = d.versions.filter((v) => (v.status !== "superseded" || v.text === going?.text) && !replaced(v)).map((v) => judged(v.text, v.score, by(v)));
-  return going && !list.some((v) => v.text === going.text) ? inOrder(list.map((v) => v.text), [...list, judged(going.text, 0, true)]) : list;
+  const offered = (v: SentenceVersion) => goingOf(v.text) !== null || ((v.status === "current" || v.status === "waiting") && !(left.has(v.text) && v.authors.length === 1));
+  const list = d.versions.filter(offered).map((v) => judged(v.text, v.score, by(v)));
+  const fresh = [...new Set(mine.map((m) => m.text))].filter((text) => goingOf(text) && !list.some((v) => v.text === text));
+  return fresh.length ? inOrder(list.map((v) => v.text), [...list, ...fresh.map((text) => judged(text, 0, true))]) : list;
 }
 
 /** The same versions in the order `was`, where they were there; the others before the first one with a lower score. */
@@ -95,6 +104,14 @@ export function castVote(d: SentenceResponse, own: readonly SentVote[], v: Pick<
   const records = said(d, own).flatMap((x) => (x.text === v.text && x.key !== null ? [{ key: x.key, record: record(d, x.text, x.vote) }] : []));
   vote(v.side === side ? [] : [record(d, v.text, side)], records);
   return true;
+}
+
+/** Take one's own version out. One's votes for or against it go with it, unless somebody else holds the same text. */
+export function withdrawVersion(d: SentenceResponse, own: readonly SentVote[], text: string, did: string | null): void {
+  withdrawText(record(d, text, "for"), d.votes.filter((v) => v.written && v.text === text).map((v) => keyOf(v.uri)));
+  if (d.versions.some((v) => v.text === text && v.authors.some((a) => a !== did))) return;
+  const votes = said(d, own).flatMap((x) => (x.text === text && x.key !== null ? [{ key: x.key, record: record(d, text, x.vote) }] : []));
+  if (votes.length) vote([], votes);
 }
 
 /** Whether a sentence is worth asking about after an exercise: several versions, and no answer yet. */

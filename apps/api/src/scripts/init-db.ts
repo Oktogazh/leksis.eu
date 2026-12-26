@@ -20,7 +20,7 @@ import { rebuildGeneratedForms } from "../firehose/expand-forms";
 import { rebuildCognateNetwork } from "../firehose/ingest-cognate";
 import { rebuildSemanticNetwork } from "../firehose/ingest-relation";
 import { syncLocalLanguages } from "../firehose/local-languages";
-import { settleCorpus } from "../contributions/settle";
+import { settleCorpus, sweepWithdrawn } from "../contributions/settle";
 import { ensureCorpusCollections } from "../corpus/schema";
 import { ensureCourseCollections } from "../courses/schema";
 import { ensureLearningCollections, eraseLearnerNumbers, removeCoursesWithoutAccount } from "../learning/schema";
@@ -131,6 +131,8 @@ async function main() {
     const n = await settleCorpus(db, corpus);
     if (n) console.log(`settled ${n} contributed sentences of "${corpus}"`);
   }
+  const swept = await sweepWithdrawn(db);
+  if (swept) console.log(`removed the withdrawn texts of ${swept} sentences`);
 
   // Adopting existing collections, so this runs after they are created.
   for (const { name, edge, vertices } of namedGraphs) {

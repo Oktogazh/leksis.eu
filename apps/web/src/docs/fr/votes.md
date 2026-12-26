@@ -3,8 +3,11 @@
 Toute personne qui a un compte peut voter **pour** ou **contre** chaque version d’une phrase, et sur autant de
 versions qu’elle le souhaite. Écrire une version est déjà un vote pour elle. Le **score** d’une version est la somme
 des votes pour, moins les votes contre. La version dont le score est le plus haut s’affiche et sert dans les
-exercices. Une version au-dessous de 0 ne s’affiche pas et ne sert pas, mais elle est gardée, et d’autres votes
-peuvent la faire revenir.
+exercices. À égalité, c’est la plus ancienne : être la dernière écrite ne donne aucun avantage.
+
+Chaque version est une option, quelle que soit la personne qui l’a écrite, le nombre de versions de cette personne et le score. Elle ne part que si
+[son auteur la supprime](/docs/translating). Quand même la meilleure est au-dessous de 0, elle s’affiche et se juge encore, mais aucun exercice n’utilise la
+phrase dans cette langue.
 
 Un vote pèse plus quand la personne a montré un niveau plus élevé dans cette langue, par les exercices :
 

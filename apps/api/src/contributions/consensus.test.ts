@@ -12,7 +12,7 @@ const votes = (did: string, side: 1 | -1, text: string, at: number, more: Partia
 const yes = (did: string, text: string, at: number, level: number | null = null) => votes(did, 1, text, at, { level });
 const no = (did: string, text: string, at: number, level: number | null = null) => votes(did, -1, text, at, { level });
 const sentence = (records: Sentence["records"], more: Partial<Sentence> = {}): Sentence =>
-  ({ key: "c.gv.1", owner: "owner", closed: () => false, refuse: () => null, filed: [], records, rulings: [], ...more });
+  ({ key: "c.gv.1", owner: "owner", closed: () => false, refuse: () => null, filed: [], records, ...more });
 const shown = (s: Sentence) => tally(s).current?.text ?? null;
 const scores = (o: Outcome) => o.versions.map((v) => [v.text, v.score, v.status]);
 const file = (text: string, at: number, state: "translated" | "to-verify" = "translated") => ({ text, at, state, base: EN });
@@ -43,16 +43,17 @@ test("one account has one voice on each version, and as many versions as it like
   const base = [says("a", "A", 1), says("b", "B", 2)];
   assert.deepEqual(scores(tally(sentence([...base, yes("v", "A", 3), yes("v", "A", 4), yes("v", "B", 5)]))), [["A", 2, "current"], ["B", 2, "waiting"]]);
   assert.deepEqual(scores(tally(sentence([...base, yes("v", "A", 3), no("v", "A", 4)]))), [["B", 1, "current"], ["A", 0, "waiting"]], "the last word counts");
-  assert.deepEqual(scores(tally(sentence([...base, no("a", "A", 3)]))), [["B", 1, "current"], ["A", -1, "set-aside"]], "against one's own too");
+  assert.deepEqual(scores(tally(sentence([...base, no("a", "A", 3)]))), [["B", 1, "current"], ["A", -1, "waiting"]], "against one's own too");
 });
 
-test("below 0, a version is neither shown nor used, but kept; it comes back with the votes", () => {
+test("below 0, a version is still an option: last, still shown when it is alone, and never verified", () => {
   const records = [says("a", "A", 1), no("v", "A", 2, 300)];
   let o = tally(sentence(records));
-  assert.deepEqual([o.current, scores(o), o.disputed, o.verified], [null, [["A", -3.6, "set-aside"]], false, false]);
+  assert.deepEqual([scores(o), o.disputed, o.verified], [[["A", -3.6, "current"]], false, false]);
+  o = tally(sentence([...records, says("b", "B", 3)]));
+  assert.deepEqual([scores(o), o.disputed], [[["B", 1, "current"], ["A", -3.6, "waiting"]], true]);
   o = tally(sentence([...records, yes("w", "A", 3, 300)]));
-  assert.deepEqual([o.current!.text, o.current!.score], ["A", 1]);
-  assert.equal(shown(sentence([says("a", "A", 1), no("v", "A", 2)])), "A", "0 is not below 0");
+  assert.deepEqual([o.current!.text, o.current!.score, o.verified], ["A", 1, true]);
 });
 
 test("another's version waits at the same score, and one agreement shows it", () => {
@@ -63,15 +64,13 @@ test("another's version waits at the same score, and one agreement shows it", ()
   assert.equal(shown(sentence([says("a", "A", 1), says("b", "B", 2, { level: 300 })])), "B", "at once, from somebody whose level weighs more");
 });
 
-test("one's own text is replaced at once, until somebody else is for it", () => {
-  let o = tally(sentence([says("a", "A", 1), says("a", "A2", 2)]));
-  assert.deepEqual([o.versions.map((v) => [v.text, v.status]), o.history.map((h) => h.why)], [[["A2", "current"], ["A", "superseded"]], ["first", "own"]]);
-  assert.equal(shown(sentence([says("a", "A", 1), says("b", "B", 2), says("a", "A2", 3)])), "A2", "with the age of the former one");
-  o = tally(sentence([says("a", "A", 1), yes("v", "A", 2), says("a", "A2", 3)]));
-  assert.deepEqual([o.current!.text, o.disputed], ["A", true]);
-  o = tally(sentence([says("a", "A", 1), says("b", "B", 2), says("b", "B2", 3)]));
-  assert.deepEqual(o.versions.map((v) => [v.text, v.status]), [["A", "current"], ["B2", "waiting"], ["B", "superseded"]]);
-  assert.equal(shown(sentence([says("a", "A", 1), says("a", "A2", 2), says("a", "A", 3)])), "A", "and written again");
+test("several versions by one person are as many options: the last one is not the best for being the last", () => {
+  let o = tally(sentence([says("a", "A", 1), says("a", "A2", 2), says("a", "A3", 3)]));
+  assert.deepEqual([scores(o), o.disputed], [[["A", 1, "current"], ["A2", 1, "waiting"], ["A3", 1, "waiting"]], true]);
+  o = tally(sentence([says("a", "A", 1), says("a", "A2", 2), yes("v", "A2", 3)]));
+  assert.deepEqual([scores(o), o.history.map((h) => h.why)], [[["A2", 2, "current"], ["A", 1, "waiting"]], ["first", "agreed"]]);
+  // It leaves with its record, and only then.
+  assert.deepEqual(scores(tally(sentence([says("a", "A2", 2)]))), [["A2", 1, "current"]]);
 });
 
 test("the same text written by a second person is their vote, and survives the first one's withdrawal", () => {
@@ -88,16 +87,6 @@ test("a vote follows the text, not its author: changing a record after the vote 
   assert.deepEqual([o.current!.text, o.refused.get(vote.uri)], ["A", "unknown-version"]);
 });
 
-test("the owner's choice holds against the versions there were, unless it falls below 0", () => {
-  const records = [says("a", "A", 1), yes("v", "A", 2), says("b", "B", 3)];
-  const rulings = [{ text: "B", at: 4, base: EN }];
-  let o = tally(sentence(records, { rulings }));
-  assert.deepEqual([scores(o), o.disputed, o.verified, o.history.at(-1)!.why], [[["B", 1, "current"], ["A", 2, "set-aside"]], false, true, "owner"]);
-  o = tally(sentence([...records, says("c", "C", 5, { level: 300 })], { rulings }));
-  assert.equal(o.current!.text, "C", "one written since competes by its score");
-  assert.equal(shown(sentence([...records, no("w", "B", 5, 300)], { rulings })), "A");
-});
-
 test("the files weigh as somebody without a settled level, on their latest text only", () => {
   assert.equal(shown(sentence([says("a", "A", 5)], { filed: [file("F", 9)] })), "A");
   assert.equal(shown(sentence([says("a", "A", 5)], { filed: [file("F", 1)] })), "F");
@@ -105,7 +94,8 @@ test("the files weigh as somebody without a settled level, on their latest text 
   const voted = [says("a", "A", 5), yes("v", "A", 6)];
   assert.equal(shown(sentence(voted, { filed: [file("F", 1)] })), "A");
   const o = tally(sentence(voted, { filed: [file("F", 1), file("F2", 9)] }));
-  assert.deepEqual(scores(o), [["A", 2, "current"], ["F2", 1, "waiting"], ["F", 0, "superseded"]]);
+  assert.deepEqual(scores(o), [["A", 2, "current"], ["F2", 1, "waiting"], ["F", 0, "superseded"]], "a text only the files had leaves with it");
+  assert.deepEqual(scores(tally(sentence([says("a", "A", 5), yes("v", "F", 6)], { filed: [file("F", 1), file("F2", 9)] }))).map((x) => [x[0], x[2]]), [["F", "current"], ["F2", "waiting"], ["A", "waiting"]], "but not when somebody is for it");
   assert.deepEqual(scores(tally(sentence(voted, { filed: [file("F", 1), file("A", 9)] }))), [["A", 3, "current"], ["F", 0, "superseded"]], "the files took the person's text");
 });
 
@@ -121,13 +111,13 @@ test("built again after losing the database, the files' first text is older than
   assert.equal(shown(sentence([says("a", "A", 5, { replaces: "F" }), yes("v", "A", 6)], { filed: [file("F", 1_000)] })), "A");
 });
 
-test("a closed corpus: only its owner changes it, at once; what was sent meanwhile stays refused", () => {
+test("a closed corpus: only its owner writes and votes; what was sent meanwhile stays refused", () => {
   const closed = (at: number) => at >= 10 && at < 20;
   const late = says("b", "B", 12);
   const vote = yes("v", "A", 13);
   const o = tally(sentence([says("a", "A", 1), late, vote, says("c", "C", 25)], { closed }));
   assert.deepEqual([o.refused.get(late.uri), o.refused.get(vote.uri), o.current!.text, o.disputed], ["closed", "closed", "A", true]);
-  assert.equal(shown(sentence([says("a", "A", 1), yes("v", "A", 2), says("owner", "O", 12)], { closed })), "O");
+  assert.deepEqual(scores(tally(sentence([says("a", "A", 1), says("owner", "O", 12), no("owner", "A", 13)], { closed }))), [["O", 1, "current"], ["A", 0, "waiting"]]);
 });
 
 test("the difficulty: the mean level of the lowest quarter of those who judged the text shown", () => {

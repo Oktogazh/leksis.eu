@@ -13,8 +13,9 @@ import { corpusPath, navigateTo, translatePath, type TranslateSection } from "..
 import { oneLine, whyNot } from "../lib/segment-check";
 import { difference } from "../lib/text-diff";
 import { fromDetails, knownSentence, nameOf, nextToWrite, noteSentence, pageOf, pass, prepareNext, type Place } from "../lib/translate-next";
-import { draft, keepDraft, loginAsked, loginDropped, onTranslationsChange, ownText, placeOf, saveTranslation, stopAt, translations, vote } from "../lib/translations";
+import { draft, keepDraft, loginAsked, loginDropped, onTranslationsChange, ownText, ownTexts, placeOf, saveTranslation, stopAt, translations, vote } from "../lib/translations";
 import { useSentence } from "../lib/use-sentence";
+import { Link } from "./Link";
 import { PublicNotice } from "./PublicNotice";
 import { SentenceInLanguages } from "./Quotes";
 import { TranslationsStatus } from "./TranslationsStatus";
@@ -26,7 +27,7 @@ const FIELD = "block w-full whitespace-pre-wrap break-words px-3 py-2.5 font-ser
 
 /**
  * Write (drawing 5K), one screen for every case: the field, then what the sentence says elsewhere.
- * Nobody else's version is shown. The field is empty, or holds the text to correct (`section.fix`).
+ * A sentence that has a text says so, and shows it on demand: one says it better, or skips it. The field is empty, or holds the text to correct (`section.fix`).
  */
 export function TranslateWrite({ section, language }: { section: TranslateSection; language: string }) {
   const { t } = useTranslation();
@@ -43,6 +44,8 @@ export function TranslateWrite({ section, language }: { section: TranslateSectio
   const [input, setInput] = useState<string | null>(null);
   const [problem, setProblem] = useState("");
   const [, noted] = useState(0);
+  /** The sentence whose present text was asked for: it is not shown before, so that one finds one's own words. */
+  const [seen, setSeen] = useState<string | null>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   const whole = useRef<HTMLDivElement>(null);
 
@@ -125,7 +128,8 @@ export function TranslateWrite({ section, language }: { section: TranslateSectio
   const settled = own && details
     ? own.state === "indexed" || details.versions.some((v) => v.text === own.text && did !== null && v.authors.includes(did))
     : own?.state === "indexed" && (known?.readWith === null || own.version !== "current");
-  const current = (settled || !own ? known?.text : own.text) ?? own?.text ?? null;
+  // Another version beside it is written from the one shown: one's own last one is not that one for being the last.
+  const current = (settled || !own || !at?.fix ? known?.text : own.text) ?? own?.text ?? null;
   const base = at?.fix ? (current ?? "") : "";
   const value = input ?? base;
   const typed = cleanSegmentText(value);
@@ -213,13 +217,13 @@ export function TranslateWrite({ section, language }: { section: TranslateSectio
   function send() {
     if (!place || !known || !read || !typed || unchanged) return;
     const judge = translatePath("judge", language, corpus, { sentence: place, sent: true });
-    if (typed !== own?.text) {
+    if (!ownTexts(place.corpus, language, place.address).some((x) => x.text === typed)) {
       const wrong = whyNot(t, place.corpus, known.label, language, typed);
       if (wrong) return setProblem(wrong);
       const renders = { corpus: place.corpus, address: place.address, language: read.language, text: read.text, url: window.location.origin + corpusPath(place.corpus), ...(known.label && { label: known.label }) };
       saveTranslation(segmentRecord({ text: typed, language, renders, replaces: current }), current === null, known.licence);
-      // To correct a text is to say that it is wrong. One's own is replaced at once: nothing to say of it.
-      if (at?.fix && current !== null && current !== own?.text) vote([voteRecord({ language, renders, text: current, vote: "against" })], []);
+      // To correct a text is to say that it is wrong, one's own too: it stays among the versions, below.
+      if (at?.fix && current !== null) vote([voteRecord({ language, renders, text: current, vote: "against" })], []);
     } else keepDraft(placeOf(place.corpus, language, place.address), null);
     pass("write", wanted, place, !at?.fix);
     noteSent(language, place);
@@ -256,7 +260,10 @@ export function TranslateWrite({ section, language }: { section: TranslateSectio
       )}
       {phase === "open" && !known && !unread && !missing && <p className="text-content-muted">{t("common.loading")}</p>}
       {phase === "end" && (
-        <p role="status" className="rounded-2xl border bg-surface p-4 text-content">{t("translating.nothingToWrite")}</p>
+        <div className="rounded-2xl border bg-surface p-4">
+          <p role="status" className="text-content">{t("translating.nothingToWrite")}</p>
+          <Link href={translatePath("judge", language, corpus)} className="mt-3 inline-block rounded-xl bg-primary px-4 py-2.5 font-medium text-primary-fg hover:bg-primary-hover">{t("translating.judge")}</Link>
+        </div>
       )}
       {(missing || (phase === "open" && closed)) && (
         <div className="space-y-3 rounded-2xl border bg-surface p-4">
@@ -276,6 +283,15 @@ export function TranslateWrite({ section, language }: { section: TranslateSectio
             }}
             className="rounded-2xl border bg-surface p-4"
           >
+            {!at?.fix && known.text !== null && (
+              <div className="mb-3 text-sm text-content-muted">
+                <p>
+                  {t("translating.writtenAlready")}{" "}
+                  <button type="button" aria-expanded={seen === key} onMouseDown={(e) => e.preventDefault()} onClick={() => setSeen(seen === key ? null : key)} className="text-primary hover:underline">{t("translating.seeIt")}</button>
+                </p>
+                {seen === key && <p lang={language} dir={textDirection(language)} className="mt-1 break-words font-serif text-lg leading-snug text-content">{known.text}</p>}
+              </div>
+            )}
             {rewritten && <p className="mb-3 text-sm text-content">{t("choosing.originalNotice")}</p>}
             <div className="relative rounded-xl border bg-canvas focus-within:border-primary focus-within:ring-2">
               {/* The words changed, behind the field: a field cannot show them itself. */}

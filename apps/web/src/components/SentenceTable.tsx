@@ -94,7 +94,7 @@ export function SentenceTable({ view, language, mayTranslate }: { view: CorpusVi
         <ul className="mt-4 divide-y rounded-2xl border bg-surface">
           {rows.map((r) => {
             const own = ownText(corpus, language, r.address);
-            const text = own?.text ?? r.text;
+            const text = r.text ?? own?.text ?? null;
             const state = stateOf(r, corpus, language);
             const content = (
               <>

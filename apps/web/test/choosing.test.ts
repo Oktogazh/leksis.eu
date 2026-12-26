@@ -51,11 +51,11 @@ const sentence = (versions: SentenceVersion[], over: Partial<SentenceResponse> =
 });
 const two = sentence([version("A", ANA, "current"), version("B", BOB, "waiting")]);
 const own = () => T.ownVotes("inv", "gv", 1);
-/** What Judge shows: each version with its score and one's vote. `mine`: one's own text on its way. */
-const judged = (d: SentenceResponse, mine: string | null = null, did: string | null = CAT) =>
-  C.versionsToJudge(d, own(), mine === null ? null : { text: mine, state: "waiting" }, did);
+/** What Judge shows: each version with its score and one's vote. `mine`: one's own texts on their way. */
+const judged = (d: SentenceResponse, mine: string | string[] = [], did: string | null = CAT) =>
+  C.versionsToJudge(d, own(), [mine].flat().map((text) => ({ text, id: text, state: "waiting" as const })), did);
 const seen = (...x: Parameters<typeof judged>) => judged(...x).map((v) => [v.text, v.score, v.side]);
-const press = (d: SentenceResponse, text: string, side: "for" | "against", ...x: [string?, (string | null)?]) => C.castVote(d, own(), judged(d, ...x).find((v) => v.text === text)!, side);
+const press = (d: SentenceResponse, text: string, side: "for" | "against", ...x: [(string | string[])?, (string | null)?]) => C.castVote(d, own(), judged(d, ...x).find((v) => v.text === text)!, side);
 const held = () => [...pds.records.values()].map((r) => [r.record.text, r.record.vote]);
 
 beforeEach(() => {
@@ -166,15 +166,32 @@ test("one's own text shows among the others before the API has it", () => {
   const d = sentence([{ ...version("A", ANA, "current"), score: 31.4 }, { ...version("B", BOB, "waiting"), score: 2 }], { weight: 9.7 });
   assert.deepEqual(judged(d, "Mine").map((v) => [v.text, v.score, v.side, v.yours, v.going]), [["A", 31.4, null, false, null], ["Mine", 9.7, "for", true, "waiting"], ["B", 2, null, false, null]]);
   assert.deepEqual(seen(d, "B"), [["A", 31.4, null], ["B", 11.7, "for"]], "the same text as somebody else's");
-  // It takes the place of one's former text, unless somebody else is for that one.
+  // Beside one's former text, and any number of them.
   const mine = version("Old", CAT, "current");
   const votes = [said("Old", "for", "k", 1, true)];
-  assert.deepEqual(seen(sentence([mine], { votes }), "New"), [["New", 1, "for"]]);
+  assert.deepEqual(seen(sentence([mine], { votes }), "New"), [["Old", 1, "for"], ["New", 1, "for"]]);
+  assert.deepEqual(judged(sentence([mine], { votes }), ["New", "Newer", "New"]).map((v) => [v.text, v.yours, v.going]), [["Old", true, null], ["New", true, "waiting"], ["Newer", true, "waiting"]]);
   assert.deepEqual(seen(sentence([{ ...mine, agreements: 1, score: 2 }], { votes }), "New"), [["Old", 2, "for"], ["New", 1, "for"]]);
 });
 
-test("which versions, in which order: those below 0 last, not those replaced; none moves once shown", () => {
-  const d = sentence([{ ...version("A", ANA, "current"), score: 3 }, version("B", BOB, "waiting"), { ...version("Z", BOB, "set-aside"), score: -2.3 }, version("Old", BOB, "superseded")]);
+test("taking one's own version out: it goes at once with one's votes on it, and its records are deleted", async () => {
+  const text = (key: string, t: string) => ({ ...said(t, "for", key, 1, true), uri: `at://${CAT}/eu.leksis.segment/${key}` });
+  pds.records.set(`${CAT}/t1`, { cid: "x", record: {} as LeksisVoteRecord });
+  const d = sentence([{ ...version("A", CAT, "current"), score: -1 }, version("B", CAT, "waiting")], { votes: [text("t1", "A"), text("t2", "A"), text("t3", "B"), said("A", "against", "v1", 1)] });
+  C.withdrawVersion(d, own(), "A", CAT);
+  assert.deepEqual(seen(d), [["B", 1, "for"]]);
+  assert.deepEqual(own().map((x) => [x.key, x.written ?? false, x.remove]), [["v1", false, true], ["t1", true, true], ["t2", true, true]].sort());
+  await settle();
+  assert.equal(pds.records.size, 0);
+  // Somebody else holds the same text: it stays, as theirs, less one's own vote for it.
+  stored.set("leksis.translations.v1", "{}");
+  const shared = sentence([{ ...version("A", CAT, "current"), authors: [CAT, BOB], score: 2 }], { votes: [text("t1", "A")] });
+  C.withdrawVersion(shared, own(), "A", CAT);
+  assert.deepEqual(judged(shared).map((v) => [v.text, v.score, v.side, v.yours]), [["A", 1, null, false]]);
+});
+
+test("which versions, in which order: those below 0 last, not those of another text of the files; none moves once shown", () => {
+  const d = sentence([{ ...version("A", ANA, "current"), score: 3 }, version("B", BOB, "waiting"), { ...version("Z", BOB, "waiting"), score: -2.3 }, version("Code", BOB, "set-aside"), version("Old", BOB, "superseded")]);
   assert.deepEqual(judged(d).map((v) => v.text), ["A", "B", "Z"]);
   const v = (text: string, score: number) => ({ text, score, side: null, yours: false, going: null });
   assert.deepEqual(C.inOrder(["A", "B"], [v("B", 9), v("A", 3), v("C", 4), v("D", -1)]).map((x) => x.text), ["C", "A", "B", "D"]);

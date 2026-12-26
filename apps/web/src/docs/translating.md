@@ -1,7 +1,8 @@
 # Writing and judging
 
 **Translate**, at the top of the app, shows your languages, then every public corpus with what is left to write and to
-judge in the language chosen. **Any** takes all the corpora together. The plus adds a language. A corpus's own page
+judge in the language chosen. No corpus is ever finished: once every sentence has a text, all of them can still be judged and written better.
+[Which sentence comes next](/docs/choosing-sentences) has its own page. **Any** takes all the corpora together. The plus adds a language. A corpus's own page
 opens the same screens.
 
 - **Write**: a sentence in the languages that help you, and a field for your version. **Send** publishes it on your own
@@ -9,17 +10,24 @@ opens the same screens.
   a connection you can go on with a few more sentences: what you send is kept in the browser and leaves by itself later.
 - **Judge**: the versions of a sentence, the best first, each with its score between two thumbs. Thumb up votes for it,
   thumb down against it, and the same thumb again takes the vote back. [Votes](/docs/votes) decide which
-  version shows. Those below 0 come last, and can still be voted on. **Write a better one** opens the sentence in Write.
+  version shows. **Write a better one** opens the sentence in Write, as many times as you like: each text you send is one more option, beside your
+  others, and the community says which is best. **Remove**, under a version of yours, deletes it.
 - **Yours**: what you wrote, the last first, each with its sentence, its score, and whether it is the one shown. A tap opens
   it in Judge.
 
 The settings, behind the wheel, are remembered: sentences near your level or of any difficulty, mixed or in the order of
 the text, and the languages shown to help you. Anyone can prepare a translation; publishing it needs an account.
 
+## Removing a version
+
+A version stays as long as its record is on the account of somebody who wrote it. Remove yours under it in Judge, or from the list of your publications: the
+record is deleted, and Leksis removes the text from the corpus, with the links and the exercises made of it. The points earned on it, by you or by others, stay. If somebody
+else wrote the same text, it stays as theirs. The sentences that came with the files of a corpus are removed by its owner, in [Teach](/docs/plugins).
+
 ## Correcting a text
 
 After an exercise, **The sentence is wrong** and **The translation is wrong** open that text in Write, with your place in Play kept. Your
-correction is a version like any other, and counts as a vote against the text it replaces, unless that text was yours. See
+correction is a version like any other, and counts as a vote against the text it corrects, yours included. See
 [Something is wrong](/docs/reporting).
 
 ## The original sentences

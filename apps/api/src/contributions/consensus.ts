@@ -1,6 +1,7 @@
 // Which version of a sentence is shown (ADR-0027), as one pure function of what was said about it.
 // The score of a version is the sum of the votes for it less the votes against it; the highest is
-// shown, unless it is below 0. One sentence at a time: nothing said elsewhere counts here.
+// shown. Every version is an option as long as somebody holds it (ADR-0044): neither a later text of the
+// same author nor a low score takes one out. One sentence at a time: nothing said elsewhere counts here.
 //
 // A replay gives the same scores because all it reads is written with each record when it arrives:
 // its text, the time the network announced it, and the level its author had then. Neither the
@@ -49,12 +50,6 @@ export interface Vote extends Said {
   /** The sentence as the voter read it. */
   source?: string;
 }
-export interface Ruling {
-  text: string;
-  at: number;
-  base: Base | null;
-}
-
 /** All that was said about one sentence in one language. */
 export interface Sentence {
   key: string;
@@ -70,7 +65,6 @@ export interface Sentence {
    */
   code?: boolean;
   records: (Submission | Vote)[];
-  rulings: Ruling[];
 }
 
 /** What an account said last about a version. */
@@ -94,8 +88,6 @@ export interface Version {
   /** Accounts other than the first author's that are for it. */
   agreements: number;
   base: Base | null;
-  /** What its author had written before, if anything. */
-  heir: Version | null;
   /** The text its first author wrote it from, in the same language. */
   replaces: string | null;
   voices: Map<string, Voice>;
@@ -103,7 +95,7 @@ export interface Version {
 
 export interface Outcome {
   current: Version | null;
-  /** The current one, the others that are not below 0, those set aside, those replaced; each by score. */
+  /** The current one, the other options, those the app's code set aside, those only the files had; each by score. */
   versions: Version[];
   disputed: boolean;
   /** The current text needs nobody to check it, as far as its own words go. */
@@ -150,11 +142,11 @@ export function sameTexts(versions: readonly Pick<SentenceVersion, "text" | "aut
 export function tally(s: Sentence): Outcome {
   const versions = new Map<string, Version>();
   const out: Outcome = { current: null, versions: [], disputed: false, verified: false, difficulty: null, history: [], refused: new Map() };
-  /** What each author wrote last. */
-  const wrote = new Map<string, { text: string; at: number }>();
   let filed = null as Filed | null;
-  /** The owner's choice: it holds against the versions there were, as long as it is not below 0. */
-  let ruling = null as { version: Version; at: number; byOwner: boolean } | null;
+  /** When the files began: a text that takes the place of their former one has its age. */
+  let begun = Infinity;
+  /** When the app's code last said something else: the versions there were are of another sentence. */
+  let since = -Infinity;
 
   const add = (text: string, author: string, uri: string | null, at: number, base: Base | null): Version => {
     const known = versions.get(text);
@@ -164,7 +156,7 @@ export function tally(s: Sentence): Outcome {
       if (base) known.base = base;
       return known;
     }
-    const v: Version = { text, authors: [author], uri, at, status: "waiting", score: 0, agreements: 0, base, heir: versions.get(wrote.get(author)?.text ?? "") ?? null, replaces: null, voices: new Map() };
+    const v: Version = { text, authors: [author], uri, at, status: "waiting", score: 0, agreements: 0, base, replaces: null, voices: new Map() };
     versions.set(text, v);
     return v;
   };
@@ -173,14 +165,8 @@ export function tally(s: Sentence): Outcome {
     if (!old || later(voice, old)) v.voices.set(did, voice);
   };
 
-  /** Its authors wrote another text since, and nobody else is for it. */
-  const replaced = (v: Version): boolean => {
-    const movedOn = (did: string) => {
-      const last = wrote.get(did);
-      return v.authors.includes(did) && last !== undefined && last.text !== v.text && last.at >= (v.voices.get(did)?.at ?? 0);
-    };
-    return v.authors.every(movedOn) && [...v.voices].every(([did, x]) => x.side < 0 || movedOn(did));
-  };
+  /** The files had it, have another text now, and nobody else ever held it or is for it. */
+  const left = (v: Version): boolean => v.text !== filed?.text && v.authors.every((a) => a === IMPORT) && ![...v.voices.values()].some((x) => x.side > 0);
 
   const rank = (at: number, why: SentenceChange["why"]) => {
     const all = [...versions.values()];
@@ -188,25 +174,19 @@ export function tally(s: Sentence): Outcome {
       v.score = scoreOf(v);
       v.agreements = [...v.voices].filter(([did, x]) => x.side > 0 && did !== v.authors[0] && did !== IMPORT).length;
     }
-    const chosen = ruling && ruling.version.score >= 0 ? ruling : null;
-    for (const v of all) {
-      if (v !== chosen?.version && replaced(v)) v.status = "superseded";
-      else if (v.score < 0 || (chosen && v !== chosen.version && v.at <= chosen.at)) v.status = "set-aside";
-      else v.status = "waiting";
-    }
-    // Between equals, the first one. A text that takes the place of its author's own has its age.
-    const since = (v: Version): number => (v.heir?.status === "superseded" ? since(v.heir) : v.at);
-    const best = (a: Version, b: Version) => b.score - a.score || since(a) - since(b) || a.at - b.at || compare(a.text, b.text);
+    for (const v of all) v.status = left(v) ? "superseded" : v.at <= since && v.text !== filed?.text ? "set-aside" : "waiting";
+    // Between equals, the first one.
+    const age = (v: Version) => (v.text === filed?.text ? Math.min(v.at, begun) : v.at);
+    const best = (a: Version, b: Version) => b.score - a.score || age(a) - age(b) || a.at - b.at || compare(a.text, b.text);
     const current = all.filter((v) => v.status === "waiting").sort(best)[0] ?? null;
     if (current) current.status = "current";
     out.versions = all.sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status) || best(a, b));
     if (current && current !== out.current) {
-      const own = out.current?.authors[0] === current.authors[0] && out.current?.status === "superseded" && current.authors[0] !== IMPORT;
-      out.history.push({ at, text: current.text, author: current.authors[0]!, why: !out.history.length && why !== "import" ? "first" : own ? "own" : why });
+      out.history.push({ at, text: current.text, author: current.authors[0]!, why: !out.history.length && why !== "import" ? "first" : why });
     }
     out.current = current;
     out.disputed = out.versions.some((v) => v.status === "waiting");
-    out.verified = !!current && ((filed?.text === current.text && filed.state === "translated") || (current === chosen?.version && chosen.byOwner) || current.agreements > 0);
+    out.verified = !!current && current.score >= 0 && ((filed?.text === current.text && filed.state === "translated") || current.agreements > 0);
     out.difficulty = current && votersDifficulty([...current.voices.values()].flatMap((x) => (x.level === null ? [] : [x.level])));
   };
 
@@ -226,9 +206,9 @@ export function tally(s: Sentence): Outcome {
       const v = add(f.text, IMPORT, null, at, f.base);
       v.base = f.base;
       say(v, IMPORT, { side: 1, level: null, at, order: 0, uri: "" });
-      wrote.set(IMPORT, { text: f.text, at });
       filed = f;
-      if (s.code && i > 0) ruling = { version: v, at, byOwner: false };
+      begun = Math.min(begun, at);
+      if (s.code && i > 0) since = at;
       rank(at, "import");
     } });
   });
@@ -249,9 +229,7 @@ export function tally(s: Sentence): Outcome {
       const v = add(r.text, r.did, r.uri, r.at, base);
       if (!known && r.replaces !== null && r.replaces !== r.text && versions.has(r.replaces)) v.replaces = r.replaces;
       say(v, r.did, { side: 1, level: r.level, at: r.at, order: 1, uri: r.uri });
-      wrote.set(r.did, { text: r.text, at: r.at });
-      if (closed) ruling = { version: v, at: r.at, byOwner: true };
-      rank(r.at, closed ? "owner" : "agreed");
+      rank(r.at, "agreed");
     } });
   }
 
@@ -269,17 +247,6 @@ export function tally(s: Sentence): Outcome {
       if (r.base && r.side > 0) v.base = r.base;
       say(v, r.did, { side: r.side, level: r.level, at: r.at, order: 2, uri: r.uri });
       rank(at, "agreed");
-    } });
-  }
-
-  for (const r of s.rulings) {
-    const at = Math.max(r.at, born.get(r.text) ?? 0);
-    events.push({ at, order: 3, id: r.text, run: () => {
-      const v = versions.get(r.text);
-      if (!v) return;
-      if (r.base) v.base = r.base;
-      ruling = { version: v, at, byOwner: true };
-      rank(at, "owner");
     } });
   }
 

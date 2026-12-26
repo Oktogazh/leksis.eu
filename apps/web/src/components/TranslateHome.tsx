@@ -128,7 +128,7 @@ function CorpusCard({ corpus: c, language }: { corpus: WorkResponse["corpora"][n
   const share = Math.floor((100 * (c.total - toWrite)) / Math.max(1, c.total)) / 100;
   // On a phone the line breaks between the two numbers, never inside one.
   const about = <><span className="inline-block">{t("translating.toWrite", { count: toWrite })} ·</span> <span className="inline-block">{t("translating.toJudge", { count: c.toJudge })}</span></>;
-  return <Card title={dataText(c.title)} about={about} language={language} corpus={c.corpus} first={c.first && toWrite + c.toJudge > 0} share={{ value: share, text: new Intl.NumberFormat(i18n.language, { style: "percent" }).format(share) }} />;
+  return <Card title={dataText(c.title)} about={about} language={language} corpus={c.corpus} first={c.first && toWrite + c.toJudge > 0} share={{ value: share, text: t("translating.written", { share: new Intl.NumberFormat(i18n.language, { style: "percent" }).format(share) }) }} />;
 }
 
 function Card({ title, about, language, corpus, first, share }: { title: string; about: ReactNode; language: string; corpus: string | null; first?: boolean; share?: { value: number; text: string } }) {

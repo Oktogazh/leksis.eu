@@ -3,10 +3,10 @@ import { useTranslation } from "react-i18next";
 import type { SentenceResponse, VoteSide } from "@leksis/types";
 import { useLoginPrompt } from "../auth/LoginPrompt";
 import { useSession } from "../auth/SessionProvider";
-import { castVote, inOrder, versionsToJudge, type JudgedVersion } from "../lib/choosing";
+import { castVote, inOrder, versionsToJudge, withdrawVersion, type JudgedVersion } from "../lib/choosing";
 import { textDirection } from "../lib/language-search";
 import { formatScore } from "../lib/scores";
-import { loginAsked, loginDropped, ownText, translations } from "../lib/translations";
+import { loginAsked, loginDropped, ownTexts, translations } from "../lib/translations";
 import type { SentenceState } from "../lib/use-sentence";
 
 /** A second tap meant for the sentence before must not vote on this one. */
@@ -57,15 +57,18 @@ export function SentenceVersions({ sentence }: { sentence: SentenceState & { det
   const { language, corpus, address } = details;
   /** The version one wrote and tried to vote for again. */
   const [already, setAlready] = useState<string | null>(null);
+  /** The one of one's own versions that is about to be taken out. */
+  const [removing, setRemoving] = useState<string | null>(null);
   const place = `${corpus}/${language}/${address}`;
   const since = useRef(0);
   useEffect(() => {
     since.current = Date.now();
     setAlready(null);
+    setRemoving(null);
   }, [place]);
 
   const order = useRef<{ place: string; texts: string[] }>({ place, texts: [] });
-  const versions = inOrder(order.current.place === place ? order.current.texts : [], versionsToJudge(details, own, ownText(corpus, language, address), did));
+  const versions = inOrder(order.current.place === place ? order.current.texts : [], versionsToJudge(details, own, ownTexts(corpus, language, address), did));
   useEffect(() => {
     order.current = { place, texts: versions.map((v) => v.text) };
   });
@@ -89,6 +92,11 @@ export function SentenceVersions({ sentence }: { sentence: SentenceState & { det
             <p id={`${id}-${i}`} lang={language} dir={textDirection(language)} className="break-words font-serif text-xl leading-snug text-content">{v.text}</p>
             {v.yours && <Yours {...(v.going && v.going !== "indexed" && { note: going(v.going) })} />}
             <div className="mt-2 flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
+              {v.yours && removing !== v.text && (
+                <button type="button" onClick={() => setRemoving(v.text)} aria-describedby={`${id}-${i}`} className="me-auto rounded-lg py-2 text-sm text-content-muted hover:text-content hover:underline">
+                  {t("choosing.remove")}
+                </button>
+              )}
               <div role="group" aria-labelledby={`${id}-${i}`} className="flex items-stretch overflow-hidden rounded-full border bg-surface">
                 <Thumb side="for" pressed={v.side === "for"} disabled={closed} onPress={() => say(v, "for")} />
                 <span className="flex min-w-[4.5rem] items-center justify-center px-1 font-mono text-base tabular-nums text-content">
@@ -98,6 +106,15 @@ export function SentenceVersions({ sentence }: { sentence: SentenceState & { det
                 <Thumb side="against" pressed={v.side === "against"} disabled={closed} onPress={() => say(v, "against")} />
               </div>
             </div>
+            {removing === v.text && (
+              <div role="group" aria-label={t("choosing.remove")} className="mt-3 rounded-xl border bg-canvas p-3 text-sm text-content">
+                <p>{t("choosing.removeAsk")}</p>
+                <div className="mt-2 flex flex-wrap justify-end gap-2">
+                  <button type="button" autoFocus onClick={() => setRemoving(null)} className="rounded-lg border bg-surface px-3 py-1.5 hover:border-primary">{t("choosing.keep")}</button>
+                  <button type="button" onClick={() => { setRemoving(null); withdrawVersion(details, own, v.text, did); }} className="rounded-lg border border-danger px-3 py-1.5 text-danger hover:bg-danger/10">{t("choosing.remove")}</button>
+                </div>
+              </div>
+            )}
             {already === v.text && <p role="status" className="mt-2 text-sm text-content-muted">{t("choosing.own")}</p>}
           </li>
         ))}

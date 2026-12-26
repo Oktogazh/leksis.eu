@@ -24,7 +24,7 @@ import {
   type SentenceVersion,
 } from "@leksis/types";
 import { editionKey, segmentKey, translationKey } from "../corpus/keys";
-import { IMPORT, inTurn, sameTexts, tally, type Base, type Filed, type Outcome, type Ruling, type Sentence } from "./consensus";
+import { IMPORT, inTurn, sameTexts, tally, type Base, type Filed, type Outcome, type Sentence } from "./consensus";
 
 export type Query = <T>(q: ReturnType<typeof aql>) => Promise<T[]>;
 
@@ -36,11 +36,12 @@ export interface Place {
 export const sentenceKey = (p: Place): string => `${p.corpus}.${p.language}.${p.address}`;
 export const contributionKey = (uri: string): string => createHash("sha256").update(uri).digest("hex").slice(0, 32);
 
-/** `sentenceVersions` document. `filed` and `rulings` are kept; the rest is computed. */
+/** `sentenceVersions` document. `filed` is kept; the rest is computed. */
 export interface SentenceDoc extends Place {
   _key: string;
   filed: Filed[];
-  rulings: (Ruling & { by: string })[];
+  /** What an owner chose before v0.53.0. Kept, and no longer read. */
+  rulings?: unknown[];
   /** The level of those who judged the text shown (`votersDifficulty`). */
   difficulty: number | null;
   versions: SentenceVersion[];
@@ -51,7 +52,7 @@ export interface SentenceDoc extends Place {
 
 export const direct = (db: Database): Query => async <T>(q: ReturnType<typeof aql>) => (await db.query(q)).all() as Promise<T[]>;
 
-const WRITTEN = ["contributions", "segments", "translations", "editions", "corpora"];
+const WRITTEN = ["contributions", "segments", "translations", "editions", "corpora", "exercises"];
 
 /** One change of the contributions at a time. Conflicts with other writers start it again. */
 export async function change<T>(db: Database, f: (query: Query) => Promise<T>): Promise<T> {
@@ -142,7 +143,7 @@ async function filedNow(query: Query, p: Place): Promise<Filed[]> {
 }
 
 const blank = async (query: Query, p: Place): Promise<SentenceDoc> => ({
-  _key: sentenceKey(p), corpus: p.corpus, language: p.language, address: p.address, filed: await filedNow(query, p), rulings: [],
+  _key: sentenceKey(p), corpus: p.corpus, language: p.language, address: p.address, filed: await filedNow(query, p),
   difficulty: null, versions: [], history: [], refused: {}, updatedAt: new Date().toISOString(),
 });
 
@@ -216,7 +217,6 @@ async function gather(query: Query, docs: SentenceDoc[], infos: Map<string, Corp
         return interfaceTextProblem(english, label, text, d.language) ? "placeholders" : null;
       },
       filed: d.filed,
-      rulings: d.rulings,
       records: (by.get(d._key) ?? []).flatMap(({ uri, did, at, level = null, record: r }): Sentence["records"] => {
         const base = baseOf(d.language, r.renders);
         if (r.$type === LEKSIS_SEGMENT_COLLECTION) return [{ kind: "segment", uri, did, at, level, text: r.text, replaces: r.replaces ?? null, base }];
@@ -266,14 +266,41 @@ async function shownTexts(query: Query, corpus: string, languages: string[], add
 
 const iso = (at: number) => new Date(at).toISOString();
 
+/**
+ * A text whose record its author deleted, and that nobody else holds, leaves the database with its links and its gaps (ADR-0044 §4). The
+ * exercises done on it stay with those who did them: `attempts` are not touched. `present`: the versions that people wrote.
+ */
+async function removeWithdrawn(query: Query, { corpus, language, address, filed }: SentenceDoc, sentence: Sentence, present: readonly SegmentDoc[]): Promise<void> {
+  const texts = [...present.map((s) => s.text), ...filed.map((f) => f.text), ...sentence.records.flatMap((r) => (r.kind === "segment" ? [r.text] : []))];
+  await query(aql`
+    LET gone = (FOR s IN segments
+      FILTER s.origin.corpus == ${corpus} AND s.language == ${language} AND s.origin.address == ${address}
+      FILTER s.author != ${IMPORT} AND s.text NOT IN ${texts}
+      RETURN s)
+    LET links = (FOR s IN gone FOR v, e IN 1..1 ANY s translations RETURN DISTINCT e._key)
+    LET unlinked = (FOR k IN links REMOVE k IN translations OPTIONS { ignoreErrors: true })
+    LET masks = (FOR s IN gone REMOVE CONCAT("s:", s._key) IN exercises OPTIONS { ignoreErrors: true })
+    FOR s IN gone REMOVE s IN segments`);
+  // Held by somebody else too, or by the files: it is theirs now.
+  const wrote = new Set(present.map((s) => s._key));
+  const holders = [
+    ...present.map(({ _key, author, origin }) => ({ _key, author, record: origin.record ?? null })),
+    ...filed.map((f) => ({ _key: segmentKey(corpus, language, address, f.text), author: IMPORT, record: null })).filter((f) => !wrote.has(f._key)),
+  ];
+  await query(aql`
+    FOR p IN ${holders}
+      LET s = DOCUMENT("segments", p._key)
+      FILTER s != null AND s.author != ${IMPORT} AND (s.author != p.author OR s.origin.record != p.record)
+      UPDATE s WITH { author: p.author, origin: { record: p.record } } IN segments OPTIONS { keepNull: false }`);
+}
+
 /** Write what one sentence comes to, and say what became of the text shown. */
 async function apply(query: Query, info: CorpusInfo, d: SentenceDoc, sentence: Sentence, out: Outcome): Promise<"same" | "first" | "changed"> {
   const { corpus, language, address } = d;
-  const cur = out.current;
+  // A sentence whose best version is below 0 keeps its line: it is shown, and still judged. It is not used in exercises.
+  const kept = out.current;
+  const cur = kept && kept.score >= 0 ? kept : null;
   const curKey = cur && segmentKey(corpus, language, address, cur.text);
-  // In the corpus's own language, a sentence whose every version is below 0 keeps its line: the others
-  // are read from it, and it can still be voted on. It is no longer used in exercises.
-  const kept = cur ?? (language === info.sourceLanguage ? (out.versions[0] ?? null) : null);
   const keptKey = kept && segmentKey(corpus, language, address, kept.text);
   const baseLanguages = [...new Set([info.sourceLanguage, ...out.versions.flatMap((v) => (v.base ? [v.base.language] : []))])].filter((l) => l !== language);
   const shown = await shownTexts(query, corpus, [language, ...baseLanguages], [address]);
@@ -302,6 +329,7 @@ async function apply(query: Query, info: CorpusInfo, d: SentenceDoc, sentence: S
     createdAt: iso(v.at),
   }));
   await query(aql`FOR s IN ${segments} INSERT s INTO segments OPTIONS { overwriteMode: "ignore" }`);
+  await removeWithdrawn(query, d, sentence, segments);
   await query(aql`
     FOR s IN segments
       FILTER s.origin.corpus == ${corpus} AND s.language == ${language} AND s.origin.address == ${address}
@@ -334,7 +362,7 @@ async function apply(query: Query, info: CorpusInfo, d: SentenceDoc, sentence: S
         UPDATE e WITH { current: live } IN translations`);
 
   // The edition's line.
-  const untouched = !sentence.records.length && !sentence.rulings.length;
+  const untouched = !sentence.records.length && !d.rulings?.length;
   const old = kept ? outdated(kept.base) : false;
   const row = kept ? {
     state: out.verified && !old ? "translated" : "to-verify",
@@ -551,4 +579,15 @@ export async function settleCorpus(db: Database, corpus: string, filed?: Map<str
     done += addresses.length;
   }
   return done;
+}
+
+/** Texts deleted by their author before a deletion removed them (ADR-0044): their sentences are worked out again. Says how many there were. */
+export async function sweepWithdrawn(db: Database): Promise<number> {
+  const places = await direct(db)<Place>(aql`
+    FOR s IN segments
+      FILTER s.author != ${IMPORT}
+      FILTER DOCUMENT("sentenceVersions", CONCAT(s.origin.corpus, ".", s.language, ".", s.origin.address)) == null
+      RETURN DISTINCT { corpus: s.origin.corpus, language: s.language, address: s.origin.address }`);
+  for (const place of places) await change(db, (query) => settleOne(db, query, place));
+  return places.length;
 }

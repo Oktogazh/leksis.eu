@@ -1281,7 +1281,7 @@
 {"address":1365,"text":"{{count}} sentences chosen","state":"to-verify","label":"editor.practiceChosen_two","tags":["plural:two"]}
 {"address":1366,"text":"{{count}} sentences chosen","state":"to-verify","label":"editor.practiceChosen_few","tags":["plural:few"]}
 {"address":1367,"text":"{{count}} sentences chosen","state":"to-verify","label":"editor.practiceChosen_many","tags":["plural:many"]}
-{"address":1368,"text":"Sentences: your text leaves the corpus. The one it had replaced shows again, if there was one.","state":"to-verify","label":"deleteRecords.consequenceSentence"}
+{"address":1368,"text":"Sentences: your text leaves the corpus, with the exercises made of it. The points earned on it stay.","state":"to-verify","label":"deleteRecords.consequenceSentence"}
 {"address":1369,"text":"Votes: they no longer count in the score of a version.","state":"to-verify","label":"deleteRecords.consequenceVote"}
 {"address":1370,"text":"Sentences","state":"to-verify","label":"repoFeed.filterSentences"}
 {"address":1371,"text":"Votes","state":"to-verify","label":"repoFeed.filterVotes"}
@@ -1416,18 +1416,14 @@
 {"address":1550,"text":"In other languages","state":"to-verify","label":"choosing.otherLanguages"}
 {"address":1551,"text":"History","state":"to-verify","label":"choosing.history"}
 {"address":1552,"text":"The text shown is the first one that was written.","state":"to-verify","label":"choosing.because.first"}
-{"address":1553,"text":"The text shown replaced an earlier one by the same person.","state":"to-verify","label":"choosing.because.own"}
 {"address":1554,"text":"The text shown is the one with the highest score.","state":"to-verify","label":"choosing.because.agreed"}
-{"address":1555,"text":"The text shown was chosen by the owner of the corpus.","state":"to-verify","label":"choosing.because.owner"}
 {"address":1556,"text":"The text shown comes with the corpus.","state":"to-verify","label":"choosing.because.import"}
 {"address":1557,"text":"first text","state":"to-verify","label":"choosing.why.first"}
-{"address":1558,"text":"replaced their own","state":"to-verify","label":"choosing.why.own"}
 {"address":1559,"text":"highest score","state":"to-verify","label":"choosing.why.agreed"}
-{"address":1560,"text":"chosen by the owner","state":"to-verify","label":"choosing.why.owner"}
 {"address":1561,"text":"came with the corpus","state":"to-verify","label":"choosing.why.import"}
 {"address":1562,"text":"proposed","state":"to-verify","label":"choosing.status.waiting"}
 {"address":1563,"text":"set aside","state":"to-verify","label":"choosing.status.set-aside"}
-{"address":1564,"text":"replaced","state":"to-verify","label":"choosing.status.superseded"}
+{"address":1564,"text":"replaced in the corpus","state":"to-verify","label":"choosing.status.superseded"}
 {"address":1565,"text":"Correct the sentence read ({{language}})","state":"to-verify","label":"choosing.correctOriginal"}
 {"address":1566,"text":"This is the original sentence: the other languages are translated from it. Say it better, with the same meaning: its translations stay as they are.","state":"to-verify","label":"choosing.originalNotice"}
 {"address":1567,"text":"Close","state":"to-verify","label":"choosing.closeDialog"}
@@ -1755,7 +1751,7 @@
 {"address":1909,"text":"Find a language","state":"to-verify","label":"translating.findLanguage"}
 {"address":1910,"text":"The sentence is not in this language.","state":"to-verify","label":"translating.noSuchLanguage"}
 {"address":1911,"text":"This cannot be loaded now. It will come back with the connection.","state":"to-verify","label":"translating.noConnection"}
-{"address":1912,"text":"Nothing is left to write here.","state":"to-verify","label":"translating.nothingToWrite"}
+{"address":1912,"text":"You have written a version of every sentence here. Judge those of the others.","state":"to-verify","label":"translating.nothingToWrite"}
 {"address":1913,"text":"Judge in {{language}}","state":"to-verify","label":"translating.judgeIn"}
 {"address":1914,"text":"Judge another","state":"to-verify","label":"translating.judgeAnother"}
 {"address":1915,"text":"Write another","state":"to-verify","label":"translating.writeAnother"}
@@ -1782,7 +1778,7 @@
 {"address":1936,"text":"{{count}} more languages","state":"to-verify","label":"translating.moreLanguages_two","tags":["plural:two"]}
 {"address":1937,"text":"{{count}} more languages","state":"to-verify","label":"translating.moreLanguages_few","tags":["plural:few"]}
 {"address":1938,"text":"{{count}} more languages","state":"to-verify","label":"translating.moreLanguages_many","tags":["plural:many"]}
-{"address":1939,"text":"Nothing is left to judge here.","state":"to-verify","label":"translating.nothingToJudge"}
+{"address":1939,"text":"You have judged every sentence here. One comes back when somebody writes another version of it. Meanwhile, you can write better ones.","state":"to-verify","label":"translating.nothingToJudge"}
 {"address":1940,"text":"not shown","state":"to-verify","label":"translating.notShown"}
 {"address":1941,"text":"Your votes are kept too.","state":"to-verify","label":"translating.votesToo"}
 {"address":1942,"text":"Versions, the best first","state":"to-verify","label":"choosing.versions"}
@@ -2184,3 +2180,10 @@
 {"address":2380,"text":"Open Leksis to take your next lesson.","state":"to-verify","label":"notices.lesson.body"}
 {"address":2381,"text":"Notifications","state":"to-verify","label":"docs.titles.notifications"}
 {"address":2382,"text":"Tutorials","state":"to-verify","label":"docs.tabs.tutorials"}
+{"address":2383,"text":"{{share}} written","state":"to-verify","label":"translating.written"}
+{"address":2384,"text":"This sentence has a text already. Write another way to say it, or skip it.","state":"to-verify","label":"translating.writtenAlready"}
+{"address":2385,"text":"Remove","state":"to-verify","label":"choosing.remove"}
+{"address":2386,"text":"Remove your version? It is deleted from your account and leaves the corpus, with the votes it got. The points earned on it stay.","state":"to-verify","label":"choosing.removeAsk"}
+{"address":2387,"text":"Keep it","state":"to-verify","label":"choosing.keep"}
+{"address":2388,"text":"See it","state":"to-verify","label":"translating.seeIt"}
+{"address":2389,"text":"Which sentence comes next in Translate","state":"to-verify","label":"docs.titles.choosing-sentences"}

@@ -23,10 +23,17 @@
       "## Checking your course": "1f0222784a",
       "## After publication": "1cde54cb1f"
     },
+    "choosing-sentences": {
+      "# Which sentence comes next in Translate": "87a84e4e4b",
+      "## What there is to judge": "25a2d7b2ca",
+      "## Which one Judge gives you": "f596f57356",
+      "## How hard a sentence is": "ca6308b456",
+      "## What Write gives you": "9427516f4b"
+    },
     "corpus-format": {
       "# The corpus format": "1bec3bfcdf",
       "## The directory": "f1d1f683d4",
-      "## `manifest.json`": "b93af22838",
+      "## `manifest.json`": "95548e51ce",
       "## `<tag>.jsonl`": "6f43c8cd6e",
       "## Validation": "b5387aac43",
       "## What the importer writes": "5fd23d5037",
@@ -218,13 +225,14 @@
       "## Describing a book": "4fb6a25bb1"
     },
     "translating": {
-      "# Writing and judging": "3bb84e005d",
-      "## Correcting a text": "ec22484bb5",
+      "# Writing and judging": "0c520ea29f",
+      "## Removing a version": "2c6aacc814",
+      "## Correcting a text": "f579e6f910",
       "## The original sentences": "ec8f9e0dd5",
       "## Corpora that go first": "164e139937"
     },
     "votes": {
-      "# Votes: which version is shown": "6b4440e0cb"
+      "# Votes: which version is shown": "9c785b156b"
     }
   }
 }

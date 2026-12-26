@@ -241,7 +241,7 @@ export const VOTES = {
 /** What a vote weighs, given its author's level when it was received; null: not settled then. */
 export const voteWeight = (level: number | null): number => (level === null ? VOTES.unsettled : 10 ** (Math.max(0, level) / VOTES.scale) - 1);
 
-/** The versions there is a choice between: the one shown, then the others that are not below 0. */
+/** The versions there is a choice between: the one shown, then the others, the best first. */
 export const openVersions = <V extends Pick<SentenceVersion, "status">>(versions: readonly V[]): V[] => versions.filter((v) => v.status === "current" || v.status === "waiting");
 
 // ---- documents ---------------------------------------------------------------------------------
@@ -313,9 +313,9 @@ export interface SentenceVersion {
   uri: string | null;
   createdAt: string;
   /**
-   * `current`: the highest, shown and used in exercises. `waiting`: another one that is not below 0.
-   * `set-aside`: below 0, or the owner of the corpus chose another. `superseded`: its author wrote
-   * another since, and nobody else is for it.
+   * `current`: the highest, shown, and used in exercises unless it is below 0. `waiting`: another one, whatever
+   * its score. `set-aside`: made for an English text of the app that says something else now. `superseded`:
+   * only the files of the corpus had it, and they have another now.
    */
   status: "current" | "waiting" | "set-aside" | "superseded";
   /** Votes for less votes against, each with its weight; one decimal. */
@@ -336,7 +336,7 @@ export interface SentenceChange {
   text: string;
   /** The account that wrote it, or `import`. */
   author: string;
-  why: "first" | "own" | "agreed" | "owner" | "import";
+  why: "first" | "agreed" | "import";
 }
 
 // ---- API ---------------------------------------------------------------------------------------
@@ -429,12 +429,31 @@ export interface WorkResponse {
     title: string;
     /** How many sentences the corpus has for this language. */
     total: number;
+    /** Those without a text. */
     toWrite: number;
+    /** Those with a text that this account has said nothing of, or that got another version since. */
     toJudge: number;
     /** Its owner asks for it before the others, and some of it is left: "Any" gives its sentences first. */
     first?: true;
   }[];
 }
+
+/** How the next sentence to judge or to write is chosen (ADR-0044 §3). The docs read these numbers. */
+export const CHOICE = {
+  /** A sentence is near somebody's level within this many points. */
+  near: 200,
+  /** The one given is drawn among this many of the nearest, so that two people do not get the same. */
+  among: 10,
+  /** One in this many is drawn from all that is left: nothing stays unseen. */
+  anywhere: 5,
+  /** Two versions are close within this many points. */
+  close: 3,
+  /**
+   * How often each kind comes, against the others there are. `close`: several versions with near scores; `several`: with
+   * far ones; `unchecked`: one version nobody but its author is for; `checked`: one version that was checked.
+   */
+  odds: { close: 8, several: 4, unchecked: 2, checked: 1 },
+} as const;
 
 export const JUDGE_ORDERS = ["mixed", "text"] as const;
 export type JudgeOrder = (typeof JUDGE_ORDERS)[number];
@@ -451,7 +470,7 @@ export interface JudgeResponse {
 }
 export const JUDGE_SKIP_LIMIT = 100;
 
-/** A sentence without a text in a language, and what helps to know what it means. */
+/** A sentence to write in a language, and what helps to know what it means. */
 export interface ToWrite {
   corpus: string;
   address: number;
@@ -462,6 +481,8 @@ export interface ToWrite {
   texts: { language: string; text: string }[];
   /** How many languages have it, besides the one written: see `/sentences/:address/languages`. */
   languages: number;
+  /** The text it has in the language written, when it is given to be said better; null when it has none. */
+  text: string | null;
 }
 
 /**
@@ -470,7 +491,7 @@ export interface ToWrite {
  */
 export interface WriteResponse {
   next: ToWrite[];
-  /** How many there are to write in all. */
+  /** How many have no text. When there are none, `next` holds sentences to say better. */
   left: number;
 }
 export const WRITE_AHEAD_LIMIT = 10;

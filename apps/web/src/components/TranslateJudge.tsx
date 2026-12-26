@@ -126,7 +126,7 @@ export function TranslateJudge({ section, language }: { section: TranslateSectio
         <section ref={box} tabIndex={-1} aria-label={t("translating.judgeIn", { language: name(language) })} className="outline-none">
           <div className="divide-y rounded-2xl border bg-surface px-4">
             {!!known?.texts.length && <div className="py-4"><Quotes texts={known.texts} /></div>}
-            {details && !details.versions.length && !mine && <p className="py-4 text-content-muted">{t("translating.noVersion")}</p>}
+            {details && !details.versions.some((v) => v.status === "current") && !mine && <p className="py-4 text-content-muted">{t("translating.noVersion")}</p>}
             {details ? <SentenceVersions sentence={{ ...sentence, details }} /> : mine && <OwnVersion text={mine.text} language={language} state={mine.state} />}
             {!details && <p className="py-3 text-sm text-content-muted">{t(failed ? "translating.othersLater" : "common.loading")}</p>}
             <div className="py-3">

@@ -258,7 +258,7 @@ for (const language of ["en", "fr"] as const) {
       }
       INTERFACE.editions = [{ language: "en", counts: counts(1444, 0), completion: 100 }, { language: "fr", counts: counts(1400, 0, 83), completion: 94 }];
       await load(corpusPath("leksis-interface"), language);
-      assert.deepEqual(buttons(), [[said("store.translate"), "/translate/fr/write?corpus=leksis-interface"]], "nothing left to do in English");
+      assert.deepEqual(buttons().sort(), [judge("en"), [said("store.translate"), "/translate/fr/write?corpus=leksis-interface"]].sort(), "all verified: still to judge");
     } finally {
       INTERFACE.editions = before;
     }

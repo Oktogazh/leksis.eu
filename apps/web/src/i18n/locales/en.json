@@ -635,7 +635,7 @@
     "errors": {
       "writeFailed": "Some records could not be deleted. The ones that were are gone; reload to see what is left."
     },
-    "consequenceSentence": "Sentences: your text leaves the corpus. The one it had replaced shows again, if there was one.",
+    "consequenceSentence": "Sentences: your text leaves the corpus, with the exercises made of it. The points earned on it stay.",
     "consequenceVote": "Votes: they no longer count in the score of a version.",
     "consequenceComment": "Comments: they are no longer shown under their sentence."
   },
@@ -1245,6 +1245,7 @@
       "reporting": "Something is wrong",
       "translating": "Writing and judging",
       "votes": "Votes: which version is shown",
+      "choosing-sentences": "Which sentence comes next in Translate",
       "records": "What a record is",
       "new-language": "Creating a language",
       "keyboards": "On-screen keyboards",
@@ -1790,7 +1791,10 @@
     "findLanguage": "Find a language",
     "noSuchLanguage": "The sentence is not in this language.",
     "noConnection": "This cannot be loaded now. It will come back with the connection.",
-    "nothingToWrite": "Nothing is left to write here.",
+    "nothingToWrite": "You have written a version of every sentence here. Judge those of the others.",
+    "written": "{{share}} written",
+    "writtenAlready": "This sentence has a text already. Write another way to say it, or skip it.",
+    "seeIt": "See it",
     "judgeIn": "Judge in {{language}}",
     "judgeAnother": "Judge another",
     "writeAnother": "Write another",
@@ -1805,7 +1809,7 @@
     "theOneShown": "the one shown",
     "anotherShown": "another one is shown",
     "noneYours": "You have not written anything here yet.",
-    "nothingToJudge": "Nothing is left to judge here.",
+    "nothingToJudge": "You have judged every sentence here. One comes back when somebody writes another version of it. Meanwhile, you can write better ones.",
     "notShown": "not shown",
     "votesToo": "Your votes are kept too."
   },
@@ -1830,22 +1834,18 @@
     "history": "History",
     "because": {
       "first": "The text shown is the first one that was written.",
-      "own": "The text shown replaced an earlier one by the same person.",
       "agreed": "The text shown is the one with the highest score.",
-      "owner": "The text shown was chosen by the owner of the corpus.",
       "import": "The text shown comes with the corpus."
     },
     "why": {
       "first": "first text",
-      "own": "replaced their own",
       "agreed": "highest score",
-      "owner": "chosen by the owner",
       "import": "came with the corpus"
     },
     "status": {
       "waiting": "proposed",
       "set-aside": "set aside",
-      "superseded": "replaced"
+      "superseded": "replaced in the corpus"
     },
     "correctOriginal": "Correct the sentence read ({{language}})",
     "originalNotice": "This is the original sentence: the other languages are translated from it. Say it better, with the same meaning: its translations stay as they are.",
@@ -1862,7 +1862,10 @@
     "versions": "Versions, the best first",
     "for": "Vote for this version",
     "against": "Vote against this version",
-    "score": "Score:"
+    "score": "Score:",
+    "remove": "Remove",
+    "removeAsk": "Remove your version? It is deleted from your account and leaves the corpus, with the votes it got. The points earned on it stay.",
+    "keep": "Keep it"
   },
   "comments": {
     "title": "Comments",

@@ -1198,7 +1198,7 @@
 {"address":1359,"text":"Vos {{count}} de leçons terminées comptent toujours.","from":"en","sourceHash":"fb05d978d0","state":"to-verify"}
 {"address":1363,"text":"{{count}} d’éléments ne sont pas montrés aux apprenants","from":"en","sourceHash":"e8bf445988","state":"to-verify"}
 {"address":1367,"text":"{{count}} de phrases choisies","from":"en","sourceHash":"eb411e7927","state":"to-verify"}
-{"address":1368,"text":"Phrases : votre texte quitte le corpus. Celui qu’il avait remplacé s’affiche à nouveau, s’il y en avait un.","from":"en","sourceHash":"39826f768d","state":"to-verify"}
+{"address":1368,"text":"Phrases : votre texte quitte le corpus, avec les exercices faits à partir de lui. Les points gagnés dessus restent.","from":"en","sourceHash":"0c5c6e3e07","state":"to-verify"}
 {"address":1369,"text":"Votes : ils ne comptent plus dans le score d’une version.","from":"en","sourceHash":"d44cff0fdd","state":"to-verify"}
 {"address":1370,"text":"Phrases","from":"en","sourceHash":"9fce2e3ccc","state":"to-verify"}
 {"address":1371,"text":"Votes","from":"en","sourceHash":"cd8e974be2","state":"to-verify"}
@@ -1309,18 +1309,14 @@
 {"address":1550,"text":"Dans d’autres langues","from":"en","sourceHash":"fda57be34b","state":"to-verify"}
 {"address":1551,"text":"Historique","from":"en","sourceHash":"0e76960093","state":"to-verify"}
 {"address":1552,"text":"Le texte affiché est le premier qui a été écrit.","from":"en","sourceHash":"076a52e72c","state":"to-verify"}
-{"address":1553,"text":"Le texte affiché en a remplacé un autre de la même personne.","from":"en","sourceHash":"5640fc572a","state":"to-verify"}
 {"address":1554,"text":"Le texte affiché est celui dont le score est le plus haut.","from":"en","sourceHash":"06437e49f9","state":"to-verify"}
-{"address":1555,"text":"Le texte affiché a été choisi par le propriétaire du corpus.","from":"en","sourceHash":"65c465c4f0","state":"to-verify"}
 {"address":1556,"text":"Le texte affiché vient avec le corpus.","from":"en","sourceHash":"02a056306e","state":"to-verify"}
 {"address":1557,"text":"premier texte","from":"en","sourceHash":"fa0343363e","state":"to-verify"}
-{"address":1558,"text":"a remplacé le sien","from":"en","sourceHash":"06eb70b7a1","state":"to-verify"}
 {"address":1559,"text":"score le plus haut","from":"en","sourceHash":"0630f88ce8","state":"to-verify"}
-{"address":1560,"text":"choisi par le propriétaire","from":"en","sourceHash":"3249fbd5ee","state":"to-verify"}
 {"address":1561,"text":"venu avec le corpus","from":"en","sourceHash":"66a03597a2","state":"to-verify"}
 {"address":1562,"text":"proposé","from":"en","sourceHash":"81e766d897","state":"to-verify"}
 {"address":1563,"text":"écarté","from":"en","sourceHash":"5a0457ca6a","state":"to-verify"}
-{"address":1564,"text":"remplacé","from":"en","sourceHash":"6c1aa50442","state":"to-verify"}
+{"address":1564,"text":"remplacé dans le corpus","from":"en","sourceHash":"ebaee7d1ab","state":"to-verify"}
 {"address":1565,"text":"Corriger la phrase lue ({{language}})","from":"en","sourceHash":"acd9b540c3","state":"to-verify"}
 {"address":1566,"text":"C’est la phrase d’origine : les autres langues sont traduites à partir d’elle. Dites-la mieux, avec le même sens : ses traductions restent telles quelles.","from":"en","sourceHash":"ee957a39ac","state":"to-verify"}
 {"address":1567,"text":"Fermer","from":"en","sourceHash":"7d9eb7acb1","state":"to-verify"}
@@ -1648,7 +1644,7 @@
 {"address":1909,"text":"Chercher une langue","from":"en","sourceHash":"9919cd662d","state":"to-verify"}
 {"address":1910,"text":"La phrase n’existe pas dans cette langue.","from":"en","sourceHash":"7ed905bd87","state":"to-verify"}
 {"address":1911,"text":"Impossible de charger la suite pour l’instant. Elle viendra avec la connexion.","from":"en","sourceHash":"d98d232fcd","state":"to-verify"}
-{"address":1912,"text":"Il ne reste rien à écrire ici.","from":"en","sourceHash":"4cdf5c2c67","state":"to-verify"}
+{"address":1912,"text":"Vous avez écrit une version de chaque phrase ici. Évaluez celles des autres.","from":"en","sourceHash":"b88be82bf7","state":"to-verify"}
 {"address":1913,"text":"Juger en {{language}}","from":"en","sourceHash":"49f8880d08","state":"to-verify"}
 {"address":1914,"text":"Juger une autre phrase","from":"en","sourceHash":"414057ea2f","state":"to-verify"}
 {"address":1915,"text":"Écrire une autre phrase","from":"en","sourceHash":"b2577b45e2","state":"to-verify"}
@@ -1666,7 +1662,7 @@
 {"address":1930,"text":"{{count}} à écrire","from":"en","sourceHash":"d518922e12","state":"to-verify"}
 {"address":1934,"text":"{{count}} à juger","from":"en","sourceHash":"916a6ea8fd","state":"to-verify"}
 {"address":1938,"text":"{{count}} autres langues","from":"en","sourceHash":"857a107383","state":"to-verify"}
-{"address":1939,"text":"Il ne reste rien à juger ici.","from":"en","sourceHash":"bcf67180b1","state":"to-verify"}
+{"address":1939,"text":"Vous avez évalué toutes les phrases ici. Une phrase revient quand quelqu’un en écrit une autre version. En attendant, vous pouvez en écrire de meilleures.","from":"en","sourceHash":"461eb432f9","state":"to-verify"}
 {"address":1940,"text":"pas affiché","from":"en","sourceHash":"0bedd95628","state":"to-verify"}
 {"address":1941,"text":"Vos votes sont gardés aussi.","from":"en","sourceHash":"67a41467b3","state":"to-verify"}
 {"address":1942,"text":"Versions, la meilleure d’abord","from":"en","sourceHash":"aa10755e70","state":"to-verify"}
@@ -2035,3 +2031,10 @@
 {"address":2380,"text":"Ouvrez Leksis pour prendre votre prochaine leçon.","from":"en","sourceHash":"1cadd5f3ae","state":"to-verify"}
 {"address":2381,"text":"Les notifications","from":"en","sourceHash":"788011833a","state":"to-verify"}
 {"address":2382,"text":"Tutoriels","from":"en","sourceHash":"8d9f66992d","state":"to-verify"}
+{"address":2383,"text":"{{share}} écrit","from":"en","sourceHash":"08c7b71e6b","state":"to-verify"}
+{"address":2384,"text":"Cette phrase a déjà un texte. Écrivez une autre façon de la dire, ou passez-la.","from":"en","sourceHash":"342ec23b5a","state":"to-verify"}
+{"address":2385,"text":"Supprimer","from":"en","sourceHash":"c3812fc4ac","state":"to-verify"}
+{"address":2386,"text":"Supprimer votre version ? Elle est effacée de votre compte et quitte le corpus, avec les votes qu’elle a reçus. Les points gagnés dessus restent.","from":"en","sourceHash":"809ce5e749","state":"to-verify"}
+{"address":2387,"text":"La garder","from":"en","sourceHash":"fdce5da2ce","state":"to-verify"}
+{"address":2388,"text":"Le voir","from":"en","sourceHash":"90eb7554da","state":"to-verify"}
+{"address":2389,"text":"Quelle phrase vient ensuite dans Traduire","from":"en","sourceHash":"89ff444ddd","state":"to-verify"}
