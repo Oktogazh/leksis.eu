@@ -83,12 +83,12 @@ project.
 
 ## Public and private plugins
 
-Play is chosen by language, never by plugin: normal play draws from every certified corpus
-that has the language you study. ("Play" on a plugin's page opens Play, in the plugin's own
-language when it is a small learning corpus.)
+Normal play draws from every certified corpus that has the language you study.
 
-The exception is a course: a learner who added it can practise the sentences of the lessons they
-finished.
+**Play this plugin**, on the page of a public plugin, gives the sentences of that plugin and no others. A band at the top of Play
+says so, with the plugin's name, until you choose **Play everything**. You can change language there, among those of the plugin.
+
+A learner who added a course can also practise the sentences of the lessons they finished, and those only.
 
 The page of a public corpus shows its languages, how complete each one is, and its sentences.
 

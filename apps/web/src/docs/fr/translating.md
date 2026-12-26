@@ -30,7 +30,8 @@ son propriétaire, dans [Enseigner](/docs/plugins).
 ## Corriger un texte
 
 Après un exercice, **La phrase est fausse** et **La traduction est fausse** ouvrent ce texte dans Écrire, et votre place dans Jouer est gardée. Votre
-correction est une version comme une autre, et compte comme un vote contre le texte qu’elle corrige, même si c’est le vôtre. Voir
+correction est une version comme une autre, et compte comme un vote contre le texte qu’elle corrige. Pas quand ce
+texte est le vôtre : plusieurs peuvent vous sembler justes. Juger demande alors s’il faut supprimer l’ancien, et garde les deux sinon. Voir
 [Quelque chose ne va pas](/docs/reporting).
 
 ## Les phrases d’origine

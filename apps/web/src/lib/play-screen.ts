@@ -1,5 +1,6 @@
 // What the play screen decides from the round alone: its one button, and the size of the sentence.
 
+import type { PluginSummary } from "@leksis/types";
 import { graphemes } from "@leksis/types";
 
 /** The button after the sentence: Check once every place of the gap is filled, Skip until then. */
@@ -19,4 +20,20 @@ export function sentenceSize(text: string, slots = 0): string {
   if (columns > 130 || slots > 20) return "text-lg leading-normal sm:text-2xl sm:leading-relaxed";
   if (columns > 70) return "text-xl leading-normal sm:text-2xl sm:leading-relaxed";
   return "text-2xl leading-relaxed";
+}
+
+/** Every language a plugin has something in. */
+export function pluginLanguages(p: PluginSummary): string[] {
+  return [...new Set([...p.corpora.flatMap((c) => c.languages), ...(p.course ? [p.course.teaches] : [])])];
+}
+
+/**
+ * The language "Play" opens a plugin in: the one its course teaches; that of a corpus made for one language; else the one
+ * practised now, or one played before, when the plugin has it. It can be changed there.
+ */
+export function languageToPlay(p: PluginSummary, study: string | null, played: readonly string[]): string | null {
+  const has = new Set(p.corpora.flatMap((c) => c.languages));
+  const source = p.corpora[0]?.sourceLanguage ?? null;
+  const own = p.course?.teaches ?? (p.corpora.length === 1 && has.size <= 3 ? source : null);
+  return [own, study, ...played, source].find((l): l is string => !!l && has.has(l)) ?? null;
 }

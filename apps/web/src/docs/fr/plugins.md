@@ -81,11 +81,13 @@ Le propriétaire d’une extension modifie son cours dans l’application : voi
 
 ## Extensions publiques et privées
 
-On choisit une langue, jamais une extension : les exercices ordinaires puisent dans tous les corpus certifiés qui ont
-la langue que vous étudiez. (« Jouer avec cette extension », sur la page d’une extension, ouvre Jouer, dans la langue de
-l’extension quand il s’agit d’un petit corpus d’apprentissage.)
+Les exercices ordinaires puisent dans tous les corpus certifiés qui ont la langue que vous étudiez.
 
-La seule exception est un cours : une fois ajouté, on peut pratiquer les phrases des leçons que l’on a terminées.
+**Jouer avec cette extension**, sur la page d’une extension publique, donne les phrases de cette extension et aucune autre. Un
+bandeau en haut de Jouer le dit, avec le nom de l’extension, jusqu’à ce que vous choisissiez **Tout jouer**. On peut y changer
+de langue, parmi celles de l’extension.
+
+Une fois un cours ajouté, on peut aussi pratiquer les phrases des leçons que l’on a terminées, et seulement celles-là.
 
 La page d’un corpus public montre ses langues, l’avancement de chacune, et ses phrases.
 

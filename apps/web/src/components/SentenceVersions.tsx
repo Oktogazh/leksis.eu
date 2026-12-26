@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { SentenceResponse, VoteSide } from "@leksis/types";
 import { useLoginPrompt } from "../auth/LoginPrompt";
 import { useSession } from "../auth/SessionProvider";
-import { castVote, inOrder, versionsToJudge, withdrawVersion, type JudgedVersion } from "../lib/choosing";
+import { castVote, forgetRemoval, inOrder, offeredRemoval, versionsToJudge, withdrawVersion, type JudgedVersion } from "../lib/choosing";
 import { textDirection } from "../lib/language-search";
 import { formatScore } from "../lib/scores";
 import { loginAsked, loginDropped, ownTexts, translations } from "../lib/translations";
@@ -59,13 +59,23 @@ export function SentenceVersions({ sentence }: { sentence: SentenceState & { det
   const [already, setAlready] = useState<string | null>(null);
   /** The one of one's own versions that is about to be taken out. */
   const [removing, setRemoving] = useState<string | null>(null);
+  /** That one was just corrected, and the question asked without a press on "Remove". */
+  const [corrected, setCorrected] = useState<string | null>(null);
   const place = `${corpus}/${language}/${address}`;
   const since = useRef(0);
   useEffect(() => {
     since.current = Date.now();
     setAlready(null);
+    const old = offeredRemoval(corpus, language, address);
+    if (old === null) forgetRemoval();
+    setCorrected(old);
+    setRemoving(old);
+  }, [place, corpus, language, address]);
+  const answered = () => {
+    forgetRemoval();
+    setCorrected(null);
     setRemoving(null);
-  }, [place]);
+  };
 
   const order = useRef<{ place: string; texts: string[] }>({ place, texts: [] });
   const versions = inOrder(order.current.place === place ? order.current.texts : [], versionsToJudge(details, own, ownTexts(corpus, language, address), did));
@@ -108,10 +118,10 @@ export function SentenceVersions({ sentence }: { sentence: SentenceState & { det
             </div>
             {removing === v.text && (
               <div role="group" aria-label={t("choosing.remove")} className="mt-3 rounded-xl border bg-canvas p-3 text-sm text-content">
-                <p>{t("choosing.removeAsk")}</p>
+                <p>{t(corrected === v.text ? "choosing.correctedAsk" : "choosing.removeAsk")}</p>
                 <div className="mt-2 flex flex-wrap justify-end gap-2">
-                  <button type="button" autoFocus onClick={() => setRemoving(null)} className="rounded-lg border bg-surface px-3 py-1.5 hover:border-primary">{t("choosing.keep")}</button>
-                  <button type="button" onClick={() => { setRemoving(null); withdrawVersion(details, own, v.text, did); }} className="rounded-lg border border-danger px-3 py-1.5 text-danger hover:bg-danger/10">{t("choosing.remove")}</button>
+                  <button type="button" autoFocus={corrected !== v.text} onClick={answered} className="rounded-lg border bg-surface px-3 py-1.5 hover:border-primary">{t("choosing.keep")}</button>
+                  <button type="button" onClick={() => { answered(); withdrawVersion(details, own, v.text, did); }} className="rounded-lg border border-danger px-3 py-1.5 text-danger hover:bg-danger/10">{t("choosing.remove")}</button>
                 </div>
               </div>
             )}

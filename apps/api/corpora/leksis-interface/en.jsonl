@@ -1035,8 +1035,7 @@
 {"address":1111,"text":"One lesson a week is recommended.","state":"to-verify","label":"course.rhythm.week"}
 {"address":1112,"text":"At your own pace.","state":"to-verify","label":"course.rhythm.free"}
 {"address":1114,"text":"Last opened","state":"to-verify","label":"course.lastOpened"}
-{"address":1115,"text":"Practising the lessons you finished in","state":"to-verify","label":"course.practising"}
-{"address":1116,"text":"Practise everything instead","state":"to-verify","label":"course.leave"}
+{"address":1115,"text":"Only the lessons you finished in","state":"to-verify","label":"course.practising"}
 {"address":1117,"text":"Add this course to practise the sentences of its lessons.","state":"to-verify","label":"course.closed.notAdded"}
 {"address":1118,"text":"Practice opens once you have finished a first lesson.","state":"to-verify","label":"course.closed.noLessonDone"}
 {"address":1119,"text":"The lessons you finished have no sentence to practise yet.","state":"to-verify","label":"course.closed.noSentence"}
@@ -2187,3 +2186,8 @@
 {"address":2387,"text":"Keep it","state":"to-verify","label":"choosing.keep"}
 {"address":2388,"text":"See it","state":"to-verify","label":"translating.seeIt"}
 {"address":2389,"text":"Which sentence comes next in Translate","state":"to-verify","label":"docs.titles.choosing-sentences"}
+{"address":2390,"text":"Only the sentences of","state":"to-verify","label":"learn.onlyPlugin"}
+{"address":2391,"text":"Play everything","state":"to-verify","label":"learn.playEverything"}
+{"address":2392,"text":"This plugin has no sentence to play in this language: {{language}}.","state":"to-verify","label":"learn.pluginEmpty"}
+{"address":2393,"text":"Play all its sentences","state":"to-verify","label":"store.playAll"}
+{"address":2394,"text":"This is your text from before the correction. Keep it if both are right: people vote on each. Or remove it: it is deleted from your account and leaves the corpus, with the votes it got.","state":"to-verify","label":"choosing.correctedAsk"}

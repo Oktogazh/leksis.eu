@@ -77,7 +77,7 @@ function useSection(): Section {
 function SectionPage({ section }: { section: Section }) {
   switch (section.kind) {
     case "play":
-      return <PlayPage key={section.course ?? ""} course={section.course} linked={section.language} />;
+      return <PlayPage key={section.course ?? `/${section.plugin ?? ""}`} course={section.course} plugin={section.plugin} linked={section.language} />;
     case "learn":
       return <LearnPage course={section.course} language={section.language} />;
     case "store":

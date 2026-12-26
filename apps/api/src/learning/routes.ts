@@ -161,8 +161,8 @@ export function learnRoutes(db: Database, opts: { unlimited?: boolean; accounts?
     const hint = hintRaw ? languageParam(hintRaw, "hint") : undefined;
     const elseRaw = c.req.query("hintElse");
     const others = elseRaw === undefined ? undefined : elseRaw.split(",").filter(Boolean).slice(0, 20).map((t) => languageParam(t, "hintElse"));
-    const next = await S.next(l, language, hint && others ? [hint, ...others] : hint, c.req.query("course") || undefined);
-    if (!next) return c.json({ error: "no playable item in this language" }, 404);
+    const next = await S.next(l, language, hint && others ? [hint, ...others] : hint, { course: c.req.query("course") || undefined, plugin: c.req.query("plugin") || undefined });
+    if (!next) return c.json({ error: c.req.query("plugin") ? "no playable item of this plugin in this language" : "no playable item in this language" }, 404);
     return c.json(next);
   });
 

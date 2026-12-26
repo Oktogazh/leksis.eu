@@ -99,4 +99,8 @@ joué, celle que vous avez vue il y a le plus longtemps revient.
 Quand vous [pratiquez les leçons terminées d’un cours](/docs/courses#practising-finished-lessons), le même ordre s’applique,
 mais seulement parmi les phrases de ces leçons. Une phrase revient alors une fois que toutes les autres ont été données.
 
+Quand vous [jouez avec une seule extension](/docs/plugins#public-and-private-plugins), le même ordre s’applique, mais seulement
+parmi ses phrases. Ce que vous avez joué ailleurs ne compte pas : une phrase est mise de côté pendant moitié moins d’exercices
+que l’extension n’a de phrases dans cette langue, {{LEARNING_SETTINGS.recentWindow}} au plus.
+
 Les phrases sont les versions actuelles de celles des corpus certifiés.

@@ -1,7 +1,7 @@
 # Notes for the next run
 
-*Opened on 25 December 2026, completed on 26 December with Alan's feedback on v0.50.0. Status: **plan proposed, not approved**.
-Nothing here is built. Sections 1 to 4 are the first notes, 5 to 16 the feedback of 26 December.*
+*Opened on 25 December 2026, completed on 26 December with Alan's feedback on v0.50.0. Status: **approved on 26 December**.
+Groups 1, 2, 3 and 6 are built. Sections 1 to 4 are the first notes, 5 to 16 the feedback of 26 December, 17 to 19 what came after v0.54.0.*
 
 "Alan" marks what he asked for. "Today" was read in the code on 25 or 26 December; check it again before building.
 "To settle" marks what only he can answer.
@@ -17,6 +17,8 @@ Each slice can be deployed alone. One tag per group.
 | 3. Languages | keyboards from the record only, then the source language like any other | 10, 11 |
 | 4. Exercises | relevance kept secret, then the draw of a gap, then two players on one sentence | 1, 2, 12 |
 | 5. Plugins | "certified" goes, then stars | 13, 14 |
+| 6. Translate | correcting one's own text no longer votes against it: **done, v0.55.0** | 17 |
+| 7. Corpora | a JSONL file added to a corpus, then deleting a corpus or a plugin | 18, 19 |
 
 Not in this run: section 16.
 
@@ -453,3 +455,41 @@ publication, and it will be its own decision. Amends ADR-0022 §10.
 - **The dictionary on its own site** (dictionary.leksis.eu, catholicon.leksis.eu), once its contradictions with the learning app are settled.
 
 They are described on the "Leksis" board, with the decisions to take.
+
+## 17. Correcting one's own text is not a vote against it
+
+### Alan
+
+- Somebody may propose several versions of a sentence that they all find valid. So a correction of one's own text must not count as a vote
+  against the former one (26 December, on v0.54.0).
+- Agreed as built: when even the best version is below 0, it is still shown and judged, and exercises do not use it.
+
+### Today
+
+- Sending a correction votes against the text corrected, one's own included (`at.fix` in `apps/web/src/components/TranslateWrite.tsx`; ADR-0044 §7).
+
+### Proposed
+
+- When the text corrected is one's own, no vote is sent: both versions stay, each with its author's vote for it. When it is somebody else's, nothing changes.
+- To replace a text that is simply wrong, its author removes it: "Remove", in Judge. At equal scores the older version is the one shown, so a
+  corrected typo stays on screen until then.
+
+### To settle
+
+1. After a correction of one's own text, should the page offer to remove the former one? **Alan: yes**, as a choice, never by itself.
+
+*Check:* `translate.test.ts`; testset row on corrections in `leksis-testset`; "Correcting a text" in the documentation, both languages; amends ADR-0044 §7.
+
+## 18. A JSONL file added to a corpus
+
+### Alan
+
+- "I like to have the possibility to add a full JSONL file to translate all the sentences from a given corpus": for instance the languages of the starter
+  pack translated since it was added (26 December).
+
+## 19. Deleting a corpus or a plugin
+
+### Alan
+
+- "There is no way to delete a corpus if something is wrong": one could not take the starter pack out and add it again with its new languages (26 December).
+- Deleting asks first, and says what goes with it. The points people earned stay, as with one sentence.

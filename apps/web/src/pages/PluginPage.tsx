@@ -7,11 +7,12 @@ import { CourseSection } from "../components/CourseSection";
 import { Link } from "../components/Link";
 import { ShareButton } from "../components/ShareButton";
 import { dataText, errorText } from "../lib/data-texts";
-import { fetchPlugin, HttpError } from "../lib/learn-client";
+import { fetchPlugin, HttpError, localState, playedLanguages } from "../lib/learn-client";
 import { useLanguageName } from "../lib/language-names";
-import { corpusPath, playPath, pluginPath, storePath } from "../lib/routes";
+import { corpusPath, playPluginPath, pluginPath, storePath } from "../lib/routes";
 import { usePageTitle } from "../lib/page-title";
-import { PluginBadges, pluginLanguages } from "./StorePage";
+import { languageToPlay, pluginLanguages } from "../lib/play-screen";
+import { PluginBadges } from "./StorePage";
 
 /** A plugin: its course if it has one, its corpora, certification and licence if any. */
 export function PluginPage({ pluginKey }: { pluginKey: string }) {
@@ -33,10 +34,15 @@ export function PluginPage({ pluginKey }: { pluginKey: string }) {
   const n = (x: number) => x.toLocaleString(i18n.language);
   const langs = plugin ? pluginLanguages(plugin) : [];
   const licences = [...new Set((plugin?.corpora ?? []).flatMap((c) => c.licence ?? []))];
-  // Normal play draws from every certified corpus and is not selectable by plugin (ADR-0022 §9).
-  // "Play" opens the home page; a small learning corpus (a few languages) opens it in its own language.
-  const first = plugin?.corpora.length === 1 ? plugin.corpora[0]! : null;
-  const playLanguage = first && first.languages.length <= 3 ? first.sourceLanguage : null;
+  // Play stays within this plugin (ADR-0045). The app's own texts are never played.
+  const { study, me } = localState();
+  const playable = !!plugin && plugin.visibility !== "private" && plugin.corpora.some((c) => c.key !== INTERFACE_CORPUS);
+  const playLanguage = playable ? languageToPlay(plugin, study, me ? playedLanguages(me).map((x) => x.language) : []) : null;
+  const play = (label: string) => playLanguage && (
+    <Link href={playPluginPath(playLanguage, pluginKey)} className="inline-block rounded-lg border px-4 py-2 text-content hover:border-primary">
+      {label}
+    </Link>
+  );
 
   return (
     <main id="main-content" className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6">
@@ -54,7 +60,8 @@ export function PluginPage({ pluginKey }: { pluginKey: string }) {
             <PluginBadges plugin={plugin} />
             {/* Nobody else can open a private one. */}
             {plugin.visibility !== "private" && <p><ShareButton title={dataText(plugin.title)} path={pluginPath(plugin.key)} /></p>}
-            {/* A course has its own way in. */}
+            {/* A course has its own way in, below; its "Practise finished lessons" draws from fewer sentences. */}
+            {plugin.course && playLanguage && <p>{play(t("store.playAll"))}</p>}
             {!plugin.course && (
               <div className="flex flex-wrap gap-2">
                 {plugin.corpora[0] && plugin.visibility !== "private" && (
@@ -62,12 +69,7 @@ export function PluginPage({ pluginKey }: { pluginKey: string }) {
                     {t("store.translate")}
                   </Link>
                 )}
-                {/* The app's own texts are never played. */}
-                {first?.key !== INTERFACE_CORPUS && (
-                  <Link href={playPath(playLanguage)} className="rounded-lg border px-4 py-2 text-content hover:border-primary">
-                    {t("store.play")}
-                  </Link>
-                )}
+                {play(t("store.play"))}
               </div>
             )}
 

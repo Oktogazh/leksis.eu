@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
-import type { PlayableLanguage } from "@leksis/types";
+import type { PlayableLanguage, PluginSummary } from "@leksis/types";
 import { onSettingsApplied } from "../lib/account-settings";
 import { useSession } from "../auth/SessionProvider";
 import { evenLetters, GapText } from "../components/GapText";
@@ -12,13 +12,14 @@ import { AskWhichIsBetter, Report, translationOf, type Correctable } from "../co
 import { VirtualKeyboard } from "../components/VirtualKeyboard";
 import {
   fetchPlayableLanguages,
+  fetchPlugin,
   HttpError,
   nearly,
   type AnswerResult,
   type Round,
 } from "../lib/learn-client";
 import { courseTitle } from "../lib/course-client";
-import { errorText } from "../lib/data-texts";
+import { dataText, errorText } from "../lib/data-texts";
 import { phoneSystem, touchScreen } from "../lib/device";
 import { hintLanguages } from "../lib/hint-language";
 import { useLanguageName } from "../lib/language-names";
@@ -27,9 +28,9 @@ import { textDirection } from "../lib/language-search";
 import { foreignLetters } from "../lib/alphabet";
 import { joinAt, ZWJ } from "../lib/gap-text";
 import { graphemes, splitAtMaskWord } from "../lib/learn-masks";
-import { roundAction, sentenceSize, WIDE } from "../lib/play-screen";
+import { pluginLanguages, roundAction, sentenceSize, WIDE } from "../lib/play-screen";
 import { exerciseLeft, forgetExercise, leaveExercise } from "../lib/play-return";
-import { leaveLinkedLanguage, navigateTo, translatePath } from "../lib/routes";
+import { leaveLinkedLanguage, navigateTo, playPluginPath, translatePath } from "../lib/routes";
 import { knownSentence, noteSentence } from "../lib/translate-next";
 import { useLanguageKeyboards } from "../lib/language-keyboards";
 import { useVirtualKeyboard } from "../lib/virtual-keyboard";
@@ -54,10 +55,12 @@ const CLOSED: Record<number, "notAdded" | "noLessonDone" | "noSentence"> = { 403
  *
  * `course`: practise only the sentences of the lessons done in that course (plugin plan §4).
  *
+ * `plugin`: only the sentences of that plugin, until one asks for the others (ADR-0045).
+ *
  * `linked`: the language of a link sent to somebody, `/#cy`. Nothing to play in it is said, never replaced by
  * another language.
  */
-export function PlayPage({ course, linked = null }: { course: string | null; linked?: string | null }) {
+export function PlayPage({ course, plugin = null, linked = null }: { course: string | null; plugin?: string | null; linked?: string | null }) {
   const { t, i18n } = useTranslation();
   const { preview, paths, answer, fetchCourse, fillReserve, knownCourse, localState, nextRound, noteRound, onLocalChange, setPreference, syncLessons } = useLearner();
   /** Null until the list has come. */
@@ -77,6 +80,7 @@ export function PlayPage({ course, linked = null }: { course: string | null; lin
   const [error, setError] = useState("");
   const [closed, setClosed] = useState<(typeof CLOSED)[number]>("noSentence");
   const [ofCourse, setOfCourse] = useState(() => (course ? knownCourse(course) : undefined));
+  const [ofPlugin, setOfPlugin] = useState<PluginSummary | null>(null);
   const [value, setValue] = useState("");
   /** On the second try, the translation is shown. */
   const [helped, setHelped] = useState(left?.helped ?? false);
@@ -173,7 +177,7 @@ export function PlayPage({ course, linked = null }: { course: string | null; lin
   }, [linked, phase, study, localState, loadLanguages]);
 
   // The language last practised, on another device perhaps, has come from the account: unless an exercise is under way.
-  const underWay = !!course || !!linked || preview || phase === "done" || helped || value !== "";
+  const underWay = !!course || !!plugin || !!linked || preview || phase === "done" || helped || value !== "";
   const underWayRef = useRef(underWay);
   underWayRef.current = underWay;
   useEffect(() => onSettingsApplied(() => {
@@ -191,6 +195,12 @@ export function PlayPage({ course, linked = null }: { course: string | null; lin
     if (course) fetchCourse(course).then(setOfCourse, () => undefined);
   }, [course, fetchCourse]);
 
+  useEffect(() => {
+    if (plugin) fetchPlugin(plugin).then(setOfPlugin, () => undefined);
+  }, [plugin]);
+  /** Those one can choose: within a plugin, its own. */
+  const choices = (languages ?? []).map((l) => l.language).filter((l) => !ofPlugin || pluginLanguages(ofPlugin).includes(l));
+
   // Choosing a language leaves the course: its exercises are in the language it teaches.
   const choose = (language: string) => {
     // The focus goes to the exercise, not to the button that opens the list: Enter would open it again.
@@ -199,6 +209,8 @@ export function PlayPage({ course, linked = null }: { course: string | null; lin
     if (language === study) focusRound();
     if (!course) {
       setStudy(language);
+      // The address says what is played: it is the one an exercise left is found again at.
+      if (plugin) window.history.replaceState(null, "", playPluginPath(language, plugin));
       if (linked && language !== linked) leaveLinkedLanguage();
       return;
     }
@@ -246,20 +258,20 @@ export function PlayPage({ course, linked = null }: { course: string | null; lin
           if (localState().hint === null) hintsRef.current = [own, ...hintsRef.current.filter((l) => l !== own)];
         }
       }
-      const r = await nextRound({ language: study, course }, hintsRef.current);
+      const r = await nextRound({ language: study, course, plugin }, hintsRef.current);
       if (id !== loadId.current) return;
       setRound(r);
       setPhase(r ? "answer" : "empty");
       if (!r) holder.current?.blur();
     } catch (err) {
       if (id !== loadId.current) return;
-      const why = course && err instanceof HttpError ? CLOSED[err.status] : undefined;
+      const why = course && err instanceof HttpError ? CLOSED[err.status] : plugin && err instanceof HttpError && err.status === 404 ? "noSentence" : undefined;
       if (why) setClosed(why);
       setError(errorText(err));
       setPhase(why ? "closed" : "error");
       holder.current?.blur();
     }
-  }, [study, course, preview, fetchCourse, localState, nextRound, syncLessons]);
+  }, [study, course, plugin, preview, fetchCourse, localState, nextRound, syncLessons]);
 
   useEffect(() => {
     if (study) setPreference({ study });
@@ -299,7 +311,7 @@ export function PlayPage({ course, linked = null }: { course: string | null; lin
         setHelpedSkip(text === "?");
       } else {
         setPhase("done");
-        if (study) void fillReserve({ language: study, course }, hintsRef.current);
+        if (study) void fillReserve({ language: study, course, plugin }, hintsRef.current);
       }
     } catch (err) {
       if (id !== loadId.current) return;
@@ -359,7 +371,8 @@ export function PlayPage({ course, linked = null }: { course: string | null; lin
 
   // One level for the whole page, the language bar included: never the one a round began with.
   const name = useLanguageName();
-  usePageTitle(course && ofCourse ? courseTitle(ofCourse, i18n.language) : study && name(study), t("nav.play"));
+  const source = course ? (ofCourse ? courseTitle(ofCourse, i18n.language) : course) : plugin && (ofPlugin ? dataText(ofPlugin.title) : plugin);
+  usePageTitle(course && !ofCourse ? study && name(study) : (source ?? (study && name(study))), t("nav.play"));
   const parts = round ? splitAtMaskWord(round.item.text, round.item.language, round.mask) : null;
   slotsRef.current = parts?.slots ?? 0;
   const action = roundAction(value, slotsRef.current);
@@ -396,11 +409,25 @@ export function PlayPage({ course, linked = null }: { course: string | null; lin
   return (
     <main id="main-content" className="mx-auto w-full max-w-3xl flex-1 px-4 py-3 sm:px-6 sm:py-6">
       <h1 className="sr-only">{t("nav.play")}</h1>
-      {!preview && <LanguageBar current={study} onSelect={choose} picker={{ open: picking === "study", onToggle: () => (picking === "study" ? closePicker() : setPicking("study")), button: plus }} />}
+      {!preview && <LanguageBar current={study} onSelect={choose} among={plugin ? choices : undefined} picker={{ open: picking === "study", onToggle: () => (picking === "study" ? closePicker() : setPicking("study")), button: plus }} />}
+      {/* Where the sentences come from, said before the first one: never another plugin's until one leaves it. */}
+      {(course || plugin) && source && (
+        <div className="mb-3 flex items-center gap-3 rounded-xl border border-primary/40 bg-primary/10 px-3 py-2 text-sm">
+          <p className="min-w-0 flex-1 text-content">
+            {t(course ? "course.practising" : "learn.onlyPlugin")}{" "}
+            <Link href={paths.pluginPath((course ?? plugin)!)} className="font-medium text-content hover:text-primary hover:underline">
+              {source}
+            </Link>
+          </p>
+          <Link href={paths.playPath()} className="shrink-0 font-medium text-primary hover:underline">
+            {t("learn.playEverything")}
+          </Link>
+        </div>
+      )}
       <div className="space-y-4">
         {picking === "study" && (
           <section className="rounded-2xl border bg-surface p-4 sm:p-5" aria-label={t("learn.addLanguage")}>
-            <LanguageChooser tags={[...(study ? [study] : []), ...(languages ?? []).map((l) => l.language)]} button={plus} onSelect={choose} onClose={closePicker}>
+            <LanguageChooser tags={[...(study ? [study] : []), ...choices]} button={plus} onSelect={choose} onClose={closePicker}>
               {phase === "unknown" && linked && <p className="text-content">{t("learn.nothingLinked", { language: name(linked) })}</p>}
               {listState}
             </LanguageChooser>
@@ -424,6 +451,14 @@ export function PlayPage({ course, linked = null }: { course: string | null; lin
               <Link href={paths.pluginPath(course)} className="inline-block rounded-lg bg-primary px-4 py-2 font-medium text-primary-fg hover:bg-primary-hover">
                 {t("course.see")}
               </Link>
+            </div>
+          )}
+          {phase === "closed" && plugin && (
+            <div className="space-y-4 py-6">
+              <p className="text-content">{t("learn.pluginEmpty", { language: study ? name(study) : "" })}</p>
+              <button type="button" onClick={() => setPicking("study")} className="rounded-lg bg-primary px-4 py-2 font-medium text-primary-fg hover:bg-primary-hover">
+                {t("learn.addLanguage")}
+              </button>
             </div>
           )}
           {phase === "error" && (
@@ -611,19 +646,6 @@ export function PlayPage({ course, linked = null }: { course: string | null; lin
         </section>
         {touch && (
           <input ref={holder} type="text" lang={typing ?? undefined} aria-hidden tabIndex={-1} autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} className="pointer-events-none fixed left-0 top-0 h-px w-px text-base opacity-0" />
-        )}
-        {course && (
-          <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm text-content-muted">
-            <span>
-              {t("course.practising")}{" "}
-              <Link href={paths.pluginPath(course)} className="font-medium text-content hover:text-primary hover:underline">
-                {ofCourse ? courseTitle(ofCourse, i18n.language) : course}
-              </Link>
-            </span>
-            <Link href={paths.playPath()} className="text-primary hover:underline">
-              {t("course.leave")}
-            </Link>
-          </p>
         )}
       </div>
     </main>

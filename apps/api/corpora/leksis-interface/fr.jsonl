@@ -1035,8 +1035,7 @@
 {"address":1111,"text":"Une leçon par semaine est conseillée.","from":"en","sourceHash":"35139d0dfb","state":"to-verify"}
 {"address":1112,"text":"À votre rythme.","from":"en","sourceHash":"98d39982c0","state":"to-verify"}
 {"address":1114,"text":"Dernière ouverte","from":"en","sourceHash":"e300685029","state":"to-verify"}
-{"address":1115,"text":"Vous pratiquez les leçons terminées du cours","from":"en","sourceHash":"87a38d9796","state":"to-verify"}
-{"address":1116,"text":"Tout pratiquer","from":"en","sourceHash":"8fd02c7630","state":"to-verify"}
+{"address":1115,"text":"Seulement les leçons que vous avez terminées dans","from":"en","sourceHash":"7adac27fa7","state":"to-verify"}
 {"address":1117,"text":"Ajoutez ce cours pour pratiquer les phrases de ses leçons.","from":"en","sourceHash":"e00be8e7ee","state":"to-verify"}
 {"address":1118,"text":"La pratique s’ouvre une fois la première leçon terminée.","from":"en","sourceHash":"f772127d27","state":"to-verify"}
 {"address":1119,"text":"Les leçons terminées n’ont pas encore de phrase à pratiquer.","from":"en","sourceHash":"271a9ca3e4","state":"to-verify"}
@@ -2038,3 +2037,8 @@
 {"address":2387,"text":"La garder","from":"en","sourceHash":"fdce5da2ce","state":"to-verify"}
 {"address":2388,"text":"Le voir","from":"en","sourceHash":"90eb7554da","state":"to-verify"}
 {"address":2389,"text":"Quelle phrase vient ensuite dans Traduire","from":"en","sourceHash":"89ff444ddd","state":"to-verify"}
+{"address":2390,"text":"Seulement les phrases de","from":"en","sourceHash":"9c9e517926","state":"to-verify"}
+{"address":2391,"text":"Tout jouer","from":"en","sourceHash":"78578358a0","state":"to-verify"}
+{"address":2392,"text":"Cette extension n’a aucune phrase à jouer dans cette langue : {{language}}.","from":"en","sourceHash":"1f760f1041","state":"to-verify"}
+{"address":2393,"text":"Jouer avec toutes ses phrases","from":"en","sourceHash":"f3b89d0e2f","state":"to-verify"}
+{"address":2394,"text":"Voici votre texte d’avant la correction. Gardez-le si les deux sont justes : on vote pour chacun. Ou supprimez-le : il est effacé de votre compte et quitte le corpus, avec les votes qu’il a reçus.","from":"en","sourceHash":"5909423cc2","state":"to-verify"}

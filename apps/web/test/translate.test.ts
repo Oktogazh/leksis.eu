@@ -812,6 +812,34 @@ test("one's own correction that is no longer the one shown: Write holds the text
   assert.deepEqual([written.at(-1)!.record.text, written.at(-1)!.record.replaces], [`${SENTENCE} Ya.`, SENTENCE]);
 });
 
+test("correcting one's own text says nothing against it: Judge offers to remove the former one, or both stay", async () => {
+  for (const answer of ["keep", "remove"] as const) {
+    page.forgetExercise();
+    await play("en");
+    await report("en", "sentence");
+    await type(`Ma c'hentañ ${answer}.`);
+    await follow("Send");
+    await online(true);
+    await arrived();
+    page.forgetExercise();
+    await follow(say("en", "nav.play"), "header");
+    await solve("en");
+    const [before, texts] = [votes.size, written.length];
+    await report("en", "sentence");
+    assert.equal(field().value, `Ma c'hentañ ${answer}.`);
+    await type(`Ma eil ${answer}.`);
+    await follow("Send");
+    await online(true);
+    assert.equal(votes.size, before, "no vote");
+    assert.equal(written.length, texts + 1);
+    assert.ok(main().includes("This is your text from before the correction"), main());
+    await follow(say("en", `choosing.${answer}`), `[role=group][aria-label=${say("en", "choosing.remove")}]`);
+    await online(true);
+    assert.ok(!main().includes("This is your text from before the correction"));
+    assert.equal(main().includes(`Ma c'hentañ ${answer}.`), answer === "keep");
+  }
+});
+
 test("from an exercise without a network: the text is there, kept once corrected, and the way back works", async () => {
   await play("en");
   await online(false);

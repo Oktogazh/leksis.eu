@@ -4,6 +4,7 @@ import { cleanSegmentText, INTERFACE_CORPUS, segmentRecord, voteRecord } from "@
 import { useLoginPrompt } from "../auth/LoginPrompt";
 import { useSession } from "../auth/SessionProvider";
 import { touchScreen } from "../lib/device";
+import { offerRemoval } from "../lib/choosing";
 import { useHelpFor } from "../lib/help-languages";
 import { useLanguageName } from "../lib/language-names";
 import { textDirection } from "../lib/language-search";
@@ -217,13 +218,19 @@ export function TranslateWrite({ section, language }: { section: TranslateSectio
   function send() {
     if (!place || !known || !read || !typed || unchanged) return;
     const judge = translatePath("judge", language, corpus, { sentence: place, sent: true });
-    if (!ownTexts(place.corpus, language, place.address).some((x) => x.text === typed)) {
+    const texts = ownTexts(place.corpus, language, place.address);
+    const mine = texts.some((x) => x.text === current) || details?.versions.some((v) => v.text === current && did !== null && v.authors.includes(did));
+    if (!texts.some((x) => x.text === typed)) {
       const wrong = whyNot(t, place.corpus, known.label, language, typed);
       if (wrong) return setProblem(wrong);
       const renders = { corpus: place.corpus, address: place.address, language: read.language, text: read.text, url: window.location.origin + corpusPath(place.corpus), ...(known.label && { label: known.label }) };
       saveTranslation(segmentRecord({ text: typed, language, renders, replaces: current }), current === null, known.licence);
-      // To correct a text is to say that it is wrong, one's own too: it stays among the versions, below.
-      if (at?.fix && current !== null) vote([voteRecord({ language, renders, text: current, vote: "against" })], []);
+      // To correct somebody else's text is to say that it is wrong. One may find several of one's own right: the former one
+      // is only offered to be taken out, in Judge (ADR-0045). Not known yet whose it is, nothing is said of it.
+      if (at?.fix && current !== null) {
+        if (mine) offerRemoval(place.corpus, language, place.address, current);
+        else if (did === null || details) vote([voteRecord({ language, renders, text: current, vote: "against" })], []);
+      }
     } else keepDraft(placeOf(place.corpus, language, place.address), null);
     pass("write", wanted, place, !at?.fix);
     noteSent(language, place);

@@ -1078,6 +1078,9 @@
     "hintHalf": "Found now, it brings half the points. Missed, it costs some.",
     "answer": "Your answer",
     "check": "Check",
+    "onlyPlugin": "Only the sentences of",
+    "playEverything": "Play everything",
+    "pluginEmpty": "This plugin has no sentence to play in this language: {{language}}.",
     "next": "Next",
     "skip": "Skip",
     "loading": "Drawing an item…",
@@ -1174,6 +1177,7 @@
     "priceValue": "€{{price}}",
     "priceNote": "Prices are displayed only: no payment exists yet.",
     "play": "Play this plugin",
+    "playAll": "Play all its sentences",
     "corpora": "Corpora in this plugin",
     "corpus": "Corpus",
     "addresses": "Addresses",
@@ -1421,8 +1425,7 @@
       "free": "At your own pace."
     },
     "lastOpened": "Last opened",
-    "practising": "Practising the lessons you finished in",
-    "leave": "Practise everything instead",
+    "practising": "Only the lessons you finished in",
     "closed": {
       "notAdded": "Add this course to practise the sentences of its lessons.",
       "noLessonDone": "Practice opens once you have finished a first lesson.",
@@ -1865,6 +1868,7 @@
     "score": "Score:",
     "remove": "Remove",
     "removeAsk": "Remove your version? It is deleted from your account and leaves the corpus, with the votes it got. The points earned on it stay.",
+    "correctedAsk": "This is your text from before the correction. Keep it if both are right: people vote on each. Or remove it: it is deleted from your account and leaves the corpus, with the votes it got.",
     "keep": "Keep it"
   },
   "comments": {

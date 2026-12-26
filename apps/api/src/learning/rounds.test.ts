@@ -141,6 +141,41 @@ test("rounds through the routes, on a small and a large corpus", { skip: !proces
     assert.deepEqual(await db.collection("exercises").document(`s:${first.item.key}`), stored);
   });
 
+  await t.test("with a plugin named, every sentence is one of its own, and one it cannot play is refused", async () => {
+    for (const [id, n, visibility] of [["mine", 5, "public"], ["others", 200, "public"], ["shut", 5, "private"]] as const)
+      await writeCorpus(db, {
+        manifest: {
+          format: 1, id, title: id, summary: "s", citation: "c", version: "1.0.0", sourceLanguage: "fr-ch", addresses: n,
+          plugin: { id: `p-${id}`, title: id, summary: "s", visibility, price: null }, files: { "fr-ch": "fr-ch.jsonl" },
+        },
+        lines: new Map([["fr-ch", lines(n, false)]]),
+      }, { ownerDID: `did:plc:${"a".repeat(24)}`, certified: true, now: "2026-12-26T00:00:00.000Z" });
+    // The list of corpora is read once in a while: one that starts now has these.
+    const app = learnRoutes(db, { unlimited: true });
+    const ask = async <T>(path: string, body?: unknown): Promise<T> => {
+      const r = await app.request(path, { method: body ? "POST" : "GET", headers: { [LEARNER_SESSION_HEADER]: secret }, ...(body !== undefined && { body: JSON.stringify(body) }) });
+      assert.ok(r.ok, `${path}: ${r.status}`);
+      return (await r.json()) as T;
+    };
+    const { secret } = await call<LearnerSessionResponse>("", "POST", "/sessions");
+    const from = async (rounds: number, plugin?: string) => {
+      const drawn: string[] = [];
+      for (let i = 0; i < rounds; i++) {
+        const { item, exercise, lately } = await ask<NextItemResponse>(`/next?language=fr-ch${plugin ? `&plugin=${plugin}` : ""}`);
+        const pick = chooseGap(item, exercise?.masks ?? [], 100, lately, rng);
+        assert.ok(pick);
+        await ask("/attempts", { ...("mask" in pick ? { exercise: `s:${item.key}`, mask: pick.mask.id } : { item: { kind: item.kind, key: item.key }, proposal: pick.gap }), answer: "zzzz", try: 1 });
+        drawn.push(item.origin!.corpus);
+      }
+      return drawn;
+    };
+    assert.ok((await from(12)).includes("others"));
+    // Fewer sentences than the rounds: they come round again, and never another plugin's.
+    assert.deepEqual([...new Set(await from(15, "p-mine"))], ["mine"]);
+    const status = async (q: string) => (await app.request(`/next?${q}`, { headers: { [LEARNER_SESSION_HEADER]: secret } })).status;
+    assert.deepEqual(await Promise.all(["language=fr-ch&plugin=p-shut", "language=fr-ch&plugin=nobody", "language=fr&plugin=p-mine"].map(status)), [404, 404, 404]);
+  });
+
   await t.test("a miss gives a second try with the translation: found then, no points; missed again, the level goes down and the gap's up", async () => {
     const { secret } = await call<LearnerSessionResponse>("", "POST", "/sessions");
     const s = (await (await db.query(aql`

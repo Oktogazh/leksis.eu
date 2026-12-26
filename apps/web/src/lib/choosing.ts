@@ -106,6 +106,14 @@ export function castVote(d: SentenceResponse, own: readonly SentVote[], v: Pick<
   return true;
 }
 
+/** The text one has just corrected, one's own, that Judge offers to take out (ADR-0045). Never taken out by itself. */
+let offered: { place: string; text: string } | null = null;
+const at = (corpus: string, language: string, address: number) => `${corpus}/${language}/${address}`;
+export const offerRemoval = (corpus: string, language: string, address: number, text: string): void => void (offered = { place: at(corpus, language, address), text });
+export const offeredRemoval = (corpus: string, language: string, address: number): string | null => (offered?.place === at(corpus, language, address) ? offered.text : null);
+/** Answered, or another sentence is open. */
+export const forgetRemoval = (): void => void (offered = null);
+
 /** Take one's own version out. One's votes for or against it go with it, unless somebody else holds the same text. */
 export function withdrawVersion(d: SentenceResponse, own: readonly SentVote[], text: string, did: string | null): void {
   withdrawText(record(d, text, "for"), d.votes.filter((v) => v.written && v.text === text).map((v) => keyOf(v.uri)));

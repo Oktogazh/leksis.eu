@@ -372,18 +372,20 @@ function prepare(next: NextItemResponse, hintLanguage: string | null): Round {
   return { item, hint: next.hint, key, masks, mask, isNew, learner: next.learner.rating, receivedAt: Date.now(), hintLanguage };
 }
 
-/** Where rounds come from: a language, or the lessons done in a course that teaches it. */
+/** Where rounds come from: a language, the lessons done in a course that teaches it, or one plugin. */
 export interface RoundSource {
   language: string;
   course?: string | null;
+  plugin?: string | null;
 }
-/** The key of the offline reserve: a course keeps its own. No language tag holds a slash. */
-const reserveKey = ({ language, course }: RoundSource) => (course ? `${language}/${course}` : language);
+/** The key of the offline reserve: a course keeps its own, and so does a plugin. No language tag or plugin holds a slash. */
+const reserveKey = ({ language, course, plugin }: RoundSource) => (course ? `${language}/${course}` : plugin ? `${language}//${plugin}` : language);
 
 /** `hints`: the languages of the translation, the first wanted most (`hintLanguages`). */
-async function fetchRound({ language, course }: RoundSource, hints: readonly string[]): Promise<Round> {
+async function fetchRound({ language, course, plugin }: RoundSource, hints: readonly string[]): Promise<Round> {
   const q = new URLSearchParams({ language });
   if (course) q.set("course", course);
+  else if (plugin) q.set("plugin", plugin);
   const [hint = null, ...others] = hints;
   if (hint) {
     q.set("hint", hint);

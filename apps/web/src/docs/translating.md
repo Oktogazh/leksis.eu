@@ -27,7 +27,8 @@ else wrote the same text, it stays as theirs. The sentences that came with the f
 ## Correcting a text
 
 After an exercise, **The sentence is wrong** and **The translation is wrong** open that text in Write, with your place in Play kept. Your
-correction is a version like any other, and counts as a vote against the text it corrects, yours included. See
+correction is a version like any other, and counts as a vote against the text it corrects. Not when that text is yours: you may find several right.
+Judge then asks whether to remove the former one, and keeps both if you do not. See
 [Something is wrong](/docs/reporting).
 
 ## The original sentences

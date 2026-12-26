@@ -45,6 +45,7 @@ import {
   type Mask,
   type MaskProposal,
   type NextItemResponse,
+  type PluginDoc,
   type ProgressResponse,
   type Rating,
   type RatingHistoryResponse,
@@ -284,15 +285,30 @@ export class LearningService {
     return found.segments.map((key) => exerciseKey({ kind: "segment", key }));
   }
 
+  /** The corpora of a plugin that can be played. */
+  private async pluginCorpora(plugin: string): Promise<string[]> {
+    const doc = (await this.db.collection("plugins").document(plugin, { graceful: true })) as PluginDoc | null;
+    if (!doc || doc.visibility === "private") throw new LearnError(404, "plugin not found");
+    let playable = await this.certifiedCorpora();
+    // One just added: the answers will be checked against the same list.
+    if (doc.corpora.some((c) => !playable.includes(c))) {
+      this.certifiedCache = null;
+      playable = await this.certifiedCorpora();
+    }
+    return doc.corpora.filter((c) => playable.includes(c));
+  }
+
   /**
    * The next sentence (docs "Which sentence comes next", `draw.ts`): one with a relevant mask, else
    * one where a new gap in the learner's range can be made. The browser then picks the gap with the
-   * same rules (`chooseGap`). With `course`, among the sentences of the lessons done in it (ADR-0023 §5).
+   * same rules (`chooseGap`). With `course`, among the sentences of the lessons done in it (ADR-0023 §5);
+   * with `plugin`, among all those of that plugin, and never another one's (ADR-0045).
    */
-  async next(l: LearnerDoc, language: string, hintLanguage: string | string[] | undefined, course?: string, rng: () => number = Math.random): Promise<NextItemResponse | null> {
+  async next(l: LearnerDoc, language: string, hintLanguage: string | string[] | undefined, { course, plugin }: { course?: string; plugin?: string } = {}, rng: () => number = Math.random): Promise<NextItemResponse | null> {
     const st = this.languageState(l, language);
     const pool = course === undefined ? null : await this.coursePool(l, course, language);
-    const next = await this.draw(language, pool, st, () => playedLately(this.db, l._key, language), hintLanguage, rng);
+    const corpora = plugin === undefined || pool ? null : await this.pluginCorpora(plugin);
+    const next = await this.draw(language, pool, corpora, st, () => playedLately(this.db, l._key, language), hintLanguage, rng);
     if (!next) return null;
 
     const key = exerciseKey(next.item);
@@ -315,17 +331,18 @@ export class LearningService {
     const drafts = [...items].map(([key, s]): LearnItem => ({ kind: "segment", key, language: teaches, text: s.text, origin: null }));
     const pool = [...(await practiceSegments(this.db, practices, teaches, await this.certifiedCorpora())), ...items.keys()].map((key) => exerciseKey({ kind: "segment", key }));
     const newcomer = { rating: newLearnerRating(), plays: 0, recent: seen };
-    const next = await this.draw(teaches, pool, newcomer, async () => [], hintLanguages.length ? hintLanguages : undefined, undefined, drafts);
+    const next = await this.draw(teaches, pool, null, newcomer, async () => [], hintLanguages.length ? hintLanguages : undefined, undefined, drafts);
     const translations = next && items.get(next.item.key)?.translations;
     if (!translations || !hintLanguages.length) return next;
     const language = hintLanguages.find((l) => translations[l]) ?? Object.keys(translations)[0];
     return { ...next, hint: language ? { language, text: translations[language]! } : null };
   }
 
-  /** Draw a sentence, among `pool` if there is one, and its translation. It writes nothing. */
+  /** Draw a sentence, among `pool` or in `only` these corpora if there is one, and its translation. It writes nothing. */
   private async draw(
     language: string,
     pool: string[] | null,
+    only: string[] | null,
     st: Pick<LearnerLanguage, "rating" | "plays" | "recent">,
     played: () => Promise<string[]>,
     hintLanguage: string | string[] | undefined,
@@ -333,13 +350,14 @@ export class LearningService {
     drafts: readonly LearnItem[] = [],
   ): Promise<NextItemResponse | null> {
     if (pool?.length === 0) return null;
-    const stored = databaseSentences(this.db, language, await this.certifiedCorpora(), pool);
+    const stored = databaseSentences(this.db, language, only ?? (await this.certifiedCorpora()), pool);
     const sentences = drafts.length ? { ...withDrafts(stored, drafts), count: stored.count } : stored;
     // Every sentence of a course comes round before any comes back. Elsewhere, half the sentences
     // of a small language: were fewer left to choose from, none might suit the learner's level.
     const recent = pool
       ? lastOf(st.recent.filter((k) => pool.includes(k)), pool.length - 1)
-      : lastOf(st.recent, recentLimit(await sentences.count()));
+      // A segment's key begins with its corpus: what was played elsewhere does not count against a plugin.
+      : lastOf(only ? st.recent.filter((k) => only.some((c) => k.startsWith(`s:${c}.`))) : st.recent, recentLimit(await sentences.count()));
     const lately = await played();
     const draw = { target: learnerTarget(st.rating.r), recent, lately };
     const found = await drawSentence(sentences, draw, rng);

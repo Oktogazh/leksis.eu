@@ -5,7 +5,7 @@ import type { LearnerView } from "@leksis/types";
 import { addedCourses, chooseCourse, coursePlace } from "../src/lib/course-place";
 import { addressFrom } from "../src/lib/course-address";
 import { currentEntry, mainEntries } from "../src/lib/menu";
-import { ALL_LANGUAGES, editPath, leaderboardsPath, learnLanguagePath, learnersPath, learnPath, lessonPath, normalizeLegacyRoutes, playPath, pluginPath, previewPath, sectionFromLocation, startCoursePath, storePath, teachPath, translateHomePath, translatePath, versionsPath } from "../src/lib/routes";
+import { ALL_LANGUAGES, editPath, leaderboardsPath, learnLanguagePath, learnersPath, learnPath, lessonPath, normalizeLegacyRoutes, playPath, playPluginPath, pluginPath, previewPath, sectionFromLocation, startCoursePath, storePath, teachPath, translateHomePath, translatePath, versionsPath } from "../src/lib/routes";
 
 function sectionOf(address: string) {
   const url = new URL(address, "https://leksis.test");
@@ -20,9 +20,10 @@ test("Learn is in the menu only with a plugin that has lessons", () => {
 
 test("the addresses, old and new, and the entry each belongs to", () => {
   const entry = (address: string, added: string[] = []) => currentEntry(sectionOf(address), added);
-  assert.deepEqual(sectionOf("/"), { kind: "play", course: null, language: null });
-  assert.deepEqual(sectionOf("/?study=br&course=br-fluens"), { kind: "play", course: "br-fluens", language: null });
-  assert.deepEqual(sectionOf(playPath("br", "br-fluens")), { kind: "play", course: "br-fluens", language: null });
+  assert.deepEqual(sectionOf("/"), { kind: "play", course: null, plugin: null, language: null });
+  assert.deepEqual(sectionOf("/?study=br&course=br-fluens"), { kind: "play", course: "br-fluens", plugin: null, language: null });
+  assert.deepEqual(sectionOf(playPath("br", "br-fluens")), { kind: "play", course: "br-fluens", plugin: null, language: null });
+  assert.deepEqual(sectionOf(playPluginPath("br", "br-fluens")), { kind: "play", course: null, plugin: "br-fluens", language: null });
   assert.deepEqual(sectionOf(learnPath()), { kind: "learn", course: null, language: null });
   assert.deepEqual(sectionOf(learnPath("br-fluens")), { kind: "learn", course: "br-fluens", language: null });
   assert.deepEqual(sectionOf(learnLanguagePath("br")), { kind: "learn", course: null, language: "br" });

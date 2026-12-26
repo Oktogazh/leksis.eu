@@ -97,4 +97,8 @@ When you [practise the finished lessons of a course](/docs/courses#practising-fi
 same order applies, among the sentences of those lessons only. A sentence then comes back once all
 the others have been given.
 
+When you [play one plugin](/docs/plugins#public-and-private-plugins), the same order applies among its sentences only. What you
+played elsewhere does not count: a sentence is left out for half as many rounds as the plugin has sentences in this language,
+{{LEARNING_SETTINGS.recentWindow}} at most.
+
 The sentences are the current ones of the certified corpora.

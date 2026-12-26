@@ -11,10 +11,12 @@ import { fetchMe, localState, onLocalChange, playedLanguages } from "../lib/lear
  * `picker`, on Play: a plus before the row opens the list of all languages, and is a cross while it
  * is open. The current language is then always in the row, played or not.
  */
-export function LanguageBar({ current, onSelect, picker, only }: {
+export function LanguageBar({ current, onSelect, picker, only, among }: {
   current: string | null;
   /** On Learn: the languages of the courses added, played or not. A single one needs no row. */
   only?: readonly string[];
+  /** On Play within a plugin: the languages it has. The others are not offered. */
+  among?: readonly string[];
   onSelect: (language: string) => void;
   picker?: { open: boolean; onToggle: () => void; button: RefObject<HTMLButtonElement> };
 }) {
@@ -30,7 +32,7 @@ export function LanguageBar({ current, onSelect, picker, only }: {
     if (localState().secret) fetchMe().catch(() => undefined);
   }, []);
 
-  const played = secret && me ? playedLanguages(me).sort((a, b) => (b.lastPlayedAt ?? "").localeCompare(a.lastPlayedAt ?? "")) : [];
+  const played = secret && me ? playedLanguages(me).filter((x) => !among || among.includes(x.language)).sort((a, b) => (b.lastPlayedAt ?? "").localeCompare(a.lastPlayedAt ?? "")) : [];
   const all = played.map((x) => ({ language: x.language, level: x.rating.r as number | undefined }));
   const rows = only ? [...all.filter((x) => only.includes(x.language)), ...only.filter((l) => !all.some((x) => x.language === l)).map((language) => ({ language, level: undefined }))] : all;
   // Its level is known once a first exercise has come.

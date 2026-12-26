@@ -128,6 +128,12 @@ for (const [language, title] of [["en", "Plugins"], ["fr", "Extensions"]] as con
     }
   });
 
+  test(`${language}: "Play this plugin" plays that plugin, a course's too`, async () => {
+    const plays = () => [...main().querySelectorAll("a")].map((a) => a.getAttribute("href")!).filter((h) => h.startsWith("/?"));
+    await load("/plugins/br-fluens", language);
+    assert.deepEqual(plays(), ["/?study=br&plugin=br-fluens"]);
+  });
+
   test(`${language}: Play comes first, then Translate, in the menu and at the top`, async () => {
     await load("/plugins", language);
     const links = (within: string) => [...dom.window.document.querySelectorAll(`${within} a`)].map((x) => x.getAttribute("href"));

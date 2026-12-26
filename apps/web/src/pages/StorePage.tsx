@@ -9,13 +9,10 @@ import { dataText, errorText } from "../lib/data-texts";
 import { fetchPlugins, localState, onLocalChange } from "../lib/learn-client";
 import { useLanguageName } from "../lib/language-names";
 import { useOwnLanguages } from "../lib/own-languages";
+import { pluginLanguages } from "../lib/play-screen";
 import { corpusPath, learnPath, navigateTo, pluginPath } from "../lib/routes";
 import { usePageTitle } from "../lib/page-title";
 import { useCourses } from "../lib/use-courses";
-
-export function pluginLanguages(p: PluginSummary): string[] {
-  return [...new Set([...p.corpora.flatMap((c) => c.languages), ...(p.course ? [p.course.teaches] : [])])];
-}
 
 export function PluginBadges({ plugin }: { plugin: PluginSummary }) {
   const { t, i18n } = useTranslation();

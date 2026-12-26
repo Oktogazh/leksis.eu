@@ -26,8 +26,8 @@ const DICTIONARY_RESOURCES = new Set(["entry", "language", "user", "source"]);
 
 /** The app's top-level sections. Play is the home. */
 export type Section =
-  /** `course`: practise only the lessons done in that course. `language`: the one a link asks for, `/#cy`. */
-  | { kind: "play"; course: string | null; language: string | null }
+  /** `course`: practise only the lessons done in that course. `plugin`: only the sentences of that plugin. `language`: the one a link asks for, `/#cy`. */
+  | { kind: "play"; course: string | null; plugin: string | null; language: string | null }
   /** The lessons of the courses added: this one's, or else those in this language. */
   | { kind: "learn"; course: string | null; language: string | null }
   | { kind: "store" }
@@ -170,8 +170,10 @@ export function sectionFromLocation(): Section {
   if (head === "corpus" && segments.length === 2) {
     return { kind: "corpus", key: decodeURIComponent(second!), language: new URLSearchParams(window.location.search).get("l") };
   }
-  const course = new URLSearchParams(window.location.search).get("course");
-  return { kind: "play", course, language: course || head ? null : linkedLanguage(window.location.hash) };
+  const query = new URLSearchParams(window.location.search);
+  const course = query.get("course");
+  const plugin = course ? null : query.get("plugin");
+  return { kind: "play", course, plugin, language: course || plugin || head ? null : linkedLanguage(window.location.hash) };
 }
 
 /** The language of a link such as `/#cy`. Coming back from a login puts something else there. */
@@ -220,6 +222,8 @@ export const learnPath = (course?: string | null): string => (course ? `/learn?c
 export const learnLanguagePath = (language: string): string => `/learn?language=${encodeURIComponent(language)}`;
 export const playPath = (language?: string | null, course?: string | null): string =>
   language ? `/?study=${encodeURIComponent(language)}${course ? `&course=${encodeURIComponent(course)}` : ""}` : "/";
+/** Play, with the sentences of one plugin alone (ADR-0045). */
+export const playPluginPath = (language: string, plugin: string): string => `/?study=${encodeURIComponent(language)}&plugin=${encodeURIComponent(plugin)}`;
 
 /** Parse the current pathname under /dictionary; unknown paths land on the search surface. */
 export function routeFromLocation(): Route {

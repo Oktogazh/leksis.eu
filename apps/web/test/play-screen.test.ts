@@ -108,16 +108,23 @@ let gone = false;
 let crowded = false;
 /** The sentence has no gap yet: the page draws one, which the API refuses when `gone`. */
 let bare = false;
+/** What was asked of the draw. */
+let nexts: string[] = [];
+/** The plugin has no sentence left to give. */
+let nothing = false;
 const answers = (path: string, body: string | undefined): unknown => {
   if (path === "/corpora/languages") return { languages: PLAYABLE.map((language) => ({ language, segments: 60 })) };
   if (path === "/learn/sessions") return { learner: "l1", secret: "s1" };
   if (path === "/learn/me") return { learner: "l1", did: null, known: [], hidden: [], languages: played, courses: {} };
-  if (path.startsWith("/learn/next"))
-    return {
+  if (path === "/corpora/plugins/ti") return { key: "ti", title: "Ti ar brezhoneg", visibility: "public", corpora: [{ key: "ti", languages: ["br", "fr"], sourceLanguage: "br" }] };
+  if (path.startsWith("/learn/next")) {
+    nexts.push(path);
+    return nothing ? undefined : {
       item: { kind: "segment", key: "k1", language: drawn.language, text: drawn.text, origin: { corpus: "br-fluens", address: 1 }, difficulty: null },
       exercise: { text: drawn.text, masks: bare ? [] : [drawn.mask] }, hint: untranslated ? null : { language: "fr", text: "Maintenant j’ai envie d’apprendre." },
       learner: { rating: rating(300), plays: 0 }, lately: [],
     };
+  }
   if (path === "/learn/attempts") {
     const attempt = JSON.parse(body!) as (typeof sent)[number];
     sent.push(attempt);
@@ -220,7 +227,8 @@ beforeEach(() => {
   read = [];
   refuse = false;
   gone = crowded = false;
-  bare = untranslated = false;
+  bare = untranslated = nothing = false;
+  nexts = [];
   played = {};
   drawn = BRETON;
   device(null);
@@ -249,7 +257,7 @@ const enter = async () => {
   await page.act(async () => void $("form")!.dispatchEvent(new dom.window.Event("submit", { bubbles: true, cancelable: true })));
   await wait();
 };
-async function open(language: "en" | "fr", linked: string | null = null, afresh = true) {
+async function open(language: "en" | "fr", linked: string | null = null, afresh = true, plugin: string | null = null) {
   if (root && afresh) await page.act(async () => root!.unmount());
   // One left to correct it would be found again (test/translate.test.ts).
   page.forgetExercise();
@@ -265,7 +273,7 @@ async function open(language: "en" | "fr", linked: string | null = null, afresh 
   }
   await page.i18n.changeLanguage(language);
   if (!root || afresh) root = page.createRoot($("#root")!);
-  await page.act(async () => root!.render(page.createElement(page.LoginPromptProvider, { children: page.createElement(page.PlayPage, { course: null, linked }) })));
+  await page.act(async () => root!.render(page.createElement(page.LoginPromptProvider, { children: page.createElement(page.PlayPage, { course: null, plugin, linked }) })));
   await wait();
 }
 /** A wrong answer twice, or a skip twice: the second time with the translation. */
@@ -642,6 +650,32 @@ test("the languages practised are chips with their levels; the plus plays anothe
   await click(plus());
   await click(rows().find((b) => codeOf(b) === "uk")!);
   assert.ok(focused() === field(), "and back in it when the same one is chosen");
+});
+
+test("within a plugin: every draw names it, the page says so first, and only its languages are offered", async () => {
+  dom.window.history.replaceState(null, "", "/?study=br&plugin=ti");
+  try {
+    played = { uk: { rating: rating(400), plays: 3, lastPlayedAt: "2026-12-20T00:00:00Z" } };
+    await open("en", null, true, "ti");
+    assert.ok(nexts.length > 0 && nexts.every((p) => new URLSearchParams(p.split("?")[1]).get("plugin") === "ti"), nexts.join());
+    assert.match(text(), /Only the sentences of Ti ar brezhoneg/);
+    const links = [...$("main")!.querySelectorAll("a")].map((a) => a.getAttribute("href"));
+    assert.ok(links.includes("/plugins/ti") && links.includes("/"), links.join());
+    assert.equal($("main nav")!.querySelectorAll("li").length, 1, "Ukrainian, which it does not have, is not offered");
+    await click(plus());
+    assert.deepEqual(rows().map((b) => codeOf(b)).sort(), ["br", "fr"]);
+    await click(rows().find((b) => codeOf(b) === "fr")!);
+    assert.equal(dom.window.location.search, "?study=fr&plugin=ti");
+    const last = new URLSearchParams(nexts.at(-1)!.split("?")[1]);
+    assert.deepEqual([last.get("language"), last.get("plugin")], ["fr", "ti"]);
+    // Nothing to play there: said, and never another plugin's sentence.
+    nothing = true;
+    await open("en", null, true, "ti");
+    assert.ok(text().includes("This plugin has no sentence to play in this language"), text());
+    assert.ok(nexts.every((p) => p.includes("plugin=ti")));
+  } finally {
+    dom.window.history.replaceState(null, "", "/");
+  }
 });
 
 test("the focus follows the round even when the browser draws a frame before React does", async () => {
