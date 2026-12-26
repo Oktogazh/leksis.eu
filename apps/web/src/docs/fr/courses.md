@@ -81,6 +81,14 @@ elles passent toutes avant qu’aucune ne revienne.
 La pratique s’ouvre avec votre première leçon terminée. **Tout pratiquer** vous ramène aux phrases de
 l’ensemble de Leksis.
 
+## Donner des étoiles à un cours
+
+Une fois que vous avez ajouté un cours et terminé une leçon, **Vos étoiles**, sur sa page dans Extensions, permet de lui donner de 1 à {{RATINGS.stars}} étoiles.
+Il y a un avis par compte, que vous pouvez changer ou reprendre à tout moment. Le propriétaire d’un cours ne peut pas lui en donner.
+
+Vos étoiles sont publiques : c’est une fiche sur votre compte, sous votre nom. Un cours montre la moyenne de ses avis et leur nombre.
+En dessous de {{RATINGS.meanFrom}} avis, il ne montre que leur nombre, puisqu’une seule personne déciderait de la moyenne.
+
 ## Les jours de pratique
 
 La [page Progrès](/progress) montre un carré pour chaque jour de l’année écoulée :

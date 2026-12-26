@@ -2273,3 +2273,22 @@
 {"address":2480,"text":"{{n}} people follow this course and will lose it.","state":"to-verify","label":"deleteCorpus.learners_two","tags":["plural:two"]}
 {"address":2481,"text":"{{n}} people follow this course and will lose it.","state":"to-verify","label":"deleteCorpus.learners_few","tags":["plural:few"]}
 {"address":2482,"text":"{{n}} people follow this course and will lose it.","state":"to-verify","label":"deleteCorpus.learners_many","tags":["plural:many"]}
+{"address":2483,"text":"Stars: they no longer count for the course.","state":"to-verify","label":"deleteRecords.consequenceRating"}
+{"address":2484,"text":"Stars","state":"to-verify","label":"repoFeed.filterRatings"}
+{"address":2485,"text":"{{n}} rating","state":"to-verify","label":"stars.count_one"}
+{"address":2486,"text":"{{n}} ratings","state":"to-verify","label":"stars.count_other"}
+{"address":2487,"text":"{{mean}} stars out of {{max}}","state":"to-verify","label":"stars.mean"}
+{"address":2488,"text":"Your stars","state":"to-verify","label":"stars.yours"}
+{"address":2489,"text":"{{count}} star","state":"to-verify","label":"stars.give_one"}
+{"address":2490,"text":"{{count}} stars","state":"to-verify","label":"stars.give_other"}
+{"address":2491,"text":"Take back","state":"to-verify","label":"stars.remove"}
+{"address":2492,"text":"They are public, under the name of your account. You can change them or take them back at any time.","state":"to-verify","label":"stars.public"}
+{"address":2493,"text":"Thank you. They are public, under the name of your account, and count within a minute.","state":"to-verify","label":"stars.given"}
+{"address":2494,"text":"{{n}} ratings","state":"to-verify","label":"stars.count_zero","tags":["plural:zero"]}
+{"address":2495,"text":"{{n}} ratings","state":"to-verify","label":"stars.count_two","tags":["plural:two"]}
+{"address":2496,"text":"{{n}} ratings","state":"to-verify","label":"stars.count_few","tags":["plural:few"]}
+{"address":2497,"text":"{{n}} ratings","state":"to-verify","label":"stars.count_many","tags":["plural:many"]}
+{"address":2498,"text":"{{count}} stars","state":"to-verify","label":"stars.give_zero","tags":["plural:zero"]}
+{"address":2499,"text":"{{count}} stars","state":"to-verify","label":"stars.give_two","tags":["plural:two"]}
+{"address":2500,"text":"{{count}} stars","state":"to-verify","label":"stars.give_few","tags":["plural:few"]}
+{"address":2501,"text":"{{count}} stars","state":"to-verify","label":"stars.give_many","tags":["plural:many"]}

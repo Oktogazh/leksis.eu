@@ -35,6 +35,7 @@ export function DeleteCorpus({ what, title, onDeleted }: { what: Deletable; titl
     t("deleteCorpus.languages", n(found.languages)),
     ...(["written", "votes", "comments"] as const).filter((k) => found[k]).map((k) => t(`deleteCorpus.${k}`, n(found[k]))),
   ];
+  if (list && found?.course?.ratings) list.push(t("stars.count", n(found.course.ratings)));
   const label = t("deleteCorpus.button");
   return (
     <>

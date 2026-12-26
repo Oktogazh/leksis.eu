@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { INTERFACE_CORPUS, type PluginSummary } from "@leksis/types";
 import { Link } from "../components/Link";
+import { RatingText } from "../components/Stars";
 import { knownInterfaceLanguages, subscribeInterface } from "../i18n";
 import { courseState, courseTitle, pickLanguage } from "../lib/course-client";
 import { coursePlace } from "../lib/course-place";
@@ -22,6 +23,7 @@ export function PluginBadges({ plugin }: { plugin: PluginSummary }) {
       {plugin.course && (
         <span className={`${pill} border-primary bg-primary font-medium text-primary-fg`}>{t("store.course", { count: plugin.course.lessons })}</span>
       )}
+      {plugin.rating && <span className={`${pill} text-content`}><RatingText rating={plugin.rating} /></span>}
       <span className={`${pill} text-content-muted`}>{plugin.visibility === "private" ? t("store.private") : t("store.public")}</span>
       <span className={`${pill} text-content-muted`}>
         {plugin.price === null ? t("store.free") : t("store.priceValue", { price: plugin.price.toLocaleString(i18n.language, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) })}

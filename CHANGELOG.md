@@ -8,7 +8,7 @@ unit of time: the content loops grow the dictionary outward, the grammar loops
 
 ## Exercises that vary more, and stars (v0.57.0)
 
-ADR-0047 and ADR-0048, replace parts of ADR-0034 and amend ADR-0022 and ADR-0028.
+ADR-0047, ADR-0048 and ADR-0049, replace parts of ADR-0034 and amend ADR-0022 and ADR-0028.
 
 - **New gaps lean with the level, and are never predictable**: the word, the number of letters hidden and the place are three draws. Beginners get one letter and the end of words more
   often; from level 1000, long words, all letters but one and the beginning. Every gap stays possible at every level. The sentence, not the gap, keeps the exercise at the level.
@@ -16,6 +16,8 @@ ADR-0047 and ADR-0048, replace parts of ADR-0034 and amend ADR-0022 and ADR-0028
 - **The server chooses the gap** and says nothing of the others, nor of what is known of this one.
 - **Two people playing at once get different gaps**: one that was just given is kept for a minute.
 - When every gap of a very small lesson had been found with the translation, "nothing to play" could show. A gap comes back instead.
+- **Stars for courses**, one to five, from people who added the course and finished a lesson: public, changed or taken back at any time, never from the owner. The plugin shows the mean
+  and the number, only the number under three ratings. New record `eu.leksis.rating`; deleting a plugin removes its stars from Leksis.
 - **"Certified" is gone** from the plugins: everything was. Exercises draw from every corpus that is not kept for reference.
 - `GET /learn/next` gives `gap` instead of `exercise` and `lately`, and takes `ahead`. The routes on `/learn/exercises`, which nothing used, are gone.
 

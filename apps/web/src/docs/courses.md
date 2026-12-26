@@ -82,6 +82,14 @@ before any comes back.
 Practice opens with your first finished lesson. **Practise everything instead** takes you back to
 sentences from the whole of Leksis.
 
+## Giving stars to a course
+
+Once you have added a course and finished a lesson, **Your stars**, on its page in Plugins, lets you give it 1 to {{RATINGS.stars}} stars. There is
+one rating for each account, which you can change or take back at any time. The owner of a course cannot rate it.
+
+Your stars are public: they are a record on your account, under your name. A course shows the mean of its ratings and how many there are.
+Under {{RATINGS.meanFrom}} ratings it shows only how many, since a single person would decide the mean.
+
 ## Practice days
 
 The [progress page](/progress) shows one square for each day of the last year:

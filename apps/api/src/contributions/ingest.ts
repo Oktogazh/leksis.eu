@@ -1,4 +1,4 @@
-// `eu.leksis.segment`, `eu.leksis.vote` and `eu.leksis.comment` records, from the firehose or read again from a PDS.
+// `eu.leksis.segment`, `eu.leksis.vote`, `eu.leksis.comment` and `eu.leksis.rating` records, from the firehose or read again from a PDS.
 //
 // The copy kept is one document per record, by address: hearing the same event twice changes nothing.
 // Each carries the moment the network announced it, and an older event never undoes a newer one, so
@@ -9,6 +9,7 @@ import { aql, type Database } from "arangojs";
 import {
   isContributionLanguage,
   LEKSIS_COMMENT_COLLECTION,
+  LEKSIS_RATING_COLLECTION,
   LEKSIS_SEGMENT_COLLECTION,
   LEKSIS_VOTE_COLLECTION,
   neededIn,
@@ -19,10 +20,11 @@ import {
 } from "@leksis/types";
 import { editionKey } from "../corpus/keys";
 import { ingestComment } from "./comments";
+import { ingestRating } from "../courses/ratings";
 import { change, contributionKey, corpusInfo, corpusSentences, isClosed, levelOf, openEdition, sentenceKey, settleOne, type Place, type Query } from "./settle";
 import { untilWritten } from "../firehose/retry";
 
-export const CONTRIBUTION_COLLECTIONS: readonly string[] = [LEKSIS_SEGMENT_COLLECTION, LEKSIS_VOTE_COLLECTION, LEKSIS_COMMENT_COLLECTION];
+export const CONTRIBUTION_COLLECTIONS: readonly string[] = [LEKSIS_SEGMENT_COLLECTION, LEKSIS_VOTE_COLLECTION, LEKSIS_COMMENT_COLLECTION, LEKSIS_RATING_COLLECTION];
 
 export interface ContributionEvent {
   did: string;
@@ -79,6 +81,7 @@ async function refusalOf(db: Database, query: Query, p: Place, e: ContributionEv
  */
 export async function ingestContribution(db: Database, e: ContributionEvent): Promise<ContributionRefusal | null> {
   if (e.uri.split("/")[3] === LEKSIS_COMMENT_COLLECTION) return ingestComment(db, e);
+  if (e.uri.split("/")[3] === LEKSIS_RATING_COLLECTION) return ingestRating(db, e);
   const _key = contributionKey(e.uri);
   const record = e.record === undefined ? null : (parseSegmentRecord(e.record) ?? parseVoteRecord(e.record));
   const place = record && { corpus: record.renders.corpus, language: record.language, address: record.renders.address };

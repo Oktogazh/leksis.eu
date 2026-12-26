@@ -17,6 +17,7 @@ A **lexicon** is the schema of one kind of record. Those of Leksis are in the
 | `eu.leksis.segment` | generated | a translation or a correction of a sentence of a corpus |
 | `eu.leksis.vote` | from the sentence and the version | a vote for or against |
 | `eu.leksis.comment` | generated | a comment on a sentence |
+| `eu.leksis.rating` | the course | one to five stars for a course |
 | `eu.leksis.progress` | `self` | levels, courses and finished lessons |
 | `eu.leksis.practice` | the day | one day of practice |
 | `eu.leksis.profile` | `self` | preferences |

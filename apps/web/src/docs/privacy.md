@@ -14,7 +14,7 @@ without an account, can then see:
 - how many devices you play on, under names drawn at random;
 - the languages you hide, those you chose as yours in your preferences, and your settings, such as the theme or the last language played;
 - your place in the [leaderboards](/leaderboards);
-- the sentences you translate, your votes for and against, your comments, and what you add to the dictionary.
+- the sentences you translate, your votes for and against, your comments, the stars you give to courses, and what you add to the dictionary.
 
 The [activity page](/activity) counts everybody together, without any name: what accounts do and, without an account, only the number of sessions and their languages. Under five it gives no figure.
 
@@ -67,7 +67,7 @@ what you did without it is dropped, since somebody else may have used the browse
 
 **Delete my Leksis data**, at the end of the [progress page](/progress) once you are logged in, deletes at once:
 
-- every record Leksis wrote on your account: levels, courses, practice days, preferences, translations, votes, comments, dictionary entries
+- every record Leksis wrote on your account: levels, courses, practice days, preferences, translations, votes, comments, stars, dictionary entries
   and languages;
 - what the database of Leksis holds about your learning: your levels, your answers, your place in the leaderboards and in your teachers' lists;
 - what this browser kept of your account.
@@ -80,7 +80,7 @@ What stays:
 - the courses you published, since people follow them, and your course drafts. You can delete a course never published from its editor;
 - the rating of the exercises, which your answers moved, without anything that leads to you;
 - former versions of sentences, yours among them, in the archive of the database: they are no longer shown nor used, but keep the technical
-  identifier of your account. So does the note that a translation, a vote or a comment was deleted, without what it said;
+  identifier of your account. So does the note that a translation, a vote, a comment or stars were deleted, without what it said;
 - the copies that others made while your records were public. Leksis cannot take them back.
 
 ## Asking a question

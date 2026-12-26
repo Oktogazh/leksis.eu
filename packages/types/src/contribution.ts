@@ -692,7 +692,7 @@ export interface DeleteCorpusResponse {
   /** The plugin goes too: null when it stays, with its other corpora or its course. */
   plugin: string | null;
   /** Its published course, when it goes too. */
-  course: { lessons: number; learners: number } | null;
+  course: { lessons: number; learners: number; ratings: number } | null;
   sentences: number;
   languages: number;
   /** Texts, votes and comments of people on these sentences. */

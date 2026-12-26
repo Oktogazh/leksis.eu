@@ -8,10 +8,13 @@
 import { Hono } from "hono";
 import { aql, type Database } from "arangojs";
 import {
+  courseRating,
   type CorpusViewResponse,
   type PlayableLanguagesResponse,
   type PluginsResponse,
+  type PluginSummary,
 } from "@leksis/types";
+import { RATINGS_OF_P } from "../courses/ratings";
 import { logError } from "../log";
 
 const KEY = /^[a-z0-9][a-z0-9-]{0,99}$/;
@@ -21,6 +24,9 @@ const CORPUS_SUMMARY = `{ key: c._key, title: c.title, summary: c.summary, licen
 
 /** Of plugin `p`: whether it carries a course. Its lessons are read through `/courses`. */
 const COURSE_SUMMARY = `FIRST(FOR k IN courses FILTER k._key == p._key RETURN { teaches: k.teaches, lessons: LENGTH(k.lessons) })`;
+
+/** A plugin as it is sent, from its row. */
+const rated = ({ stars: [count, sum], ...plugin }: Omit<PluginSummary, "rating"> & { stars: [number, number | null] }): PluginSummary => ({ ...plugin, rating: courseRating(count, sum ?? 0) });
 
 export function corpusRoutes(db: Database): Hono {
   const app = new Hono();
@@ -51,10 +57,10 @@ export function corpusRoutes(db: Database): Hono {
         RETURN { key: p._key, title: p.title, summary: p.summary, ownerDID: p.ownerDID, visibility: p.visibility,
           price: p.price,
           corpora: (FOR k IN p.corpora LET c = DOCUMENT("corpora", k) FILTER c != null RETURN ${CORPUS_SUMMARY}),
-          course: ${COURSE_SUMMARY} }`,
+          course: ${COURSE_SUMMARY}, stars: ${RATINGS_OF_P} }`,
       {},
     );
-    const res: PluginsResponse = { plugins: await cursor.all() };
+    const res: PluginsResponse = { plugins: (await cursor.all()).map(rated) };
     return c.json(res);
   });
 
@@ -66,12 +72,12 @@ export function corpusRoutes(db: Database): Hono {
         RETURN { key: p._key, title: p.title, summary: p.summary, ownerDID: p.ownerDID, visibility: p.visibility,
           price: p.price,
           corpora: (FOR k IN p.corpora LET c = DOCUMENT("corpora", k) FILTER c != null RETURN ${CORPUS_SUMMARY}),
-          course: ${COURSE_SUMMARY} }`,
+          course: ${COURSE_SUMMARY}, stars: ${RATINGS_OF_P} }`,
       { key },
     );
     const plugin = await cursor.next();
     if (!plugin) return c.json({ error: "plugin not found" }, 404);
-    return c.json(plugin);
+    return c.json(rated(plugin));
   });
 
   app.get("/:key", async (c) => {

@@ -4,6 +4,7 @@ import {
   LEKSIS_COMMENT_COLLECTION,
   LEKSIS_ENTRY_COLLECTION,
   LEKSIS_LANGUAGE_COLLECTION,
+  LEKSIS_RATING_COLLECTION,
   LEKSIS_RELATION_COLLECTION,
   LEKSIS_SEGMENT_COLLECTION,
   LEKSIS_VOTE_COLLECTION,
@@ -110,6 +111,9 @@ export function DeleteRecordsDialog({
             )}
             {collections.has(LEKSIS_COMMENT_COLLECTION) && (
               <li>{t("deleteRecords.consequenceComment")}</li>
+            )}
+            {collections.has(LEKSIS_RATING_COLLECTION) && (
+              <li>{t("deleteRecords.consequenceRating")}</li>
             )}
             {/* Deliberately last and worded hardest: a language record carries
                 the names and the whole grammar declaration every reader sees. */}

@@ -2088,3 +2088,16 @@
 {"address":2474,"text":"{{n}} votes","from":"en","sourceHash":"6e51430d45","state":"to-verify"}
 {"address":2478,"text":"{{n}} commentaires","from":"en","sourceHash":"d2b3504d4c","state":"to-verify"}
 {"address":2482,"text":"{{n}} personnes suivent ce cours et ne l’auront plus.","from":"en","sourceHash":"9b84e3ce5c","state":"to-verify"}
+{"address":2483,"text":"Étoiles : elles ne comptent plus pour le cours.","from":"en","sourceHash":"1c3eac31b8","state":"to-verify"}
+{"address":2484,"text":"Étoiles","from":"en","sourceHash":"4e44daeed5","state":"to-verify"}
+{"address":2485,"text":"{{n}} avis","from":"en","sourceHash":"6939be44c7","state":"to-verify"}
+{"address":2486,"text":"{{n}} avis","from":"en","sourceHash":"2351908049","state":"to-verify"}
+{"address":2487,"text":"{{mean}} étoiles sur {{max}}","from":"en","sourceHash":"038ef1e0bd","state":"to-verify"}
+{"address":2488,"text":"Vos étoiles","from":"en","sourceHash":"11103f6f95","state":"to-verify"}
+{"address":2489,"text":"{{count}} étoile","from":"en","sourceHash":"c1039f76ae","state":"to-verify"}
+{"address":2490,"text":"{{count}} étoiles","from":"en","sourceHash":"850b8c1473","state":"to-verify"}
+{"address":2491,"text":"Les reprendre","from":"en","sourceHash":"7d2a64f508","state":"to-verify"}
+{"address":2492,"text":"Elles sont publiques, sous le nom de votre compte. Vous pouvez les changer ou les reprendre à tout moment.","from":"en","sourceHash":"8ca096cace","state":"to-verify"}
+{"address":2493,"text":"Merci. Elles sont publiques, sous le nom de votre compte, et comptent dans la minute.","from":"en","sourceHash":"082d98a830","state":"to-verify"}
+{"address":2497,"text":"{{n}} avis","from":"en","sourceHash":"2351908049","state":"to-verify"}
+{"address":2501,"text":"{{count}} d’étoiles","from":"en","sourceHash":"850b8c1473","state":"to-verify"}

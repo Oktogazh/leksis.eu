@@ -57,6 +57,7 @@ export * from "./spelling.js";
 export * from "./selection.js";
 export * from "./course.js";
 export * from "./practice.js";
+export * from "./rating.js";
 export * from "./lesson-progress.js";
 export * from "./notifications.js";
 export * from "./progress.js";

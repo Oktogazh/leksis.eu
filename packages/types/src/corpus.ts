@@ -3,6 +3,8 @@
 // they are too heavy — so this file is the whole contract between an importer, the API
 // and the front. The format is documented for humans in apps/api/corpora/README.md.
 
+import type { CourseRating } from "./rating.js";
+
 /** Version of the directory format; bumped on any breaking change to the manifest or lines. */
 export const CORPUS_FORMAT_VERSION = 1;
 
@@ -261,6 +263,8 @@ export interface PluginSummary {
   corpora: CorpusSummary[];
   /** The course it carries, if any. Absent from an API older than 2026-12-22. */
   course?: { teaches: string; lessons: number } | null;
+  /** Of its course, null when nobody rated it. Absent from an API older than 2026-12-26. */
+  rating?: CourseRating | null;
 }
 
 /** GET /corpora/plugins */

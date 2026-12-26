@@ -637,7 +637,8 @@
     },
     "consequenceSentence": "Sentences: your text leaves the corpus, with the exercises made of it. The points earned on it stay.",
     "consequenceVote": "Votes: they no longer count in the score of a version.",
-    "consequenceComment": "Comments: they are no longer shown under their sentence."
+    "consequenceComment": "Comments: they are no longer shown under their sentence.",
+    "consequenceRating": "Stars: they no longer count for the course."
   },
   "repoFeed": {
     "filterAll": "All",
@@ -660,6 +661,7 @@
     "voteFor": "vote for this text",
     "voteAgainst": "vote against this text",
     "filterComments": "Comments",
+    "filterRatings": "Stars",
     "comment": "A comment",
     "commentOn": "about “{{text}}”"
   },
@@ -2200,6 +2202,17 @@
     "contributed_other": "People wrote or voted on {{n}} of these sentences: the file’s texts are added beside theirs, and the votes decide.",
     "add": "Add these translations",
     "done": "Done. These translations are there now."
+  },
+  "stars": {
+    "count_one": "{{n}} rating",
+    "count_other": "{{n}} ratings",
+    "mean": "{{mean}} stars out of {{max}}",
+    "yours": "Your stars",
+    "give_one": "{{count}} star",
+    "give_other": "{{count}} stars",
+    "remove": "Take back",
+    "public": "They are public, under the name of your account. You can change them or take them back at any time.",
+    "given": "Thank you. They are public, under the name of your account, and count within a minute."
   },
   "deleteCorpus": {
     "button": "Delete",

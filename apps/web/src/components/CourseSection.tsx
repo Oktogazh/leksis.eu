@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
-import { nextLesson, ownEntry, type CourseView, type LessonSummary } from "@leksis/types";
+import { nextLesson, ownEntry, RATINGS, type CourseView, type LessonSummary } from "@leksis/types";
 import { courseMinutes, courseTitle, openLessons, pickLanguage, pickText } from "../lib/course-client";
 import { errorText } from "../lib/data-texts";
 import { useLearner } from "../lib/learner";
@@ -13,6 +13,7 @@ import { lessonGroups } from "../lib/chapters";
 import { ChapterMenu, ChapterTitle } from "./ChapterMenu";
 import { LessonText, useCourseText } from "./LessonText";
 import { Link } from "./Link";
+import { RateCourse } from "./Stars";
 
 const PRIMARY = "rounded-lg bg-primary px-4 py-2 font-medium text-primary-fg hover:bg-primary-hover disabled:opacity-50";
 const SECONDARY = "rounded-lg border px-4 py-2 text-content hover:border-primary";
@@ -150,6 +151,7 @@ function Course({ course, isPrivate, isOwner }: { course: CourseView; isPrivate:
                 {t("course.progress", { done: done.length, total: lessons.length })} {t(practisable ? "course.practiseNote" : done.length ? "course.closed.noSentence" : "course.practiseLater")}
               </p>
               {error && <p role="alert" className="mt-2 text-sm text-danger">{t("course.saveError", { message: error })}</p>}
+              {done.length >= RATINGS.lessons && !isOwner && !preview && <RateCourse plugin={plugin} />}
             </>
           ) : (
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">

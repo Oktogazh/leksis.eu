@@ -17,6 +17,7 @@ Un **lexique** est le schéma d’une sorte de fiche. Ceux de Leksis sont dans l
 | `eu.leksis.segment` | générée | une traduction ou une correction d’une phrase d’un corpus |
 | `eu.leksis.vote` | selon la phrase et la version | un vote pour ou contre |
 | `eu.leksis.comment` | générée | un commentaire sur une phrase |
+| `eu.leksis.rating` | le cours | une à cinq étoiles pour un cours |
 | `eu.leksis.progress` | `self` | niveaux, cours et leçons terminées |
 | `eu.leksis.practice` | le jour | un jour de pratique |
 | `eu.leksis.profile` | `self` | préférences |

@@ -128,6 +128,25 @@ for (const [language, title] of [["en", "Plugins"], ["fr", "Extensions"]] as con
     }
   });
 
+  test(`${language}: the stars of a course: the mean and the number, on its card and its page; the number alone while there are few`, async () => {
+    const key = "/corpora/plugins/br-fluens";
+    try {
+      for (const [rating, said] of [[null, null], [{ count: 1, mean: null }, language === "fr" ? "1 avis" : "1 rating"], [{ count: 12, mean: 4 }, language === "fr" ? "★ 4,0 · 12 avis" : "★ 4.0 · 12 ratings"]] as const) {
+        const rated = { ...PLUGIN, rating };
+        Object.assign(answers, { [key]: rated, "/corpora/plugins": { plugins: [rated] } });
+        for (const address of ["/plugins", "/plugins/br-fluens"]) {
+          await load(address, language);
+          const text = main().textContent!;
+          if (said) assert.ok(text.includes(said), text);
+          else assert.doesNotMatch(text, /★|avis|rating/);
+          assert.ok(!main().querySelector("[aria-pressed]"), "nobody rates without following the course");
+        }
+      }
+    } finally {
+      Object.assign(answers, { [key]: PLUGIN, "/corpora/plugins": { plugins: [PLUGIN] } });
+    }
+  });
+
   test(`${language}: "Play this plugin" plays that plugin, a course's too`, async () => {
     const plays = () => [...main().querySelectorAll("a")].map((a) => a.getAttribute("href")!).filter((h) => h.startsWith("/?"));
     await load("/plugins/br-fluens", language);

@@ -8,9 +8,9 @@ import { test } from "node:test";
 import { Secp256k1Keypair } from "@atproto/crypto";
 import { createServiceJwt } from "@atproto/xrpc-server";
 import {
-  ACCOUNT_METHODS, commentRecord, LEKSIS_COMMENT_COLLECTION, LEKSIS_SEGMENT_COLLECTION, LEKSIS_SERVICE_DID, LEKSIS_VOTE_COLLECTION, segmentRecord, voteKey, voteRecord,
+  ACCOUNT_METHODS, commentRecord, LEKSIS_COMMENT_COLLECTION, LEKSIS_RATING_COLLECTION, LEKSIS_SEGMENT_COLLECTION, ratingRecord, LEKSIS_SERVICE_DID, LEKSIS_VOTE_COLLECTION, segmentRecord, voteKey, voteRecord,
   type AccountMethod, type EditSentencesResponse, type AddSentenceResponse, type DeleteCorpusResponse, type ImportTranslationsResponse, type OwnCorporaResponse, type CommentsResponse, type ContributionsResponse, type CorpusLine, type CorpusManifest, type CorpusViewResponse, type CourseContent, type EditionDoc, type ImportCorpusResponse, type InterfaceResponse,
-  type JudgeResponse, type SentenceLanguagesResponse, type SentenceResponse, type SentencesResponse, type SentenceRef, type VoteSide, type WorkResponse, type WriteResponse, type WrittenResponse,
+  type JudgeResponse, type SentenceLanguagesResponse, type SentenceResponse, type SentencesResponse, type SentenceRef, type VoteSide, type WorkResponse, type WriteResponse, type WrittenResponse, type PluginsResponse, type PluginSummary,
 } from "@leksis/types";
 import { aql, Database } from "arangojs";
 import { Hono } from "hono";
@@ -974,9 +974,10 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
     await db.query(aql`INSERT { _key: "l1", plugin: "p-more", practice: { corpus: "more", addresses: [1] } } INTO lessons`);
     await db.query(aql`INSERT { plugin: "p-more", revision: 1 } INTO courseRevisions`);
     assert.equal((await drop("more", false)).status, 409, "its own course practises on it");
+    await send({ did: CAT, uri: `at://${CAT}/${LEKSIS_RATING_COLLECTION}/p-more`, record: ratingRecord("p-more", 4) });
     const whole = (await drop("plugins/p-more", false)).json;
-    assert.deepEqual([whole.course, whole.corpora, whole.plugin, whole.deleted], [{ lessons: 1, learners: 0 }, ["more"], "more", true]);
-    for (const c of ["courses", "lessons", "courseRevisions", "courseDrafts"]) assert.equal((await db.collection(c).count()).count, 0, c);
+    assert.deepEqual([whole.course, whole.corpora, whole.plugin, whole.deleted], [{ lessons: 1, learners: 0, ratings: 1 }, ["more"], "more", true]);
+    for (const c of ["courses", "lessons", "courseRevisions", "courseDrafts", "ratings"]) assert.equal((await db.collection(c).count()).count, 0, c);
     assert.equal(await rest(), others);
   });
 
@@ -1094,5 +1095,47 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
 
     assert.equal(await out(1_000_001), 200);
     assert.equal((await add({ text: "A dog." })).json.address, 1_000_003, "never the address of another");
+  });
+
+  await t.test("stars: one for each account, from those who follow the course, never its owner", async () => {
+    const at = "2026-12-20T10:00:00.000Z";
+    const uri = (who: string, plugin = "p-inv") => `at://${who}/${LEKSIS_RATING_COLLECTION}/${plugin}`;
+    const rate = (who: string, stars: unknown, plugin = "p-inv") => send({ did: who, uri: uri(who, plugin), record: { ...ratingRecord("p-inv", 1), stars } });
+    const rating = async () => {
+      const one = await get<PluginSummary>("/corpora/plugins/p-inv");
+      assert.deepEqual((await get<PluginsResponse>("/corpora/plugins")).plugins.find((p) => p.key === "p-inv"), one);
+      return one.rating;
+    };
+    const follow = (did: string, course: Record<string, unknown>) =>
+      db.query(aql`INSERT { secretHash: ${`stars ${did}`}, did: ${did}, known: [], languages: {}, courses: { "p-inv": ${course} } } INTO learners`);
+    const done = { "1": { openedAt: at, listened: false, doneAt: at, played: [] } };
+
+    assert.equal(await rate(ANA, 5), "invalid", "it carries no course");
+    assert.equal((await db.collection("ratings").count()).count, 0);
+    await db.query(aql`INSERT { _key: "p-inv", teaches: "en", lessons: [] } INTO courses`);
+    assert.equal(await rating(), null);
+    await follow(ANA, { addedAt: at, lessons: done });
+    await follow(BOB, { addedAt: at, lessons: { "1": { openedAt: at, listened: false, doneAt: null, played: [] } } });
+    // Removed since: it was added.
+    await follow(CAT, { addedAt: null, changedAt: at, lessons: done });
+    await follow(OWNER, { addedAt: at, lessons: done });
+    for (const bad of [0, 6, 2.5, "4", null]) assert.equal(await rate(ANA, bad), "invalid");
+    assert.equal(await rate(ANA, 4, "p-more"), "invalid", "another course's key");
+    for (const [who, stars] of [[ANA, 4], [BOB, 1], [OWNER, 5]] as const) assert.equal(await rate(who, stars), null);
+    assert.deepEqual(await rating(), { count: 1, mean: null }, "neither the owner nor somebody who finished no lesson");
+    // The lesson is heard of after the stars.
+    await db.query(aql`FOR l IN learners FILTER l.did == ${BOB} UPDATE l WITH { courses: { "p-inv": { lessons: ${done} } } } IN learners`);
+    await rate(CAT, 5);
+    assert.deepEqual(await rating(), { count: 3, mean: 3.3 });
+    await rate(BOB, 5);
+    assert.deepEqual(await rating(), { count: 3, mean: 4.7 }, "changed, not added");
+    await ingestContribution(db, { did: BOB, uri: uri(BOB), cid: "old", at: 1, record: ratingRecord("p-inv", 1) });
+    assert.deepEqual(await rating(), { count: 3, mean: 4.7 }, "an event heard late");
+    await db.query(aql`INSERT { did: ${CAT}, inactive: true } INTO leaderboardMembers`);
+    assert.deepEqual(await rating(), { count: 2, mean: null }, "an account no longer in use");
+    await db.query(aql`FOR m IN leaderboardMembers FILTER m.did == ${CAT} REMOVE m IN leaderboardMembers`);
+    await send({ did: BOB, uri: uri(BOB) });
+    assert.deepEqual(await rating(), { count: 2, mean: null }, "taken back");
+    await db.query(aql`REMOVE "p-inv" IN courses`);
   });
 });

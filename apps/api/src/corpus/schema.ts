@@ -4,11 +4,12 @@
 // `contributions` copies the records people keep on their PDSs, one document each. `sentenceVersions`
 // (one per sentence and language somebody wrote or voted on) is computed from them.
 // `comments` copies the comments on a sentence, apart: nothing is computed from them.
+// `ratings` copies the stars given to courses (ADR-0049).
 
 import type { Database } from "arangojs";
 import { CollectionType } from "arangojs/collection";
 
-export const CORPUS_DOCUMENT_COLLECTIONS = ["plugins", "corpora", "editions", "segments", "contributions", "sentenceVersions", "comments"] as const;
+export const CORPUS_DOCUMENT_COLLECTIONS = ["plugins", "corpora", "editions", "segments", "contributions", "sentenceVersions", "comments", "ratings"] as const;
 export const CORPUS_EDGE_COLLECTIONS = ["translations"] as const;
 
 const INDEXES: { collection: string; name: string; fields: string[] }[] = [
@@ -25,6 +26,7 @@ const INDEXES: { collection: string; name: string; fields: string[] }[] = [
   { collection: "sentenceVersions", name: "idx_versions_corpus", fields: ["corpus", "language", "address"] },
   { collection: "comments", name: "idx_comment_sentence", fields: ["sentence", "first"] },
   { collection: "comments", name: "idx_comment_author", fields: ["did", "first"] },
+  { collection: "ratings", name: "idx_rating_plugin", fields: ["plugin"] },
   { collection: "corpora", name: "idx_corpus_plugin", fields: ["plugin"] },
 ];
 

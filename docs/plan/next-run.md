@@ -1,7 +1,7 @@
 # Notes for the next run
 
 *Opened on 25 December 2026, completed on 26 December with Alan's feedback on v0.50.0. Status: **approved on 26 December**.
-Groups 1 to 4, 6 and 7 are built. Sections 1 to 4 are the first notes, 5 to 16 the feedback of 26 December, 17 to 19 what came after v0.54.0.*
+Groups 1 to 7 are built. Sections 1 to 4 are the first notes, 5 to 16 the feedback of 26 December, 17 to 19 what came after v0.54.0.*
 
 "Alan" marks what he asked for. "Today" was read in the code on 25 or 26 December; check it again before building.
 "To settle" marks what only he can answer.
@@ -16,7 +16,7 @@ Each slice can be deployed alone. One tag per group.
 | 2. Courses and accounts | chapters, then free lessons and the account, then learners by name | 7, 8, 9 |
 | 3. Languages | keyboards from the record only, then the source language like any other | 10, 11 |
 | 4. Exercises | relevance kept secret, then the draw of a gap, then two players on one sentence | 1, 2, 12: **done, v0.57.0** |
-| 5. Plugins | "certified" goes, then stars | 13, 14 |
+| 5. Plugins | "certified" goes, then stars | 13, 14: **done, v0.57.0** |
 | 6. Translate | correcting one's own text no longer votes against it: **done, v0.55.0** | 17 |
 | 7. Corpora | a JSONL file added to a corpus, then deleting a corpus or a plugin | 18, 19: **done, v0.56.0** |
 

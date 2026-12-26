@@ -15,7 +15,7 @@ passe. Tout le monde, même sans compte, peut alors voir :
 - les langues que vous masquez, celles que vous avez choisies comme vôtres dans vos préférences, et vos réglages, comme le thème ou la dernière
   langue jouée ;
 - votre place dans les [classements](/leaderboards) ;
-- les phrases que vous traduisez, vos votes pour et contre, vos commentaires, et ce que vous ajoutez au dictionnaire.
+- les phrases que vous traduisez, vos votes pour et contre, vos commentaires, les étoiles que vous donnez aux cours, et ce que vous ajoutez au dictionnaire.
 
 La [page Activité](/activity) compte tout le monde ensemble, sans aucun nom : ce que font les comptes et, sans compte, seulement le nombre de sessions et leurs langues. En dessous de cinq,
 elle ne donne pas de chiffre.
@@ -69,8 +69,7 @@ public avec lui. S’il en a déjà, ce que vous avez fait sans lui est supprim�
 
 **Supprimer mes données Leksis**, au bas de la [page Progrès](/progress) une fois que vous êtes connecté, supprime d’un coup :
 
-- toutes les fiches que Leksis a écrites sur votre compte : niveaux, cours, jours de pratique, préférences, traductions, votes, commentaires,
-  entrées du dictionnaire et langues ;
+- toutes les fiches que Leksis a écrites sur votre compte : niveaux, cours, jours de pratique, préférences, traductions, votes, commentaires, étoiles, entrées du dictionnaire et langues ;
 - ce que la base de données de Leksis contient sur votre apprentissage : vos niveaux, vos réponses, votre place dans les classements et dans les
   listes de vos enseignants ;
 - ce que ce navigateur gardait de votre compte.
@@ -85,7 +84,7 @@ Ce qui reste :
   depuis son éditeur ;
 - le niveau des exercices, que vos réponses ont fait bouger, sans rien qui mène à vous ;
 - les anciennes versions des phrases, dont les vôtres, dans les archives de la base de données : elles ne sont plus ni montrées ni utilisées, mais gardent
-  l’identifiant technique de votre compte. De même pour la mention qu’une traduction, un vote ou un commentaire a été supprimé, sans ce qu’il disait ;
+  l’identifiant technique de votre compte. De même pour la mention qu’une traduction, un vote, un commentaire ou des étoiles ont été supprimés, sans ce qu’ils disaient ;
 - les copies que d’autres ont faites pendant que vos fiches étaient publiques. Leksis ne peut pas les reprendre.
 
 ## Poser une question

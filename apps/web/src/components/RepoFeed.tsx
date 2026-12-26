@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   LEKSIS_COMMENT_COLLECTION,
+  LEKSIS_RATING_COLLECTION,
   LEKSIS_ENTRY_COLLECTION,
   LEKSIS_LANGUAGE_COLLECTION,
   LEKSIS_PROFILE_COLLECTION,
@@ -10,6 +11,7 @@ import {
   LEKSIS_SEGMENT_COLLECTION,
   LEKSIS_VOTE_COLLECTION,
   parseCommentRecord,
+  parseRatingRecord,
   parseSegmentRecord,
   parseVoteRecord,
   type LanguageView,
@@ -17,7 +19,7 @@ import {
 import { resolveEntryKeys } from "../lib/api";
 import { relativeTime } from "../lib/relative-time";
 import type { RepoRecord } from "../lib/pds-repo";
-import { navigateTo, translatePath } from "../lib/routes";
+import { navigateTo, pluginPath, translatePath } from "../lib/routes";
 
 // A contributor's records as a readable stream, filtered by kind.
 //
@@ -206,6 +208,10 @@ export function RepoFeed({
         // page, a comment is read under its sentence only.
         return onDelete ? { record, label: r.text, detail: about } : { record, label: t("repoFeed.comment"), detail: about };
       }
+      case LEKSIS_RATING_COLLECTION: {
+        const r = parseRatingRecord(value);
+        return { record, label: r ? t("stars.give", { count: r.stars }) : t("repoFeed.filterRatings"), detail: record.rkey };
+      }
       case LEKSIS_PROFILE_COLLECTION:
         return { record, label: t("repoFeed.profileRecord"), detail: null };
       default:
@@ -242,6 +248,8 @@ export function RepoFeed({
       const tag = text(record.value.tag) ?? record.rkey;
       return () => onOpenLanguage(tag);
     }
+    const rating = parseRatingRecord(record.value);
+    if (rating) return () => navigateTo(pluginPath(rating.plugin));
     const comment = parseCommentRecord(record.value);
     if (comment) {
       return () => navigateTo(translatePath("judge", comment.language, comment.about.corpus, { sentence: comment.about }));
@@ -268,6 +276,8 @@ export function RepoFeed({
         return t("repoFeed.filterVotes");
       case LEKSIS_COMMENT_COLLECTION:
         return t("repoFeed.filterComments");
+      case LEKSIS_RATING_COLLECTION:
+        return t("repoFeed.filterRatings");
       case LEKSIS_PROFILE_COLLECTION:
         return t("repoFeed.filterProfile");
       default:

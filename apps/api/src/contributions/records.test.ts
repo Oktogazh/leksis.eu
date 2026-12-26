@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { COMMENT_MAX_BYTES, COMMENT_MAX_GRAPHEMES, commentRecord, parseCommentRecord, parseSegmentRecord, parseVoteRecord, SEGMENT_MAX_BYTES, SEGMENT_MAX_GRAPHEMES, segmentRecord, segmentTextProblem, voteRecord } from "@leksis/types";
+import { COMMENT_MAX_BYTES, COMMENT_MAX_GRAPHEMES, commentRecord, parseCommentRecord, parseSegmentRecord, parseVoteRecord, ratingRecord, RATINGS, SEGMENT_MAX_BYTES, SEGMENT_MAX_GRAPHEMES, segmentRecord, segmentTextProblem, voteRecord } from "@leksis/types";
 
 const renders = { corpus: "flores200", address: 12, language: "en", text: "Hello.", url: "https://example.org", label: "dev 12" };
 
@@ -73,5 +73,8 @@ test("the lexicons say the same as the code", async () => {
     }
   }
   const comment = JSON.parse(await readFile(new URL("../../../../lexicons/eu.leksis.comment.json", import.meta.url), "utf8")) as { defs: { main: { record: { properties: Record<string, Limits> } } } };
+  const rating = JSON.parse(await readFile(new URL("../../../../lexicons/eu.leksis.rating.json", import.meta.url), "utf8")) as { defs: { main: { record: { required: string[]; properties: Record<string, { minimum?: number; maximum?: number }> } } } };
+  const { required, properties } = rating.defs.main.record;
+  assert.deepEqual([properties.stars!.minimum, properties.stars!.maximum, required], [1, RATINGS.stars, Object.keys(ratingRecord("x", 1)).filter((k) => k !== "$type")]);
   assert.deepEqual([comment.defs.main.record.properties.text!.maxLength, comment.defs.main.record.properties.text!.maxGraphemes], [COMMENT_MAX_BYTES, COMMENT_MAX_GRAPHEMES]);
 });

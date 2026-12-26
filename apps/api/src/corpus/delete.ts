@@ -1,5 +1,5 @@
 // Deleting a corpus, or a plugin with all it holds, by its owner (ADR-0046). Unlike a sentence taken out, nothing of it is kept: its
-// texts, what people wrote about them here, its gaps, its course. What stays: the records people keep on their own servers, the
+// texts, what people wrote about them here, its gaps, its course and the stars it was given. What stays: the records people keep on their own servers, the
 // exercises they did (`attempts`) and their levels, their progress in the lessons. The same name can be used again.
 
 import { existsSync } from "node:fs";
@@ -10,7 +10,7 @@ import { countLearners } from "../courses/learners";
 import { AddedError } from "./added";
 
 /** What a deletion writes, besides what a change of the contributions does. */
-const ALSO = ["plugins", "comments", "itemExclusions", "courses", "courseRevisions", "lessons", "courseDrafts"];
+const ALSO = ["plugins", "comments", "itemExclusions", "courses", "courseRevisions", "lessons", "courseDrafts", "ratings"];
 
 interface Target {
   plugin: string;
@@ -50,7 +50,7 @@ export async function deleteCorpora(db: Database, did: string, plugin: string, c
     if (corpus !== null && lessons) throw new AddedError(409, "these sentences are written in the lessons of a course: edit the lessons");
     const whole = corpus === null || (gone.length === t.corpora.length && !t.course && !t.draft);
 
-    const [found] = await query<Pick<DeleteCorpusResponse, "sentences" | "languages" | "written" | "votes" | "comments" | "usedBy"> & { lessons: number }>(aql`
+    const [found] = await query<Pick<DeleteCorpusResponse, "sentences" | "languages" | "written" | "votes" | "comments" | "usedBy"> & { lessons: number; ratings: number }>(aql`
       LET editions_ = (FOR e IN editions FILTER e.corpus IN ${keys} RETURN { corpus: e.corpus, language: e.language, n: LENGTH(ATTRIBUTES(e.rows)) })
       LET records = (FOR c IN contributions FILTER c.record.renders.corpus IN ${keys} RETURN c.record["$type"] == ${LEKSIS_SEGMENT_COLLECTION})
       RETURN {
@@ -60,15 +60,16 @@ export async function deleteCorpora(db: Database, did: string, plugin: string, c
         votes: LENGTH(records[* FILTER !CURRENT RETURN 1]),
         comments: LENGTH(FOR c IN comments FILTER c.corpus IN ${keys} AND c.removed != true RETURN 1),
         lessons: LENGTH(DOCUMENT("courses", ${plugin}).lessons || []),
+        ratings: LENGTH(FOR r IN ratings FILTER r.plugin == ${plugin} AND r.stars != null RETURN 1),
         usedBy: UNIQUE(FOR c IN courses
           FILTER ${!whole} OR c._key != ${plugin}
           FOR ref IN c.lessons
             FILTER DOCUMENT("lessons", ref.key).practice.corpus IN ${keys}
             RETURN DOCUMENT("plugins", c._key).title)
       }`);
-    const { lessons: count, ...figures } = found!;
+    const { lessons: count, ratings, ...figures } = found!;
     const answer: DeleteCorpusResponse = {
-      ...figures, corpora: gone.map((c) => c.title), plugin: whole ? t.title : null, course: whole && t.course ? { lessons: count, learners } : null,
+      ...figures, corpora: gone.map((c) => c.title), plugin: whole ? t.title : null, course: whole && t.course ? { lessons: count, learners, ratings } : null,
       shipped: keys.some(shipped), deleted: false,
     };
     if (check) return answer;
@@ -92,6 +93,7 @@ export async function deleteCorpora(db: Database, did: string, plugin: string, c
       await query(aql`FOR l IN lessons FILTER l.plugin == ${plugin} REMOVE l IN lessons`);
       await query(aql`FOR r IN courseRevisions FILTER r.plugin == ${plugin} REMOVE r IN courseRevisions`);
       await query(aql`FOR d IN courseDrafts FILTER d.plugin == ${plugin} REMOVE d IN courseDrafts`);
+      await query(aql`FOR r IN ratings FILTER r.plugin == ${plugin} REMOVE r IN ratings`);
       await query(aql`REMOVE ${plugin} IN courses OPTIONS { ignoreErrors: true }`);
       await query(aql`REMOVE ${plugin} IN plugins`);
     } else await query(aql`LET p = DOCUMENT("plugins", ${plugin}) UPDATE p WITH { corpora: REMOVE_VALUES(p.corpora, ${keys}) } IN plugins`);
