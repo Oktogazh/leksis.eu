@@ -4,6 +4,18 @@ All notable changes to Leksis. Each section is one loop — a unit of work, not 
 unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
+*The section below is v0.52.0, released on 26 December 2026.*
+
+## Editing a corpus in Teach (v0.52.0)
+
+ADR-0041, amends ADR-0038.
+
+- **The owner of a corpus sees all its sentences**, with their translations and pages, and searches them without minding accents or capitals. They add,
+  rewrite and remove sentences there.
+- **Any sentence can be removed**, those of the files too, and put back later with its translations and what people wrote or voted on it. An import does
+  not bring it back, and the lessons that name it go on without it.
+- New routes: `GET /corpora/:corpus/edit`, `DELETE` and `PUT /corpora/:corpus/edit/:address`. They replace `GET` and `DELETE /corpora/:corpus/added`.
+
 *The section below is v0.51.0, released on 26 December 2026.*
 
 ## Courses with chapters, learners with accounts (v0.51.0)
