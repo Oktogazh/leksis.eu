@@ -4,6 +4,24 @@ All notable changes to Leksis. Each section is one loop — a unit of work, not 
 unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
+*The section below is v0.51.0, released on 26 December 2026.*
+
+## Courses with chapters, learners with accounts (v0.51.0)
+
+Groups 1, 2 and 3 of `docs/plan/next-run.md`, and Alan's answers of 26 December. ADR-0039, ADR-0040.
+
+- **Play, Translate, Learn**, in this order; the menu shows Activity; every page has one way back, at the same place. The leaderboards are clearer.
+- **Share** a course, a lesson or a plugin by its link.
+- **Chapters in a course**, with "Go to" above the lessons. They replace the review lessons, whose field `reviewEvery` no longer exists.
+- **The first lessons of a course are open to everybody, and its author says how many** (7 when left empty, 0 for none). The others take an account that
+  added the course.
+- **A learner is an account**, always by name. Courses added without an account, and the numbers of before, are removed at this deploy.
+- **The activity page counts accounts.** Without one, only the number of sessions of the week and their languages are told; an exercise opened and not done is nothing.
+- **The original language of a corpus is judged and written like the others.** All versions of a sentence share one meaning: a better original leaves its
+  translations as they are.
+- **No keyboard of our own any more**: a language has the ones its speakers put on its record. Ukrainian, Russian, French and Breton had one built in.
+- `eu.leksis.segment`: a version names the text it was written from (`replaces`). Course files: `chapters`, `freeLessons`.
+
 *The section below is v0.50.0, released on 25 December 2026.*
 
 ## Letters of a language, and sentences added in the app (v0.50.0)
