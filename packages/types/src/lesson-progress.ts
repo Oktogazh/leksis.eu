@@ -89,12 +89,18 @@ export interface LearnerCourseRequest {
 export const ownEntry = <T>(record: Readonly<Record<string, T>> | null | undefined, key: string): T | undefined =>
   record && Object.hasOwn(record, key) ? record[key] : undefined;
 
+/** The day it is there, `2026-12-24`, and the hour. Without a time zone: where this runs. */
+export function localTime(at: Date, timeZone?: string): { day: string; hour: number } {
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone, calendar: "gregory", numberingSystem: "latn", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" }).formatToParts(at);
+  const of = (type: string) => parts.find((p) => p.type === type)!.value;
+  return { day: `${of("year").padStart(4, "0")}-${of("month")}-${of("day")}`, hour: Number(of("hour")) };
+}
+
 /** Days from today, in the learner's time zone, to the next recommended lesson; 0 when it is due. */
-export function daysToNextLesson(doneAt: string, every: CourseRhythmUnit, today = new Date()): number {
+export function daysToNextLesson(doneAt: string, every: CourseRhythmUnit, today = new Date(), timeZone?: string): number {
   if (every === "free") return 0;
-  const done = new Date(doneAt);
-  const due = Date.UTC(done.getFullYear(), done.getMonth(), done.getDate() + (every === "day" ? 1 : 7));
-  return Math.max(0, Math.round((due - Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())) / 86_400_000));
+  const days = (at: Date) => Date.parse(localTime(at, timeZone).day) / 86_400_000;
+  return Math.max(0, days(new Date(doneAt)) + (every === "day" ? 1 : 7) - days(today));
 }
 
 /** Lesson id → when it was over. */
@@ -127,8 +133,9 @@ export function dueLesson<L extends { id: string }>(
   rhythm: CourseRhythm | null,
   done: LessonsDone,
   today = new Date(),
+  timeZone?: string,
 ): L | null {
   const last = lastFinished(lessons, done);
-  if (last && daysToNextLesson(done[last.id]!, rhythm?.every ?? "free", today) > 0) return null;
+  if (last && daysToNextLesson(done[last.id]!, rhythm?.every ?? "free", today, timeZone) > 0) return null;
   return nextLesson(lessons, done);
 }

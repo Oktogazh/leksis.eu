@@ -59,6 +59,8 @@ what you did without it is dropped, since somebody else may have used the browse
   in as long as you come back within a few months. It learns which server your account is on, not which account it is, and keeps nothing of it.
 - The server of Leksis keeps no log of visits. A request that fails may leave a technical note with the internet address it came from, used only to
   repair the server.
+- If you turn on [notifications](/docs/notifications#who-knows-what), the server keeps an address for your device, its time zone and the day you last opened Leksis there, and the
+  service of your browser (Apple, Google, Mozilla or Microsoft) carries an empty message to it.
 - The recordings and images of a course come from where its teacher put them. That site sees your internet address too.
 
 ## Deleting everything
@@ -89,5 +91,5 @@ Leksis is made by Alan Kersaudy. Write to him on Bluesky: [@alankersaudy.bsky.so
 
 - **What you publish stays yours**, and you answer for it. Publish only what you wrote or have the right to publish.
 - A translation carries the licence of its corpus, which its page names.
-- Others may vote against a text, and the owner of a corpus may choose another one, close it to changes, or hide a comment.
+- Others may vote against a text, and the owner of a corpus may close it to changes, or hide a comment.
 - Leksis is a young project. It may change, stop for a while, or lose data: keep a copy of what matters to you.

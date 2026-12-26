@@ -31,7 +31,8 @@ const page = (slug: DocPage["slug"], source: string, language = "en"): DocPage =
 
 /** The tabs, and the chapters of each in reading order. The first chapter is what `/docs` opens on. */
 export const DOC_TABS = [
-  { key: "start", chapters: ["philosophy", "first-exercise", "courses", "leaderboards", "install"] },
+  { key: "start", chapters: ["philosophy", "first-exercise", "courses", "leaderboards", "notifications"] },
+  { key: "tutorials", chapters: ["install"] },
   { key: "exercises", chapters: ["gaps", "rating", "difficulty", "relevance", "next-exercise", "reporting"] },
   { key: "translate", chapters: ["translating", "votes"] },
   { key: "dictionary", chapters: ["records", "new-language", "keyboards", "letters", "grammar", "inflection", "entries", "relations", "sources"] },

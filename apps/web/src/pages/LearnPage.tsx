@@ -5,6 +5,7 @@ import { ownEntry, type CourseView, type LessonSummary } from "@leksis/types";
 import { ChapterMenu, ChapterTitle } from "../components/ChapterMenu";
 import { Closed } from "../components/CourseSection";
 import { LanguageBar } from "../components/LanguageBar";
+import { LessonNotices } from "../components/LessonNotices";
 import { Link } from "../components/Link";
 import { ShareButton } from "../components/ShareButton";
 import { courseMinutes, courseTitle, openLessons, pickLanguage, pickText, syncLessons } from "../lib/course-client";
@@ -122,6 +123,8 @@ export function LearnCourse({ course }: { course: CourseView }) {
           </Link>
         </section>
       )}
+
+      {!preview && did && added && course.rhythm && course.rhythm.every !== "free" && <LessonNotices />}
 
       <ChapterMenu groups={groups} languages={textLanguages} />
       {groups.map((g) => (

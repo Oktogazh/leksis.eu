@@ -30,6 +30,8 @@ import {
   type LearnItem,
   type Mask,
   type NextItemResponse,
+  type NotificationDevice,
+  type NotificationKeyResponse,
   type PlayableLanguagesResponse,
   type PluginSummary,
   type PluginsResponse,
@@ -616,6 +618,11 @@ export function playedLanguages(me: LearnerView, which: "shown" | "hidden" = "sh
     .filter(([language, v]) => v.plays > 0 && (me.hidden ?? []).includes(language) === (which === "hidden"))
     .map(([language, v]) => ({ language, ...v }));
 }
+
+/** This device's address for messages (ADR-0043). */
+export const saveDevice = (device: NotificationDevice) => http<unknown>("PUT", "/learn/me/notifications", device);
+export const removeDevice = (endpoint: string) => http<unknown>("DELETE", "/learn/me/notifications", { endpoint });
+export const fetchNoticeKey = () => raw<NotificationKeyResponse>("GET", "/learn/notifications/key", undefined, false);
 
 /** The learner's rating in a language after each rated round. */
 export const fetchHistory = (language: string) =>

@@ -58,6 +58,7 @@ export * from "./selection.js";
 export * from "./course.js";
 export * from "./practice.js";
 export * from "./lesson-progress.js";
+export * from "./notifications.js";
 export * from "./progress.js";
 export * from "./leaderboard.js";
 export * from "./account.js";

@@ -23,7 +23,8 @@ export const newSecret = async (): Promise<JWK> => exportJWK((await generateKeyP
 
 export class LoginKey {
   private key: Promise<SigningKey> | null = null;
-  constructor(private readonly db: Database) {}
+  /** `id`: which key. The one that signs the notifications (ADR-0043) is kept beside the login's. */
+  constructor(private readonly db: Database, private readonly id: string = LOGIN_KEY_ID) {}
 
   get(): Promise<SigningKey> {
     if (!this.key) {
@@ -37,12 +38,12 @@ export class LoginKey {
   private async load(): Promise<SigningKey> {
     const col = this.db.collection(LOGIN_KEY_COLLECTION);
     if (!(await col.exists())) await col.create().catch(async (err) => { if (!(await col.exists())) throw err; });
-    let doc = await col.document(LOGIN_KEY_ID, { graceful: true });
+    let doc = await col.document(this.id, { graceful: true });
     if (!doc) {
       // Two at once: the first one written is everybody's.
-      await col.save({ _key: LOGIN_KEY_ID, secret: await newSecret(), createdAt: new Date().toISOString() }, { overwriteMode: "ignore", waitForSync: true });
-      doc = await col.document(LOGIN_KEY_ID);
+      await col.save({ _key: this.id, secret: await newSecret(), createdAt: new Date().toISOString() }, { overwriteMode: "ignore", waitForSync: true });
+      doc = await col.document(this.id);
     }
-    return signingKey(LOGIN_KEY_ID, doc.secret as JWK);
+    return signingKey(this.id, doc.secret as JWK);
   }
 }

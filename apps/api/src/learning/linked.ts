@@ -57,7 +57,7 @@ export const unlinkAccount = (db: Database, did: string): Promise<void> => moveS
  * caller. What the account published on its own server leaves with its records there (the firehose). All of it or nothing.
  */
 export async function deleteLearnerData(db: Database, did: string): Promise<void> {
-  const trx = await db.beginTransaction({ write: ["learners", "attempts", "leaderboardMembers", "editions"] });
+  const trx = await db.beginTransaction({ write: ["learners", "attempts", "leaderboardMembers", "editions", "noticeDevices"] });
   try {
     const run = (q: ReturnType<typeof aql>) => trx.step(() => db.query(q));
     const cursor = await run(aql`FOR x IN learners FILTER ${sessionsOf(did)} REMOVE x IN learners RETURN OLD._key`);
@@ -68,6 +68,7 @@ export async function deleteLearnerData(db: Database, did: string): Promise<void
         FILTER x.board == ${did} OR x.named == ${did} OR x.leftAccount == ${did}
         UPDATE x WITH { board: x.board == ${did} ? null : x.board, named: x.named == ${did} ? null : x.named, leftAccount: x.leftAccount == ${did} ? null : x.leftAccount } IN learners`);
     await run(aql`FOR a IN attempts FILTER a.learner IN ${keys} REMOVE a IN attempts`);
+    await run(aql`FOR d IN noticeDevices FILTER d.learner IN ${keys} REMOVE d IN noticeDevices`);
     await run(aql`FOR m IN leaderboardMembers FILTER m._key == ${memberKey(did)} REMOVE m IN leaderboardMembers`);
     // The language stays in the corpus, for those who translate into it: only who added it is forgotten.
     await run(aql`FOR e IN editions FILTER e.addedBy == ${did} UPDATE e WITH { addedBy: "" } IN editions`);

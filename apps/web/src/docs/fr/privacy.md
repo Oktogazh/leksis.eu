@@ -61,6 +61,8 @@ public avec lui. S’il en a déjà, ce que vous avez fait sans lui est supprim�
   ainsi connecté tant que vous revenez avant quelques mois. Il apprend sur quel serveur est votre compte, pas de quel compte il s’agit, et n’en garde rien.
 - Le serveur de Leksis ne tient pas de journal des visites. Une demande qui échoue peut laisser une note technique avec l’adresse internet d’où elle
   vient, qui ne sert qu’à réparer le serveur.
+- Si vous activez les [notifications](/docs/notifications#who-knows-what), le serveur garde une adresse pour votre appareil, son fuseau horaire et le jour où vous y avez
+  ouvert Leksis pour la dernière fois, et le service de votre navigateur (Apple, Google, Mozilla ou Microsoft) lui porte un message vide.
 - Les enregistrements et les images d’un cours viennent de là où l’enseignant les a mis. Ce site voit aussi votre adresse internet.
 
 ## Tout supprimer
@@ -94,6 +96,6 @@ Leksis est fait par Alan Kersaudy. Écrivez-lui sur Bluesky : [@alankersaudy.bs
 
 - **Ce que vous publiez reste à vous**, et vous en répondez. Ne publiez que ce que vous avez écrit ou avez le droit de publier.
 - Une traduction porte la licence de son corpus, indiquée sur sa page.
-- D’autres personnes peuvent voter contre un texte, et le propriétaire d’un corpus peut en choisir un autre, le fermer aux modifications ou masquer un
+- D’autres personnes peuvent voter contre un texte, et le propriétaire d’un corpus peut le fermer aux modifications ou masquer un
   commentaire.
 - Leksis est un projet jeune. Il peut changer, s’arrêter un moment ou perdre des données : gardez une copie de ce qui compte pour vous.

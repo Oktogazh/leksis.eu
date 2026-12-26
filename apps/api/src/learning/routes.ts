@@ -19,12 +19,14 @@ import {
   type LearnerCourseRequest,
   type LessonProgressRequest,
   type MasksAddRequest,
+  type NotificationKeyResponse,
   type ProgressRequest,
 } from "@leksis/types";
 import { AccountError, type AccountVerifier } from "../account/verify";
 import { saveLearnerCourse, saveLessonProgress } from "../courses/progress";
 import { logError } from "../log";
 import { deleteLearnerData } from "./linked";
+import { forgetDevice, keepDevice, noticeKey, noticeKeyOf } from "./notices";
 import { LearnError, LearningService } from "./service";
 
 /** In-memory per-key limiter: at most `perHour` hits an hour and one per `minIntervalMs`. */
@@ -73,6 +75,7 @@ export function languageParam(v: string | undefined, name: string): string {
 export function learnRoutes(db: Database, opts: { unlimited?: boolean; accounts?: AccountVerifier } = {}): Hono {
   const app = new Hono();
   const S = new LearningService(db);
+  const noticeSigner = noticeKeyOf(db);
   const sessions = new Limiter(30);
   const attempts = new Limiter(1_500, 250);
   const writes = new Limiter(600);
@@ -122,6 +125,18 @@ export function learnRoutes(db: Database, opts: { unlimited?: boolean; accounts?
       return c.json({});
     });
   }
+  app.get("/notifications/key", async (c) => c.json({ key: await noticeKey(noticeSigner) } satisfies NotificationKeyResponse));
+  app.put("/me/notifications", async (c) => {
+    const l = await learner(c);
+    limit(writes, l._key);
+    await keepDevice(db, l, await body(c));
+    return c.json({});
+  });
+  app.delete("/me/notifications", async (c) => {
+    const l = await learner(c);
+    await forgetDevice(db, l._key, (await body<{ endpoint?: unknown }>(c)).endpoint);
+    return c.json({});
+  });
   app.get("/me/history", async (c) => {
     const l = await learner(c);
     return c.json(await S.history(l, languageParam(c.req.query("language"), "language")));

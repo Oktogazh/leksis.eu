@@ -30,7 +30,7 @@
       "## `<tag>.jsonl`": "6f43c8cd6e",
       "## Validation": "b5387aac43",
       "## What the importer writes": "5fd23d5037",
-      "## Editing a corpus in the app": "c3d04f2cc6"
+      "## Editing a corpus in the app": "8f9cc27de4"
     },
     "courses": {
       "# Learning with a course": "98970a57f1",
@@ -85,9 +85,10 @@
       "## What the reader sees": "6c6ee31714"
     },
     "install": {
-      "# Leksis on a phone": "7c330fd221",
-      "## On an iPhone or an iPad": "b3bef691d0",
-      "## On Android": "ecda204f7d",
+      "# Install the web app": "63d95d0252",
+      "## On an iPhone or an iPad": "6f3559f6a9",
+      "## On Android": "8465c71147",
+      "## Then, turn on the notifications": "9b56c6f6ab",
       "## What it does not do yet": "829ff42b35"
     },
     "keyboards": {
@@ -134,6 +135,13 @@
       "## Which gap you play": "0301344674",
       "## Which sentence comes next": "37989ec56b"
     },
+    "notifications": {
+      "# Notifications": "359081a172",
+      "## A lesson is waiting": "68881b95b1",
+      "## Turning them on": "d31047241f",
+      "## Turning them off": "5da24e2d9e",
+      "## Who knows what": "6e096b5563"
+    },
     "philosophy": {
       "# What Leksis is": "aba06d3d1b",
       "## Learning first": "37e3775222",
@@ -147,7 +155,7 @@
     "plugins": {
       "# Making a plugin": "8577bea12f",
       "## Building a plugin": "f96bb3258f",
-      "## Loading a plugin": "7b8d1c3583",
+      "## Loading a plugin": "0f8e3dc7d1",
       "## Public and private plugins": "0c1a6fb6c0",
       "## Selling a plugin (later)": "ed199a0bde"
     },
@@ -156,10 +164,10 @@
       "## With an account": "5255dc18d0",
       "## If you follow a course": "9b3afdf180",
       "## Without an account": "df252093f2",
-      "## What your browser keeps, and whom it talks to": "9fac0191b6",
+      "## What your browser keeps, and whom it talks to": "a70f2ab16f",
       "## Deleting everything": "b6d69f8861",
       "## Asking a question": "081ecd55e5",
-      "## Using Leksis": "d7817691ae"
+      "## Using Leksis": "546c5c56a6"
     },
     "rating": {
       "# Your level": "b4d8efa84d",
@@ -216,7 +224,7 @@
       "## Corpora that go first": "164e139937"
     },
     "votes": {
-      "# Votes: which version is shown": "9b6ecfd394"
+      "# Votes: which version is shown": "6b4440e0cb"
     }
   }
 }

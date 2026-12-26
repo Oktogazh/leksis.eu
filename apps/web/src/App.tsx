@@ -33,6 +33,7 @@ import { fetchLanguages } from "./lib/api";
 import { syncLessons } from "./lib/course-client";
 import { learnerOwner } from "./lib/learner-owner";
 import { linkAccount } from "./lib/account";
+import { leaveDevice, useKeepDevice } from "./lib/notifications";
 import { connectLearner, decideLearner, disconnectLearner, exchangeProgress, localState, onLocalChange } from "./lib/learn-client";
 import { connectSettings } from "./lib/account-settings";
 import { onDeletedElsewhere } from "./lib/delete-data";
@@ -153,6 +154,7 @@ export default function App() {
     }
     if (did) connectLearner(did);
     else if (loggedOut && disconnectLearner()) {
+      void leaveDevice();
       forgetPlaces();
       forgetNext();
       forgetExercise();
@@ -171,6 +173,8 @@ export default function App() {
   }, [status, loggedOut, agent, did, i18n]);
 
   useEffect(() => onDeletedElsewhere(() => window.location.reload()), []);
+
+  useKeepDevice(did);
 
   // A level, a course or a hidden language changed: the account's record follows.
   useEffect(() => {

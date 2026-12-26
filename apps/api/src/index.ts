@@ -34,6 +34,7 @@ import { oauthRoutes } from "./oauth/routes";
 import { LoginKey } from "./oauth/key";
 import { AccountVerifier } from "./account/verify";
 import { ensureCourseCollections } from "./courses/schema";
+import { startNotices } from "./learning/notices";
 import { ensureLearningCollections } from "./learning/schema";
 import { getEntry, resolveEntryKeys, searchEntries } from "./entries";
 import { getEntryRelations, getTranslations } from "./relations";
@@ -370,4 +371,5 @@ serve({ fetch: app.fetch, port }, (info) => {
     .then(() => courses)
     .then(() => startActivity(db))
     .catch((err) => logError("activity: failed to start", err));
+  void Promise.all([learning, courses]).then(() => startNotices(db));
 });
