@@ -44,4 +44,7 @@ Breton's; server files; any other deletion.
   languages now have "Judge", then "Translate" as soon as a text is missing. Defaults: "The meaning is the same" is unticked at first, and offered for originals only;
   the interface's English is "to verify" like its French, the originals of the other corpora stay as their files say. One correction with 204 languages of
   600 sentences each: about 0.1 s. **For Alan:** `eu.leksis.segment` has a new optional field, so the lexicon is to be published again.
-- **Groups 1, 2 and 3 are on master, not released** (no browser this run). Next: Alan, or a run with him present: see the screens, the docker build, the tag.
+- **Groups 1, 2 and 3 are on master, not released** (no browser this run). Next: Alan, or a run with him present: see the screens,
+  write the CHANGELOG section and the version, the tag. The `web` server was asked for again at 4:45 and refused.
+- Full checks: web 619 pass, API 197 pass, the eight database suites pass, types and lint, and `docker compose build api web` builds.
+- The shared board: pages "How Leksis works" and "State and roadmap" corrected, one line in the log.
