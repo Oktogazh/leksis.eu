@@ -197,24 +197,20 @@ export interface RestoreVersionResponse {
   changed: boolean;
 }
 
-/** Somebody who added the course, as its owner sees them (ADR-0031). */
-export type CourseLearner = (
-  | { /** Their account, when they log in. */ did: string }
-  | { /** Without an account: theirs in this course, and never given to anybody else. */ number: number }
-) & {
+/** An account that added the course, as its owner sees it (ADR-0031, ADR-0039). */
+export interface CourseLearner {
+  did: string;
   /** Place of the furthest lesson opened or finished, among those published: 1 is the first, 0 none. */
   reached: number;
   /** Day of the last visit, in UTC: the course added, a lesson, or an exercise in its language. */
   day: string;
-  /** Level in the language taught, rounded to `COURSE_LEARNERS.ratingStep` without a name. Null: not played, or hidden by the learner. */
+  /** Level in the language taught. Null: not played, or hidden by the learner. */
   rating: number | null;
-};
+}
 
 export const COURSE_LEARNERS = {
   /** The most recent ones sent. `total` and `week` count everybody. */
   rows: 1_000,
-  /** A precise level could be looked for in the public records, and give the name away. */
-  ratingStep: 50,
 } as const;
 
 /** GET /editor/:plugin/learners. Without the owner's own sessions. */
@@ -227,6 +223,8 @@ export interface CourseLearnersResponse {
   total: number;
   /** Those who came since Monday. */
   week: number;
+  /** Among `total`, those without a line: their name was hidden before ADR-0039, or their account is not in use now. */
+  unnamed: number;
   /** The last to come first. */
   learners: CourseLearner[];
 }

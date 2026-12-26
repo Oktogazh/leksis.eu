@@ -54,7 +54,7 @@ import { courseGate, practicePool, practiceSegments } from "../courses/read";
 import { contestOutcome, contestReason, SENTENCE_KEPT } from "./contest";
 import { databaseSentences, drawSentence, ownRating, withDrafts, latelyIn, playedLately, recentLimit } from "./draw";
 import { thinHistory } from "./history";
-import { moveSessions } from "./linked";
+import { hidName, moveSessions } from "./linked";
 import { newPart, progressOf, takeUp } from "./progress";
 import { checkProposal, fitsRules, maskId, nextState, scoreAnswer, summarize } from "./masks";
 
@@ -136,7 +136,7 @@ export class LearningService {
     if (did === l.did) return this.view(l);
     const before = l.did ?? l.leftAccount;
     if (before && before !== did) await moveSessions(this.db, aql`x._key == ${l._key}`, did);
-    else await this.db.collection("learners").update(l._key, { did, board: null, named: null, leftAccount: null }, { keepNull: false });
+    else await this.db.collection("learners").update(l._key, { did, board: null, named: null, leftAccount: null, ...(hidName(l, did) ? { nameHidden: true } : {}) }, { keepNull: false });
     return this.view({ ...l, did });
   }
 

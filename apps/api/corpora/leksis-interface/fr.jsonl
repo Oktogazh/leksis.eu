@@ -1710,7 +1710,6 @@
 {"address":2008,"text":"{{count}} apprenants","from":"en","sourceHash":"c074c56570","state":"to-verify"}
 {"address":2009,"text":"{{n}} cette semaine","from":"en","sourceHash":"027ccaee0a","state":"to-verify"}
 {"address":2010,"text":"Personne n’a encore ajouté ce cours.","from":"en","sourceHash":"4eedd1546f","state":"to-verify"}
-{"address":2011,"text":"Apprenant {{n}}","from":"en","sourceHash":"ab5d24b1d3","state":"to-verify"}
 {"address":2012,"text":"leçon {{n}} sur {{total}}","from":"en","sourceHash":"ada39abcf2","state":"to-verify"}
 {"address":2013,"text":"aucune leçon ouverte","from":"en","sourceHash":"76418b1714","state":"to-verify"}
 {"address":2014,"text":"aujourd’hui","from":"en","sourceHash":"e0f4f767ac","state":"to-verify"}
@@ -1719,7 +1718,7 @@
 {"address":2017,"text":"Pas de niveau","from":"en","sourceHash":"562cbc4bc9","state":"to-verify"}
 {"address":2018,"text":"En afficher plus","from":"en","sourceHash":"f5c9bd1314","state":"to-verify"}
 {"address":2019,"text":"Seules les {{n}} dernières personnes venues sont affichées.","from":"en","sourceHash":"3d1c8e0eb4","state":"to-verify"}
-{"address":2020,"text":"Personne d’autre que vous ne voit cette page. Les personnes connectées y ont leur nom. Les autres ont un numéro, et un niveau arrondi à 50 ; qui utilise plusieurs appareils peut compter plusieurs fois. Les jours sont en temps universel (UTC).","from":"en","sourceHash":"86a4577a8d","state":"to-verify"}
+{"address":2020,"text":"Vous seul voyez cette page. Un apprenant est un compte qui a ajouté le cours ; les visites sans compte ne sont pas comptées. Les jours sont en temps universel (UTC).","from":"en","sourceHash":"0c7d7055f3","state":"to-verify"}
 {"address":2024,"text":"{{count}} d’apprenants","from":"en","sourceHash":"c074c56570","state":"to-verify"}
 {"address":2025,"text":"Les claviers d’une langue font partie de sa fiche, que vous publiez à votre nom. Connectez un compte pour les modifier.","from":"en","sourceHash":"90958714f5","state":"to-verify"}
 {"address":2026,"text":"Modifier les claviers à l’écran","from":"en","sourceHash":"9495727c01","state":"to-verify"}
@@ -1802,33 +1801,33 @@
 {"address":2108,"text":"Pas encore compté : revenez demain.","from":"en","sourceHash":"ad2abc92ce","state":"to-verify"}
 {"address":2109,"text":"Cette semaine","from":"en","sourceHash":"8c4eef5ab2","state":"to-verify"}
 {"address":2110,"text":"Du {{from}} au {{to}}","from":"en","sourceHash":"0470017c51","state":"to-verify"}
-{"address":2111,"text":"Personnes actives","from":"en","sourceHash":"d80d261301","state":"to-verify"}
-{"address":2112,"text":"Nouvelles personnes","from":"en","sourceHash":"ce8e1ff310","state":"to-verify"}
+{"address":2111,"text":"Comptes actifs","from":"en","sourceHash":"2c7765e1ed","state":"to-verify"}
+{"address":2112,"text":"Nouveaux comptes","from":"en","sourceHash":"38586d62ee","state":"to-verify"}
 {"address":2113,"text":"Langues actives","from":"en","sourceHash":"409b225318","state":"to-verify"}
 {"address":2114,"text":"Exercices","from":"en","sourceHash":"988f06b363","state":"to-verify"}
 {"address":2115,"text":"Phrases écrites","from":"en","sourceHash":"ca9e0bfda0","state":"to-verify"}
 {"address":2116,"text":"Votes","from":"en","sourceHash":"cd8e974be2","state":"to-verify"}
 {"address":2117,"text":"moins de {{few}}","from":"en","sourceHash":"51c7cdd3f1","state":"to-verify"}
 {"address":2118,"text":"La semaine d’avant : {{number}}","from":"en","sourceHash":"244380451e","state":"to-verify"}
-{"address":2119,"text":"Personnes actives par langue","from":"en","sourceHash":"abc3500bd9","state":"to-verify"}
-{"address":2120,"text":"Moins de {{few}} personnes actives :","from":"en","sourceHash":"1569beb3a3","state":"to-verify"}
+{"address":2119,"text":"Comptes actifs par langue","from":"en","sourceHash":"ed9e9f8304","state":"to-verify"}
+{"address":2120,"text":"Moins de {{few}} comptes actifs :","from":"en","sourceHash":"672c36d0dc","state":"to-verify"}
 {"address":2121,"text":"Ce qui s’est passé","from":"en","sourceHash":"483bd49023","state":"to-verify"}
 {"address":2122,"text":"Rien cette semaine.","from":"en","sourceHash":"197da1e4bf","state":"to-verify"}
 {"address":2123,"text":"Croissance","from":"en","sourceHash":"66b06e9965","state":"to-verify"}
 {"address":2124,"text":"Les exercices ne sont connus que depuis le {{date}} : ces chiffres disent encore peu de choses.","from":"en","sourceHash":"7e12ac7e7f","state":"to-verify"}
-{"address":2125,"text":"Personnes actives par mois","from":"en","sourceHash":"9fc445c30f","state":"to-verify"}
+{"address":2125,"text":"Comptes actifs par mois","from":"en","sourceHash":"f818dd4f8c","state":"to-verify"}
 {"address":2126,"text":"en cours","from":"en","sourceHash":"4e93f1dc7b","state":"to-verify"}
 {"address":2127,"text":"Qui revient","from":"en","sourceHash":"b7fe0be28e","state":"to-verify"}
-{"address":2128,"text":"Parmi les personnes arrivées depuis assez longtemps, celles qui étaient de nouveau actives pendant la semaine qui commence ce temps-là après leur premier jour.","from":"en","sourceHash":"a92bbf3238","state":"to-verify"}
+{"address":2128,"text":"Parmi les comptes qui ont commencé il y a assez longtemps, ceux qui sont de nouveau actifs dans la semaine qui commence autant de temps après leur premier jour.","from":"en","sourceHash":"60cd3d4ed5","state":"to-verify"}
 {"address":2129,"text":"Après {{count}} semaine","from":"en","sourceHash":"4acac67f9e","state":"to-verify"}
 {"address":2130,"text":"Après {{count}} semaines","from":"en","sourceHash":"2d6e521bf9","state":"to-verify"}
 {"address":2131,"text":"pas encore connu","from":"en","sourceHash":"53454c02bd","state":"to-verify"}
 {"address":2132,"text":"Joueurs qui traduisent ou évaluent aussi","from":"en","sourceHash":"eac2abe87a","state":"to-verify"}
-{"address":2133,"text":"Langues avec au moins {{number}} personnes actives","from":"en","sourceHash":"dd4c317a44","state":"to-verify"}
+{"address":2133,"text":"Langues avec au moins {{number}} comptes actifs","from":"en","sourceHash":"9c49620a12","state":"to-verify"}
 {"address":2134,"text":"Sur les {{number}} derniers jours.","from":"en","sourceHash":"abc6679e0e","state":"to-verify"}
 {"address":2135,"text":"Aucune pour l’instant.","from":"en","sourceHash":"bd3ce63349","state":"to-verify"}
 {"address":2136,"text":"Phrases écrites par des personnes, par mois","from":"en","sourceHash":"f23ded0eae","state":"to-verify"}
-{"address":2137,"text":"Active : un exercice, une phrase ou un vote. Sans compte, chaque navigateur compte pour une personne. En dessous de {{few}} personnes, le chiffre n’est pas donné, pour que personne ne puisse être reconnu.","from":"en","sourceHash":"64c12c89ee","state":"to-verify"}
+{"address":2137,"text":"Être actif, c’est faire un exercice, écrire une phrase ou voter. Les personnes sont comptées par leurs comptes. Les navigateurs sans compte sont comptés à part, car une même personne peut en utiliser plusieurs. En dessous de {{few}}, le chiffre n’est pas donné, pour que personne ne puisse être reconnu.","from":"en","sourceHash":"3a7abebbb4","state":"to-verify"}
 {"address":2138,"text":"Première activité :","from":"en","sourceHash":"f29a040b20","state":"to-verify"}
 {"address":2139,"text":"Nouvelle extension :","from":"en","sourceHash":"d6196a8297","state":"to-verify"}
 {"address":2140,"text":"Cours publié :","from":"en","sourceHash":"1e1ea590ab","state":"to-verify"}
@@ -1956,3 +1955,8 @@
 {"address":2271,"text":"avec un compte","from":"en","sourceHash":"4e39ade801","state":"to-verify"}
 {"address":2272,"text":"une fois le cours ajouté","from":"en","sourceHash":"21aeb68031","state":"to-verify"}
 {"address":2273,"text":"il faut un compte pour ajouter un cours","from":"en","sourceHash":"bfc28476b0","state":"to-verify"}
+{"address":2274,"text":"{{count}} autre personne est comptée sans son nom : elle l’avait masqué, ou son compte n’est pas utilisé en ce moment.","from":"en","sourceHash":"b611097883","state":"to-verify"}
+{"address":2275,"text":"{{count}} autres personnes sont comptées sans leur nom : elles l’avaient masqué, ou leur compte n’est pas utilisé en ce moment.","from":"en","sourceHash":"dacd6a31b8","state":"to-verify"}
+{"address":2276,"text":"Navigateurs sans compte","from":"en","sourceHash":"ae20b7fae7","state":"to-verify"}
+{"address":2277,"text":"Seulement sans compte :","from":"en","sourceHash":"1d7d816678","state":"to-verify"}
+{"address":2281,"text":"{{count}} autres personnes sont comptées sans leur nom : elles l’avaient masqué, ou leur compte n’est pas utilisé en ce moment.","from":"en","sourceHash":"dacd6a31b8","state":"to-verify"}

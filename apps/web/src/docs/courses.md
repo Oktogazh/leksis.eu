@@ -30,11 +30,8 @@ As long as a course is on your Learn page, the account that owns it, and nobody 
 reached, the day you last opened a lesson or did an exercise in its language, and your level in that language, unless you hid the
 language [on a device linked to your account](/docs/account#a-language-you-hide).
 
-The line has **the name of your account** if you are logged in. Without an account you are a number, such as "Learner 3", with a level
-rounded to {{COURSE_LEARNERS.ratingStep}}.
-
-A number is not a perfect mask. In a course with few learners, its owner may guess who is who: when a number goes as a name comes, for
-example, because somebody has logged in.
+The line has **the name of your account**. If you would rather not be seen there, remove the course: you leave the list. A course you added
+without an account, when that was possible, puts you on no list until you log in.
 
 ### Any order, any pace
 

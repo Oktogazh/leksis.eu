@@ -2,6 +2,7 @@
 
 - **Status:** **Accepted** on 2026-12-24; built. **Its consent parts are
   superseded by ADR-0032**: §3 and §4: a name follows the login, without an agreement of its own.
+- **Amended by ADR-0039:** a learner is an account; the numbers (§9 to §11) are gone.
 - **Date:** 2026-12-24
 - **Deciders:** Alan Kersaudy (`docs/plan/night/PLAN-translate-and-leaderboards.md`, item 6, and drawing 8A). What is marked
   *default* was chosen in the build.

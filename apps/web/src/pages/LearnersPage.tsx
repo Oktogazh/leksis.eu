@@ -54,18 +54,19 @@ export function LearnersPage({ plugin }: { plugin: string }) {
           <p className="mt-1 text-sm text-content-muted">
             {view.total ? <>{t("learners.count", { count: view.total })} · {t("learners.week", { n: number(view.week) })}</> : t("learners.none")}
           </p>
-          {view.total > 0 && (
+          {view.learners.length > 0 && (
             <ul className="mt-3 divide-y rounded-2xl border bg-surface">
               {view.learners.slice(0, shown).map((l) => (
-                <Row key={"did" in l ? l.did : l.number} learner={l} lessons={view.lessons} today={view.today} />
+                <Row key={l.did} learner={l} lessons={view.lessons} today={view.today} />
               ))}
             </ul>
           )}
           {view.learners.length > shown ? (
             <button type="button" onClick={() => setShown((n) => n + PAGE)} className={`mt-3 ${SECONDARY}`}>{t("learners.more")}</button>
           ) : (
-            view.total > view.learners.length && <p className="mt-3 text-sm text-content-muted">{t("learners.latest", { n: number(view.learners.length) })}</p>
+            view.total - (view.unnamed ?? 0) > view.learners.length && <p className="mt-3 text-sm text-content-muted">{t("learners.latest", { n: number(view.learners.length) })}</p>
           )}
+          {view.unnamed > 0 && <p className="mt-3 text-sm text-content-muted">{t("learners.unnamed", { count: view.unnamed })}</p>}
           <p className="mt-4 text-sm text-content-muted">{t("learners.about")}</p>
         </>
       )}
@@ -75,9 +76,7 @@ export function LearnersPage({ plugin }: { plugin: string }) {
 
 function Row({ learner: l, lessons, today }: { learner: CourseLearner; lessons: number; today: string }) {
   const { t, i18n } = useTranslation();
-  const did = "did" in l ? l.did : null;
-  const handle = useHandle(did);
-  const name = "number" in l ? t("learners.numbered", { n: l.number }) : (handle ?? t("choosing.someone"));
+  const name = useHandle(l.did) ?? t("choosing.someone");
   const day = l.day === today ? t("learners.today") : l.day === shiftPracticeDate(today, -1) ? t("learners.yesterday")
     : new Intl.DateTimeFormat(i18n.language, { day: "numeric", month: "long", ...(l.day.slice(0, 4) === today.slice(0, 4) ? {} : { year: "numeric" }), timeZone: "UTC" }).format(new Date(l.day));
   return (
@@ -85,7 +84,7 @@ function Row({ learner: l, lessons, today }: { learner: CourseLearner; lessons: 
       <Avatar name={name} />
       <div className="min-w-0 flex-1">
         <p className="break-words text-content">
-          <bdi>{did ? <Link href={userPath(did)} className="break-all hover:text-primary hover:underline">{name}</Link> : name}</bdi>
+          <bdi><Link href={userPath(l.did)} className="break-all hover:text-primary hover:underline">{name}</Link></bdi>
         </p>
         <p className="break-words text-sm text-content-muted">
           {l.reached ? t("learners.lesson", { n: l.reached, total: lessons }) : t("learners.noLesson")} · {day}

@@ -35,7 +35,7 @@
     "courses": {
       "# Learning with a course": "3dd4ca754e",
       "## Adding a course": "6774caf10a",
-      "### What the owner of a course sees": "f53a6b8808",
+      "### What the owner of a course sees": "6c5fbf709a",
       "### Any order, any pace": "b168d5f49b",
       "## Following a lesson": "87ecf5bee5",
       "## The lesson to take next": "8771076f78",
@@ -99,7 +99,7 @@
       "# The leaderboards": "06c9e2e7e3"
     },
     "learners": {
-      "# Following your learners": "3e4653f2be"
+      "# Following your learners": "ed864ad682"
     },
     "lesson-text": {
       "# The text of a lesson": "49ae68ab0a",
@@ -153,9 +153,9 @@
     },
     "privacy": {
       "# Terms of use and privacy": "a19afb3cae",
-      "## With an account": "ad0c79793b",
-      "## If you follow a course": "8b97fc27df",
-      "## Without an account": "00c1c0b315",
+      "## With an account": "439730933e",
+      "## If you follow a course": "9b3afdf180",
+      "## Without an account": "df252093f2",
       "## What your browser keeps, and whom it talks to": "9fac0191b6",
       "## Deleting everything": "b6d69f8861",
       "## Asking a question": "081ecd55e5",

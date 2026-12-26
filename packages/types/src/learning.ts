@@ -204,6 +204,8 @@ export interface LearnerDoc {
   board?: string | null;
   named?: string | null;
   leftAccount?: string | null;
+  /** The account had hidden its name, or never agreed to show it, when it was linked: no owner of a course sees it until it adds the course again. */
+  nameHidden?: boolean | null;
   /** One rating per studied language (ADR-0022 default: not per hint language). */
   languages: Record<string, LearnerLanguage>;
   /** Languages the learner already knows, offered as hint languages. */

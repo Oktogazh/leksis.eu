@@ -8,7 +8,7 @@ export const ACTIVITY_MONTH_DAYS = 30;
 /** After how many weeks one looks at who came back. */
 export const ACTIVITY_BACK_WEEKS = [1, 4, 8] as const;
 
-/** People, or `few`: at least one, and fewer than `ACTIVITY_FEW`. */
+/** Accounts, or `few`: at least one, and fewer than `ACTIVITY_FEW`. */
 export type People = number | "few";
 
 export type ActivityEvent =
@@ -26,16 +26,19 @@ export interface ActivityResponse {
   /** The seven days up to `to`. */
   week: {
     from: string;
+    /** Accounts. Here and everywhere below, a browser without an account is not a person: it may be anybody, twice. */
     people: People;
     /** The seven days before; null when exercises were not known during all of them. */
     before: People | null;
-    /** Active for the first time. */
+    /** Browsers without an account. Absent from an API older than v0.51.0, which counted them as people. */
+    browsers?: People;
+    /** Accounts active for the first time. */
     newcomers: People;
     exercises: number;
     /** Written by people, each counted the first time. */
     sentences: number;
     votes: number;
-    /** Every language with somebody active, the most active first; those with a few, in the order of their codes. */
+    /** Every language with some activity, the most active first; those with a few, in the order of their codes. 0: only without an account. */
     languages: { language: string; people: People }[];
     events: ActivityEvent[];
   };

@@ -9,7 +9,7 @@ import { countActivity, dayOf, shiftDay, type Did } from "./count";
 export const ACTIVITY_COLLECTION = "activity";
 const KEY = "latest";
 /** Raised when what is counted changes: the next look counts again. */
-const VERSION = 1;
+const VERSION = 2;
 const LOOK_MS = 10 * 60_000;
 
 export async function ensureActivityCollection(db: Database): Promise<void> {
@@ -29,8 +29,8 @@ async function whatWasDone(db: Database, to: string): Promise<Did[]> {
     FOR a IN attempts
       FILTER a.receivedAt < ${until} AND a.verdict NOT IN ${UNFINISHED}
       COLLECT learner = a.learner, day = SUBSTRING(a.receivedAt, 0, 10), language = a.language WITH COUNT INTO exercises
-      LET who = DOCUMENT("learners", learner).did || learner
-      RETURN { who, day, language, exercises }`)).all();
+      LET did = DOCUMENT("learners", learner).did
+      RETURN { who: did || learner, browser: did == null, day, language, exercises }`)).all();
   // As in the leaderboards: a sentence once, on the day it was first written, and nothing of a private plugin.
   const said = await (await db.query<Did>(aql`
     FOR c IN contributions

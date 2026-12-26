@@ -24,6 +24,7 @@ const PATH = "/plugins/br-course/learners";
 
 let list: CourseLearner[];
 let total: number;
+let unnamed: number;
 let status: number;
 let asked: { verb: string; path: string; word: string | null; session: string | null }[];
 
@@ -32,7 +33,7 @@ function answer(verb: string, path: string): unknown {
   if (path === "/learn/sessions") return { learner: "l1", secret: "s1" };
   if (path === "/learn/me/progress") return { me: me(), progress: NO_PROGRESS };
   if (path.startsWith("/learn/me")) return me();
-  if (path === "/editor/br-course/learners") return { pluginTitle: "Le breton en 3 mois", lessons: 9, today: "2026-12-24", total, week: Math.min(total, 2), learners: list } satisfies CourseLearnersResponse;
+  if (path === "/editor/br-course/learners") return { pluginTitle: "Le breton en 3 mois", lessons: 9, today: "2026-12-24", total, week: Math.min(total, 2), unnamed, learners: list } satisfies CourseLearnersResponse;
   return undefined;
 }
 
@@ -111,9 +112,9 @@ beforeEach(() => {
   list = [
     { did: BOB, reached: 7, day: "2026-12-24", rating: 1120 },
     { did: CAT, reached: 4, day: "2026-12-23", rating: 980 },
-    { number: 3, reached: 0, day: "2025-12-20", rating: null },
+    { did: ANA, reached: 0, day: "2025-12-20", rating: null },
   ];
-  total = list.length;
+  [total, unnamed] = [list.length, 0];
   session(CONNECTED);
 });
 
@@ -157,7 +158,7 @@ for (const language of ["en", "fr"] as const) {
     assert.deepEqual(rows(), [
       [LONG, `${say(language, "learners.lesson", { n: 7, total: 9 })} · ${say(language, "learners.today")}`, rating(1120)],
       [say(language, "choosing.someone"), `${say(language, "learners.lesson", { n: 4, total: 9 })} · ${say(language, "learners.yesterday")}`, rating(980)],
-      [say(language, "learners.numbered", { n: 3 }), `${say(language, "learners.noLesson")} · ${day}`, `${say(language, "learners.noRating")} –`],
+      [say(language, "choosing.someone"), `${say(language, "learners.noLesson")} · ${day}`, `${say(language, "learners.noRating")} –`],
     ]);
     assert.ok(!said().includes("did:"));
     assert.equal(main().querySelector("a")!.getAttribute("href"), "/teach");
@@ -165,7 +166,7 @@ for (const language of ["en", "fr"] as const) {
   });
 
   test(`${language}: many learners, fifty at a time, and nobody yet`, async () => {
-    list = Array.from({ length: 70 }, (_, i) => ({ number: i + 1, reached: 1, day: "2026-12-01", rating: 300 }));
+    list = Array.from({ length: 70 }, (_, i) => ({ did: `did:plc:${String(i).padStart(24, "a")}`, reached: 1, day: "2026-12-01", rating: 300 }));
     total = 1234;
     await open(PATH, language);
     assert.equal(rows().length, 50);
@@ -173,7 +174,13 @@ for (const language of ["en", "fr"] as const) {
     assert.equal(rows().length, 70);
     assert.ok(!find(say(language, "learners.more")));
     assert.ok(said().includes(say(language, "learners.latest", { n: 70 })));
-    [list, total] = [[], 0];
+    assert.ok(!said().includes(say(language, "learners.unnamed_other", { count: 2 })));
+    [list, total, unnamed] = [list.slice(0, 1), 3, 2];
+    await open(PATH, language);
+    assert.equal(rows().length, 1);
+    assert.ok(said().includes(say(language, "learners.count_other", { count: 3 })) && said().includes(say(language, "learners.unnamed_other", { count: 2 })));
+    assert.ok(!said().includes(say(language, "learners.latest", { n: 1 })), "those without a line are not a list cut short");
+    [list, total, unnamed] = [[], 0, 0];
     await open(PATH, language);
     assert.ok(said().includes(say(language, "learners.none")));
     assert.equal(main().querySelector("li"), null);

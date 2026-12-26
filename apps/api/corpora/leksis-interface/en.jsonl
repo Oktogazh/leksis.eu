@@ -1829,7 +1829,6 @@
 {"address":2008,"text":"{{count}} learners","label":"learners.count_other"}
 {"address":2009,"text":"{{n}} this week","label":"learners.week"}
 {"address":2010,"text":"Nobody has added this course yet.","label":"learners.none"}
-{"address":2011,"text":"Learner {{n}}","label":"learners.numbered"}
 {"address":2012,"text":"lesson {{n}} of {{total}}","label":"learners.lesson"}
 {"address":2013,"text":"no lesson opened","label":"learners.noLesson"}
 {"address":2014,"text":"today","label":"learners.today"}
@@ -1838,7 +1837,7 @@
 {"address":2017,"text":"No level","label":"learners.noRating"}
 {"address":2018,"text":"Show more","label":"learners.more"}
 {"address":2019,"text":"Only the last {{n}} to come are listed.","label":"learners.latest"}
-{"address":2020,"text":"Only you see this page. Learners who are logged in have their name here. The others have a number, and a level rounded to 50; one who uses several devices may count more than once. Days are in universal time (UTC).","label":"learners.about"}
+{"address":2020,"text":"Only you see this page. A learner is an account that added the course; visits without an account are not counted. Days are in universal time (UTC).","label":"learners.about"}
 {"address":2021,"text":"{{count}} learners","label":"learners.count_zero","tags":["plural:zero"]}
 {"address":2022,"text":"{{count}} learners","label":"learners.count_two","tags":["plural:two"]}
 {"address":2023,"text":"{{count}} learners","label":"learners.count_few","tags":["plural:few"]}
@@ -1927,33 +1926,33 @@
 {"address":2108,"text":"Not counted yet: come back tomorrow.","label":"activity.notCounted"}
 {"address":2109,"text":"This week","label":"activity.week"}
 {"address":2110,"text":"{{from}} to {{to}}","label":"activity.days"}
-{"address":2111,"text":"Active people","label":"activity.people"}
-{"address":2112,"text":"New people","label":"activity.newcomers"}
+{"address":2111,"text":"Active accounts","label":"activity.people"}
+{"address":2112,"text":"New accounts","label":"activity.newcomers"}
 {"address":2113,"text":"Active languages","label":"activity.languages"}
 {"address":2114,"text":"Exercises","label":"activity.exercises"}
 {"address":2115,"text":"Sentences written","label":"activity.sentences"}
 {"address":2116,"text":"Votes","label":"activity.votes"}
 {"address":2117,"text":"fewer than {{few}}","label":"activity.few"}
 {"address":2118,"text":"The week before: {{number}}","label":"activity.before"}
-{"address":2119,"text":"Active people by language","label":"activity.byLanguage"}
-{"address":2120,"text":"Fewer than {{few}} active people:","label":"activity.fewIn"}
+{"address":2119,"text":"Active accounts by language","label":"activity.byLanguage"}
+{"address":2120,"text":"Fewer than {{few}} active accounts:","label":"activity.fewIn"}
 {"address":2121,"text":"What happened","label":"activity.happened"}
 {"address":2122,"text":"Nothing this week.","label":"activity.nothing"}
 {"address":2123,"text":"Growth","label":"activity.growth"}
 {"address":2124,"text":"Exercises are known since {{date}} only, so these figures say little yet.","label":"activity.little"}
-{"address":2125,"text":"Active people by month","label":"activity.months"}
+{"address":2125,"text":"Active accounts by month","label":"activity.months"}
 {"address":2126,"text":"so far","label":"activity.soFar"}
 {"address":2127,"text":"Who comes back","label":"activity.back"}
-{"address":2128,"text":"Of the people who began long enough ago, those active again in the week that starts so long after their first day.","label":"activity.backAbout"}
+{"address":2128,"text":"Of the accounts that began long enough ago, those active again in the week that starts so long after their first day.","label":"activity.backAbout"}
 {"address":2129,"text":"After {{count}} week","label":"activity.after_one"}
 {"address":2130,"text":"After {{count}} weeks","label":"activity.after_other"}
 {"address":2131,"text":"not known yet","label":"activity.notYet"}
 {"address":2132,"text":"Players who also translate or judge","label":"activity.alsoTranslate"}
-{"address":2133,"text":"Languages with {{number}} active people or more","label":"activity.big"}
+{"address":2133,"text":"Languages with {{number}} active accounts or more","label":"activity.big"}
 {"address":2134,"text":"Over the last {{number}} days.","label":"activity.lastDays"}
 {"address":2135,"text":"None yet.","label":"activity.noneYet"}
 {"address":2136,"text":"Sentences written by people, by month","label":"activity.sentencesByMonth"}
-{"address":2137,"text":"Active means an exercise, a sentence or a vote. Without an account, each browser counts as one person. Under {{few}} people, the figure is not given, so that nobody can be recognised.","label":"activity.who"}
+{"address":2137,"text":"Active means an exercise, a sentence or a vote. People are counted by their accounts. Browsers without an account are counted apart, since one person may use several. Under {{few}}, the figure is not given, so that nobody can be recognised.","label":"activity.who"}
 {"address":2138,"text":"First activity ever:","label":"activity.event.language"}
 {"address":2139,"text":"New plugin:","label":"activity.event.plugin"}
 {"address":2140,"text":"Course published:","label":"activity.event.course"}
@@ -2090,3 +2089,11 @@
 {"address":2271,"text":"with an account","label":"course.withAccount"}
 {"address":2272,"text":"once the course is added","label":"course.onceAdded"}
 {"address":2273,"text":"adding a course takes an account","label":"serverErrors.known.accountToAdd"}
+{"address":2274,"text":"{{count}} more is counted without a name: they had hidden it, or their account is not in use now.","label":"learners.unnamed_one"}
+{"address":2275,"text":"{{count}} more are counted without a name: they had hidden it, or their account is not in use now.","label":"learners.unnamed_other"}
+{"address":2276,"text":"Browsers without an account","label":"activity.browsers"}
+{"address":2277,"text":"Without an account only:","label":"activity.browsersOnly"}
+{"address":2278,"text":"{{count}} more are counted without a name: they had hidden it, or their account is not in use now.","label":"learners.unnamed_zero","tags":["plural:zero"]}
+{"address":2279,"text":"{{count}} more are counted without a name: they had hidden it, or their account is not in use now.","label":"learners.unnamed_two","tags":["plural:two"]}
+{"address":2280,"text":"{{count}} more are counted without a name: they had hidden it, or their account is not in use now.","label":"learners.unnamed_few","tags":["plural:few"]}
+{"address":2281,"text":"{{count}} more are counted without a name: they had hidden it, or their account is not in use now.","label":"learners.unnamed_many","tags":["plural:many"]}

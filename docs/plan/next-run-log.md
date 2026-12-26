@@ -35,3 +35,7 @@ Breton's; server files; any other deletion.
 - **Section 8 (free lessons): built.** ADR-0039, `apps/api/src/courses/access.ts`, tested on the routes with `EDITOR_TEST_DB`; testset row K-31. Defaults: 7 for every
   course, not in the file format nor the editor; an account must also add the course; a course added earlier without an account stays; the message
   before adding already says that the owner sees the name of the account.
+- **Section 9 (learners by name): built.** ADR-0039 §6 to §9, amends 0031, 0032 and 0035. The numbers are erased by `db:init` at the next deploy
+  (`eraseLearnerNumbers`: the documents of `courseLearnerNumbers` only; tried on a scratch database, **not yet run on production**, since nothing is
+  released). Defaults: an account not in use now is counted without a line; whoever had hidden the name, or never agreed to it, is counted
+  without a line until they add the course again; on the activity page all figures are about accounts, and browsers without one are one figure of the week.

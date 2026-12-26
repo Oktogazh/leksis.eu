@@ -94,6 +94,8 @@ export async function saveLearnerCourse(db: Database, { _key: learner, did }: Pi
       lastOpenedAt: course?.lastOpenedAt ?? null,
       lessons: {},
       ...(added === undefined || added === !!course?.addedAt ? {} : { addedAt: added ? at : null, changedAt: at }),
+      // The message before adding says that the owner sees the name.
+      ...(added && did ? { nameShown: true } : {}),
       ...(dismissedOn === undefined ? {} : { dismissedOn }),
     };
   });

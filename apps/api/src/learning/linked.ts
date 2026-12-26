@@ -7,7 +7,7 @@
 
 import { createHash } from "node:crypto";
 import { aql, type Database } from "arangojs";
-import { LEARNING_SETTINGS } from "@leksis/types";
+import { LEARNING_SETTINGS, type LearnerDoc } from "@leksis/types";
 
 /** The key of an account in `leaderboardMembers`, which says which accounts are not in use now. */
 export const memberKey = (did: string): string => createHash("sha256").update(did).digest("hex").slice(0, 32);
@@ -27,6 +27,27 @@ export async function hiddenByAccount(db: Database, dids: readonly string[]): Pr
   return new Map(rows);
 }
 
+/**
+ * Which of these accounts the owner of this course may not name: they had hidden their name, or never agreed to show it, before
+ * ADR-0032, and have not added the course since they are told that its owner sees it (ADR-0039).
+ */
+export async function nameHidden(db: Database, dids: readonly string[], plugin: string): Promise<Set<string>> {
+  if (!dids.length) return new Set();
+  return new Set((await (await db.query(aql`
+    FOR did IN ${[...new Set(dids)]}
+      LET sessions = (
+        FOR l IN learners
+          FILTER l.board == did OR (l.did != null AND l.did == did) OR (l.named != null AND l.named == did) OR (l.leftAccount != null AND l.leftAccount == did)
+          RETURN l)
+      FILTER LENGTH(FOR l IN sessions FILTER l.did == did AND l.courses[${plugin}].nameShown == true RETURN 1) == 0
+      FILTER LENGTH(FOR l IN sessions FILTER l.did == did ? l.nameHidden == true : (l.did == null AND (l.leftAccount == did OR l.named != did)) RETURN 1) > 0
+      RETURN did`)).all()) as string[]);
+}
+
+/** Whether a session's links of before ADR-0032 say that `did` hid its name, or never agreed to show it. */
+export const hidName = (l: Pick<LearnerDoc, "board" | "named" | "leftAccount">, did: string): boolean =>
+  l.leftAccount === did || (l.board === did && l.named !== did);
+
 /** Which of these accounts are not in use now, as their servers said. */
 export async function notInUse(db: Database, dids: readonly string[]): Promise<Set<string>> {
   if (!dids.length) return new Set();
@@ -43,7 +64,7 @@ export async function moveSessions(db: Database, which: ReturnType<typeof aql>, 
     FOR x IN learners
       FILTER ${which}
       LET played = (FOR k IN ATTRIBUTES(x.languages) FILTER x.languages[k].plays > 0 RETURN k)
-      UPDATE x WITH { did: ${did}, board: null, named: null, leftAccount: null, languages: ZIP(played, (FOR k IN played RETURN { unconfirmed: ${LEARNING_SETTINGS.confirmRounds} })) } IN learners`);
+      UPDATE x WITH { did: ${did}, board: null, named: null, leftAccount: null, nameHidden: null, languages: ZIP(played, (FOR k IN played RETURN { unconfirmed: ${LEARNING_SETTINGS.confirmRounds} })) } IN learners`);
 }
 
 /** Every session of an account, however it was linked. Not those that another account has now. */
@@ -57,7 +78,7 @@ export const unlinkAccount = (db: Database, did: string): Promise<void> => moveS
  * caller. What the account published on its own server leaves with its records there (the firehose). All of it or nothing.
  */
 export async function deleteLearnerData(db: Database, did: string): Promise<void> {
-  const trx = await db.beginTransaction({ write: ["learners", "attempts", "leaderboardMembers", "courseLearnerNumbers", "editions"] });
+  const trx = await db.beginTransaction({ write: ["learners", "attempts", "leaderboardMembers", "editions"] });
   try {
     const run = (q: ReturnType<typeof aql>) => trx.step(() => db.query(q));
     const cursor = await run(aql`FOR x IN learners FILTER ${sessionsOf(did)} REMOVE x IN learners RETURN OLD._key`);
@@ -68,10 +89,6 @@ export async function deleteLearnerData(db: Database, did: string): Promise<void
         FILTER x.board == ${did} OR x.named == ${did} OR x.leftAccount == ${did}
         UPDATE x WITH { board: x.board == ${did} ? null : x.board, named: x.named == ${did} ? null : x.named, leftAccount: x.leftAccount == ${did} ? null : x.leftAccount } IN learners`);
     await run(aql`FOR a IN attempts FILTER a.learner IN ${keys} REMOVE a IN attempts`);
-    await run(aql`
-      FOR c IN courseLearnerNumbers
-        FILTER LENGTH(INTERSECTION(ATTRIBUTES(c.numbers), ${keys})) > 0
-        UPDATE c WITH { numbers: UNSET(c.numbers, ${keys}) } IN courseLearnerNumbers OPTIONS { mergeObjects: false }`);
     await run(aql`FOR m IN leaderboardMembers FILTER m._key == ${memberKey(did)} REMOVE m IN leaderboardMembers`);
     // The language stays in the corpus, for those who translate into it: only who added it is forgotten.
     await run(aql`FOR e IN editions FILTER e.addedBy == ${did} UPDATE e WITH { addedBy: "" } IN editions`);

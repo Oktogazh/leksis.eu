@@ -16,7 +16,7 @@ without an account, can then see:
 - your place in the [leaderboards](/leaderboards);
 - the sentences you translate, your votes for and against, your comments, and what you add to the dictionary.
 
-The [activity page](/activity) counts everybody together, players without an account included, without any name. Under five people it gives no figure.
+The [activity page](/activity) counts everybody together, without any name: accounts on one side, browsers without an account on the other. Under five it gives no figure.
 
 Most of this is kept as records on the server of your account, where any other app can read it too.
 
@@ -33,15 +33,15 @@ your account still name it: hiding is not deleting.
 
 ## If you follow a course
 
-The owner of a course you added sees your name, the last lesson you reached, the day of your last visit and your level in its language, unless
+Following a course takes an account. The owner of a course you added sees the name of your account, the last lesson you reached, the day of your last visit and your level in its language, unless
 you hid that language. If you remove the course from your Learn page, you leave that list, once each device where you
 followed it has opened Leksis again. [Learning with a
 course](/docs/courses#what-the-owner-of-a-course-sees) has the details.
 
 ## Without an account
 
-You can play and follow courses. Your progress is in your browser, and in the database of Leksis under a number that no name goes with.
-The owner of a course sees "Learner 3" and a rounded level. You are in no leaderboard.
+You can play, and read the first lessons of every course. Your progress is in your browser, and in the database of Leksis under a number that no name goes with.
+You are in no leaderboard, nor on the list of any teacher.
 
 If you then log in, what you did in that browser joins your account, if it has no progress on Leksis yet, and becomes public with it. If it has some,
 what you did without it is dropped, since somebody else may have used the browser.

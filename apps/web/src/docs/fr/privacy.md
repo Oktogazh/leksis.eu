@@ -17,8 +17,8 @@ passe. Tout le monde, même sans compte, peut alors voir :
 - votre place dans les [classements](/leaderboards) ;
 - les phrases que vous traduisez, vos votes pour et contre, vos commentaires, et ce que vous ajoutez au dictionnaire.
 
-La [page Activité](/activity) compte tout le monde ensemble, y compris les personnes sans compte, sans aucun nom. En dessous de cinq personnes, elle ne donne pas
-de chiffre.
+La [page Activité](/activity) compte tout le monde ensemble, sans aucun nom : les comptes d’un côté, les navigateurs sans compte de l’autre. En dessous de cinq,
+elle ne donne pas de chiffre.
 
 L’essentiel est gardé sous forme de fiches sur le serveur de votre compte, où toute autre application peut aussi le lire.
 
@@ -35,15 +35,15 @@ de votre compte la nomment toujours : masquer n’est pas supprimer.
 
 ## Si vous suivez un cours
 
-Le propriétaire d’un cours que vous avez ajouté voit votre nom, la dernière leçon atteinte, le jour de votre dernière visite et votre niveau dans
+Suivre un cours demande un compte. Le propriétaire d’un cours que vous avez ajouté voit le nom de votre compte, la dernière leçon atteinte, le jour de votre dernière visite et votre niveau dans
 sa langue, sauf si vous avez masqué cette langue. Si vous retirez le cours de votre page Apprendre, vous quittez cette liste, une fois que chaque
 appareil où vous le suiviez a rouvert Leksis. Les détails sont
 dans [Apprendre avec un cours](/docs/courses#what-the-owner-of-a-course-sees).
 
 ## Sans compte
 
-Vous pouvez jouer et suivre des cours. Vos progrès sont dans votre navigateur, et dans la base de données de Leksis sous un numéro qu’aucun nom
-n’accompagne. Le propriétaire d’un cours voit « Apprenant 3 » et un niveau arrondi. Vous n’êtes dans aucun classement.
+Vous pouvez jouer, et lire les premières leçons de chaque cours. Vos progrès sont dans votre navigateur, et dans la base de données de Leksis sous un numéro qu’aucun nom
+n’accompagne. Vous n’êtes dans aucun classement, ni sur la liste d’aucun enseignant.
 
 Si vous vous connectez ensuite, ce que vous avez fait dans ce navigateur rejoint votre compte, s’il n’a pas encore de progrès sur Leksis, et devient
 public avec lui. S’il en a déjà, ce que vous avez fait sans lui est supprimé, car quelqu’un d’autre a pu utiliser le navigateur.

@@ -61,14 +61,16 @@ function Week({ week, to, date }: { week: ActivityResponse["week"]; to: string; 
   const { t } = useTranslation();
   const name = useLanguageName();
   const { number, people } = useNumbers();
-  const counted = week.languages.flatMap((l) => (l.people === "few" ? [] : [{ language: l.language, people: l.people }]));
+  const counted = week.languages.flatMap((l) => (!l.people || l.people === "few" ? [] : [{ language: l.language, people: l.people }]));
   const few = week.languages.filter((l) => l.people === "few");
+  const browsersOnly = week.languages.filter((l) => l.people === 0);
   return (
     <section aria-labelledby="activity-week" className="mt-6">
       <h2 id="activity-week" className="text-lg font-semibold text-content">{t("activity.week")}</h2>
       <p className="text-sm text-content-muted">{t("activity.days", { from: date(week.from), to: date(to) })}</p>
       <dl className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
         <Figure name={t("activity.people")} value={people(week.people)} note={week.before === null ? null : t("activity.before", { number: people(week.before) })} />
+        {week.browsers !== undefined && <Figure name={t("activity.browsers")} value={people(week.browsers)} />}
         <Figure name={t("activity.newcomers")} value={people(week.newcomers)} />
         <Figure name={t("activity.languages")} value={number(week.languages.length)} />
         <Figure name={t("activity.exercises")} value={number(week.exercises)} />
@@ -82,6 +84,12 @@ function Week({ week, to, date }: { week: ActivityResponse["week"]; to: string; 
           <p className={`text-sm text-content-muted ${counted.length ? "mt-3" : ""}`}>
             {t("activity.fewIn", { few: ACTIVITY_FEW })}{" "}
             <Languages tags={few.map((l) => l.language)} />
+          </p>
+        )}
+        {browsersOnly.length > 0 && (
+          <p className={`text-sm text-content-muted ${counted.length || few.length ? "mt-3" : ""}`}>
+            {t("activity.browsersOnly")}{" "}
+            <Languages tags={browsersOnly.map((l) => l.language)} />
           </p>
         )}
       </Part>

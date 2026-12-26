@@ -281,7 +281,6 @@ test("the leaderboards", { skip: !process.env.LEADERBOARDS_TEST_DB }, async (t) 
     await learner("cat3", { br: level(400) }, { did: DAN, leftAccount: CAT });
     await plays("cat2", "br", THIS_WEEK, 3, 400, 400);
     await db.collection("leaderboardMembers").save({ _key: createHash("sha256").update(CAT).digest("hex").slice(0, 32), did: CAT, since: LAST_MONTH });
-    await db.collection("courseLearnerNumbers").save({ _key: "some-course", last: 3, numbers: { cat1: 1, cat2: 2, nobody: 3 } });
     await db.collection("editions").saveAll([{ _key: "e1", corpus: "open", language: "br", addedBy: CAT }, { _key: "e2", corpus: "open", language: "fr", addedBy: ANA }]);
     const total = async () => (await db.collection("attempts").count()).count;
     const before = await total();
@@ -296,7 +295,6 @@ test("the leaderboards", { skip: !process.env.LEADERBOARDS_TEST_DB }, async (t) 
     const left = async (q: ReturnType<typeof aql>) => (await db.query(q)).all();
     assert.deepEqual(await left(aql`FOR l IN learners FILTER l._key IN ["cat1", "cat2", "cat3"] RETURN [l._key, l.did, l.leftAccount]`), [["cat3", DAN, null]]);
     assert.deepEqual(await left(aql`FOR m IN leaderboardMembers FILTER m.did == ${CAT} RETURN 1`), []);
-    assert.deepEqual(await left(aql`RETURN DOCUMENT("courseLearnerNumbers/some-course").numbers`), [{ nobody: 3 }], "no number is given again, nor kept");
     assert.deepEqual(await left(aql`FOR e IN editions SORT e._key RETURN e.addedBy`), ["", ANA], "the languages they added stay");
     assert.equal((await call("GET", "/learn/me", "", { session: "cat1" })).status, 401, "a device left open is told");
     assert.equal((await erase({ account: CAT })).status, 200, "again: nothing left to do");

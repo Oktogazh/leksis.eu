@@ -29,11 +29,8 @@ Tant qu’un cours est sur votre page Apprendre, le compte à qui il appartient,
 dernière leçon atteinte, le jour où vous avez ouvert une leçon ou fait un exercice dans sa langue pour la dernière fois, et votre niveau
 dans cette langue, sauf si vous l’avez masquée [sur un appareil relié à votre compte](/docs/account#a-language-you-hide).
 
-La ligne porte **le nom de votre compte** si vous êtes connecté. Sans compte, vous êtes un numéro, comme « Apprenant 3 », avec un niveau
-arrondi à {{COURSE_LEARNERS.ratingStep}}.
-
-Un numéro n’est pas un masque parfait. Dans un cours peu suivi, le propriétaire peut deviner qui est qui : par exemple quand un numéro
-disparaît au moment où un nom arrive, parce que quelqu’un s’est connecté.
+La ligne porte **le nom de votre compte**. Si vous préférez ne pas y être vu, retirez le cours : vous quittez la liste. Un cours ajouté sans
+compte, quand c’était possible, ne vous met sur aucune liste tant que vous ne vous connectez pas.
 
 ### Dans l’ordre et au rythme voulus
 
