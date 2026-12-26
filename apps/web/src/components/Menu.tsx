@@ -4,13 +4,14 @@ import { useLoginPrompt } from "../auth/LoginPrompt";
 import { useSession } from "../auth/SessionProvider";
 import { currentEntry, mainEntries, MENU_ROW, type MenuEntry } from "../lib/menu";
 import { useExerciseLeft } from "../lib/play-return";
-import { DICTIONARY_BASE, docsPath, leaderboardsPath, learnPath, playPath, progressPath, storePath, teachPath, translateHomePath, userPath, type Section } from "../lib/routes";
+import { activityPath, DICTIONARY_BASE, docsPath, leaderboardsPath, learnPath, playPath, progressPath, storePath, teachPath, translateHomePath, userPath, type Section } from "../lib/routes";
 import { useAddedCourses } from "../lib/use-courses";
 import { InterfaceLanguageRow } from "./InterfaceLanguage";
 import { Link } from "./Link";
 import { ThemeRow } from "./ThemeToggle";
 
-const OTHER = ["progress", "leaderboards", "store", "teach", "docs"] as const;
+/** Under the main screens, after a line. */
+const OTHER = ["progress", "leaderboards", "activity", "store", "teach", "docs"] as const;
 
 const HREF: Record<MenuEntry, string> = {
   learn: learnPath(),
@@ -18,6 +19,7 @@ const HREF: Record<MenuEntry, string> = {
   translate: translateHomePath(),
   progress: progressPath(),
   leaderboards: leaderboardsPath(),
+  activity: activityPath(),
   store: storePath(),
   teach: teachPath(),
   docs: docsPath(),
@@ -53,7 +55,8 @@ function MenuContents({ section, onFollow }: { section: Section; onFollow?: () =
   return (
     <>
       <nav aria-label={t("nav.label")}>
-        <ul>{[...mainEntries(added.length > 0), ...OTHER].map(entry)}</ul>
+        <ul>{mainEntries(added.length > 0).map(entry)}</ul>
+        <ul className="mt-2 border-t pt-2">{OTHER.map(entry)}</ul>
         <ul className="mt-2 border-t pt-2">{entry("dictionary")}</ul>
       </nav>
       <InterfaceLanguageRow />

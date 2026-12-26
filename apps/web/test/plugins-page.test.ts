@@ -132,7 +132,8 @@ for (const [language, title] of [["en", "Plugins"], ["fr", "Extensions"]] as con
     await load("/plugins", language);
     const links = (within: string) => [...dom.window.document.querySelectorAll(`${within} a`)].map((x) => x.getAttribute("href"));
     assert.deepEqual(links("header nav"), ["/", "/translate"]);
-    assert.deepEqual(links(".xl\\:block nav"), ["/", "/translate", "/progress", "/leaderboards", "/plugins", "/teach", "/docs", "/dictionary"]);
+    assert.deepEqual(links(".xl\\:block nav"), ["/", "/translate", "/progress", "/leaderboards", "/activity", "/plugins", "/teach", "/docs", "/dictionary"]);
+    assert.deepEqual([...dom.window.document.querySelectorAll(".xl\\:block nav ul")].map((ul) => ul.children.length), [2, 6, 1], "a line between them");
   });
 
   test(`${language}: the menu closed, the focus is on its button, also when the click did not give it, as in Safari`, async () => {

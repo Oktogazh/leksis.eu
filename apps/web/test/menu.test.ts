@@ -64,6 +64,7 @@ test("the addresses, old and new, and the entry each belongs to", () => {
   for (const language of ["br", "all", ALL_LANGUAGES]) assert.deepEqual(sectionOf(leaderboardsPath({ language, list: "votes", period: "all" })), { kind: "leaderboards", language, list: "votes", period: "all" });
   assert.deepEqual(sectionOf("/leaderboards?l=BR&list=x&period=day"), { kind: "leaderboards", language: "br", list: "gap", period: "month" });
   assert.equal(entry(leaderboardsPath()), "leaderboards");
+  assert.equal(entry("/activity"), "activity");
   assert.equal(entry("/dictionary/entry/x"), "dictionary");
   assert.equal(entry(lessonPath("br-fluens", "kentel-1"), ["br-fluens"]), "learn");
   assert.equal(entry(lessonPath("br-fluens", "kentel-1")), "store");
