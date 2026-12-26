@@ -27,7 +27,7 @@ An account may have {{COURSE.unpublished}} unpublished courses at once, and {{CO
 Log in with the account that owns the plugin, open its page in [Plugins](/plugins), and choose **Edit
 the course**. Nobody else has this button, and Leksis checks your account at every request.
 
-- **The course**: its title, its description, its languages, its rhythm, and the order of the lessons.
+- **The course**: its title, its description, its languages, its rhythm, how many of its first lessons are free, and the order of the lessons.
   The title is also the name of the plugin. You can add a lesson or take one out. Until you publish,
   adding a lesson with the same short name brings back the one you took out.
 - **Chapters** are headings over groups of lessons, such as the weeks of a course. **+ Chapter**, beside a lesson,

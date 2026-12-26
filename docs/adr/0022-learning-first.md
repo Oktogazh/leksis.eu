@@ -713,3 +713,8 @@ Ordered by Alan Kersaudy on 2026-12-24. Points marked (default) were taken in th
 5. **Expected, not measured**: a round found with the translation costs nothing any more, so ratings settle higher and the first try
    succeeds less often than the 76 % aimed at; and relevance falls faster, so more gaps end as failed. To be measured and set again
    with the masking algorithm. **Done in [ADR-0028](0028-sentence-first.md).**
+
+## Amendment — 2026-12-26: no keyboard of our own
+
+Leksis had four built-in layouts (Ukrainian, Russian, French, Breton), shown when a language's record declared none. They are gone (Alan, 26 December 2026): the
+keyboard of a language is the one its record declares, and there is none otherwise. A new one starts empty in the editor.

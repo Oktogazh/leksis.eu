@@ -43,7 +43,7 @@ function keep(tag: string, keyboards: readonly LanguageKeyboard[]): void {
 /** One read per language and visit. A failure is not kept, so that the next round tries again. */
 const cache = new Map<string, Promise<KeyboardLayout[]>>();
 
-/** Never rejects: when they cannot be read, the one kept on the device serves, then the built-in one, or the device's. */
+/** Never rejects: when they cannot be read, the one kept on the device serves, or the device's keyboard. */
 export function fetchLanguageKeyboards(tag: string): Promise<KeyboardLayout[]> {
   const cached = cache.get(tag);
   if (cached) return cached;

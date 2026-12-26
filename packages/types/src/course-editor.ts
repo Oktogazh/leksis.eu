@@ -223,8 +223,6 @@ export interface CourseLearnersResponse {
   total: number;
   /** Those who came since Monday. */
   week: number;
-  /** Among `total`, those without a line: their name was hidden before ADR-0039, or their account is not in use now. */
-  unnamed: number;
   /** The last to come first. */
   learners: CourseLearner[];
 }

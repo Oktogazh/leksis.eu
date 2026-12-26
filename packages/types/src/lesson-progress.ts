@@ -57,8 +57,6 @@ export interface CourseProgress {
   changedAt?: string;
   /** The learner's own day (`practiceDate`) for which they put the home banner away. No longer set by the app, which has none since 2026-12-23. */
   dismissedOn?: string | null;
-  /** Added with an account, told that the owner of the course sees its name (ADR-0039). Never sent to the browser. */
-  nameShown?: boolean;
   lastLesson: string | null;
   lastOpenedAt: string | null;
   lessons: Record<string, LessonProgress>;
@@ -75,7 +73,7 @@ export interface LessonProgressRequest {
 }
 
 /** A learner's place in a course as the server gives it back (GET /learn/me). */
-export interface LearnerCourse extends Required<Omit<CourseProgress, "lessons" | "changedAt" | "nameShown">> {
+export interface LearnerCourse extends Required<Omit<CourseProgress, "lessons" | "changedAt">> {
   lessons: Record<string, Omit<LessonProgress, "played">>;
 }
 

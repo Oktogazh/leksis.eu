@@ -166,7 +166,7 @@ function Course({ course, isPrivate, isOwner }: { course: CourseView; isPrivate:
       <div>
         <h2 className="text-lg font-semibold text-content">{t("course.lessons")}</h2>
         <p className="mt-1 text-sm text-content-muted">
-          {t(`course.rhythm.${every}`)} {open < lessons.length ? t(did ? "course.freeThenAdd" : "course.freeThenAccount", { n: open }) : t("course.allOpen")}
+          {t(`course.rhythm.${every}`)} {open < lessons.length ? t(did ? "course.freeThenAdd" : "course.freeThenAccount", { n: open, all: lessons.length }) : t("course.allOpen")}
         </p>
         <ChapterMenu groups={groups} languages={textLanguages} />
         {groups.map((g) => (

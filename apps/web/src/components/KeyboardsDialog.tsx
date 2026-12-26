@@ -5,7 +5,6 @@ import { useSession } from "../auth/SessionProvider";
 import { keyboardDrafts, keyboardOf, keyboardProblems, newKeyboard, rowsOf, type KeyboardDraft } from "../lib/keyboard-draft";
 import { keyboardsPublished } from "../lib/language-keyboards";
 import { latestLanguageRecord, publishLanguageRecord } from "../lib/language-record";
-import { keyboardFor } from "../lib/virtual-keyboard";
 import { Dialog } from "./Dialog";
 import { FIELD, Field, QUIET, SECONDARY } from "./editor/parts";
 import { LeaveOrPublish } from "./LeaveOrPublish";
@@ -96,9 +95,7 @@ export function KeyboardsDialog({ tag, languageName, onClose, onPublished }: { t
     setSaid(t("keyboards.moved", { n: to + 1 }));
   }
   function add() {
-    // Declaring one replaces the built-in one, if any: it is where to start from.
-    const built = drafts.length ? null : keyboardFor(tag);
-    const draft = newKeyboard(built?.map((row) => row.join(" ")));
+    const draft = newKeyboard();
     setDrafts([...drafts, draft]);
     setAdded(draft.id);
     setTried(false);

@@ -3,7 +3,7 @@
 // braces of its own.
 
 import { GLICKO2, GLICKO2_VERSION } from "@leksis/glicko";
-import { COURSE_FORMAT_VERSION, COURSE_LIMITS, FREE_LESSONS, LEARNING_SETTINGS, LEADERBOARD, LISTENED_SHARE, VOTES } from "@leksis/types";
+import { COURSE_FORMAT_VERSION, COURSE_LIMITS, DEFAULT_FREE_LESSONS, LEARNING_SETTINGS, LEADERBOARD, LISTENED_SHARE, VOTES } from "@leksis/types";
 
 /** Values a page may name; the draw settings keep their French names from `packages/glicko`. */
 const SETTINGS: Record<string, unknown> = {
@@ -12,7 +12,7 @@ const SETTINGS: Record<string, unknown> = {
   LEADERBOARD,
   LEARNING_SETTINGS,
   VOTES,
-  COURSE: { ...COURSE_LIMITS, free: FREE_LESSONS, formatVersion: COURSE_FORMAT_VERSION, listenedPercent: Math.round(LISTENED_SHARE * 100) },
+  COURSE: { ...COURSE_LIMITS, free: DEFAULT_FREE_LESSONS, formatVersion: COURSE_FORMAT_VERSION, listenedPercent: Math.round(LISTENED_SHARE * 100) },
 };
 
 /** LaTeX within a line: `$…$`. */

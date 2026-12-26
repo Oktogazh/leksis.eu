@@ -18,15 +18,14 @@ Improving a text in its own language is translating it into a better version of 
 2. **The files say whether an original is verified**, as for any language: `state`, `translated` when left out (*default*). The interface corpus's English is
    now `to-verify`, as its French is. The originals of the other corpora stay as their files have them.
 3. **A version names the text it was written from**: `replaces` on the record, served and shown in the history.
-4. **"The meaning is the same"**: `sameMeaning` on `eu.leksis.segment`. The author of a new original can say it, unticked at first; its translations then stay
-   verified. It holds from one version to the next, in both directions, and only between texts the corpus had.
-5. **A version below 0 says nothing any more**: voting it down undoes what its author said of its meaning.
-6. **What stays apart:** the list of the addresses comes from the corpus's own language, whose line stays when all its versions are below 0; when its text
-   changes its translations are to verify again; `outdated` is never said of an original.
+4. **All versions of a sentence share one meaning** (Alan, 26 December 2026): votes choose the text that says it best, and are what keeps its meaning. So when
+   people change the text shown, its translations stay as they are, whichever version they were made from. There is nothing to tick, and nothing in the
+   record: a first draft of this decision had `sameMeaning` on `eu.leksis.segment`, never released.
+5. **A text changed in the files of a corpus is not a version**: nobody voted for it, and it may say something else. What was translated from the former text is then
+   to verify again, as before, until that text comes back.
+6. **What stays apart:** the list of the addresses comes from the corpus's own language, whose line stays when all its versions are below 0; `outdated` is never said of an original.
 7. The app's own texts keep their rule: one that loses `{{count}}` is refused.
 
 ## Consequences
 
 - The link made when a source changes is marked `carried` on `translations`: it says what a text is a hint for, not what it was made from.
-- The published lexicon has to be published again for others to see `sameMeaning`. The app does not need it.
-- Any language can be the source of a translation. The server applies `sameMeaning` to all; the page offers it for the corpus's own language only (*default*).

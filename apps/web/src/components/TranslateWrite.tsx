@@ -42,7 +42,6 @@ export function TranslateWrite({ section, language }: { section: TranslateSectio
   /** Null: nothing typed. */
   const [input, setInput] = useState<string | null>(null);
   const [problem, setProblem] = useState("");
-  const [sameMeaning, setSameMeaning] = useState(false);
   const [, noted] = useState(0);
   const field = useRef<HTMLTextAreaElement>(null);
   const whole = useRef<HTMLDivElement>(null);
@@ -60,7 +59,6 @@ export function TranslateWrite({ section, language }: { section: TranslateSectio
     setAt({ place, fix });
     setInput((kept.current = draft(placeOf(place.corpus, language, place.address))));
     setProblem("");
-    setSameMeaning(false);
     setPhase("open");
     if (!fix) stopAt(pageOf("write", language, corpus), language, nameOf(place));
   }, [language, corpus]);
@@ -219,7 +217,7 @@ export function TranslateWrite({ section, language }: { section: TranslateSectio
       const wrong = whyNot(t, place.corpus, known.label, language, typed);
       if (wrong) return setProblem(wrong);
       const renders = { corpus: place.corpus, address: place.address, language: read.language, text: read.text, url: window.location.origin + corpusPath(place.corpus), ...(known.label && { label: known.label }) };
-      saveTranslation(segmentRecord({ text: typed, language, renders, replaces: current, sameMeaning: rewritten && sameMeaning }), current === null, known.licence);
+      saveTranslation(segmentRecord({ text: typed, language, renders, replaces: current }), current === null, known.licence);
       // To correct a text is to say that it is wrong. One's own is replaced at once: nothing to say of it.
       if (at?.fix && current !== null && current !== own?.text) vote([voteRecord({ language, renders, text: current, vote: "against" })], []);
     } else keepDraft(placeOf(place.corpus, language, place.address), null);
@@ -313,12 +311,6 @@ export function TranslateWrite({ section, language }: { section: TranslateSectio
               </div>
             )}
             {problem && <p id="write-problem" role="alert" className="mt-2 text-sm text-danger">{problem}</p>}
-            {rewritten && (
-              <label className="mt-3 flex items-start gap-2 text-sm text-content">
-                <input type="checkbox" checked={sameMeaning} onChange={(e) => setSameMeaning(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-primary" />
-                <span className="min-w-0">{t("choosing.sameMeaning")}</span>
-              </label>
-            )}
             <PublicNotice licence={known.licence ?? null} />
             {/* The field keeps the focus, so the keyboard stays open from one sentence to the next. */}
             <div className="mt-3 flex flex-wrap justify-end gap-2">

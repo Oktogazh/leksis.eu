@@ -1323,7 +1323,7 @@
 {"address":1563,"text":"écarté","from":"en","sourceHash":"5a0457ca6a","state":"to-verify"}
 {"address":1564,"text":"remplacé","from":"en","sourceHash":"6c1aa50442","state":"to-verify"}
 {"address":1565,"text":"Corriger la phrase lue ({{language}})","from":"en","sourceHash":"acd9b540c3","state":"to-verify"}
-{"address":1566,"text":"Voici la phrase d’origine : les autres langues sont traduites à partir d’elle. Si son sens change, ses traductions redeviennent « à vérifier ».","from":"en","sourceHash":"340914bd2d","state":"to-verify"}
+{"address":1566,"text":"C’est la phrase d’origine : les autres langues sont traduites à partir d’elle. Dites-la mieux, avec le même sens : ses traductions restent telles quelles.","from":"en","sourceHash":"ee957a39ac","state":"to-verify"}
 {"address":1567,"text":"Fermer","from":"en","sourceHash":"7d9eb7acb1","state":"to-verify"}
 {"address":1572,"text":"Les juger une par une","from":"en","sourceHash":"2cd5b52609","state":"to-verify"}
 {"address":1573,"text":"Les juger une par une","from":"en","sourceHash":"2cd5b52609","state":"to-verify"}
@@ -1726,7 +1726,7 @@
 {"address":2028,"text":"Claviers à l’écran : {{language}}","from":"en","sourceHash":"5fe9647cfc","state":"to-verify"}
 {"address":2029,"text":"Les touches que Jouer propose pour écrire cette langue. S’il y a plusieurs claviers, Jouer affiche le premier. Publier écrit une nouvelle version de la fiche de la langue sur votre PDS ; le reste de la fiche est conservé.","from":"en","sourceHash":"3d4ad0e12e","state":"to-verify"}
 {"address":2030,"text":"Une ligne par rangée, en partant du haut. Mettez une espace entre deux touches. Une touche peut écrire plusieurs lettres, comme ch. La première touche d’une ligne est à gauche du clavier, dans toutes les écritures. Les touches espace, effacer et Entrée s’ajoutent d’elles-mêmes.","from":"en","sourceHash":"2027cb6404","state":"to-verify"}
-{"address":2031,"text":"Pas encore de clavier ici. Jouer utilise celui intégré à Leksis s’il y en a un, sinon celui de l’appareil.","from":"en","sourceHash":"3cd36ff421","state":"to-verify"}
+{"address":2031,"text":"Pas encore de clavier ici. En attendant, Jouer utilise celui de l’appareil.","from":"en","sourceHash":"09c710b6e9","state":"to-verify"}
 {"address":2032,"text":"Clavier {{n}}","from":"en","sourceHash":"1f773a7d1f","state":"to-verify"}
 {"address":2033,"text":"affiché dans Jouer","from":"en","sourceHash":"504c667f16","state":"to-verify"}
 {"address":2034,"text":"Nom, dans la langue elle-même (facultatif)","from":"en","sourceHash":"70854da55e","state":"to-verify"}
@@ -1827,7 +1827,7 @@
 {"address":2134,"text":"Sur les {{number}} derniers jours.","from":"en","sourceHash":"abc6679e0e","state":"to-verify"}
 {"address":2135,"text":"Aucune pour l’instant.","from":"en","sourceHash":"bd3ce63349","state":"to-verify"}
 {"address":2136,"text":"Phrases écrites par des personnes, par mois","from":"en","sourceHash":"f23ded0eae","state":"to-verify"}
-{"address":2137,"text":"Être actif, c’est faire un exercice, écrire une phrase ou voter. Les personnes sont comptées par leurs comptes. Les navigateurs sans compte sont comptés à part, car une même personne peut en utiliser plusieurs. En dessous de {{few}}, le chiffre n’est pas donné, pour que personne ne puisse être reconnu.","from":"en","sourceHash":"3a7abebbb4","state":"to-verify"}
+{"address":2137,"text":"Être actif, c’est faire un exercice, écrire une phrase ou voter. Les personnes sont comptées par leurs comptes. En dessous de {{few}}, le chiffre n’est pas donné, pour que personne ne puisse être reconnu.","from":"en","sourceHash":"dd043d78a1","state":"to-verify"}
 {"address":2138,"text":"Première activité :","from":"en","sourceHash":"f29a040b20","state":"to-verify"}
 {"address":2139,"text":"Nouvelle extension :","from":"en","sourceHash":"d6196a8297","state":"to-verify"}
 {"address":2140,"text":"Cours publié :","from":"en","sourceHash":"1e1ea590ab","state":"to-verify"}
@@ -1950,16 +1950,18 @@
 {"address":2266,"text":"Le cours est sur votre compte, mais ce navigateur n’est pas encore reconnu comme le vôtre. Réessayez dans un instant.","from":"en","sourceHash":"202d046573","state":"to-verify"}
 {"address":2267,"text":"Se connecter ou créer un compte","from":"en","sourceHash":"6ad646f334","state":"to-verify"}
 {"address":2268,"text":"Pour suivre un cours, il faut un compte, sur Bluesky ou sur un autre serveur du même réseau. C’est gratuit : votre progression vous suit sur tous vos appareils, et le propriétaire du cours voit qui le suit.","from":"en","sourceHash":"5f116ca3db","state":"to-verify"}
-{"address":2269,"text":"Les {{n}} premières leçons sont ouvertes à tous, les autres avec un compte gratuit. Suivez-les dans l’ordre que vous voulez : manquer un jour ne coûte rien.","from":"en","sourceHash":"33210cdce1","state":"to-verify"}
-{"address":2270,"text":"Les {{n}} premières leçons sont ouvertes, les autres le seront une fois le cours ajouté. Suivez-les dans l’ordre que vous voulez : manquer un jour ne coûte rien.","from":"en","sourceHash":"cb0c966811","state":"to-verify"}
+{"address":2269,"text":"Leçons ouvertes à tous : {{n}} sur {{all}}. Les autres s’ouvrent avec un compte gratuit. Suivez-les dans l’ordre que vous voulez : manquer un jour ne coûte rien.","from":"en","sourceHash":"9e8c66b796","state":"to-verify"}
+{"address":2270,"text":"Leçons ouvertes maintenant : {{n}} sur {{all}}. Les autres s’ouvrent une fois le cours ajouté. Suivez-les dans l’ordre que vous voulez : manquer un jour ne coûte rien.","from":"en","sourceHash":"f8036a09fc","state":"to-verify"}
 {"address":2271,"text":"avec un compte","from":"en","sourceHash":"4e39ade801","state":"to-verify"}
 {"address":2272,"text":"une fois le cours ajouté","from":"en","sourceHash":"21aeb68031","state":"to-verify"}
 {"address":2273,"text":"il faut un compte pour ajouter un cours","from":"en","sourceHash":"bfc28476b0","state":"to-verify"}
-{"address":2274,"text":"{{count}} autre personne est comptée sans son nom : elle l’avait masqué, ou son compte n’est pas utilisé en ce moment.","from":"en","sourceHash":"b611097883","state":"to-verify"}
-{"address":2275,"text":"{{count}} autres personnes sont comptées sans leur nom : elles l’avaient masqué, ou leur compte n’est pas utilisé en ce moment.","from":"en","sourceHash":"dacd6a31b8","state":"to-verify"}
-{"address":2276,"text":"Navigateurs sans compte","from":"en","sourceHash":"ae20b7fae7","state":"to-verify"}
-{"address":2277,"text":"Seulement sans compte :","from":"en","sourceHash":"1d7d816678","state":"to-verify"}
-{"address":2281,"text":"{{count}} autres personnes sont comptées sans leur nom : elles l’avaient masqué, ou leur compte n’est pas utilisé en ce moment.","from":"en","sourceHash":"dacd6a31b8","state":"to-verify"}
-{"address":2282,"text":"Le sens est le même : ses traductions restent telles quelles.","from":"en","sourceHash":"13c3adb036","state":"to-verify"}
-{"address":2283,"text":"même sens","from":"en","sourceHash":"68e048a4c3","state":"to-verify"}
 {"address":2284,"text":"Écrit à partir de :","from":"en","sourceHash":"981070a0b3","state":"to-verify"}
+{"address":2285,"text":"leçons gratuites","from":"en","sourceHash":"86df4847aa","state":"to-verify"}
+{"address":2286,"text":"Leçons gratuites","from":"en","sourceHash":"c1e9bf55a3","state":"to-verify"}
+{"address":2287,"text":"Combien des premières leçons sont ouvertes à tous. Les autres demandent un compte qui a ajouté le cours. Avec 0, elles le demandent toutes. Champ vide : {{n}}.","from":"en","sourceHash":"14f64d763a","state":"to-verify"}
+{"address":2288,"text":"doit être un nombre entier de 0 à {{max}}","from":"en","sourceHash":"af570d141c","state":"to-verify"}
+{"address":2289,"text":"freeLessons","from":"en","sourceHash":"54ca47b32e","state":"to-verify"}
+{"address":2290,"text":"Essais sans compte","from":"en","sourceHash":"12d318de36","state":"to-verify"}
+{"address":2291,"text":"Une session, c’est un navigateur, un jour donné, avec au moins un exercice fait. Ces sessions n’entrent dans aucun autre chiffre de cette page.","from":"en","sourceHash":"1a99555215","state":"to-verify"}
+{"address":2292,"text":"Sessions :","from":"en","sourceHash":"7bb2d21db6","state":"to-verify"}
+{"address":2293,"text":"Langues :","from":"en","sourceHash":"02fff3ed8d","state":"to-verify"}

@@ -40,8 +40,6 @@ export interface Submission extends Said {
   /** Null for a correction in the sentence's own language: it keeps that of what it corrects. */
   base: Base | null;
   replaces: string | null;
-  /** It means what `replaces` meant. */
-  sameMeaning?: boolean;
 }
 export interface Vote extends Said {
   kind: "vote";
@@ -100,8 +98,6 @@ export interface Version {
   heir: Version | null;
   /** The text its first author wrote it from, in the same language. */
   replaces: string | null;
-  /** The texts it means the same as, as those who wrote it said. */
-  sameAs: string[];
   voices: Map<string, Voice>;
 }
 
@@ -143,17 +139,11 @@ export function votersDifficulty(levels: readonly number[]): number | null {
 }
 
 /**
- * The texts that mean the same as this one, itself included: from one version to another, as those who wrote them
- * said. A version set aside says nothing any more, so voting against it undoes what its author said.
+ * The texts that say the same as the one shown: every version somebody wrote for the sentence, and the text its files hold now.
+ * Votes choose between versions of one meaning (ADR-0040). A text only the files had, and have no more, is not one of them.
  */
-export function sameTexts(versions: readonly Pick<SentenceVersion, "text" | "status" | "sameAs">[], text: string): Set<string> {
-  const links = versions.flatMap((v) => (v.status === "set-aside" ? [] : (v.sameAs ?? []).map((other) => [v.text, other] as const)));
-  const out = new Set([text]);
-  for (const x of out) for (const [a, b] of links) {
-    if (a === x) out.add(b);
-    if (b === x) out.add(a);
-  }
-  return out;
+export function sameTexts(versions: readonly Pick<SentenceVersion, "text" | "authors">[], filed: string | null, shown: string): Set<string> {
+  return new Set([shown, ...versions.filter((v) => v.text === filed || v.authors.some((a) => a !== IMPORT)).map((v) => v.text)]);
 }
 
 /** Work a sentence out from all that was said about it. */
@@ -174,7 +164,7 @@ export function tally(s: Sentence): Outcome {
       if (base) known.base = base;
       return known;
     }
-    const v: Version = { text, authors: [author], uri, at, status: "waiting", score: 0, agreements: 0, base, heir: versions.get(wrote.get(author)?.text ?? "") ?? null, replaces: null, sameAs: [], voices: new Map() };
+    const v: Version = { text, authors: [author], uri, at, status: "waiting", score: 0, agreements: 0, base, heir: versions.get(wrote.get(author)?.text ?? "") ?? null, replaces: null, voices: new Map() };
     versions.set(text, v);
     return v;
   };
@@ -257,10 +247,7 @@ export function tally(s: Sentence): Outcome {
       const known = versions.get(r.text);
       const base = r.base ?? (known ? null : ((r.replaces === null ? undefined : versions.get(r.replaces))?.base ?? out.current?.base ?? null));
       const v = add(r.text, r.did, r.uri, r.at, base);
-      if (r.replaces !== null && r.replaces !== r.text && versions.has(r.replaces)) {
-        if (!known) v.replaces = r.replaces;
-        if (r.sameMeaning && !v.sameAs.includes(r.replaces)) v.sameAs.push(r.replaces);
-      }
+      if (!known && r.replaces !== null && r.replaces !== r.text && versions.has(r.replaces)) v.replaces = r.replaces;
       say(v, r.did, { side: 1, level: r.level, at: r.at, order: 1, uri: r.uri });
       wrote.set(r.did, { text: r.text, at: r.at });
       if (closed) ruling = { version: v, at: r.at, byOwner: true };

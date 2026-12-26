@@ -153,6 +153,7 @@ misspelt one is never ignored.
 | `title` | no | The title in each text language. Without it, the title of the plugin is shown. Required if you have no sentences, because the plugin then takes its title from the course. |
 | `description` | no | What the course is, shown on its page. Give the name of a Markdown file for each text language. |
 | `rhythm` | no | How often a lesson is recommended: see [Rhythm](#rhythm). |
+| `freeLessons` | no | How many of the first lessons are open to everyone: see [Who can open the lessons](#who-can-open-the-lessons). |
 | `chapters` | no | Headings over groups of lessons: see [Chapters](#chapters). |
 | `lessons` | yes | From 1 to {{COURSE.lessons}} lessons. Their order in the list is the order of the course. |
 
@@ -236,9 +237,13 @@ longer exists, and a file that has it is refused.
 
 ## Who can open the lessons
 
-The first {{COURSE.free}} lessons of every course are open to everyone. The others open for whoever has an account and
-has added the course. They cost nothing. The list shows them all, with a lock on those that are closed. The number is
-the same for every course for now.
+```json
+"freeLessons": 3
+```
+
+The first lessons of a course are open to everyone, and you choose how many: a whole number, 0 for none. Without
+`freeLessons`, it is {{COURSE.free}}. The others open for whoever has an account and
+has added the course. They cost nothing. The list shows them all, with a lock on those that are closed.
 
 The recordings stay public files: whoever knows the address of one can hear it.
 

@@ -25,8 +25,8 @@ correction is a version like any other, and counts as a vote against the text it
 ## The original sentences
 
 Each corpus has one language the others are translated from. Its sentences are judged and written better like those of any other language.
-A better text is written from the present one, and the page says which. When the text shown changes, its translations go back to be verified, unless its author ticked
-**The meaning is the same: its translations stay as they are.** That holds as long as votes keep the new text at 0 or above.
+A better text is written from the present one, and the page says which. All the versions of a sentence say the same thing, so its translations stay
+as they are when the text shown changes. A sentence with another meaning is another sentence: vote against a version that changes it.
 
 ## Corpora that go first
 

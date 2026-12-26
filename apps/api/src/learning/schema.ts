@@ -1,7 +1,7 @@
 // The learning collections of the `leksis` database (ADR-0022 §2): exercise documents, the
 // append-only attempts log and the learners. Shared by db:init and the API's start-up.
 
-import type { Database } from "arangojs";
+import { aql, type Database } from "arangojs";
 
 // `itemExclusions`: items taken out of play by contests (one document per exercise key).
 // `leaderboardMembers`: the accounts that are not in use now, as the network said (ADR-0032).
@@ -32,6 +32,21 @@ export async function ensureLearningCollections(db: Database, log: (m: string) =
     await db.collection(collection).ensureIndex({ type: "persistent", name, fields, unique: unique ?? false, sparse: sparse ?? false });
   }
   log(`ensured ${INDEXES.length} learning indexes`);
+}
+
+/**
+ * Courses added without an account, as was possible until ADR-0039, are no longer added: a learner is an account. The progress
+ * in their lessons stays. Nothing is left of the addition, so that a later login takes up what the account itself says.
+ */
+export async function removeCoursesWithoutAccount(db: Database): Promise<number> {
+  const cursor = await db.query(aql`
+    FOR l IN learners
+      FILTER l.did == null AND l.named == null AND l.board == null AND l.leftAccount == null
+      LET added = (FOR p IN ATTRIBUTES(l.courses || {}) FILTER l.courses[p].addedAt != null RETURN p)
+      FILTER LENGTH(added) > 0
+      UPDATE l WITH { courses: ZIP(added, (FOR p IN added RETURN { addedAt: null, changedAt: null })) } IN learners OPTIONS { keepNull: false, mergeObjects: true }
+      RETURN 1`);
+  return (await cursor.all()).length;
 }
 
 /**

@@ -479,7 +479,7 @@ for (const language of ["en", "fr"] as const) {
         await open(`/plugins/${PLUGIN}`, language);
         const rows = [...doc().querySelectorAll("main ol li")].map((li) => li.textContent!.includes(say(language, note)));
         assert.deepEqual(rows, [false, true]);
-        assert.ok(main().includes(say(language, who === NOBODY ? "course.freeThenAccount" : "course.freeThenAdd").replace("{{n}}", "1")));
+        assert.ok(main().includes(say(language, who === NOBODY ? "course.freeThenAccount" : "course.freeThenAdd").replace("{{n}}", "1").replace("{{all}}", "2")));
         await open(`/plugins/${PLUGIN}/lesson/2`, language);
         assert.equal(doc().querySelector("main h1")!.textContent, "Leçon fermée");
         assert.ok(main().includes(say(language, title)));

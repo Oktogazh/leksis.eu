@@ -88,6 +88,8 @@ export interface CourseContent {
   /** Markdown per text language. In `course.json`, the path of the Markdown file instead. */
   description?: Localized;
   rhythm?: CourseRhythm;
+  /** How many of its first lessons are open to everybody; left out, `DEFAULT_FREE_LESSONS`. The others take an account that added the course. */
+  freeLessons?: number;
   /** In any order: each one's place is that of its first lesson. */
   chapters?: CourseChapter[];
   /** In course order. */
@@ -168,6 +170,7 @@ export const COURSE_MESSAGES = {
   every: "must be day, week or free",
   lessons: "must list 1 to {{max}} lessons",
   lessonTwice: "{{lesson}} is used by another lesson",
+  freeLessons: "must be a whole number from 0 to {{max}}",
   chapters: "must list 1 to {{max}} chapters",
   chapterLesson: "{{lesson}} is not a lesson of the course",
   chapterTwice: "another chapter begins at lesson {{lesson}}",
@@ -247,8 +250,9 @@ export const COURSE_LIMITS = {
   drafts: 20_000_000,
 } as const;
 
-/** The first lessons of every course are open to everybody; the others take an account that added the course (ADR-0039). */
-export const FREE_LESSONS = 7;
+/** How many first lessons of a course are open to everybody when its author has not said (ADR-0039). The others take an account that added the course. */
+export const DEFAULT_FREE_LESSONS = 7;
+export const freeLessonsOf = (c: { freeLessons?: number | null }): number => c.freeLessons ?? DEFAULT_FREE_LESSONS;
 
 /** Also a corpus and plugin id. Contains no dot: the database keys are joined with dots. */
 export const COURSE_ID_RE = /^[a-z0-9][a-z0-9-]{0,63}$/;
@@ -316,7 +320,7 @@ export function courseShapeIssues(v: unknown, { manifest = false }: { manifest?:
   }
   fields(v, "", [
     ...(manifest ? ["formatVersion"] : []),
-    "plugin", "version", "teaches", "textLanguages", "title", "description", "rhythm", "chapters", "lessons",
+    "plugin", "version", "teaches", "textLanguages", "title", "description", "rhythm", "freeLessons", "chapters", "lessons",
   ]);
   if (manifest && v.formatVersion !== COURSE_FORMAT_VERSION) bad("formatVersion", "exactly", { value: COURSE_FORMAT_VERSION });
   if (typeof v.plugin !== "string" || !COURSE_ID_RE.test(v.plugin)) bad("plugin", "id");
@@ -439,6 +443,9 @@ export function courseShapeIssues(v: unknown, { manifest = false }: { manifest?:
     }
   });
 
+  if (v.freeLessons !== undefined && !(Number.isInteger(v.freeLessons) && Number(v.freeLessons) >= 0 && Number(v.freeLessons) <= COURSE_LIMITS.lessons)) {
+    bad("freeLessons", "freeLessons", { max: COURSE_LIMITS.lessons });
+  }
   if (v.chapters !== undefined) {
     const all = v.chapters;
     if (!Array.isArray(all) || all.length === 0 || all.length > COURSE_LIMITS.chapters) {
@@ -559,6 +566,7 @@ export function courseDirectory(c: CourseContent): Record<string, string> {
     ...(c.title ? { title: c.title } : {}),
     ...(c.description ? { description: write(c.description, (tag) => `description.${tag}.md`) } : {}),
     ...(c.rhythm ? { rhythm: c.rhythm } : {}),
+    ...(c.freeLessons === undefined ? {} : { freeLessons: c.freeLessons }),
     ...(c.chapters ? { chapters: c.chapters } : {}),
     lessons: c.lessons.map((l) => ({
       id: l.id,
@@ -589,6 +597,8 @@ export interface CourseRevision {
   description: Localized | null;
   /** Published before chapters existed, it may still have a `reviewEvery`, which nothing reads. */
   rhythm: CourseRhythm | null;
+  /** Left out when the author has not said: `DEFAULT_FREE_LESSONS`. */
+  freeLessons?: number;
   /** Left out when there are none, as before they existed. */
   chapters?: CourseChapter[];
   /** In course order: the lesson's id and its `lessons` key. */

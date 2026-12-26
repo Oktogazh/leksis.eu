@@ -26,19 +26,19 @@ export interface ActivityResponse {
   /** The seven days up to `to`. */
   week: {
     from: string;
-    /** Accounts. Here and everywhere below, a browser without an account is not a person: it may be anybody, twice. */
+    /** Accounts. What is done without one is in `sessions`, and in no other figure of the page: it may be anybody, twice. */
     people: People;
     /** The seven days before; null when exercises were not known during all of them. */
     before: People | null;
-    /** Browsers without an account. Absent from an API older than v0.51.0, which counted them as people. */
-    browsers?: People;
+    /** Without an account: a browser, on a day it finished an exercise. Absent from an API older than v0.51.0. */
+    sessions?: { number: People; languages: string[] };
     /** Accounts active for the first time. */
     newcomers: People;
     exercises: number;
     /** Written by people, each counted the first time. */
     sentences: number;
     votes: number;
-    /** Every language with some activity, the most active first; those with a few, in the order of their codes. 0: only without an account. */
+    /** Every language with some activity, the most active first; those with a few, in the order of their codes. */
     languages: { language: string; people: People }[];
     events: ActivityEvent[];
   };

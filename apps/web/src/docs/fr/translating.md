@@ -27,8 +27,8 @@ correction est une version comme une autre, et compte comme un vote contre le te
 ## Les phrases d’origine
 
 Chaque corpus a une langue à partir de laquelle les autres sont traduites. Ses phrases se jugent et se réécrivent comme celles de toute autre langue.
-Un meilleur texte s’écrit à partir du texte actuel, et la page dit lequel. Quand le texte affiché change, ses traductions redeviennent à vérifier, sauf si son auteur a coché
-**Le sens est le même : ses traductions restent telles quelles.** Cela vaut tant que les votes laissent le nouveau texte à 0 ou plus.
+Un meilleur texte s’écrit à partir du texte actuel, et la page dit lequel. Toutes les versions d’une phrase disent la même chose : quand le texte affiché change, ses
+traductions restent telles quelles. Une phrase qui a un autre sens est une autre phrase : votez contre une version qui le change.
 
 ## Les corpus à traduire en premier
 

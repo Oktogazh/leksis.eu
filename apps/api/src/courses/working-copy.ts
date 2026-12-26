@@ -7,7 +7,7 @@ import {
   cleanSegmentText,
   courseIssue,
   courseShapeIssues,
-  FREE_LESSONS,
+  freeLessonsOf,
   type ContentTag,
   type CourseContent,
   type CourseDoc,
@@ -51,6 +51,7 @@ export const publishedFields = (c: CourseRevision): CourseFields => ({
   ...(c.title ? { title: c.title } : {}),
   ...(c.description ? { description: c.description } : {}),
   ...rhythmOf(c.rhythm),
+  ...(c.freeLessons === undefined ? {} : { freeLessons: c.freeLessons }),
   ...(c.chapters ? { chapters: c.chapters } : {}),
   lessons: c.lessons.map((l) => l.id),
 });
@@ -133,7 +134,7 @@ export function previewCourse(c: CourseContent, revision: number, pluginTitle: s
     chapters: c.chapters ?? null,
     version: c.version,
     revision,
-    freeLessons: FREE_LESSONS,
+    freeLessons: freeLessonsOf(c),
     lessons: c.lessons.map((l) => ({ id: l.id, title: l.title, duration: l.media?.duration ?? null, sentences: (l.practice?.addresses.length ?? 0) + (l.sentences?.length ?? 0) })),
   };
 }
@@ -146,7 +147,7 @@ export const hasChanges = (s: CourseState): boolean => {
 
 // ---- Versions -----------------------------------------------------------------------------
 
-const FIELDS = ["title", "description", "teaches", "textLanguages", "rhythm", "chapters"] as const;
+const FIELDS = ["title", "description", "teaches", "textLanguages", "rhythm", "freeLessons", "chapters"] as const;
 
 export function versionChanges(before: CourseRevision, after: CourseRevision): VersionChanges {
   const [old, now] = [new Map(before.lessons.map((l) => [l.id, l.key])), new Map(after.lessons.map((l) => [l.id, l.key]))];

@@ -1,8 +1,8 @@
 // The virtual keyboard hook of the play screen (ADR-0022 §14), ported from apps/elo-web.
 //
 // A layout is a list of rows, each a list of keys; a key may be several characters (Breton
-// `c'h`). A language declares its own on its record (`keyboards`, src/lib/language-keyboards.ts);
-// otherwise the built-in layouts below answer, and a language with none gets the device's own keyboard (or its IME, for scripts written without spaces such as Japanese and Chinese).
+// `c'h`). A language declares its own on its record (`keyboards`, src/lib/language-keyboards.ts). One that
+// declares none gets the device's own keyboard.
 
 import { useCallback, type RefObject } from "react";
 import { flushSync } from "react-dom";
@@ -10,18 +10,8 @@ import { graphemes } from "@leksis/types";
 
 export type KeyboardLayout = string[][];
 
-const BUILT_IN: Record<string, KeyboardLayout> = {
-  uk: ["й ц у к е н г ш щ з х ї", "ф і в а п р о л д ж є", "ґ я ч с м и т ь б ю ' -"].map((r) => r.split(" ")),
-  ru: ["й ц у к е н г ш щ з х ъ", "ф ы в а п р о л д ж э", "я ч с м и т ь б ю ё -"].map((r) => r.split(" ")),
-  fr: ["é è ê ë à â ç î ï ô", "a z e r t y u i o p", "q s d f g h j k l m", "w x c v b n û ù œ ' -"].map((r) => r.split(" ")),
-  br: ["c'h ch zh ñ ù ê é è ü ' -", "a z e r t y u i o p", "q s d f g h j k l m", "w x c v b n"].map((r) => r.split(" ")),
-};
-
-/** The layout for a language: the record's own keyboards first, then the built-in ones, by base subtag. */
-export function keyboardFor(language: string, recordKeyboards?: KeyboardLayout[] | null): KeyboardLayout | null {
-  if (recordKeyboards?.length) return recordKeyboards[0]!;
-  return BUILT_IN[language] ?? BUILT_IN[language.split("-")[0] ?? ""] ?? null;
-}
+/** The keyboard Play shows for a language: the first one its record declares. Leksis brings none of its own. */
+export const shownKeyboard = (recordKeyboards?: KeyboardLayout[] | null): KeyboardLayout | null => recordKeyboards?.[0] ?? null;
 
 /**
  * Drive a text input from on-screen keys. The input keeps its caret (keys never take focus),
@@ -34,7 +24,7 @@ export function useVirtualKeyboard(
   setValue: (v: string) => void,
   opts: { shown: boolean; onShownChange: (shown: boolean) => void; recordKeyboards?: KeyboardLayout[] | null },
 ) {
-  const layout = language ? keyboardFor(language, opts.recordKeyboards) : null;
+  const layout = language ? shownKeyboard(opts.recordKeyboards) : null;
   const shown = opts.shown && layout !== null;
   const { onShownChange } = opts;
 

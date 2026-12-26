@@ -249,79 +249,49 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
     assert.equal(await text("gv", 2), "Shey ushtey.");
   });
 
-  await t.test("a corrected source sends its translations back to verify, still as hints; and forth", async () => {
+  await t.test("a better source text leaves its translations as they are: its versions share one meaning", async () => {
     await vote(BOB, "gv", "Shey ushtey.", en[1]);
-    assert.equal((await sentence("gv", 2)).state, "translated");
+    const state = async () => Promise.all((["gv", "fr"] as const).map(async (tag) => { const s = await sentence(tag, 2); return [tag, s.state, s.outdated]; }));
+    const settled = [["gv", "translated", false], ["fr", "translated", false]];
+    assert.deepEqual(await state(), settled);
+    const counts = (await edition("fr")).counts;
     const c = await write(BOB, "en", "Two dogs!", en[1], "Two dogs.");
     assert.equal(await text("en", 2), "Two dogs.");
-    await vote(CAT, "en", "Two dogs!", en[1]);
+    const up = await vote(CAT, "en", "Two dogs!", en[1]);
     assert.equal(await text("en", 2), "Two dogs!");
-    for (const tag of ["gv", "fr"]) {
-      const s = await sentence(tag, 2);
-      assert.deepEqual([tag, s.state, s.outdated], [tag, "to-verify", true]);
-    }
-    assert.deepEqual((await edition("fr")).counts, { translated: 2, toVerify: 1, toTranslate: 1 });
+    assert.equal((await sentence("en", 2)).versions[0]!.replaces, "Two dogs.", "it names what it was written from");
+    assert.deepEqual([await state(), (await edition("fr")).counts], [settled, counts]);
     const frKey = (await edition("fr")).rows["2"]!.segment;
-    const linked = await (await db.query(aql`FOR v, e IN 1..1 ANY ${"segments/" + frKey} translations FILTER e.current AND v.language == "en" RETURN v.text`)).all();
-    assert.deepEqual(linked, ["Two dogs!"], "one hint, the present one");
-    // Read again against the new text.
-    await vote(BOB, "gv", "Shey ushtey.", ref("inv", 2, "en", "Two dogs!"));
-    assert.deepEqual([(await sentence("gv", 2)).state, (await sentence("fr", 2)).state], ["translated", "to-verify"]);
+    const linked = async () => (await db.query(aql`FOR v, e IN 1..1 ANY ${"segments/" + frKey} translations FILTER e.current AND v.language == "en" RETURN [v.text, e.outdated == true]`)).all();
+    assert.deepEqual(await linked(), [["Two dogs!", false]], "one hint, the present one");
     // An import in between: the files still say "Two dogs."
-    const before = await everything();
-    await load(invented());
-    assert.equal(await everything(), before);
-    await remove(c);
-    assert.deepEqual([await text("en", 2), (await sentence("fr", 2)).state, (await sentence("gv", 2)).state], ["Two dogs.", "translated", "to-verify"]);
-    assert.deepEqual((await edition("fr")).rows["2"], { state: "translated", segment: frKey, from: "en" });
-  });
-
-  await t.test("a source text said to mean the same leaves its translations as they are, until it is voted down", async () => {
-    const states = async () => [(await sentence("en", 1)).text, (await sentence("fr", 1)).state, (await sentence("gv", 1)).outdated, (await sentence("kw", 1)).outdated];
-    const cornish = await write(CAT, "kw", "Onan ki.", en[0]);
-    const first = await sentence("fr", 1);
-    assert.deepEqual(await states(), ["One dog.", "translated", false, false]);
-    const better = async (text: string, sameMeaning: boolean) => {
-      const uri = `at://${ANA}/${LEKSIS_SEGMENT_COLLECTION}/r${n}`;
-      await send({ did: ANA, uri, record: segmentRecord({ text, language: "en", renders: en[0], replaces: "One dog.", sameMeaning, at: new Date(clock) }) });
-      return uri;
-    };
-    const same = await better("A dog.", true);
-    const up = await vote(BOB, "en", "A dog.", en[0]);
-    assert.deepEqual(await states(), ["A dog.", "translated", false, false]);
-    const version = (await sentence("en", 1)).versions[0]!;
-    assert.deepEqual([version.replaces, version.sameAs, version.from], ["One dog.", ["One dog."], null], "it names what it was written from");
-    const linked = async () => (await db.query(aql`FOR v, e IN 1..1 ANY ${"segments/" + (await edition("fr")).rows["1"]!.segment} translations
-      FILTER e.current AND v.language == "en" RETURN [v.text, e.outdated == true]`)).all();
-    assert.deepEqual(await linked(), [["A dog.", false]], "still its hint");
     let before = await everything();
     await load(invented());
-    assert.equal(await everything(), before, "an import changes nothing");
-    // A translation made from it, and somebody who begins to translate from the French since.
-    const late = await write(CAT, "cy", "Un ci.", ref("inv", 1, "en", "A dog."));
-    // Voted down: what it said of its meaning goes with it.
-    const [down, more] = [await vote(CAT, "en", "A dog.", en[0], "against"), await vote(OWNER, "en", "A dog.", en[0], "against")];
-    await vote(BOB, "en", "A dog.", en[0], "against");
-    assert.deepEqual(await states(), ["One dog.", "translated", false, false]);
-    assert.equal((await sentence("cy", 1)).outdated, true, "made from a text set aside");
-    for (const u of [down, more, up, late, same]) await remove(u);
-
-    // The same text, without saying so: to verify again. Then saying so, without another change.
-    const other = await better("A dog.", false);
-    const again = await vote(BOB, "en", "A dog.", en[0]);
-    assert.deepEqual(await states(), ["A dog.", "to-verify", false, true]);
-    const said = await better("A dog.", true);
-    assert.deepEqual(await states(), ["A dog.", "translated", false, false]);
-    await remove(said);
-    assert.deepEqual(await states(), ["A dog.", "to-verify", false, true]);
+    assert.equal(await everything(), before);
+    // One made from the better text, which votes then set aside.
+    const late = await write(CAT, "kw", "Dew gi.", ref("inv", 2, "en", "Two dogs!"));
+    const down = [await vote(ANA, "en", "Two dogs!", en[1], "against"), await vote(OWNER, "en", "Two dogs!", en[1], "against"), await vote(CAT, "en", "Two dogs!", en[1], "against")];
+    assert.equal(await text("en", 2), "Two dogs.");
+    assert.deepEqual([await state(), (await sentence("kw", 2)).outdated], [settled, false]);
     before = await everything();
     await settleCorpus(db, "inv");
     assert.equal(await everything(), before);
-    for (const u of [other, again, cornish]) await remove(u);
-    assert.deepEqual([(await sentence("fr", 1)).text, (await sentence("fr", 1)).state], [first.text, "translated"]);
-    await db.query(aql`FOR e IN editions FILTER e.corpus == "inv" AND e.language IN ["kw", "cy"] REMOVE e IN editions`);
+    for (const u of [...down, up, late, c]) await remove(u);
+    assert.deepEqual([await text("en", 2), await state()], ["Two dogs.", settled]);
+    assert.deepEqual((await edition("fr")).rows["2"], { state: "translated", segment: frKey, from: "en" });
+    await db.query(aql`FOR e IN editions FILTER e.corpus == "inv" AND e.language == "kw" REMOVE e IN editions`);
     await db.query(aql`FOR c IN corpora FILTER c._key == "inv" UPDATE c WITH { languages: ["en", "fr", "gv"] } IN corpora`);
-    for (const e of events) if (e.record && [cornish, late].includes(e.uri)) e.record = undefined;
+    for (const e of events) if (e.record && e.uri === late) e.record = undefined;
+  });
+
+  await t.test("a source text changed in the files is another one: what was translated from the former is to verify", async () => {
+    const files = invented();
+    files.lines.set("en", files.lines.get("en")!.map((l) => (l.address === 2 ? { ...l, text: "Three cats." } : l)));
+    await load(files);
+    const gv = await sentence("gv", 2);
+    assert.deepEqual([await text("en", 2), gv.state, gv.outdated], ["Three cats.", "to-verify", true]);
+    await load(invented());
+    assert.equal((await sentence("gv", 2)).state, "translated", "and back");
   });
 
   await t.test("in its own language too, a sentence of the files can wait to be judged, and be judged", async () => {
@@ -346,7 +316,7 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
     const before = await everything();
     const r = await load(invented());
     assert.deepEqual([r.segmentsCreated, r.segmentsArchived], [0, 0]);
-    assert.ok(r.contributed >= 4);
+    assert.equal(r.contributed, 3);
     assert.equal(await everything(), before);
     await load(invented({ fr: ["Un chien.", "Deux chiens.", "Trois chiens !", "Quatre chiens."] }));
     const s = await sentence("fr", 3);

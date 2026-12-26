@@ -2,12 +2,13 @@
 // condition here.
 
 import { aql, type Database } from "arangojs";
-import { FREE_LESSONS } from "@leksis/types";
 
 export interface CourseGate {
   plugin: string;
   private: boolean;
   owner: string;
+  /** How many first lessons its author opens to everybody. */
+  freeLessons: number;
 }
 
 /** `account`: it takes an account; `add`: this account has not added the course. */
@@ -15,7 +16,7 @@ export type LessonAccess = "open" | "private" | "account" | "add";
 
 /** `i`: the place of the lesson in the course, from 0. `account` gives the DID of whoever asks, and is asked only when it matters. */
 export async function lessonAccess(db: Database, course: CourseGate, i: number, account: () => Promise<string | null>): Promise<LessonAccess> {
-  if (!course.private && i < FREE_LESSONS) return "open";
+  if (!course.private && i < course.freeLessons) return "open";
   const did = await account();
   if (did === course.owner) return "open";
   if (course.private) return "private";
@@ -33,6 +34,6 @@ async function hasAdded(db: Database, plugin: string, did: string): Promise<bool
   return (await cursor.next()) === true;
 }
 
-/** Why a learner may not add this course; null when they may. One added earlier without an account stays. */
-export const addRefusal = (course: { private: boolean }, learner: { account: boolean; added: boolean }): string | null =>
-  course.private ? "the lessons of this plugin are private" : learner.account || learner.added ? null : "adding a course takes an account";
+/** Why a learner may not add this course; null when they may. */
+export const addRefusal = (course: { private: boolean }, learner: { account: boolean }): string | null =>
+  course.private ? "the lessons of this plugin are private" : learner.account ? null : "adding a course takes an account";

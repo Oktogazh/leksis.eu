@@ -18,7 +18,7 @@ import { writeCorpus } from "../corpus/import";
 import { ensureCorpusCollections } from "../corpus/schema";
 import { accountChanged } from "../leaderboards/members";
 import { learnRoutes } from "../learning/routes";
-import { ensureLearningCollections, eraseLearnerNumbers } from "../learning/schema";
+import { ensureLearningCollections, eraseLearnerNumbers, removeCoursesWithoutAccount } from "../learning/schema";
 import { editorRoutes } from "./editor";
 import { countLearners, courseLearners, linesOf, type LearnerRow } from "./learners";
 import { loadCourseDir } from "./load";
@@ -44,7 +44,7 @@ test("the devices of an account are one person: the furthest lesson, the latest 
     row("a", { course: progress({ "3": 5 }), language: level(520, 4) }),
     row("b", { course: progress({ "1": 9 }), language: level(611.6, 22) }),
     row("c", { did: BOB }),
-  ]), [{ did: ANA, unnamed: false, reached: 3, day: "2026-12-22", rating: 612 }, { did: BOB, unnamed: false, reached: 1, day: "2026-12-02", rating: null }]);
+  ]), [{ did: ANA, reached: 3, day: "2026-12-22", rating: 612 }, { did: BOB, reached: 1, day: "2026-12-02", rating: null }]);
 });
 
 test("a hidden language, one never played, a lesson no longer there, a clock ahead", () => {
@@ -89,8 +89,7 @@ test("the learners of a course", { skip: !process.env.LEARNERS_TEST_DB }, async 
   const seen = async (session?: string) => (await (await read(OWNER, session)).json()) as CourseLearnersResponse;
   const text = async () => JSON.stringify(await seen());
   const names = async () => (await seen()).learners.map((l) => l.did).sort();
-  /** Everybody, and those of them without a line. */
-  const counted = async () => { const { total, unnamed } = await seen(); return [total, unnamed]; };
+  const counted = async () => (await seen()).total;
   /** A browser that added the course; its secret is its key. */
   const learner = (key: string, more: Partial<LearnerDoc> = {}, added: CourseProgress = progress({ "1": 22 })) =>
     db.collection("learners").save({
@@ -104,7 +103,7 @@ test("the learners of a course", { skip: !process.env.LEARNERS_TEST_DB }, async 
     assert.equal(r.headers.get("cache-control"), "no-store");
     const { today, ...rest } = (await r.json()) as CourseLearnersResponse;
     assert.equal(today, new Date().toISOString().slice(0, 10));
-    assert.deepEqual({ ...rest, pluginTitle: "" }, { pluginTitle: "", lessons: 3, total: 0, week: 0, unnamed: 0, learners: [] });
+    assert.deepEqual({ ...rest, pluginTitle: "" }, { pluginTitle: "", lessons: 3, total: 0, week: 0, learners: [] });
   });
 
   await t.test("the owner alone, and neither a browser's word nor another method's", async () => {
@@ -138,44 +137,29 @@ test("the learners of a course", { skip: !process.env.LEARNERS_TEST_DB }, async 
     await learner("ana2", {}, progress({ "3": 21 }));
     await learner("bob1");
     await learner("left", { did: OTHER }, progress({ "1": 22 }, null));
-    assert.deepEqual(await counted(), [0, 0], "nobody without an account, nor who took the course off");
+    assert.equal(await counted(), 0, "nobody without an account, nor who took the course off");
     for (const s of ["ana1", "ana2"]) assert.equal((await link(ANA, s)).status, 200);
     const view = (await (await link(ANA, "ana1")).json()) as LearnerView;
-    assert.deepEqual([view.did, "named" in view, "nameHidden" in view], [ANA, false, false]);
+    assert.deepEqual([view.did, "named" in view], [ANA, false]);
     assert.deepEqual((await seen()).learners, [{ did: ANA, reached: 3, day: "2026-12-22", rating: 523 }], "two devices of one account count once");
     assert.deepEqual([...(await countLearners(db, ["lxc-learning"], { owner: OWNER }))], [["lxc-learning", 1]], "the same number in Teach");
     for (const word of ["ana1", "bob1"]) assert.ok(!(await text()).includes(word), word);
   });
 
-  await t.test("a name hidden before, or never agreed to: counted without it, until the course is added again", async () => {
+  await t.test("a course is added with an account only, by the browser linked to it", async () => {
     const add = (session: string, added: boolean) => app.request("/learn/me/courses/lxc-learning", { method: "PUT", headers: { "content-type": "application/json", [LEARNER_SESSION_HEADER]: session }, body: JSON.stringify({ added }) });
-    for (const [key, links, hidden] of [["taken", { leftAccount: CAT }, true], ["never", { board: CAT }, true], ["agreed", { board: CAT, named: CAT }, false]] as const) {
-      await learner(key, links);
-      assert.deepEqual(await counted(), [2, hidden ? 1 : 0], key);
-      assert.equal((await text()).includes(CAT), !hidden, `${key}: nothing leads to the account`);
-      assert.equal((await link(CAT, key)).status, 200);
-      assert.deepEqual(await counted(), [2, hidden ? 1 : 0], `${key}, logged in again`);
-      // Another device of the account does not tell it either.
-      await learner("tablet", { did: CAT });
-      assert.deepEqual(await counted(), [2, hidden ? 1 : 0], `${key}, on another device`);
-      assert.equal((await add("tablet", false)).status, 200);
-      const view = (await (await add("tablet", true)).json()) as LearnerView;
-      assert.ok(!JSON.stringify(view).includes("name"), "the browser is told nothing of it");
-      assert.deepEqual([await counted(), await names()], [[2, 0], [ANA, CAT]], `${key}, added again`);
-      await db.query(aql`FOR l IN learners FILTER l._key IN [${key}, "tablet"] REMOVE l IN learners`);
-    }
-    // The browser of somebody who had hidden it, lent to another account: it says nothing of that one.
-    await learner("lent2", { leftAccount: CAT });
-    await link(BOB, "lent2");
-    assert.deepEqual(await names(), [ANA, BOB]);
-    await db.collection("learners").remove("lent2");
+    await learner("new", { courses: {} });
+    assert.equal((await add("new", true)).status, 403);
+    assert.deepEqual([(await link(CAT, "new")).status, (await add("new", true)).status], [200, 200]);
+    assert.deepEqual([await names(), await counted()], [[ANA, CAT], 2]);
+    await add("new", false);
+    assert.deepEqual(await names(), [ANA]);
+    await db.collection("learners").remove("new");
   });
 
   await t.test("no rating in a language hidden on any linked device, even one that does not follow the course", async () => {
     const ana = async () => (await seen()).learners.find((l) => l.did === ANA)!.rating;
     assert.equal(await ana(), 523);
-    // Told of the name when she added the course: the old links below would hide it otherwise.
-    await db.query(aql`UPDATE "ana1" WITH { courses: { "lxc-learning": { nameShown: true } } } IN learners`);
     for (const link of ["did", "named", "board", "leftAccount"] as const) {
       await db.collection("learners").save({ _key: "tablet", secretHash: "tablet", known: [], languages: {}, courses: {}, createdAt: at(1), did: null, [link]: ANA, hidden: [course.teaches] });
       assert.equal(await ana(), null, link);
@@ -191,7 +175,7 @@ test("the learners of a course", { skip: !process.env.LEARNERS_TEST_DB }, async 
       assert.deepEqual(await names(), [ANA], status);
       await accountChanged(db, ANA, { active: false, status });
       assert.deepEqual(await names(), [], status);
-      assert.deepEqual(await counted(), status === "deleted" ? [0, 0] : [1, 1], status);
+      assert.equal(await counted(), 0, status);
       assert.ok(!(await text()).includes("did:"), status);
       await accountChanged(db, ANA, { active: true });
       assert.deepEqual(await names(), status === "deleted" ? [] : [ANA], status);
@@ -212,7 +196,7 @@ test("the learners of a course", { skip: !process.env.LEARNERS_TEST_DB }, async 
   await t.test("many learners: everybody counted, the latest sent", async () => {
     await db.query(aql`FOR i IN 1..1500 INSERT { _key: CONCAT("m", i), secretHash: CONCAT("m", i), did: CONCAT("did:plc:m", i), known: [], languages: {}, courses: { "lxc-learning": { addedAt: ${at(3)}, lastLesson: null, lastOpenedAt: null, lessons: {} } } } INTO learners`);
     const one = await seen();
-    assert.deepEqual([one.total > 1500, one.unnamed, one.learners.length], [true, 0, COURSE_LEARNERS.rows]);
+    assert.deepEqual([one.total > 1500, one.learners.length], [true, COURSE_LEARNERS.rows]);
     assert.ok(one.learners[0]!.day >= one.learners.at(-1)!.day);
     const q = { plugin: "lxc-learning", teaches: course.teaches, lessons: ["1"], owner: OWNER };
     assert.equal((await courseLearners(db, q, NOW)).week, one.total - 1500);
@@ -227,6 +211,22 @@ test("the learners of a course", { skip: !process.env.LEARNERS_TEST_DB }, async 
     const before = await all();
     assert.deepEqual([await eraseLearnerNumbers(db), await eraseLearnerNumbers(db), (await col.count()).count], [2, 0, 0]);
     assert.deepEqual(await all(), before);
+  });
+
+  await t.test("courses added without an account are taken off; the progress, and all that is linked to an account, stay", async () => {
+    const get = async (key: string) => (await db.query(aql`RETURN UNSET(DOCUMENT("learners", ${key}), "_rev")`)).next();
+    for (const [key, more] of [["alone", {}], ["mine", { did: ANA }], ["was", { leftAccount: ANA }], ["old", { named: ANA }], ["older", { board: ANA }]] as const) await learner(key, more);
+    const kept = ["mine", "was", "old", "older"];
+    const before = await Promise.all(kept.map(get));
+    const alone = await get("alone");
+    await removeCoursesWithoutAccount(db);
+    assert.deepEqual(await Promise.all(kept.map(get)), before);
+    const course = { ...alone.courses["lxc-learning"] };
+    delete course.addedAt;
+    assert.deepEqual(await get("alone"), { ...alone, courses: { "lxc-learning": course } });
+    assert.equal(await removeCoursesWithoutAccount(db), 0, "once");
+    const view = (await (await call("GET", "/learn/me", M.linkLearner, undefined, "alone")).json()) as LearnerView;
+    assert.ok(!view.courses?.["lxc-learning"]?.addedAt);
   });
 
   await t.test("a course never published has nobody, and a deleted one is not found", async () => {

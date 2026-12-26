@@ -217,7 +217,7 @@ async function gather(query: Query, docs: SentenceDoc[], infos: Map<string, Corp
       rulings: d.rulings,
       records: (by.get(d._key) ?? []).flatMap(({ uri, did, at, level = null, record: r }): Sentence["records"] => {
         const base = baseOf(d.language, r.renders);
-        if (r.$type === LEKSIS_SEGMENT_COLLECTION) return [{ kind: "segment", uri, did, at, level, text: r.text, replaces: r.replaces ?? null, sameMeaning: r.sameMeaning === true, base }];
+        if (r.$type === LEKSIS_SEGMENT_COLLECTION) return [{ kind: "segment", uri, did, at, level, text: r.text, replaces: r.replaces ?? null, base }];
         // Former votes are kept as they came.
         const v = parseVoteRecord(r);
         return v ? [{ kind: "vote", uri, did, at, level, text: v.text, side: v.vote === "for" ? 1 : -1, base, source: v.renders.text }] : [];
@@ -249,17 +249,17 @@ export async function accountVotes(db: Database, info: CorpusInfo, p: Place, vot
   return { votes, ...weight };
 }
 
-/** The texts shown now at some addresses of a corpus: `language:address` → the segment, and the texts that mean the same. */
+/** The texts shown now at some addresses of a corpus: `language:address` → the segment, and the texts that say the same. */
 async function shownTexts(query: Query, corpus: string, languages: string[], addresses: number[]): Promise<Map<string, { key: string; text: string; same: Set<string> }>> {
-  const found = await query<{ at: string; key: string; text: string; versions: SentenceVersion[] | null }>(aql`
+  const found = await query<{ at: string; key: string; text: string; said: Pick<SentenceDoc, "versions" | "filed"> | null }>(aql`
     FOR l IN ${languages}
       LET rows = DOCUMENT("editions", CONCAT(${corpus}, ":", l)).rows
       FILTER rows != null
       FOR a IN ${addresses.map(String)}
         FILTER rows[a] != null
         RETURN { at: CONCAT(l, ":", a), key: rows[a].segment, text: DOCUMENT("segments", rows[a].segment).text,
-          versions: rows[a].contributed == true ? DOCUMENT("sentenceVersions", CONCAT(${corpus}, ".", l, ".", a)).versions : null }`);
-  return new Map(found.map((f) => [f.at, { key: f.key, text: f.text, same: sameTexts(f.versions ?? [], f.text) }]));
+          said: rows[a].contributed == true ? KEEP(DOCUMENT("sentenceVersions", CONCAT(${corpus}, ".", l, ".", a)), "versions", "filed") : null }`);
+  return new Map(found.map((f) => [f.at, { key: f.key, text: f.text, same: sameTexts(f.said?.versions ?? [], f.said?.filed.at(-1)?.text ?? null, f.text) }]));
 }
 
 const iso = (at: number) => new Date(at).toISOString();
@@ -358,7 +358,7 @@ async function apply(query: Query, info: CorpusInfo, d: SentenceDoc, sentence: S
       versions: out.versions.map((v) => ({
         text: v.text, authors: v.authors, uri: v.uri, createdAt: iso(v.at), status: v.status, score: v.score,
         agreements: v.agreements, from: from(v.base), outdated: outdated(v.base),
-        ...(v.replaces !== null && { replaces: v.replaces }), ...(v.sameAs.length && { sameAs: v.sameAs }),
+        ...(v.replaces !== null && { replaces: v.replaces }),
       })),
       history: out.history.map((h) => ({ ...h, at: iso(h.at) })),
       refused: Object.fromEntries([...out.refused].map(([uri, reason]) => [contributionKey(uri), reason])),
@@ -367,8 +367,9 @@ async function apply(query: Query, info: CorpusInfo, d: SentenceDoc, sentence: S
     await query(aql`REPLACE ${d._key} WITH ${doc} IN sentenceVersions`);
   }
   if (before !== keptKey) return before === null ? "first" : "changed";
-  // The same text, but what it means the same as may be others now.
-  const meant = (versions: Parameters<typeof sameTexts>[0]) => JSON.stringify(kept ? [...sameTexts(versions, kept.text)].sort() : []);
+  // The same text, but there may be other versions of it now.
+  const filed = d.filed.at(-1)?.text ?? null;
+  const meant = (versions: Parameters<typeof sameTexts>[0]) => JSON.stringify(kept ? [...sameTexts(versions, filed, kept.text)].sort() : []);
   return meant(d.versions) === meant(untouched ? [] : out.versions) ? "same" : "changed";
 }
 
@@ -405,10 +406,10 @@ export async function openEdition(query: Query, corpus: string, language: string
 }
 
 /**
- * The text of these sentences changed in `language`. What was translated from it is to verify again:
- * still shown, still a hint, linked to the new text as made from an earlier one. When the text it was
- * made from comes back, or one that means the same, so does its state. Lines of the files only: those people wrote on are worked
- * out again from their records.
+ * The text of these sentences changed in `language`. What was translated from another version of it is linked to the text shown
+ * now, and keeps its state. What was translated from a text that is no version of it any more is to verify again: still shown,
+ * still a hint. When that text comes back, so does its state. Lines of the files only: those people wrote on are worked out
+ * again from their records.
  */
 async function carryOver(query: Query, corpus: string, language: string, addresses: number[]): Promise<void> {
   const list = addresses.map(String);

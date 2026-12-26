@@ -25,7 +25,7 @@ Un compte peut avoir {{COURSE.unpublished}} cours non publiés à la fois, et {{
 Connectez-vous avec le compte propriétaire de l’extension, ouvrez sa page dans [Extensions](/plugins) et choisissez **Modifier le cours**.
 Personne d’autre n’a ce bouton, et Leksis vérifie votre compte à chaque demande.
 
-- **Le cours** : son titre, sa description, ses langues, son rythme et l’ordre des leçons. Le titre est aussi le nom de l’extension. Vous
+- **Le cours** : son titre, sa description, ses langues, son rythme, le nombre de ses premières leçons gratuites et l’ordre des leçons. Le titre est aussi le nom de l’extension. Vous
   pouvez ajouter une leçon ou en retirer une. Tant que vous n’avez pas publié, ajouter une leçon avec le même nom court fait revenir celle que
   vous avez retirée.
 - **Chapitres** : des titres au-dessus de groupes de leçons, comme les semaines d’un cours. **+ Chapitre**, à côté d’une leçon, en

@@ -16,7 +16,7 @@ without an account, can then see:
 - your place in the [leaderboards](/leaderboards);
 - the sentences you translate, your votes for and against, your comments, and what you add to the dictionary.
 
-The [activity page](/activity) counts everybody together, without any name: accounts on one side, browsers without an account on the other. Under five it gives no figure.
+The [activity page](/activity) counts everybody together, without any name: what accounts do and, without an account, only the number of sessions and their languages. Under five it gives no figure.
 
 Most of this is kept as records on the server of your account, where any other app can read it too.
 

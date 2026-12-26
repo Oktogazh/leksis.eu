@@ -82,8 +82,8 @@ beforeEach(() => {
   counted = {
     to: DAY, since: "2026-12-21",
     week: {
-      from: "2026-12-18", people: 1234, before: "few", browsers: 17, newcomers: "few", exercises: 5678, sentences: 12, votes: 0,
-      languages: [{ language: "br", people: 1230 }, { language: "ar", people: "few" }, { language: "cy", people: "few" }, { language: "gv", people: 0 }],
+      from: "2026-12-18", people: 1234, before: "few", sessions: { number: 17, languages: ["cy", "gv"] }, newcomers: "few", exercises: 5678, sentences: 12, votes: 0,
+      languages: [{ language: "br", people: 1230 }, { language: "ar", people: "few" }, { language: "cy", people: "few" }],
       events: [{ kind: "language", day: DAY, language: "cy" }, { kind: "course", day: DAY, key: "br-course", title: "Kentel", version: "1.0.2" }, { kind: "language", day: DAY, language: "ar" }],
     },
     growth: {
@@ -131,14 +131,14 @@ for (const language of LANGUAGES) {
     const figures = Object.fromEntries([...main().querySelectorAll("dl > div")].map((x) => [x.querySelector("dt")!.textContent, [...x.querySelectorAll("dd")].map((d) => d.textContent)]));
     assert.deepEqual(figures, {
       [say(language, "activity.people")]: [number(1234), say(language, "activity.before", { number: few })],
-      [say(language, "activity.browsers")]: ["17"],
-      [say(language, "activity.newcomers")]: [few], [say(language, "activity.languages")]: ["4"], [say(language, "activity.exercises")]: [number(5678)],
+      [say(language, "activity.newcomers")]: [few], [say(language, "activity.languages")]: ["3"], [say(language, "activity.exercises")]: [number(5678)],
       [say(language, "activity.sentences")]: ["12"], [say(language, "activity.votes")]: ["0"],
     });
     const languages = part(say(language, "activity.byLanguage"));
     assert.deepEqual([...languages.querySelectorAll("li")].map((li) => li.textContent), [`Brezhoneg${number(1230)}`]);
     assert.match(languages.querySelector("p")!.textContent!, /العربية, Cymraeg$/);
-    assert.equal(languages.querySelectorAll("p")[1]!.textContent, `${say(language, "activity.browsersOnly")} Gaelg`);
+    const without = part(say(language, "activity.without")).textContent!;
+    assert.ok(without.includes(`${say(language, "activity.sessions")} 17`) && without.includes(`${say(language, "activity.sessionLanguages")} Cymraeg, Gaelg`), without);
     const happened = [...part(say(language, "activity.happened")).querySelectorAll("li")];
     assert.equal(happened.length, 2, "the languages of a day are one line");
     assert.equal(happened[1]!.querySelector("a")!.getAttribute("href"), "/plugins/br-course");
@@ -161,6 +161,7 @@ for (const language of LANGUAGES) {
     down = false;
     counted = { to: DAY, since: "2026-12-21", week: { from: DAY, people: 0, before: null, newcomers: 0, exercises: 0, sentences: 0, votes: 0, languages: [], events: [] }, growth: { months: [], back: [], alsoTranslate: null, big: [] } };
     await click(button(say(language, "learn.retry")));
+    assert.ok(!main().textContent!.includes(say(language, "activity.without")), "an API from before the sessions");
     assert.ok(main().textContent!.includes(say(language, "activity.nothing")) && main().textContent!.includes(say(language, "activity.noneYet")));
     assert.equal(doc().querySelector("footer a[href='/activity']")!.textContent, say(language, "nav.activity"));
   });

@@ -17,7 +17,7 @@ passe. Tout le monde, même sans compte, peut alors voir :
 - votre place dans les [classements](/leaderboards) ;
 - les phrases que vous traduisez, vos votes pour et contre, vos commentaires, et ce que vous ajoutez au dictionnaire.
 
-La [page Activité](/activity) compte tout le monde ensemble, sans aucun nom : les comptes d’un côté, les navigateurs sans compte de l’autre. En dessous de cinq,
+La [page Activité](/activity) compte tout le monde ensemble, sans aucun nom : ce que font les comptes et, sans compte, seulement le nombre de sessions et leurs langues. En dessous de cinq,
 elle ne donne pas de chiffre.
 
 L’essentiel est gardé sous forme de fiches sur le serveur de votre compte, où toute autre application peut aussi le lire.

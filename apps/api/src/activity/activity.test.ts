@@ -27,13 +27,17 @@ test("fewer than five people are never counted out loud, anywhere", () => {
   assert.equal(countActivity([], [], "2027-01-20").week.people, 0);
 });
 
-test("browsers without an account are counted apart, and are nobody elsewhere", () => {
-  const browsers = (n: number, language: string) => crowd(n, language, "2027-01-20", `b-${language}`).map((d) => ({ ...d, browser: true }));
-  const { week, growth } = countActivity([...crowd(6, "br", "2027-01-20"), ...browsers(40, "br"), ...browsers(12, "cy")], [], "2027-01-20");
-  assert.deepEqual([week.people, week.browsers, week.newcomers, week.exercises], [6, 52, 6, 116]);
-  assert.deepEqual(week.languages, [{ language: "br", people: 6 }, { language: "cy", people: 0 }]);
-  assert.deepEqual([growth.months, growth.big, growth.alsoTranslate], [[{ month: "2027-01", people: 6, sentences: 0 }], [], 0]);
-  assert.equal(countActivity(browsers(3, "br"), [], "2027-01-20").week.browsers, "few");
+test("without an account, only the sessions of the week and their languages are told", () => {
+  const browsers = (n: number, language: string, day = "2027-01-20") => crowd(n, language, day, `b-${language}`).map((d) => ({ ...d, browser: true }));
+  const accounts = crowd(6, "br", "2027-01-20");
+  const all = [...accounts, ...browsers(40, "br"), ...browsers(12, "cy"), ...browsers(12, "cy", "2027-01-19"), ...browsers(9, "gv", "2027-01-13")];
+  const { week, growth } = countActivity(all, [], "2027-01-20");
+  assert.deepEqual(week.sessions, { number: 64, languages: ["br", "cy"] }, "a browser is a session each day; the week before is not told");
+  const alone = countActivity(accounts, [], "2027-01-20");
+  assert.deepEqual([{ ...week, sessions: null }, growth], [{ ...alone.week, sessions: null }, alone.growth], "nothing else moves");
+  assert.deepEqual(alone.week.sessions, { number: 0, languages: [] });
+  assert.deepEqual(countActivity([...browsers(3, "br"), { who: "b-br0", browser: true, day: "2027-01-20", language: "cy", exercises: 1 }], [], "2027-01-20").week.sessions, { number: "few", languages: ["br", "cy"] });
+  assert.deepEqual(countActivity([{ who: "x", browser: true, day: "2027-01-20", language: "br", exercises: 0 }], [], "2027-01-20").week.sessions, { number: 0, languages: [] }, "opened, not done");
 });
 
 test("the week is the seven days up to the last whole one, and the one before is told once it was all known", () => {
@@ -83,6 +87,7 @@ test("from the logs to the page", { skip: !process.env.ACTIVITY_TEST_DB }, async
   // Five accounts, the first with two browsers, and one browser without an account.
   await db.collection("learners").saveAll([...[1, 2, 3, 4, 5].map((i) => ({ _key: `l${i}`, secretHash: `h${i}`, did: did(i) })), { _key: "l1b", secretHash: "h1b", did: did(1) }, { _key: "nobody", secretHash: "hn", did: null }]);
   await db.collection("attempts").saveAll([
+    { learner: "nobody", language: "kw", verdict: "almost", receivedAt: at },
     ...["l1", "l1b", "l2", "l3", "l4", "nobody"].map((learner) => ({ learner, language: "br", verdict: "correct", receivedAt: at })),
     { learner: "l5", language: "br", verdict: "wrong", receivedAt: "2027-01-21T00:00:00.000Z" },
     { learner: "l5", language: "cy", verdict: "retry", receivedAt: at },
@@ -103,7 +108,7 @@ test("from the logs to the page", { skip: !process.env.ACTIVITY_TEST_DB }, async
   assert.equal(await countWhenDue(db, NOW), false, "once a day");
   const body = (await (await app.request("/")).json()) as ActivityResponse;
   assert.equal(body.to, "2027-01-20");
-  assert.deepEqual([body.week.people, body.week.browsers, body.week.exercises, body.week.sentences, body.week.votes], ["few", "few", 6, 1, 1], "two browsers of an account are one person; a corrected sentence is not a new one");
+  assert.deepEqual([body.week.people, body.week.sessions, body.week.exercises, body.week.sentences, body.week.votes], ["few", { number: "few", languages: ["br"] }, 5, 1, 1], "two browsers of an account are one person; a corrected sentence is not a new one");
   assert.deepEqual(body.week.languages, [{ language: "br", people: "few" }, { language: "gv", people: "few" }]);
   assert.deepEqual(body.week.events.filter((e) => e.kind !== "language"), [{ kind: "plugin", day: "2027-01-20", key: "p", title: "Open" }, { kind: "course", day: "2027-01-20", key: "p", title: "Open", version: "1.0.2" }]);
   assert.doesNotMatch(JSON.stringify(body), /did:|nobody|Secret|l1/);

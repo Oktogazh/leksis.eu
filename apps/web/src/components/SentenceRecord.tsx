@@ -44,7 +44,6 @@ export function SentenceHistory({ details }: { details: SentenceResponse }) {
     return (
       <p className="mt-0.5 break-words text-xs text-content-muted">
         {t("choosing.writtenFrom")} <q lang={details.language} dir={textDirection(details.language)}>{v.replaces}</q>
-        {v.sameAs?.includes(v.replaces) && <> · {t("choosing.sameAs")}</>}
       </p>
     );
   };

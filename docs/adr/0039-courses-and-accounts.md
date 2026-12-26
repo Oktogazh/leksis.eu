@@ -1,8 +1,8 @@
-# ADR-0039 — Seven free lessons, and learners who are accounts
+# ADR-0039 — Free lessons, and learners who are accounts
 
 - **Status:** **Accepted** on 2026-12-26.
 - **Date:** 2026-12-26
-- **Deciders:** Alan Kersaudy (`docs/plan/next-run.md`, sections 8 and 9). What is marked *default* was chosen in the build.
+- **Deciders:** Alan Kersaudy (`docs/plan/next-run.md`, sections 8 and 9, and his answers of the same day). What is marked *default* was chosen in the build.
 - **Amends:** ADR-0023 (every lesson is open to everybody); ADR-0031 §9 to §11 and ADR-0032 §1 (learners with a number); ADR-0035 §2 (who is a person).
 
 ## Context
@@ -12,22 +12,21 @@ others will have to be bought: that rule has to be the server's, not the page's.
 
 ## Decision
 
-1. **The first 7 lessons of a course are open to everybody** (`FREE_LESSONS`). A course of 7 or fewer is open whole. The number is the same for
-   all, served as `freeLessons`, and the file format and the editor do not have it yet (*default*).
+1. **The first lessons of a course are open to everybody, and its author says how many**: `freeLessons` in the editor and in the file format, from 0
+   to all of them. Left out, it is 7 (`DEFAULT_FREE_LESSONS`, *default*). It is published with the course, as its other fields are.
 2. **The others take an account that added the course.** The server gives neither their text nor the address of their recording otherwise: 403, with why
    (`account` or `add`) and what the page still shows: title, length, neighbours. Having an account is not enough (*default*): one tap adds the course.
    The course's owner opens everything.
-3. **Adding a course takes an account.** One added earlier without an account stays, with its progress, and joins the account at the first login.
+3. **Adding a course takes an account.** What had been added without one is taken off by `db:init` (Alan, 26 December 2026): one person's browsers, counted as
+   several learners. The progress in the lessons stays in the browser's session, and joins the account at a login.
 4. **`apps/api/src/courses/access.ts` is the one place that decides.** A payment will add a condition there.
 5. **An account is known by the token its server signs** (`getLesson`, ADR-0025), and the course as added by any browser linked to that account.
 6. **A learner is an account.** The list, its total and "this week" count accounts only, each with its name and its exact level. Numbers and rounding are gone.
-   A session without an account that had added a course stays, with its level and progress, and is counted once its learner logs in.
+   An account not in use now is left out until it is back.
 7. **There is no choice to hide one's name from the owner of a course.** The message before adding says that they see it, and removing the course takes it away.
-   Somebody who had hidden it, or had never agreed to show it (links of before ADR-0032), is counted without a line until they add the course again:
-   `learners.nameHidden`, and `courses.<plugin>.nameShown`. An account not in use now is counted the same way (*default*).
-8. **The numbers are erased**: the documents of `courseLearnerNumbers`, by `db:init`, and nothing else (Alan, 26 December 2026).
-9. **The activity page counts accounts**, and browsers without an account apart, as one figure of the week. All the rest, by language, by month, who comes back, is
-   about accounts (*default*). A language active only without an account is listed as such. Exercises, sentences and votes are still those of everybody.
+8. **The numbers are erased**: the documents of `courseLearnerNumbers`, by `db:init` (Alan, 26 December 2026).
+9. **The activity page counts accounts.** Of what is done without one it says two things only: the number of sessions of the week, and their languages. A session
+   is one browser on one day with at least one exercise done (*default*); an exercise only opened, or left after a first try, is none. No other figure of the page has them.
 
 ## Known limits
 

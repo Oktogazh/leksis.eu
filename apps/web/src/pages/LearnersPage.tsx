@@ -64,9 +64,8 @@ export function LearnersPage({ plugin }: { plugin: string }) {
           {view.learners.length > shown ? (
             <button type="button" onClick={() => setShown((n) => n + PAGE)} className={`mt-3 ${SECONDARY}`}>{t("learners.more")}</button>
           ) : (
-            view.total - (view.unnamed ?? 0) > view.learners.length && <p className="mt-3 text-sm text-content-muted">{t("learners.latest", { n: number(view.learners.length) })}</p>
+            view.total > view.learners.length && <p className="mt-3 text-sm text-content-muted">{t("learners.latest", { n: number(view.learners.length) })}</p>
           )}
-          {view.unnamed > 0 && <p className="mt-3 text-sm text-content-muted">{t("learners.unnamed", { count: view.unnamed })}</p>}
           <p className="mt-4 text-sm text-content-muted">{t("learners.about")}</p>
         </>
       )}

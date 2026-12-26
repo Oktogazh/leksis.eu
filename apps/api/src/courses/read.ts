@@ -1,11 +1,11 @@
 // What readers see of a course: the published state only. `courseDrafts` is never read here.
 
 import { aql, type Database } from "arangojs";
-import { FREE_LESSONS, type ClosedLesson, type CourseView, type LessonContent, type LessonDoc, type LessonPractice, type LessonSummary, type LessonView } from "@leksis/types";
+import { freeLessonsOf, type ClosedLesson, type CourseView, type LessonContent, type LessonDoc, type LessonPractice, type LessonSummary, type LessonView } from "@leksis/types";
 import { lessonAccess } from "./access";
 
 interface Published {
-  course: Omit<CourseView, "lessons">;
+  course: Omit<CourseView, "lessons" | "freeLessons"> & { freeLessons: number };
   lessons: LessonSummary[];
   /** The `lessons` key of each, in the same order. */
   keys: string[];
@@ -23,14 +23,14 @@ async function published(db: Database, plugin: string): Promise<Published | null
         RETURN { key: l._key, id: l.lesson, title: l.title, duration: l.media.duration, sentences: LENGTH(l.practice.addresses || []) + LENGTH(l.sentences || []) })
     RETURN {
       course: { plugin: p._key, title: c.title, pluginTitle: p.title, description: c.description, teaches: c.teaches,
-        textLanguages: c.textLanguages, rhythm: c.rhythm, chapters: c.chapters, version: c.version, revision: c.revision },
+        textLanguages: c.textLanguages, rhythm: c.rhythm, freeLessons: c.freeLessons, chapters: c.chapters, version: c.version, revision: c.revision },
       lessons: (FOR l IN found RETURN UNSET(l, "key")),
       keys: found[*].key,
       private: p.visibility == "private",
       owner: p.ownerDID
     }`);
   const p = (await cursor.next()) as Published | undefined;
-  return p ? { ...p, course: { ...p.course, freeLessons: FREE_LESSONS } } : null;
+  return p ? { ...p, course: { ...p.course, freeLessons: freeLessonsOf(p.course) } } : null;
 }
 
 export async function getCourse(db: Database, plugin: string): Promise<CourseView | null> {
@@ -59,7 +59,7 @@ export async function getLesson(db: Database, plugin: string, lesson: string, ac
   const p = await published(db, plugin);
   const i = p ? p.lessons.findIndex((l) => l.id === lesson) : -1;
   if (!p || i < 0) return null;
-  const access = await lessonAccess(db, { plugin, private: p.private, owner: p.owner }, i, account);
+  const access = await lessonAccess(db, { plugin, private: p.private, owner: p.owner, freeLessons: p.course.freeLessons }, i, account);
   if (access === "private") return access;
   if (access !== "open") {
     const { text: _t, media: _m, practice: _p, sentences: _s, ...shown } = lessonView({ ...p.course, lessons: p.lessons }, i, { title: p.lessons[i]!.title, text: {} });

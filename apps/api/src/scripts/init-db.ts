@@ -23,7 +23,7 @@ import { syncLocalLanguages } from "../firehose/local-languages";
 import { settleCorpus } from "../contributions/settle";
 import { ensureCorpusCollections } from "../corpus/schema";
 import { ensureCourseCollections } from "../courses/schema";
-import { ensureLearningCollections, eraseLearnerNumbers } from "../learning/schema";
+import { ensureLearningCollections, eraseLearnerNumbers, removeCoursesWithoutAccount } from "../learning/schema";
 import { logError } from "../log";
 
 const url = process.env.ARANGO_URL ?? "http://127.0.0.1:8529";
@@ -123,6 +123,8 @@ async function main() {
   await ensureLearningCollections(db, (m) => console.log(m));
   const numbers = await eraseLearnerNumbers(db);
   if (numbers) console.log(`erased the learners' numbers of ${numbers} courses`);
+  const browsers = await removeCoursesWithoutAccount(db);
+  if (browsers) console.log(`removed the courses that ${browsers} browsers had added without an account`);
 
   // What people wrote is worked out again from their records, so a change of the rules needs no migration.
   for (const corpus of await db.query(aql`FOR c IN corpora RETURN c._key`).then((c) => c.all())) {

@@ -9,7 +9,7 @@ import { countActivity, dayOf, shiftDay, type Did } from "./count";
 export const ACTIVITY_COLLECTION = "activity";
 const KEY = "latest";
 /** Raised when what is counted changes: the next look counts again. */
-const VERSION = 2;
+const VERSION = 3;
 const LOOK_MS = 10 * 60_000;
 
 export async function ensureActivityCollection(db: Database): Promise<void> {

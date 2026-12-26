@@ -48,3 +48,12 @@ Breton's; server files; any other deletion.
   write the CHANGELOG section and the version, the tag. The `web` server was asked for again at 4:45 and refused.
 - Full checks: web 619 pass, API 197 pass, the eight database suites pass, types and lint, and `docker compose build api web` builds.
 - The shared board: pages "How Leksis works" and "State and roadmap" corrected, one line in the log.
+
+## 26 December, with Alan
+
+- His answers changed four of the defaults above: the number of free lessons is the author's; no hidden names, and courses added without an account are taken off
+  (`removeCoursesWithoutAccount`, tried on a copy of the local database: 15 browsers); without an account the activity page tells sessions and languages only; no
+  "The meaning is the same". The built-in keyboards are gone, Breton's too.
+- Screens seen with the stand-in accounts on that copy, computer and 375 px, English and French: activity, the course editor, versions, learners, the course and a closed lesson
+  logged out, Play in Breton, rewriting an original, a new keyboard.
+- Asked for next: a corpus editor in Teach (see the sentences, remove some); there is no screen to add a plugin from files, only the import commands.

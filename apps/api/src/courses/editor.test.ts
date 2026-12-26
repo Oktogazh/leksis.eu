@@ -108,6 +108,18 @@ test("what changed from one version to the next", () => {
   assert.deepEqual(versionChanges(before, rev([["2", "b"], ["1", "a"], ["3", "c"]], { title: { en: "x" }, rhythm: null })), { ...none, moved: true, fields: ["title", "rhythm"] });
 });
 
+test("free lessons: in the draft, the preview, the versions and the files; left out, the course does not say", () => {
+  const s = stateOf(course);
+  assert.equal("freeLessons" in currentFields(s), false);
+  assert.equal(previewCourse(assembleCourse(s), 1, "").freeLessons, 7);
+  const { lessons, ...fields } = currentFields(s);
+  const drafted = (freeLessons: unknown) => assembleCourse({ ...s, drafts: [{ ...draft, _key: "lxc-learning", kind: "course" as const, course: { ...fields, freeLessons } as typeof fields, lessons }] });
+  assert.deepEqual([drafted(0).freeLessons, previewCourse(drafted(0), 1, "").freeLessons, (JSON.parse(courseDirectory(drafted(3))["course.json"]!) as CourseContent).freeLessons], [0, 0, 3]);
+  assert.deepEqual(versionChanges(s.course!, { ...s.course!, freeLessons: 3 }).fields, ["freeLessons"]);
+  for (const wrong of [-1, 1.5, 1001, "3", null]) assert.notDeepEqual(draftFieldsIssues({ ...fields, lessons, freeLessons: wrong }), [], String(wrong));
+  assert.deepEqual(draftFieldsIssues({ ...fields, lessons, freeLessons: 1000 }), []);
+});
+
 test("chapters: in the draft, the preview and the versions; an older version's reviewEvery is read and left out", () => {
   const s = stateOf(course);
   assert.deepEqual(currentFields(s).chapters, course.chapters);
@@ -655,7 +667,7 @@ test("the routes: owner only, conflicts, publication, imports kept off", { skip:
     await publish();
   });
 
-  await t.test("free lessons: the first seven for everybody, the others for the owner and accounts that added the course", async () => {
+  await t.test("free lessons: the number their author sets, seven otherwise, for everybody, the others for the owner and accounts that added the course", async () => {
     const lessons = Array.from({ length: 9 }, (_, i) => ({ ...course.lessons[0]!, id: `${i + 1}`, title: { en: `L${i + 1}` }, text: { en: "SECRET text" }, practice: undefined, sentences: undefined }));
     assert.equal((await publishCourse(db, { ...course, plugin: "qtr-long", chapters: undefined, lessons } as CourseContent, { by: OWNER, source: "app", now })).status, "published");
     const learn = learnRoutes(db, { unlimited: true, accounts });
@@ -675,9 +687,7 @@ test("the routes: owner only, conflicts, publication, imports kept off", { skip:
     const put = (path: string, body: unknown) => learn.request(path, { method: "PUT", headers: { "x-learner-session": secret, "content-type": "application/json", "x-forwarded-for": "t" }, body: JSON.stringify(body) });
     const added = await put("/me/courses/qtr-long", { added: true });
     assert.deepEqual([added.status, await added.json()], [403, { error: "adding a course takes an account" }]);
-    // Added before the rule: it stays, may be said again, and opens nothing without the account.
-    await db.query(aql`FOR l IN learners FILTER l.courses["qtr-long"] == null AND l.did == null SORT l.createdAt DESC LIMIT 1 UPDATE l WITH { courses: { "qtr-long": { addedAt: ${now}, lastLesson: null, lastOpenedAt: null, lessons: {} } } } IN learners`);
-    assert.equal((await put("/me/courses/qtr-long", { added: true })).status, 200);
+    await db.query(aql`FOR l IN learners FILTER l.did == null SORT l.createdAt DESC LIMIT 1 UPDATE l WITH { courses: { "qtr-long": { addedAt: ${now}, lastLesson: null, lastOpenedAt: null, lessons: {} } } } IN learners`);
     assert.equal((await put("/me/courses/qtr-long/lessons/8", { finished: true })).status, 200, "what was heard before still counts");
     assert.equal((await read(STRANGER, 8)).status, 403);
     await db.query(aql`FOR l IN learners FILTER l.courses["qtr-long"] != null UPDATE l WITH { did: ${STRANGER} } IN learners`);
@@ -686,6 +696,13 @@ test("the routes: owner only, conflicts, publication, imports kept off", { skip:
     assert.equal((await put("/me/courses/qtr-long", { added: false })).status, 200);
     assert.equal((await read(STRANGER, 8)).status, 403, "removed, it closes again");
     assert.equal((await put("/me/courses/qtr-long", { added: true })).status, 200, "with an account");
+    // The author's own number: 0 closes them all, and one above the number of lessons opens them all.
+    for (const [freeLessons, open, closed] of [[2, [1, 2], [3, 9]], [0, [], [1]], [9, [1, 9], []], [50, [9], []]] as const) {
+      assert.equal((await publishCourse(db, { ...course, plugin: "qtr-long", version: `2.${freeLessons}.0`, chapters: undefined, freeLessons, lessons } as CourseContent, { by: OWNER, source: "app", now })).status, "published");
+      assert.equal(((await call(null, M.getLesson, "GET", "/courses/qtr-long")).body as { freeLessons: number }).freeLessons, freeLessons);
+      for (const id of open) assert.equal((await read(null, id)).status, 200, `${freeLessons}: ${id}`);
+      for (const id of closed) assert.equal((await read(null, id)).status, 403, `${freeLessons}: ${id}`);
+    }
     await db.query(aql`FOR l IN learners FILTER l.courses["qtr-long"] != null REMOVE l IN learners`);
   });
 

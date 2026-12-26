@@ -152,6 +152,7 @@ jamais ignoré.
 | `title` | non | Le titre dans chaque langue des textes. Sans lui, c’est le titre de l’extension qui s’affiche. Obligatoire si vous n’avez pas de phrases, car l’extension prend alors le titre du cours. |
 | `description` | non | Ce qu’est le cours, affiché sur sa page. Donnez le nom d’un fichier Markdown pour chaque langue des textes. |
 | `rhythm` | non | À quelle fréquence une leçon est conseillée : voir [Le rythme](#rhythm). |
+| `freeLessons` | non | Combien des premières leçons sont ouvertes à tous : voir [Qui peut ouvrir les leçons](#who-can-open-the-lessons). |
 | `chapters` | non | Des titres au-dessus de groupes de leçons : voir [Les chapitres](#chapters). |
 | `lessons` | oui | De 1 à {{COURSE.lessons}} leçons. Leur ordre dans la liste est celui du cours. |
 
@@ -232,9 +233,13 @@ le contient est refusé.
 
 ## Qui peut ouvrir les leçons
 
-Les {{COURSE.free}} premières leçons de chaque cours sont ouvertes à tous. Les autres s’ouvrent pour qui a un compte et a ajouté le cours. Elles
-ne coûtent rien. La liste les montre toutes, avec un cadenas sur celles qui sont fermées. Le nombre est le même pour tous les cours pour
-l’instant.
+```json
+"freeLessons": 3
+```
+
+Les premières leçons d’un cours sont ouvertes à tous, et vous choisissez combien : un nombre entier, 0 pour aucune. Sans `freeLessons`, il y en a
+{{COURSE.free}}. Les autres s’ouvrent pour qui a un compte et a ajouté le cours. Elles
+ne coûtent rien. La liste les montre toutes, avec un cadenas sur celles qui sont fermées.
 
 Les enregistrements restent des fichiers publics : qui connaît l’adresse de l’un d’eux peut l’écouter.
 

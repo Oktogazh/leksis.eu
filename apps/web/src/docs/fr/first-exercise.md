@@ -22,7 +22,7 @@ un cours ; celle des pages ; celles que vous dites connaître ; celles de 
 ## Le clavier
 
 - Sur un téléphone, touchez la phrase pour ouvrir votre propre clavier.
-- Pour certaines langues, Leksis a aussi un clavier. Sur un ordinateur il s’affiche tout de suite ; sur un téléphone, quand vous le demandez.
+- Certaines langues ont aussi un clavier ici, écrit par ceux qui les parlent. Sur un ordinateur il s’affiche tout de suite ; sur un téléphone, quand vous le demandez.
   Toute personne qui a un compte peut en [écrire un](/docs/keyboards) pour une langue qui n’en a pas.
 - Si vous tapez dans un autre alphabet que celui de la phrase, la page dit comment changer de clavier.
 

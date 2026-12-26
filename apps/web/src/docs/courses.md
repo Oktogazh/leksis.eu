@@ -1,7 +1,7 @@
 # Learning with a course
 
 A **course** is a series of lessons written by a teacher: a text to read, often a recording to hear,
-and sentences to practise. The first {{COURSE.free}} lessons of each are open to everyone; the rest, and
+and sentences to practise. The first lessons of each are open to everyone; the rest, and
 following the course from [Learn](/learn), take a free account. Courses are listed first in
 [Plugins](/plugins).
 
@@ -30,13 +30,12 @@ As long as a course is on your Learn page, the account that owns it, and nobody 
 reached, the day you last opened a lesson or did an exercise in its language, and your level in that language, unless you hid the
 language [on a device linked to your account](/docs/account#a-language-you-hide).
 
-The line has **the name of your account**. If you would rather not be seen there, remove the course: you leave the list. A course you added
-without an account, when that was possible, puts you on no list until you log in.
+The line has **the name of your account**. If you would rather not be seen there, remove the course: you leave the list.
 
 ### Any order, any pace
 
-The first {{COURSE.free}} lessons are open to everyone. The others open once you are logged in and have added the course: they cost
-nothing, and a lock marks them until then. A course of {{COURSE.free}} lessons or fewer is open whole.
+The first lessons are open to everyone: {{COURSE.free}} of them, unless the teacher chose another number. The others open once you are logged in and have added the course: they cost
+nothing, and a lock marks them until then.
 
 Take the lessons in any order, as many a day as you like. When a course has several
 chapters, **Go to** above its lessons takes you to one of them.

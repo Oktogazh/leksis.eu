@@ -85,17 +85,15 @@ export async function saveLearnerCourse(db: Database, { _key: learner, did }: Pi
   const gate = added === true ? await courseGate(db, plugin) : null;
   if (added === true && !gate) throw new LearnError(404, "course not found");
   const at = new Date().toISOString();
+  const refused = gate && addRefusal(gate, { account: !!did });
+  if (refused) throw new LearnError(403, refused);
   return updateCourse(db, learner, plugin, (course) => {
-    const refused = gate && addRefusal(gate, { account: !!did, added: !!course?.addedAt });
-    if (refused) throw new LearnError(403, refused);
     if (!course && added !== true) throw new LearnError(404, "course not added");
     return {
       lastLesson: course?.lastLesson ?? null,
       lastOpenedAt: course?.lastOpenedAt ?? null,
       lessons: {},
       ...(added === undefined || added === !!course?.addedAt ? {} : { addedAt: added ? at : null, changedAt: at }),
-      // The message before adding says that the owner sees the name.
-      ...(added && did ? { nameShown: true } : {}),
       ...(dismissedOn === undefined ? {} : { dismissedOn }),
     };
   });

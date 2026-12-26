@@ -91,6 +91,7 @@ const mask = {
 const PLAYABLE = ["uk", "bs", "fr", "bo", "br", "qtq", "bn"];
 let played: Record<string, unknown> = {};
 const BRETON = { language: "br", text: SENTENCE, mask };
+const KEYBOARDS = "did:plc:keyboards";
 const UKRAINIAN = { language: "uk", text: "Я люблю тебе.", mask: { ...mask, id: "word-part:4-7", start: 4, end: 7, answers: ["юбл"] } };
 const ARABIC = { language: "ar", text: "هذا كتاب جديد.", mask: { ...mask, id: "word-part:5-7", start: 5, end: 7, answers: ["تا"] } };
 const JAPANESE = { language: "ja", text: "本を読む。", mask: { ...mask, id: "letter:2-3", kind: "letter", start: 2, end: 3, answers: ["読"] } };
@@ -172,6 +173,16 @@ before(async () => {
   const globals = { window: w, document: w.document, navigator: w.navigator, localStorage: w.localStorage, sessionStorage: w.sessionStorage, PopStateEvent: w.PopStateEvent, requestAnimationFrame: w.requestAnimationFrame.bind(w), IS_REACT_ACT_ENVIRONMENT: true };
   for (const [k, value] of Object.entries(globals)) Object.defineProperty(globalThis, k, { value, configurable: true });
   globalThis.fetch = (async (url: string, init?: RequestInit) => {
+    // The keyboards of two languages, on their records.
+    const record = /\/languages\/(be|uk)\/currentRecord/.exec(String(url));
+    const said = (x: unknown) => new Response(JSON.stringify(x), { status: 200, headers: { "content-type": "application/json" } });
+    if (record) return said({ tag: record[1], recordURI: `at://${KEYBOARDS}/eu.leksis.language/${record[1]}`, cid: "c", authorDID: KEYBOARDS });
+    if (String(url).startsWith("https://plc.directory/")) return said({ id: KEYBOARDS, service: [{ id: "#atproto_pds", type: "AtprotoPersonalDataServer", serviceEndpoint: "https://pds.test" }] });
+    if (String(url).startsWith("https://pds.test/")) {
+      const tag = new URL(String(url)).searchParams.get("rkey")!;
+      const rows = tag === "be" ? ["а б дз", "в г"] : ["й ц у к е н г ш щ з х ї", "ф і в а п р о л д ж є", "ґ я ч с м и т ь б ю ' -"];
+      return said({ uri: "", cid: "c", value: { $type: "eu.leksis.language", tag, translations: [{ languageID: tag, translation: "x" }], keyboards: [{ rows }], createdAt: "" } });
+    }
     const path = url.replace(/^\/api/, "");
     if (crowded && path === "/learn/attempts") return new Response(JSON.stringify({ error: "exercise is busy, try again" }), { status: 503 });
     if (gone && path === "/learn/attempts") return new Response(JSON.stringify({ error: "mask has failed and is no longer played" }), { status: 409 });
@@ -727,6 +738,7 @@ test("a dead key gives one letter, and Safari's composition ending before its la
 });
 
 test("on a computer our keyboard shows, as chosen; on a touch screen it stays closed", async () => {
+  drawn = UKRAINIAN;
   await open("en");
   assert.ok(ours());
   assert.equal(field().inputMode ?? field().getAttribute("inputmode"), "none");
@@ -735,20 +747,15 @@ test("on a computer our keyboard shows, as chosen; on a touch screen it stays cl
     await open("en");
     assert.equal(ours(), null);
     assert.equal(field().getAttribute("inputmode"), "text");
-    assert.equal(field().lang, "br");
+    assert.equal(field().lang, "uk");
   }
 });
 
-test("the keyboard a language's record declares comes before the built-in one", async () => {
-  const plain = globalThis.fetch;
-  const did = "did:plc:keyboards";
-  globalThis.fetch = (async (url: string, init?: RequestInit) => {
-    const json = (x: unknown) => new Response(JSON.stringify(x), { status: 200, headers: { "content-type": "application/json" } });
-    if (String(url).includes("/languages/be/currentRecord")) return json({ tag: "be", recordURI: `at://${did}/eu.leksis.language/be`, cid: "c", authorDID: did });
-    if (String(url).startsWith("https://plc.directory/")) return json({ id: did, service: [{ id: "#atproto_pds", type: "AtprotoPersonalDataServer", serviceEndpoint: "https://pds.test" }] });
-    if (String(url).startsWith("https://pds.test/")) return json({ uri: "", cid: "c", value: { $type: "eu.leksis.language", tag: "be", translations: [{ languageID: "be", translation: "x" }], keyboards: [{ rows: ["а б дз", "в г"] }], createdAt: "" } });
-    return plain(url, init);
-  }) as typeof fetch;
+test("the keyboard is the one the language's record declares, and there is none otherwise", async () => {
+  // Leksis brought one of its own to Breton.
+  await open("en");
+  assert.equal(ours(), null);
+  assert.ok(text().includes(new Map(corpus("en.jsonl").map((l) => [l.label!, l.text])).get("learn.keyboardNone")!));
   // A language of its own: what was read is kept for the visit.
   drawn = { ...UKRAINIAN, language: "be" };
   await open("en");

@@ -1,7 +1,7 @@
 # Apprendre avec un cours
 
 Un **cours** est une série de leçons écrites par un enseignant : un texte à lire, souvent un
-enregistrement à écouter, et des phrases à pratiquer. Les {{COURSE.free}} premières leçons de
+enregistrement à écouter, et des phrases à pratiquer. Les premières leçons de
 chacun sont ouvertes à tous ; les autres, et le suivi du cours dans [Apprendre](/learn), demandent un compte gratuit. Les cours sont en tête de liste dans [Extensions](/plugins).
 
 ## Ajouter un cours
@@ -29,13 +29,12 @@ Tant qu’un cours est sur votre page Apprendre, le compte à qui il appartient,
 dernière leçon atteinte, le jour où vous avez ouvert une leçon ou fait un exercice dans sa langue pour la dernière fois, et votre niveau
 dans cette langue, sauf si vous l’avez masquée [sur un appareil relié à votre compte](/docs/account#a-language-you-hide).
 
-La ligne porte **le nom de votre compte**. Si vous préférez ne pas y être vu, retirez le cours : vous quittez la liste. Un cours ajouté sans
-compte, quand c’était possible, ne vous met sur aucune liste tant que vous ne vous connectez pas.
+La ligne porte **le nom de votre compte**. Si vous préférez ne pas y être vu, retirez le cours : vous quittez la liste.
 
 ### Dans l’ordre et au rythme voulus
 
-Les {{COURSE.free}} premières leçons sont ouvertes à tous. Les autres s’ouvrent une fois que vous avez un compte et que vous avez ajouté le cours : elles
-ne coûtent rien, et un cadenas les marque jusque-là. Un cours de {{COURSE.free}} leçons ou moins est entièrement ouvert.
+Les premières leçons sont ouvertes à tous : {{COURSE.free}}, sauf si l’enseignant a choisi un autre nombre. Les autres s’ouvrent une fois que vous avez un compte et que vous avez ajouté le cours : elles
+ne coûtent rien, et un cadenas les marque jusque-là.
 
 Suivez les leçons dans l’ordre que vous voulez, autant par jour que
 vous le souhaitez. Quand un cours a plusieurs chapitres, **Aller à**, au-dessus des leçons, vous mène à l’un d’eux.

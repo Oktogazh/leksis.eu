@@ -22,7 +22,7 @@ a course; that of the pages; those you say you know; those of your browser; then
 ## The keyboard
 
 - On a phone, tap the sentence to open your own keyboard.
-- For some languages Leksis has a keyboard too. On a computer it shows at once; on a phone, when you ask for it.
+- Some languages have a keyboard here too, written by those who speak them. On a computer it shows at once; on a phone, when you ask for it.
   Anyone with an account can [write one](/docs/keyboards) for a language that has none.
 - If you type in another alphabet than the sentence's, the page says how to change keyboard.
 

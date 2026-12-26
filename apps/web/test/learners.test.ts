@@ -24,7 +24,6 @@ const PATH = "/plugins/br-course/learners";
 
 let list: CourseLearner[];
 let total: number;
-let unnamed: number;
 let status: number;
 let asked: { verb: string; path: string; word: string | null; session: string | null }[];
 
@@ -33,7 +32,7 @@ function answer(verb: string, path: string): unknown {
   if (path === "/learn/sessions") return { learner: "l1", secret: "s1" };
   if (path === "/learn/me/progress") return { me: me(), progress: NO_PROGRESS };
   if (path.startsWith("/learn/me")) return me();
-  if (path === "/editor/br-course/learners") return { pluginTitle: "Le breton en 3 mois", lessons: 9, today: "2026-12-24", total, week: Math.min(total, 2), unnamed, learners: list } satisfies CourseLearnersResponse;
+  if (path === "/editor/br-course/learners") return { pluginTitle: "Le breton en 3 mois", lessons: 9, today: "2026-12-24", total, week: Math.min(total, 2), learners: list } satisfies CourseLearnersResponse;
   return undefined;
 }
 
@@ -114,7 +113,7 @@ beforeEach(() => {
     { did: CAT, reached: 4, day: "2026-12-23", rating: 980 },
     { did: ANA, reached: 0, day: "2025-12-20", rating: null },
   ];
-  [total, unnamed] = [list.length, 0];
+  total = list.length;
   session(CONNECTED);
 });
 
@@ -174,13 +173,7 @@ for (const language of ["en", "fr"] as const) {
     assert.equal(rows().length, 70);
     assert.ok(!find(say(language, "learners.more")));
     assert.ok(said().includes(say(language, "learners.latest", { n: 70 })));
-    assert.ok(!said().includes(say(language, "learners.unnamed_other", { count: 2 })));
-    [list, total, unnamed] = [list.slice(0, 1), 3, 2];
-    await open(PATH, language);
-    assert.equal(rows().length, 1);
-    assert.ok(said().includes(say(language, "learners.count_other", { count: 3 })) && said().includes(say(language, "learners.unnamed_other", { count: 2 })));
-    assert.ok(!said().includes(say(language, "learners.latest", { n: 1 })), "those without a line are not a list cut short");
-    [list, total, unnamed] = [[], 0, 0];
+    [list, total] = [[], 0];
     await open(PATH, language);
     assert.ok(said().includes(say(language, "learners.none")));
     assert.equal(main().querySelector("li"), null);

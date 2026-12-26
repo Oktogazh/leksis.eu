@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { canonical, COURSE_LIMITS, COURSE_RHYTHM_UNITS, type CourseEditorView, type CourseFields, type CourseRhythmUnit } from "@leksis/types";
+import { canonical, COURSE_LIMITS, COURSE_RHYTHM_UNITS, DEFAULT_FREE_LESSONS, type CourseEditorView, type CourseFields, type CourseRhythmUnit } from "@leksis/types";
 import { useSession } from "../auth/SessionProvider";
 import { LessonList } from "../components/editor/LessonList";
 import { CARD, Confirm, Field, FIELD, LanguageTabs, NotOpened, PRIMARY, QUIET, RemovedList, SaveBar, SECONDARY, TagInput } from "../components/editor/parts";
@@ -109,6 +109,14 @@ function Editor({
   };
 
   const { rhythm } = fields;
+  /** Left empty, the course does not say, and has no such field. */
+  const setFree = (typed: string) => {
+    const { freeLessons: _before, ...rest } = fields;
+    void _before;
+    const digits = typed.replace(/\D/g, "");
+    setPublished("");
+    sync.change({ ...rest, ...(digits ? { freeLessons: Math.min(Number(digits), COURSE_LIMITS.lessons) } : {}) });
+  };
   /** A course without chapters has no such field, rather than an empty one. */
   const setOrder = ({ lessons, chapters }: CourseOrder) => {
     const { chapters: _before, ...rest } = fields;
@@ -267,6 +275,19 @@ function Editor({
                     </option>
                   ))}
                 </select>
+              )}
+            </Field>
+            <Field label={t("editor.freeLessons")} note={t("editor.freeLessonsNote", { n: DEFAULT_FREE_LESSONS })}>
+              {(id, noteId) => (
+                <input
+                  id={id}
+                  aria-describedby={noteId}
+                  inputMode="numeric"
+                  value={fields.freeLessons ?? ""}
+                  placeholder={String(DEFAULT_FREE_LESSONS)}
+                  onChange={(e) => setFree(e.target.value)}
+                  className={FIELD}
+                />
               )}
             </Field>
           </div>

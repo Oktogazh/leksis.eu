@@ -1,7 +1,7 @@
 # ADR-0035 — The activity page: public totals, counted once a night
 
 - **Status:** **Accepted** on 2026-12-25; built.
-- **Amended by ADR-0039:** a person is an account; browsers without one are counted apart (§2).
+- **Amended by ADR-0039:** a person is an account; without one, only sessions and their languages are told (§2).
 - **Date:** 2026-12-25
 - **Deciders:** Alan Kersaudy (`docs/plan/2026-12-25-public-by-default.md`, F). What is marked *default* was chosen in the build.
 - **Uses:** ADR-0030 (what counts as a sentence or a vote), ADR-0032 (public by default).

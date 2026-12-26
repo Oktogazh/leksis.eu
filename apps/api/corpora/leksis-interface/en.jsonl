@@ -1430,7 +1430,7 @@
 {"address":1563,"text":"set aside","state":"to-verify","label":"choosing.status.set-aside"}
 {"address":1564,"text":"replaced","state":"to-verify","label":"choosing.status.superseded"}
 {"address":1565,"text":"Correct the sentence read ({{language}})","state":"to-verify","label":"choosing.correctOriginal"}
-{"address":1566,"text":"This is the original sentence: the other languages are translated from it. If its meaning changes, its translations go back “to verify”.","state":"to-verify","label":"choosing.originalNotice"}
+{"address":1566,"text":"This is the original sentence: the other languages are translated from it. Say it better, with the same meaning: its translations stay as they are.","state":"to-verify","label":"choosing.originalNotice"}
 {"address":1567,"text":"Close","state":"to-verify","label":"choosing.closeDialog"}
 {"address":1572,"text":"Judge them one by one","state":"to-verify","label":"choosing.chooseInTurn"}
 {"address":1573,"text":"Judge them one by one","state":"to-verify","label":"choosing.verifyInTurn"}
@@ -1848,7 +1848,7 @@
 {"address":2028,"text":"On-screen keyboards: {{language}}","state":"to-verify","label":"keyboards.title"}
 {"address":2029,"text":"The keys Play offers to write this language. If there are several keyboards, Play shows the first. Publishing writes a new version of the language's record on your own PDS; the rest of the record is kept.","state":"to-verify","label":"keyboards.intro"}
 {"address":2030,"text":"One line per row, from the top. Put a space between two keys. A key can hold several letters, like c'h. The first key of a line is on the left of the keyboard, in every script. The space, delete and Enter keys are added by themselves.","state":"to-verify","label":"keyboards.keysNote"}
-{"address":2031,"text":"No keyboard here yet. Play uses the one built into Leksis if there is one, or the device's.","state":"to-verify","label":"keyboards.none"}
+{"address":2031,"text":"No keyboard here yet. Until there is one, Play uses the keyboard of the device.","state":"to-verify","label":"keyboards.none"}
 {"address":2032,"text":"Keyboard {{n}}","state":"to-verify","label":"keyboards.number"}
 {"address":2033,"text":"shown in Play","state":"to-verify","label":"keyboards.first"}
 {"address":2034,"text":"Name, in the language itself (optional)","state":"to-verify","label":"keyboards.name"}
@@ -1952,7 +1952,7 @@
 {"address":2134,"text":"Over the last {{number}} days.","state":"to-verify","label":"activity.lastDays"}
 {"address":2135,"text":"None yet.","state":"to-verify","label":"activity.noneYet"}
 {"address":2136,"text":"Sentences written by people, by month","state":"to-verify","label":"activity.sentencesByMonth"}
-{"address":2137,"text":"Active means an exercise, a sentence or a vote. People are counted by their accounts. Browsers without an account are counted apart, since one person may use several. Under {{few}}, the figure is not given, so that nobody can be recognised.","state":"to-verify","label":"activity.who"}
+{"address":2137,"text":"Active means an exercise, a sentence or a vote. People are counted by their accounts. Under {{few}}, the figure is not given, so that nobody can be recognised.","state":"to-verify","label":"activity.who"}
 {"address":2138,"text":"First activity ever:","state":"to-verify","label":"activity.event.language"}
 {"address":2139,"text":"New plugin:","state":"to-verify","label":"activity.event.plugin"}
 {"address":2140,"text":"Course published:","state":"to-verify","label":"activity.event.course"}
@@ -2084,19 +2084,18 @@
 {"address":2266,"text":"The course is on your account, but this browser is not yet known as yours. Try again in a moment.","state":"to-verify","label":"lesson.closedSoon"}
 {"address":2267,"text":"Log in or create an account","state":"to-verify","label":"lesson.logIn"}
 {"address":2268,"text":"Following a course takes an account, on Bluesky or on any other server of the same network. It costs nothing: it keeps your progress on all your devices, and the owner of the course sees who follows it.","state":"to-verify","label":"course.accountToAdd"}
-{"address":2269,"text":"The first {{n}} lessons are open to everyone, the others with a free account. Take them in any order: missing a day costs nothing.","state":"to-verify","label":"course.freeThenAccount"}
-{"address":2270,"text":"The first {{n}} lessons are open now, the others once you add the course. Take them in any order: missing a day costs nothing.","state":"to-verify","label":"course.freeThenAdd"}
+{"address":2269,"text":"Lessons open to everyone: {{n}} of {{all}}. The others open with a free account. Take them in any order: missing a day costs nothing.","state":"to-verify","label":"course.freeThenAccount"}
+{"address":2270,"text":"Lessons open now: {{n}} of {{all}}. The others open once you add the course. Take them in any order: missing a day costs nothing.","state":"to-verify","label":"course.freeThenAdd"}
 {"address":2271,"text":"with an account","state":"to-verify","label":"course.withAccount"}
 {"address":2272,"text":"once the course is added","state":"to-verify","label":"course.onceAdded"}
 {"address":2273,"text":"adding a course takes an account","state":"to-verify","label":"serverErrors.known.accountToAdd"}
-{"address":2274,"text":"{{count}} more is counted without a name: they had hidden it, or their account is not in use now.","state":"to-verify","label":"learners.unnamed_one"}
-{"address":2275,"text":"{{count}} more are counted without a name: they had hidden it, or their account is not in use now.","state":"to-verify","label":"learners.unnamed_other"}
-{"address":2276,"text":"Browsers without an account","state":"to-verify","label":"activity.browsers"}
-{"address":2277,"text":"Without an account only:","state":"to-verify","label":"activity.browsersOnly"}
-{"address":2278,"text":"{{count}} more are counted without a name: they had hidden it, or their account is not in use now.","state":"to-verify","label":"learners.unnamed_zero","tags":["plural:zero"]}
-{"address":2279,"text":"{{count}} more are counted without a name: they had hidden it, or their account is not in use now.","state":"to-verify","label":"learners.unnamed_two","tags":["plural:two"]}
-{"address":2280,"text":"{{count}} more are counted without a name: they had hidden it, or their account is not in use now.","state":"to-verify","label":"learners.unnamed_few","tags":["plural:few"]}
-{"address":2281,"text":"{{count}} more are counted without a name: they had hidden it, or their account is not in use now.","state":"to-verify","label":"learners.unnamed_many","tags":["plural:many"]}
-{"address":2282,"text":"The meaning is the same: its translations stay as they are.","state":"to-verify","label":"choosing.sameMeaning"}
-{"address":2283,"text":"same meaning","state":"to-verify","label":"choosing.sameAs"}
 {"address":2284,"text":"Written from:","state":"to-verify","label":"choosing.writtenFrom"}
+{"address":2285,"text":"free lessons","state":"to-verify","label":"versions.fields.freeLessons"}
+{"address":2286,"text":"Free lessons","state":"to-verify","label":"editor.freeLessons"}
+{"address":2287,"text":"How many of the first lessons are open to everybody. The others take an account that has added the course. With 0, all of them do. Left empty: {{n}}.","state":"to-verify","label":"editor.freeLessonsNote"}
+{"address":2288,"text":"must be a whole number from 0 to {{max}}","state":"to-verify","label":"courseCheck.messages.freeLessons"}
+{"address":2289,"text":"freeLessons","state":"to-verify","label":"courseCheck.places.freeLessons"}
+{"address":2290,"text":"Tries without an account","state":"to-verify","label":"activity.without"}
+{"address":2291,"text":"A session is one browser, on one day, with at least one exercise done. These sessions are in no other figure of this page.","state":"to-verify","label":"activity.withoutAbout"}
+{"address":2292,"text":"Sessions:","state":"to-verify","label":"activity.sessions"}
+{"address":2293,"text":"Languages:","state":"to-verify","label":"activity.sessionLanguages"}

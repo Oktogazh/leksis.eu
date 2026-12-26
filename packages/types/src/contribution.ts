@@ -40,8 +40,6 @@ export interface LeksisSegmentRecord {
   renders: SentenceRef;
   /** The text shown in `language` when this one was written, if there was one. */
   replaces?: string;
-  /** Its author says that it means what `replaces` meant: what was translated from that text still holds. */
-  sameMeaning?: true;
   createdAt: string;
 }
 
@@ -146,7 +144,7 @@ export function parseSegmentRecord(v: unknown): LeksisSegmentRecord | null {
   if (typeof r.text !== "string" || r.text !== r.text.trim() || segmentTextProblem(r.text)) return null;
   const replaces = r.replaces === undefined ? undefined : quote(r.replaces);
   if (replaces === null) return null;
-  return { $type: LEKSIS_SEGMENT_COLLECTION, text: r.text, language: lang, renders, ...(replaces !== undefined && { replaces, ...(r.sameMeaning === true && { sameMeaning: true as const }) }), createdAt };
+  return { $type: LEKSIS_SEGMENT_COLLECTION, text: r.text, language: lang, renders, ...(replaces !== undefined && { replaces }), createdAt };
 }
 
 /** Read a vote, whichever way it was written: a former one is given as a vote for the text it preferred. */
@@ -177,13 +175,13 @@ export function parseCommentRecord(v: unknown): LeksisCommentRecord | null {
 // ---- writing -----------------------------------------------------------------------------------
 
 /** The record of a translation or correction. Check the text with `segmentTextProblem` first. */
-export function segmentRecord(r: { text: string; language: string; renders: SentenceRef; replaces?: string | null; sameMeaning?: boolean; at?: Date }): LeksisSegmentRecord {
+export function segmentRecord(r: { text: string; language: string; renders: SentenceRef; replaces?: string | null; at?: Date }): LeksisSegmentRecord {
   return {
     $type: LEKSIS_SEGMENT_COLLECTION,
     text: cleanSegmentText(r.text),
     language: normalizeLanguageTag(r.language),
     renders: r.renders,
-    ...(r.replaces ? { replaces: r.replaces, ...(r.sameMeaning && { sameMeaning: true as const }) } : {}),
+    ...(r.replaces ? { replaces: r.replaces } : {}),
     createdAt: (r.at ?? new Date()).toISOString(),
   };
 }
@@ -330,8 +328,6 @@ export interface SentenceVersion {
   outdated: boolean;
   /** The text of the same language it was written from, when there was one. */
   replaces?: string;
-  /** The texts of the same language that mean the same, as those who wrote it said. */
-  sameAs?: string[];
 }
 
 /** One change of the text shown. */
