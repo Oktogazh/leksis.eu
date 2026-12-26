@@ -6,8 +6,8 @@
     { "tag": "qtq", "role": "hint", "addresses": 8 }
   ],
   "rows": [
-    { "id": "C-01", "url": "/plugins", "expect": "a card 'Leksis test plugin (lxc-01)': Certified, Public, €3.00, '2 languages · 10 addresses'; language qtp + price Paid leaves only this card" },
-    { "id": "C-02", "url": "/plugins/lxc-learning", "expect": "one corpus row 'Leksis test corpus (lxc-01)', 10 addresses, 2 languages, source qtp, version 1.0.0; licence CC0-1.0; owner is testaccount's DID; 'Certified for normal play'" },
+    { "id": "C-01", "url": "/plugins", "expect": "a card 'Leksis test plugin (lxc-01)': Public, €3.00, '2 languages · 10 addresses'; language qtp + price Paid leaves only this card" },
+    { "id": "C-02", "url": "/plugins/lxc-learning", "expect": "one corpus row 'Leksis test corpus (lxc-01)', 10 addresses, 2 languages, source qtp, version 1.0.0; licence CC0-1.0; owner is testaccount's DID" },
     { "id": "C-03", "url": "/corpus/lxc-learning", "expect": "two editions: qtp as 'The language of the original sentences', without a bar; qtq '80%', its bar in two shades. The API counts 8 translated and 2 to verify for qtp, 7 translated, 1 to verify and 2 to translate for qtq" },
     { "id": "C-04", "url": "/corpus/lxc-learning", "expect": "the two languages with their completion, the summary and the citation, and no sentence. qtq's name opens /corpus/lxc-learning?l=qtq: ten rows, qtp beside qtq, 7 checked, 1 to verify, 2 to translate, for a visitor too. With the plugin private, GET /corpora/lxc-learning/sentences?language=qtq is 403" },
     { "id": "C-05", "url": "/corpus/lxc-learning", "expect": "qtq's progress bar: 70% in the full shade, 10% to verify in the lighter one, 20% left empty; no address table" },

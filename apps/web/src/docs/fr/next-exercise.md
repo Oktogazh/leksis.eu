@@ -94,4 +94,4 @@ Quand vous [jouez avec une seule extension](/docs/plugins#public-and-private-plu
 parmi ses phrases. Ce que vous avez joué ailleurs ne compte pas : une phrase est mise de côté pendant moitié moins d’exercices
 que l’extension n’a de phrases dans cette langue, {{LEARNING_SETTINGS.recentWindow}} au plus.
 
-Les phrases sont les versions actuelles de celles des corpus certifiés.
+Les phrases sont les versions actuelles de celles de tous les corpus, sauf ceux qui ne servent que de référence.

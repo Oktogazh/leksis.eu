@@ -28,8 +28,8 @@ test("no text of the interface or of the docs says store or boutique", () => {
 });
 
 const PLUGIN = {
-  key: "br-fluens", title: "Le breton en 3 mois", summary: "Kentelioù", ownerDID: "did:plc:x", visibility: "public", price: null, certified: true, course: null,
-  corpora: [{ key: "br-fluens", title: "Frazennoù", summary: "", licence: null, version: "1.0.0", addresses: 10, sourceLanguage: "br", languages: ["br", "fr"], certified: true }],
+  key: "br-fluens", title: "Le breton en 3 mois", summary: "Kentelioù", ownerDID: "did:plc:x", visibility: "public", price: null, course: null,
+  corpora: [{ key: "br-fluens", title: "Frazennoù", summary: "", licence: null, version: "1.0.0", addresses: 10, sourceLanguage: "br", languages: ["br", "fr"] }],
 };
 let down = false;
 const counts = (translated: number, toVerify: number, toTranslate = 0) => ({ translated, toVerify, toTranslate, disputed: 0 });

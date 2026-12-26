@@ -76,7 +76,7 @@ export async function writeLessonCorpus(query: Query, c: CourseContent, ctx: { b
   for (const s of sentences) if (!addresses.has(s.id)) addresses.set(s.id, ++last);
 
   const corpus = corpusOf(c, plugin!, sentences, addresses, last);
-  const context = { ownerDID: ctx.by, certified: plugin!.certified, now: ctx.now };
+  const context = { ownerDID: ctx.by, now: ctx.now };
   const doc: CorpusDoc = { ...planCorpus(corpus, context).corpus, fromLessons: true };
   await query(aql`
     LET old = DOCUMENT("corpora", ${key})

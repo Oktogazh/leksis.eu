@@ -14,7 +14,7 @@ import { usePageTitle } from "../lib/page-title";
 import { languageToPlay, pluginLanguages } from "../lib/play-screen";
 import { PluginBadges } from "./StorePage";
 
-/** A plugin: its course if it has one, its corpora, certification and licence if any. */
+/** A plugin: its course if it has one, its corpora, and their licences. */
 export function PluginPage({ pluginKey }: { pluginKey: string }) {
   const { t, i18n } = useTranslation();
   const name = useLanguageName();
@@ -112,10 +112,6 @@ export function PluginPage({ pluginKey }: { pluginKey: string }) {
             )}
           </div>
           <aside className="space-y-4">
-            <div className="rounded-2xl border bg-surface p-4">
-              <h2 className="text-sm font-semibold text-content">{t("store.certifiedTitle")}</h2>
-              <p className="mt-1 text-xs text-content-muted">{plugin.certified ? t("store.certifiedNote") : t("store.uncertifiedNote")}</p>
-            </div>
             {licences.length > 0 && (
               <div className="rounded-2xl border bg-surface p-4">
                 <h2 className="text-sm font-semibold text-content">{t("store.licence")}</h2>

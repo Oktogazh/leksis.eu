@@ -67,7 +67,7 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
   await ensureLearningCollections(db);
   await ensureCourseCollections(db);
   await db.createCollection("entries");
-  const load = (c: LoadedCorpus) => writeCorpus(db, c, { ownerDID: OWNER, certified: true, now: NOW });
+  const load = (c: LoadedCorpus) => writeCorpus(db, c, { ownerDID: OWNER, now: NOW });
   await load(invented());
   await load(app18n());
 

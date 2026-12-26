@@ -142,7 +142,7 @@
     "next-exercise": {
       "# Which exercise comes next": "4249366ce7",
       "## Which gap you play": "bd8955017e",
-      "## Which sentence comes next": "9bb489a7ab"
+      "## Which sentence comes next": "c7e45737f0"
     },
     "notifications": {
       "# Notifications": "359081a172",
@@ -164,8 +164,8 @@
     "plugins": {
       "# Making a plugin": "8577bea12f",
       "## Building a plugin": "f96bb3258f",
-      "## Loading a plugin": "e708e940e1",
-      "## Public and private plugins": "740305c57e",
+      "## Loading a plugin": "b8f7dcf026",
+      "## Public and private plugins": "bf22323f43",
       "## Selling a plugin (later)": "ed199a0bde"
     },
     "privacy": {
@@ -192,7 +192,7 @@
       "### While your level is unknown": "0d1084348f",
       "### Once your level is settled": "f3399dc7a3",
       "## Replaying": "52d671e892",
-      "## How long it takes to find your level": "a8501d1774"
+      "## How long it takes to find your level": "d6daf01a78"
     },
     "records": {
       "# What a record is": "f4e459b426",

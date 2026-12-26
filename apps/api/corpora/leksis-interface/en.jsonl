@@ -893,8 +893,6 @@
 {"address":926,"text":"Any","state":"to-verify","label":"store.anyPrice"}
 {"address":927,"text":"Free","state":"to-verify","label":"store.free"}
 {"address":928,"text":"Paid","state":"to-verify","label":"store.paid"}
-{"address":929,"text":"Certified only","state":"to-verify","label":"store.certifiedOnly"}
-{"address":930,"text":"Certified","state":"to-verify","label":"store.certified"}
 {"address":931,"text":"Search","state":"to-verify","label":"store.search"}
 {"address":932,"text":"Title or description","state":"to-verify","label":"store.searchPlaceholder"}
 {"address":933,"text":"No plugin matches these filters.","state":"to-verify","label":"store.empty"}
@@ -908,9 +906,6 @@
 {"address":943,"text":"Addresses","state":"to-verify","label":"store.addresses"}
 {"address":944,"text":"Languages","state":"to-verify","label":"store.languages"}
 {"address":945,"text":"Source language","state":"to-verify","label":"store.sourceLanguage"}
-{"address":946,"text":"Certified for normal play","state":"to-verify","label":"store.certifiedTitle"}
-{"address":947,"text":"Uploaded by an allow-listed account, so its segments feed everyone's random play.","state":"to-verify","label":"store.certifiedNote"}
-{"address":948,"text":"Not certified: its segments are not drawn in normal play.","state":"to-verify","label":"store.uncertifiedNote"}
 {"address":949,"text":"Licence","state":"to-verify","label":"store.licence"}
 {"address":950,"text":"Version","state":"to-verify","label":"store.version"}
 {"address":951,"text":"This plugin does not exist.","state":"to-verify","label":"store.notFound"}

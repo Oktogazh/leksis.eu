@@ -82,7 +82,7 @@ function answer(path: string): unknown {
   if (path === `/editor/${PLUGIN}/sentences`) return { language: "br", corpora: [] };
   if (path === `/courses/${PLUGIN}`) return COURSE;
   if (path === `/courses/${PLUGIN}/lessons/1`) return lessonView(0);
-  if (path === `/corpora/plugins/${PLUGIN}`) return { key: PLUGIN, title: "Cours brouillon", summary: "", ownerDID: "did:plc:x", visibility: "public", price: null, certified: true, course: withCourse ? { teaches: "br", lessons: 2, textLanguages: ["fr"], title: null } : null, corpora: [] };
+  if (path === `/corpora/plugins/${PLUGIN}`) return { key: PLUGIN, title: "Cours brouillon", summary: "", ownerDID: "did:plc:x", visibility: "public", price: null, course: withCourse ? { teaches: "br", lessons: 2, textLanguages: ["fr"], title: null } : null, corpora: [] };
   if (path === "/corpora/c") {
     return {
       corpus: { key: "c", title: "Frazennoù", summary: "", licence: null, citation: "", version: "1.0.0", addresses: 2, sourceLanguage: "br", languages: ["br"], purpose: "learning", closed: false },

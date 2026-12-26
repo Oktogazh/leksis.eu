@@ -69,7 +69,7 @@ test("the learners of a course", { skip: !process.env.LEARNERS_TEST_DB }, async 
   await ensureCourseCollections(db);
   const fixtures = join(dirname(fileURLToPath(import.meta.url)), "../../../../scripts/fixtures");
   const { corpus } = await loadCorpusDir(join(fixtures, "corpora/lxc-learning"));
-  await writeCorpus(db, corpus!, { ownerDID: OWNER, certified: true, now: at(1) });
+  await writeCorpus(db, corpus!, { ownerDID: OWNER, now: at(1) });
   const { course } = (await loadCourseDir(join(fixtures, "courses/lxc-learning"))) as { course: CourseContent };
   assert.equal((await publishCourse(db, course, { by: OWNER, source: "import", now: at(1) })).status, "published");
 

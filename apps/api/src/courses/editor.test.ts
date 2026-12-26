@@ -212,7 +212,7 @@ test("the routes: owner only, conflicts, publication, imports kept off", { skip:
   await ensureCourseCollections(db);
   const now = "2026-12-23T00:00:00.000Z";
   const { corpus } = await loadCorpusDir(join(fixtures, "corpora/lxc-learning"));
-  const importCorpus = () => writeCorpus(db, corpus!, { ownerDID: OWNER, certified: true, now });
+  const importCorpus = () => writeCorpus(db, corpus!, { ownerDID: OWNER, now });
   const importCourse = (c = course) => publishCourse(db, c, { by: OWNER, source: "import", now });
   await importCorpus();
   assert.equal((await importCourse()).status, "published");
@@ -651,7 +651,7 @@ test("the routes: owner only, conflicts, publication, imports kept off", { skip:
 
     // The files keep off that corpus, and it cannot be taken from another one.
     const named = { ...corpus!, manifest: { ...corpus!.manifest, id: own } };
-    await assert.rejects(writeCorpus(db, named, { ownerDID: OWNER, certified: true, now }), AddressHeld);
+    await assert.rejects(writeCorpus(db, named, { ownerDID: OWNER, now }), AddressHeld);
     await importCorpus();
     assert.equal((await live()).length >= 2, true);
     assert.ok(((await (await app.request("/corpora/plugins/lxc-learning")).json()) as { corpora: { key: string }[] }).corpora.some((x) => x.key === own));
@@ -788,7 +788,7 @@ test("the routes: owner only, conflicts, publication, imports kept off", { skip:
 
     // Importers of the same name keep off, unless the plugin is the same person's.
     const named = { ...corpus!, manifest: { ...corpus!.manifest, id: "qtr-first", plugin: { ...corpus!.manifest.plugin, id: "qtr-first" } } };
-    await assert.rejects(writeCorpus(db, named, { ownerDID: OTHER, certified: true, now }), AddressHeld);
+    await assert.rejects(writeCorpus(db, named, { ownerDID: OTHER, now }), AddressHeld);
     assert.deepEqual(await publishCourse(db, { ...course, plugin: "qtr-first" }, { by: OTHER, source: "import", now }), { status: "kept", reason: "draft" });
     assert.deepEqual(await publicly(), before);
 
@@ -811,7 +811,7 @@ test("the routes: owner only, conflicts, publication, imports kept off", { skip:
     assert.match(((await start()).body as { error: string }).error, /too many unpublished/);
     assert.equal((await remove((await check("/editor/qtr-0")).tag, OWNER, "/editor/qtr-0")).status, 200);
 
-    // Published: the plugin appears, certified, and the course is an ordinary one.
+    // Published: the plugin appears, and the course is an ordinary one.
     assert.equal((await start()).status, 201);
     await put({ lessons: ["1"] });
     await write("Hello", l.tag);
@@ -833,8 +833,8 @@ test("the routes: owner only, conflicts, publication, imports kept off", { skip:
     assert.deepEqual((await publish(c.tag)).body, { revision: 1, version: "1.0.0" });
     v = await open();
     assert.deepEqual([v.published?.revision, v.changed, v.pluginTitle], [1, false, "First steps"]);
-    const shown = (await (await app.request("/corpora/plugins/qtr-first")).json()) as { ownerDID: string; certified: boolean; course: unknown; corpora: unknown[] };
-    assert.deepEqual([shown.ownerDID, shown.certified, shown.course, shown.corpora], [OWNER, true, { teaches: "qtr", lessons: 1 }, []]);
+    const shown = (await (await app.request("/corpora/plugins/qtr-first")).json()) as { ownerDID: string; course: unknown; corpora: unknown[] };
+    assert.deepEqual([shown.ownerDID, shown.course, shown.corpora], [OWNER, { teaches: "qtr", lessons: 1 }, []]);
     assert.equal((await app.request("/courses/qtr-first/lessons/1")).status, 200);
     assert.equal((await remove((await check()).tag)).status, 409, "what was published stays");
     assert.equal((await call(OTHER, M.editorCourse, "GET", at)).status, 403);
@@ -850,12 +850,12 @@ test("the routes: owner only, conflicts, publication, imports kept off", { skip:
     await db.query(aql`FOR k IN ["own-1", "own-2", "own-3"] REMOVE k IN learners`);
     await put({ title: { en: "First steps" } });
     // Its owner's sentences arrive later, under the same name.
-    await writeCorpus(db, named, { ownerDID: OWNER, certified: true, now });
+    await writeCorpus(db, named, { ownerDID: OWNER, now });
     assert.equal((await open()).pluginTitle, "First steps");
 
     // A plugin of one's own that has no course may receive one, and stays public meanwhile.
     const bare = { ...corpus!, manifest: { ...corpus!.manifest, id: "qtr-corpus", plugin: { ...corpus!.manifest.plugin, id: "qtr-corpus", title: "Sentences" } } };
-    await writeCorpus(db, bare, { ownerDID: OWNER, certified: true, now });
+    await writeCorpus(db, bare, { ownerDID: OWNER, now });
     assert.equal((await start({ ...START, plugin: "qtr-corpus" }, OTHER)).status, 409);
     assert.equal((await start({ ...START, plugin: "qtr-corpus", teaches: "qtp" })).status, 201);
     const mine = (await call(OWNER, M.editorSentences, "GET", "/editor/qtr-corpus/sentences")).body as { corpora: { sentences: unknown[] }[] };

@@ -454,7 +454,7 @@ importer (ADR-0022 §3), so this fixture follows different rules from everything
 
 | # | Covers | Fixture requirement |
 |---|---|---|
-| C-01 | plugin card and filters | a public plugin **with a display price**, so price and certified badges render and the Paid + language filters isolate it |
+| C-01 | plugin card and filters | a public plugin **with a display price**, so its price shows and the Paid + language filters isolate it |
 | C-02 | plugin page | one corpus, its licence (no licence card when the corpus has none), version, source language and uploader DID |
 | C-03 | edition progress | two editions with all three states (translated, to verify, to translate) |
 | C-04 | the corpus page | languages with their completion, summary and citation; **no sentence before a language is chosen**, then its table (`?l=`), readable by anyone (since ADR-0026). Those of a private plugin: 403 |

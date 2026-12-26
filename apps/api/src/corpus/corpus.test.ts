@@ -20,7 +20,7 @@ import { interfaceLanguages } from "./interface";
 import { allowedBecause, parseAllowList, resolveUploader, type UploaderIdentity } from "./uploaders";
 
 const corpora = join(dirname(fileURLToPath(import.meta.url)), "../../corpora");
-const ctx = { ownerDID: "did:plc:test", certified: true, now: "2026-12-20T00:00:00.000Z" };
+const ctx = { ownerDID: "did:plc:test", now: "2026-12-20T00:00:00.000Z" };
 
 function tiny(lines: Record<string, CorpusLine[]>, over: Partial<CorpusManifest> = {}): LoadedCorpus {
   const manifest: CorpusManifest = {
@@ -191,8 +191,7 @@ test("import plan: content-addressed segments, edges into translations, edition 
   assert.equal(plan.edition.completion, 33.3);
   assert.equal(plan.edition._key, "tiny:br");
   assert.equal(planLanguage(c, "en", idx, ctx).edges.length, 0);
-  const { plugin, corpus } = planCorpus(c, ctx);
-  assert.equal(plugin.certified, true);
+  const { corpus } = planCorpus(c, ctx);
   assert.deepEqual(corpus.languages, ["br", "en"]);
 });
 

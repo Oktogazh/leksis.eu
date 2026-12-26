@@ -46,7 +46,7 @@ export async function bringCorpus(db: Database, did: string, body: Partial<Impor
     corpus: { key: m.id, plugin: m.plugin.id, title: m.title, version: m.version, languages: [...corpus.lines.keys()], sentences: corpus.lines.get(m.sourceLanguage)?.length ?? 0, visibility: m.plugin.visibility },
   };
   if (errors.length || check !== false) return found;
-  await oneImport(() => writeCorpus(db, corpus, { ownerDID: did, certified: true, now: new Date().toISOString() })).catch((err) => {
+  await oneImport(() => writeCorpus(db, corpus, { ownerDID: did, now: new Date().toISOString() })).catch((err) => {
     throw err instanceof AddressHeld ? new AddedError(409, "this name is taken by another plugin") : err;
   });
   return { ...found, written: true };

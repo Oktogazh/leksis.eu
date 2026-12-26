@@ -22,7 +22,6 @@ export function PluginBadges({ plugin }: { plugin: PluginSummary }) {
       {plugin.course && (
         <span className={`${pill} border-primary bg-primary font-medium text-primary-fg`}>{t("store.course", { count: plugin.course.lessons })}</span>
       )}
-      {plugin.certified && <span className={`${pill} border-primary bg-primary/10 font-medium text-primary`}>{t("store.certified")}</span>}
       <span className={`${pill} text-content-muted`}>{plugin.visibility === "private" ? t("store.private") : t("store.public")}</span>
       <span className={`${pill} text-content-muted`}>
         {plugin.price === null ? t("store.free") : t("store.priceValue", { price: plugin.price.toLocaleString(i18n.language, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) })}
@@ -131,7 +130,6 @@ export function StorePage() {
   const [language, setLanguage] = useState("");
   const [visibility, setVisibility] = useState("");
   const [price, setPrice] = useState("");
-  const [certifiedOnly, setCertifiedOnly] = useState(false);
   const [search, setSearch] = useState("");
 
   useEffect(() => {
@@ -150,7 +148,6 @@ export function StorePage() {
     if (visibility && p.visibility !== visibility) return false;
     if (price === "free" && p.price !== null) return false;
     if (price === "paid" && p.price === null) return false;
-    if (certifiedOnly && !p.certified) return false;
     const q = search.trim().toLowerCase();
     // By what is shown, and by the words of the author.
     const texts = [p.title, p.summary, ...p.corpora.flatMap((c) => [c.title, c.summary])];
@@ -200,10 +197,6 @@ export function StorePage() {
             <option value="free">{t("store.free")}</option>
             <option value="paid">{t("store.paid")}</option>
           </select>
-        </label>
-        <label className="flex items-center gap-2 pb-2 text-sm text-content">
-          <input type="checkbox" checked={certifiedOnly} onChange={(e) => setCertifiedOnly(e.target.checked)} className="h-4 w-4" />
-          {t("store.certifiedOnly")}
         </label>
         <label className={`${field} min-w-[12rem] flex-1`}>
           {t("store.search")}

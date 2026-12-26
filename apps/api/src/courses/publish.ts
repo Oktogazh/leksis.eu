@@ -125,7 +125,7 @@ export async function publishCourse(db: Database, c: CourseContent, ctx: Publish
       if (!title) return await stop({ status: "refused", reason: `plugin ${plugin} does not exist: import its corpus first, or give the course a title` });
       const doc: PluginDoc = {
         _key: plugin, title, summary: "", ownerDID: ctx.by, visibility: "public", price: null,
-        certified: true, corpora: [], createdAt: ctx.now, updatedAt: ctx.now,
+        corpora: [], createdAt: ctx.now, updatedAt: ctx.now,
       };
       await query(aql`INSERT ${doc} INTO plugins`);
     }

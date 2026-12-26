@@ -543,7 +543,7 @@ export function editorRoutes(db: Database, accounts: AccountVerifier, uploaders 
   });
   app.post("/:plugin/publish", async (c) => {
     const { plugin, did } = await caller(c, ACCOUNT_METHODS.editorPublish);
-    // The first publication makes a plugin, certified as everything these accounts upload.
+    // The first publication makes a plugin.
     if ((await readState(direct(db), plugin, did, "")).course.revision === 0) await onlyUploaders(did);
     return c.json(await publishWorkingCopy(db, plugin, did, text((await body<WorkingCopyRequest>(c)).tag)));
   });

@@ -122,8 +122,8 @@ test("every fixed error of the API on these pages is translated, or known to get
 const manifest = (id: string) => JSON.parse(read(`../../api/corpora/${id}/manifest.json`)) as { id: string; title: string; summary: string; citation: string; version: string; addresses: number; sourceLanguage: string; files: Record<string, string>; plugin: { id: string; title: string; summary: string } };
 const SHIPPED = ["br-fluens", "flores200", "leksis-interface", "uk-learning"].map(manifest);
 const summary = (m: (typeof SHIPPED)[number]) => ({
-  key: m.plugin.id, title: m.plugin.title, summary: m.plugin.summary, ownerDID: "did:plc:x", visibility: "public", price: null, certified: true, course: null,
-  corpora: [{ key: m.id, title: m.title, summary: m.summary, licence: null, version: m.version, addresses: m.addresses, sourceLanguage: m.sourceLanguage, languages: Object.keys(m.files), certified: true }],
+  key: m.plugin.id, title: m.plugin.title, summary: m.plugin.summary, ownerDID: "did:plc:x", visibility: "public", price: null, course: null,
+  corpora: [{ key: m.id, title: m.title, summary: m.summary, licence: null, version: m.version, addresses: m.addresses, sourceLanguage: m.sourceLanguage, languages: Object.keys(m.files) }],
 });
 const view = (m: (typeof SHIPPED)[number]) => ({
   corpus: { key: m.id, title: m.title, summary: m.summary, licence: null, citation: m.citation, version: m.version, addresses: m.addresses, sourceLanguage: m.sourceLanguage, languages: Object.keys(m.files), purpose: "learning", closed: false },

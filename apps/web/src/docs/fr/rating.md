@@ -390,5 +390,5 @@ Il faut pour cela des trous au niveau de la personne. Dans une langue que person
 donne pas de difficultés et les phrases n’ont pas de votes, tous les nouveaux trous partent bas : une personne de bon niveau réussit presque à chaque fois,
 jusqu’à ce que des trous plus difficiles soient connus.
 
-Les exercices ordinaires puisent dans tous les corpus **certifiés** qui ont la langue que vous étudiez, y compris les phrases
+Les exercices ordinaires puisent dans tous les corpus qui ont la langue que vous étudiez, y compris les phrases
 des extensions privées (voir [Extensions](/docs/plugins)).

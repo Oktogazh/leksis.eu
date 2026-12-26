@@ -114,8 +114,6 @@ export interface PluginDoc {
   ownerDID: string;
   visibility: PluginVisibility;
   price: number | null;
-  /** Uploaded by an allow-listed account: drawn from in normal play. */
-  certified: boolean;
   corpora: string[];
   createdAt: string;
   updatedAt: string;
@@ -138,7 +136,6 @@ export interface CorpusDoc {
   difficultyBands: DifficultyBand[];
   sourceLanguage: string;
   languages: string[];
-  certified: boolean;
   /** Absent on corpora imported before it existed: read as `learning`. */
   purpose?: CorpusPurpose;
   /** As in the manifest; absent when it has none. */
@@ -251,7 +248,6 @@ export interface CorpusSummary {
   addresses: number;
   sourceLanguage: string;
   languages: string[];
-  certified: boolean;
 }
 
 /** A plugin as the store lists it. */
@@ -262,7 +258,6 @@ export interface PluginSummary {
   ownerDID: string;
   visibility: PluginVisibility;
   price: number | null;
-  certified: boolean;
   corpora: CorpusSummary[];
   /** The course it carries, if any. Absent from an API older than 2026-12-22. */
   course?: { teaches: string; lessons: number } | null;
@@ -273,7 +268,7 @@ export interface PluginsResponse {
   plugins: PluginSummary[];
 }
 
-/** One language that normal play can draw from: segments of certified corpora. */
+/** One language that normal play can draw from: segments of every corpus but those for reference. */
 export interface PlayableLanguage {
   language: string;
   segments: number;

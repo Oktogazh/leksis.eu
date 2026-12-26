@@ -92,7 +92,7 @@ export async function drawSentence(from: Sentences, d: Draw, rng: () => number =
 
 /**
  * The sentences of the database. `pool`: the exercise keys the draw is limited to, or null for
- * every certified corpus (`corpora`). Every read is lazy: the choice mostly stops at the first.
+ * every corpus that is played (`corpora`). Every read is lazy: the choice mostly stops at the first.
  */
 export function databaseSentences(db: Database, language: string, corpora: string[], pool: string[] | null): Sentences & { count(): Promise<number> } {
   const { nearMask, nearSentence, recentWindow, ungraded } = LEARNING_SETTINGS;

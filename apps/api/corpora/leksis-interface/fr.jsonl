@@ -893,8 +893,6 @@
 {"address":926,"text":"Tous","from":"en","sourceHash":"2b505597da","state":"to-verify"}
 {"address":927,"text":"Gratuit","from":"en","sourceHash":"f411a1fb62","state":"to-verify"}
 {"address":928,"text":"Payant","from":"en","sourceHash":"fb81b961af","state":"to-verify"}
-{"address":929,"text":"Certifiées seulement","from":"en","sourceHash":"5a29a9f8ba","state":"to-verify"}
-{"address":930,"text":"Certifiée","from":"en","sourceHash":"c9996efd13","state":"to-verify"}
 {"address":931,"text":"Rechercher","from":"en","sourceHash":"49c266baaa","state":"to-verify"}
 {"address":932,"text":"Titre ou description","from":"en","sourceHash":"888f014b05","state":"to-verify"}
 {"address":933,"text":"Aucune extension ne correspond à ces filtres.","from":"en","sourceHash":"619227526e","state":"to-verify"}
@@ -908,9 +906,6 @@
 {"address":943,"text":"Adresses","from":"en","sourceHash":"76179aafc4","state":"to-verify"}
 {"address":944,"text":"Langues","from":"en","sourceHash":"318655cea4","state":"to-verify"}
 {"address":945,"text":"Langue source","from":"en","sourceHash":"088b23e332","state":"to-verify"}
-{"address":946,"text":"Certifiée pour les exercices","from":"en","sourceHash":"e725819af1","state":"to-verify"}
-{"address":947,"text":"Déposée par un compte autorisé : ses phrases alimentent les exercices de tous.","from":"en","sourceHash":"64caabf7e8","state":"to-verify"}
-{"address":948,"text":"Non certifiée : ses phrases n’apparaissent pas dans les exercices.","from":"en","sourceHash":"ea5d279181","state":"to-verify"}
 {"address":949,"text":"Licence","from":"en","sourceHash":"f3ec8e880a","state":"to-verify"}
 {"address":950,"text":"Version","from":"en","sourceHash":"dd167905de","state":"to-verify"}
 {"address":951,"text":"Cette extension n’existe pas.","from":"en","sourceHash":"6e82341a42","state":"to-verify"}

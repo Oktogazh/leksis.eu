@@ -69,8 +69,6 @@ npm run import-course -- courses/breton-first-steps --uploader your.handle
   d’un cours ne demande aucun compte, et vérifie aussi les corpus qu’on lui donne. Un cours n’est publié que par le
   propriétaire de son extension : le compte qui l’a chargée le premier. Les mêmes comptes, et aucun autre, peuvent
   [commencer un cours dans l’application](/docs/editing-a-course#starting-a-course-in-the-app).
-- **La certification.** Tout ce que charge un compte autorisé est **certifié** : les exercices ordinaires y puisent.
-  C’est la certification qui permet à un corpus de mesurer des niveaux.
 - **Les corrections.** Pour corriger ou étendre un corpus, modifiez ses fichiers, augmentez `version` et importez à
   nouveau. Les nouvelles adresses et les nouvelles langues sont ajoutées ; une phrase modifiée devient un nouveau
   segment et l’ancienne est archivée, jamais supprimée. Les phrases déjà jouées gardent leur historique. Une nouvelle
@@ -83,7 +81,7 @@ Le propriétaire d’une extension modifie son cours dans l’application : voi
 
 ## Extensions publiques et privées
 
-Les exercices ordinaires puisent dans tous les corpus certifiés qui ont la langue que vous étudiez.
+Les exercices ordinaires puisent dans tous les corpus qui ont la langue que vous étudiez, sauf ceux qui ne servent que de référence.
 
 **Jouer avec cette extension**, sur la page d’une extension publique, donne les phrases de cette extension et aucune autre. Un
 bandeau en haut de Jouer le dit, avec le nom de l’extension, jusqu’à ce que vous choisissiez **Tout jouer**. On peut y changer
@@ -97,7 +95,7 @@ Une extension est **publique** ou **privée**. Les leçons d’une extension pub
 
 Une extension **privée** figure quand même dans Extensions, avec son titre, sa description, son prix et les titres de
 ses leçons, mais seul son propriétaire peut ouvrir ces leçons, et le cours ne peut pas être ajouté. Ses phrases sont
-toujours proposées à tout le monde, **au hasard, dans les exercices ordinaires**, comme toute phrase certifiée. La
+toujours proposées à tout le monde, **au hasard, dans les exercices ordinaires**, comme n’importe quelle autre phrase. La
 règle est :
 *ce qui évalue reste accessible, ce qui enseigne peut être privé*. Les phrases mesurent les niveaux et règlent les
 exercices, elles servent donc à tous ; les leçons et les médias qu’un enseignant crée autour d’elles lui

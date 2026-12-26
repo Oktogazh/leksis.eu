@@ -48,7 +48,7 @@ test("rounds through the routes, on a small and a large corpus", { skip: !proces
       },
       // The corpus says that all of `voted` are far too hard for a new learner.
       lines: new Map([[language, id === "voted" ? lines(n, false).map((l) => ({ ...l, difficulty: 900 })) : lines(n, id === "large")]]),
-    }, { ownerDID: `did:plc:${"a".repeat(24)}`, certified: true, now: "2026-12-23T00:00:00.000Z" });
+    }, { ownerDID: `did:plc:${"a".repeat(24)}`, now: "2026-12-23T00:00:00.000Z" });
   }
 
   const app = learnRoutes(db, { unlimited: true });
@@ -152,7 +152,7 @@ test("rounds through the routes, on a small and a large corpus", { skip: !proces
           plugin: { id: `p-${id}`, title: id, summary: "s", visibility, price: null }, files: { "fr-ch": "fr-ch.jsonl" },
         },
         lines: new Map([["fr-ch", lines(n, false)]]),
-      }, { ownerDID: `did:plc:${"a".repeat(24)}`, certified: true, now: "2026-12-26T00:00:00.000Z" });
+      }, { ownerDID: `did:plc:${"a".repeat(24)}`, now: "2026-12-26T00:00:00.000Z" });
     // The list of corpora is read once in a while: one that starts now has these.
     const app = learnRoutes(db, { unlimited: true });
     const ask = async <T>(path: string, body?: unknown): Promise<T> => {
@@ -325,7 +325,7 @@ test("rounds through the routes, on a small and a large corpus", { skip: !proces
         plugin: { id: "p-tiny", title: "t", summary: "s", visibility: "public", price: null }, files: { "fr-lu": "fr-lu.jsonl" },
       },
       lines: new Map([["fr-lu", [{ address: 1, text: "où" }]]]),
-    }, { ownerDID: `did:plc:${"a".repeat(24)}`, certified: true, now: "2026-12-26T00:00:00.000Z" });
+    }, { ownerDID: `did:plc:${"a".repeat(24)}`, now: "2026-12-26T00:00:00.000Z" });
     const app = learnRoutes(db, { unlimited: true });
     const join = async () => ((await (await app.request("/sessions", { method: "POST" })).json()) as LearnerSessionResponse).secret;
     const next = async (secret: string, more = "") => {

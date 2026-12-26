@@ -103,7 +103,7 @@ function playedGap(item: LearnItem, chosen: ChosenGap<Mask>): PlayedGap {
 }
 
 export class LearningService {
-  private certifiedCache: { at: number; corpora: string[] } | null = null;
+  private playableCache: { at: number; corpora: string[] } | null = null;
 
   constructor(private db: Database) {}
 
@@ -230,16 +230,16 @@ export class LearningService {
 
   // ---------------------------------------------------------------- items
 
-  private async certifiedCorpora(): Promise<string[]> {
-    if (this.certifiedCache && Date.now() - this.certifiedCache.at < 60_000) return this.certifiedCache.corpora;
-    const cursor = await this.db.query(aql`FOR c IN corpora FILTER c.certified == true AND c.purpose != "reference" RETURN c._key`);
+  private async playableCorpora(): Promise<string[]> {
+    if (this.playableCache && Date.now() - this.playableCache.at < 60_000) return this.playableCache.corpora;
+    const cursor = await this.db.query(aql`FOR c IN corpora FILTER c.purpose != "reference" RETURN c._key`);
     const corpora = (await cursor.all()) as string[];
-    this.certifiedCache = { at: Date.now(), corpora };
+    this.playableCache = { at: Date.now(), corpora };
     return corpora;
   }
 
   /**
-   * Load a playable item: a current segment of a certified corpus, or a current entry's headword.
+   * Load a playable item: a current segment of a corpus that is played, or a current entry's headword.
    * `replaced`: also a sentence corrected since, for the round of someone who was playing it.
    */
   async item(ref: ItemRef, { replaced = false } = {}): Promise<LearnItem> {
@@ -253,7 +253,7 @@ export class LearningService {
         text: string; language: string; current: boolean; origin: { corpus: string; address: number }; difficulty: number | null;
       } | undefined;
       if (!s || (!s.current && !replaced)) throw new LearnError(404, "segment not found");
-      if (!(await this.certifiedCorpora()).includes(s.origin.corpus)) throw new LearnError(403, "segment is not in a certified corpus");
+      if (!(await this.playableCorpora()).includes(s.origin.corpus)) throw new LearnError(403, "segment is not in a corpus that is played");
       return { kind: "segment", key: ref.key, language: s.language, text: s.text, origin: { corpus: s.origin.corpus, address: s.origin.address }, difficulty: s.difficulty };
     }
     const cursor = await this.db.query(aql`
@@ -293,7 +293,7 @@ export class LearningService {
     if (!course?.addedAt) throw new LearnError(403, "add this course to practise its lessons");
     const done = Object.keys(course.lessons).filter((id) => course.lessons[id]!.doneAt !== null);
     if (!done.length) throw new LearnError(409, "no lesson of this course is finished yet");
-    const found = await practicePool(this.db, plugin, done, await this.certifiedCorpora());
+    const found = await practicePool(this.db, plugin, done, await this.playableCorpora());
     if (!found) throw new LearnError(404, "course not found");
     if (found.teaches !== language) throw new LearnError(400, `this course teaches ${found.teaches}`);
     return found.segments.map((key) => exerciseKey({ kind: "segment", key }));
@@ -303,11 +303,11 @@ export class LearningService {
   private async pluginCorpora(plugin: string): Promise<string[]> {
     const doc = (await this.db.collection("plugins").document(plugin, { graceful: true })) as PluginDoc | null;
     if (!doc || doc.visibility === "private") throw new LearnError(404, "plugin not found");
-    let playable = await this.certifiedCorpora();
+    let playable = await this.playableCorpora();
     // One just added: the answers will be checked against the same list.
     if (doc.corpora.some((c) => !playable.includes(c))) {
-      this.certifiedCache = null;
-      playable = await this.certifiedCorpora();
+      this.playableCache = null;
+      playable = await this.playableCorpora();
     }
     return doc.corpora.filter((c) => playable.includes(c));
   }
@@ -351,7 +351,7 @@ export class LearningService {
   async preview(teaches: string, practices: readonly LessonPractice[], seen: string[], hintLanguages: string[], written: readonly LessonSentence[] = []): Promise<NextItemResponse | null> {
     const items = new Map(written.map((s) => [`draft.${s.id}`, s]));
     const drafts = [...items].map(([key, s]): LearnItem => ({ kind: "segment", key, language: teaches, text: s.text, origin: null }));
-    const pool = [...(await practiceSegments(this.db, practices, teaches, await this.certifiedCorpora())), ...items.keys()].map((key) => exerciseKey({ kind: "segment", key }));
+    const pool = [...(await practiceSegments(this.db, practices, teaches, await this.playableCorpora())), ...items.keys()].map((key) => exerciseKey({ kind: "segment", key }));
     const newcomer = { rating: newLearnerRating(), plays: 0, recent: seen };
     const next = await this.draw(teaches, pool, null, newcomer, { lately: [], reserved: [] }, hintLanguages.length ? hintLanguages : undefined, undefined, drafts);
     const translations = next && items.get(next.item.key)?.translations;
@@ -372,7 +372,7 @@ export class LearningService {
     drafts: readonly LearnItem[] = [],
   ): Promise<NextItemResponse | null> {
     if (pool?.length === 0) return null;
-    const stored = databaseSentences(this.db, language, only ?? (await this.certifiedCorpora()), pool);
+    const stored = databaseSentences(this.db, language, only ?? (await this.playableCorpora()), pool);
     const sentences = drafts.length ? { ...withDrafts(stored, drafts), count: stored.count } : stored;
     // Every sentence of a course comes round before any comes back. Elsewhere, half the sentences
     // of a small language: were fewer left to choose from, none might suit the learner's level.

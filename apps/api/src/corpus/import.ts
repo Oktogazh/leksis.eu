@@ -30,7 +30,6 @@ import { ensureCourseCollections } from "../courses/schema";
 
 export interface ImportContext {
   ownerDID: string;
-  certified: boolean;
   now: string;
 }
 
@@ -126,7 +125,6 @@ export function planCorpus(c: LoadedCorpus, ctx: ImportContext): { plugin: Plugi
       ownerDID: ctx.ownerDID,
       visibility: m.plugin.visibility,
       price: m.plugin.price,
-      certified: ctx.certified,
       corpora: [m.id],
       createdAt: ctx.now,
       updatedAt: ctx.now,
@@ -145,7 +143,6 @@ export function planCorpus(c: LoadedCorpus, ctx: ImportContext): { plugin: Plugi
       difficultyBands: m.difficultyBands ?? [],
       sourceLanguage: m.sourceLanguage,
       languages: Object.keys(m.files).sort(),
-      certified: ctx.certified,
       purpose: m.purpose ?? "learning",
       ...(m.priority !== undefined && { priority: m.priority }),
       importedBy: ctx.ownerDID,
@@ -272,7 +269,7 @@ export async function writeCorpus(
     INSERT ${plugin}
     UPDATE {
       title: OLD.titleFromApp ? OLD.title : ${plugin.title}, summary: ${plugin.summary}, visibility: ${plugin.visibility},
-      price: ${plugin.price}, certified: ${plugin.certified}, updatedAt: ${plugin.updatedAt},
+      price: ${plugin.price}, updatedAt: ${plugin.updatedAt},
       corpora: UNION_DISTINCT(OLD.corpora, ${plugin.corpora})
     }
     IN plugins

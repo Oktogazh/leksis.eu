@@ -97,7 +97,7 @@ export async function addSentence(db: Database, did: string, info: CorpusInfo, b
       manifest: { id: key, version: info.version, sourceLanguage },
       lines: new Map([[sourceLanguage, [line(asked.text)]], ...[...asked.translations].map(([l, value]) => [l, [line(value, sourceLanguage)]] as const)]),
     } as unknown as LoadedCorpus;
-    const context = { ownerDID: did, certified: true, now: new Date().toISOString() };
+    const context = { ownerDID: did, now: new Date().toISOString() };
     const index = keyIndex(corpus);
     const languages = [...corpus.lines.keys()];
     for (const language of languages) {

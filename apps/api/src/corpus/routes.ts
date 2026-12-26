@@ -17,7 +17,7 @@ import { logError } from "../log";
 const KEY = /^[a-z0-9][a-z0-9-]{0,99}$/;
 
 const CORPUS_SUMMARY = `{ key: c._key, title: c.title, summary: c.summary, licence: c.licence, version: c.version,
-  addresses: c.addresses, sourceLanguage: c.sourceLanguage, languages: c.languages, certified: c.certified }`;
+  addresses: c.addresses, sourceLanguage: c.sourceLanguage, languages: c.languages }`;
 
 /** Of plugin `p`: whether it carries a course. Its lessons are read through `/courses`. */
 const COURSE_SUMMARY = `FIRST(FOR k IN courses FILTER k._key == p._key RETURN { teaches: k.teaches, lessons: LENGTH(k.lessons) })`;
@@ -30,12 +30,12 @@ export function corpusRoutes(db: Database): Hono {
     return c.json({ error: "database unavailable" }, 503);
   });
 
-  // Languages normal play can draw from: translated addresses of certified corpora.
+  // Languages normal play can draw from: translated addresses of every corpus but those for reference.
   app.get("/languages", async (c) => {
     const cursor = await db.query(aql`
       FOR e IN editions
         LET corpus = DOCUMENT("corpora", e.corpus)
-        FILTER corpus.certified == true AND corpus.purpose != "reference"
+        FILTER corpus.purpose != "reference"
         COLLECT language = e.language AGGREGATE segments = SUM(e.counts.translated + e.counts.toVerify)
         FILTER segments > 0
         SORT segments DESC, language
@@ -47,9 +47,9 @@ export function corpusRoutes(db: Database): Hono {
   app.get("/plugins", async (c) => {
     const cursor = await db.query(
       `FOR p IN plugins
-        SORT p.certified DESC, p.title
+        SORT p.title
         RETURN { key: p._key, title: p.title, summary: p.summary, ownerDID: p.ownerDID, visibility: p.visibility,
-          price: p.price, certified: p.certified,
+          price: p.price,
           corpora: (FOR k IN p.corpora LET c = DOCUMENT("corpora", k) FILTER c != null RETURN ${CORPUS_SUMMARY}),
           course: ${COURSE_SUMMARY} }`,
       {},
@@ -64,7 +64,7 @@ export function corpusRoutes(db: Database): Hono {
     const cursor = await db.query(
       `LET p = DOCUMENT("plugins", @key) FILTER p != null
         RETURN { key: p._key, title: p.title, summary: p.summary, ownerDID: p.ownerDID, visibility: p.visibility,
-          price: p.price, certified: p.certified,
+          price: p.price,
           corpora: (FOR k IN p.corpora LET c = DOCUMENT("corpora", k) FILTER c != null RETURN ${CORPUS_SUMMARY}),
           course: ${COURSE_SUMMARY} }`,
       { key },

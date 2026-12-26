@@ -386,5 +386,5 @@ This needs masks at the learner's level. In a language nobody has played yet, wh
 no difficulties and whose sentences nobody has voted on, all new gaps start low: a strong learner keeps succeeding almost every time until
 harder gaps are known.
 
-Normal play draws from every **certified** corpus that has your studied language, including
+Normal play draws from every corpus that has your studied language, including
 the sentences of private plugins (see [plugins](/docs/plugins)).

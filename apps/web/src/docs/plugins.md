@@ -69,8 +69,6 @@ npm run import-course -- courses/breton-first-steps --uploader your.handle
   needs no account, and checks the corpora it is given too. A course is published only by the owner
   of its plugin: the account that first loaded it. The same accounts, and no others, may
   [start a course in the app](/docs/editing-a-course#starting-a-course-in-the-app).
-- **Certification.** Everything an allowed account loads is **certified**: normal play draws
-  from it. Certification is what lets a corpus rate learners.
 - **Patches.** To correct or extend a corpus, change its files, bump `version`, and import
   again. New addresses and new languages are added; a changed sentence becomes a new segment
   and the old one is archived, never deleted. Sentences already played keep their history. A new
@@ -84,7 +82,7 @@ project.
 
 ## Public and private plugins
 
-Normal play draws from every certified corpus that has the language you study.
+Normal play draws from every corpus that has the language you study, except one kept for reference.
 
 **Play this plugin**, on the page of a public plugin, gives the sentences of that plugin and no others. A band at the top of Play
 says so, with the plugin's name, until you choose **Play everything**. You can change language there, among those of the plugin.
@@ -98,7 +96,7 @@ A plugin is **public** or **private**. The lessons of a public plugin can be rea
 A **private** plugin still appears in Plugins with its title, summary, price and the titles of its
 lessons, but the lessons can be opened by its owner only, and the course cannot
 be added. Its sentences are still served to everyone, **at random, inside normal play**, like any
-other certified sentence. The rule is:
+other sentence. The rule is:
 *what evaluates stays accessible, what teaches may be private*. Sentences measure levels and
 calibrate exercises, so they serve every learner; the lessons and media a teacher writes
 around them are theirs.

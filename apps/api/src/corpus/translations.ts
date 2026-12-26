@@ -115,7 +115,7 @@ function compare(language: string, lines: readonly CorpusLine[], sentences: read
 /** One language, in a change of its own. What people wrote on is left as it is: `settleCorpus` works it out again after. */
 async function write(db: Database, info: CorpusInfo, did: string, corpus: LoadedCorpus, language: string): Promise<void> {
   const { key, sourceLanguage } = info;
-  const plan = planLanguage(corpus, language, keyIndex(corpus), { ownerDID: did, certified: true, now: new Date().toISOString() });
+  const plan = planLanguage(corpus, language, keyIndex(corpus), { ownerDID: did, now: new Date().toISOString() });
   await change(db, async (query) => {
     await openEdition(query, key, language, did, await corpusSentences(db, query, key, sourceLanguage));
     const { texts, people } = await now(query, key, language);

@@ -94,4 +94,4 @@ When you [play one plugin](/docs/plugins#public-and-private-plugins), the same o
 played elsewhere does not count: a sentence is left out for half as many rounds as the plugin has sentences in this language,
 {{LEARNING_SETTINGS.recentWindow}} at most.
 
-The sentences are the current ones of the certified corpora.
+The sentences are the current ones of every corpus, except one kept for reference.

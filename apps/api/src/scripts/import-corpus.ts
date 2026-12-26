@@ -7,7 +7,7 @@
 // (FLORES-200), --source points at the upstream archive or its extracted directory and the
 // lines are read from there; otherwise they are the directory's own JSON-lines files.
 // The whole corpus is validated before anything is written, and the uploader must be on
-// the allow-list (CORPUS_UPLOADERS); what an allowed account uploads is certified.
+// the allow-list (CORPUS_UPLOADERS).
 // --dry-run validates and plans without connecting to the database; --emit writes the
 // corpus out in the directory format (how an upstream corpus is inspected).
 //
@@ -79,9 +79,9 @@ console.log(`valid: ${manifest.id} v${manifest.version}, ${corpus.lines.size} la
 
 // 3. The uploader: resolved, verified, and on the allow-list — or nothing happens.
 const { identity, because } = await admitUploader(values.uploader!).catch((e: Error) => fail(`uploader: ${e.message}`));
-console.log(`uploader ${identity.handle ?? identity.did} (${identity.did}) allowed: ${because}; corpus certified`);
+console.log(`uploader ${identity.handle ?? identity.did} (${identity.did}) allowed: ${because}`);
 
-const ctx = { ownerDID: identity.did, certified: true, now: new Date().toISOString() };
+const ctx = { ownerDID: identity.did, now: new Date().toISOString() };
 
 if (values.emit) {
   const out = resolve(values.emit);

@@ -1,8 +1,7 @@
-// Who may upload and certify corpora (ADR-0022 §10): for now Alan and the accounts hosted
+// Who may upload corpora (ADR-0022 §10): for now Alan and the accounts hosted
 // on Leksis's own PDS. The list is configuration — `CORPUS_UPLOADERS`, comma-separated
 // entries, each a handle, a DID, or `pds:<origin>` for every account that PDS hosts — with
-// the default below when the variable is unset. Everything an allowed account uploads is
-// certified for normal play.
+// the default below when the variable is unset.
 //
 // An account counts as hosted on a PDS of the list only when that PDS confirms it.
 

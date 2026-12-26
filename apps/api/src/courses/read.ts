@@ -107,7 +107,7 @@ export async function practicePool(db: Database, plugin: string, done: readonly 
 }
 
 /**
- * The sentences of `practices` that can be played: current, certified, in the language taught, and not
+ * The sentences of `practices` that can be played: current, in the language taught, and not
  * taken out of play by contests: one whose gaps were all rejected can be given a new one.
  */
 export async function practiceSegments(db: Database, practices: readonly LessonPractice[], teaches: string, corpora: readonly string[]): Promise<string[]> {
