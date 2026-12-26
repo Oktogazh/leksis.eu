@@ -37,7 +37,7 @@ Personne d’autre n’a ce bouton, et Leksis vérifie votre compte à chaque de
 - **La pratique** : cochez les phrases que la leçon introduit, parmi celles de votre extension.
 - **Voir comme un apprenant**, sur le cours et sur chaque leçon, ouvre les pages qu’auront vos apprenants, avec votre brouillon dedans : le
   cours, les leçons, leurs enregistrements et leurs exercices. Vous seul pouvez ouvrir cet aperçu, et rien de ce que vous y faites n’est gardé.
-  **Retour à l’éditeur** vous ramène là où vous étiez en train d’écrire.
+  Le lien en haut à gauche vous ramène à la leçon que vous écriviez, ou à Enseigner.
 
 Ce que vous écrivez s’enregistre tout seul, dans un **brouillon que vous seul voyez**. Si la connexion est coupée, le texte reste dans votre
 navigateur et sera enregistré plus tard. Si vous avez modifié le même texte dans un autre onglet ou sur un autre appareil, rien n’est écrasé :

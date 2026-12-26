@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { shiftPracticeDate, type CourseLearner, type CourseLearnersResponse } from "@leksis/types";
 import { useSession } from "../auth/SessionProvider";
 import { Avatar } from "../components/Avatar";
+import { BackLink } from "../components/BackLink";
 import { NotOpened, SECONDARY } from "../components/editor/parts";
 import { Link } from "../components/Link";
 import { dataText } from "../lib/data-texts";
@@ -10,7 +11,7 @@ import type { DraftState } from "../lib/draft-sync";
 import { fetchLearners } from "../lib/editor-client";
 import { HttpError } from "../lib/http-error";
 import { usePageTitle } from "../lib/page-title";
-import { editPath, userPath } from "../lib/routes";
+import { teachPath, userPath } from "../lib/routes";
 import { useHandle } from "../lib/use-handle";
 
 /** Shown at a time: each name is asked of its account's own server. */
@@ -42,16 +43,9 @@ export function LearnersPage({ plugin }: { plugin: string }) {
   };
   const number = (n: number) => new Intl.NumberFormat(i18n.language).format(n);
   return (
-    <main id="main-content" className="mx-auto w-full max-w-2xl flex-1 px-4 py-3 sm:px-6 sm:py-6">
-      <div className="mb-4 flex items-center gap-2">
-        <Link href={editPath(plugin)} className="flex h-10 w-10 shrink-0 items-center rounded-lg focus:outline-none focus-visible:ring-2">
-          <span aria-hidden className="text-2xl leading-none text-primary rtl:-scale-x-100">‹</span>
-          <span className="sr-only">{t("preview.back")}</span>
-        </Link>
-        <h1 className="min-w-0 flex-1 break-words text-center text-lg font-semibold text-content">{t("learners.title")}</h1>
-        {/* As wide as the way back, so that the title is in the middle. */}
-        <span aria-hidden className="w-10 shrink" />
-      </div>
+    <main id="main-content" className="mx-auto w-full max-w-2xl flex-1 px-4 py-6 sm:px-6">
+      <BackLink href={teachPath()} to={t("nav.teach")} />
+      <h1 className="mb-4 break-words text-3xl font-semibold tracking-tight text-content">{t("learners.title")}</h1>
       {!view ? (
         <NotOpened state={state} onRetry={() => void load()} />
       ) : (

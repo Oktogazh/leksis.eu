@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { useTranslation } from "react-i18next";
 import { daysToNextLesson, listenedInFull, mergePlayed, parseTimecode, type LessonSummary, type LessonView, type PlayedRange } from "@leksis/types";
 import { useSession } from "../auth/SessionProvider";
+import { BackLink } from "../components/BackLink";
 import { AddCourseButton } from "../components/CourseSection";
 import { LessonPlayer, type LessonPlayerHandle } from "../components/LessonPlayer";
 import { LessonText, timecodesOf, useCourseText } from "../components/LessonText";
@@ -52,12 +53,10 @@ export function LessonPage({ plugin, lessonId }: { plugin: string; lessonId: str
         <Lesson lesson={found.lesson} asOwner={found.asOwner} />
       ) : (
         <>
-          <Link href={paths.pluginPath(plugin)} className="text-sm text-primary hover:underline">
-            {t("lesson.back", { course: plugin })}
-          </Link>
-          {!error && <p className="mt-4 text-content-muted">{t("common.loading")}</p>}
+          <BackLink href={paths.pluginPath(plugin)} to={plugin} />
+          {!error && <p className="text-content-muted">{t("common.loading")}</p>}
           {error && (
-            <div role="alert" className="mt-4 space-y-3 text-content">
+            <div role="alert" className="space-y-3 text-content">
               <p>
                 {status === 404 || status === 400
                   ? t("lesson.notFound")
@@ -201,10 +200,8 @@ function Lesson({ lesson, asOwner }: { lesson: LessonView; asOwner: boolean }) {
 
   return (
     <>
-      <Link href={added ? paths.learnPath(plugin) : paths.pluginPath(plugin)} className="text-sm text-primary hover:underline">
-        {t("lesson.back", { course: ofCourse })}
-      </Link>
-      <p className="mt-5 text-sm text-content-muted">{t("lesson.position", { n: lesson.position, total: course.lessons })}</p>
+      <BackLink href={added ? paths.learnPath(plugin) : paths.pluginPath(plugin)} to={ofCourse} />
+      <p className="text-sm text-content-muted">{t("lesson.position", { n: lesson.position, total: course.lessons })}</p>
       <h1 className="mb-5 mt-1 text-3xl font-semibold tracking-tight text-content" lang={language}>
         {title}
       </h1>

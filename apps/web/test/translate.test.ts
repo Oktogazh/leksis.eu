@@ -463,7 +463,7 @@ test("a text begun is there again after leaving, and Skip goes on without it", a
   await follow("Skip");
   assert.notEqual(at(), first);
   assert.equal(field().value, "");
-  await click(named("Back to the corpora"));
+  await click(named("← Translate"));
   assert.equal(at(), "/translate?l=gv");
 });
 
@@ -709,7 +709,7 @@ for (const language of LANGUAGES) {
       assert.deepEqual([field().lang, field().value], [target, text]);
       assert.equal(quotes()[0]![0], beside, "what was read beside it there comes first");
       assert.ok((named(say(language, "translating.send"), "main") as HTMLButtonElement).disabled, "nothing changed yet");
-      const back = say(language, "translating.back", { language: language === "fr" ? "breton" : "Breton" });
+      const back = `← ${say(language, "translating.back", { language: language === "fr" ? "breton" : "Breton" })}`;
       assert.ok(named(back, "main"));
 
       // Back without a word: nothing moved.
@@ -780,7 +780,7 @@ test("from an exercise without a network: the text is there, kept once corrected
   await type("Maintenant, je veux apprendre.");
   await follow("Send");
   assert.ok(main().includes("Maintenant, je veux apprendre.") && main().includes("kept here, not sent yet"));
-  await follow("Back to Breton practice");
+  await follow("← Breton exercise");
   assert.ok(main().includes("Right!"));
   assert.ok(main().includes("1 text is kept here"), main());
   await online(true);
@@ -794,7 +794,7 @@ test("the answer to a reason comes while one writes, and is there on the way bac
   assert.ok(field(), "one does not wait for it");
   await page.act(async () => answersContest!());
   await wait();
-  await follow("Back to Breton practice");
+  await follow("← Breton exercise");
   assert.ok(main().includes("This gap will not be played again."));
 });
 
@@ -805,7 +805,7 @@ test("the exercise survives a page loaded again; the Translate home ends the way
   assert.ok(dom.window.sessionStorage.getItem("leksis.playReturn"));
   await follow("Translate", "header");
   await follow("Write");
-  assert.ok(!main().includes("Back to Breton practice"));
+  assert.ok(!main().includes("← Breton exercise"));
   await follow("Play", "header");
   assert.equal(at(), path);
   assert.ok(main().includes("Right!"));
@@ -816,7 +816,7 @@ test("a login that cannot be checked keeps the exercise; another account does no
   await report("en", "sentence");
   session(NOBODY);
   await mount();
-  assert.ok(named("Back to Breton practice", "main"));
+  assert.ok(named("← Breton exercise", "main"));
   session({ ...CONNECTED, did: "did:plc:bob" });
   await page.act(async () => root?.unmount());
   await mount();

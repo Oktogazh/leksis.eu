@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { cleanSegmentText, isContributionLanguage, normalizeLanguageTag, PAGE_MAX_LENGTH, SEGMENT_MAX_GRAPHEMES, segmentTextProblem, type AddedSentencesResponse } from "@leksis/types";
 import { useSession } from "../auth/SessionProvider";
 import { CARD, Confirm, Field, FIELD, NotOpened, PRIMARY } from "../components/editor/parts";
+import { BackLink } from "../components/BackLink";
 import { Link } from "../components/Link";
 import { addSentence, fetchAdded, removeAdded } from "../lib/corpus-client";
 import { dataText, errorText } from "../lib/data-texts";
@@ -36,8 +37,8 @@ export function AddSentencesPage({ corpus }: { corpus: string }) {
   const code = failure instanceof HttpError ? failure.status : 0;
   return (
     <main id="main-content" className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 sm:px-6">
-      <Link href={teachPath()} className="text-sm text-primary hover:underline">{t("teach.back")}</Link>
-      <h1 className="mt-4 text-3xl font-semibold tracking-tight text-content">{t("addSentences.title")}</h1>
+      <BackLink href={teachPath()} to={t("nav.teach")} />
+      <h1 className="text-3xl font-semibold tracking-tight text-content">{t("addSentences.title")}</h1>
       {!added ? (
         failure && (code === 403 || code === 404) ? (
           <p role="alert" className="mt-4 text-content">{t("addSentences.notYours")}</p>

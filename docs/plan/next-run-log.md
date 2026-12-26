@@ -20,3 +20,8 @@ Breton's; server files; any other deletion.
 - **The preview servers need Alan's approval** (`stand-in-pds` and `web` were both refused, nobody to ask). Nothing can be seen in a browser,
   so **no tag and no release this run**: commits stay on master. Checked instead: types, lint, the tests that render the pages, the database suites.
 - Section 3 (leaderboards): built.
+- Sections 4 (order Play, Translate, Learn) and 5 (Activity, lines in the menu): committed and pushed, rendered tests in both languages.
+- Section 6 (one way back): component `BackLink`, one text `nav.back`, checked on every address by `apps/web/test/preview.test.ts`. Defaults taken:
+  an edited lesson leads back to the course's editor; from Play, Write/Judge/Yours lead back to the exercise ("← Breton exercise"); in a preview the
+  way back is in the band at the top, and a previewed lesson keeps the learner's own; "Edit the course" no longer has a button from the preview.
+- Working method: `scratchpad/webtests.py` runs the web tests in three processes; the API tests take over two minutes, run them in the background.

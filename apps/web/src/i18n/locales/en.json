@@ -741,7 +741,6 @@
     "notFound": "This entry does not exist (or is not indexed yet).",
     "recordGone": "The entry's record could not be read from its author's PDS.",
     "loadFailed": "The entry could not be loaded. Try again shortly.",
-    "backToSearch": "← Back to search",
     "categoriesLabel": "Grammatical categories",
     "unboundTag": "This tag has no name in this language yet.",
     "transcriptionLabel": "Pronunciation",
@@ -1043,7 +1042,8 @@
     "leaderboards": "Leaderboards",
     "teach": "Teach",
     "privacy": "Terms of use and privacy",
-    "activity": "Activity"
+    "activity": "Activity",
+    "back": "← {{page}}"
   },
   "learn": {
     "barLabel": "Languages you practise",
@@ -1152,7 +1152,6 @@
     "stats": "{{languages}} languages · {{addresses}} addresses",
     "priceValue": "€{{price}}",
     "priceNote": "Prices are displayed only: no payment exists yet.",
-    "back": "← Plugins",
     "play": "Play this plugin",
     "corpora": "Corpora in this plugin",
     "corpus": "Corpus",
@@ -1181,7 +1180,6 @@
     "all": "All plugins"
   },
   "corpusView": {
-    "back": "← {{plugin}}",
     "lede": "One edition per corpus × language tracks how far each translation has come. The sentences themselves are not shown here: you meet them, at random, as exercises.",
     "filter": "Filter languages",
     "showAll": "Show all",
@@ -1338,7 +1336,6 @@
   },
   "lesson": {
     "position": "Lesson {{n}} of {{total}}",
-    "back": "← {{course}}",
     "notFound": "This lesson does not exist.",
     "private": "The lessons of this plugin are private.",
     "loadError": "Could not load the lesson: {{message}}",
@@ -1467,7 +1464,6 @@
     "nothing": "Version {{version}} says the same as what is published: your draft holds no change.",
     "error": "Could not bring it back: {{message}}.",
     "note": "This is version {{version}}, as learners saw it. Only you can see this page, and nothing you do here is kept: no progress, no level, no exercise.",
-    "back": "Back to the versions",
     "none": "This course has not been published yet, so it has no version."
   },
   "start": {
@@ -1494,7 +1490,6 @@
     "title": "Edit the course",
     "docTitle": "Edit · {{course}}",
     "coursePage": "The page learners see",
-    "back": "← {{course}}",
     "logIn": "Log in with the account that owns this plugin to edit its course.",
     "notOwner": "Only the owner of this plugin can edit its course.",
     "notFound": "This course or this lesson does not exist.",
@@ -1728,8 +1723,7 @@
     "write": "Write",
     "judge": "Judge",
     "yours": "Yours",
-    "home": "Back to the corpora",
-    "back": "Back to {{language}} practice",
+    "back": "{{language}} exercise",
     "languages": "Your languages",
     "addLanguage": "Add a language",
     "removeLanguage": "Remove {{language}}",
@@ -2053,7 +2047,6 @@
   },
   "teach": {
     "title": "Teach",
-    "back": "← Teach",
     "lede": "A course is a series of lessons: a text, a recording if you have one, and sentences to practise. Learners follow it from their Learn page, at their own pace.",
     "how": "How to build a course",
     "own": "Your courses",

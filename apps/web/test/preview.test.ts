@@ -8,6 +8,7 @@ import { JSDOM } from "jsdom";
 import { build } from "vite";
 import { learnerTarget } from "@leksis/types";
 import en from "../src/i18n/locales/en.json";
+import { sectionFromLocation } from "../src/lib/routes";
 
 const web = fileURLToPath(new URL("..", import.meta.url));
 const outDir = `${web}node_modules/.preview-test`;
@@ -76,6 +77,16 @@ function answer(path: string): unknown {
   if (path === `/editor/${PLUGIN}/lessons/1` && recorded) return { lesson: recorded, tag: "t3" };
   if (path === `/editor/${PLUGIN}/lessons/1`) return { lesson: { id: "1", title: LESSONS[0]!.title, text: { fr: "Texte de brouillon.", en: "A draft text." } }, tag: "t2" };
   if (path === `/editor/${PLUGIN}/sentences`) return { language: "br", corpora: [] };
+  if (path === `/courses/${PLUGIN}`) return COURSE;
+  if (path === `/courses/${PLUGIN}/lessons/1`) return lessonView(0);
+  if (path === `/corpora/plugins/${PLUGIN}`) return { key: PLUGIN, title: "Cours brouillon", summary: "", ownerDID: "did:plc:x", visibility: "public", price: null, certified: true, course: null, corpora: [] };
+  if (path === "/corpora/c") {
+    return {
+      corpus: { key: "c", title: "Frazennoù", summary: "", licence: null, citation: "", version: "1.0.0", addresses: 2, sourceLanguage: "br", languages: ["br"], purpose: "learning", closed: false },
+      plugin: { key: PLUGIN, title: "Cours brouillon", ownerDID: "did:plc:x", visibility: "public", price: null },
+      editions: [{ language: "br", counts: { translated: 2, toVerify: 0, toTranslate: 0, disputed: 0 }, completion: 100 }], browsable: true,
+    };
+  }
   if (path === "/corpora/languages") return { languages: [{ language: "uk", segments: 60 }] };
   return undefined;
 }
@@ -165,6 +176,49 @@ async function open(address: string, language: "en" | "fr") {
   await page.act(async () => root!.render(page.createElement(page.StrictMode, { children: page.createElement(page.ThemeProvider, { children: page.createElement(page.App, {}) }) })));
   await wait();
 }
+const NOTHING = { status: "connected", did: "did:plc:owner", handle: "owner.test", agent, profile: { interfaceLanguage: "en", languages: ["br"] } };
+
+for (const language of ["en", "fr"] as const) {
+  test(`${language}: one way back, at the top left, on every page that is not in the menu`, async () => {
+    const [teach, plugins, translate, dictionary, edit] = ["nav.teach", "nav.store", "nav.translate", "nav.dictionary", "editor.title"].map((k) => say(language, k));
+    /** Null: a page of the menu. */
+    const pages: [address: string, to: string | null, href?: string][] = [
+      ["/", null], ["/translate", null], ["/learn", null], ["/progress", null], ["/leaderboards", null], ["/activity", null], ["/plugins", null], ["/teach", null], ["/docs", null], ["/docs/courses", null], ["/dictionary", null],
+      ["/translate/br/write", translate!, "/translate?l=br"], ["/translate/br/judge", translate!, "/translate?l=br"], ["/translate/br/yours", translate!, "/translate?l=br"],
+      [`/plugins/${PLUGIN}`, plugins!, "/plugins"], ["/plugins/none", plugins!, "/plugins"],
+      ["/corpus/c", "Cours brouillon", `/plugins/${PLUGIN}`], ["/corpus/c?l=br", "Frazennoù", "/corpus/c"], ["/corpus/none", plugins!, "/plugins"],
+      [`/plugins/${PLUGIN}/lesson/1`, "Cours brouillon", `/plugins/${PLUGIN}`], [`/plugins/${PLUGIN}/lesson/9`, PLUGIN, `/plugins/${PLUGIN}`],
+      ["/new-course", teach!, "/teach"], ["/teach/c", teach!, "/teach"], [`/plugins/${PLUGIN}/edit`, teach!, "/teach"], [`/plugins/${PLUGIN}/learners`, teach!, "/teach"], [`/plugins/${PLUGIN}/versions`, teach!, "/teach"],
+      [`/plugins/${PLUGIN}/edit/1`, edit!, `/plugins/${PLUGIN}/edit`],
+      ["/dictionary/entry/br-x-1", dictionary!, "/dictionary"], ["/dictionary/language/br", dictionary!, "/dictionary"], ["/dictionary/source/123", dictionary!, "/dictionary"], ["/dictionary/user/did:plc:x", dictionary!, "/dictionary"],
+    ];
+    const kinds = new Set<string>(["preview"]); // Below: its way back is above the page.
+    for (const [address, to, href] of pages) {
+      session(NOTHING);
+      await open(address, language);
+      kinds.add(sectionFromLocation().kind);
+      const back = [...doc().querySelectorAll("[data-back]")];
+      assert.deepEqual(back.map((b) => b.textContent), to === null ? [] : [`← ${to}`], address);
+      assert.doesNotMatch(doc().querySelector("main")!.textContent!, /‹/, address);
+      if (to === null) continue;
+      const main = doc().querySelector("main")!;
+      assert.equal(back[0]!.querySelector("a")!.getAttribute("href"), href, address);
+      assert.ok(main.querySelector("a, button, input") === back[0]!.querySelector("a"), `${address}: first on the page`);
+    }
+    const all = [...readFileSync(new URL("../src/App.tsx", import.meta.url), "utf-8").matchAll(/^ {4}case "(\w+)":/gm)].map((m) => m[1]!);
+    assert.deepEqual([...kinds].sort(), all.sort(), "a page is missing from this list");
+
+    // A preview: in its band, beside the learner's own way back in a lesson.
+    for (const [address, to, href] of [["/preview", teach!, "/teach"], ["/preview/learn", teach!, "/teach"], ["/preview/lesson/1", "Leçon brouillon", `/plugins/${PLUGIN}/edit/1`], ["/versions/2", say(language, "versions.title"), `/plugins/${PLUGIN}/versions`]] as const) {
+      await open(`/plugins/${PLUGIN}${address}`, language);
+      const back = doc().querySelector("[role=note] [data-back] a")!;
+      assert.deepEqual([back.textContent, back.getAttribute("href")], [`← ${to}`, href], address);
+      assert.equal(doc().querySelectorAll("main [data-back]").length, address.includes("lesson") ? 1 : 0, address);
+      assert.equal(doc().querySelector("[role=region] a"), null, "no longer at the bottom");
+    }
+  });
+}
+
 /** Follow the first link or button whose text holds `text`. */
 async function follow(text: string, within = "#root") {
   const el = [...doc().querySelectorAll<HTMLElement>(`${within} a, ${within} button`)].find((x) => x.textContent!.includes(text));
@@ -173,8 +227,8 @@ async function follow(text: string, within = "#root") {
   await wait();
 }
 const marked = (language: "en" | "fr") => {
-  assert.equal(doc().querySelector("[role=note]")!.textContent, say(language, "preview.note"));
-  assert.ok(doc().querySelector("[role=region]")!.textContent!.includes(say(language, "preview.back")));
+  assert.ok(doc().querySelector("[role=note]")!.textContent!.endsWith(say(language, "preview.note")));
+  assert.ok(doc().querySelector("[role=region]")!.textContent!.includes(say(language, "preview.title")));
 };
 const stored = () => JSON.stringify([Object.entries(dom.window.localStorage), Object.entries(dom.window.sessionStorage)]);
 
@@ -219,9 +273,9 @@ for (const language of ["en", "fr"] as const) {
     assert.ok(sent.length > 0 && sent.every((a) => a.path === `/editor/${PLUGIN}/preview/next`), JSON.stringify(sent));
     assert.ok(!asked.some((a) => (a.path.startsWith("/learn") && !linking(a)) || a.path.startsWith("/courses/p1/")), JSON.stringify(asked.map((a) => a.path)));
 
-    // Back to the lesson the exercises came from.
-    await follow(say(language, "preview.back"));
-    assert.equal(at(), `/plugins/${PLUGIN}/edit/1`);
+    // The preview was not opened from a lesson being written: back to Teach.
+    await follow(`← ${say(language, "nav.teach")}`, "[role=note]");
+    assert.equal(at(), "/teach");
     // A new preview starts again.
     await open(`/plugins/${PLUGIN}/preview/practice`, language);
     assert.ok(main().includes(say(language, "course.closed.noLessonDone")), main());
@@ -255,7 +309,7 @@ for (const language of ["en", "fr"] as const) {
     await follow(say(language, "preview.open"));
     assert.equal(at(), `/plugins/${PLUGIN}/preview/lesson/1`);
     marked(language);
-    await follow(say(language, "preview.back"));
+    await follow("← Leçon brouillon", "[role=note]");
     assert.equal(at(), `/plugins/${PLUGIN}/edit/1`);
     assert.deepEqual([area().value, area().selectionStart, area().selectionEnd, area().scrollTop, dom.window.scrollY], ["A draft text.", 2, 7, 40, 120]);
   });
@@ -417,14 +471,14 @@ for (const language of ["en", "fr"] as const) {
     // Looked at: the learners' pages, on that version throughout.
     await follow(text("look", { version: "1.0.2" }), "main");
     assert.equal(at(), `/plugins/${PLUGIN}/versions/2`);
-    assert.equal(doc().querySelector("[role=note]")!.textContent, text("note", { version: COURSE.version }));
+    assert.equal(doc().querySelector("[role=note]")!.textContent, `← ${say(language, "versions.title")}${text("note", { version: COURSE.version })}`);
     await follow("Leçon brouillon", "main");
     assert.equal(at(), `/plugins/${PLUGIN}/versions/2/lesson/1`);
     assert.ok([...doc().querySelectorAll("main a")].every((a) => !a.getAttribute("href")!.startsWith("/plugins/") || a.getAttribute("href")!.startsWith(`/plugins/${PLUGIN}/versions/2`)));
     await follow(say(language, "lesson.finish"), "main");
     assert.equal(at(), `/plugins/${PLUGIN}/versions/2/practice`);
     assert.ok(asked.filter((a) => a.path.includes("/preview")).every((a) => a.path.endsWith("?revision=2")), JSON.stringify(asked));
-    await follow(text("back"));
+    await follow(`← ${say(language, "versions.title")}`, "[role=note]");
     assert.equal(at(), `/plugins/${PLUGIN}/versions`);
 
     // Brought back: asked first, and nothing sent on Cancel.

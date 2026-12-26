@@ -85,7 +85,6 @@ interface EntryPageProps {
   /** All known languages, for name display and the editor dialog. */
   languages: LanguageView[];
   /** Navigate back to the search surface. */
-  onBack: () => void;
   /** Navigate to another entry's page (used by the homonyms list). */
   onOpenEntry: (key: string) => void;
   /** Navigate to the entry's language dashboard (the header chip). */
@@ -106,7 +105,6 @@ type LoadState = "loading" | "ready" | "deleted" | "not-found" | "record-gone" |
 export function EntryPage({
   entryKey,
   languages,
-  onBack,
   onOpenEntry,
   onOpenLanguage,
 }: EntryPageProps) {
@@ -508,14 +506,6 @@ export function EntryPage({
 
   return (
     <div className="mt-6 flex flex-col">
-      <button
-        type="button"
-        onClick={onBack}
-        className="self-start text-sm text-primary hover:text-primary-hover"
-      >
-        {t("entry.backToSearch")}
-      </button>
-
       {state === "loading" && (
         <p className="mt-6 text-sm text-content-muted">{t("entry.loading")}</p>
       )}

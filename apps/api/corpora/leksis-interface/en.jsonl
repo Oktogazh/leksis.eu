@@ -584,7 +584,6 @@
 {"address":585,"text":"This entry does not exist (or is not indexed yet).","label":"entry.notFound"}
 {"address":586,"text":"The entry's record could not be read from its author's PDS.","label":"entry.recordGone"}
 {"address":587,"text":"The entry could not be loaded. Try again shortly.","label":"entry.loadFailed"}
-{"address":588,"text":"← Back to search","label":"entry.backToSearch"}
 {"address":589,"text":"Grammatical categories","label":"entry.categoriesLabel"}
 {"address":590,"text":"This tag has no name in this language yet.","label":"entry.unboundTag"}
 {"address":591,"text":"Pronunciation","label":"entry.transcriptionLabel"}
@@ -903,7 +902,6 @@
 {"address":935,"text":"{{languages}} languages · {{addresses}} addresses","label":"store.stats"}
 {"address":936,"text":"€{{price}}","label":"store.priceValue"}
 {"address":937,"text":"Prices are displayed only: no payment exists yet.","label":"store.priceNote"}
-{"address":938,"text":"← Plugins","label":"store.back"}
 {"address":939,"text":"Play this plugin","label":"store.play"}
 {"address":941,"text":"Corpora in this plugin","label":"store.corpora"}
 {"address":942,"text":"Corpus","label":"store.corpus"}
@@ -916,7 +914,6 @@
 {"address":949,"text":"Licence","label":"store.licence"}
 {"address":950,"text":"Version","label":"store.version"}
 {"address":951,"text":"This plugin does not exist.","label":"store.notFound"}
-{"address":952,"text":"← {{plugin}}","label":"corpusView.back"}
 {"address":954,"text":"One edition per corpus × language tracks how far each translation has come. The sentences themselves are not shown here: you meet them, at random, as exercises.","label":"corpusView.lede"}
 {"address":959,"text":"Filter languages","label":"corpusView.filter"}
 {"address":961,"text":"Show all","label":"corpusView.showAll"}
@@ -993,7 +990,6 @@
 {"address":1048,"text":"Log in to keep your progress on your own account and find it on your other devices. Your levels, courses and practice days are then public.","label":"practice.place.loginReason"}
 {"address":1052,"text":"Your account cannot be reached: the latest days are kept in this browser and saved later.","label":"practice.place.failed"}
 {"address":1063,"text":"Lesson {{n}} of {{total}}","label":"lesson.position"}
-{"address":1064,"text":"← {{course}}","label":"lesson.back"}
 {"address":1065,"text":"This lesson does not exist.","label":"lesson.notFound"}
 {"address":1066,"text":"The lessons of this plugin are private.","label":"lesson.private"}
 {"address":1067,"text":"Could not load the lesson: {{message}}","label":"lesson.loadError"}
@@ -1052,7 +1048,6 @@
 {"address":1124,"text":"Edit the course","label":"editor.open"}
 {"address":1125,"text":"Edit the course","label":"editor.title"}
 {"address":1126,"text":"Edit · {{course}}","label":"editor.docTitle"}
-{"address":1127,"text":"← {{course}}","label":"editor.back"}
 {"address":1128,"text":"Log in with the account that owns this plugin to edit its course.","label":"editor.logIn"}
 {"address":1129,"text":"Only the owner of this plugin can edit its course.","label":"editor.notOwner"}
 {"address":1130,"text":"This course or this lesson does not exist.","label":"editor.notFound"}
@@ -1659,7 +1654,6 @@
 {"address":1796,"text":"Version {{version}} says the same as what is published: your draft holds no change.","label":"versions.nothing"}
 {"address":1797,"text":"Could not bring it back: {{message}}.","label":"versions.error"}
 {"address":1798,"text":"This is version {{version}}, as learners saw it. Only you can see this page, and nothing you do here is kept: no progress, no level, no exercise.","label":"versions.note"}
-{"address":1799,"text":"Back to the versions","label":"versions.back"}
 {"address":1800,"text":"the course changed since this page was read","label":"serverErrors.known.changedSinceRead"}
 {"address":1801,"text":"version not found","label":"serverErrors.known.versionNotFound"}
 {"address":1802,"text":"a lesson of this version is missing","label":"serverErrors.known.versionBroken"}
@@ -1742,8 +1736,7 @@
 {"address":1883,"text":"Write","label":"translating.write"}
 {"address":1884,"text":"Judge","label":"translating.judge"}
 {"address":1885,"text":"Yours","label":"translating.yours"}
-{"address":1886,"text":"Back to the corpora","label":"translating.home"}
-{"address":1887,"text":"Back to {{language}} practice","label":"translating.back"}
+{"address":1887,"text":"{{language}} exercise","label":"translating.back"}
 {"address":1888,"text":"Your languages","label":"translating.languages"}
 {"address":1889,"text":"Add a language","label":"translating.addLanguage"}
 {"address":1890,"text":"Remove {{language}}","label":"translating.removeLanguage"}
@@ -1907,7 +1900,6 @@
 {"address":2075,"text":"Not everything could be deleted. Check your connection and try again: it goes on from what is left.","label":"deleteData.failed"}
 {"address":2076,"text":"Your Leksis data is deleted, and you are logged out.","label":"deleteData.done"}
 {"address":2077,"text":"Teach","label":"teach.title"}
-{"address":2078,"text":"← Teach","label":"teach.back"}
 {"address":2079,"text":"A course is a series of lessons: a text, a recording if you have one, and sentences to practise. Learners follow it from their Learn page, at their own pace.","label":"teach.lede"}
 {"address":2080,"text":"How to build a course","label":"teach.how"}
 {"address":2081,"text":"Your courses","label":"teach.own"}
@@ -2072,3 +2064,4 @@
 {"address":2240,"text":"{{n}} sentences.","label":"addSentences.count_two","tags":["plural:two"]}
 {"address":2241,"text":"{{n}} sentences.","label":"addSentences.count_few","tags":["plural:few"]}
 {"address":2242,"text":"{{n}} sentences.","label":"addSentences.count_many","tags":["plural:many"]}
+{"address":2243,"text":"← {{page}}","label":"nav.back"}

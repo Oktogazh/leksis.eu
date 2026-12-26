@@ -8,6 +8,7 @@ import {
   type RelationView,
 } from "@leksis/types";
 import { AddLanguageModal } from "../components/AddLanguageModal";
+import { BackLink } from "../components/BackLink";
 import { LanguageSelector } from "../components/LanguageSelector";
 import { endonym } from "../lib/language-names";
 import { LandingPitch } from "../components/LandingPitch";
@@ -353,7 +354,7 @@ export function HomePage() {
     },
   };
 
-  // "Back to search" rebuilds /?q=&l= from the submitted state, so the
+  // The way back rebuilds /?q=&l= from the submitted state, so the
   // results the entry came from reappear.
   function backToSearch() {
     window.history.pushState(null, "", searchPath(submitted));
@@ -434,6 +435,7 @@ export function HomePage() {
         reading ? "pt-5 sm:pt-6" : "pt-10 sm:pt-16"
       }`}
     >
+      {route.kind !== "search" && <BackLink href={searchPath(submitted)} to={t("nav.dictionary")} onFollow={backToSearch} />}
       {route.kind === "search" && (
         <h1 className="text-2xl font-semibold tracking-tight text-content sm:text-3xl">
           {t("search.title")}
@@ -553,7 +555,6 @@ export function HomePage() {
         <EntryPage
           entryKey={route.entryKey}
           languages={languages}
-          onBack={backToSearch}
           onOpenEntry={openEntry}
           onOpenLanguage={openLanguage}
         />

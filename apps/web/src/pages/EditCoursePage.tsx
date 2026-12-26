@@ -7,6 +7,7 @@ import { CARD, Confirm, Field, FIELD, LanguageTabs, NotOpened, PRIMARY, QUIET, R
 import { PublishPanel } from "../components/editor/PublishPanel";
 import { useDraft } from "../components/editor/use-draft";
 import { LessonText, useCourseText } from "../components/LessonText";
+import { BackLink } from "../components/BackLink";
 import { Link } from "../components/Link";
 import { pickLanguage, pickText, withText } from "../lib/course-client";
 import { errorText } from "../lib/data-texts";
@@ -30,9 +31,9 @@ export function EditCoursePage({ plugin }: { plugin: string }) {
   return (
     <main id="main-content" className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 sm:px-6">
       <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 text-sm">
-        <Link href={teachPath()} className="text-primary hover:underline">{t("teach.back")}</Link>
+        <BackLink href={teachPath()} to={t("nav.teach")} />
         {/* A course never published has no page yet. */}
-        {view?.published && <Link href={pluginPath(plugin)} className="text-primary hover:underline">{t("editor.coursePage")}</Link>}
+        {view?.published && <Link href={pluginPath(plugin)} className="py-1 text-primary hover:underline">{t("editor.coursePage")}</Link>}
       </div>
       {sync && view && state.content ? (
         <Editor plugin={plugin} view={view} sync={sync} state={state} fields={state.content} onView={setView} />

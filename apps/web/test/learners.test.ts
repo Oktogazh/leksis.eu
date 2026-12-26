@@ -160,7 +160,7 @@ for (const language of ["en", "fr"] as const) {
       [say(language, "learners.numbered", { n: 3 }), `${say(language, "learners.noLesson")} · ${day}`, `${say(language, "learners.noRating")} –`],
     ]);
     assert.ok(!said().includes("did:"));
-    assert.equal(main().querySelector("a")!.getAttribute("href"), "/plugins/br-course/edit");
+    assert.equal(main().querySelector("a")!.getAttribute("href"), "/teach");
     assert.deepEqual([...main().querySelectorAll<HTMLElement>("li [style]")].map((x) => Math.round(parseFloat(x.style.width))), [78, 44, 0]);
   });
 

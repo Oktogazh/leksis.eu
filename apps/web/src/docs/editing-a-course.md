@@ -40,7 +40,7 @@ the course**. Nobody else has this button, and Leksis checks your account at eve
 - **Practice**: tick the sentences the lesson introduces, among those of your plugin.
 - **See as a learner**, on the course and on each lesson, opens the pages your learners will have, with your
   draft in them: the course, the lessons, their recordings and their exercises. Only you can open this
-  preview, and nothing you do in it is kept. **Back to the editor** returns to where you were writing.
+  preview, and nothing you do in it is kept. The link at the top left returns to the lesson you were writing, or to Teach.
 
 What you write is saved by itself, as a **draft that only you can see**. If the connection drops, the
 text stays in your browser and is saved later. If you changed the same text in another tab or on

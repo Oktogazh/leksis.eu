@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { INTERFACE_CORPUS, type PluginSummary } from "@leksis/types";
 import { useSession } from "../auth/SessionProvider";
+import { BackLink } from "../components/BackLink";
 import { CourseSection } from "../components/CourseSection";
 import { Link } from "../components/Link";
 import { dataText, errorText } from "../lib/data-texts";
@@ -38,13 +39,11 @@ export function PluginPage({ pluginKey }: { pluginKey: string }) {
 
   return (
     <main id="main-content" className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6">
-      <Link href={storePath()} className="text-sm text-primary hover:underline">
-        {t("store.back")}
-      </Link>
-      {error && <p className="mt-4 text-danger">{error}</p>}
-      {!plugin && !error && <p className="mt-4 text-content-muted">{t("common.loading")}</p>}
+      <BackLink href={storePath()} to={t("nav.store")} />
+      {error && <p className="text-danger">{error}</p>}
+      {!plugin && !error && <p className="text-content-muted">{t("common.loading")}</p>}
       {plugin && (
-        <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
           <div className="space-y-4">
             <div>
               <h1 className="text-3xl font-semibold tracking-tight text-content">{dataText(plugin.title)}</h1>

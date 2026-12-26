@@ -584,7 +584,6 @@
 {"address":585,"text":"Cette entrée n’existe pas (ou n’est pas encore indexée).","from":"en","sourceHash":"1ea7b79d99","state":"to-verify"}
 {"address":586,"text":"La fiche de l’entrée n’a pas pu être lue sur le PDS de son auteur.","from":"en","sourceHash":"f083377bd9","state":"to-verify"}
 {"address":587,"text":"L’entrée n’a pas pu être chargée. Réessayez dans un instant.","from":"en","sourceHash":"08de81b1de","state":"to-verify"}
-{"address":588,"text":"← Retour à la recherche","from":"en","sourceHash":"becf6ad640","state":"to-verify"}
 {"address":589,"text":"Catégories grammaticales","from":"en","sourceHash":"91b008f2c6","state":"to-verify"}
 {"address":590,"text":"Cette balise n’a pas encore de nom dans cette langue.","from":"en","sourceHash":"bd9aaa0a44","state":"to-verify"}
 {"address":591,"text":"Prononciation","from":"en","sourceHash":"75cb1e131c","state":"to-verify"}
@@ -903,7 +902,6 @@
 {"address":935,"text":"{{languages}} langues · {{addresses}} adresses","from":"en","sourceHash":"837c67661f","state":"to-verify"}
 {"address":936,"text":"{{price}} €","from":"en","sourceHash":"9f54369818","state":"to-verify"}
 {"address":937,"text":"Les prix sont affichés à titre indicatif : aucun paiement n’existe encore.","from":"en","sourceHash":"2a320c411f","state":"to-verify"}
-{"address":938,"text":"← Extensions","from":"en","sourceHash":"afa73876e8","state":"to-verify"}
 {"address":939,"text":"Jouer avec cette extension","from":"en","sourceHash":"6458f750bc","state":"to-verify"}
 {"address":941,"text":"Corpus de cette extension","from":"en","sourceHash":"756af592de","state":"to-verify"}
 {"address":942,"text":"Corpus","from":"en","sourceHash":"6dd398e40c","state":"to-verify"}
@@ -916,7 +914,6 @@
 {"address":949,"text":"Licence","from":"en","sourceHash":"f3ec8e880a","state":"to-verify"}
 {"address":950,"text":"Version","from":"en","sourceHash":"dd167905de","state":"to-verify"}
 {"address":951,"text":"Cette extension n’existe pas.","from":"en","sourceHash":"6e82341a42","state":"to-verify"}
-{"address":952,"text":"← {{plugin}}","from":"en","sourceHash":"7c93331b85","state":"to-verify"}
 {"address":954,"text":"On suit ici l’avancement de la traduction du corpus dans chaque langue. Les phrases elles-mêmes ne sont pas montrées : vous les rencontrez, au hasard, dans les exercices.","from":"en","sourceHash":"01b18c75e9","state":"to-verify"}
 {"address":959,"text":"Filtrer les langues","from":"en","sourceHash":"6264f73292","state":"to-verify"}
 {"address":961,"text":"Tout afficher","from":"en","sourceHash":"2150d8df37","state":"to-verify"}
@@ -993,7 +990,6 @@
 {"address":1048,"text":"Connectez-vous pour garder vos progrès sur votre compte et les retrouver sur vos autres appareils. Vos niveaux, vos cours et vos jours de pratique sont alors publics.","from":"en","sourceHash":"64c3900380","state":"to-verify"}
 {"address":1052,"text":"Votre compte est injoignable : les derniers jours sont gardés dans ce navigateur et seront enregistrés plus tard.","from":"en","sourceHash":"4a7f0e6fbd","state":"to-verify"}
 {"address":1063,"text":"Leçon {{n}} sur {{total}}","from":"en","sourceHash":"045f6bc9cd","state":"to-verify"}
-{"address":1064,"text":"← {{course}}","from":"en","sourceHash":"4b0d5a9771","state":"to-verify"}
 {"address":1065,"text":"Cette leçon n’existe pas.","from":"en","sourceHash":"a0a5662b7b","state":"to-verify"}
 {"address":1066,"text":"Les leçons de cette extension sont privées.","from":"en","sourceHash":"bcbcbcf5df","state":"to-verify"}
 {"address":1067,"text":"La leçon n’a pas pu être chargée : {{message}}","from":"en","sourceHash":"9a2952d5ee","state":"to-verify"}
@@ -1052,7 +1048,6 @@
 {"address":1124,"text":"Modifier le cours","from":"en","sourceHash":"846cb3b8b7","state":"to-verify"}
 {"address":1125,"text":"Modifier le cours","from":"en","sourceHash":"846cb3b8b7","state":"to-verify"}
 {"address":1126,"text":"Modifier · {{course}}","from":"en","sourceHash":"0ea10e98c4","state":"to-verify"}
-{"address":1127,"text":"← {{course}}","from":"en","sourceHash":"4b0d5a9771","state":"to-verify"}
 {"address":1128,"text":"Connectez-vous avec le compte propriétaire de cette extension pour modifier son cours.","from":"en","sourceHash":"732f73e423","state":"to-verify"}
 {"address":1129,"text":"Seul le propriétaire de cette extension peut modifier son cours.","from":"en","sourceHash":"deaee14185","state":"to-verify"}
 {"address":1130,"text":"Ce cours ou cette leçon n’existe pas.","from":"en","sourceHash":"093603845a","state":"to-verify"}
@@ -1552,7 +1547,6 @@
 {"address":1796,"text":"La version {{version}} dit la même chose que ce qui est publié : votre brouillon ne contient aucune modification.","from":"en","sourceHash":"0e87885fe6","state":"to-verify"}
 {"address":1797,"text":"Impossible de la faire revenir : {{message}}.","from":"en","sourceHash":"8dd52d8b92","state":"to-verify"}
 {"address":1798,"text":"C’est la version {{version}}, telle que les apprenants l’ont vue. Personne d’autre que vous ne voit cette page, et rien de ce que vous y faites n’est gardé : ni progrès, ni niveau, ni exercice.","from":"en","sourceHash":"d1486baffd","state":"to-verify"}
-{"address":1799,"text":"Retour aux versions","from":"en","sourceHash":"ac87c1f24b","state":"to-verify"}
 {"address":1800,"text":"le cours a changé depuis que cette page a été lue","from":"en","sourceHash":"126da6dbda","state":"to-verify"}
 {"address":1801,"text":"version introuvable","from":"en","sourceHash":"69c47e86f0","state":"to-verify"}
 {"address":1802,"text":"il manque une leçon à cette version","from":"en","sourceHash":"6fc74ca376","state":"to-verify"}
@@ -1635,8 +1629,7 @@
 {"address":1883,"text":"Écrire","from":"en","sourceHash":"3f00927a71","state":"to-verify"}
 {"address":1884,"text":"Juger","from":"en","sourceHash":"aed6fc7b38","state":"to-verify"}
 {"address":1885,"text":"Vos textes","from":"en","sourceHash":"54b26f7d3d","state":"to-verify"}
-{"address":1886,"text":"Retour aux corpus","from":"en","sourceHash":"32c1a50301","state":"to-verify"}
-{"address":1887,"text":"Retour aux exercices en {{language}}","from":"en","sourceHash":"4da5c25ee9","state":"to-verify"}
+{"address":1887,"text":"Exercice en {{language}}","from":"en","sourceHash":"bb7127eb26","state":"to-verify"}
 {"address":1888,"text":"Vos langues","from":"en","sourceHash":"79a7ada4e1","state":"to-verify"}
 {"address":1889,"text":"Ajouter une langue","from":"en","sourceHash":"d78f78ba89","state":"to-verify"}
 {"address":1890,"text":"Retirer {{language}}","from":"en","sourceHash":"cf13c456ee","state":"to-verify"}
@@ -1785,7 +1778,6 @@
 {"address":2075,"text":"Tout n’a pas pu être supprimé. Vérifiez votre connexion et réessayez : la suppression reprend là où elle en est.","from":"en","sourceHash":"fd163a579d","state":"to-verify"}
 {"address":2076,"text":"Vos données Leksis sont supprimées, et vous êtes déconnecté.","from":"en","sourceHash":"549bb42817","state":"to-verify"}
 {"address":2077,"text":"Enseigner","from":"en","sourceHash":"1ca03cb0f4","state":"to-verify"}
-{"address":2078,"text":"← Enseigner","from":"en","sourceHash":"a0972223d9","state":"to-verify"}
 {"address":2079,"text":"Un cours est une suite de leçons : un texte, un enregistrement si vous en avez un, et des phrases à pratiquer. Les apprenants le suivent depuis leur page Apprendre, à leur rythme.","from":"en","sourceHash":"1b4e88ab3a","state":"to-verify"}
 {"address":2080,"text":"Comment construire un cours","from":"en","sourceHash":"9820360514","state":"to-verify"}
 {"address":2081,"text":"Vos cours","from":"en","sourceHash":"e7767d318d","state":"to-verify"}
@@ -1938,3 +1930,4 @@
 {"address":2237,"text":"Les phrases sont dans les exercices et dans Traduire dès que vous les ajoutez. Une nouvelle importation du corpus les laisse telles quelles.","from":"en","sourceHash":"1f10635927","state":"to-verify"}
 {"address":2238,"text":"À propos des corpus","from":"en","sourceHash":"8b949f22f3","state":"to-verify"}
 {"address":2242,"text":"{{n}} phrases.","from":"en","sourceHash":"12456df8b2","state":"to-verify"}
+{"address":2243,"text":"← {{page}}","from":"en","sourceHash":"dbbfb65654","state":"to-verify"}

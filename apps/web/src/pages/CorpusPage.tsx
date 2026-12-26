@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { normalizeLanguageTag, type CorpusViewResponse } from "@leksis/types";
 import { useSession } from "../auth/SessionProvider";
+import { BackLink } from "../components/BackLink";
 import { EditionBar, LanguagePicker } from "../components/LanguagePicker";
 import { Link } from "../components/Link";
 import { SentenceTable } from "../components/SentenceTable";
@@ -38,18 +39,14 @@ export function CorpusPage({ corpusKey, language }: { corpusKey: string; languag
   const name = useLanguageName();
   usePageTitle(view && language ? name(normalizeLanguageTag(language)) : null, view && dataText(view.corpus.title), t("nav.store"));
 
-  // A plugin that is only this corpus has nothing to go back to: Plugins then.
-  const back = !view ? null : language ? { href: corpusPath(corpusKey), title: dataText(view.corpus.title) } : view.plugin.title === view.corpus.title ? { href: storePath(), title: t("nav.store") } : { href: pluginPath(view.plugin.key), title: dataText(view.plugin.title) };
+  // A plugin that is only this corpus has nothing to go back to: Plugins then, as long as the corpus is not read too.
+  const back = view && language ? { href: corpusPath(corpusKey), title: dataText(view.corpus.title) } : !view || view.plugin.title === view.corpus.title ? { href: storePath(), title: t("nav.store") } : { href: pluginPath(view.plugin.key), title: dataText(view.plugin.title) };
 
   return (
     <main id="main-content" className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6">
-      {back && (
-        <Link href={back.href} className="text-sm text-primary hover:underline">
-          {t("corpusView.back", { plugin: back.title })}
-        </Link>
-      )}
-      {error && <p className="mt-4 text-danger">{error}</p>}
-      {!view && !error && <p className="mt-4 text-content-muted">{t("common.loading")}</p>}
+      <BackLink href={back.href} to={back.title} />
+      {error && <p className="text-danger">{error}</p>}
+      {!view && !error && <p className="text-content-muted">{t("common.loading")}</p>}
       {view && (language ? <InLanguage view={view} language={normalizeLanguageTag(language)} /> : <Overview view={view} onClosed={(closed) => setView({ ...view, corpus: { ...view.corpus, closed } })} />)}
     </main>
   );
@@ -65,7 +62,7 @@ function Overview({ view, onClosed }: { view: CorpusViewResponse; onClosed: (clo
   const isOwner = did !== null && did === view.plugin.ownerDID;
   return (
     <>
-      <h1 className="mt-2 text-3xl font-semibold tracking-tight text-content">{dataText(corpus.title)}</h1>
+      <h1 className="text-3xl font-semibold tracking-tight text-content">{dataText(corpus.title)}</h1>
       <p className="mt-1 text-content-muted">{least === most ? t("corpusView.lede", { count: most }) : t("corpusView.ledeRange", { least: n(least), most: n(most) })}</p>
       {!view.browsable && <p className="mt-4 rounded-lg bg-surface-muted p-3 text-sm text-content">{t("corpusView.private")}</p>}
       {view.browsable && corpus.closed && !isOwner && <p className="mt-4 rounded-lg bg-surface-muted p-3 text-sm text-content">{t("translating.refused.closed")}</p>}
@@ -129,7 +126,7 @@ function InLanguage({ view, language }: { view: CorpusViewResponse; language: st
   const n = (x: number) => x.toLocaleString(i18n.language);
   return (
     <>
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <div className="min-w-0 flex-1 basis-60">
           <h1 className="text-2xl font-semibold tracking-tight text-content sm:text-3xl">
             <bdi>{name(language)}</bdi>

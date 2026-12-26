@@ -3,13 +3,14 @@ import { useTranslation } from "react-i18next";
 import type { CourseVersion, CourseVersionsResponse } from "@leksis/types";
 import { useSession } from "../auth/SessionProvider";
 import { Confirm, NotOpened, SECONDARY } from "../components/editor/parts";
+import { BackLink } from "../components/BackLink";
 import { Link } from "../components/Link";
 import { errorText } from "../lib/data-texts";
 import type { DraftState } from "../lib/draft-sync";
 import { fetchVersions, restoreVersion } from "../lib/editor-client";
 import { HttpError } from "../lib/http-error";
 import { usePageTitle } from "../lib/page-title";
-import { editPath, previewPath } from "../lib/routes";
+import { editPath, previewPath, teachPath } from "../lib/routes";
 
 /** Lessons named one by one in a line; a course has up to 1,000. */
 const NAMED = 12;
@@ -78,13 +79,11 @@ export function VersionsPage({ plugin }: { plugin: string }) {
   };
   return (
     <main id="main-content" className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 sm:px-6">
-      <Link href={editPath(plugin)} className="text-sm text-primary hover:underline">
-        {t("editor.back", { course: t("editor.title") })}
-      </Link>
+      <BackLink href={teachPath()} to={t("nav.teach")} />
       {!view ? (
         <NotOpened state={state} onRetry={() => void load()} />
       ) : (
-        <div className="mt-4 space-y-4">
+        <div className="space-y-4">
           <h1 className="text-3xl font-semibold tracking-tight text-content">{t("versions.title")}</h1>
           <p className="text-content">{t("versions.intro")}</p>
           <p className="text-sm text-content-muted">{t("versions.recordings")}</p>

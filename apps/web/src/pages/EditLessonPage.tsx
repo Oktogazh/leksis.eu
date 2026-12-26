@@ -16,6 +16,7 @@ import { RecordingField } from "../components/editor/RecordingField";
 import { useDraft } from "../components/editor/use-draft";
 import { LessonPlayer, type LessonPlayerHandle } from "../components/LessonPlayer";
 import { LessonText, timecodesOf, useCourseText } from "../components/LessonText";
+import { BackLink } from "../components/BackLink";
 import { Link } from "../components/Link";
 import { pickLanguage, pickText, withText } from "../lib/course-client";
 import { errorText, issueText } from "../lib/data-texts";
@@ -71,9 +72,7 @@ export function EditLessonPage({ plugin, lessonId }: { plugin: string; lessonId:
 
   return (
     <main id="main-content" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">
-      <Link href={editPath(plugin)} className="text-sm text-primary hover:underline">
-        {t("editor.back", { course: t("editor.title") })}
-      </Link>
+      <BackLink href={editPath(plugin)} to={t("editor.title")} />
       {sync && state.content ? (
         <Editor plugin={plugin} view={view} sync={sync} state={state} lesson={state.content} sentences={sentences} sentencesError={sentencesError} />
       ) : (

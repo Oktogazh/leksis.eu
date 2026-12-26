@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { COURSE_ID_RE, COURSE_LIMITS, isValidLanguageTag, normalizeLanguageTag, type OwnCoursesResponse, type StartRefused } from "@leksis/types";
 import { useSession } from "../auth/SessionProvider";
 import { Field, FIELD, NotOpened, PRIMARY, QUIET, SECONDARY, TagInput } from "../components/editor/parts";
+import { BackLink } from "../components/BackLink";
 import { Link } from "../components/Link";
 import { addressFrom } from "../lib/course-address";
 import { errorText } from "../lib/data-texts";
@@ -38,10 +39,8 @@ export function StartCoursePage() {
   };
   return (
     <main id="main-content" className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 sm:px-6">
-      <Link href={teachPath()} className="text-sm text-primary hover:underline">
-        {t("teach.back")}
-      </Link>
-      <h1 className="mt-4 text-3xl font-semibold tracking-tight text-content">{t("start.title")}</h1>
+      <BackLink href={teachPath()} to={t("nav.teach")} />
+      <h1 className="text-3xl font-semibold tracking-tight text-content">{t("start.title")}</h1>
       {!own ? (
         <NotOpened state={state} onRetry={() => void load()} logIn={t("start.logIn")} />
       ) : own.mayStart ? (
