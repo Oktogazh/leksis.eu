@@ -21,10 +21,22 @@ export interface DifficultyBand {
   to: number;
 }
 
-/** `manifest.json` at the root of a corpus directory. */
+/** The levels a corpus is for: whole numbers, `from` under `to` (ADR-0050). */
+export interface LevelRange {
+  from: number;
+  to: number;
+}
+/** The highest level a range may name. */
+export const LEVEL_RANGE_MAX = 4000;
+export const isLevelRange = (x: unknown): x is LevelRange => {
+  const { from, to } = (x ?? {}) as Partial<LevelRange>;
+  return Number.isInteger(from) && Number.isInteger(to) && from! >= 0 && from! < to! && to! <= LEVEL_RANGE_MAX;
+};
+
 /** What a corpus is for (see `CorpusManifest.purpose`). */
 export type CorpusPurpose = "learning" | "reference";
 
+/** `manifest.json` at the root of a corpus directory. */
 export interface CorpusManifest {
   /** Format version, `CORPUS_FORMAT_VERSION`. */
   format: number;
@@ -47,6 +59,8 @@ export interface CorpusManifest {
   /** The description range: the first and last address that describe the corpus to a reader. */
   description?: [number, number];
   difficultyBands?: DifficultyBand[];
+  /** The levels it is for. Left out, it is for everybody, and its sentences without a difficulty start at the ordinary one. */
+  levels?: LevelRange;
   /** The plugin this corpus belongs to (created or updated by the import). */
   plugin: {
     id: string;
@@ -117,6 +131,8 @@ export interface PluginDoc {
   visibility: PluginVisibility;
   price: number | null;
   corpora: string[];
+  /** Accounts its owner lets change the sentences of its corpora, a bot for instance (ADR-0050). */
+  maintainers?: string[];
   createdAt: string;
   updatedAt: string;
 }
@@ -136,6 +152,10 @@ export interface CorpusDoc {
   addresses: number;
   description: [number, number] | null;
   difficultyBands: DifficultyBand[];
+  /** The levels it is for, from its files or its owner; absent or null: everybody. */
+  levels?: LevelRange | null;
+  /** They were written in the app: an import leaves them alone. */
+  levelsFromApp?: true;
   sourceLanguage: string;
   languages: string[];
   /** Absent on corpora imported before it existed: read as `learning`. */
@@ -250,6 +270,20 @@ export interface CorpusSummary {
   addresses: number;
   sourceLanguage: string;
   languages: string[];
+  /** Absent from an API older than v0.58.0. */
+  levels?: LevelRange | null;
+  /** Read with one plugin or one corpus, not with the list of all plugins. */
+  difficulties?: CorpusDifficulties;
+}
+
+/** The difficulties the files give to the sentences, in the corpus's own language. */
+export interface CorpusDifficulties {
+  /** Sentences that have one, among `sentences`. */
+  graded: number;
+  sentences: number;
+  /** Null when none has. */
+  lowest: number | null;
+  highest: number | null;
 }
 
 /** A plugin as the store lists it. */
@@ -258,6 +292,8 @@ export interface PluginSummary {
   title: string;
   summary: string;
   ownerDID: string;
+  /** Absent from an API older than v0.58.0. */
+  maintainers?: string[];
   visibility: PluginVisibility;
   price: number | null;
   corpora: CorpusSummary[];
@@ -293,8 +329,8 @@ export interface EditionSummary {
 /** GET /corpora/:key */
 export interface CorpusViewResponse {
   /** `closed`: only its owner can change it now. */
-  corpus: Omit<CorpusDoc, "_key" | "closures"> & { key: string; closed: boolean };
-  plugin: { key: string; title: string; ownerDID: string; visibility: PluginVisibility; price: number | null };
+  corpus: Omit<CorpusDoc, "_key" | "closures" | "levelsFromApp"> & { key: string; closed: boolean; difficulties?: CorpusDifficulties };
+  plugin: { key: string; title: string; ownerDID: string; maintainers?: string[]; visibility: PluginVisibility; price: number | null };
   editions: EditionSummary[];
   /** Whether its sentences can be read and translated: those of a private plugin cannot. */
   browsable: boolean;

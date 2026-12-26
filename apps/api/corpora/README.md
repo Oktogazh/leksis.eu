@@ -40,6 +40,7 @@ only (`leksis-testset` skill, §3.6).
   "sourceLanguage": "uk",
   "addresses": 152,
   "description": [1, 3],
+  "levels": { "from": 500, "to": 1000 },
   "difficultyBands": [{ "label": "B1–B2", "from": 600, "to": 800 }],
   "plugin": { "id": "uk-learning", "title": "…", "summary": "…", "visibility": "public", "price": null },
   "files": { "uk": "uk.jsonl", "fr": "fr.jsonl" },
@@ -58,6 +59,8 @@ only (`leksis-testset` skill, §3.6).
   until the language has them all and the person has judged them all.
 - `addresses`: the size of the corpus. Every address is an integer from 1 to this number.
 - `description` (optional): the first and last address that describe the corpus to a reader.
+- `levels` (optional): the levels the corpus is for. Play draws from it once somebody reaches `from`, and its
+  sentences without a difficulty start at the one that suits the middle of the range (ADR-0050).
 - `difficultyBands` (optional): named ranges of starting difficulty, on the rating scale.
 - `plugin`: the plugin the corpus belongs to; created on first import, the corpus added to it
   afterwards. `price` is display only (no payment code exists).

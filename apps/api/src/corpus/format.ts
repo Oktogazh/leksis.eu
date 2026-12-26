@@ -9,6 +9,8 @@ import { join } from "node:path";
 import {
   ADDED_AFTER,
   CORPUS_FORMAT_VERSION,
+  isLevelRange,
+  LEVEL_RANGE_MAX,
   isValidLanguageTag,
   normalizeLanguageTag,
   type CorpusLine,
@@ -65,6 +67,7 @@ export function manifestErrors(m: unknown): string[] {
       e.push("manifest.difficultyBands: [{label, from, to}] with from ≤ to");
     }
   }
+  if (m.levels !== undefined && !isLevelRange(m.levels)) e.push(`manifest.levels: {from, to}, whole numbers, from 0 to ${LEVEL_RANGE_MAX}, from < to`);
   const p = m.plugin;
   if (!isObj(p)) e.push("manifest.plugin: object required");
   else {

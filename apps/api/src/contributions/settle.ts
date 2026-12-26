@@ -108,6 +108,8 @@ export async function corpusSentences(db: Database, query: Query, corpus: string
 export interface CorpusInfo {
   key: string;
   owner: string | null;
+  /** Accounts its owner lets edit its sentences (ADR-0050). */
+  maintainers: string[];
   version: string;
   sourceLanguage: string;
   licence: string | null;
@@ -121,7 +123,7 @@ export async function corpusInfo(query: Query, corpus: string): Promise<CorpusIn
   const [c] = await query<CorpusInfo>(aql`
     LET c = DOCUMENT("corpora", ${corpus}) FILTER c != null
     LET p = DOCUMENT("plugins", c.plugin)
-    RETURN { key: c._key, owner: p.ownerDID, private: p.visibility == "private", version: c.version,
+    RETURN { key: c._key, owner: p.ownerDID, maintainers: p.maintainers || [], private: p.visibility == "private", version: c.version,
       sourceLanguage: c.sourceLanguage, licence: c.licence, closures: c.closures || [], removed: ATTRIBUTES(c.removed || {})[* RETURN TO_NUMBER(CURRENT)] }`);
   return c ?? null;
 }

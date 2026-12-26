@@ -34,14 +34,14 @@ export class AddedError extends Error {
 /** Languages a sentence may be given in at once. */
 const MAX_TRANSLATIONS = 20;
 
-/** The corpora an account may add to: not those the lessons of a course write, nor the app's own texts, which are its code. */
+/** The corpora an account may edit, its own and those of the plugins it helps to maintain: not those the lessons of a course write, nor the app's own texts, which are its code. */
 export async function ownCorpora(db: Database, did: string): Promise<OwnCorpus[]> {
   return direct(db)<OwnCorpus>(aql`
-    FOR p IN plugins FILTER p.ownerDID == ${did}
+    FOR p IN plugins FILTER p.ownerDID == ${did} OR ${did} IN p.maintainers
       FOR c IN corpora
         FILTER c.plugin == p._key AND c.fromLessons != true AND c._key != ${INTERFACE_CORPUS}
         SORT c.title, c._key
-        RETURN { key: c._key, title: c.title, sourceLanguage: c.sourceLanguage, languages: c.languages }`);
+        RETURN { key: c._key, title: c.title, sourceLanguage: c.sourceLanguage, languages: c.languages, owner: p.ownerDID == ${did} }`);
 }
 
 async function open(db: Database, did: string, corpus: string): Promise<OwnCorpus> {

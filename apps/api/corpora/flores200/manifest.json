@@ -8,6 +8,7 @@
   "url": "https://github.com/facebookresearch/flores/tree/main/flores200",
   "version": "1.0.0",
   "sourceLanguage": "en",
+  "levels": { "from": 500, "to": 1000 },
   "addresses": 2009,
   "description": [
     1,

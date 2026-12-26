@@ -13,7 +13,7 @@ r_\text{départ} = D + {{LEARNING_SETTINGS.gapSpan}} \cdot \left(\frac{h - 1}{L 
 arrondie à l’entier, où $h$ est le nombre de lettres cachées, $L$ le nombre de lettres du mot, et $D$ la difficulté propre de la phrase. Elle
 vient des personnes qui ont [voté](/docs/votes) sur le texte affiché, une fois que les exercices ont
 établi le niveau de certaines d’entre elles (le niveau moyen du quart le plus bas) ; sinon de son corpus (`difficulty`, voir
-[le format des corpus](/docs/corpus-format)) ; sinon elle est de {{LEARNING_SETTINGS.ungraded}}. Une seule lettre cachée part {{LEARNING_SETTINGS.gapSpan}} / 2 points
+[le format des corpus](/docs/corpus-format)) ; sinon du milieu des niveaux auxquels son corpus s’adresse ; sinon elle est de {{LEARNING_SETTINGS.ungraded}}. Une seule lettre cachée part {{LEARNING_SETTINGS.gapSpan}} / 2 points
 sous la phrase, et le départ monte à mesure qu’il reste moins de lettres pour aider. Dans une phrase dont rien ne dit la difficulté :
 
 | Lettres cachées | Départ |

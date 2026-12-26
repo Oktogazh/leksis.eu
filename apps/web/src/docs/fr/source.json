@@ -33,7 +33,7 @@
     "corpus-format": {
       "# The corpus format": "1bec3bfcdf",
       "## The directory": "f1d1f683d4",
-      "## `manifest.json`": "95548e51ce",
+      "## `manifest.json`": "9bb1153041",
       "## `<tag>.jsonl`": "6f43c8cd6e",
       "## Validation": "b5387aac43",
       "## What the importer writes": "5fd23d5037",
@@ -54,7 +54,7 @@
     },
     "difficulty": {
       "# The difficulty of a gap": "fc5be8e29a",
-      "## Starting difficulty": "25fb405268",
+      "## Starting difficulty": "49f7b80105",
       "## The life of a mask": "ffbd1e4cf0"
     },
     "editing-a-course": {
@@ -143,7 +143,8 @@
     "next-exercise": {
       "# Which exercise comes next": "4249366ce7",
       "## Which gap you play": "bd8955017e",
-      "## Which sentence comes next": "c7e45737f0"
+      "## Which sentence comes next": "7f5b113039",
+      "## Which corpora count": "3c9efe3dba"
     },
     "notifications": {
       "# Notifications": "359081a172",
@@ -165,7 +166,8 @@
     "plugins": {
       "# Making a plugin": "8577bea12f",
       "## Building a plugin": "f96bb3258f",
-      "## Loading a plugin": "b8f7dcf026",
+      "## Loading a plugin": "ab964bd6a9",
+      "## Letting others edit it, or a bot": "5a8a8c6627",
       "## Public and private plugins": "bf22323f43",
       "## Selling a plugin (later)": "ed199a0bde"
     },

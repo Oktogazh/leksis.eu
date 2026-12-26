@@ -141,6 +141,7 @@ export function planCorpus(c: LoadedCorpus, ctx: ImportContext): { plugin: Plugi
       addresses: m.addresses,
       description: m.description ?? null,
       difficultyBands: m.difficultyBands ?? [],
+      levels: m.levels ?? null,
       sourceLanguage: m.sourceLanguage,
       languages: Object.keys(m.files).sort(),
       purpose: m.purpose ?? "learning",
@@ -275,11 +276,12 @@ export async function writeCorpus(
     IN plugins
     RETURN 1`);
   if (!(await written.all()).length) throw new AddressHeld(`plugin ${plugin._key}: another account started a course at this address and has not published it. Nothing was written: choose another plugin id`);
-  // Whether it is closed is its owner's to say, and languages added in the app stay.
+  // Whether it is closed is its owner's to say, and its levels once they were written in the app, and languages added in the app stay.
   await retried(() => db.query(aql`
     LET old = DOCUMENT("corpora", ${corpus._key})
     LET added = (FOR e IN editions FILTER e.corpus == ${corpus._key} AND e.addedBy != null RETURN e.language)
-    INSERT MERGE(${corpus}, { languages: SORTED_UNIQUE(APPEND(${corpus.languages}, added)) }, old.closures == null ? {} : { closures: old.closures }, old.removed == null ? {} : { removed: old.removed })
+    INSERT MERGE(${corpus}, { languages: SORTED_UNIQUE(APPEND(${corpus.languages}, added)) }, old.closures == null ? {} : { closures: old.closures }, old.removed == null ? {} : { removed: old.removed },
+      old.levelsFromApp == true ? { levels: old.levels, levelsFromApp: true } : {})
       INTO corpora OPTIONS { overwriteMode: "replace" }`));
 
   const idx = keyIndex(c);

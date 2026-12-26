@@ -77,7 +77,24 @@ npm run import-course -- courses/breton-first-steps --uploader your.handle
   (`upstream`) et un adaptateur qui la lit, vérifiée par son sha256.
 
 Le propriétaire d’une extension modifie son cours dans l’application : voir
-[Créer un cours](/docs/editing-a-course#editing-in-the-app). Les phrases, elles, sont encore chargées par le projet.
+[Créer un cours](/docs/editing-a-course#editing-in-the-app). Les phrases d’un corpus se modifient dans [Enseigner](/teach).
+
+## Laisser d’autres comptes la modifier, ou un robot
+
+Sur la page de votre extension, **Qui peut modifier les phrases** reçoit les identifiants de {{PLUGINS.maintainers}} comptes au plus. Ils peuvent ajouter, modifier et
+retirer ses phrases, apporter des fichiers, et changer les niveaux auxquels un corpus s’adresse. Ils ne peuvent rien supprimer ni fermer, ni ajouter un corpus, ni changer le titre, le
+prix ou la visibilité. La page montre à tout le monde le propriétaire et ces comptes.
+
+Un robot est un compte comme un autre. Avec un mot de passe d’application de ce compte dans un fichier, un script du
+[dépôt de Leksis](https://github.com/Oktogazh/leksis.eu) publie un dossier entier. Il n’écrit rien sans `--write` :
+
+```bash
+node --env-file=bot.env scripts/push-corpus.mjs my-corpus
+node --env-file=bot.env scripts/push-corpus.mjs my-corpus --write
+```
+
+Le fichier donne `LEKSIS_PDS`, `LEKSIS_HANDLE` et `LEKSIS_APP_PASSWORD`. Les langues citées dans `manifest.json` passent en premier. Les autres
+fichiers `.jsonl` du dossier sont ensuite ajoutés quelques-uns à la fois : un corpus peut donc avoir des centaines de langues.
 
 ## Extensions publiques et privées
 

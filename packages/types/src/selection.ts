@@ -2,11 +2,15 @@
 // Pure rules shared by the API (which draws the sentence, apps/api/src/learning/draw.ts), the browser
 // (which picks the gap in it) and the simulations of apps/api/src/learning.
 
+import type { LevelRange } from "./corpus.js";
 import { LEARNING_SETTINGS, type Mask, type MaskProposal } from "./learning.js";
 import { checkGap, gapsByWord, pickGap, type DrawnGap } from "./segmentation.js";
 
 /** The difficulty of the gaps for a learner rated `r`. Only the choice uses it: points are counted from `r`. */
 export const learnerTarget = (r: number): number => r - LEARNING_SETTINGS.targetOffset;
+
+/** The difficulty of the sentences of a corpus made for these levels, when nothing rates them: what suits the middle of the range (ADR-0050). */
+export const rangeDifficulty = ({ from, to }: LevelRange): number => Math.round(learnerTarget((from + to) / 2));
 
 /** The share of rated rounds won at that difficulty: 85 % for 300 points. Rounds found with the translation are not rated. */
 export const targetSuccess = (): number => 1 / (1 + 10 ** (-LEARNING_SETTINGS.targetOffset / 400));

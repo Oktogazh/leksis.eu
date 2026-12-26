@@ -3,8 +3,10 @@ import { useTranslation } from "react-i18next";
 import { normalizeLanguageTag, type CorpusViewResponse } from "@leksis/types";
 import { useSession } from "../auth/SessionProvider";
 import { BackLink } from "../components/BackLink";
+import { DifficultiesText, EditLevels, LevelsText } from "../components/CorpusLevels";
 import { EditionBar, LanguagePicker } from "../components/LanguagePicker";
 import { Link } from "../components/Link";
+import { PluginPeople } from "../components/PluginPeople";
 import { SentenceTable } from "../components/SentenceTable";
 import { TranslationsStatus } from "../components/TranslationsStatus";
 import { setClosed } from "../lib/corpus-client";
@@ -47,12 +49,12 @@ export function CorpusPage({ corpusKey, language }: { corpusKey: string; languag
       <BackLink href={back.href} to={back.title} />
       {error && <p className="text-danger">{error}</p>}
       {!view && !error && <p className="text-content-muted">{t("common.loading")}</p>}
-      {view && (language ? <InLanguage view={view} language={normalizeLanguageTag(language)} /> : <Overview view={view} onClosed={(closed) => setView({ ...view, corpus: { ...view.corpus, closed } })} />)}
+      {view && (language ? <InLanguage view={view} language={normalizeLanguageTag(language)} /> : <Overview view={view} onChanged={(change) => setView({ ...view, corpus: { ...view.corpus, ...change } })} />)}
     </main>
   );
 }
 
-function Overview({ view, onClosed }: { view: CorpusViewResponse; onClosed: (closed: boolean) => void }) {
+function Overview({ view, onChanged }: { view: CorpusViewResponse; onChanged: (change: Partial<CorpusViewResponse["corpus"]>) => void }) {
   const { t, i18n } = useTranslation();
   const { corpus } = view;
   const { least, most } = sentenceRange(view.editions);
@@ -60,6 +62,8 @@ function Overview({ view, onClosed }: { view: CorpusViewResponse; onClosed: (clo
   const licence = corpus.licence && licenceName(corpus.licence);
   const { did } = useSession();
   const isOwner = did !== null && did === view.plugin.ownerDID;
+  const mayEdit = isOwner || (did !== null && !!view.plugin.maintainers?.includes(did));
+  const played = corpus.purpose !== "reference";
   return (
     <>
       <h1 className="text-3xl font-semibold tracking-tight text-content">{dataText(corpus.title)}</h1>
@@ -77,7 +81,22 @@ function Overview({ view, onClosed }: { view: CorpusViewResponse; onClosed: (clo
           <h3 className="mt-4 text-sm font-semibold text-content">{t("corpusView.citation")}</h3>
           <p className="mt-1 break-words text-xs text-content-muted">{dataText(corpus.citation)}</p>
           <p className="mt-1 text-xs text-content-subtle">{[licence && licence.name, corpus.version].filter(Boolean).join(" · ")}</p>
-          {isOwner && <OwnerControls corpus={corpus.key} closed={corpus.closed} onClosed={onClosed} />}
+          <p className="mt-1 text-xs text-content-muted"><PluginPeople plugin={view.plugin} link /></p>
+          {played && (
+            <>
+              <h3 className="mt-4 text-sm font-semibold text-content">{t("corpusLevels.levels")}</h3>
+              <p className="mt-1 text-sm text-content"><LevelsText corpus={corpus} /></p>
+              <h3 className="mt-4 text-sm font-semibold text-content">{t("corpusLevels.difficulties")}</h3>
+              <p className="mt-1 text-sm text-content"><DifficultiesText corpus={corpus} /></p>
+              {!!corpus.difficultyBands?.length && (
+                <ul className="mt-1 text-sm text-content-muted">
+                  {corpus.difficultyBands.map((b) => <li key={`${b.label} ${b.from}`}>{t("corpusLevels.band", { name: b.label, from: n(b.from), to: n(b.to) })}</li>)}
+                </ul>
+              )}
+              {mayEdit && <EditLevels key={corpus.key} corpus={corpus.key} levels={corpus.levels ?? null} onChanged={(levels) => onChanged({ levels })} />}
+            </>
+          )}
+          {isOwner && <OwnerControls corpus={corpus.key} closed={corpus.closed} onClosed={(closed) => onChanged({ closed })} />}
         </section>
       </div>
     </>

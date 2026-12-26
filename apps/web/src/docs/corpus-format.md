@@ -31,6 +31,7 @@ The validator and the importer live in `apps/api/src/corpus/`; the shipped corpo
   "sourceLanguage": "uk",
   "addresses": 152,
   "description": [1, 3],
+  "levels": { "from": 0, "to": 800 },
   "difficultyBands": [{ "label": "B1–B2", "from": 600, "to": 800 }],
   "plugin": { "id": "uk-learning", "title": "…", "summary": "…", "visibility": "public", "price": null },
   "files": { "uk": "uk.jsonl", "fr": "fr.jsonl" }
@@ -50,6 +51,7 @@ The validator and the importer live in `apps/api/src/corpus/`; the shipped corpo
 | `priority` | no | A whole number from 1. [Translate](/translate) gives the sentences of these corpora before all others, 1 first, as long as you have some left to write or to judge, whatever the level asked for. |
 | `addresses` | yes | The size of the corpus: every address is an integer from 1 to this number, 1,000,000 at most. |
 | `description` | no | The first and last address of the sentences that describe the corpus to a reader. |
+| `levels` | no | The levels of the people the corpus is for, `from` and `to`, whole numbers. Below `from`, Play gives [other sentences](/docs/next-exercise#which-corpora-count). Sentences without a difficulty start at the middle. Once the levels were changed on the page of the corpus, an import leaves them alone. |
 | `difficultyBands` | no | Named ranges of starting difficulty, on the [rating](/docs/rating) scale. |
 | `plugin` | yes | The [plugin](/docs/plugins) the corpus belongs to: `id`, `title`, `summary`, `visibility` (`public` or `private`), `price` (`null` or a number, display only). |
 | `files` | yes | One `.jsonl` file name per language. |

@@ -30,6 +30,7 @@ sont dans `apps/api/src/corpus/` ; les corpus livrés avec Leksis, dans `apps/
   "sourceLanguage": "uk",
   "addresses": 152,
   "description": [1, 3],
+  "levels": { "from": 0, "to": 800 },
   "difficultyBands": [{ "label": "B1–B2", "from": 600, "to": 800 }],
   "plugin": { "id": "uk-learning", "title": "…", "summary": "…", "visibility": "public", "price": null },
   "files": { "uk": "uk.jsonl", "fr": "fr.jsonl" }
@@ -49,6 +50,7 @@ sont dans `apps/api/src/corpus/` ; les corpus livrés avec Leksis, dans `apps/
 | `priority` | non | Un nombre entier à partir de 1. [Traduire](/translate) propose les phrases de ces corpus avant toutes les autres, 1 en premier, tant qu’il vous en reste à écrire ou à évaluer, quel que soit le niveau demandé. |
 | `addresses` | oui | La taille du corpus : chaque adresse est un nombre entier de 1 à ce nombre, 1 000 000 au plus. |
 | `description` | non | La première et la dernière adresse des phrases qui donnent une idée du corpus. |
+| `levels` | non | Les niveaux des personnes à qui le corpus s’adresse, `from` et `to`, des nombres entiers. En dessous de `from`, Jouer donne [d’autres phrases](/docs/next-exercise#which-corpora-count). Les phrases sans difficulté partent du milieu. Une fois les niveaux changés sur la page du corpus, un import n’y touche plus. |
 | `difficultyBands` | non | Des plages nommées de difficulté de départ, sur l’échelle des [niveaux](/docs/rating). |
 | `plugin` | oui | L’[extension](/docs/plugins) à laquelle le corpus appartient : `id`, `title`, `summary`, `visibility` (`public` ou `private`), `price` (`null` ou un nombre, pour l’affichage seulement). |
 | `files` | oui | Un nom de fichier `.jsonl` par langue. |

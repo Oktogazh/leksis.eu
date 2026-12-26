@@ -1,7 +1,7 @@
 // A corpus brought in from the app (ADR-0042): the same files, checks and writing as `npm run import-corpus`, for the same accounts.
 
 import { aql, type Database } from "arangojs";
-import { INTERFACE_CORPUS, type ImportCorpusRequest, type ImportCorpusResponse } from "@leksis/types";
+import { INTERFACE_CORPUS, type PluginDoc, type ImportCorpusRequest, type ImportCorpusResponse } from "@leksis/types";
 import { direct } from "../contributions/settle";
 import { AddedError } from "./added";
 import { loadCorpus, validateCorpus } from "./format";
@@ -21,7 +21,13 @@ export async function oneImport<T>(f: () => Promise<T>): Promise<T> {
   }
 }
 
-export async function bringCorpus(db: Database, did: string, body: Partial<ImportCorpusRequest>): Promise<ImportCorpusResponse> {
+/** Whether an owner lets this account edit a plugin. */
+export async function maintains(db: Database, did: string): Promise<boolean> {
+  return (await direct(db)<number>(aql`FOR p IN plugins FILTER ${did} IN p.maintainers LIMIT 1 RETURN 1`)).length > 0;
+}
+
+/** `mayAdd`: this account may add a plugin that is not there. Without it, only those it owns or helps with. */
+export async function bringCorpus(db: Database, did: string, mayAdd: boolean, body: Partial<ImportCorpusRequest>): Promise<ImportCorpusResponse> {
   const { files, check } = body;
   if (typeof files !== "object" || files === null || Array.isArray(files) || !Object.values(files).every((f) => typeof f === "string")) throw new AddedError(400, "invalid files");
   const given = new Map(Object.entries(files));
@@ -36,9 +42,14 @@ export async function bringCorpus(db: Database, did: string, body: Partial<Impor
   if (!corpus) return none;
 
   const m = corpus.manifest;
-  const [there] = await direct(db)<{ owner: string | null; plugin: string | null; fromLessons: boolean }>(aql`
-    RETURN { owner: DOCUMENT("plugins", ${m.plugin.id}).ownerDID, plugin: DOCUMENT("corpora", ${m.id}).plugin, fromLessons: DOCUMENT("corpora", ${m.id}).fromLessons == true }`);
-  if (m.id === INTERFACE_CORPUS || there!.fromLessons || (there!.owner !== null && there!.owner !== did) || (there!.plugin !== null && there!.plugin !== m.plugin.id)) {
+  const [there] = await direct(db)<{ is: PluginDoc | null; plugin: string | null; fromLessons: boolean }>(aql`
+    RETURN { is: DOCUMENT("plugins", ${m.plugin.id}), plugin: DOCUMENT("corpora", ${m.id}).plugin, fromLessons: DOCUMENT("corpora", ${m.id}).fromLessons == true }`);
+  if (there!.is === null && !mayAdd) throw new AddedError(403, "this account cannot add a plugin");
+  // Somebody the owner lets edit the plugin changes the corpora it has, and nothing of the plugin itself.
+  const { is, plugin: of } = there!;
+  const helps = is !== null && is.ownerDID !== did && of === is._key && (is.maintainers ?? []).includes(did);
+  if (helps) m.plugin = { id: is._key, title: is.title, summary: is.summary, visibility: is.visibility, price: is.price };
+  if (m.id === INTERFACE_CORPUS || there!.fromLessons || (is !== null && is.ownerDID !== did && !helps) || (there!.plugin !== null && there!.plugin !== m.plugin.id)) {
     throw new AddedError(409, "this name is taken by another plugin");
   }
   const found: ImportCorpusResponse = {

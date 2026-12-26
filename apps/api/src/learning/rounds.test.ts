@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   ACCOUNT_METHODS, checkGap, chooseGap, gapStart, inRange, isRejected, LEARNER_SESSION_HEADER, learnerTarget, LEARNING_SETTINGS as S, sentenceTarget,
-  CONTEST_REASONS, type AttemptDoc, type AttemptResponse, type ContestResponse, type CorpusLine, type RatingHistoryResponse, type LearnerView, type ExerciseDoc, type LearnerSessionResponse, type NextItemResponse,
+  CONTEST_REASONS, type AttemptDoc, type AttemptResponse, type ContestResponse, type CorpusLine, type LevelRange, type RatingHistoryResponse, type LearnerView, type ExerciseDoc, type LearnerSessionResponse, type NextItemResponse,
 } from "@leksis/types";
 import { aql, Database } from "arangojs";
 import { AccountError, type AccountVerifier } from "../account/verify";
@@ -118,6 +118,39 @@ test("rounds through the routes, on a small and a large corpus", { skip: !proces
     assert.ok(near / (3 * rounds) > 0.3 && failed > 0 && draws > 0);
     assert.ok(relevant.every((x, i) => i === 0 || x > relevant[i - 1]!), `${relevant}`);
   }
+
+  await t.test("a corpus made for higher levels comes once somebody reaches them, or when nothing else is there", async () => {
+    const corpus = (id: string, language: string, n: number, levels?: LevelRange) => writeCorpus(db, {
+      manifest: {
+        format: 1, id, title: id, summary: "s", citation: "c", version: "1.0.0", sourceLanguage: language, addresses: n, ...(levels && { levels }),
+        plugin: { id: `p-${id}`, title: id, summary: "s", visibility: "public", price: null }, files: { [language]: `${language}.jsonl` },
+      },
+      lines: new Map([[language, lines(n, false)]]),
+    }, { ownerDID: `did:plc:${"a".repeat(24)}`, now: "2026-12-23T00:00:00.000Z" });
+    const high = { from: 500, to: 1000 };
+    await corpus("easy", "fr-sn", S.levelSentences, { from: 0, to: 500 });
+    await corpus("hard", "fr-sn", 60, high);
+    await corpus("few", "fr-tg", S.levelSentences - 1);
+    await corpus("hard-2", "fr-tg", 60, high);
+    // Read again: the service keeps the list for a minute.
+    const fresh = learnRoutes(db, { unlimited: true });
+    const ask = async <T>(secret: string, verb: string, path: string): Promise<T> => (await (await fresh.request(path, { method: verb, headers: { [LEARNER_SESSION_HEADER]: secret } })).json()) as T;
+    const drawn = async (language: string, level: number, more = "") => {
+      const { secret, learner } = await ask<LearnerSessionResponse>("", "POST", "/sessions");
+      await db.query(aql`UPDATE ${learner} WITH { languages: { [${language}]: { rating: { r: ${level}, rd: 80, vol: 0.06 }, plays: 20, recent: [], lastPlayedAt: null } } } IN learners`);
+      const out = [];
+      for (let i = 0; i < 25; i++) out.push((await ask<NextItemResponse>(secret, "GET", `/next?language=${language}${more}`)).item);
+      return out;
+    };
+    const from = (items: NextItemResponse["item"][]) => [...new Set(items.map((x) => x.origin!.corpus))].sort();
+    assert.deepEqual(from(await drawn("fr-sn", 499)), ["easy"]);
+    const reached = await drawn("fr-sn", 900);
+    assert.ok(from(reached).includes("hard"), `${from(reached)}`);
+    assert.ok(reached.every((x) => x.difficulty === (x.origin!.corpus === "hard" ? 450 : -50)), "the middle of the range");
+    assert.deepEqual(from(await drawn("fr-sn", 300, "&plugin=p-hard")), ["hard"], "chosen, it is played at any level");
+    assert.ok(from(await drawn("fr-tg", 700)).includes("hard-2"));
+    assert.ok((await drawn("fr-tg", 300)).length === 25, "too few sentences for them: the others are there too");
+  });
 
   await t.test("a sentence without a gap, rated by its voters near the target, comes first, and its gap starts around that rating", async () => {
     const language = "fr-be";

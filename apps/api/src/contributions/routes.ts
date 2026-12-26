@@ -10,6 +10,13 @@ import {
   ACCOUNT_METHODS,
   CONTRIBUTIONS_LIMIT,
   EDIT_VIEWS,
+  INTERFACE_CORPUS,
+  isLevelRange,
+  LEVEL_RANGE_MAX,
+  MAX_MAINTAINERS,
+  type CorpusLevelsRequest,
+  type MaintainersRequest,
+  type MaintainersResponse,
   isContributionLanguage,
   normalizeLanguageTag,
   SEGMENT_MAX_GRAPHEMES,
@@ -36,7 +43,7 @@ import { AccountError, type AccountVerifier } from "../account/verify";
 import { clientIp, Limiter } from "../learning/routes";
 import { logError } from "../log";
 import { AddedError, addSentence, editSentences, ownCorpora, putSentenceBack, removeSentence } from "../corpus/added";
-import { bringCorpus, oneImport } from "../corpus/bring";
+import { bringCorpus, maintains, oneImport } from "../corpus/bring";
 import { deleteCorpora } from "../corpus/delete";
 import { bringTranslations } from "../corpus/translations";
 import { Uploaders } from "../corpus/uploaders";
@@ -106,6 +113,13 @@ export function contributionRoutes(db: Database, accounts: AccountVerifier, uplo
     const did = await caller(c, method);
     const corpus = await info(key(c));
     if (corpus.owner !== did) throw new RouteError(403, "only the owner of this corpus can do this");
+    return { did, corpus };
+  };
+  /** A corpus whose sentences the caller may change: its owner, and those the owner lets do it (ADR-0050). */
+  const edited: typeof owned = async (c, method) => {
+    const did = await caller(c, method);
+    const corpus = await info(key(c));
+    if (corpus.owner !== did && !corpus.maintainers.includes(did)) throw new RouteError(403, "only the owner of this corpus, or somebody they chose, can do this");
     return { did, corpus };
   };
   const body = async <T extends object>(c: Context): Promise<Partial<T>> => {
@@ -180,25 +194,59 @@ export function contributionRoutes(db: Database, accounts: AccountVerifier, uplo
   // The files of a corpus, checked, then written (ADR-0042). Who asks is known before the files are read.
   app.post("/import", async (c, next) => {
     const did = await caller(c, ACCOUNT_METHODS.importCorpus);
-    const may = await uploaders.may(did).catch(() => {
+    const helps = await maintains(db, did);
+    const mayAdd = await uploaders.may(did).catch(() => {
+      if (helps) return false;
       throw new RouteError(503, "the account's identity cannot be read now, try again");
     });
-    if (!may) throw new RouteError(403, "this account cannot add a plugin");
-    c.set("did" as never, did as never);
+    if (!mayAdd && !helps) throw new RouteError(403, "this account cannot add a plugin");
+    c.set("asker" as never, { did, mayAdd } as never);
     await next();
-  }, bodyLimit({ maxSize: IMPORT_MAX_BYTES, onError: (c) => c.json({ error: "too long" }, 413) }), async (c) =>
-    c.json(await bringCorpus(db, c.get("did" as never) as string, await body<ImportCorpusRequest>(c))));
+  }, bodyLimit({ maxSize: IMPORT_MAX_BYTES, onError: (c) => c.json({ error: "too long" }, 413) }), async (c) => {
+    const { did, mayAdd } = c.get("asker" as never) as { did: string; mayAdd: boolean };
+    return c.json(await bringCorpus(db, did, mayAdd, await body<ImportCorpusRequest>(c)));
+  });
   app.post("/:corpus/added", small, async (c) => {
-    const { did, corpus } = await owned(c, ACCOUNT_METHODS.addSentence);
+    const { did, corpus } = await edited(c, ACCOUNT_METHODS.addSentence);
     return c.json({ address: await addSentence(db, did, corpus, await body<AddSentenceRequest>(c)) } satisfies AddSentenceResponse, 201);
   });
   // Translations for a corpus that is there, and the end of a corpus or a plugin (ADR-0046).
   app.post("/:corpus/files", async (c, next) => {
-    c.set("own" as never, (await owned(c, ACCOUNT_METHODS.importTranslations)) as never);
+    c.set("own" as never, (await edited(c, ACCOUNT_METHODS.importTranslations)) as never);
     await next();
   }, bodyLimit({ maxSize: IMPORT_MAX_BYTES, onError: (c) => c.json({ error: "too long" }, 413) }), async (c) => {
     const { did, corpus } = c.get("own" as never) as Awaited<ReturnType<typeof owned>>;
     return c.json(await oneImport(async () => bringTranslations(db, did, corpus, await body<ImportTranslationsRequest>(c))));
+  });
+  // The levels a corpus is for, and who may edit the sentences of a plugin (ADR-0050).
+  app.put("/:corpus/levels", small, async (c) => {
+    const { corpus } = await edited(c, ACCOUNT_METHODS.setCorpusLevels);
+    if (corpus.key === INTERFACE_CORPUS) throw new RouteError(403, "the texts of the app are not played");
+    const { levels } = await body<CorpusLevelsRequest>(c);
+    if (levels !== null && !isLevelRange(levels)) throw new RouteError(400, `send levels: null, or {from, to}, whole numbers, from 0 to ${LEVEL_RANGE_MAX}`);
+    const kept = levels && { from: levels.from, to: levels.to };
+    await change(db, (query) => query(aql`UPDATE ${corpus.key} WITH { levels: ${kept}, levelsFromApp: true } IN corpora`));
+    return c.json({ levels: kept } satisfies CorpusLevelsRequest);
+  });
+  app.put("/plugins/:plugin/maintainers", small, async (c) => {
+    const did = await caller(c, ACCOUNT_METHODS.setMaintainers);
+    const plugin = c.req.param("plugin");
+    if (!KEY.test(plugin)) throw new RouteError(400, "invalid plugin key");
+    const [there] = await direct(db)<{ owner: string; maintainers: string[] }>(aql`
+      LET p = DOCUMENT("plugins", ${plugin}) FILTER p != null RETURN { owner: p.ownerDID, maintainers: p.maintainers || [] }`);
+    if (!there) throw new RouteError(404, "plugin not found");
+    if (there.owner !== did) throw new RouteError(403, "only the owner of this plugin can edit it");
+    const { maintainers: asked } = await body<MaintainersRequest>(c);
+    if (!Array.isArray(asked) || asked.length > MAX_MAINTAINERS || !asked.every((x) => typeof x === "string" && x.length <= 300)) throw new RouteError(400, `send maintainers: ${MAX_MAINTAINERS} handles or DIDs at most`);
+    const found: string[] = [];
+    for (const x of asked) {
+      found.push(there.maintainers.includes(x) ? x : (await uploaders.identify(x).catch(() => {
+        throw new RouteError(404, "no such account");
+      })).did);
+    }
+    const maintainers = [...new Set(found)].filter((x) => x !== did);
+    await direct(db)(aql`UPDATE ${plugin} WITH { maintainers: ${maintainers} } IN plugins`);
+    return c.json({ maintainers } satisfies MaintainersResponse);
   });
   app.post("/:corpus/delete", small, async (c) => {
     const { did, corpus } = await owned(c, ACCOUNT_METHODS.deleteCorpus);
@@ -215,7 +263,7 @@ export function contributionRoutes(db: Database, accounts: AccountVerifier, uplo
   });
   // Its sentences as its owner sees them, taken out and put back (ADR-0041).
   app.get("/:corpus/edit", async (c) => {
-    const { did, corpus } = await owned(c, ACCOUNT_METHODS.editSentences);
+    const { did, corpus } = await edited(c, ACCOUNT_METHODS.editSentences);
     const view = c.req.query("view") ?? "all";
     if (!(EDIT_VIEWS as readonly string[]).includes(view)) throw new RouteError(400, `view: ${EDIT_VIEWS.join(", ")}`);
     const search = c.req.query("q") ?? "";
@@ -223,12 +271,12 @@ export function contributionRoutes(db: Database, accounts: AccountVerifier, uplo
     return c.json(await editSentences(db, did, corpus.key, { view: view as EditView, search, after: whole(c.req.query("after"), "after", 0, 0, Number.MAX_SAFE_INTEGER), help: languages(c) }));
   });
   app.delete("/:corpus/edit/:address", async (c) => {
-    const { did, corpus } = await owned(c, ACCOUNT_METHODS.removeSentence);
+    const { did, corpus } = await edited(c, ACCOUNT_METHODS.removeSentence);
     await removeSentence(db, did, corpus, whole(c.req.param("address"), "address", 0, 1, Number.MAX_SAFE_INTEGER));
     return c.json({});
   });
   app.put("/:corpus/edit/:address", async (c) => {
-    const { did, corpus } = await owned(c, ACCOUNT_METHODS.putSentenceBack);
+    const { did, corpus } = await edited(c, ACCOUNT_METHODS.putSentenceBack);
     await putSentenceBack(db, did, corpus, whole(c.req.param("address"), "address", 0, 1, Number.MAX_SAFE_INTEGER));
     return c.json({});
   });

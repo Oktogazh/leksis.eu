@@ -2101,3 +2101,28 @@
 {"address":2493,"text":"Merci. Elles sont publiques, sous le nom de votre compte, et comptent dans la minute.","from":"en","sourceHash":"082d98a830","state":"to-verify"}
 {"address":2497,"text":"{{n}} avis","from":"en","sourceHash":"2351908049","state":"to-verify"}
 {"address":2501,"text":"{{count}} d’étoiles","from":"en","sourceHash":"850b8c1473","state":"to-verify"}
+{"address":2502,"text":"seuls le propriétaire de ce corpus et les comptes qu’il a choisis peuvent faire cela","from":"en","sourceHash":"9fc29b9ecf","state":"to-verify"}
+{"address":2503,"text":"ce compte n’existe pas","from":"en","sourceHash":"5f3533f071","state":"to-verify"}
+{"address":2504,"text":"les textes de l’application ne sont pas joués","from":"en","sourceHash":"14fdeca867","state":"to-verify"}
+{"address":2505,"text":"Niveaux","from":"en","sourceHash":"b14821319e","state":"to-verify"}
+{"address":2506,"text":"Difficultés indiquées","from":"en","sourceHash":"0776155753","state":"to-verify"}
+{"address":2507,"text":"{{from}} à {{to}}","from":"en","sourceHash":"0470017c51","state":"to-verify"}
+{"address":2508,"text":"Tous les niveaux","from":"en","sourceHash":"d9c85efd76","state":"to-verify"}
+{"address":2509,"text":"Aucune","from":"en","sourceHash":"dc937b5989","state":"to-verify"}
+{"address":2510,"text":"{{range}} ({{graded}} phrases sur {{sentences}})","from":"en","sourceHash":"a7b1d20995","state":"to-verify"}
+{"address":2511,"text":"{{name}} : {{from}} à {{to}}","from":"en","sourceHash":"9420f6da7f","state":"to-verify"}
+{"address":2512,"text":"Difficulté indiquée : {{difficulty}}","from":"en","sourceHash":"df2cf97795","state":"to-verify"}
+{"address":2513,"text":"Changer les niveaux","from":"en","sourceHash":"f0ef35c260","state":"to-verify"}
+{"address":2514,"text":"Du niveau","from":"en","sourceHash":"cf3419db7a","state":"to-verify"}
+{"address":2515,"text":"Au niveau","from":"en","sourceHash":"048f332765","state":"to-verify"}
+{"address":2516,"text":"En dessous du premier niveau, Jouer donne d’autres phrases tant que la langue en a assez. Au-dessus du second, ces phrases peuvent encore venir.","from":"en","sourceHash":"411e817008","state":"to-verify"}
+{"address":2517,"text":"Enregistrer les niveaux","from":"en","sourceHash":"7bf02555d2","state":"to-verify"}
+{"address":2518,"text":"Pour tous les niveaux","from":"en","sourceHash":"a1a90af663","state":"to-verify"}
+{"address":2519,"text":"Écrivez deux nombres entiers de 0 à {{max}}, le plus petit d’abord.","from":"en","sourceHash":"0c43c704f1","state":"to-verify"}
+{"address":2520,"text":"Par","from":"en","sourceHash":"125466b821","state":"to-verify"}
+{"address":2521,"text":"modifiée avec","from":"en","sourceHash":"7674f935a2","state":"to-verify"}
+{"address":2522,"text":"Qui peut modifier les phrases","from":"en","sourceHash":"87ffb5a74c","state":"to-verify"}
+{"address":2523,"text":"Ces comptes peuvent ajouter, modifier et retirer les phrases de cette extension, un robot par exemple. Ils ne peuvent ni la supprimer, ni la fermer, ni changer son titre et son prix.","from":"en","sourceHash":"43c8b2d02b","state":"to-verify"}
+{"address":2524,"text":"Identifiant du compte","from":"en","sourceHash":"735c573256","state":"to-verify"}
+{"address":2525,"text":"Ajouter","from":"en","sourceHash":"9fd728c66c","state":"to-verify"}
+{"address":2526,"text":"Retirer","from":"en","sourceHash":"c3812fc4ac","state":"to-verify"}

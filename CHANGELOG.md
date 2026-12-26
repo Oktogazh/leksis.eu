@@ -4,6 +4,20 @@ All notable changes to Leksis. Each section is one loop — a unit of work, not 
 unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
+*The section below is v0.58.0, released on 26 December 2026.*
+
+## Levels of a corpus, and who edits it (v0.58.0)
+
+ADR-0050, amends ADR-0041, ADR-0042 and ADR-0047.
+
+- **A corpus says the levels it is for.** Play leaves it out below the first of them. FLORES, with its long sentences, starts at 500. When a language has fewer than 40 easier sentences, FLORES still comes, so that every
+  language can be begun. New gaps in FLORES start around 450 instead of 200; those already rated keep their rating.
+- **Those levels are shown and can be changed** on the page of a corpus. So are the difficulties its files give: the lowest and highest, and the one of each sentence.
+- **Plugins show whose they are**, on their card and on their page.
+- **The owner of a plugin can let other accounts edit its sentences**, a bot for instance, and take it back.
+- **`scripts/push-corpus.mjs`** publishes a corpus from a directory, with the app password of an account that may edit it.
+- **The level moves in Play**: it counts up or down after an exercise, and the points leave it, green and upwards when won, red and downwards when lost. Nothing moves for those who ask their device for less movement.
+
 *The section below is v0.57.0, released on 26 December 2026.*
 
 ## Exercises that vary more, and stars (v0.57.0)

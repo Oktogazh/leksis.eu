@@ -56,11 +56,13 @@ type Line = Awaited<ReturnType<typeof lines>>["list"][number];
 
 async function withTexts(db: Database, list: Line[]): Promise<SentenceRow[]> {
   const keys = [...new Set(list.flatMap((l) => [l.source.segment, ...(l.row ? [l.row.segment] : [])]))];
-  const found = await direct(db)<Pick<SegmentDoc, "_key" | "text">>(aql`FOR s IN segments FILTER s._key IN ${keys} RETURN KEEP(s, "_key", "text")`);
+  const found = await direct(db)<Pick<SegmentDoc, "_key" | "text" | "difficulty">>(aql`FOR s IN segments FILTER s._key IN ${keys} RETURN KEEP(s, "_key", "text", "difficulty")`);
+  const difficulties = new Map(found.map((s) => [s._key, s.difficulty]));
   const texts = new Map(found.map((s) => [s._key, s.text]));
   return list.map(({ address, label, row, source }) => ({
     address,
     label,
+    difficulty: (row && difficulties.get(row.segment)) ?? difficulties.get(source.segment) ?? null,
     source: { language: source.language, text: texts.get(source.segment) ?? "" },
     text: row ? (texts.get(row.segment) ?? null) : null,
     state: row?.state ?? "to-translate",

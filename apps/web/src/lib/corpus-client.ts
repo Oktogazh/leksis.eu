@@ -3,6 +3,7 @@
 import type { Agent } from "@atproto/api";
 import {
   ACCOUNT_METHODS, CONTRIBUTIONS_LIMIT,
+  type LevelRange, type CorpusLevelsRequest, type MaintainersRequest, type MaintainersResponse,
   type EditSentencesResponse, type EditView, type DeleteCorpusResponse, type ImportCorpusResponse, type ImportTranslationsResponse, type AddSentenceRequest, type AddSentenceResponse, type OwnCorporaResponse, type CommentsResponse, type JudgeOrder, type JudgeResponse, type SentenceLanguagesResponse, type WorkResponse, type WriteResponse, type WrittenResponse, type ContributionsResponse, type ContributionStatus, type SentenceFilter, type SentenceResponse, type SentencesResponse,
 } from "@leksis/types";
 import { asAccount } from "./account";
@@ -85,6 +86,12 @@ export const addLanguage = (agent: Agent, corpus: string, language: string): Pro
 
 export const setClosed = (agent: Agent, corpus: string, closed: boolean): Promise<unknown> =>
   asAccount(agent, ACCOUNT_METHODS.closeCorpus, "PUT", `/corpora/${encodeURIComponent(corpus)}/closed`, { closed });
+/** The levels a corpus is for; null for everybody (ADR-0050). */
+export const setCorpusLevels = (agent: Agent, corpus: string, levels: LevelRange | null): Promise<CorpusLevelsRequest> =>
+  asAccount(agent, ACCOUNT_METHODS.setCorpusLevels, "PUT", `/corpora/${encodeURIComponent(corpus)}/levels`, { levels } satisfies CorpusLevelsRequest);
+/** Who may edit the sentences of a plugin besides its owner: all of them, by handle or DID. */
+export const setMaintainers = (agent: Agent, plugin: string, maintainers: string[]): Promise<MaintainersResponse> =>
+  asAccount(agent, ACCOUNT_METHODS.setMaintainers, "PUT", `/corpora/plugins/${encodeURIComponent(plugin)}/maintainers`, { maintainers } satisfies MaintainersRequest);
 export const setCommentHidden = (agent: Agent, corpus: string, uri: string, hidden: boolean): Promise<unknown> =>
   asAccount(agent, ACCOUNT_METHODS.hideComment, "PUT", `/corpora/${encodeURIComponent(corpus)}/comments/hidden`, { uri, hidden });
 

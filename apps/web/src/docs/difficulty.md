@@ -14,7 +14,7 @@ r_\text{start} = D + {{LEARNING_SETTINGS.gapSpan}} \cdot \left(\frac{h - 1}{L - 
 rounded to a whole number, where $h$ is the number of hidden letters, $L$ the number of letters of the word, and $D$ the
 sentence's own rating. That comes from the people who [voted](/docs/votes) on the text shown, once the
 exercises have settled the level of some of them (the mean level of the lowest quarter); else from its corpus (`difficulty`, see
-[the corpus format](/docs/corpus-format)); else it is {{LEARNING_SETTINGS.ungraded}}. One
+[the corpus format](/docs/corpus-format)); else from the middle of the levels its corpus is for; else it is {{LEARNING_SETTINGS.ungraded}}. One
 hidden letter starts {{LEARNING_SETTINGS.gapSpan}} / 2 points under the sentence, and the start rises
 as fewer letters are left to help. In a sentence without a rating:
 

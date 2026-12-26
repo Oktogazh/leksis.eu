@@ -2010,7 +2010,10 @@
       "lessonCorpusTaken": "the name of the corpus of these lessons is taken by another corpus",
       "mayNotAddPlugin": "this account cannot add a plugin",
       "nameTaken": "this name is taken by another plugin",
-      "importRunning": "another import is running, try again in a minute"
+      "importRunning": "another import is running, try again in a minute",
+      "corpusEditor": "only the owner of this corpus, or somebody they chose, can do this",
+      "noSuchAccount": "no such account",
+      "notPlayed": "the texts of the app are not played"
     },
     "account": "your account could not be verified",
     "other": "the server answered with an error ({{status}})",
@@ -2307,5 +2310,31 @@
       "plugin": "New plugin:",
       "course": "Course published:"
     }
+  },
+  "corpusLevels": {
+    "levels": "Levels",
+    "difficulties": "Difficulties set",
+    "range": "{{from}} to {{to}}",
+    "everybody": "All levels",
+    "noDifficulty": "None",
+    "some": "{{range}} ({{graded}} of {{sentences}} sentences)",
+    "band": "{{name}}: {{from}} to {{to}}",
+    "sentence": "Difficulty set: {{difficulty}}",
+    "change": "Change the levels",
+    "from": "From level",
+    "to": "To level",
+    "note": "Below the first level, Play gives other sentences as long as the language has enough of them. Above the second, these sentences can still come.",
+    "save": "Save the levels",
+    "remove": "For all levels",
+    "invalid": "Write two whole numbers from 0 to {{max}}, the smaller one first."
+  },
+  "pluginPeople": {
+    "owner": "By",
+    "others": "edited with",
+    "title": "Who can edit the sentences",
+    "note": "These accounts can add, change and remove the sentences of this plugin, a bot for example. They cannot delete it, close it, or change its title and price.",
+    "account": "Handle of the account",
+    "add": "Add",
+    "remove": "Remove"
   }
 }

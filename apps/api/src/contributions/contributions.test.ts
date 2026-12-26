@@ -9,7 +9,7 @@ import { Secp256k1Keypair } from "@atproto/crypto";
 import { createServiceJwt } from "@atproto/xrpc-server";
 import {
   ACCOUNT_METHODS, commentRecord, LEKSIS_COMMENT_COLLECTION, LEKSIS_RATING_COLLECTION, LEKSIS_SEGMENT_COLLECTION, ratingRecord, LEKSIS_SERVICE_DID, LEKSIS_VOTE_COLLECTION, segmentRecord, voteKey, voteRecord,
-  type AccountMethod, type EditSentencesResponse, type AddSentenceResponse, type DeleteCorpusResponse, type ImportTranslationsResponse, type OwnCorporaResponse, type CommentsResponse, type ContributionsResponse, type CorpusLine, type CorpusManifest, type CorpusViewResponse, type CourseContent, type EditionDoc, type ImportCorpusResponse, type InterfaceResponse,
+  type AccountMethod, type EditSentencesResponse, type AddSentenceResponse, type DeleteCorpusResponse, type ImportTranslationsResponse, type OwnCorporaResponse, type MaintainersResponse, type CommentsResponse, type ContributionsResponse, type CorpusLine, type CorpusManifest, type CorpusViewResponse, type CourseContent, type EditionDoc, type ImportCorpusResponse, type InterfaceResponse,
   type JudgeResponse, type SentenceLanguagesResponse, type SentenceResponse, type SentencesResponse, type SentenceRef, type VoteSide, type WorkResponse, type WriteResponse, type WrittenResponse, type PluginsResponse, type PluginSummary,
 } from "@leksis/types";
 import { aql, Database } from "arangojs";
@@ -74,7 +74,11 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
   const keys = new Map(await Promise.all([OWNER, ANA, BOB, CAT].map(async (d) => [d, await Secp256k1Keypair.create()] as const)));
   const app = new Hono();
   app.route("/corpora", contributionRoutes(db, new AccountVerifier({ resolveAtprotoKey: async (d) => keys.get(d)!.did() }),
-    { may: async (did: string) => did === OWNER } as Uploaders));
+    { may: async (did: string) => did === OWNER, identify: async (x: string) => {
+      if (x === "bob.test") return { did: BOB, handle: x, pds: null };
+      if (x.startsWith("did:")) return { did: x, handle: null, pds: null };
+      throw new Error("no such account");
+    } } as unknown as Uploaders));
   app.route("/corpora", corpusRoutes(db));
   app.route("/interface", interfaceRoutes(db));
   const get = async <T>(path: string): Promise<T> => {
@@ -869,6 +873,69 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
     for (const c of ["segments", "editions", "translations", "corpora", "plugins"]) await db.query(aql`FOR x IN ${db.collection(c)} FILTER x.origin.corpus == "brought" OR x.corpus == "brought" OR x._key == "brought" REMOVE x IN ${db.collection(c)}`);
   });
 
+  await t.test("the levels of a corpus, and the accounts its owner lets edit it", async () => {
+    const jsonl = (l: object[]) => l.map((x) => JSON.stringify(x)).join("\n");
+    const ask = async <T>(method: AccountMethod, verb: string, path: string, who: string, body?: unknown) => {
+      const r = await app.request(path, { method: verb, headers: { "content-type": "application/json", authorization: await word(who, method) }, ...(body !== undefined && { body: JSON.stringify(body) }) });
+      return { status: r.status, json: (await r.json()) as T };
+    };
+    const base = (over: Partial<CorpusManifest> = {}): LoadedCorpus => ({
+      manifest: { ...manifest("kept", ["en", "fr"]), ...over },
+      lines: new Map([["en", [{ address: 1, text: "A cat.", difficulty: 40 }, { address: 2, text: "A cow.", difficulty: 90 }, { address: 3, text: "A pig." }]], ["fr", lines(["Un chat."], "en")]]),
+    });
+    await load(base({ levels: { from: 100, to: 300 } }));
+    const corpus = async () => (await get<CorpusViewResponse>("/corpora/kept")).corpus;
+    assert.deepEqual([(await corpus()).levels, (await corpus()).difficulties, "levelsFromApp" in (await corpus())], [{ from: 100, to: 300 }, { sentences: 3, graded: 2, lowest: 40, highest: 90 }, false]);
+    const plugin = () => get<PluginSummary>("/corpora/plugins/p-kept");
+    assert.deepEqual([(await plugin()).corpora[0]!.levels, (await plugin()).corpora[0]!.difficulties!.graded, (await plugin()).maintainers], [{ from: 100, to: 300 }, 2, []]);
+    const rows = async (l: string) => (await get<SentencesResponse>(`/corpora/kept/sentences?language=${l}`)).sentences.map((s) => s.difficulty);
+    assert.deepEqual([await rows("en"), await rows("fr")], [[40, 90, null], [40, 90, null]]);
+
+    const levels = (who: string, value: unknown) => ask(ACCOUNT_METHODS.setCorpusLevels, "PUT", "/corpora/kept/levels", who, { levels: value });
+    assert.equal((await levels(BOB, null)).status, 403);
+    for (const bad of [undefined, 3, { from: 5, to: 5 }, { from: -1, to: 5 }, { from: 1.5, to: 5 }, { from: 0, to: 4001 }]) assert.equal((await levels(OWNER, bad)).status, 400, JSON.stringify(bad));
+    assert.equal((await levels(OWNER, { from: 0, to: 500, more: 1 })).status, 200);
+    // An import leaves alone what was written in the app.
+    await load(base({ levels: { from: 100, to: 300 } }));
+    assert.deepEqual((await corpus()).levels, { from: 0, to: 500 });
+
+    const helpers = (who: string, maintainers: unknown) => ask<MaintainersResponse>(ACCOUNT_METHODS.setMaintainers, "PUT", "/corpora/plugins/p-kept/maintainers", who, { maintainers });
+    assert.deepEqual([(await helpers(BOB, [BOB])).status, (await helpers(OWNER, "x")).status, (await helpers(OWNER, ["nobody.test"])).status], [403, 400, 404]);
+    const files = (texts: string[], title = "Mine now") => ({ files: {
+      "manifest.json": JSON.stringify({ ...manifest("kept", ["en"]), version: "1.1.0", plugin: { id: "p-kept", title, summary: "s", visibility: "private", price: 9 } }),
+      "en.jsonl": jsonl(texts.map((text, i) => ({ address: i + 1, text }))),
+    }, check: false });
+    const bring = (who: string, body: object) => ask<ImportCorpusResponse>(ACCOUNT_METHODS.importCorpus, "POST", "/corpora/import", who, body);
+    assert.equal((await bring(BOB, files(["A cat."]))).status, 403);
+    assert.deepEqual((await helpers(OWNER, ["bob.test", BOB, OWNER])).json, { maintainers: [BOB] });
+    assert.deepEqual((await plugin()).maintainers, [BOB]);
+    const own = async (who: string) => (await ask<OwnCorporaResponse>(ACCOUNT_METHODS.getOwnCorpora, "GET", "/corpora/own", who)).json.corpora.filter((c) => c.key === "kept").map((c) => c.owner);
+    assert.deepEqual([await own(OWNER), await own(BOB), await own(CAT)], [[true], [false], []]);
+
+    // They edit the sentences, and nothing else.
+    assert.equal((await levels(BOB, { from: 0, to: 600 })).status, 200);
+    assert.equal((await ask(ACCOUNT_METHODS.addSentence, "POST", "/corpora/kept/added", BOB, { text: "A hen." })).status, 201);
+    assert.equal((await bring(BOB, files(["A cat.", "A brown cow.", "A pig.", "A goat."]))).json.written, true);
+    assert.deepEqual((await get<SentencesResponse>("/corpora/kept/sentences?language=en")).sentences.map((s) => s.text), ["A cat.", "A brown cow.", "A pig.", "A goat.", "A hen."]);
+    const after = await plugin();
+    assert.deepEqual([after.ownerDID, after.title, after.visibility, after.price, after.maintainers], [OWNER, "kept", "public", null, [BOB]]);
+    assert.equal((await ask<ImportTranslationsResponse>(ACCOUNT_METHODS.importTranslations, "POST", "/corpora/kept/files", BOB, { files: { "br.jsonl": jsonl([{ address: 1, text: "Ur c’hazh." }]) }, check: false })).json.written, true);
+    const refused = await Promise.all([
+      ask(ACCOUNT_METHODS.closeCorpus, "PUT", "/corpora/kept/closed", BOB, { closed: true }), ask(ACCOUNT_METHODS.deleteCorpus, "POST", "/corpora/kept/delete", BOB, { check: false }),
+      ask(ACCOUNT_METHODS.deleteCorpus, "POST", "/corpora/plugins/p-kept/delete", BOB, { check: false }), helpers(BOB, []),
+      ask(ACCOUNT_METHODS.addSentence, "POST", "/corpora/kept/added", CAT, { text: "A fox." }),
+    ]);
+    assert.deepEqual(refused.map((r) => r.status), [403, 403, 403, 403, 403]);
+    // Nor another corpus, in this plugin or elsewhere.
+    const other = JSON.stringify({ ...manifest("kept-2", ["en"]), plugin: { id: "p-kept", title: "x", summary: "s", visibility: "public", price: null } });
+    assert.equal((await bring(BOB, { files: { ...files(["A cat."]).files, "manifest.json": other }, check: false })).status, 409);
+    const fresh = JSON.stringify({ ...manifest("kept-3", ["en"]), plugin: { id: "p-kept-3", title: "x", summary: "s", visibility: "public", price: null } });
+    assert.equal((await bring(BOB, { files: { ...files(["A cat."]).files, "manifest.json": fresh }, check: false })).status, 403);
+    assert.deepEqual((await helpers(OWNER, [])).json, { maintainers: [] });
+    assert.equal((await levels(BOB, null)).status, 403);
+    assert.equal((await ask(ACCOUNT_METHODS.deleteCorpus, "POST", "/corpora/plugins/p-kept/delete", OWNER, { check: false })).status, 200);
+  });
+
   await t.test("translations brought to a corpus from files, then the corpus deleted, and its plugin", async () => {
     const jsonl = (l: object[]) => l.map((x) => JSON.stringify(x)).join("\n");
     const ask = async <T>(method: AccountMethod, path: string, body: unknown, who: string | null = OWNER) => {
@@ -1014,7 +1081,7 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
     assert.deepEqual([first.status, first.json.address], [201, 1_000_001]);
     assert.equal((await add({ text: "A hen." })).json.address, 1_000_002);
     assert.deepEqual(await listed(), {
-      corpus: { key: "add", title: "add", sourceLanguage: "en", languages: ["en", "fr", "qtq"] }, total: 2,
+      corpus: { key: "add", title: "add", sourceLanguage: "en", languages: ["en", "fr", "qtq"], owner: true }, total: 2,
       sentences: [{ address: 1_000_002, text: "A hen.", page: null, translations: {}, people: [] }, { address: 1_000_001, text: "A dog.", page: "p. 12", translations: { fr: "Un chien.", qtq: "Kiki." }, people: [] }],
     });
     const after = async () => [await counts("en"), await counts("fr"), await counts("qtq")];
@@ -1054,7 +1121,7 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
     assert.equal(await back(1_000_001), 200);
     assert.deepEqual(await after(), expected);
     assert.deepEqual(await listed(), {
-      corpus: { key: "add", title: "add", sourceLanguage: "en", languages: ["en", "fr", "qtq"] }, total: 2,
+      corpus: { key: "add", title: "add", sourceLanguage: "en", languages: ["en", "fr", "qtq"], owner: true }, total: 2,
       sentences: [{ address: 1_000_002, text: "A hen.", page: null, translations: {}, people: [] }, { address: 1_000_001, text: "A dog.", page: "p. 12", translations: { fr: "Un chien.", qtq: "Kiki." }, people: [] }],
     });
     assert.equal(await played(), "A dog.");
@@ -1103,7 +1170,7 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
     const rate = (who: string, stars: unknown, plugin = "p-inv") => send({ did: who, uri: uri(who, plugin), record: { ...ratingRecord("p-inv", 1), stars } });
     const rating = async () => {
       const one = await get<PluginSummary>("/corpora/plugins/p-inv");
-      assert.deepEqual((await get<PluginsResponse>("/corpora/plugins")).plugins.find((p) => p.key === "p-inv"), one);
+      assert.deepEqual((await get<PluginsResponse>("/corpora/plugins")).plugins.find((p) => p.key === "p-inv"), { ...one, corpora: one.corpora.map(({ difficulties, ...c }) => (assert.ok(difficulties), c)) });
       return one.rating;
     };
     const follow = (did: string, course: Record<string, unknown>) =>

@@ -20,7 +20,14 @@ import { logError } from "../log";
 const KEY = /^[a-z0-9][a-z0-9-]{0,99}$/;
 
 const CORPUS_SUMMARY = `{ key: c._key, title: c.title, summary: c.summary, licence: c.licence, version: c.version,
-  addresses: c.addresses, sourceLanguage: c.sourceLanguage, languages: c.languages }`;
+  addresses: c.addresses, sourceLanguage: c.sourceLanguage, languages: c.languages, levels: c.levels }`;
+
+/** Of corpus `c`: what its files say of the difficulty of its sentences, in its own language. It reads them all. */
+const DIFFICULTIES = `FIRST(
+  FOR s IN segments
+    FILTER s.origin.corpus == c._key AND s.language == c.sourceLanguage AND s.current == true
+    COLLECT AGGREGATE sentences = SUM(1), graded = SUM(s.difficulty == null ? 0 : 1), lowest = MIN(s.difficulty), highest = MAX(s.difficulty)
+    RETURN { sentences, graded: graded || 0, lowest, highest })`;
 
 /** Of plugin `p`: whether it carries a course. Its lessons are read through `/courses`. */
 const COURSE_SUMMARY = `FIRST(FOR k IN courses FILTER k._key == p._key RETURN { teaches: k.teaches, lessons: LENGTH(k.lessons) })`;
@@ -54,7 +61,7 @@ export function corpusRoutes(db: Database): Hono {
     const cursor = await db.query(
       `FOR p IN plugins
         SORT p.title
-        RETURN { key: p._key, title: p.title, summary: p.summary, ownerDID: p.ownerDID, visibility: p.visibility,
+        RETURN { key: p._key, title: p.title, summary: p.summary, ownerDID: p.ownerDID, maintainers: p.maintainers || [], visibility: p.visibility,
           price: p.price,
           corpora: (FOR k IN p.corpora LET c = DOCUMENT("corpora", k) FILTER c != null RETURN ${CORPUS_SUMMARY}),
           course: ${COURSE_SUMMARY}, stars: ${RATINGS_OF_P} }`,
@@ -69,9 +76,9 @@ export function corpusRoutes(db: Database): Hono {
     if (!KEY.test(key)) return c.json({ error: "invalid plugin key" }, 400);
     const cursor = await db.query(
       `LET p = DOCUMENT("plugins", @key) FILTER p != null
-        RETURN { key: p._key, title: p.title, summary: p.summary, ownerDID: p.ownerDID, visibility: p.visibility,
+        RETURN { key: p._key, title: p.title, summary: p.summary, ownerDID: p.ownerDID, maintainers: p.maintainers || [], visibility: p.visibility,
           price: p.price,
-          corpora: (FOR k IN p.corpora LET c = DOCUMENT("corpora", k) FILTER c != null RETURN ${CORPUS_SUMMARY}),
+          corpora: (FOR k IN p.corpora LET c = DOCUMENT("corpora", k) FILTER c != null RETURN MERGE(${CORPUS_SUMMARY}, { difficulties: ${DIFFICULTIES} })),
           course: ${COURSE_SUMMARY}, stars: ${RATINGS_OF_P} }`,
       { key },
     );
@@ -83,17 +90,17 @@ export function corpusRoutes(db: Database): Hono {
   app.get("/:key", async (c) => {
     const key = c.req.param("key");
     if (!KEY.test(key)) return c.json({ error: "invalid corpus key" }, 400);
-    const cursor = await db.query(aql`
-      LET c = DOCUMENT("corpora", ${key}) FILTER c != null
+    const cursor = await db.query(`
+      LET c = DOCUMENT("corpora", @key) FILTER c != null
       LET p = DOCUMENT("plugins", c.plugin)
       RETURN {
-        corpus: MERGE(UNSET(c, "_key", "_id", "_rev", "closures"), { key: c._key, closed: LENGTH((c.closures || [])[* FILTER CURRENT.to == null]) > 0 }),
-        plugin: { key: p._key, title: p.title, ownerDID: p.ownerDID, visibility: p.visibility, price: p.price },
+        corpus: MERGE(UNSET(c, "_key", "_id", "_rev", "closures", "levelsFromApp"), { key: c._key, difficulties: ${DIFFICULTIES}, closed: LENGTH((c.closures || [])[* FILTER CURRENT.to == null]) > 0 }),
+        plugin: { key: p._key, title: p.title, ownerDID: p.ownerDID, maintainers: p.maintainers || [], visibility: p.visibility, price: p.price },
         editions: (FOR e IN editions FILTER e.corpus == c._key
           SORT e.completion DESC, e.language
           RETURN { language: e.language, counts: e.counts, completion: e.completion }),
         browsable: p.visibility != "private"
-      }`);
+      }`, { key });
     const res = (await cursor.next()) as CorpusViewResponse | undefined;
     if (!res) return c.json({ error: "corpus not found" }, 404);
     return c.json(res);

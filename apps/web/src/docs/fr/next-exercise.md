@@ -73,7 +73,7 @@ Le serveur cherche une phrase dans cet ordre, et s’arrête à la première qu�
 4. **La plus proche**, quand aucune ne vous convient : 50 sont comparées.
 
 Une phrase vous convient quand sa difficulté propre est à {{LEARNING_SETTINGS.nearSentence}} points au plus de celle qui est voulue, $D_\text{voulue}$. C’est la difficulté autour de laquelle
-[partent ses nouveaux trous](/docs/difficulty#starting-difficulty) : celle que donnent ses votes, sinon son corpus, sinon {{LEARNING_SETTINGS.ungraded}}.
+[partent ses nouveaux trous](/docs/difficulty#starting-difficulty) : celle que donnent ses votes, sinon son corpus, sinon le milieu des niveaux auxquels son corpus s’adresse, sinon {{LEARNING_SETTINGS.ungraded}}.
 
 ```math
 D_\text{voulue} = r_\text{cible} + {{LEARNING_SETTINGS.leanShare}} \cdot \frac{{{LEARNING_SETTINGS.gapSpan}}}{2} \cdot (1 - 2t)
@@ -94,4 +94,10 @@ Quand vous [jouez avec une seule extension](/docs/plugins#public-and-private-plu
 parmi ses phrases. Ce que vous avez joué ailleurs ne compte pas : une phrase est mise de côté pendant moitié moins d’exercices
 que l’extension n’a de phrases dans cette langue, {{LEARNING_SETTINGS.recentWindow}} au plus.
 
-Les phrases sont les versions actuelles de celles de tous les corpus, sauf ceux qui ne servent que de référence.
+## Quels corpus comptent
+
+Les phrases sont les versions actuelles de celles de tous les corpus, sauf ceux qui ne servent que de référence. Un corpus peut aussi dire
+[à quels niveaux il s’adresse](/docs/corpus-format) : en dessous du premier, ses phrases sont laissées de côté. FLORES, dont les phrases sont longues, commence à 500.
+
+Quand il reste moins de {{LEARNING_SETTINGS.levelSentences}} phrases dans la langue, les corpus des niveaux supérieurs reviennent, le plus bas d’abord : une langue
+n’est jamais fermée aux personnes qui débutent. Au-dessus du dernier niveau, rien n’est laissé de côté. Une extension que vous avez choisie, et un cours, ignorent ces niveaux.

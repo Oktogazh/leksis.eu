@@ -163,10 +163,15 @@ export class Uploaders {
   private running = 0;
 
   constructor(
-    private resolve: (did: string) => Promise<UploaderIdentity> = (did) => resolveUploader(did),
+    private resolve: (account: string) => Promise<UploaderIdentity> = (account) => resolveUploader(account),
     private list: () => AllowList = parseAllowList,
     private isHosted: typeof isHostedOn = isHostedOn,
   ) {}
+
+  /** The account of a handle or a DID. Throws when there is none, or when it cannot be known now. */
+  identify(handleOrDid: string): Promise<UploaderIdentity> {
+    return this.resolve(handleOrDid);
+  }
 
   /** Throws when it cannot be known now. */
   async may(did: string): Promise<boolean> {

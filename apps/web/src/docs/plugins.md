@@ -77,8 +77,24 @@ npm run import-course -- courses/breton-first-steps --uploader your.handle
   manifest names an `upstream` archive and an adapter that reads it, checked by its sha256.
 
 The owner of a plugin edits its course in the app: see
-[Building a course](/docs/editing-a-course#editing-in-the-app). Sentences are still loaded by the
-project.
+[Building a course](/docs/editing-a-course#editing-in-the-app). The sentences of a corpus are edited in [Teach](/teach).
+
+## Letting others edit it, or a bot
+
+On the page of your plugin, **Who can edit the sentences** takes the handles of up to {{PLUGINS.maintainers}} accounts. They can add, change and remove its
+sentences, bring files, and change the levels a corpus is for. They cannot delete or close anything, add a corpus, or change the title, the price or
+the visibility. The page shows the owner and these accounts to everybody.
+
+A bot is an account like any other. With an app password of it in a file, a script of the
+[Leksis repository](https://github.com/Oktogazh/leksis.eu) publishes a whole directory. It writes nothing without `--write`:
+
+```bash
+node --env-file=bot.env scripts/push-corpus.mjs my-corpus
+node --env-file=bot.env scripts/push-corpus.mjs my-corpus --write
+```
+
+The file sets `LEKSIS_PDS`, `LEKSIS_HANDLE` and `LEKSIS_APP_PASSWORD`. The languages listed in `manifest.json` go first. The other
+`.jsonl` files of the directory are then added a few at a time, so a corpus may have hundreds of languages.
 
 ## Public and private plugins
 

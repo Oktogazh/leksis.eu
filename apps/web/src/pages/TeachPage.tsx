@@ -109,7 +109,7 @@ function Corpora({ agent }: { agent: Agent }) {
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <Link href={addSentencesPath(c.key)} className={PRIMARY}>{t("teach.editSentences")}<span className="sr-only"> {dataText(c.title)}</span></Link>
               <Link href={corpusPath(c.key)} className={SECONDARY}>{t("teach.seeCorpus")}</Link>
-              <DeleteCorpus what={{ corpus: c.key }} title={dataText(c.title)} onDeleted={load} />
+              {c.owner !== false && <DeleteCorpus what={{ corpus: c.key }} title={dataText(c.title)} onDeleted={load} />}
             </div>
           </li>
         ))}

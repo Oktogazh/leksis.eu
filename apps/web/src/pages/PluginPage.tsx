@@ -4,7 +4,9 @@ import { INTERFACE_CORPUS, type PluginSummary } from "@leksis/types";
 import { useSession } from "../auth/SessionProvider";
 import { BackLink } from "../components/BackLink";
 import { CourseSection } from "../components/CourseSection";
+import { DifficultiesText, LevelsText } from "../components/CorpusLevels";
 import { Link } from "../components/Link";
+import { Maintainers, PluginPeople } from "../components/PluginPeople";
 import { ShareButton } from "../components/ShareButton";
 import { dataText, errorText } from "../lib/data-texts";
 import { fetchPlugin, HttpError, localState, playedLanguages } from "../lib/learn-client";
@@ -54,7 +56,7 @@ export function PluginPage({ pluginKey }: { pluginKey: string }) {
           <div className="space-y-4">
             <div>
               <h1 className="text-3xl font-semibold tracking-tight text-content">{dataText(plugin.title)}</h1>
-              <p className="text-xs text-content-subtle">{plugin.ownerDID}</p>
+              <p className="mt-1 text-sm text-content-muted"><PluginPeople plugin={plugin} link /></p>
             </div>
             <p className="text-content">{dataText(plugin.summary)}</p>
             <PluginBadges plugin={plugin} />
@@ -90,6 +92,8 @@ export function PluginPage({ pluginKey }: { pluginKey: string }) {
                         <th className="px-4 py-2">{t("store.addresses")}</th>
                         <th className="px-4 py-2">{t("store.languages")}</th>
                         <th className="px-4 py-2">{t("store.sourceLanguage")}</th>
+                        <th className="px-4 py-2">{t("corpusLevels.levels")}</th>
+                        <th className="px-4 py-2">{t("corpusLevels.difficulties")}</th>
                         <th className="px-4 py-2">{t("store.version")}</th>
                       </tr>
                     </thead>
@@ -102,6 +106,8 @@ export function PluginPage({ pluginKey }: { pluginKey: string }) {
                           <td className="px-4 py-2 font-mono">{n(c.addresses)}</td>
                           <td className="px-4 py-2 font-mono">{n(c.languages.length)}</td>
                           <td className="px-4 py-2">{name(c.sourceLanguage)} · {c.sourceLanguage}</td>
+                          <td className="px-4 py-2"><LevelsText corpus={c} /></td>
+                          <td className="px-4 py-2"><DifficultiesText corpus={c} /></td>
                           <td className="px-4 py-2 font-mono">{c.version}</td>
                         </tr>
                       ))}
@@ -110,6 +116,7 @@ export function PluginPage({ pluginKey }: { pluginKey: string }) {
                 </div>
               </>
             )}
+            {did !== null && did === plugin.ownerDID && <Maintainers plugin={plugin} onChanged={(maintainers) => setPlugin({ ...plugin, maintainers })} />}
           </div>
           <aside className="space-y-4">
             {licences.length > 0 && (

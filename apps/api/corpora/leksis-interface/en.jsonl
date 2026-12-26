@@ -2292,3 +2292,28 @@
 {"address":2499,"text":"{{count}} stars","state":"to-verify","label":"stars.give_two","tags":["plural:two"]}
 {"address":2500,"text":"{{count}} stars","state":"to-verify","label":"stars.give_few","tags":["plural:few"]}
 {"address":2501,"text":"{{count}} stars","state":"to-verify","label":"stars.give_many","tags":["plural:many"]}
+{"address":2502,"text":"only the owner of this corpus, or somebody they chose, can do this","state":"to-verify","label":"serverErrors.known.corpusEditor"}
+{"address":2503,"text":"no such account","state":"to-verify","label":"serverErrors.known.noSuchAccount"}
+{"address":2504,"text":"the texts of the app are not played","state":"to-verify","label":"serverErrors.known.notPlayed"}
+{"address":2505,"text":"Levels","state":"to-verify","label":"corpusLevels.levels"}
+{"address":2506,"text":"Difficulties set","state":"to-verify","label":"corpusLevels.difficulties"}
+{"address":2507,"text":"{{from}} to {{to}}","state":"to-verify","label":"corpusLevels.range"}
+{"address":2508,"text":"All levels","state":"to-verify","label":"corpusLevels.everybody"}
+{"address":2509,"text":"None","state":"to-verify","label":"corpusLevels.noDifficulty"}
+{"address":2510,"text":"{{range}} ({{graded}} of {{sentences}} sentences)","state":"to-verify","label":"corpusLevels.some"}
+{"address":2511,"text":"{{name}}: {{from}} to {{to}}","state":"to-verify","label":"corpusLevels.band"}
+{"address":2512,"text":"Difficulty set: {{difficulty}}","state":"to-verify","label":"corpusLevels.sentence"}
+{"address":2513,"text":"Change the levels","state":"to-verify","label":"corpusLevels.change"}
+{"address":2514,"text":"From level","state":"to-verify","label":"corpusLevels.from"}
+{"address":2515,"text":"To level","state":"to-verify","label":"corpusLevels.to"}
+{"address":2516,"text":"Below the first level, Play gives other sentences as long as the language has enough of them. Above the second, these sentences can still come.","state":"to-verify","label":"corpusLevels.note"}
+{"address":2517,"text":"Save the levels","state":"to-verify","label":"corpusLevels.save"}
+{"address":2518,"text":"For all levels","state":"to-verify","label":"corpusLevels.remove"}
+{"address":2519,"text":"Write two whole numbers from 0 to {{max}}, the smaller one first.","state":"to-verify","label":"corpusLevels.invalid"}
+{"address":2520,"text":"By","state":"to-verify","label":"pluginPeople.owner"}
+{"address":2521,"text":"edited with","state":"to-verify","label":"pluginPeople.others"}
+{"address":2522,"text":"Who can edit the sentences","state":"to-verify","label":"pluginPeople.title"}
+{"address":2523,"text":"These accounts can add, change and remove the sentences of this plugin, a bot for example. They cannot delete it, close it, or change its title and price.","state":"to-verify","label":"pluginPeople.note"}
+{"address":2524,"text":"Handle of the account","state":"to-verify","label":"pluginPeople.account"}
+{"address":2525,"text":"Add","state":"to-verify","label":"pluginPeople.add"}
+{"address":2526,"text":"Remove","state":"to-verify","label":"pluginPeople.remove"}

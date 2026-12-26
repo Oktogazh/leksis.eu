@@ -246,6 +246,8 @@ export const LEARNING_SETTINGS = {
   maxMasks: 40,
   /** A sentence is not given again within this many rounds, or half the language's sentences if that is fewer. */
   recentWindow: 80,
+  /** Below this many sentences for somebody's level in a language, play also draws from the corpora made for higher levels, the lowest first. */
+  levelSentences: 40,
   /** Rounds during which a mask a learner has played is not relevant for them (longer than `recentWindow`, for small corpora). */
   maskWindow: 200,
   /** Scores of a learner's last rated rounds that are kept: the weight of a round reads them. */

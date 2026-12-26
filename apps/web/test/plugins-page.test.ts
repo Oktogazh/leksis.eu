@@ -32,6 +32,9 @@ const PLUGIN = {
   corpora: [{ key: "br-fluens", title: "Frazennoù", summary: "", licence: null, version: "1.0.0", addresses: 10, sourceLanguage: "br", languages: ["br", "fr"] }],
 };
 let down = false;
+/** What the owner changed, and what the server says of it. */
+let puts: [string, unknown][] = [];
+let putAnswer: unknown;
 const counts = (translated: number, toVerify: number, toTranslate = 0) => ({ translated, toVerify, toTranslate, disputed: 0 });
 /** The app's own corpus, as leksis.eu has it: withdrawn sentences and plural forms make three numbers. */
 const INTERFACE = {
@@ -67,7 +70,11 @@ before(async () => {
     requestAnimationFrame: w.requestAnimationFrame.bind(w), IS_REACT_ACT_ENVIRONMENT: true,
   };
   for (const [k, value] of Object.entries(globals)) Object.defineProperty(globalThis, k, { value, configurable: true });
-  globalThis.fetch = (async (url: string) => {
+  globalThis.fetch = (async (url: string, init?: RequestInit) => {
+    if (init?.method === "PUT") {
+      puts.push([url, JSON.parse(init.body as string)]);
+      return new Response(JSON.stringify(putAnswer ?? { error: "no such account" }), { status: putAnswer ? 200 : 404 });
+    }
     const body = down ? undefined : answers[url.replace(/^\/api/, "")];
     return new Response(JSON.stringify(body ?? { error: "not in this test" }), { status: body ? 200 : 404 });
   }) as typeof fetch;
@@ -76,7 +83,7 @@ before(async () => {
   const virtual: Record<string, string> = {
     [ENTRY]: `export { default as App } from "/src/App.tsx"; export { ThemeProvider } from "/src/theme/ThemeProvider.tsx"; export { default as i18n } from "/src/i18n/index.ts";
       export { normalizeLegacyRoutes } from "/src/lib/routes.ts"; export { act, createElement } from "react"; export { createRoot } from "react-dom/client";`,
-    session: `export const useSession = () => ({ status: "disconnected", did: null, agent: null, profile: null });`,
+    session: `export const useSession = () => globalThis.session ?? { status: "disconnected", did: null, agent: null, profile: null };`,
   };
   await build({
     root: web, configFile: false, logLevel: "error",
@@ -286,6 +293,79 @@ for (const language of ["en", "fr"] as const) {
       assert.deepEqual(buttons().sort(), [judge("en"), [said("store.translate"), "/translate/fr/write?corpus=leksis-interface"]].sort(), "all verified: still to judge");
     } finally {
       INTERFACE.editions = before;
+    }
+  });
+
+  test(`${language}: whose a plugin is, the levels and difficulties of its corpora; its owner changes the levels and who edits`, async () => {
+    const said = (key: string, values: Record<string, string> = {}) => Object.entries(values).reduce((s, [k, v]) => s.replace(`{{${k}}}`, v), language === "fr" ? french[key]! : english.find((l) => l.label === key)!.text);
+    const [OWNER, HELPER] = [`did:plc:${"o".repeat(18)}abcdef`, `did:plc:${"h".repeat(18)}uvwxyz`];
+    const difficulties = { graded: 8, sentences: 10, lowest: 0, highest: 260 };
+    const corpora = [{ ...PLUGIN.corpora[0]!, levels: { from: 100, to: 500 }, difficulties }];
+    const plugin = { ...PLUGIN, ownerDID: OWNER, maintainers: [HELPER], corpora };
+    const before = { "/corpora/plugins": answers["/corpora/plugins"], "/corpora/plugins/br-fluens": PLUGIN, "/corpora/flores200": FLORES };
+    const setValue = (el: HTMLInputElement, value: string) => page.act(async () => {
+      Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, "value")!.set!.call(el, value);
+      el.dispatchEvent(new dom.window.Event("input", { bubbles: true }));
+    });
+    const press = async (label: string) => {
+      const b = [...main().querySelectorAll("button")].find((x) => x.textContent === label);
+      assert.ok(b, label);
+      await page.act(async () => b.click());
+      await wait();
+    };
+    const range = said("corpusLevels.range", { from: "100", to: "500" });
+    const graded = said("corpusLevels.some", { range: said("corpusLevels.range", { from: "0", to: "260" }), graded: "8", sentences: "10" });
+    try {
+      Object.assign(answers, {
+        "/corpora/plugins": { plugins: [plugin] }, "/corpora/plugins/br-fluens": plugin,
+        "/corpora/flores200": { ...FLORES, corpus: { ...FLORES.corpus, purpose: "learning", levels: { from: 100, to: 500 }, difficulties, difficultyBands: [{ label: "A1", from: 0, to: 90 }] }, plugin: { ...FLORES.plugin, ownerDID: OWNER, maintainers: [HELPER] } },
+      });
+      await load("/plugins", language);
+      assert.ok(main().textContent!.includes(`${said("pluginPeople.owner")} …abcdef`));
+      assert.ok(!main().querySelector("a a"), "no link within the card's");
+      await load("/plugins/br-fluens", language);
+      for (const x of [range, graded, "…abcdef", "…uvwxyz"]) assert.ok(main().textContent!.includes(x), x);
+      assert.ok(!main().textContent!.includes(said("pluginPeople.title")), "a visitor changes nothing");
+      await load(corpusPath("flores200"), language);
+      for (const x of [range, graded, said("corpusLevels.band", { name: "A1", from: "0", to: "90" })]) assert.ok(main().textContent!.includes(x), x);
+      assert.ok(!main().textContent!.includes(said("corpusLevels.change")));
+
+      const agent = { com: { atproto: { server: { getServiceAuth: async () => ({ data: { token: "t" } }) } } } };
+      const as = (did: string) => Object.assign(globalThis, { session: { status: "connected", did, agent, profile: null } });
+      as(HELPER);
+      await load(corpusPath("flores200"), language);
+      await press(said("corpusLevels.change"));
+      const [from, to] = [...main().querySelectorAll<HTMLInputElement>("input[type=number]")];
+      assert.deepEqual([from!.value, to!.value], ["100", "500"]);
+      await setValue(to!, "50");
+      await press(said("corpusLevels.save"));
+      assert.equal(puts.length, 0);
+      assert.equal(main().querySelector("[role=alert]")!.textContent, said("corpusLevels.invalid", { max: "4000" }));
+      await setValue(to!, "600");
+      putAnswer = { levels: { from: 100, to: 600 } };
+      await press(said("corpusLevels.save"));
+      assert.deepEqual(puts, [["/api/corpora/flores200/levels", { levels: { from: 100, to: 600 } }]]);
+      assert.ok(main().textContent!.includes(said("corpusLevels.range", { from: "100", to: "600" })));
+      await load("/plugins/br-fluens", language);
+      assert.ok(!main().textContent!.includes(said("pluginPeople.title")), "whoever edits does not choose who does");
+
+      as(OWNER);
+      puts = [];
+      await load("/plugins/br-fluens", language);
+      const field = main().querySelector<HTMLInputElement>("#maintainers ~ form input")!;
+      await setValue(field, "@nobody.test");
+      putAnswer = undefined;
+      await press(said("pluginPeople.add"));
+      assert.ok(main().querySelector("#maintainers ~ [role=alert]")!.textContent!.includes(said("serverErrors.known.noSuchAccount")));
+      putAnswer = { maintainers: [] };
+      await press(said("pluginPeople.remove"));
+      assert.deepEqual(puts, [["/api/corpora/plugins/br-fluens/maintainers", { maintainers: [HELPER, "nobody.test"] }], ["/api/corpora/plugins/br-fluens/maintainers", { maintainers: [] }]]);
+      assert.ok(!main().textContent!.includes("…uvwxyz"));
+    } finally {
+      Object.assign(answers, before);
+      Object.assign(globalThis, { session: undefined });
+      puts = [];
+      putAnswer = undefined;
     }
   });
 

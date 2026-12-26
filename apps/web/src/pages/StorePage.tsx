@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { INTERFACE_CORPUS, type PluginSummary } from "@leksis/types";
 import { Link } from "../components/Link";
+import { PluginPeople } from "../components/PluginPeople";
 import { RatingText } from "../components/Stars";
 import { knownInterfaceLanguages, subscribeInterface } from "../i18n";
 import { courseState, courseTitle, pickLanguage } from "../lib/course-client";
@@ -231,6 +232,7 @@ export function StorePage() {
                   {t("store.stats", { languages: langs.length.toLocaleString(i18n.language), addresses: addresses.toLocaleString(i18n.language) })}
                 </p>
               )}
+              <p className="text-xs text-content-muted"><PluginPeople plugin={p} /></p>
               <PluginBadges plugin={p} />
             </a>
           );

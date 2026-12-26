@@ -3,11 +3,11 @@
 // or the arrays of the simulations.
 
 import { aql, type Database } from "arangojs";
-import { chooseGap, LEARNING_SETTINGS, sentenceTarget, UNFINISHED, type ChosenGap, type ExerciseDoc, type LearnItem, type Mask } from "@leksis/types";
+import { chooseGap, LEARNING_SETTINGS, sentenceTarget, UNFINISHED, type ChosenGap, type ExerciseDoc, type LearnItem, type LevelRange, type Mask } from "@leksis/types";
 
 /**
  * The sentence `s`'s own rating (ADR-0027 §5, ADR-0028), null without one: from those who voted on the text shown, else from its
- * corpus. The ratings of its gaps, which count before both, are read for themselves here.
+ * corpus. A sentence without one starts at the difficulty of its corpus's levels, if it has some (ADR-0050). The ratings of its gaps, which count before both, are read for themselves here.
  */
 export const ownRating = aql`(s.current == true
   ? NOT_NULL(DOCUMENT("sentenceVersions", CONCAT_SEPARATOR(".", s.origin.corpus, s.language, s.origin.address)).difficulty, s.difficulty)
@@ -38,7 +38,7 @@ export interface Sentences {
   known(d: Draw): AsyncIterable<Drawn>;
   /** Those without a gap yet (rejected ones do not count) whose own rating suits the learner (`nearSentence`), the closest first. */
   rated(d: Draw): AsyncIterable<Drawn>;
-  /** Those whose difficulty suits the learner, 200 when nothing rates them, by how many masks in it they hold, never rejected: fewest first, then random. */
+  /** Those whose difficulty suits the learner, that of their corpus when nothing rates them, by how many masks in it they hold, never rejected: fewest first, then random. */
   open(d: Draw): AsyncIterable<Drawn>;
   /** All of them: the closest to the target first; then the recent ones, the one given longest ago first. */
   all(d: Draw): AsyncIterable<Drawn & { recent: boolean }>;
@@ -90,26 +90,31 @@ export async function drawSentence(from: Sentences, d: Draw, rng: () => number =
   return best;
 }
 
+/** The corpora a draw reads, each with the difficulty of its sentences that nothing rates. */
+export type Playable = ReadonlyMap<string, { levels: LevelRange | null; preset: number }>;
+
 /**
  * The sentences of the database. `pool`: the exercise keys the draw is limited to, or null for
  * every corpus that is played (`corpora`). Every read is lazy: the choice mostly stops at the first.
  */
-export function databaseSentences(db: Database, language: string, corpora: string[], pool: string[] | null): Sentences & { count(): Promise<number> } {
-  const { nearMask, nearSentence, recentWindow, ungraded } = LEARNING_SETTINGS;
+export function databaseSentences(db: Database, language: string, corpora: Playable, pool: string[] | null): Sentences & { count(): Promise<number> } {
+  const { nearMask, nearSentence, recentWindow } = LEARNING_SETTINGS;
+  const presets = Object.fromEntries([...corpora].map(([k, c]) => [k, c.preset]));
   /** Every playable sentence, as `s`, with its exercise `e` (null when it has none) and its key `k`. */
   const sentences = aql`
     FOR s IN segments
-      FILTER s.language == ${language} AND s.current == true AND s.origin.corpus IN ${corpora}
+      FILTER s.language == ${language} AND s.current == true AND s.origin.corpus IN ${[...corpora.keys()]}
       LET k = CONCAT("s:", s._key)
       FILTER ${pool} == null OR k IN ${pool}
       LET e = DOCUMENT("exercises", k)
       FILTER e == null OR e.excluded != true
-      LET own = ${ownRating}`;
+      LET own = ${ownRating}
+      LET start = NOT_NULL(own, ${presets}[s.origin.corpus])`;
   const live = aql`(FOR m IN (e.masks || []) FILTER m.state != "failed" AND !(m.contested > 0) RETURN m)`;
-  const item = aql`{ kind: "segment", key: s._key, language: s.language, text: s.text, difficulty: own,
+  const item = aql`{ kind: "segment", key: s._key, language: s.language, text: s.text, difficulty: start,
                      origin: { corpus: s.origin.corpus, address: s.origin.address } }`;
   /** How far a new gap is from the target on average (`sentenceFar`). */
-  const away = (target: number) => aql`ABS(NOT_NULL(own, ${ungraded}) - ${sentenceTarget(target)})`;
+  const away = (target: number) => aql`ABS(start - ${sentenceTarget(target)})`;
   // Few sentences at a time: a language may hold thousands, and one is wanted.
   async function* read<T>(query: ReturnType<typeof aql>): AsyncGenerator<T> {
     const cursor = await db.query(query, { batchSize: 20 });

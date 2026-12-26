@@ -103,6 +103,7 @@ export function SentenceTable({ view, language, mayTranslate }: { view: CorpusVi
                 <span className="min-w-0">
                   {text && r.source.language !== language && <span lang={language} dir={textDirection(language)} className={`${cell} block text-content`}>{text}</span>}
                   <span className={`text-xs ${state.tone}`}>{state.label}</span>
+                  {typeof r.difficulty === "number" && <span className="ms-3 text-xs text-content-subtle">{t("corpusLevels.sentence", { difficulty: n(r.difficulty) })}</span>}
                 </span>
               </>
             );

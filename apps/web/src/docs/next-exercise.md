@@ -72,7 +72,7 @@ The server looks for a sentence in this order, and stops at the first it finds:
 4. **The closest**, when no sentence suits you: 50 are compared.
 
 A sentence suits you when its own rating is at most {{LEARNING_SETTINGS.nearSentence}} points from the one wanted, $D_\text{wanted}$. That is the rating around which
-[its new gaps start](/docs/difficulty#starting-difficulty): its voters', else its corpus's, else {{LEARNING_SETTINGS.ungraded}}.
+[its new gaps start](/docs/difficulty#starting-difficulty): its voters', else its corpus's, else the middle of the levels its corpus is for, else {{LEARNING_SETTINGS.ungraded}}.
 
 ```math
 D_\text{wanted} = r_\text{target} + {{LEARNING_SETTINGS.leanShare}} \cdot \frac{{{LEARNING_SETTINGS.gapSpan}}}{2} \cdot (1 - 2t)
@@ -94,4 +94,10 @@ When you [play one plugin](/docs/plugins#public-and-private-plugins), the same o
 played elsewhere does not count: a sentence is left out for half as many rounds as the plugin has sentences in this language,
 {{LEARNING_SETTINGS.recentWindow}} at most.
 
-The sentences are the current ones of every corpus, except one kept for reference.
+## Which corpora count
+
+The sentences are the current ones of every corpus, except one kept for reference. A corpus may also say
+[the levels it is for](/docs/corpus-format): below the first of them, its sentences are left out. FLORES, whose sentences are long, starts at 500.
+
+When fewer than {{LEARNING_SETTINGS.levelSentences}} sentences are left in the language, the corpora for higher levels come back, the lowest first: a language
+is never closed to beginners. Above the last level nothing is left out. A plugin you chose, and a course, ignore these levels.

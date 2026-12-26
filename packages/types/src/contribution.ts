@@ -6,7 +6,7 @@
 // A version is named by its text, never by a link: a text changed after a vote does not keep it.
 
 import { isValidLanguageTag, normalizeLanguageTag } from "./bcp47.js";
-import type { EditionState } from "./corpus.js";
+import type { EditionState, LevelRange } from "./corpus.js";
 
 export const LEKSIS_SEGMENT_COLLECTION = "eu.leksis.segment";
 export const LEKSIS_VOTE_COLLECTION = "eu.leksis.vote";
@@ -344,6 +344,8 @@ export interface SentenceChange {
 /** One sentence of a corpus in one language. */
 export interface SentenceRow {
   address: number;
+  /** The difficulty its files give it, or give its source; null without one. That of its voters is not told: with a single one, it is their level. Absent from an API older than v0.58.0. */
+  difficulty?: number | null;
   label: string | null;
   /** In the language asked for, else in the corpus's own: see `language`. */
   source: { language: string; text: string };
@@ -577,15 +579,32 @@ export const ADDED_AFTER = 1_000_000;
 /** The longest name of a page, in characters. */
 export const PAGE_MAX_LENGTH = 100;
 
-/** One of the corpora an account owns, in answer to GET /corpora/own. */
+/** One of the corpora an account may edit, in answer to GET /corpora/own. */
 export interface OwnCorpus {
   key: string;
   title: string;
   sourceLanguage: string;
   languages: string[];
+  /** It is theirs. False: its owner lets them edit it (`PluginDoc.maintainers`). */
+  owner: boolean;
 }
 export interface OwnCorporaResponse {
   corpora: OwnCorpus[];
+}
+
+/** PUT /corpora/:corpus/levels: null for everybody. */
+export interface CorpusLevelsRequest {
+  levels: LevelRange | null;
+}
+
+/** Accounts a plugin's owner may let edit its sentences. */
+export const MAX_MAINTAINERS = 20;
+/** PUT /corpora/plugins/:plugin/maintainers: all of them, each a handle or a DID. The answer gives their DIDs. */
+export interface MaintainersRequest {
+  maintainers: string[];
+}
+export interface MaintainersResponse {
+  maintainers: string[];
 }
 
 /** POST /corpora/:corpus/added */
