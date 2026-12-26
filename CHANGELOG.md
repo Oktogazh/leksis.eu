@@ -4,6 +4,18 @@ All notable changes to Leksis. Each section is one loop — a unit of work, not 
 unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
+*The section below is v0.55.0, released on 26 December 2026.*
+
+## Playing one plugin (v0.55.0)
+
+ADR-0045, amends ADR-0022 §9 and ADR-0044 §7.
+
+- **"Play this plugin" plays that plugin.** It opened Play at large, and the sentences came from anywhere. Every sentence is now one of the plugin's; a band at the
+  top of Play says so, with its name and a way out, "Play everything".
+- **A plugin with a course has the button too**, "Play all its sentences", beside "Practise finished lessons".
+- `GET /learn/next` takes `plugin`. Offline, a plugin keeps its own exercises in reserve.
+- **Correcting your own text no longer votes against it.** Judge asks whether to remove the former one; both stay otherwise.
+
 *The section below is v0.54.1, released on 26 December 2026.*
 
 ## The version in the menu (v0.54.1)
