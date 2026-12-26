@@ -409,7 +409,7 @@ export function PlayPage({ course, plugin = null, linked = null }: { course: str
   return (
     <main id="main-content" className="mx-auto w-full max-w-3xl flex-1 px-4 py-3 sm:px-6 sm:py-6">
       <h1 className="sr-only">{t("nav.play")}</h1>
-      {!preview && <LanguageBar current={study} onSelect={choose} among={plugin ? choices : undefined} picker={{ open: picking === "study", onToggle: () => (picking === "study" ? closePicker() : setPicking("study")), button: plus }} />}
+      {!preview && <LanguageBar scored={busy || result !== null} current={study} onSelect={choose} among={plugin ? choices : undefined} picker={{ open: picking === "study", onToggle: () => (picking === "study" ? closePicker() : setPicking("study")), button: plus }} />}
       {/* Where the sentences come from, said before the first one: never another plugin's until one leaves it. */}
       {(course || plugin) && source && (
         <div className="mb-3 flex items-center gap-3 rounded-xl border border-primary/40 bg-primary/10 px-3 py-2 text-sm">

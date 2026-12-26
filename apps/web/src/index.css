@@ -238,3 +238,26 @@
     box-shadow: 0 0 0 3px rgb(var(--color-ring));
   }
 }
+
+/* The points of a round leaving the level (components/LevelMoves.tsx). Without movement for those who ask for none. */
+@keyframes moved-up {
+  0% { opacity: 0; transform: translate(-50%, 0) scale(0.8); }
+  15% { opacity: 1; transform: translate(-50%, -10px) scale(1.1); }
+  60% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -44px) scale(1); }
+}
+@keyframes moved-down {
+  0% { opacity: 0; transform: translate(-50%, 0) scale(0.8); }
+  15% { opacity: 1; transform: translate(-50%, 10px) scale(1.1); }
+  60% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, 46px) scale(1); }
+}
+@keyframes moved-still {
+  0%, 100% { opacity: 0; transform: translate(-50%, 24px); }
+  15%, 70% { opacity: 1; transform: translate(-50%, 24px); }
+}
+.moved-up { animation: moved-up 1.2s ease-out both; }
+.moved-down { animation: moved-down 1.2s ease-in both; }
+@media (prefers-reduced-motion: reduce) {
+  .moved-up, .moved-down { animation: moved-still 1.2s linear both; }
+}

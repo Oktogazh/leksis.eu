@@ -327,6 +327,34 @@ for (const language of ["en", "fr"] as const) {
     assert.ok(text().includes(said.report));
   });
 
+  test(`${language}: the level counts to its new value, and the points leave it: up when won, down when lost`, async () => {
+    const level = () => $("nav li[class] [aria-pressed=true] .font-mono")!.textContent;
+    const moved = () => ($("[data-moved]") ? [$("[data-moved]")!.dataset.moved, $("[data-moved]")!.textContent, $("[data-moved]")!.getAttribute("aria-hidden")] : null);
+    await open(language);
+    assert.deepEqual([level(), moved()], ["300", null], "a level that is only read does not move");
+    await type("oant");
+    await click(buttons()[0]!);
+    assert.deepEqual(moved(), ["won", "+9", "true"]);
+    await wait(1300);
+    assert.deepEqual([level(), moved()], ["309", null]);
+    await open(language);
+    await missTwice("eeee");
+    assert.deepEqual(moved()!.slice(0, 2), ["lost", "−27"]);
+    await wait(1300);
+    assert.deepEqual([level(), moved()], ["273", null]);
+
+    const matchMedia = dom.window.matchMedia;
+    dom.window.matchMedia = ((q: string) => ({ matches: q.includes("reduced-motion"), addEventListener() {}, removeEventListener() {} })) as unknown as typeof matchMedia;
+    try {
+      await open(language);
+      await type("oant");
+      await click(buttons()[0]!);
+      assert.equal(level(), "309", "at once for those who ask for less movement");
+    } finally {
+      dom.window.matchMedia = matchMedia;
+    }
+  });
+
   test(`${language}: a miss gives a second try with the translation; right then brings half the points`, async () => {
     await open(language);
     await type("abcd");

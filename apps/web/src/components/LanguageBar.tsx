@@ -1,7 +1,8 @@
-import { useEffect, useRef, useSyncExternalStore, type RefObject } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { useLanguageName } from "../lib/language-names";
 import { fetchMe, localState, onLocalChange, playedLanguages } from "../lib/learn-client";
+import { Level, MovedPoints, type Move } from "./LevelMoves";
 
 /**
  * The languages already practised, each with its rating, the most recent first: one click to
@@ -11,13 +12,15 @@ import { fetchMe, localState, onLocalChange, playedLanguages } from "../lib/lear
  * `picker`, on Play: a plus before the row opens the list of all languages, and is a cross while it
  * is open. The current language is then always in the row, played or not.
  */
-export function LanguageBar({ current, onSelect, picker, only, among }: {
+export function LanguageBar({ current, onSelect, picker, only, among, scored = false }: {
   current: string | null;
   /** On Learn: the languages of the courses added, played or not. A single one needs no row. */
   only?: readonly string[];
   /** On Play within a plugin: the languages it has. The others are not offered. */
   among?: readonly string[];
   onSelect: (language: string) => void;
+  /** An answer was just given: a level that changes now shows its points. One that changes with a login does not. */
+  scored?: boolean;
   picker?: { open: boolean; onToggle: () => void; button: RefObject<HTMLButtonElement> };
 }) {
   const { t } = useTranslation();
@@ -25,6 +28,13 @@ export function LanguageBar({ current, onSelect, picker, only, among }: {
   const { me, secret, ratings } = useSyncExternalStore(onLocalChange, localState);
   const list = useRef<HTMLUListElement>(null);
   const active = useRef<HTMLLIElement>(null);
+  const nav = useRef<HTMLElement>(null);
+  const [move, setMove] = useState<Move | null>(null);
+  /** The row scrolls, and would cut the points: they are drawn over it, where the number is. */
+  const moved = (points: number, from: HTMLElement) => {
+    const [a, b] = [from.getBoundingClientRect(), nav.current!.getBoundingClientRect()];
+    setMove((m) => ({ id: (m?.id ?? 0) + 1, points, left: a.left - b.left + a.width / 2, top: a.top - b.top }));
+  };
 
   useEffect(() => {
     // The view kept in this browser is shown until then, and offline. Without a session there is
@@ -47,7 +57,8 @@ export function LanguageBar({ current, onSelect, picker, only, among }: {
 
   if (!picker && rows.length < (only ? 2 : 1)) return null;
   return (
-    <nav aria-label={t("learn.barLabel")} className={picker ? "mb-3 flex items-start gap-1.5" : "mb-5"}>
+    <nav ref={nav} aria-label={t("learn.barLabel")} className={picker ? "relative mb-3 flex items-start gap-1.5" : "mb-5"}>
+      {move && <MovedPoints key={move.id} move={move} onEnd={() => setMove(null)} />}
       {picker && (
         <button
           ref={picker.button}
@@ -80,7 +91,7 @@ export function LanguageBar({ current, onSelect, picker, only, among }: {
                 }`}
               >
                 <bdi lang={x.language}>{name(x.language)}</bdi>
-                {x.level !== undefined && <span className="font-mono text-content">{Math.round(x.level)}</span>}
+                {x.level !== undefined && <Level value={Math.round(x.level)} onMove={scored && selected ? moved : undefined} />}
               </button>
             </li>
           );
