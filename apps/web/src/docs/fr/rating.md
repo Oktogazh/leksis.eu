@@ -63,8 +63,6 @@ elle (et l’inverse pour le français, le breton et l’anglais).
 retirerait des points pour un trou que l’on s’attendait à vous voir trouver. (Jusqu’au 24 décembre 2026, une réponse à une lettre près, corrigée au deuxième essai, valait bien ½ ; les
 équations le gardent pour les exercices de cette époque.)
 
-La traduction dit aussi si un trou teste vraiment quelque chose : voir [La pertinence](/docs/relevance).
-
 ## Glicko-2, étape par étape
 
 Cette partie calcule où un exercice mènerait une valeur s’il comptait entièrement. Elle sert deux fois par exercice : une
@@ -378,17 +376,15 @@ Tout le monde commence à {{GLICKO2.learnerRating}} : il vaut mieux commencer p
 dans une langue qui a des trous éprouvés à tous les niveaux. La réussite est celle du premier essai, et la moitié des trous
 manqués sont ensuite trouvés avec la traduction :
 
-| Vrai niveau | Réussite sur les 10 premiers exercices | Reste entre 65 % et 85 % à partir d’environ | Réussite après l’exercice 100 |
+| Vrai niveau | Réussite sur les 10 premiers exercices | Reste entre 60 % et 85 % à partir d’environ | Réussite après l’exercice 100 |
 |---|---|---|---|
-| 200 | 69 % | les premiers exercices | 70 % |
-| 500 | 85 % | les premiers exercices | 71 % |
+| 200 | 73 % | les premiers exercices | 69 % |
+| 500 | 86 % | les premiers exercices | 77 % |
 | 900 | 98 % | les premiers exercices | 71 % |
-| 1300 | 100 % | l’exercice 10 | 71 % |
+| 1300 | 99 % | l’exercice 11 | 71 % |
 
-Là où aucun trou n’a encore été joué, mais où la difficulté des phrases est connue, la réussite peut descendre entre 55 et 65 %
-entre les exercices 10 et 50, tant que le niveau trouvé grâce aux premières bonnes réponses est trop haut ; elle remonte ensuite.
-Si l’on trouvait avec la traduction bien plus de trous que supposé, 70 % de ceux qu’on a manqués, le premier essai ne
-réussirait que 56 à 61 % du temps.
+Là où aucun trou n’a encore été joué, mais où la difficulté des phrases est connue, la réussite s’établit entre 71 et 75 %. Quand cette difficulté vient des votes
+de quelques personnes, elle est moins exacte, et une personne qui débute (200) trouve 62 % des trous.
 
 Il faut pour cela des trous au niveau de la personne. Dans une langue que personne n’a encore jouée, et dont le corpus ne
 donne pas de difficultés et les phrases n’ont pas de votes, tous les nouveaux trous partent bas : une personne de bon niveau réussit presque à chaque fois,

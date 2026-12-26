@@ -1788,7 +1788,6 @@
 {"address":2101,"text":"une leçon vous attend","from":"en","sourceHash":"46352e6abb","state":"to-verify"}
 {"address":2102,"text":"Trouvé maintenant, il rapporte la moitié des points. Manqué, il en coûte.","from":"en","sourceHash":"db0042ec41","state":"to-verify"}
 {"address":2103,"text":"Trouvé avec la traduction : la moitié des points.","from":"en","sourceHash":"04a76188b6","state":"to-verify"}
-{"address":2104,"text":"La pertinence","from":"en","sourceHash":"e273617420","state":"to-verify"}
 {"address":2105,"text":"En premier","from":"en","sourceHash":"a151ceb171","state":"to-verify"}
 {"address":2106,"text":"Activité","from":"en","sourceHash":"38da1505ca","state":"to-verify"}
 {"address":2107,"text":"Ce qui se passe sur Leksis, tout confondu et sans aucun nom. Compté une fois par nuit.","from":"en","sourceHash":"be75b8c440","state":"to-verify"}

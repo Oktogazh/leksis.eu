@@ -4,6 +4,20 @@ All notable changes to Leksis. Each section is one loop — a unit of work, not 
 unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
+*The section below is v0.57.0, released on 26 December 2026.*
+
+## Exercises that vary more, and stars (v0.57.0)
+
+ADR-0047, replaces parts of ADR-0034 and amends ADR-0022 and ADR-0028.
+
+- **New gaps lean with the level, and are never predictable**: the word, the number of letters hidden and the place are three draws. Beginners get one letter and the end of words more
+  often; from level 1000, long words, all letters but one and the beginning. Every gap stays possible at every level. The sentence, not the gap, keeps the exercise at the level.
+- **Only a report removes a gap.** Finding it with the translation alone no longer counts against it.
+- **The server chooses the gap** and says nothing of the others, nor of what is known of this one.
+- **Two people playing at once get different gaps**: one that was just given is kept for a minute.
+- When every gap of a very small lesson had been found with the translation, "nothing to play" could show. A gap comes back instead.
+- `GET /learn/next` gives `gap` instead of `exercise` and `lately`, and takes `ahead`. The routes on `/learn/exercises`, which nothing used, are gone.
+
 *The section below is v0.56.0, released on 26 December 2026.*
 
 ## Translations from a file, and deleting a corpus (v0.56.0)

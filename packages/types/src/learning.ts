@@ -28,7 +28,7 @@ export type MaskKind = "word-minus-first" | "word-part" | "letter";
 
 export const MASK_KINDS: readonly MaskKind[] = ["word-minus-first", "word-part", "letter"];
 
-/** `proven`: playable and relevant. `trial`: still being tried. `failed`: kept only as "do not retry". */
+/** `proven`: well measured. `trial`: still being tried. `failed`: reported, and kept so that it is never made again. No client is told. */
 export type MaskState = "proven" | "trial" | "failed";
 
 /** A Glicko-2 rating (ADR-0022 §19). */
@@ -57,11 +57,10 @@ export interface Mask extends MaskProposal {
   correct: number;
   /** Rounds skipped, then found with the translation (until 2026-12-25, also those tried first): rating unchanged. */
   draws: number;
-  /**
-   * What the translation said of the gap (ADR-0034): −1 for a round skipped, then found with it, +1 for a round missed even
-   * with it. A gap's relevance is this plus the rounds won at once, `correct`: see `relevanceOf`.
-   */
-  relevance: number;
+  /** Until v0.57.0, a tally of what the translation said of the gap (ADR-0034). Nothing reads it, and nothing moves it, any more. */
+  relevance?: number;
+  /** Somebody reported that it can only be guessed (ADR-0047). Never sent to a client, like the rest of this document. */
+  irrelevant?: true;
   state: MaskState;
   /** Times a learner contested this mask, whatever the reason; a contested mask fails at once. */
   contested?: number;
@@ -85,6 +84,17 @@ export interface ExerciseDoc {
   excluded?: boolean;
   createdAt: string;
   updatedAt: string;
+}
+
+/** `reservations` document: a gap just given to a learner, kept from the others for a minute (ADR-0047). */
+export interface ReservationDoc {
+  _key: string;
+  exercise: string;
+  mask: string;
+  language: string;
+  learner: string;
+  /** Seconds since 1970. The database erases it some time after. */
+  until: number;
 }
 
 /** `itemExclusions` document: an item taken out of play by contests, key = exercise key. */
@@ -219,10 +229,6 @@ export interface LearnerDoc {
   createdAt: string;
 }
 
-/** What a learner's rounds say of a gap, per round, from −1 to 1: is it worth asking? Null before the first one. */
-export const relevanceOf = (m: Pick<Mask, "plays" | "draws" | "correct" | "relevance">): number | null =>
-  m.plays + m.draws > 0 ? (m.relevance + m.correct) / (m.plays + m.draws) : null;
-
 /** Tunable thresholds of the mask life cycle and the draw, shown by the docs. */
 export const LEARNING_SETTINGS = {
   /** The difficulty of a sentence that nothing rates, neither its voters nor its corpus. */
@@ -236,9 +242,6 @@ export const LEARNING_SETTINGS = {
   provenPlays: 5,
   /** …and once its RD is at most this. */
   provenRd: 200,
-  /** A mask fails once its relevance, per round, is this or less, after at least `failMinRounds` (ADR-0034). */
-  failRelevance: 0,
-  failMinRounds: 6,
   /** At most this many masks per exercise document. */
   maxMasks: 40,
   /** A sentence is not given again within this many rounds, or half the language's sentences if that is fewer. */
@@ -261,7 +264,7 @@ export const LEARNING_SETTINGS = {
   confirmRounds: 20,
   /** The range played: gaps at most this far from the learner's target. */
   nearMask: 70,
-  /** Without such a gap: a sentence that has none yet and whose own rating is at most this far from the target. */
+  /** Without such a gap: a sentence whose own rating is at most this far from what suits the learner (`sentenceTarget`), those without a gap first. */
   nearSentence: 90,
   /** A correct answer (not a draw) earns the right to contest one exercise; at most this many banked. */
   maxContests: 3,
@@ -272,10 +275,13 @@ export const LEARNING_SETTINGS = {
    */
   targetOffset: 300,
   /**
-   * New gaps prefer longer words as the level rises: not at all up to `from`, then a word's chance grows as
-   * its number of letters to a power that gains 1 every `step` points, up to `most`.
+   * A new gap leans to a hard or an easy choice this share of the time, for its word, its letters and its place (`pickGap`). At
+   * level 0 it is always the easy one; the hard one is likelier as the level rises, and the only one from `leanFull` points on.
    */
-  longWords: { from: 300, step: 600, most: 2 },
+  leanShare: 0.5,
+  leanFull: 1000,
+  /** A gap given to a learner is not given to another for this many seconds, unless there is nothing else (ADR-0047). */
+  reserveSeconds: 60,
   /** A new gap falls on a word that looks like a name (a capital inside the sentence) this many times as often as on another. */
   nameWeight: 0.05,
 } as const;
@@ -348,46 +354,34 @@ export interface LearnItem {
   difficulty?: number | null;
 }
 
+/** The gap of a round, as the learner's browser knows it. */
+export interface PlayedGap extends MaskProposal {
+  id: string;
+  answers: string[];
+  rating: Rating;
+  /** Kept in the sentence's exercise already: the answer names it. Otherwise the answer proposes it. */
+  stored: boolean;
+}
+
 /**
  * GET /learn/next?language=&hint=&hintElse=&course=
  *
  * `hint`: the language wanted for the translation. `hintElse`: others separated by commas, taken in
  * their order when the sentence has none in it, then any language there is; without it, `hint` or none.
  *
+ * With `ahead=1`, the round is kept for later, offline: nothing is reserved.
  * With `course`, the sentences of the lessons done in that course only. 403: the learner has not
  * added it; 409: no lesson done yet; 404: the lessons done have no sentence left to play.
  */
 export interface NextItemResponse {
   item: LearnItem;
-  /** The exercise document, or null when the item has none yet (the front creates it). */
-  exercise: ExerciseDoc | null;
+  /** The gap to play, chosen here: which others the sentence has, and what is known of them, is not said (ADR-0047). */
+  gap: PlayedGap;
   /** A translation of the item, in the first language asked for that has one. */
   hint: { language: string; text: string } | null;
   learner: { rating: Rating; plays: number };
-  /** The masks of the item this learner played lately: they are not relevant for them (`chooseGap`). */
-  lately: string[];
   /** What the gaps of its language follow today (`declareSpelling`). Absent from an API older than v0.50.0. */
   spelling?: Spelling;
-}
-
-/** POST /learn/exercises body: create (or extend) the item's exercise document. */
-export interface ExerciseCreateRequest {
-  item: ItemRef;
-  masks: MaskProposal[];
-}
-
-/** POST /learn/exercises/:key/masks body. */
-export interface MasksAddRequest {
-  masks: MaskProposal[];
-}
-
-/** Answer of POST /learn/exercises and POST /learn/exercises/:key/masks. */
-export interface ExerciseWriteResponse {
-  exercise: ExerciseDoc;
-  /** Mask ids added by this call. */
-  added: string[];
-  /** Proposals refused, with the reason (already present, failed before, invalid…). */
-  skipped: { mask: MaskProposal; reason: string }[];
 }
 
 /**
@@ -428,5 +422,5 @@ export interface AttemptResponse {
   /** The hidden text, revealed once the round is over (not while a second try is left). */
   solution: string | null;
   learner: { before: Rating; after: Rating; weight: number };
-  mask: { before: Rating; after: Rating; state: MaskState };
+  mask: { before: Rating; after: Rating };
 }

@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import katex from "katex";
 import { GLICKO2, newLearnerRating, newMaskRating, playRound2, rdAfterAbsence2, type Rating2 } from "@leksis/glicko";
-import { gapStart, inRange, learnerTarget, LEARNING_SETTINGS, longerWords, targetSuccess, type LearnerDoc, type ProgressLanguage } from "@leksis/types";
+import { gapStart, inRange, learnerTarget, leanOf, LEARNING_SETTINGS, sentenceTarget, targetSuccess, type LearnerDoc, type ProgressLanguage } from "@leksis/types";
 import { takeUp } from "../../api/src/learning/progress";
 import { renderDoc } from "../src/docs/render";
 import { fillSettings, hasEquations } from "../src/docs/settings";
@@ -60,7 +60,7 @@ test("without KaTeX, a page shows its equations as LaTeX", () => {
 
 const WORDS: Record<string, string> = {
   trou: "mask", "trou, après": "mask, after", lu: "seen", nouveau: "new", après: "after", "aujourd’hui": "today", fiche: "saved", ici: "here",
-  repris: "taken up", "si ": "if ", sinon: "otherwise", départ: "start", cible: "target",
+  repris: "taken up", "si ": "if ", sinon: "otherwise", départ: "start", cible: "target", voulue: "wanted",
 };
 /** French LaTeX with the words, commas and separators of the English. */
 const inEnglish = (tex: string): string =>
@@ -180,22 +180,22 @@ test("changing device", () => {
 
 // ---- the choice of the gap ---------------------------------------------------------------------
 
-test("where a new gap starts, the target, the range, the chance of finding it, the longer words", () => {
+test("where a new gap starts, the target, the range, the chance of finding it, how far gaps lean, the sentence wanted", () => {
   for (const L of [2, 4, 5, 8, 12]) for (let h = 1; h < L; h++) for (const D of [null, 0, 735]) {
     const start = settings.from({ h, L, D: D ?? LEARNING_SETTINGS.ungraded }).get("r_start");
     assert.equal(Math.round(start), gapStart("b".repeat(L), "en", { start: 0, end: h }, D), `${h} of ${L}, ${D}`);
   }
-  const [range, chance, ...rest] = [settings.others.find((s) => s.relation === "\\le")!, settings.others.find((s) => s.relation === "\\propto")!, ...settings.others.slice(2)];
+  const [range, ...rest] = settings.others as [(typeof settings.others)[number]];
   assert.equal(rest.length, 0);
   for (let i = 0; i < 500; i++) {
     const r = between(0, 2200);
     const r_mask = r - between(200, 400);
-    const values = settings.from({ r, r_mask, L: 10 });
+    const values = settings.from({ r, r_mask });
     const target = learnerTarget(r);
     assert.equal(values.get("r_target"), target);
     assert.equal(values.side(range.left) <= values.side(range.right), inRange(r_mask, target));
-    near(values.get("k"), longerWords(target), 1e-9, `k at ${r}`);
-    near(values.side(chance.right), 10 ** longerWords(target), 1e-9, `long words at ${r}`);
+    near(values.get("t"), leanOf(target), 1e-9, `t at ${r}`);
+    near(values.get("D_wanted"), sentenceTarget(target), 1e-9, `the sentence at ${r}`);
   }
   near(settings.from({ r: 700, r_mask: learnerTarget(700) }).get("P"), targetSuccess(), 1e-12, "P at the target");
 });

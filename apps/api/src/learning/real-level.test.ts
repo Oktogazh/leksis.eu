@@ -14,13 +14,14 @@ const rating = { r: 700, rd: 90, vol: 0.06 };
 async function points(right: boolean, maskRating: Mask["rating"]) {
   const mask: Mask = {
     id: "letter:3-4", kind: "letter", start: 3, end: 4, answers: ["c"], rating: maskRating,
-    plays: 0, correct: 0, draws: 0, relevance: 0, state: "trial", createdAt: "",
+    plays: 0, correct: 0, draws: 0, state: "trial", createdAt: "",
   };
   const documents: Record<string, object> = {
     exercises: { _key: "s:a", item: { kind: "segment", key: "a" }, language: "fr", text: "Le chat dort", masks: [mask], plays: 0 },
     learners: { _key: "l", languages: { fr: { rating, plays: 300, lastPlayedAt: new Date().toISOString(), recent: [], outcomes: [1, 1, 0, 1] } }, known: [] },
   };
   const db = {
+    query: async () => ({}),
     collection: (name: string) => ({ document: async () => documents[name], update: async () => ({}), save: async () => ({ _key: "1" }) }),
     beginTransaction: async () => ({ step: (f: () => unknown) => f(), commit: async () => {}, abort: async () => {} }),
   } as unknown as Database;

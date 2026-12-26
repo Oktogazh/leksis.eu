@@ -26,10 +26,10 @@ P = \frac{1}{1 + 10^{-(r - r_\text{trou}) / 400}}
 soit 85 % sur la cible, 79 % du côté difficile de la zone et 89 % du côté facile. (C’est le
 [résultat attendu](/docs/rating#glicko-2-step-by-step) $E$ avec $g = 1$.)
 
-**Au premier essai, vous en trouvez moins : environ 67 à 73 %**, quand les phrases ont une traduction. Un trou que vous ne
+**Au premier essai, vous en trouvez moins : environ 70 à 76 %**, quand les phrases ont une traduction. Un trou que vous ne
 trouvez qu’avec elle ne coûte rien, ou rapporte même une demi-réussite, donc votre niveau s’établit plus haut que ne le voudraient vos premiers essais seuls :
-d’environ 130 points, si la moitié des trous non trouvés au premier essai le sont ensuite, et si la moitié d’entre eux avaient été passés. Ces moitiés sont des suppositions, pas des mesures.
-Sans traductions, vous trouvez 75 à 82 % des trous une fois votre niveau établi.
+d’environ 100 à 140 points, si la moitié des trous non trouvés au premier essai le sont ensuite, et si la moitié d’entre eux avaient été passés. Ces moitiés sont des suppositions, pas des mesures.
+Sans traductions, vous trouvez 75 à 86 % des trous une fois votre niveau établi.
 
 **Le niveau abaissé ne sert qu’à choisir le trou.** Ce que vaut un exercice est calculé avec votre vrai niveau $r$, jamais avec
 $r_\text{cible}$ : voir [les exemples chiffrés](/docs/rating#once-your-level-is-settled).
@@ -37,7 +37,7 @@ $r_\text{cible}$ : voir [les exemples chiffrés](/docs/rating#once-your-level-i
 Un trou déjà enregistré vous **convient** quand :
 
 - sa difficulté est dans votre zone ;
-- il n’a **jamais été rejeté** : il suffit qu’une personne le signale pour qu’il soit retiré à tout le monde ;
+- personne ne [l’a signalé](/docs/reporting) : il suffit d’une personne pour qu’il soit retiré à tout le monde ;
 - il n’est pas dans un mot pris pour un nom propre ;
 - vous ne l’avez pas joué dans vos {{LEARNING_SETTINGS.maskWindow}} derniers exercices dans cette langue.
 
@@ -45,19 +45,9 @@ Vous jouez, dans cet ordre :
 
 1. **Le trou qui vous convient et qui a été le plus joué.** Sa difficulté est la mieux connue, c’est donc l’exercice qui en dit le
    plus sur votre niveau.
-2. **Un nouveau trou**, quand aucun ne vous convient. Il est tiré parmi ceux de la phrase qui partent dans votre zone (voir
-   *Comment un trou est fait*), à un endroit où la phrase n’a jamais eu de trou.
-3. **Ce qu’il y a de plus proche**, trou enregistré ou nouveau, quand il n’y a rien du tout dans votre zone.
-
-La longueur d’un nouveau trou suit donc votre niveau. Sur des phrases françaises ordinaires, dont rien ne dit la difficulté :
-
-| Niveau | 1 lettre | 2 | 3 | 4 ou plus | cachant la première lettre |
-|---|---|---|---|---|---|
-| 300 | 92 % | 8 % | 0 % | 0 % | 24 % |
-| 400 | 0 % | 73 % | 24 % | 3 % | 21 % |
-| 500 | 0 % | 19 % | 46 % | 35 % | 30 % |
-| 600 | 0 % | 0 % | 10 % | 90 % | 42 % |
-| 700 | 0 % | 0 % | 0 % | 100 % | 49 % |
+2. **Un nouveau trou**, quand aucun ne vous convient, à un endroit où la phrase n’a jamais eu de trou. Il vient de trois tirages qui
+   [penchent avec votre niveau](/docs/gaps#drawing-a-gap), quelle que soit sa difficulté : certains sont plus faciles que votre zone, d’autres plus difficiles.
+3. **Le trou enregistré le plus proche**, quand la phrase est loin de votre niveau et qu’un de ses trous l’est moins.
 
 Un seul exercice déplace beaucoup un nouveau trou, souvent hors de votre zone : il sert alors à des personnes d’un autre
 niveau. Chaque phrase rassemble ainsi des trous de difficultés variées.
@@ -68,29 +58,30 @@ trouvé avec la traduction, ne dit rien de sa difficulté : il n’est pas enre
 vous signalez après la correction est toujours enregistré comme **écarté**, pour ne plus jamais être tiré. Une phrase dont
 le document contient déjà {{LEARNING_SETTINGS.maxMasks}} trous n’en reçoit pas de nouveau.
 
-Jusqu’au 23 décembre 2026, une fois le niveau établi, la moitié des exercices servaient à mesurer des trous, et un trou
-enregistré d’une lettre était souvent remplacé par un nouveau. L’ordre ci-dessus remplace les deux.
+**Un trou que quelqu’un d’autre est en train de jouer lui est réservé** pendant {{LEARNING_SETTINGS.reserveSeconds}} secondes, ou jusqu’à sa réponse. Si la même phrase vous
+revient, vous recevez un autre trou : les phrases en rassemblent donc davantage quand beaucoup de gens jouent. Quand il ne reste rien d’autre, vous recevez ce trou malgré tout.
+Une réponse qui arrive plus tard compte quand même, et les exercices gardés dans votre navigateur pour plus tard ne réservent rien.
 
 ## Quelle phrase vient ensuite
 
 Le serveur cherche une phrase dans cet ordre, et s’arrête à la première qu’il trouve :
 
-1. **Une phrase avec un trou qui vous convient** : celle dont le trou a été le plus joué ; à égalité, le hasard décide.
-2. **Une phrase sans trou dont la difficulté propre est proche de votre cible**, à {{LEARNING_SETTINGS.nearSentence}} points au
-   plus, la plus proche d’abord (les trous rejetés ne comptent pas). C’est la difficulté autour de laquelle
-   [partent les nouveaux trous](/docs/difficulty#starting-difficulty) : celle que donnent ses votes, sinon son corpus. Une phrase dont rien ne dit
-   la difficulté n’en fait pas partie.
-3. **Une phrase où l’on peut faire un nouveau trou dans votre zone.** D’abord, au hasard, une phrase qui n’a aucun trou
-   dans votre zone (les trous rejetés ne comptent pas) ; quand toutes en ont, une de celles qui en ont le moins. Le but est
-   d’obtenir de chaque phrase le plus possible de trous qui conviennent.
-4. **La plus proche**, quand aucune phrase n’a rien dans votre zone : 50 phrases proches de votre cible sont comparées, et
-   celle qui a le trou le plus proche est donnée.
+1. **Une phrase avec un trou qui vous convient** : celle dont le trou a été le plus joué ; à égalité, le hasard décide.
+2. **Une phrase sans trou dont la difficulté propre vous convient**, la plus proche d’abord (les trous rejetés ne comptent pas).
+3. **N’importe quelle phrase qui vous convient**, au hasard parmi celles qui ont le moins de trous dans votre zone. Le but est
+   d’obtenir de chaque phrase le plus possible de trous.
+4. **La plus proche**, quand aucune ne vous convient : 50 sont comparées.
 
-À l’étape 3, une phrase trop facile ou trop difficile pour donner un trou dans votre zone est laissée de côté : le hasard ne
-choisit donc que parmi les autres.
+Une phrase vous convient quand sa difficulté propre est à {{LEARNING_SETTINGS.nearSentence}} points au plus de celle qui est voulue, $D_\text{voulue}$. C’est la difficulté autour de laquelle
+[partent ses nouveaux trous](/docs/difficulty#starting-difficulty) : celle que donnent ses votes, sinon son corpus, sinon {{LEARNING_SETTINGS.ungraded}}.
 
-L’étape 2 date du 24 décembre 2026, tout comme la cible à {{LEARNING_SETTINGS.targetOffset}} points sous votre niveau : elle était
-à 200 avant.
+```math
+D_\text{voulue} = r_\text{cible} + {{LEARNING_SETTINGS.leanShare}} \cdot \frac{{{LEARNING_SETTINGS.gapSpan}}}{2} \cdot (1 - 2t)
+```
+
+où $t$ dit [combien les trous penchent](/docs/gaps#drawing-a-gap) à votre niveau. Les trous d’une personne qui débute penchent vers une seule lettre, ce qui est facile : ses phrases peuvent
+donc être un peu plus difficiles que la cible. À {{LEARNING_SETTINGS.leanFull}}, les trous penchent vers le mot presque entier, et les phrases sont un peu plus faciles. Les nouveaux trous sont
+ainsi en moyenne à peu près sur votre cible.
 
 Une phrase qui vous a été donnée est mise de côté pendant {{LEARNING_SETTINGS.recentWindow}} exercices, ou pendant moitié
 moins d’exercices que la langue n’a de phrases quand cela fait moins : 30 pour un corpus de 60. Si rien d’autre ne peut être

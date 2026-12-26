@@ -52,7 +52,7 @@ export function contestOutcome(
     if (at >= 0) outcomes!.splice(at, 1);
   }
   const masks = exercise.masks.map((m) =>
-    m.id === attempt.mask ? { ...m, state: "failed" as const, contested: (m.contested ?? 0) + 1 } : m,
+    m.id === attempt.mask ? { ...m, state: "failed" as const, contested: (m.contested ?? 0) + 1, ...(reason === "guess" && { irrelevant: true as const }) } : m,
   );
   const scope: ContestScope = !SENTENCE_KEPT.includes(reason) && (exercise.excluded || otherMaskUnfit) ? "item" : "mask";
   // An excluded sentence stays excluded whatever is contested after: its exercise never gets a

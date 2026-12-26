@@ -28,11 +28,11 @@ import {
   type AttemptDoc,
   type AttemptRequest,
   type AttemptResponse,
+  type ChosenGap,
   type ContestRequest,
   type ContestResponse,
   type ExerciseDoc,
   type ItemExclusionDoc,
-  type ExerciseWriteResponse,
   type ItemRef,
   type LearnerCourse,
   type LearnerDoc,
@@ -45,6 +45,7 @@ import {
   type Mask,
   type MaskProposal,
   type NextItemResponse,
+  type PlayedGap,
   type PluginDoc,
   type ProgressResponse,
   type Rating,
@@ -53,10 +54,11 @@ import {
 } from "@leksis/types";
 import { courseGate, practicePool, practiceSegments } from "../courses/read";
 import { contestOutcome, contestReason, SENTENCE_KEPT } from "./contest";
-import { databaseSentences, drawSentence, ownRating, withDrafts, latelyIn, playedLately, recentLimit } from "./draw";
+import { databaseSentences, drawSentence, latelyKey, ownRating, withDrafts, playedLately, recentLimit } from "./draw";
 import { thinHistory } from "./history";
 import { moveSessions } from "./linked";
 import { newPart, progressOf, takeUp } from "./progress";
+import { release, reserve, reservedByOthers } from "./reservations";
 import { checkProposal, fitsRules, maskId, nextState, scoreAnswer, summarize } from "./masks";
 
 export class LearnError extends Error {
@@ -86,6 +88,18 @@ function languageList(value: unknown, name: string, max: number): string[] {
   if (!Array.isArray(value) || value.length > max || !value.every((t) => typeof t === "string" && isValidLanguageTag(normalizeLanguageTag(t))))
     throw new LearnError(400, `${name} must be an array of at most ${max} language tags`);
   return [...new Set((value as string[]).map(normalizeLanguageTag))];
+}
+
+/** What is told of the gap to play: nothing of the others, nor of what people said of it. */
+function playedGap(item: LearnItem, chosen: ChosenGap<Mask>): PlayedGap {
+  if ("mask" in chosen) {
+    const { kind, start, end, id, answers, rating } = chosen.mask;
+    return { kind, start, end, id, answers, rating, stored: true };
+  }
+  const { kind, start, end } = chosen.gap;
+  const check = checkProposal(item.text, item.language, chosen.gap);
+  if (!check.ok) throw new Error(`a gap drawn against the rules: ${check.reason}`);
+  return { kind, start, end, id: maskId(chosen.gap), answers: check.answers, rating: newMaskRating(gapStart(item.text, item.language, chosen.gap, item.difficulty)!), stored: false };
 }
 
 export class LearningService {
@@ -299,19 +313,27 @@ export class LearningService {
   }
 
   /**
-   * The next sentence (docs "Which sentence comes next", `draw.ts`): one with a relevant mask, else
-   * one where a new gap in the learner's range can be made. The browser then picks the gap with the
-   * same rules (`chooseGap`). With `course`, among the sentences of the lessons done in it (ADR-0023 §5);
+   * The next sentence (docs "Which sentence comes next", `draw.ts`): one with a relevant gap, else
+   * one where a new gap can be made, and the gap itself (`chooseGap`). It is reserved for this learner for a
+   * minute, unless the round is fetched `ahead` (ADR-0047). With `course`, among the sentences of the lessons done in it (ADR-0023 §5);
    * with `plugin`, among all those of that plugin, and never another one's (ADR-0045).
    */
-  async next(l: LearnerDoc, language: string, hintLanguage: string | string[] | undefined, { course, plugin }: { course?: string; plugin?: string } = {}, rng: () => number = Math.random): Promise<NextItemResponse | null> {
+  async next(l: LearnerDoc, language: string, hintLanguage: string | string[] | undefined, { course, plugin, ahead }: { course?: string; plugin?: string; ahead?: boolean } = {}, rng: () => number = Math.random): Promise<NextItemResponse | null> {
     const st = this.languageState(l, language);
     const pool = course === undefined ? null : await this.coursePool(l, course, language);
     const corpora = plugin === undefined || pool ? null : await this.pluginCorpora(plugin);
-    const next = await this.draw(language, pool, corpora, st, () => playedLately(this.db, l._key, language), hintLanguage, rng);
-    if (!next) return null;
-
-    const key = exerciseKey(next.item);
+    const lately = await playedLately(this.db, l._key, language);
+    let next: NextItemResponse | null;
+    let key: string;
+    for (let i = 0; ; i++) {
+      const reserved = await reservedByOthers(this.db, l._key, language);
+      next = await this.draw(language, pool, corpora, st, { lately, reserved }, hintLanguage, rng);
+      if (!next) return null;
+      key = exerciseKey(next.item);
+      // Already somebody's: nothing else was left. Drawn again when another learner took it between the two reads.
+      if (ahead || i >= 3 || reserved.includes(latelyKey(key, next.gap.id))) break;
+      if (await reserve(this.db, { exercise: key, mask: next.gap.id, language, learner: l._key })) break;
+    }
     const nextRecent = [...st.recent.filter((k) => k !== key), key].slice(-LEARNING_SETTINGS.recentWindow);
     // Only `recent` is written here: the rating's absence growth is derived on read, never
     // stored, and a concurrent attempt's rating update must not be overwritten.
@@ -331,20 +353,20 @@ export class LearningService {
     const drafts = [...items].map(([key, s]): LearnItem => ({ kind: "segment", key, language: teaches, text: s.text, origin: null }));
     const pool = [...(await practiceSegments(this.db, practices, teaches, await this.certifiedCorpora())), ...items.keys()].map((key) => exerciseKey({ kind: "segment", key }));
     const newcomer = { rating: newLearnerRating(), plays: 0, recent: seen };
-    const next = await this.draw(teaches, pool, null, newcomer, async () => [], hintLanguages.length ? hintLanguages : undefined, undefined, drafts);
+    const next = await this.draw(teaches, pool, null, newcomer, { lately: [], reserved: [] }, hintLanguages.length ? hintLanguages : undefined, undefined, drafts);
     const translations = next && items.get(next.item.key)?.translations;
     if (!translations || !hintLanguages.length) return next;
     const language = hintLanguages.find((l) => translations[l]) ?? Object.keys(translations)[0];
     return { ...next, hint: language ? { language, text: translations[language]! } : null };
   }
 
-  /** Draw a sentence, among `pool` or in `only` these corpora if there is one, and its translation. It writes nothing. */
+  /** Draw a sentence and its gap, among `pool` or in `only` these corpora if there is one, and its translation. It writes nothing. */
   private async draw(
     language: string,
     pool: string[] | null,
     only: string[] | null,
     st: Pick<LearnerLanguage, "rating" | "plays" | "recent">,
-    played: () => Promise<string[]>,
+    others: { lately: string[]; reserved: string[] },
     hintLanguage: string | string[] | undefined,
     rng?: () => number,
     drafts: readonly LearnItem[] = [],
@@ -358,123 +380,32 @@ export class LearningService {
       ? lastOf(st.recent.filter((k) => pool.includes(k)), pool.length - 1)
       // A segment's key begins with its corpus: what was played elsewhere does not count against a plugin.
       : lastOf(only ? st.recent.filter((k) => only.some((c) => k.startsWith(`s:${c}.`))) : st.recent, recentLimit(await sentences.count()));
-    const lately = await played();
-    const draw = { target: learnerTarget(st.rating.r), recent, lately };
-    const found = await drawSentence(sentences, draw, rng);
+    const found = await drawSentence(sentences, { target: learnerTarget(st.rating.r), recent, ...others }, rng);
     if (!found) return null;
-    const { item, exercise } = found;
+    const { item, gap } = found;
     return {
       item,
-      exercise,
+      gap: playedGap(item, gap),
       hint: await this.hint(item, hintLanguage),
       learner: { rating: st.rating, plays: st.plays },
-      lately: latelyIn(draw, item),
       spelling: spellingOf(item.language),
     };
   }
 
   // ---------------------------------------------------------------- exercises
 
-  async getExercise(key: string): Promise<ExerciseDoc> {
+  private async getExercise(key: string): Promise<ExerciseDoc> {
     if (!ITEM_KEY.test(key)) throw new LearnError(400, "invalid exercise key");
     const doc = (await this.db.collection("exercises").document(key, { graceful: true })) as ExerciseDoc | null;
     if (!doc) throw new LearnError(404, "exercise not found");
     return doc;
   }
 
-  /** Build the masks a proposal list adds to an exercise; never re-creates a present or failed mask. */
-  private buildMasks(item: LearnItem, existing: Mask[], proposals: unknown): Pick<ExerciseWriteResponse, "skipped"> & { masks: Mask[] } {
-    if (!Array.isArray(proposals) || proposals.length > 20) throw new LearnError(400, "masks must be an array of at most 20 proposals");
-    const present = new Map(existing.map((m) => [m.id, m]));
-    const masks: Mask[] = [];
-    const skipped: ExerciseWriteResponse["skipped"] = [];
-    for (const raw of proposals as MaskProposal[]) {
-      const p: MaskProposal = { kind: raw?.kind, start: raw?.start, end: raw?.end };
-      const id = maskId(p);
-      const old = present.get(id);
-      if (old) {
-        skipped.push({ mask: p, reason: old.state === "failed" ? "failed before: not retried" : "already present" });
-        continue;
-      }
-      if (existing.length + masks.length >= LEARNING_SETTINGS.maxMasks) {
-        skipped.push({ mask: p, reason: "exercise is full" });
-        continue;
-      }
-      const check = checkProposal(item.text, item.language, p);
-      if (!check.ok) {
-        skipped.push({ mask: p, reason: check.reason });
-        continue;
-      }
-      const m: Mask = {
-        ...p, id, answers: check.answers, rating: newMaskRating(gapStart(item.text, item.language, p, item.difficulty)!),
-        plays: 0, correct: 0, draws: 0, relevance: 0, state: "trial", createdAt: now(),
-      };
-      present.set(id, m);
-      masks.push(m);
-    }
-    return { masks, skipped };
-  }
-
-  /** Create the item's exercise document, or add masks to it when it already exists. */
-  async createExercise(ref: ItemRef, proposals: unknown): Promise<ExerciseWriteResponse & { created: boolean }> {
-    const item = await this.item(ref);
-    const key = exerciseKey(item);
-    const { masks, skipped } = this.buildMasks(item, [], proposals);
-    // An exercise with no mask would be out of the draw and block its item for good.
-    const existing = (await this.db.collection("exercises").document(key, { graceful: true })) as ExerciseDoc | null;
-    if (existing?.excluded) throw new LearnError(409, "this item was contested and is no longer played");
-    if (!existing && !masks.length) {
-      throw new LearnError(400, `no valid mask: ${skipped.map((x) => x.reason).join("; ") || "none proposed"}`);
-    }
-    const at = now();
-    const doc: ExerciseDoc = {
-      _key: key, item: { kind: item.kind, key: item.key }, language: item.language, text: item.text, masks,
-      ...summarize(masks), plays: 0, createdAt: at, updatedAt: at,
-    };
-    try {
-      await this.db.collection("exercises").save(doc);
-      return { exercise: doc, added: masks.map((m) => m.id), skipped, created: true };
-    } catch (err) {
-      if ((err as { errorNum?: number }).errorNum !== 1210) throw err; // unique constraint: it exists
-      return { ...(await this.addMasks(key, proposals)), created: false };
-    }
-  }
-
-  async addMasks(key: string, proposals: unknown): Promise<ExerciseWriteResponse> {
-    return this.withExercise(key, async (doc) => {
-      if (doc.excluded) throw new LearnError(409, "this item was contested and is no longer played");
-      const item = await this.item(doc.item);
-      const { masks, skipped } = this.buildMasks({ ...item, text: doc.text }, doc.masks, proposals);
-      const all = [...doc.masks, ...masks];
-      return { patch: { masks: all, ...summarize(all) }, result: { added: masks.map((m) => m.id), skipped } };
-    }).then(({ doc, result }) => ({ exercise: doc, ...result }));
-  }
-
-  /** Read-modify-write of one exercise document, guarded by its revision (retried on a race). */
-  private async withExercise<T>(
-    key: string,
-    f: (doc: ExerciseDoc) => Promise<{ patch: Partial<ExerciseDoc>; result: T }>,
-  ): Promise<{ doc: ExerciseDoc; result: T }> {
-    const col = this.db.collection("exercises");
-    for (let i = 0; i < 5; i++) {
-      const doc = (await this.getExercise(key)) as ExerciseDoc & { _rev: string };
-      const { patch, result } = await f(doc);
-      const next = { ...doc, ...patch, updatedAt: now() };
-      try {
-        await col.update(key, { ...patch, updatedAt: next.updatedAt }, { ifMatch: doc._rev, mergeObjects: false });
-        return { doc: next, result };
-      } catch (err) {
-        if ((err as { errorNum?: number }).errorNum !== 1200) throw err; // conflict: someone else wrote
-      }
-    }
-    throw new LearnError(409, "exercise is busy, try again");
-  }
-
   // ---------------------------------------------------------------- attempts
 
   /**
    * Score one answer and apply the round. The round is played on a stored mask (`exercise` +
-   * `mask`) or on a new gap the browser drew (`item` + `proposal`, docs "Which gap you play"):
+   * `mask`) or on a new gap (`item` + `proposal`, docs "Which gap you play"):
    * a new gap is checked here and stored only when the round is rated, so a gap skipped, then found with
    * the translation (a draw) is not stored (the attempt is still logged, naming a mask that does
    * not exist); its first rating is the outcome of that round. The exercise, the learner and the attempt are written
@@ -512,7 +443,7 @@ export class LearningService {
           if (live >= LEARNING_SETTINGS.maxMasks) throw new LearnError(409, "exercise is full");
           mask = {
             ...proposal, id, answers: check.answers, rating: newMaskRating(gapStart(ex?.text ?? source.text, source.language, proposal, source.difficulty)!),
-            plays: 0, correct: 0, draws: 0, relevance: 0, state: "trial", createdAt: now(),
+            plays: 0, correct: 0, draws: 0, state: "trial", createdAt: now(),
           };
           created = true;
         }
@@ -521,8 +452,9 @@ export class LearningService {
         mask = ex.masks.find((m) => m.id === maskIdIn);
         if (!mask) throw new LearnError(404, "mask not found");
       }
-      if (ex?.excluded) throw new LearnError(409, "this item was contested and is no longer played");
-      if (mask.state === "failed") throw new LearnError(409, "mask has failed and is no longer played");
+      // Which of the two it is, and why, is not said (ADR-0047).
+      if (ex?.excluded) throw new LearnError(409, "this gap is not played");
+      if (mask.state === "failed") throw new LearnError(409, "this gap is not played");
       const language = ex?.language ?? source!.language;
       const key = ex?._key ?? exerciseKey(source!);
       const learner = (await this.db.collection("learners").document(l._key)) as LearnerDoc & { _rev: string };
@@ -546,7 +478,6 @@ export class LearningService {
         plays: mask.plays + (s.score !== null ? 1 : 0),
         correct: mask.correct + (s.score === 1 ? 1 : 0),
         draws: mask.draws + (counted && s.score === null ? 1 : 0),
-        relevance: mask.relevance + s.relevance,
       };
       updated.state = nextState(updated);
       // A stored mask records every finished round; a new one only a rated round.
@@ -591,6 +522,7 @@ export class LearningService {
         }
         const saved = await trx.step(() => this.db.collection("attempts").save(attempt));
         await trx.commit();
+        if (counted) await release(this.db, l._key, key, mask.id).catch(() => undefined); // It would end by itself.
         return {
           attempt: saved._key,
           exercise: key,
@@ -600,7 +532,7 @@ export class LearningService {
           score: s.score,
           solution: counted ? mask.answers[0] ?? null : null,
           learner: { before: st.rating, after: learnerAfter, weight },
-          mask: { before: mask.rating, after: maskAfter, state: updated.state },
+          mask: { before: mask.rating, after: maskAfter },
         };
       } catch (err) {
         await trx.abort().catch(() => undefined);
@@ -700,7 +632,7 @@ export class LearningService {
     const gap = { kind, start: Number(start), end: Number(end) } as MaskProposal;
     const check = checkProposal(text, a.language, gap);
     if (!check.ok) throw new LearnError(409, check.reason);
-    const mask: Mask = { ...gap, id: a.mask, answers: check.answers, rating: a.maskBefore, plays: 0, correct: 0, draws: 1, relevance: 0, state: "trial", createdAt: now() };
+    const mask: Mask = { ...gap, id: a.mask, answers: check.answers, rating: a.maskBefore, plays: 0, correct: 0, draws: 1, state: "trial", createdAt: now() };
     return { item: ref, text, masks: [...(ex?.masks ?? []), mask] };
   }
 

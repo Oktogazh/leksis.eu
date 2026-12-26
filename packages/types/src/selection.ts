@@ -36,31 +36,44 @@ export function gapStart(text: string, language: string, gap: { start: number; e
   return c.ok ? startIn(c, itemDifficulty) : null;
 }
 
-/** How much a new gap prefers longer words, for a learner aiming at `target` (`pickGap`). */
-export function longerWords(target: number): number {
-  const { from, step, most } = LEARNING_SETTINGS.longWords;
-  return Math.min(most, Math.max(0, (target + LEARNING_SETTINGS.targetOffset - from) / step));
-}
+/** How far new gaps lean to the harder choices for a learner aiming at `target`: from 0, the easier ones, to 1 (`pickGap`). */
+export const leanOf = (target: number): number =>
+  Math.min(1, Math.max(0, (target + LEARNING_SETTINGS.targetOffset) / LEARNING_SETTINGS.leanFull));
+
+/**
+ * How hard a sentence should be for a new gap in it to be, on average, about at `target` (a little under: a letter always stays). The gap is drawn whatever its difficulty, so
+ * the sentence alone keeps the exercise at the learner's level: a little harder than the target for beginners, whose gaps lean to
+ * one letter, a little easier once they lean to nearly the whole word.
+ */
+export const sentenceTarget = (target: number): number =>
+  target - LEARNING_SETTINGS.leanShare * (LEARNING_SETTINGS.gapSpan / 2) * (2 * leanOf(target) - 1);
+
+/** How far a new gap of a sentence of this difficulty is, on average, from the target. */
+export const sentenceFar = (itemDifficulty: number | null | undefined, target: number): number => {
+  const { low, high } = gapStarts(itemDifficulty);
+  return Math.abs((low + high) / 2 - sentenceTarget(target));
+};
 
 /** Whether a difficulty is in the range played: `nearMask` points around the target. */
 export const inRange = (r: number, target: number): boolean => Math.abs(r - target) <= LEARNING_SETTINGS.nearMask;
 
-/** Whether a mask was rejected: by a learner, once is enough, or for being guessed from the translation. */
+/** Whether a mask was rejected: by a learner, once is enough, or by the rule that did it alone until v0.57.0. */
 export const isRejected = (m: Pick<Mask, "state" | "contested">): boolean => m.state === "failed" || (m.contested ?? 0) > 0;
 
 /** What the choice of a gap reads of a mask. */
 export type StoredMask = Pick<Mask, "id" | "state" | "rating" | "start" | "end" | "plays" | "contested">;
 
-/** The gap chosen in a sentence, and how many points it is from the target. */
+/** The gap chosen in a sentence, and how many points from the target it is: for a new one, how far its sentence is (`sentenceFar`). */
 export type ChosenGap<M> = { far: number } & ({ mask: M } | { gap: MaskProposal });
 
 /**
- * The gap a learner aiming at `target` plays in a sentence. `lately`: the ids of the masks they
- * played lately in it, which are not relevant for them.
- *  1. A relevant mask, in the range, never rejected and not on a name: the most played, whose difficulty is best known.
- *  2. A new gap in the range, at a place no mask of the sentence ever had. Word, length and place are
- *     random; longer words are likelier as the level rises, names hardly ever.
- *  3. Nothing in the range: the closest of both. A mask played lately comes back only when nothing else is left.
+ * The gap a learner aiming at `target` plays in a sentence. `lately`: the ids of the gaps they played lately in it, which are not
+ * relevant for them. `reserved`: those given to somebody else a moment ago.
+ *  1. A stored gap in the range, never rejected and not on a name: the most played, whose difficulty is best known.
+ *  2. A new gap, at a place no gap of the sentence ever had. Word, letters hidden and place are three draws, which lean
+ *     with the level (`pickGap`); names hardly ever.
+ *  3. When the sentence is far from the learner's level, the closest stored gap if it is closer. One played lately, or
+ *     reserved, comes back only when nothing else is left.
  * Null when the sentence has nothing to play.
  */
 export function chooseGap<M extends StoredMask>(
@@ -69,9 +82,10 @@ export function chooseGap<M extends StoredMask>(
   target: number,
   lately: readonly string[] = [],
   rng: () => number = Math.random,
+  reserved: readonly string[] = [],
 ): ChosenGap<M> | null {
   const { text, language, difficulty } = item;
-  const far = (r: number) => Math.abs(r - target);
+  const far = (m: M) => Math.abs(m.rating.r - target);
   // Masks made under an older rule are never played, so they do not hold a place either.
   const names = new Set<string>();
   const fitting = masks.filter((m) => {
@@ -79,25 +93,30 @@ export function chooseGap<M extends StoredMask>(
     if (c.ok && c.name) names.add(m.id);
     return c.ok;
   });
-  const live = fitting.filter((m) => !isRejected(m)).sort((a, b) => far(a.rating.r) - far(b.rating.r));
-  const free = live.filter((m) => !lately.includes(m.id));
+  const live = fitting.filter((m) => !isRejected(m)).sort((a, b) => far(a) - far(b));
+  const unplayed = live.filter((m) => !lately.includes(m.id));
+  const free = unplayed.filter((m) => !reserved.includes(m.id));
 
   const relevant = free.filter((m) => inRange(m.rating.r, target) && !names.has(m.id)).sort((a, b) => b.plays - a.plays)[0];
-  if (relevant) return { mask: relevant, far: far(relevant.rating.r) };
+  if (relevant) return { mask: relevant, far: far(relevant) };
 
   const taken = new Set(masks.map((m) => `${m.start}-${m.end}`));
+  const id = ({ gap }: DrawnGap) => `${gap.kind}:${gap.start}-${gap.end}`;
   // A gap played lately without being stored (found with the translation) is not drawn again either.
-  const unstored = new Set(lately);
-  const start = (d: DrawnGap) => far(startIn(d, difficulty));
-  const words = fitting.length >= LEARNING_SETTINGS.maxMasks ? [] : gapsByWord(text, language).map((w) =>
-    w.filter(({ gap }) => !taken.has(`${gap.start}-${gap.end}`) && !unstored.has(`${gap.kind}:${gap.start}-${gap.end}`)));
-  const within = (most: number) => pickGap(words.map((w) => w.filter((d) => start(d) <= most)), rng, longerWords(target));
-  let drawn = within(LEARNING_SETTINGS.nearMask);
-  if (!drawn) {
-    const nearest = words.flat().reduce((least, d) => Math.min(least, start(d)), Infinity);
-    if (free[0] && far(free[0].rating.r) <= nearest) return { mask: free[0], far: far(free[0].rating.r) };
-    drawn = within(nearest);
-  }
-  if (drawn) return { gap: drawn.gap, far: start(drawn) };
-  return live[0] ? { mask: live[0], far: far(live[0].rating.r) } : null;
+  const all = fitting.length >= LEARNING_SETTINGS.maxMasks ? [] : gapsByWord(text, language).map((w) =>
+    w.filter((d) => !taken.has(`${d.gap.start}-${d.gap.end}`)));
+  const words = all.map((w) => w.filter((d) => !lately.includes(id(d))));
+  const away = sentenceFar(difficulty, target);
+  const lean = leanOf(target);
+  const drawn = pickGap(words.map((w) => w.filter((d) => !reserved.includes(id(d)))), rng, lean);
+  if (drawn && !(free[0] && away > LEARNING_SETTINGS.nearSentence && far(free[0]) <= away)) return { gap: drawn.gap, far: away };
+  const left = free[0] ?? unplayed[0];
+  if (left) return { mask: left, far: far(left) };
+  const again = pickGap(words, rng, lean);
+  if (again) return { gap: again.gap, far: away };
+  const old = live.find((m) => !reserved.includes(m.id)) ?? live[0];
+  if (old) return { mask: old, far: far(old) };
+  // All of them played lately, and none kept (found with the translation): one comes back.
+  const back = pickGap(all.map((w) => w.filter((d) => !reserved.includes(id(d)))), rng, lean) ?? pickGap(all, rng, lean);
+  return back && { gap: back.gap, far: away };
 }

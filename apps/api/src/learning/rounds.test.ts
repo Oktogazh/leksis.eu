@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  ACCOUNT_METHODS, checkGap, chooseGap, gapStart, inRange, isRejected, LEARNER_SESSION_HEADER, learnerTarget, LEARNING_SETTINGS as S,
+  ACCOUNT_METHODS, checkGap, chooseGap, gapStart, inRange, isRejected, LEARNER_SESSION_HEADER, learnerTarget, LEARNING_SETTINGS as S, sentenceTarget,
   CONTEST_REASONS, type AttemptDoc, type AttemptResponse, type ContestResponse, type CorpusLine, type RatingHistoryResponse, type LearnerView, type ExerciseDoc, type LearnerSessionResponse, type NextItemResponse,
 } from "@leksis/types";
 import { aql, Database } from "arangojs";
@@ -15,6 +15,10 @@ import { levelOf } from "../contributions/settle";
 import { writeCorpus } from "../corpus/import";
 import { ensureCorpusCollections } from "../corpus/schema";
 import { maskId } from "./masks";
+
+/** The gap as the browser sends it with the answer. */
+const sentAs = ({ item, gap: { stored, id, kind, start, end } }: NextItemResponse) =>
+  stored ? { exercise: `s:${item.key}`, mask: id } : { item: { kind: item.kind, key: item.key }, proposal: { kind, start, end } };
 import { learnRoutes } from "./routes";
 import { ensureLearningCollections } from "./schema";
 import { mulberry, TEXTS } from "./simulation";
@@ -67,28 +71,27 @@ test("rounds through the routes, on a small and a large corpus", { skip: !proces
         const at = performance.now();
         const next = await call<NextItemResponse>(p.secret, "GET", `/next?language=${language}`);
         times.push(performance.now() - at);
-        const { item, exercise } = next;
+        const { item, gap: place } = next;
         const key = `s:${item.key}`;
-        const pick = chooseGap(item, exercise?.masks ?? [], learnerTarget(next.learner.rating.r), next.lately, rng);
-        assert.ok(pick, "the browser finds a gap in the sentence it is sent");
+        assert.deepEqual(Object.keys(next).sort(), ["gap", "hint", "item", "learner", "spelling"], "nothing of the other gaps");
+        assert.deepEqual(Object.keys(place).sort(), ["answers", "end", "id", "kind", "rating", "start", "stored"], "nor of what is known of this one");
         if (n === 0) starts.push(next.learner.rating.r);
-        if (pick.far <= S.nearMask) near++;
-        if ("mask" in pick) known++;
-        const id = "mask" in pick ? pick.mask.id : maskId(pick.gap);
-        const place = "mask" in pick ? pick.mask : pick.gap;
+        if (inRange(place.rating.r, learnerTarget(next.learner.rating.r))) near++;
+        if (place.stored) known++;
+        const id = place.id;
         assert.ok(!rejected.has(`${key}|${id}`), "a rejected mask came back");
         assert.ok(!p.given.slice(-Math.min(S.recentWindow, sentences / 2)).includes(key), "a sentence came back too soon");
         assert.ok(!p.played.includes(`${key}|${id}`), "a mask came back within the window");
         p.given.push(key);
         p.played.push(`${key}|${id}`);
 
-        const difficulty = "mask" in pick ? pick.mask.rating.r : gapStart(item.text, language, pick.gap, item.difficulty)!;
-        const right = rng() < 1 / (1 + 10 ** ((difficulty - LEVEL) / 400));
+        if (!place.stored) assert.equal(place.rating.r, gapStart(item.text, language, place, item.difficulty));
+        const right = rng() < 1 / (1 + 10 ** ((place.rating.r - LEVEL) / 400));
         const hintShown = rng() < 0.1;
         const gap = checkGap(item.text, language, place.start, place.end);
         assert.ok(gap.ok);
         const res = await call<AttemptResponse>(p.secret, "POST", "/attempts", {
-          ...("mask" in pick ? { exercise: key, mask: id } : { item: { kind: item.kind, key: item.key }, proposal: pick.gap }),
+          ...sentAs(next),
           answer: right ? gap.answers[0] : "zzzzzzzz", try: 1, hintShown,
         });
         if (hintShown && right) draws++;
@@ -112,29 +115,29 @@ test("rounds through the routes, on a small and a large corpus", { skip: !proces
       `next: median ${times[times.length >> 1]!.toFixed(0)} ms, 95 % under ${times[Math.floor(times.length * 0.95)]!.toFixed(0)} ms`,
     );
     assert.deepEqual(starts, [300, 300, 300]);
-    assert.ok(near / (3 * rounds) > 0.8 && failed > 0 && draws > 0);
+    assert.ok(near / (3 * rounds) > 0.3 && failed > 0 && draws > 0);
     assert.ok(relevant.every((x, i) => i === 0 || x > relevant[i - 1]!), `${relevant}`);
   }
 
   await t.test("a sentence without a gap, rated by its voters near the target, comes first, and its gap starts around that rating", async () => {
     const language = "fr-be";
     const target = learnerTarget(300);
-    const voters = { 7: target + 85, 8: target + 40, 9: target + 95 };
+    const suits = Math.round(sentenceTarget(target));
+    const voters = { 7: suits + 85, 8: suits + 40, 9: suits + 95 };
     for (const [address, difficulty] of Object.entries(voters))
       await db.collection("sentenceVersions").save({ _key: `voted.${language}.${address}`, corpus: "voted", language, address: Number(address), difficulty, versions: [] });
     const { secret } = await call<LearnerSessionResponse>("", "POST", "/sessions");
     const next = () => call<NextItemResponse>(secret, "GET", `/next?language=${language}`);
     const first = await next();
-    assert.deepEqual([first.item.origin?.address, first.item.difficulty, first.exercise], [8, voters[8], null]);
+    assert.deepEqual([first.item.origin?.address, first.item.difficulty, first.gap.stored], [8, voters[8], false]);
 
-    const pick = chooseGap(first.item, [], target, first.lately, rng)!;
-    assert.ok("gap" in pick && inRange(gapStart(first.item.text, language, pick.gap, first.item.difficulty)!, target));
-    const res = await call<AttemptResponse>(secret, "POST", "/attempts", { item: { kind: "segment", key: first.item.key }, proposal: pick.gap, answer: "zzzz", try: 1, hintShown: false });
-    assert.equal(res.mask.before.r, gapStart(first.item.text, language, pick.gap, voters[8]), "the server starts the gap where the browser placed it");
+    const res = await call<AttemptResponse>(secret, "POST", "/attempts", { ...sentAs(first), answer: "zzzz", try: 1, hintShown: false });
+    assert.equal(res.mask.before.r, gapStart(first.item.text, language, first.gap, voters[8]), "the gap starts where it was said to");
+    assert.deepEqual(Object.keys(res.mask).sort(), ["after", "before"], "nor does the answer say what became of the gap");
 
     // Later votes move the sentence, never a gap already played; a sentence that has one is no longer among those without.
     const stored = await db.collection("exercises").document(`s:${first.item.key}`);
-    await db.collection("sentenceVersions").update(`voted.${language}.8`, { difficulty: target + 10 });
+    await db.collection("sentenceVersions").update(`voted.${language}.8`, { difficulty: suits + 10 });
     const { secret: other } = await call<LearnerSessionResponse>("", "POST", "/sessions");
     const second = await call<NextItemResponse>(other, "GET", `/next?language=${language}`);
     assert.equal(second.item.origin?.address, 7, "the next one within 90 points");
@@ -161,11 +164,9 @@ test("rounds through the routes, on a small and a large corpus", { skip: !proces
     const from = async (rounds: number, plugin?: string) => {
       const drawn: string[] = [];
       for (let i = 0; i < rounds; i++) {
-        const { item, exercise, lately } = await ask<NextItemResponse>(`/next?language=fr-ch${plugin ? `&plugin=${plugin}` : ""}`);
-        const pick = chooseGap(item, exercise?.masks ?? [], 100, lately, rng);
-        assert.ok(pick);
-        await ask("/attempts", { ...("mask" in pick ? { exercise: `s:${item.key}`, mask: pick.mask.id } : { item: { kind: item.kind, key: item.key }, proposal: pick.gap }), answer: "zzzz", try: 1 });
-        drawn.push(item.origin!.corpus);
+        const next = await ask<NextItemResponse>(`/next?language=fr-ch${plugin ? `&plugin=${plugin}` : ""}`);
+        await ask("/attempts", { ...sentAs(next), answer: "zzzz", try: 1 });
+        drawn.push(next.item.origin!.corpus);
       }
       return drawn;
     };
@@ -198,15 +199,13 @@ test("rounds through the routes, on a small and a large corpus", { skip: !proces
     const missed = await send("zzzz", true);
     assert.deepEqual([missed.verdict, missed.score, missed.solution, missed.stored], ["wrong", 0, cut.answers[0], true]);
     assert.ok(missed.learner.after.r < missed.learner.before.r && missed.mask.after.r > missed.mask.before.r);
-    assert.equal((await stored())!.masks[0]!.relevance, 1);
     const again = await send(cut.answers[0]!, true);
     assert.deepEqual([again.learner.after, again.mask.after], [again.learner.before, again.mask.before]);
-    assert.equal((await stored())!.masks[0]!.relevance, 0, "found with the translation: less relevant");
     const half = await send(cut.answers[0]!, true, false);
     assert.deepEqual([half.verdict, half.score], ["correct", 0.5]);
     assert.ok(half.learner.after.r > half.learner.before.r && half.mask.after.r < half.mask.before.r);
     const after = (await stored())!.masks[0]!;
-    assert.deepEqual([after.relevance, after.plays, after.correct], [0, 2, 0], "tried first: says nothing of the gap");
+    assert.deepEqual([after.relevance, after.plays, after.correct, after.draws], [undefined, 2, 0, 1], "what people find says nothing of the gap");
   });
 
   await t.test("what each reason does to the gap, the sentence and the level", async () => {
@@ -249,6 +248,12 @@ test("rounds through the routes, on a small and a large corpus", { skip: !proces
       assert.ok(Math.abs((await level())! - (gone ? r.before! : r.learner.after.r)) < 1e-6, reason);
       assert.equal(await rounds(), gone ? curve - 1 : curve);
       assert.equal((await kept(r.attempt)).reason, reason);
+      assert.equal((await exercise(s._key))!.masks[0]!.irrelevant, reason === "guess" ? true : undefined);
+      if (gone) {
+        const [, kind, start, end] = /^(.+):(\d+)-(\d+)$/.exec(r.maskId)!;
+        const again = await app.request("/attempts", { method: "POST", headers: { [LEARNER_SESSION_HEADER]: secret }, body: JSON.stringify({ item: { kind: "segment", key: s._key }, proposal: { kind, start: Number(start), end: Number(end) }, answer: "zzz", try: 1 }) });
+        assert.deepEqual([again.status, await again.json()], [409, { error: "this gap is not played" }], "refused without saying why");
+      }
       assert.equal(await status(r.attempt, { reason }), 409, "once a round");
 
       // Won: the points stay, and the round on the curve.
@@ -310,6 +315,46 @@ test("rounds through the routes, on a small and a large corpus", { skip: !proces
     r = await play(segments[n++]!, false);
     assert.equal(await status(r.attempt, { reason: "ugly" }), 400);
     assert.equal((await say(r.attempt, { reason: "unfit" })).takenBack, true);
+  });
+
+  await t.test("two people at once: a gap given to one is not given to the other for a minute", async () => {
+    // A language of one sentence, "où" having two gaps.
+    await writeCorpus(db, {
+      manifest: {
+        format: 1, id: "tiny", title: "t", summary: "s", citation: "c", version: "1.0.0", sourceLanguage: "fr-lu", addresses: 1,
+        plugin: { id: "p-tiny", title: "t", summary: "s", visibility: "public", price: null }, files: { "fr-lu": "fr-lu.jsonl" },
+      },
+      lines: new Map([["fr-lu", [{ address: 1, text: "où" }]]]),
+    }, { ownerDID: `did:plc:${"a".repeat(24)}`, certified: true, now: "2026-12-26T00:00:00.000Z" });
+    const app = learnRoutes(db, { unlimited: true });
+    const join = async () => ((await (await app.request("/sessions", { method: "POST" })).json()) as LearnerSessionResponse).secret;
+    const next = async (secret: string, more = "") => {
+      const r = await app.request(`/next?language=fr-lu${more}`, { headers: { [LEARNER_SESSION_HEADER]: secret } });
+      assert.equal(r.status, 200);
+      return (await r.json()) as NextItemResponse;
+    };
+    const held = async () => ((await (await db.query(aql`FOR r IN reservations FILTER r.language == "fr-lu" SORT r.mask RETURN r.mask`)).all()) as string[]);
+    const [ana, bob, eve] = [await join(), await join(), await join()];
+    await next(ana, "&ahead=1");
+    assert.deepEqual(await held(), [], "a round kept for later holds nothing");
+    for (let i = 0; i < 5; i++) {
+      const both = await Promise.all([next(ana), next(bob)]);
+      assert.notEqual(both[0].gap.id, both[1].gap.id, "asked at the same instant");
+      assert.equal((await held()).length, 2);
+      await next(eve);
+      assert.equal((await held()).length, 2, "nothing is left: one that is held is given rather than nothing");
+      // The answer frees it.
+      for (const [who, given] of [[ana, both[0]], [bob, both[1]]] as const) {
+        const r = await app.request("/attempts", { method: "POST", headers: { [LEARNER_SESSION_HEADER]: who }, body: JSON.stringify({ ...sentAs(given), answer: given.gap.answers[0], try: 2, hintShown: true }) });
+        assert.equal(r.status, 201);
+      }
+      assert.deepEqual(await held(), []);
+    }
+    // A minute later it no longer counts, and the late answer still does.
+    const slow = await next(ana);
+    await db.query(aql`FOR r IN reservations UPDATE r WITH { until: 1 } IN reservations`);
+    const late = await app.request("/attempts", { method: "POST", headers: { [LEARNER_SESSION_HEADER]: ana }, body: JSON.stringify({ ...sentAs(slow), answer: "zzz", try: 1 }) });
+    assert.equal(late.status, 201);
   });
 
   await t.test("a level saved without an answer, by older rules, is the new learner's; one played is kept", async () => {

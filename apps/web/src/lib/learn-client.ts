@@ -11,10 +11,8 @@
 import { comparer } from "@leksis/glicko";
 import {
   checkGap,
-  chooseGap,
   declareSpelling,
   LEARNER_SESSION_HEADER,
-  learnerTarget,
   LEARNING_SETTINGS,
   type AttemptRequest,
   type AttemptResponse,
@@ -28,11 +26,11 @@ import {
   type LearnerProgress,
   type LearnerView,
   type LearnItem,
-  type Mask,
   type NextItemResponse,
   type NotificationDevice,
   type NotificationKeyResponse,
   type PlayableLanguagesResponse,
+  type PlayedGap,
   type PluginSummary,
   type PluginsResponse,
   type ProgressRequest,
@@ -43,7 +41,6 @@ import {
 } from "@leksis/types";
 import { HttpError, OfflineError } from "./http-error";
 import { clearLearnerOwner, removeLearner, learnerKey, learnerOwner, setLearnerOwner } from "./learner-owner";
-import { provisionalMask } from "./learn-masks";
 
 export { HttpError, OfflineError };
 
@@ -58,9 +55,7 @@ export interface Round {
   hint: { language: string; text: string } | null;
   /** The item's exercise key (`s:…` / `e:…`), whether or not the document exists yet. */
   key: string;
-  /** The exercise's stored masks, as drawn (shown after the round). */
-  masks: Mask[];
-  mask: Mask;
+  mask: Omit<PlayedGap, "stored">;
   /** The mask is a new gap drawn for this round: stored by the server only if the round is rated. */
   isNew: boolean;
   learner: Rating;
@@ -107,11 +102,11 @@ let S: LocalState = load();
 function load(): LocalState {
   try {
     const s = { ...empty(), ...(JSON.parse(localStorage.getItem(learnerKey(STORAGE_KEY)) ?? "{}") as Partial<LocalState>) };
-    // Rounds kept ahead by an older version (before v0.33.0) lack `key`, `masks` and `isNew`:
+    // Rounds kept ahead by an older version (before v0.33.0) lack `key` and `isNew`:
     // drop them rather than play a round the page and the server can no longer read.
     const reserve: LocalState["reserve"] = {};
     for (const [lang, rounds] of Object.entries(s.reserve ?? {})) {
-      reserve[lang] = (rounds ?? []).filter((r) => typeof r?.key === "string" && Array.isArray(r?.masks) && typeof r?.isNew === "boolean");
+      reserve[lang] = (rounds ?? []).filter((r) => typeof r?.key === "string" && typeof r?.isNew === "boolean");
     }
     for (const [language, spelling] of Object.entries(s.spellings)) declareSpelling(language, spelling);
     return { ...s, reserve };
@@ -353,23 +348,16 @@ if (typeof window !== "undefined") window.addEventListener("online", () => void 
 // ---- rounds ------------------------------------------------------------------------------
 
 /**
- * Turn a /learn/next answer into a playable round (docs "Which gap you play"): a stored mask
- * in the learner's range, otherwise a new gap in that range (`chooseGap`). Nothing
- * is written to the server here: a new gap is sent with the answer.
+ * Turn a /learn/next answer into a playable round. The server chose the gap (ADR-0047). Nothing is written there: a new gap is sent
+ * with the answer.
  */
 function prepare(next: NextItemResponse, hintLanguage: string | null): Round {
-  const { item, exercise } = next;
-  const key = `${item.kind === "segment" ? "s" : "e"}:${item.key}`;
-  const text = exercise?.text ?? item.text;
-  const masks = exercise?.masks ?? [];
-  const target = learnerTarget(next.learner.rating.r);
+  const { item, gap } = next;
+  // An API older than this page, while a release is put in place: as if it could not be reached.
+  if (!gap) throw new HttpError(503, "the site is being updated");
   if (next.spelling) declareSpelling(item.language, next.spelling);
-  // An API older than this page (a deploy in progress) does not say which masks were played lately.
-  const pick = chooseGap({ text, language: item.language, difficulty: item.difficulty }, masks, target, next.lately ?? []);
-  const isNew = !!pick && "gap" in pick;
-  const mask = pick && ("gap" in pick ? provisionalMask(text, item.language, pick.gap) : pick.mask);
-  if (!mask) throw new HttpError(404, "no playable gap on this item");
-  return { item, hint: next.hint, key, masks, mask, isNew, learner: next.learner.rating, receivedAt: Date.now(), hintLanguage };
+  const { stored, ...mask } = gap;
+  return { item, hint: next.hint, key: `${item.kind === "segment" ? "s" : "e"}:${item.key}`, mask, isNew: !stored, learner: next.learner.rating, receivedAt: Date.now(), hintLanguage };
 }
 
 /** Where rounds come from: a language, the lessons done in a course that teaches it, or one plugin. */
@@ -382,10 +370,12 @@ export interface RoundSource {
 const reserveKey = ({ language, course, plugin }: RoundSource) => (course ? `${language}/${course}` : plugin ? `${language}//${plugin}` : language);
 
 /** `hints`: the languages of the translation, the first wanted most (`hintLanguages`). */
-async function fetchRound({ language, course, plugin }: RoundSource, hints: readonly string[]): Promise<Round> {
+async function fetchRound({ language, course, plugin }: RoundSource, hints: readonly string[], ahead = false): Promise<Round> {
   const q = new URLSearchParams({ language });
   if (course) q.set("course", course);
   else if (plugin) q.set("plugin", plugin);
+  // Kept for later: nothing is reserved for it.
+  if (ahead) q.set("ahead", "1");
   const [hint = null, ...others] = hints;
   if (hint) {
     q.set("hint", hint);
@@ -398,18 +388,8 @@ async function fetchRound({ language, course, plugin }: RoundSource, hints: read
   }, hint);
 }
 
-/** A playable round, from what `draw` gives. An item too short to mask is skipped: a few draws are tried. */
-export async function roundFrom(draw: () => Promise<NextItemResponse>, hint: string | null): Promise<Round> {
-  for (let i = 0; ; i++) {
-    const next = await draw();
-    try {
-      return prepare(next, hint);
-    } catch (err) {
-      // 404: nothing maskable; 400: every proposal refused by the server.
-      if (i >= 3 || !(err instanceof HttpError) || (err.status !== 404 && err.status !== 400)) throw err;
-    }
-  }
-}
+/** A playable round, from what `draw` gives. */
+export const roundFrom = async (draw: () => Promise<NextItemResponse>, hint: string | null): Promise<Round> => prepare(await draw(), hint);
 
 /** Whether a round kept ahead can still be played: not for long, nor with a gap today's rules refuse. */
 const playable = (r: Round): boolean =>
@@ -452,7 +432,7 @@ export async function fillReserve(source: RoundSource, hints: readonly string[])
     const kept = (S.reserve[key] ?? []).filter((r) => playable(r) && r.hintLanguage === hint);
     const fresh: Round[] = [];
     while (kept.length + fresh.length < RESERVE_SIZE) {
-      const round = await fetchRound(source, hints).catch(() => null);
+      const round = await fetchRound(source, hints, true).catch(() => null);
       if (!round) break;
       if ([...kept, ...fresh].some((r) => r.key === round.key)) break;
       fresh.push(round);

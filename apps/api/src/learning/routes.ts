@@ -15,10 +15,8 @@ import {
   normalizeLanguageTag,
   type AttemptRequest,
   type ContestRequest,
-  type ExerciseCreateRequest,
   type LearnerCourseRequest,
   type LessonProgressRequest,
-  type MasksAddRequest,
   type NotificationKeyResponse,
   type ProgressRequest,
 } from "@leksis/types";
@@ -161,26 +159,9 @@ export function learnRoutes(db: Database, opts: { unlimited?: boolean; accounts?
     const hint = hintRaw ? languageParam(hintRaw, "hint") : undefined;
     const elseRaw = c.req.query("hintElse");
     const others = elseRaw === undefined ? undefined : elseRaw.split(",").filter(Boolean).slice(0, 20).map((t) => languageParam(t, "hintElse"));
-    const next = await S.next(l, language, hint && others ? [hint, ...others] : hint, { course: c.req.query("course") || undefined, plugin: c.req.query("plugin") || undefined });
+    const next = await S.next(l, language, hint && others ? [hint, ...others] : hint, { course: c.req.query("course") || undefined, plugin: c.req.query("plugin") || undefined, ahead: c.req.query("ahead") === "1" });
     if (!next) return c.json({ error: c.req.query("plugin") ? "no playable item of this plugin in this language" : "no playable item in this language" }, 404);
     return c.json(next);
-  });
-
-  app.get("/exercises/:key", async (c) => c.json(await S.getExercise(c.req.param("key"))));
-
-  app.post("/exercises", async (c) => {
-    const l = await learner(c);
-    limit(writes, l._key);
-    const b = await body<ExerciseCreateRequest>(c);
-    const { created, ...res } = await S.createExercise(b.item, b.masks);
-    return c.json(res, created ? 201 : 200);
-  });
-
-  app.post("/exercises/:key/masks", async (c) => {
-    const l = await learner(c);
-    limit(writes, l._key);
-    const b = await body<MasksAddRequest>(c);
-    return c.json(await S.addMasks(c.req.param("key"), b.masks));
   });
 
   app.post("/attempts", async (c) => {

@@ -54,7 +54,7 @@
     "difficulty": {
       "# The difficulty of a gap": "fc5be8e29a",
       "## Starting difficulty": "25fb405268",
-      "## The life of a mask": "480cb4195d"
+      "## The life of a mask": "ffbd1e4cf0"
     },
     "editing-a-course": {
       "# A course in the app": "64ae1e5109",
@@ -75,9 +75,9 @@
       "## Without a connection": "962e0427dd"
     },
     "gaps": {
-      "# How a gap is made": "0e1ca09db4",
+      "# How a gap is made": "8d4f2b2ff3",
       "## Characters and words": "c35bf370c5",
-      "## Drawing a gap": "fd079adb7b",
+      "## Drawing a gap": "36e26d3014",
       "## How a gap is shown": "58ee480e33"
     },
     "grammar": {
@@ -141,8 +141,8 @@
     },
     "next-exercise": {
       "# Which exercise comes next": "4249366ce7",
-      "## Which gap you play": "0301344674",
-      "## Which sentence comes next": "9fa5593d15"
+      "## Which gap you play": "bd8955017e",
+      "## Which sentence comes next": "9bb489a7ab"
     },
     "notifications": {
       "# Notifications": "359081a172",
@@ -181,7 +181,7 @@
     "rating": {
       "# Your level": "b4d8efa84d",
       "## Players and games": "5a91349f40",
-      "## How a round is scored": "faa346edd9",
+      "## How a round is scored": "efa7e8b51f",
       "## Glicko-2, step by step": "6861a31a67",
       "## Change 1: weighting the round": "380a5f7cdc",
       "## Change 2: a learner's rating never drops below 0": "f2425bbf79",
@@ -192,7 +192,7 @@
       "### While your level is unknown": "0d1084348f",
       "### Once your level is settled": "f3399dc7a3",
       "## Replaying": "52d671e892",
-      "## How long it takes to find your level": "b5ccee3bb2"
+      "## How long it takes to find your level": "a8501d1774"
     },
     "records": {
       "# What a record is": "f4e459b426",
@@ -203,14 +203,6 @@
       "# Translations and cognates": "ca2045598b",
       "## Translations, synonyms, opposites": "911ed04e83",
       "## Cognates": "d86f77b4ac"
-    },
-    "relevance": {
-      "# Relevance": "e91ecfa2fa",
-      "## What each round says": "826c26e12c",
-      "## Two gaps, ten rounds each": "9228433ef4",
-      "## When a gap leaves": "c8fd0d99cf",
-      "## Relevance is not difficulty": "03e1b31192",
-      "## Before 25 December 2026": "f21812f09e"
     },
     "reporting": {
       "# Something is wrong": "9da41d6cef"

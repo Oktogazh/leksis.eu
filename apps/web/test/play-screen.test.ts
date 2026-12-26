@@ -84,8 +84,7 @@ const french = Object.fromEntries(corpus("fr.jsonl").map((l) => [labels.get(l.ad
 const SENTENCE = "Bremañ em eus c'hoant deskiñ.";
 const rating = (r: number) => ({ r, rd: 90, vol: 0.06 });
 const mask = {
-  id: "word-part:17-21", kind: "word-part", start: 17, end: 21, answers: ["oant"], rating: rating(learnerTarget(300)),
-  plays: 3, correct: 2, draws: 0, relevance: 1, state: "proven", createdAt: "2026-12-01T00:00:00Z",
+  id: "word-part:17-21", kind: "word-part", start: 17, end: 21, answers: ["oant"], rating: rating(learnerTarget(300)), stored: true
 };
 // Not by code, and one no browser has a name for.
 const PLAYABLE = ["uk", "bs", "fr", "bo", "br", "qtq", "bn"];
@@ -106,7 +105,7 @@ let refuse = false;
 let gone = false;
 /** Too many people answer the same exercise at once: the API asks for the answer again. */
 let crowded = false;
-/** The sentence has no gap yet: the page draws one, which the API refuses when `gone`. */
+/** The gap is a new one, which the API refuses when `gone`. */
 let bare = false;
 /** What was asked of the draw. */
 let nexts: string[] = [];
@@ -121,8 +120,8 @@ const answers = (path: string, body: string | undefined): unknown => {
     nexts.push(path);
     return nothing ? undefined : {
       item: { kind: "segment", key: "k1", language: drawn.language, text: drawn.text, origin: { corpus: "br-fluens", address: 1 }, difficulty: null },
-      exercise: { text: drawn.text, masks: bare ? [] : [drawn.mask] }, hint: untranslated ? null : { language: "fr", text: "Maintenant j’ai envie d’apprendre." },
-      learner: { rating: rating(300), plays: 0 }, lately: [],
+      gap: { ...drawn.mask, stored: !bare }, hint: untranslated ? null : { language: "fr", text: "Maintenant j’ai envie d’apprendre." },
+      learner: { rating: rating(300), plays: 0 },
     };
   }
   if (path === "/learn/attempts") {
@@ -134,7 +133,7 @@ const answers = (path: string, body: string | undefined): unknown => {
     const score = again || (right && attempt.skipped) ? null : right ? (attempt.hintShown ? 0.5 : 1) : 0;
     return {
       attempt: "a1", exercise: "s:k1", maskId: mask.id, stored: true, verdict: right ? "correct" : again ? "retry" : "wrong", score, solution: again ? null : "oant",
-      learner: { before: rating(300), after: rating(score === null ? 300 : score === 1 ? 309 : right ? 305 : 273), weight: 1 }, mask: { before: rating(100), after: rating(95), state: "proven" },
+      learner: { before: rating(300), after: rating(score === null ? 300 : score === 1 ? 309 : right ? 305 : 273), weight: 1 }, mask: { before: rating(100), after: rating(95) },
     };
   }
   if (path === "/learn/attempts/a1/contest") {

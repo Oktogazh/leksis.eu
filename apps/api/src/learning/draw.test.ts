@@ -2,7 +2,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chooseGap, gapStart, inRange, isRejected, learnerTarget, LEARNING_SETTINGS as S } from "@leksis/types";
+import { chooseGap, inRange, isRejected, learnerTarget, LEARNING_SETTINGS as S, sentenceTarget } from "@leksis/types";
 import { drawSentence, latelyIn, latelyKey, recentLimit, type Draw } from "./draw";
 import { arraySentences, freshSentence, mean, mulberry, newPlayer, play, simMask, TEXTS, type SimSentence } from "./simulation";
 
@@ -33,25 +33,36 @@ test("a rejected mask is never played nor made again, and one played lately only
   assert.ok("gap" in unstored && unstored.gap.start === 1, "a gap found with the translation, so not stored");
 });
 
-test("a new gap is always in the range when the sentence has one there, and any of those may come", () => {
+test("a gap somebody else is playing is left to them, and given only when nothing else is", () => {
   const rng = mulberry(4);
-  for (const target of [0, 100, 250, 350]) {
-    const seen = new Set<string>();
-    for (let i = 0; i < 3000; i++) {
-      const pick = chooseGap(item, [], target, [], rng)!;
-      assert.ok("gap" in pick && inRange(gapStart(item.text, "fr", pick.gap, null)!, target));
-      seen.add(`${pick.gap.start}-${pick.gap.end}`);
-    }
-    let possible = 0;
-    for (let start = 0; start < item.text.length; start++) for (let end = start + 1; end <= item.text.length; end++) {
-      const at = gapStart(item.text, "fr", { start, end }, null);
-      if (at !== null && inRange(at, target)) possible++;
-    }
-    assert.equal(seen.size, possible, `target ${target}`);
+  const [a, b] = [simMask(100, 3), simMask(110, 4)];
+  const other = chooseGap(item, [a, b], 100, [], rng, [a.id])!;
+  assert.ok("mask" in other && other.mask === b);
+  const fresh = chooseGap(item, [a, b], 100, [], rng, [a.id, b.id])!;
+  assert.ok("gap" in fresh, "both are taken: a new one");
+  const one = { text: "où", language: "fr", difficulty: 100 };
+  const [first, second] = [simMask(100, 0), simMask(100, 1)];
+  const last = chooseGap(one, [first, second], 100, [], rng, [first.id, second.id])!;
+  assert.ok("mask" in last, "better than nothing");
+  assert.ok("gap" in chooseGap(one, [], 100, [], rng, ["letter:0-1", "letter:1-2"])!);
+  const mine = chooseGap(one, [first, second], 100, [first.id], rng, [second.id])!;
+  assert.ok("mask" in mine && mine.mask === second, "before one played lately");
+  assert.ok("gap" in chooseGap(one, [], 100, ["letter:0-1", "word-minus-first:1-2"], rng)!, "all played lately, none kept");
+  for (let i = 0; i < 20; i++) {
+    const back = chooseGap(one, [], 100, ["letter:0-1", "word-minus-first:1-2"], rng, ["letter:0-1"])!;
+    assert.ok("gap" in back && back.gap.start === 1, "the one nobody else is playing");
   }
 });
 
-test("without a relevant mask: a sentence that has none, among those where a gap in the range can be made", async () => {
+test("a sentence far from the level gives its closest stored gap", () => {
+  const rng = mulberry(4);
+  const far = { ...item, difficulty: 1500 };
+  const pick = chooseGap(far, [simMask(500, 3)], 100, [], rng)!;
+  assert.ok("mask" in pick && pick.far === 400);
+  assert.ok("gap" in chooseGap(far, [simMask(3000, 3)], 100, [], rng)!);
+});
+
+test("without a relevant mask: a sentence that has none, among those that suit the level", async () => {
   const rng = mulberry(1);
   const world: SimSentence[] = [
     { ...freshSentence(0, 1500), key: "too-hard" },
@@ -74,33 +85,34 @@ test("without a relevant mask: a sentence that has none, among those where a gap
   assert.equal(fewest!.item.key, "full", "then the sentence with the fewest");
 });
 
-test("then a sentence without a gap, rated near the target, the closest first; the gap falls in the range", async () => {
+test("then a sentence without a gap, whose rating suits the learner, the closest first; the server gives its gap", async () => {
   const rng = mulberry(3);
+  const suits = sentenceTarget(100);
   const world: SimSentence[] = [
-    { ...freshSentence(0, 100 + S.nearSentence), key: "edge" },
-    { ...freshSentence(1, 100 - 40), key: "near" },
-    { ...freshSentence(2, 100 + S.nearSentence + 1), key: "beyond" },
-    { ...freshSentence(3, 105), key: "played", masks: [simMask(900, 3)] },
-    { ...freshSentence(4, null), key: "unrated" },
+    { ...freshSentence(0, suits + S.nearSentence), key: "edge" },
+    { ...freshSentence(1, suits - 40), key: "near" },
+    { ...freshSentence(2, suits + S.nearSentence + 1), key: "beyond" },
+    { ...freshSentence(3, suits + 5), key: "played", masks: [simMask(900, 3)] },
   ];
-  const given = async (over: Partial<Draw> = {}) => {
-    const { item, exercise } = (await drawSentence(arraySentences(world, rng), draw(over), rng))!;
-    const pick = chooseGap(item, exercise?.masks ?? [], 100, [], rng)!;
-    if ("gap" in pick && item.difficulty !== null) {
-      assert.ok(inRange(gapStart(item.text, "fr", pick.gap, item.difficulty)!, 100));
-    }
-    return item.key;
-  };
+  const given = async (over: Partial<Draw> = {}) => (await drawSentence(arraySentences(world, rng), draw(over), rng))!;
   for (let i = 0; i < 20; i++) {
-    assert.equal(await given(), "near");
-    assert.equal(await given({ recent: ["s:near"] }), "edge", "up to 90 points away");
-    assert.ok(["beyond", "played", "unrated"].includes(await given({ recent: ["s:near", "s:edge"] })), "91 is too far to come first: then any with a gap in the range");
+    const near = await given();
+    assert.ok(near.item.key === "near" && "gap" in near.gap);
+    assert.equal((await given({ recent: ["s:near"] })).item.key, "edge", "up to 90 points away");
+    assert.equal((await given({ recent: ["s:near", "s:edge"] })).item.key, "played", "then one that has gaps out of the range");
+    assert.equal((await given({ recent: ["s:near", "s:edge", "s:played"] })).item.key, "beyond", "91 is too far: the closest there is");
   }
   world.push({ ...freshSentence(5, 700), key: "stored", masks: [simMask(100 + S.nearMask, 3)] });
-  assert.equal(await given(), "stored", "a stored mask in the range comes before");
+  assert.equal((await given()).item.key, "stored", "a stored mask in the range comes before");
+  const beside = await given({ reserved: [latelyKey("s:stored", "letter:3-4")] });
+  assert.equal(beside.item.key, "near", "somebody is playing it, and its sentence is too hard for a new one");
   world.pop();
-  world.push({ ...freshSentence(5, 100), key: "reported", masks: [simMask(100, 3, { contested: 1, state: "failed" })] });
-  assert.equal(await given(), "reported", "a rejected mask does not count");
+  world.push({ ...freshSentence(6, suits + 60), key: "shared", masks: [simMask(100, 3)] });
+  const shared = await given({ reserved: [latelyKey("s:shared", "letter:3-4")] });
+  assert.ok(shared.item.key === "shared" && "gap" in shared.gap, "the same sentence, with a gap of one's own");
+  world.pop();
+  world.push({ ...freshSentence(5, suits), key: "reported", masks: [simMask(100, 3, { contested: 1, state: "failed" })] });
+  assert.equal((await given()).item.key, "reported", "a rejected mask does not count");
 });
 
 test("a sentence comes back only when no other can be played, the one given longest ago first", async () => {

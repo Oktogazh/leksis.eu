@@ -2,8 +2,8 @@
 
 Un **élément** est ce sur quoi un exercice est construit : une phrase d’un corpus (un *segment*) ou, plus tard, une
 vedette du dictionnaire traitée comme une phrase très courte. Chaque élément a un **document d’exercice** qui liste
-tous les trous essayés sur lui, chacun avec sa propre difficulté et ses propres comptes. Votre navigateur fabrique les
-nouveaux trous à la volée ; le serveur vérifie chacun d’eux avec le texte avant de le garder. Les nombres
+tous les trous essayés sur lui, chacun avec sa propre difficulté et ses propres comptes. Le serveur fabrique les
+nouveaux trous à la volée et vérifie chaque réponse avec le texte avant d’en garder un. Les nombres
 ci-dessous viennent de `LEARNING_SETTINGS`, dans `packages/types/src/learning.ts`.
 
 ## Caractères et mots
@@ -34,41 +34,47 @@ comptent pour une).
 
 ## Le tirage d’un trou
 
-Un nouveau trou est tiré **au hasard**, parmi ceux dont la difficulté de départ est dans votre zone (voir
-[Quel trou vous jouez](/docs/next-exercise#which-gap-you-play)), en trois étapes :
+Un nouveau trou vient de trois tirages, l’un après l’autre. Chacun penche vers le choix le plus difficile à mesure que votre niveau monte :
 
-1. un **mot** de la phrase, au hasard (dans une écriture sans espaces, plutôt un caractère au hasard) ;
-2. un **nombre de lettres** à cacher, au hasard, d’une seule à toutes les lettres du mot sauf une. Moins il y en a, plus
-   c’est probable : cacher une lettre est deux fois plus probable qu’en cacher deux, et trois fois plus qu’en cacher
-   trois ;
-3. un **début**, au hasard, tel que les lettres cachées tiennent dans le mot.
+| | Le plus facile | Le plus difficile |
+|---|---|---|
+| 1. Le **mot** | le plus court | le plus long |
+| 2. **Combien de lettres** sont cachées | une | toutes sauf une |
+| 3. La **place** dans le mot | la fin | le début : un mot se trouve plus facilement par ses premières lettres |
 
-Chaque étape ne propose que ce qui mène à un trou dans la zone. Toutes les places dans un mot sont possibles à tous les
-niveaux ; le nombre de lettres cachées suit votre niveau.
-
-Ainsi, **au moins une lettre du mot reste toujours visible**, et le trou peut se trouver au début, au milieu ou à la fin
-du mot. Dans une écriture sans espaces, un trou fait toujours **exactement un caractère**.
-
-**Plus votre niveau est haut, plus un mot long est probable.** Jusqu’à {{LEARNING_SETTINGS.longWords.from}}, tous les
-mots ont la même chance. Au-dessus, la chance d’un mot de $L$ lettres est proportionnelle ($\propto$) :
+**Pencher n’est jamais une certitude.** La moitié du temps, un tirage ne penche pas du tout : tous les choix ont la même chance. L’autre moitié suit
+votre niveau $r$, par un nombre $t$ qui va de 0 à 1 :
 
 ```math
-\text{chance} \propto L^k
+t = \operatorname{borne}\left(\frac{r}{{{LEARNING_SETTINGS.leanFull}}}; 0; 1\right)
 ```
 
-où $k$ gagne 1 tous les {{LEARNING_SETTINGS.longWords.step}} points de votre niveau $r$, jusqu’à
-{{LEARNING_SETTINGS.longWords.most}}. $\operatorname{borne}(x; 0; 2)$ est $x$ maintenu entre 0 et 2 :
+où $\operatorname{borne}(x; 0; 1)$ est $x$ maintenu entre 0 et 1. Le choix le plus difficile vient alors avec la chance $t$, et le plus facile le reste du temps :
 
-```math
-k = \operatorname{borne}\left(\frac{r - {{LEARNING_SETTINGS.longWords.from}}}{{{LEARNING_SETTINGS.longWords.step}}}; 0; {{LEARNING_SETTINGS.longWords.most}}\right)
-```
+| Votre niveau | N’importe quel choix, au hasard | Le plus facile | Le plus difficile |
+|---|---|---|---|
+| 0 | 50 % | 50 % | 0 % |
+| 500 | 50 % | 25 % | 25 % |
+| {{LEARNING_SETTINGS.leanFull}} et plus | 50 % | 0 % | 50 % |
 
-Au niveau 900, un mot de dix lettres est deux fois plus probable qu’un mot de cinq ; à 1500, quatre fois.
+Tous les trous d’une phrase sont donc possibles à tous les niveaux. Ce qui garde un exercice à votre niveau, c’est [la phrase](/docs/next-exercise#which-sentence-comes-next).
+Sur 291 phrases françaises courtes, cela donne :
+
+| Votre niveau | Une lettre cachée | Toutes sauf une | À la fin | Au début |
+|---|---|---|---|---|
+| 0 | 84 % | 61 % | 70 % | 20 % |
+| 500 | 59 % | 59 % | 44 % | 45 % |
+| 1000 | 24 % | 67 % | 21 % | 71 % |
+
+Un trou d’une lettre dans un mot de deux est à la fois « une lettre » et « toutes sauf une », et ces mots sont nombreux.
+
+**Au moins une lettre du mot reste toujours visible.** Dans une écriture sans espaces, un trou fait toujours **exactement un caractère**,
+tiré au hasard.
 
 **Les noms propres ne sont presque jamais cachés**, puisque rien dans la phrase ne permet de trouver un nom de famille. Un mot
 qui commence par une majuscule est pris pour un nom propre, sauf au début d’une phrase, dans un texte tout en majuscules, et
-dans les langues qui mettent une majuscule à tous les noms, comme l’allemand. Au tirage, il pèse
-{{LEARNING_SETTINGS.nameWeight}} fois ce que pèse un autre mot.
+dans les langues qui mettent une majuscule à tous les noms, comme l’allemand. Il pèse
+{{LEARNING_SETTINGS.nameWeight}} fois ce que pèse un autre mot quand le tirage ne penche pas, et il est laissé de côté quand il penche.
 
 Le type du trou se lit à sa forme :
 
@@ -79,9 +85,8 @@ Le type du trou se lit à sa forme :
 | `word-part` | toute autre suite de deux lettres ou plus du mot | les lettres cachées |
 
 Un trou est désigné par son type et sa position, `kind:start-end` (par exemple `letter:12-13`) : le même trou dans la
-même phrase est donc toujours le même, et un trou écarté est reconnu et jamais tiré à nouveau. Votre navigateur tire le
-trou ; le serveur le vérifie avec la même règle (`checkGap` dans `packages/types/src/segmentation.ts`) avant de le
-garder.
+même phrase est donc toujours le même, et un trou écarté est reconnu et jamais tiré à nouveau. Le serveur tire le trou et n’envoie que
+celui-là : il ne dit rien des autres trous de la phrase.
 
 ## Comment un trou est montré
 

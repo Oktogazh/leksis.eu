@@ -2,8 +2,8 @@
 
 An **item** is what an exercise is built on: a sentence of a corpus (a *segment*) or, later, a
 dictionary headword treated as a very short sentence. Each item has one **exercise document**
-listing every gap ("mask") ever tried on it, with its own rating and counts. Your browser
-derives new masks on the fly; the server checks each one against the text before keeping it.
+listing every gap ("mask") ever tried on it, with its own rating and counts. The server
+makes new masks on the fly, and checks each answer against the text before keeping one.
 The numbers below come from `LEARNING_SETTINGS` in `packages/types/src/learning.ts`.
 
 ## Characters and words
@@ -34,40 +34,47 @@ joined consonants of Hindi count as one).
 
 ## Drawing a gap
 
-A new gap is drawn **at random**, among those whose starting difficulty is in your range (see
-[Which gap you play](/docs/next-exercise#which-gap-you-play)), in three steps:
+A new gap comes from three draws, one after the other. Each leans to the harder choice as your level rises:
 
-1. a random **word** of the sentence (in a script without spaces, a random character instead);
-2. a random **number of letters** to hide, from one to all but one of the word's letters. The fewer, the likelier:
-   hiding one letter is twice as likely as hiding two, and three times as likely as hiding three;
-3. a random **start**, so that the hidden letters fit in the word.
+| | Easiest | Hardest |
+|---|---|---|
+| 1. The **word** | the shortest | the longest |
+| 2. **How many letters** are hidden | one | all but one |
+| 3. The **place** in the word | the end | the beginning: a word is easier to find from its first letters |
 
-A step only offers what leads to a gap in the range. Every place in a word is possible at every level; the
-number of letters hidden follows your level.
-
-So **at least one letter of the word always stays visible**, and the gap may sit at the start,
-in the middle or at the end of the word. In a script without spaces, a gap is always **exactly one
-character**.
-
-**The higher your level, the likelier a long word.** Up to {{LEARNING_SETTINGS.longWords.from}}, all words
-have the same chance. Above, the chance of a word of $L$ letters is proportional to ($\propto$)
+**A lean is never a certainty.** Half of the time, a draw does not lean at all: every choice has the same chance. The other half follows your
+level $r$, through a number $t$ that goes from 0 to 1:
 
 ```math
-\text{chance} \propto L^k
+t = \operatorname{clamp}\left(\frac{r}{{{LEARNING_SETTINGS.leanFull}}}, 0, 1\right)
 ```
 
-where $k$ gains 1 every {{LEARNING_SETTINGS.longWords.step}} points of your level $r$, up to
-{{LEARNING_SETTINGS.longWords.most}}. $\operatorname{clamp}(x, 0, 2)$ is $x$ kept between 0 and 2:
+where $\operatorname{clamp}(x, 0, 1)$ is $x$ kept between 0 and 1. The hardest choice then comes with the chance $t$, and the easiest the rest of the time:
 
-```math
-k = \operatorname{clamp}\left(\frac{r - {{LEARNING_SETTINGS.longWords.from}}}{{{LEARNING_SETTINGS.longWords.step}}}, 0, {{LEARNING_SETTINGS.longWords.most}}\right)
-```
+| Your level | Any choice, at random | Easiest | Hardest |
+|---|---|---|---|
+| 0 | 50 % | 50 % | 0 % |
+| 500 | 50 % | 25 % | 25 % |
+| {{LEARNING_SETTINGS.leanFull}} and above | 50 % | 0 % | 50 % |
 
-At level 900, a word of ten letters is twice as likely as one of five; at 1500, four times.
+So every gap of a sentence is possible at every level. What keeps an exercise at your level is [the sentence](/docs/next-exercise#which-sentence-comes-next).
+On 291 short French sentences, this gives:
+
+| Your level | One letter hidden | All but one | At the end | At the beginning |
+|---|---|---|---|---|
+| 0 | 84 % | 61 % | 70 % | 20 % |
+| 500 | 59 % | 59 % | 44 % | 45 % |
+| 1000 | 24 % | 67 % | 21 % | 71 % |
+
+A gap of one letter in a word of two is both "one letter" and "all but one", and there are many such words.
+
+**At least one letter of the word always stays visible.** In a script without spaces, a gap is always **exactly one
+character**, drawn at random.
 
 **Names are hardly ever hidden**, since nobody can work out a family name from the sentence. A word that starts with a capital
 is taken for a name, except at the start of a sentence, in a text written all in capitals, and in the languages that give every
-noun a capital, like German. It weighs {{LEARNING_SETTINGS.nameWeight}} times as much as another word in the draw.
+noun a capital, like German. It weighs {{LEARNING_SETTINGS.nameWeight}} times as much as another word when
+the draw does not lean, and is left out when it does.
 
 The gap's kind is read off its shape:
 
@@ -79,8 +86,7 @@ The gap's kind is read off its shape:
 
 A gap is named by its kind and its position, `kind:start-end` (for example `letter:12-13`), so
 the same gap on the same sentence is always the same mask, and a mask that failed is recognised
-and never drawn again. Your browser draws the gap; the server checks it with the same rule
-(`checkGap` in `packages/types/src/segmentation.ts`) before keeping it.
+and never drawn again. The server draws the gap and sends that one only: it says nothing of the others the sentence has.
 
 ## How a gap is shown
 

@@ -10,7 +10,7 @@ import { learnRoutes } from "./routes";
 const rating = { r: 300, rd: 90, vol: 0.06 };
 const exercise = (state: string) => ({
   _key: "s:abc", _rev: "1", item: { kind: "segment", key: "abc" }, language: "br", text: "Bremañ em eus c'hoant deskiñ.", plays: 3,
-  masks: [{ id: "word-part:17-21", kind: "word-part", start: 17, end: 21, answers: ["oant"], rating, plays: 3, correct: 2, draws: 0, relevance: 1, state, createdAt: "2026-12-01T00:00:00Z" }],
+  masks: [{ id: "word-part:17-21", kind: "word-part", start: 17, end: 21, answers: ["oant"], rating, plays: 3, correct: 2, draws: 0, state, createdAt: "2026-12-01T00:00:00Z" }],
 });
 
 /** A database where somebody else always writes first. */

@@ -61,8 +61,6 @@ it (and the reverse for French, Breton and English).
 take points away for a gap you were expected to find. (Until 2026-12-24, an answer one letter off, corrected on a second try, did score ½; the
 equations still hold it for the rounds of that time.)
 
-The translation also says whether a mask tests anything at all: see [Relevance](/docs/relevance).
-
 ## Glicko-2, step by step
 
 This part computes where one round would take a rating if it counted in full. It is used twice per round: once for
@@ -374,16 +372,15 @@ the tests (`apps/api/src/learning/levels.test.ts`) plays learners of several tru
 there, 40 learners each, in a language that has proven masks at every level. Success is that of the first try, and half of the
 gaps missed are then found with the translation:
 
-| True level | Success over the first 10 rounds | Stays between 65 % and 85 % from about | Success after round 100 |
+| True level | Success over the first 10 rounds | Stays between 60 % and 85 % from about | Success after round 100 |
 |---|---|---|---|
-| 200 | 69 % | the first rounds | 70 % |
-| 500 | 85 % | the first rounds | 71 % |
+| 200 | 73 % | the first rounds | 69 % |
+| 500 | 86 % | the first rounds | 77 % |
 | 900 | 98 % | the first rounds | 71 % |
-| 1300 | 100 % | round 10 | 71 % |
+| 1300 | 99 % | round 11 | 71 % |
 
-Where no gap has been played yet, but the sentences are rated, success may fall to 55 to 65 % between rounds 10 and 50, while
-the level found by the first right answers is too high; it then comes back. If learners found many more gaps with the
-translation than assumed, 70 % of those missed, the first try would succeed only 56 to 61 % of the time.
+Where no gap has been played yet, but the sentences are rated, success settles between 71 and 75 %. When those ratings come from the votes of a few
+people, they are less exact, and a beginner (200) finds 62 % of the gaps.
 
 This needs masks at the learner's level. In a language nobody has played yet, whose corpus gives
 no difficulties and whose sentences nobody has voted on, all new gaps start low: a strong learner keeps succeeding almost every time until

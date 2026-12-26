@@ -1913,7 +1913,6 @@
 {"address":2101,"text":"a lesson is waiting","state":"to-verify","label":"nav.lessonWaits"}
 {"address":2102,"text":"Found now, it brings half the points. Missed, it costs some.","state":"to-verify","label":"learn.hintHalf"}
 {"address":2103,"text":"Found with the translation: half the points.","state":"to-verify","label":"learn.half"}
-{"address":2104,"text":"Relevance","state":"to-verify","label":"docs.titles.relevance"}
 {"address":2105,"text":"First","state":"to-verify","label":"translating.first"}
 {"address":2106,"text":"Activity","state":"to-verify","label":"nav.activity"}
 {"address":2107,"text":"What happens on Leksis, all together and without names. Counted once a night.","state":"to-verify","label":"activity.about"}

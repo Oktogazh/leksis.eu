@@ -33,7 +33,7 @@ const page = (slug: DocPage["slug"], source: string, language = "en"): DocPage =
 export const DOC_TABS = [
   { key: "start", chapters: ["philosophy", "first-exercise", "courses", "leaderboards", "notifications"] },
   { key: "tutorials", chapters: ["install"] },
-  { key: "exercises", chapters: ["gaps", "rating", "difficulty", "relevance", "next-exercise", "reporting"] },
+  { key: "exercises", chapters: ["gaps", "rating", "difficulty", "next-exercise", "reporting"] },
   { key: "translate", chapters: ["translating", "votes", "choosing-sentences"] },
   { key: "dictionary", chapters: ["records", "new-language", "keyboards", "letters", "grammar", "inflection", "entries", "relations", "sources"] },
   { key: "teach", chapters: ["building-a-course", "lesson-text", "media", "editing-a-course", "learners", "plugins", "corpus-format"] },
@@ -43,8 +43,9 @@ export const DOC_TABS = [
 
 export const DOC_PAGES: DocPage[] = DOC_TABS.flatMap((t) => t.chapters.map((slug) => page(slug, SOURCES[`./${slug}.md`] ?? "")));
 
-/** Pages cut into chapters on 25 December 2026, for the links made before. */
+/** Pages cut into chapters on 25 December 2026, or gone since, for the links made before. */
 const FORMER: Record<string, DocPage["slug"]> = {
+  relevance: "reporting",
   "exercise-settings": "gaps",
   "exercise-settings#saying-what-is-wrong": "reporting",
   "exercise-settings#the-translation": "first-exercise",

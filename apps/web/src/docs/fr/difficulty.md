@@ -37,14 +37,11 @@ Chaque trou est dans l’un de ces trois états :
 - **à l’essai** : nouveau, encore en train d’être mesuré.
 - **éprouvé** : jouable et digne de confiance. Un trou à l’essai devient éprouvé après
   {{LEARNING_SETTINGS.provenPlays}} exercices comptés, une fois son RD à {{LEARNING_SETTINGS.provenRd}} ou moins.
-- **écarté** : gardé seulement pour ne pas être essayé à nouveau. Un trou est écarté, à n’importe quel moment, quand il a
-  eu au moins {{LEARNING_SETTINGS.failMinRounds}} exercices et que sa [pertinence](/docs/relevance) est de {{LEARNING_SETTINGS.failRelevance}} ou moins : la traduction le donne. Ou dès qu’une personne [le signale](/docs/reporting). Un trou écarté
-  n’est plus jamais joué ni recréé.
+- **écarté** : gardé seulement pour ne pas être essayé à nouveau, dès qu’une personne [le signale](/docs/reporting). Un trou écarté n’est plus jamais joué ni recréé.
+  Rien d’autre n’écarte un trou : ne le trouver qu’une fois la traduction affichée veut peut-être seulement dire que vous ne connaissiez pas le mot.
 
 Les trous à l’essai et les trous éprouvés sont joués de la même façon : ce qui compte, c’est le nombre de fois où un trou
 a été joué.
-
-La façon dont la pertinence est comptée, et pourquoi, a [sa propre page](/docs/relevance).
 
 Un document d’exercice contient au plus {{LEARNING_SETTINGS.maxMasks}} trous. Sa propre difficulté, qui ne sert que de
 repère, est la moyenne des difficultés (et des RD) de ses trous non écartés. Il est créé par le premier exercice compté

@@ -3,9 +3,9 @@
 // `databaseSentences` are replayed over arrays.
 
 import { newLearnerRating, newMaskRating, playRound } from "@leksis/glicko";
-import { checkGap, chooseGap, gapStart, gapStarts, inRange, isRejected, learnerTarget, LEARNING_SETTINGS as S, type Mask, type Rating } from "@leksis/types";
+import { checkGap, gapStart, inRange, isRejected, learnerTarget, LEARNING_SETTINGS as S, sentenceFar, type Mask, type Rating } from "@leksis/types";
 import { votersDifficulty } from "../contributions/consensus";
-import { drawSentence, latelyIn, latelyKey, recentLimit, type Draw, type Drawn, type Sentences } from "./draw";
+import { drawSentence, latelyKey, recentLimit, type Draw, type Drawn, type Sentences } from "./draw";
 import { maskId, nextState, summarize } from "./masks";
 
 export const TEXTS = [
@@ -46,7 +46,7 @@ export interface SimSentence {
 
 export const simMask = (r: number, start = 0, over: Partial<SimMask> = {}): SimMask => ({
   kind: "letter", start, end: start + 1, id: `letter:${start}-${start + 1}`, answers: ["x"], rating: { r, rd: 80, vol: 0.06 },
-  plays: 10, correct: 0, draws: 0, relevance: 0, state: "proven", createdAt: "", truth: r, ...over,
+  plays: 10, correct: 0, draws: 0, state: "proven", createdAt: "", truth: r, ...over,
 });
 
 /** A sentence that holds two well-known masks, truly spread over [from, to]. */
@@ -119,7 +119,6 @@ export function arraySentences(world: SimSentence[], rng: () => number): Sentenc
   }
   const live = (s: SimSentence) => s.masks.filter((m) => !isRejected(m));
   const unplayed = (s: SimSentence, d: Draw) => live(s).filter((m) => !d.lately.includes(latelyKey(exerciseOf(s), m.id)));
-  const starts = (s: SimSentence) => gapStarts(s.difficulty);
   return {
     known: (d) => sorted(world.flatMap((s) => {
       if (d.recent.includes(exerciseOf(s))) return [];
@@ -127,16 +126,14 @@ export function arraySentences(world: SimSentence[], rng: () => number): Sentenc
       return plays.length ? [{ s, by: Math.max(...plays) }] : [];
     }), (a, b) => b - a),
     rated: (d) => sorted(world.flatMap((s) =>
-      s.difficulty === null || Math.abs(s.difficulty - d.target) > S.nearSentence || d.recent.includes(exerciseOf(s)) || live(s).length ? [] : [{ s, by: Math.abs(s.difficulty - d.target) }]), (a, b) => a - b),
+      s.difficulty === null || sentenceFar(s.difficulty, d.target) > S.nearSentence || d.recent.includes(exerciseOf(s)) || live(s).length ? [] : [{ s, by: sentenceFar(s.difficulty, d.target) }]), (a, b) => a - b),
     open: (d) => sorted(world.flatMap((s) => {
-      const { low, high } = starts(s);
-      if (d.recent.includes(exerciseOf(s)) || low - S.nearMask > d.target || d.target > high + S.nearMask) return [];
+      if (d.recent.includes(exerciseOf(s)) || sentenceFar(s.difficulty, d.target) > S.nearSentence) return [];
       return [{ s, by: live(s).filter((m) => inRange(m.rating.r, d.target)).length }];
     }), (a, b) => a - b),
     async *all(d) {
       const rows = world.map((s) => {
-        const { low, high } = starts(s);
-        const far = Math.min(Math.max(0, low - d.target, d.target - high), ...unplayed(s, d).map((m) => Math.abs(m.rating.r - d.target)));
+        const far = Math.min(sentenceFar(s.difficulty, d.target), ...unplayed(s, d).map((m) => Math.abs(m.rating.r - d.target)));
         return { s, by: [d.recent.indexOf(exerciseOf(s)), far] as const };
       });
       for await (const x of sorted(rows, (a, b) => a[0] - b[0] || a[1] - b[1])) yield { ...x, recent: d.recent.includes(`s:${x.item.key}`) };
@@ -184,9 +181,9 @@ export async function play(players: Player[], world: SimSentence[], rounds: numb
     const drawn = await drawSentence(from, d, rng);
     if (!drawn) throw new Error("the simulated corpus ran out");
     const sentence = byKey.get(drawn.item.key)!;
-    const chosen = chooseGap(drawn.item, sentence.masks, d.target, latelyIn(d, drawn.item), rng)!;
+    const chosen = drawn.gap;
     let mask: SimMask;
-    if ("mask" in chosen) mask = chosen.mask;
+    if ("mask" in chosen) mask = chosen.mask as SimMask;
     else {
       const start = gapStart(sentence.text, "fr", chosen.gap, sentence.difficulty)!;
       mask = simMask(start, 0, { ...chosen.gap, id: maskId(chosen.gap), rating: newMaskRating(start), plays: 0, state: "trial", truth: trueDifficulty(sentence, chosen.gap, rng) });
@@ -199,16 +196,13 @@ export async function play(players: Player[], world: SimSentence[], rounds: numb
       right, score, before: p.rating.r, gain: round ? round.learner.after.r - p.rating.r : 0, sentence: sentence.key, mask: mask.id,
       fresh: "gap" in chosen, rated: mask.rating.r, ratedRd: mask.rating.rd, rejected,
     });
-    // As the server does: a new gap found with the translation is not stored, one stored keeps its rating and is less relevant.
+    // As the server does: a new gap found with the translation is not stored, one stored keeps its rating.
     if (round && "gap" in chosen) sentence.masks.push(mask);
-    if (!round) {
-      mask.draws++;
-      mask.relevance--;
-    } else {
+    if (!round) mask.draws++;
+    else {
       mask.rating = round.mask.after;
       mask.plays++;
       if (score === 1) mask.correct++;
-      else if (score === 0 && found > 0) mask.relevance++;
       // A contest takes the round back.
       if (!rejected) {
         p.rating = round.learner.after;

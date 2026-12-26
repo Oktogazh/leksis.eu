@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
-import { checkGap, chooseGap, gapsByWord, gapStart, graphemes, learnerTarget, pickGap, randomGap, relevanceOf, wordRuns, type Mask } from "@leksis/types";
+import { checkGap, chooseGap, gapsByWord, gapStart, graphemes, learnerTarget, randomGap, wordRuns, type Mask } from "@leksis/types";
 import { checkProposal, fitsRules, maskId, nextState, reseedUnplayed, scoreAnswer, summarize } from "./masks";
 import { mulberry } from "./simulation";
 
@@ -141,27 +141,6 @@ test("every gap of the shipped corpora hides letters only, and never a whole wor
   assert.ok(gaps > 10_000, `${gaps}`);
 });
 
-test("longer words are likelier as the level rises", (t) => {
-  const item = { text: "Un chat traverse la merveilleuse campagne", language: "fr", difficulty: null };
-  const mean = (level: number) => {
-    let [seed, letters] = [1, 0];
-    const rng = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
-    for (let i = 0; i < 4000; i++) {
-      const pick = chooseGap({ ...item, difficulty: learnerTarget(level) }, [], learnerTarget(level), [], rng)!;
-      assert.ok("gap" in pick);
-      const run = wordRuns(item.text, "fr").find((r) => r.start <= pick.gap.start && pick.gap.end <= r.end)!;
-      letters += run.end - run.start;
-    }
-    return letters / 4000;
-  };
-  const means = [300, 900, 1500].map(mean);
-  t.diagnostic(`mean length of the word at levels 300, 900 and 1500: ${means.map((x) => x.toFixed(1)).join(", ")}`);
-  assert.ok(means[0]! + 0.5 < means[1]! && means[1]! + 0.5 < means[2]!, `${means}`);
-  const two = gapsByWord("la merveilleuse", "fr");
-  assert.equal(pickGap(two, () => 0.2, 0)!.letters, 2);
-  assert.equal(pickGap(two, () => 0.2, 2)!.letters, 12);
-});
-
 test("a gap may sit anywhere in its word but leaves one letter visible", () => {
   assert.deepEqual(checkProposal(text, "uk", { kind: "word-minus-first", start: 6, end: 9 }), { ok: true, answers: ["ила", "мила"] });
   assert.deepEqual(checkProposal(text, "uk", { kind: "word-part", start: 11, end: 13 }), { ok: true, answers: ["ам"] });
@@ -204,7 +183,7 @@ test("mask id is deterministic", () => {
 
 const m = (over: Partial<Mask> = {}): Mask => ({
   kind: "word-minus-first", start: 6, end: 9, id: "word-minus-first:6-9", answers: ["ила", "мила"],
-  rating: { r: 1000, rd: 350, vol: 0.06 }, plays: 0, correct: 0, draws: 0, relevance: 0, state: "trial", createdAt: "", ...over,
+  rating: { r: 1000, rd: 350, vol: 0.06 }, plays: 0, correct: 0, draws: 0, state: "trial", createdAt: "", ...over,
 });
 
 test("a new difficulty moves the masks nobody has played, once, and no other", () => {
@@ -218,39 +197,33 @@ test("a new difficulty moves the masks nobody has played, once, and no other", (
 });
 
 test("scoring: right, second try, draw with hint, almost, wrong", () => {
-  assert.deepEqual(scoreAnswer(m(), "ила", "uk", 1, false), { verdict: "correct", score: 1, relevance: 0 });
-  assert.deepEqual(scoreAnswer(m(), "Мила", "uk", 1, false), { verdict: "correct", score: 1, relevance: 0 });
-  assert.deepEqual(scoreAnswer(m(), "ила", "uk", 2, false), { verdict: "correct", score: 0.5, relevance: 0 });
-  assert.deepEqual(scoreAnswer(m(), "ила", "uk", 1, true), { verdict: "correct", score: null, relevance: -1 });
-  assert.deepEqual(scoreAnswer(m(), "мило", "uk", 1, false), { verdict: "almost", score: null, relevance: 0 });
-  assert.deepEqual(scoreAnswer(m(), "мило", "uk", 2, false), { verdict: "wrong", score: 0, relevance: 0 });
-  assert.deepEqual(scoreAnswer(m(), "xyz", "uk", 1, true), { verdict: "wrong", score: 0, relevance: 1 });
+  assert.deepEqual(scoreAnswer(m(), "ила", "uk", 1, false), { verdict: "correct", score: 1 });
+  assert.deepEqual(scoreAnswer(m(), "Мила", "uk", 1, false), { verdict: "correct", score: 1 });
+  assert.deepEqual(scoreAnswer(m(), "ила", "uk", 2, false), { verdict: "correct", score: 0.5 });
+  assert.deepEqual(scoreAnswer(m(), "ила", "uk", 1, true), { verdict: "correct", score: null });
+  assert.deepEqual(scoreAnswer(m(), "мило", "uk", 1, false), { verdict: "almost", score: null });
+  assert.deepEqual(scoreAnswer(m(), "мило", "uk", 2, false), { verdict: "wrong", score: 0 });
+  assert.deepEqual(scoreAnswer(m(), "xyz", "uk", 1, true), { verdict: "wrong", score: 0 });
   // Since 2026-12-24: a miss or a skip shows the translation when there is one, and nothing is "almost" any more.
   for (const typed of ["мило", "xyz", "?"]) {
-    assert.deepEqual(scoreAnswer(m(), typed, "uk", 1, false, true), { verdict: "retry", score: null, relevance: 0 });
-    assert.deepEqual(scoreAnswer(m(), typed, "uk", 1, false, false), { verdict: "wrong", score: 0, relevance: 0 });
-    assert.deepEqual(scoreAnswer(m(), typed, "uk", 2, true, false), { verdict: "wrong", score: 0, relevance: 1 });
+    assert.deepEqual(scoreAnswer(m(), typed, "uk", 1, false, true), { verdict: "retry", score: null });
+    assert.deepEqual(scoreAnswer(m(), typed, "uk", 1, false, false), { verdict: "wrong", score: 0 });
+    assert.deepEqual(scoreAnswer(m(), typed, "uk", 2, true, false), { verdict: "wrong", score: 0 });
   }
-  assert.deepEqual(scoreAnswer(m(), "ила", "uk", 1, false, true), { verdict: "correct", score: 1, relevance: 0 });
-  assert.deepEqual(scoreAnswer(m(), "ила", "uk", 2, true, false, true), { verdict: "correct", score: null, relevance: -1 });
-  assert.deepEqual(scoreAnswer(m(), "ила", "uk", 2, true, false, false), { verdict: "correct", score: 0.5, relevance: 0 }, "tried and wrong first: half a win");
-  assert.deepEqual(scoreAnswer(m(), "ила", "uk", 2, true, false), { verdict: "correct", score: null, relevance: -1 }, "a page that does not say");
-  assert.deepEqual(scoreAnswer(m(), "xyz", "uk", 2, true, false, false), { verdict: "wrong", score: 0, relevance: 1 });
+  assert.deepEqual(scoreAnswer(m(), "ила", "uk", 1, false, true), { verdict: "correct", score: 1 });
+  assert.deepEqual(scoreAnswer(m(), "ила", "uk", 2, true, false, true), { verdict: "correct", score: null });
+  assert.deepEqual(scoreAnswer(m(), "ила", "uk", 2, true, false, false), { verdict: "correct", score: 0.5 }, "tried and wrong first: half a win");
+  assert.deepEqual(scoreAnswer(m(), "ила", "uk", 2, true, false), { verdict: "correct", score: null }, "a page that does not say");
+  assert.deepEqual(scoreAnswer(m(), "xyz", "uk", 2, true, false, false), { verdict: "wrong", score: 0 });
   const letter = m({ kind: "letter", answers: ["м"] });
   assert.equal(scoreAnswer(letter, "М", "uk", 1, false).verdict, "correct");
 });
 
-test("life cycle: trial → proven; guessed masks fail and never come back", () => {
+test("life cycle: trial → proven; only a report makes a mask fail, and it never comes back", () => {
   assert.equal(nextState(m({ plays: 5, rating: { r: 1000, rd: 150, vol: 0.06 } })), "proven");
   assert.equal(nextState(m({ plays: 5, rating: { r: 1000, rd: 250, vol: 0.06 } })), "trial");
-  // Relevance is per round, and wins count for the gap (ADR-0034): 0 or less, and it leaves.
-  assert.equal(relevanceOf(m()), null);
-  assert.equal(relevanceOf(m({ plays: 7, correct: 5, draws: 3, relevance: -1 })), 0.4);
-  assert.equal(nextState(m({ plays: 2, correct: 2, draws: 4, relevance: -4 })), "failed");
-  assert.equal(nextState(m({ plays: 3, correct: 3, draws: 3, relevance: -3 })), "failed");
-  assert.equal(nextState(m({ plays: 4, correct: 3, draws: 2, relevance: -2 })), "trial");
-  assert.equal(nextState(m({ plays: 1, draws: 4, relevance: -4 })), "trial", "too few rounds to say");
-  assert.notEqual(nextState(m({ plays: 90, correct: 70, draws: 20, relevance: -10 })), "failed");
+  // Found with the translation time after time: people who did not know it, not a bad gap (ADR-0047).
+  assert.equal(nextState(m({ plays: 1, draws: 60, relevance: -60 })), "trial");
   assert.equal(nextState(m({ state: "failed", plays: 50, rating: { r: 1000, rd: 50, vol: 0.06 } })), "failed");
 });
 

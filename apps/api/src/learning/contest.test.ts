@@ -6,7 +6,7 @@ import { contestOutcome, contestReason } from "./contest";
 const rating = (r: number, rd = 200) => ({ r, rd, vol: 0.06 });
 const mask = (id: string, r: number, state: Mask["state"] = "trial"): Mask => ({
   id, kind: "word-part", start: 0, end: 1, answers: ["x"], rating: rating(r, 100),
-  plays: 1, correct: 0, draws: 0, relevance: 0, state, createdAt: "2026-12-22T00:00:00.000Z",
+  plays: 1, correct: 0, draws: 0, state, createdAt: "2026-12-22T00:00:00.000Z",
 });
 const exercise = { masks: [mask("a", 100), mask("b", 300)] };
 /** A lost round on gap "a" that took the learner from 260 to 200. */
@@ -20,6 +20,7 @@ test("a contest removes its gap and gives back what the round took, keeping late
     assert.deepEqual(o.rating, rating(300, 150));
     assert.deepEqual(o.outcomes, [1, 1]);
     assert.deepEqual(o.exercise.masks.map((m) => [m.id, m.state, m.contested]), [["a", "failed", 1], ["b", "trial", undefined]]);
+    assert.equal(o.exercise.masks[0]!.irrelevant, reason === "guess" ? true : undefined, "kept for the site alone");
     // The other gap is still played, and alone sets the exercise's rating.
     assert.equal(o.exercise.rating, 300);
     assert.equal(o.exercise.excluded, undefined);

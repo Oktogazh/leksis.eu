@@ -82,7 +82,7 @@ let offline: boolean;
 let drawn: number;
 
 const rating = (r: number) => ({ r, rd: 90, vol: 0.06 });
-const mask = { id: "word-part:4-6", kind: "word-part", start: 4, end: 6, answers: ["cd"], rating: rating(learnerTarget(300)), plays: 3, correct: 2, draws: 0, relevance: 1, state: "proven", createdAt: "2026-12-01T00:00:00Z" };
+const mask = { id: "word-part:4-6", kind: "word-part", start: 4, end: 6, answers: ["cd"], rating: rating(learnerTarget(300)), stored: true };
 function answer(path: string): unknown {
   if (path === `/languages/${tag}/currentRecord`) return { tag, recordURI: current, cid: "c", authorDID: current.split("/")[2], ...(indexedAt && { indexedAt }) };
   if (path === `/languages/${tag}/dashboard`)
@@ -95,10 +95,10 @@ function answer(path: string): unknown {
   if (path === "/learn/sessions") return { learner: "l1", secret: "s1" };
   if (path.startsWith("/learn/next")) {
     const text = `abo cde x${++drawn}.`;
-    return { item: { kind: "segment", key: `k${drawn}`, language: tag, text, origin: { corpus: "lxc", address: drawn }, difficulty: null }, exercise: { text, masks: [{ ...mask }] }, hint: null, learner: { rating: rating(300), plays: 0 }, lately: [] };
+    return { item: { kind: "segment", key: `k${drawn}`, language: tag, text, origin: { corpus: "lxc", address: drawn }, difficulty: null }, gap: { ...mask }, hint: null, learner: { rating: rating(300), plays: 0 } };
   }
   if (path === "/learn/attempts")
-    return { attempt: "a1", exercise: "s:k1", maskId: mask.id, stored: true, verdict: "correct", score: 1, solution: "cd", learner: { before: rating(300), after: rating(309), weight: 1 }, mask: { before: rating(100), after: rating(95), state: "proven" } };
+    return { attempt: "a1", exercise: "s:k1", maskId: mask.id, stored: true, verdict: "correct", score: 1, solution: "cd", learner: { before: rating(300), after: rating(309), weight: 1 }, mask: { before: rating(100), after: rating(95) } };
   if (path.startsWith("/learn/me")) return { learner: "l1", did: null, known: [], hidden: [], languages: {}, courses: {} };
   return undefined;
 }

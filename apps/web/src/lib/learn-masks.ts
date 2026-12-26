@@ -1,23 +1,8 @@
-// Gaps drawn on the fly (ADR-0022 §14, docs "How a gap is made"): the front draws a random gap
-// in the item's text with the rules shared with the server (`chooseGap` / `checkGap` in
-// packages/types), and the server checks it again before storing it. Positions are Unicode
-// grapheme-cluster indices.
+// How a gap is shown in its sentence (docs "How a gap is made"). Positions are Unicode grapheme-cluster indices.
 
-import { checkGap, graphemes, wordRuns, type Mask, type MaskProposal } from "@leksis/types";
+import { graphemes, wordRuns, type MaskProposal } from "@leksis/types";
 
 export { graphemes };
-
-export const maskId = (p: MaskProposal): string => `${p.kind}:${p.start}-${p.end}`;
-
-/** The mask a new gap will be once stored, so it can be played before the server has seen it. */
-export function provisionalMask(text: string, language: string, p: MaskProposal): Mask | null {
-  const c = checkGap(text, language, p.start, p.end);
-  if (!c.ok) return null;
-  return {
-    ...p, id: maskId(p), answers: c.answers, rating: { r: 0, rd: 350, vol: 0.06 },
-    plays: 0, correct: 0, draws: 0, relevance: 0, state: "trial", createdAt: new Date().toISOString(),
-  };
-}
 
 /** The text around a mask, cut at the masked word so that word is drawn as one unbreakable unit. */
 export interface MaskedParts {

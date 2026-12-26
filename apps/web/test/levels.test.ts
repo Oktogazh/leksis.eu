@@ -23,14 +23,14 @@ globalThis.fetch = (async (url: string, init: RequestInit) => {
   const path = url.replace(/^\/api/, "").replace(/\?.*/, "");
   let body: unknown;
   if (path === "/learn/sessions") body = { learner: "l", secret: "s" };
-  else if (path === "/learn/next") body = { item, exercise: null, hint: null, learner: { rating: rating(), plays }, lately: [] };
+  else if (path === "/learn/next") body = { item, gap: { id: "word-part:3-5", kind: "word-part", start: 3, end: 5, answers: ["ch"], rating: { r: 60, rd: 350, vol: 0.06 }, stored: false }, hint: null, learner: { rating: rating(), plays } };
   else if (path === "/learn/me") body = { learner: "l", did: null, known: [], hidden: [], languages: { fr: { rating: rating(), plays, lastPlayedAt: null } } };
   else if (path === "/learn/attempts") {
     sent = JSON.parse(String(init.body));
     const before = rating();
     level += 100;
     plays++;
-    body = { attempt: String(plays), exercise: "s:a", maskId: "m", stored: true, verdict: "correct", score: 1, solution: "x", learner: { before, after: rating(), weight: 1 }, mask: { before, after: before, state: "trial" } };
+    body = { attempt: String(plays), exercise: "s:a", maskId: "m", stored: true, verdict: "correct", score: 1, solution: "x", learner: { before, after: rating(), weight: 1 }, mask: { before, after: before } };
   } else throw new Error(`${init.method} ${path}`);
   if (hold?.path === path) await hold.until;
   return new Response(JSON.stringify(body));

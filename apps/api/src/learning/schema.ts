@@ -4,9 +4,10 @@
 import { aql, type Database } from "arangojs";
 
 // `itemExclusions`: items taken out of play by contests (one document per exercise key).
+// `reservations`: the gaps given to somebody in the last minute (ADR-0047).
 // `noticeDevices`: the devices that accept notifications (ADR-0043).
 // `leaderboardMembers`: the accounts that are not in use now, as the network said (ADR-0032).
-export const LEARNING_COLLECTIONS = ["exercises", "attempts", "learners", "itemExclusions", "leaderboardMembers", "noticeDevices"] as const;
+export const LEARNING_COLLECTIONS = ["exercises", "attempts", "learners", "itemExclusions", "leaderboardMembers", "noticeDevices", "reservations"] as const;
 
 const INDEXES: { collection: string; name: string; fields: string[]; unique?: boolean; sparse?: boolean }[] = [
   // The exercises of a language. The draw no longer uses it: it starts from the segments (draw.ts).
@@ -19,6 +20,7 @@ const INDEXES: { collection: string; name: string; fields: string[]; unique?: bo
   { collection: "learners", name: "idx_learner_named", fields: ["named"], sparse: true },
   { collection: "learners", name: "idx_learner_left", fields: ["leftAccount"], sparse: true },
   { collection: "noticeDevices", name: "idx_notice_learner", fields: ["learner"] },
+  { collection: "reservations", name: "idx_reservation_language", fields: ["language", "until"] },
 ];
 
 /** Create the learning collections and indexes when missing. Idempotent. */
@@ -33,6 +35,7 @@ export async function ensureLearningCollections(db: Database, log: (m: string) =
   for (const { collection, name, fields, unique, sparse } of INDEXES) {
     await db.collection(collection).ensureIndex({ type: "persistent", name, fields, unique: unique ?? false, sparse: sparse ?? false });
   }
+  await db.collection("reservations").ensureIndex({ type: "ttl", name: "idx_reservation_end", fields: ["until"], expireAfter: 0 });
   log(`ensured ${INDEXES.length} learning indexes`);
 }
 

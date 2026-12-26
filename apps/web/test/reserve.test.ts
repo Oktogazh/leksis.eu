@@ -5,8 +5,8 @@ import assert from "node:assert/strict";
 const TEXT = "Bremañ em eus c'hoant deskiñ.";
 const round = (key: string, start: number, end: number) => ({
   item: { kind: "segment", key, language: "br", text: TEXT, origin: null, difficulty: null },
-  hint: null, hintLanguage: null, key: `s:${key}`, masks: [], isNew: true, learner: { r: 300, rd: 90, vol: 0.06 }, receivedAt: Date.now(),
-  mask: { id: `word-part:${start}-${end}`, kind: "word-part", start, end, answers: ["x"], rating: { r: 0, rd: 350, vol: 0.06 }, plays: 0, correct: 0, draws: 0, relevance: 0, state: "trial", createdAt: "" },
+  hint: null, hintLanguage: null, key: `s:${key}`, isNew: true, learner: { r: 300, rd: 90, vol: 0.06 }, receivedAt: Date.now(),
+  mask: { id: `word-part:${start}-${end}`, kind: "word-part", start, end, answers: ["x"], rating: { r: 0, rd: 350, vol: 0.06 } },
 });
 const ch = TEXT.indexOf("c'h");
 // The first hides the apostrophe of c'h alone, as v0.35.0 allowed.

@@ -326,9 +326,9 @@ test("the routes: owner only, conflicts, publication, imports kept off", { skip:
     for (let i = 0; i < 6; i++) {
       const r = await next({ lessons: ["3", "gone"], seen, hints: ["qtq", "fr"] });
       assert.equal(r.status, 200);
-      const { item, learner, lately } = r.body as NextItemResponse;
+      const { item, learner, gap } = r.body as NextItemResponse;
       assert.ok([6, 7].includes(item.origin!.address));
-      assert.deepEqual([learner.rating.r, learner.plays, lately], [300, 0, []]);
+      assert.deepEqual([learner.rating.r, learner.plays, gap.stored], [300, 0, false]);
       assert.notEqual(`s:${item.key}`, seen.at(-1));
       seen.push(`s:${item.key}`);
     }

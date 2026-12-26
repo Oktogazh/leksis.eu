@@ -25,9 +25,9 @@ P = \frac{1}{1 + 10^{-(r - r_\text{mask}) / 400}}
 which gives 85 % at the target, 79 % at the hard end of the range and 89 % at the easy one. (It is the
 [expected score](/docs/rating#glicko-2-step-by-step) $E$ with $g = 1$.)
 
-**On the first try you find fewer: about 67 to 73 % of the gaps**, when the sentences have a translation. A gap you find only
-with it costs nothing, or even brings half a win, so your rating settles higher than your first tries alone would put it: about 130 points, if half of
-the gaps not found at first are then found, and half of them had been skipped. Those halves are assumptions, not measures. Without translations, you find 75 to 82 % of
+**On the first try you find fewer: about 70 to 76 % of the gaps**, when the sentences have a translation. A gap you find only
+with it costs nothing, or even brings half a win, so your rating settles higher than your first tries alone would put it: about 100 to 140 points, if half of
+the gaps not found at first are then found, and half of them had been skipped. Those halves are assumptions, not measures. Without translations, you find 75 to 86 % of
 the gaps once your level is settled.
 
 **The lowered level only serves to choose the gap.** What a round is worth is computed from your real rating $r$, never from
@@ -36,7 +36,7 @@ $r_\text{target}$: see [the worked rounds](/docs/rating#once-your-level-is-settl
 A stored mask **suits** you when:
 
 - its rating is in your range;
-- it was **never rejected**: one learner reporting it is enough to remove it for everyone;
+- nobody [reported it](/docs/reporting): one learner is enough to remove it for everyone;
 - it is not on a word taken for a name;
 - you have not played it in your last {{LEARNING_SETTINGS.maskWindow}} rounds in the language.
 
@@ -44,19 +44,9 @@ You play, in this order:
 
 1. **The suitable mask that was played most.** Its difficulty is the best known, so the round says the most
    about your level.
-2. **A new gap**, when there is no suitable mask. It is drawn among those of the sentence that start in your
-   range (see *How a gap is made*), at a place no mask of the sentence ever had.
-3. **The closest there is**, mask or new gap, when nothing at all is in your range.
-
-So the length of a new gap follows your level. On ordinary French sentences without a rating:
-
-| Level | 1 letter | 2 | 3 | 4 or more | holding the first letter |
-|---|---|---|---|---|---|
-| 300 | 92 % | 8 % | 0 % | 0 % | 24 % |
-| 400 | 0 % | 73 % | 24 % | 3 % | 21 % |
-| 500 | 0 % | 19 % | 46 % | 35 % | 30 % |
-| 600 | 0 % | 0 % | 10 % | 90 % | 42 % |
-| 700 | 0 % | 0 % | 0 % | 100 % | 49 % |
+2. **A new gap**, when there is no suitable mask, at a place no mask of the sentence ever had. It is drawn by three draws that
+   [lean with your level](/docs/gaps#drawing-a-gap), whatever its difficulty: some are easier than your range, some harder.
+3. **The closest mask there is**, when the sentence is far from your level and a mask of it is closer.
 
 One round moves a new mask far, often out of your range: it then serves learners of another level. So each
 sentence gathers masks of many difficulties.
@@ -67,27 +57,30 @@ you skip, then find with the translation, says nothing about its difficulty: it 
 stored at all. A gap you report after the correction is stored as **failed** in every case, so
 it is never drawn again. A sentence whose document already holds {{LEARNING_SETTINGS.maxMasks}} masks gets no new one.
 
-Until 2026-12-23, half of a settled learner's rounds were spent measuring masks, and a stored one-letter gap
-was often replaced by a new one. The order above replaces both.
+**A gap somebody else is playing is kept for them** for {{LEARNING_SETTINGS.reserveSeconds}} seconds, or until they answer. If the same sentence comes
+to you, you get another gap, so sentences gather more of them when many people play. When nothing else is left, you get that gap all the same.
+An answer that comes later still counts, and exercises kept in your browser for later hold nothing back.
 
 ## Which sentence comes next
 
 The server looks for a sentence in this order, and stops at the first it finds:
 
 1. **A sentence with a suitable mask**: the one whose mask was played most; chance decides between equals.
-2. **A sentence without a gap whose own rating is near your target**, at most {{LEARNING_SETTINGS.nearSentence}} points away, the
-   closest first (rejected gaps do not count). Its rating is the one new gaps [start around](/docs/difficulty#starting-difficulty): its voters',
-   else its corpus's. A sentence that nothing rates is not one of these.
-3. **A sentence where a new gap can be made in your range.** First, at random, one that holds no mask in your
-   range (rejected ones do not count); when each holds some, one of those with the fewest. The goal is to
-   get as many suitable masks as possible out of every sentence.
-4. **The closest**, when no sentence has anything in your range: 50 sentences near your target are compared,
-   and the one with the closest gap is given.
+2. **A sentence without a gap whose own rating suits you**, the closest first (rejected gaps do not count).
+3. **Any sentence that suits you**, at random among those that hold the fewest masks in your range. The goal is to
+   get as many masks as possible out of every sentence.
+4. **The closest**, when no sentence suits you: 50 are compared.
 
-In step 3, a sentence that is too easy or too hard to give a gap in your range is passed over, so the choice
-is random only among the others.
+A sentence suits you when its own rating is at most {{LEARNING_SETTINGS.nearSentence}} points from the one wanted, $D_\text{wanted}$. That is the rating around which
+[its new gaps start](/docs/difficulty#starting-difficulty): its voters', else its corpus's, else {{LEARNING_SETTINGS.ungraded}}.
 
-Step 2 dates from 2026-12-24, and so does the target of {{LEARNING_SETTINGS.targetOffset}} points under your rating: it was 200 before.
+```math
+D_\text{wanted} = r_\text{target} + {{LEARNING_SETTINGS.leanShare}} \cdot \frac{{{LEARNING_SETTINGS.gapSpan}}}{2} \cdot (1 - 2t)
+```
+
+where $t$ is [how far gaps lean](/docs/gaps#drawing-a-gap) at your level. A beginner's gaps lean to one letter, which is easy, so their sentences may be a little
+harder than the target; at {{LEARNING_SETTINGS.leanFull}}, gaps lean to nearly the whole word, and sentences are a little easier. New gaps are then about at your target
+on average.
 
 A sentence you were given is left out for {{LEARNING_SETTINGS.recentWindow}} rounds, or for half as many rounds
 as the language has sentences when that is fewer: 30 for a corpus of 60. If nothing else can be played, the one

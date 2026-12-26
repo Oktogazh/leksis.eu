@@ -7,7 +7,6 @@ import {
   gapStart,
   LEARNING_SETTINGS,
   MASK_KINDS,
-  relevanceOf,
   type AttemptVerdict,
   type Mask,
   type MaskKind,
@@ -39,14 +38,13 @@ export const fitsRules = (text: string, language: string, m: Pick<Mask, "start" 
   checkGap(text, language, m.start, m.end).ok;
 
 /**
- * Score an answer (ADR-0034; the steps since 2026-12-24, ADR-0022). `relevance` is what the round adds to the tally of
- * that name; a round won at once is counted in `correct` (`relevanceOf`):
+ * Score an answer (ADR-0034; the steps since 2026-12-24, ADR-0022). It says nothing of the gap itself: only a report does (ADR-0047).
  *  - right without the translation → 1;
  *  - missed or skipped without it, when there is one (`retry`) → "retry": nothing counted, it is shown and
  *    the learner tries again;
- *  - skipped, then right with the translation → a draw (null): ratings unchanged, relevance −1;
- *  - tried and wrong, then right with it → 0.5, half a win, relevance 0;
- *  - otherwise wrong → 0, and relevance +1 if the translation was shown (it tested knowledge).
+ *  - skipped, then right with the translation → a draw (null): ratings unchanged;
+ *  - tried and wrong, then right with it → 0.5, half a win;
+ *  - otherwise wrong → 0.
  * `retry` undefined: a page opened before these steps. There, one grapheme off on the first try is "almost",
  * and right on the second one → 0.5.
  */
@@ -58,23 +56,21 @@ export function scoreAnswer(
   hintShown: boolean,
   retry?: boolean,
   skipped = true,
-): { verdict: AttemptVerdict; score: 1 | 0.5 | 0 | null; relevance: -1 | 0 | 1 } {
+): { verdict: AttemptVerdict; score: 1 | 0.5 | 0 | null } {
   const base = language.split("-")[0] ?? language;
   const c = comparer(answer, mask.answers, base, mask.kind !== "word-minus-first");
   if (c.juste) {
-    if (hintShown) return attempt === 2 && !skipped ? { verdict: "correct", score: 0.5, relevance: 0 } : { verdict: "correct", score: null, relevance: -1 };
-    return { verdict: "correct", score: attempt === 2 ? 0.5 : 1, relevance: 0 };
+    if (hintShown) return { verdict: "correct", score: attempt === 2 && !skipped ? 0.5 : null };
+    return { verdict: "correct", score: attempt === 2 ? 0.5 : 1 };
   }
-  if (retry && attempt === 1 && !hintShown) return { verdict: "retry", score: null, relevance: 0 };
-  if (retry === undefined && c.presque && attempt === 1 && !hintShown) return { verdict: "almost", score: null, relevance: 0 };
-  return { verdict: "wrong", score: 0, relevance: hintShown ? 1 : 0 };
+  if (retry && attempt === 1 && !hintShown) return { verdict: "retry", score: null };
+  if (retry === undefined && c.presque && attempt === 1 && !hintShown) return { verdict: "almost", score: null };
+  return { verdict: "wrong", score: 0 };
 }
 
-/** The mask's state after a round. A failed mask never comes back. */
-export function nextState(m: Pick<Mask, "state" | "plays" | "draws" | "correct" | "relevance" | "rating">): Mask["state"] {
+/** The mask's state after a round. Only a report makes one fail (ADR-0047), and it never comes back. */
+export function nextState(m: Pick<Mask, "state" | "plays" | "rating">): Mask["state"] {
   const S = LEARNING_SETTINGS;
-  if (m.state === "failed") return "failed";
-  if (m.plays + m.draws >= S.failMinRounds && relevanceOf(m)! <= S.failRelevance) return "failed";
   if (m.state === "trial" && m.plays >= S.provenPlays && m.rating.rd <= S.provenRd) return "proven";
   return m.state;
 }

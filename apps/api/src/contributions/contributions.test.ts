@@ -243,8 +243,11 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
     const a = await write(ANA, "gv", "Shey ushtey.", en[1]);
     const keyOf = async (x: string) => (await (await db.query(aql`FOR s IN segments FILTER s.text == ${x} RETURN s._key`)).next()) as string | undefined;
     const old = (await keyOf("Shey ushtey."))!;
-    const { exercise } = { exercise: `s:${old}` };
-    await service.createExercise({ kind: "segment", key: old }, [{ kind: "word-part", start: 1, end: 3 }]);
+    const exercise = `s:${old}`;
+    await db.collection("exercises").save({
+      _key: exercise, item: { kind: "segment", key: old }, language: "gv", text: "Shey ushtey.", rating: { r: 200, rd: 350, vol: 0.06 }, plays: 0, createdAt: "", updatedAt: "",
+      masks: [{ id: "word-part:1-3", kind: "word-part", start: 1, end: 3, answers: ["he"], rating: { r: 200, rd: 350, vol: 0.06 }, plays: 0, correct: 0, draws: 0, state: "trial", createdAt: "" }],
+    });
     await db.query(aql`INSERT { _key: "round", exercise: ${exercise}, learner: ${learner._key}, language: "gv" } INTO attempts`);
     const b = await write(ANA, "gv", "Daa voddey.", en[1], "Shey ushtey.");
     const both = await sentence("gv", 2);

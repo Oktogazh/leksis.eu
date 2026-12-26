@@ -40,13 +40,10 @@ Every mask is in one of three states.
 - **proven**: playable and trusted. A trial mask becomes proven after
   {{LEARNING_SETTINGS.provenPlays}} rated rounds once its RD is {{LEARNING_SETTINGS.provenRd}}
   or less.
-- **failed**: kept only as "do not retry". A mask fails, at any time, once it has had at least
-  {{LEARNING_SETTINGS.failMinRounds}} rounds and its [relevance](/docs/relevance) is {{LEARNING_SETTINGS.failRelevance}} or less: the translation gives it away. Or as soon as one learner
-  [reports it](/docs/reporting). A failed mask is never played and never re-created.
+- **failed**: kept only as "do not retry", as soon as one learner [reports it](/docs/reporting). A failed mask is never played and never re-created.
+  Nothing else removes a mask: finding it only once the translation shows may just mean that you did not know the word.
 
 Trial and proven masks are played alike: what counts is how often a mask was played.
-
-How relevance is counted, and why, has [its own page](/docs/relevance).
 
 An exercise document holds at most {{LEARNING_SETTINGS.maxMasks}} masks. Its own rating, used
 as a rough guide only, is the mean rating (and mean RD) of its masks that have not failed. It
