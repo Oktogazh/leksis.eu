@@ -44,7 +44,8 @@ who plays.
 
 **In the app**: open [Teach](/teach), then **Add a plugin**, and choose `manifest.json` with all the `.jsonl` files. The files are checked first,
 and what is wrong in them is said. Nothing is added before you say so. Choose corrected files again to replace the sentences: what people
-wrote and voted stays. The files may weigh 9 MB together at most.
+wrote and voted stays. The files may weigh 9 MB together at most. To add only translations, or to delete a plugin, see
+[Translations from files](/docs/corpus-format#translations-from-files) and [Deleting a corpus](/docs/corpus-format#deleting-a-corpus).
 
 **With a command**, for larger corpora and for courses written in files, a plugin is loaded from the root of the
 [Leksis repository](https://github.com/Oktogazh/leksis.eu) against the Leksis database. The paths are

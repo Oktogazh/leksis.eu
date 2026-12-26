@@ -4,6 +4,7 @@ import type { Agent } from "@atproto/api";
 import type { OwnCorpus, OwnCourse, OwnCoursesResponse, PublishedCourse } from "@leksis/types";
 import { useSession } from "../auth/SessionProvider";
 import { NotOpened, PRIMARY, SECONDARY } from "../components/editor/parts";
+import { DeleteCorpus } from "../components/editor/DeleteCorpus";
 import { Link } from "../components/Link";
 import { pickLanguage, pickText } from "../lib/course-client";
 import { fetchOwnCorpora } from "../lib/corpus-client";
@@ -58,7 +59,7 @@ export function TeachPage() {
           <h2 id="own-courses" className="text-xl font-semibold text-content">{t("teach.own")}</h2>
           <ul className="mt-2 space-y-3">
             {own.unpublished.map((c) => <Course key={c.plugin} course={c} published={null} />)}
-            {own.published.map((c) => <Course key={c.plugin} course={c} published={c} />)}
+            {own.published.map((c) => <Course key={c.plugin} course={c} published={c} onDeleted={load} />)}
           </ul>
         </section>
       )}
@@ -108,6 +109,7 @@ function Corpora({ agent }: { agent: Agent }) {
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <Link href={addSentencesPath(c.key)} className={PRIMARY}>{t("teach.editSentences")}<span className="sr-only"> {dataText(c.title)}</span></Link>
               <Link href={corpusPath(c.key)} className={SECONDARY}>{t("teach.seeCorpus")}</Link>
+              <DeleteCorpus what={{ corpus: c.key }} title={dataText(c.title)} onDeleted={load} />
             </div>
           </li>
         ))}
@@ -116,7 +118,7 @@ function Corpora({ agent }: { agent: Agent }) {
   );
 }
 
-function Course({ course: { plugin, title, teaches, textLanguages }, published }: { course: OwnCourse; published: PublishedCourse | null }) {
+function Course({ course: { plugin, title, teaches, textLanguages }, published, onDeleted }: { course: OwnCourse; published: PublishedCourse | null; onDeleted?: () => void }) {
   const { t, i18n } = useTranslation();
   const name = useLanguageName();
   const shown = pickText(title, i18n.language, textLanguages) || plugin;
@@ -138,6 +140,7 @@ function Course({ course: { plugin, title, teaches, textLanguages }, published }
         <Link href={previewPath(plugin)} className={SECONDARY}>{t("teach.preview")}</Link>
         {published && <Link href={learnersPath(plugin)} className={SECONDARY}>{t("teach.seeLearners")}</Link>}
         {published && <Link href={versionsPath(plugin)} className={SECONDARY}>{t("teach.versions")}</Link>}
+        {published && onDeleted && <DeleteCorpus what={{ plugin }} title={shown} onDeleted={onDeleted} />}
       </div>
     </li>
   );

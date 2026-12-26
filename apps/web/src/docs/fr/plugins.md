@@ -44,7 +44,9 @@ personnes qui jouent.
 
 **Dans l’application** : ouvrez [Enseigner](/teach), puis **Ajouter une extension**, et choisissez `manifest.json` avec tous les fichiers
 `.jsonl`. Les fichiers sont d’abord vérifiés, et ce qui ne va pas est indiqué. Rien n’est ajouté avant votre accord. Choisissez de nouveau les
-fichiers corrigés pour remplacer les phrases : ce que les gens ont écrit et voté reste. Les fichiers peuvent peser 9 Mo ensemble au plus.
+fichiers corrigés pour remplacer les phrases : ce que les gens ont écrit et voté reste. Les fichiers peuvent peser 9 Mo ensemble au plus. Pour ajouter
+seulement des traductions, ou supprimer une extension, voyez [Des traductions depuis des fichiers](/docs/corpus-format#translations-from-files) et
+[Supprimer un corpus](/docs/corpus-format#deleting-a-corpus).
 
 **Avec une commande**, pour les gros corpus et les cours écrits dans des fichiers, une extension se charge depuis la racine du
 [dépôt de Leksis](https://github.com/Oktogazh/leksis.eu), dans la base de données de Leksis. Les chemins

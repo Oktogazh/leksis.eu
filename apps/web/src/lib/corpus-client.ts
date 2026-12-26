@@ -3,7 +3,7 @@
 import type { Agent } from "@atproto/api";
 import {
   ACCOUNT_METHODS, CONTRIBUTIONS_LIMIT,
-  type EditSentencesResponse, type EditView, type ImportCorpusResponse, type AddSentenceRequest, type AddSentenceResponse, type OwnCorporaResponse, type CommentsResponse, type JudgeOrder, type JudgeResponse, type SentenceLanguagesResponse, type WorkResponse, type WriteResponse, type WrittenResponse, type ContributionsResponse, type ContributionStatus, type SentenceFilter, type SentenceResponse, type SentencesResponse,
+  type EditSentencesResponse, type EditView, type DeleteCorpusResponse, type ImportCorpusResponse, type ImportTranslationsResponse, type AddSentenceRequest, type AddSentenceResponse, type OwnCorporaResponse, type CommentsResponse, type JudgeOrder, type JudgeResponse, type SentenceLanguagesResponse, type WorkResponse, type WriteResponse, type WrittenResponse, type ContributionsResponse, type ContributionStatus, type SentenceFilter, type SentenceResponse, type SentencesResponse,
 } from "@leksis/types";
 import { asAccount } from "./account";
 import { HttpError, raw } from "./learn-client";
@@ -106,3 +106,13 @@ export const putSentenceBack = (agent: Agent, corpus: string, address: number): 
 /** The files of a corpus, by name (ADR-0042): checked only, or written. */
 export const importCorpus = (agent: Agent, files: Record<string, string>, check: boolean): Promise<ImportCorpusResponse> =>
   asAccount(agent, ACCOUNT_METHODS.importCorpus, "POST", "/corpora/import", { files, check });
+
+/** Translations for a corpus that is there, one file for each language, by name (ADR-0046): checked only, or written. */
+export const importTranslations = (agent: Agent, corpus: string, files: Record<string, string>, check: boolean): Promise<ImportTranslationsResponse> =>
+  asAccount(agent, ACCOUNT_METHODS.importTranslations, "POST", `/corpora/${encodeURIComponent(corpus)}/files`, { files, check });
+
+/** A corpus, or a plugin with all it holds. */
+export type Deletable = { corpus: string } | { plugin: string };
+/** `check`: only what goes with it. */
+export const deleteCorpus = (agent: Agent, what: Deletable, check: boolean): Promise<DeleteCorpusResponse> =>
+  asAccount(agent, ACCOUNT_METHODS.deleteCorpus, "POST", `/corpora/${"corpus" in what ? encodeURIComponent(what.corpus) : `plugins/${encodeURIComponent(what.plugin)}`}/delete`, { check });

@@ -6,7 +6,7 @@ import { after, before, beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { JSDOM } from "jsdom";
 import { build } from "vite";
-import { ACCOUNT_METHODS, NO_PROGRESS, type EditSentence, type AddSentenceRequest, type ImportCorpusRequest, type ImportCorpusResponse } from "@leksis/types";
+import { ACCOUNT_METHODS, NO_PROGRESS, type EditSentence, type AddSentenceRequest, type DeleteCorpusResponse, type ImportCorpusRequest, type ImportCorpusResponse, type ImportTranslationsResponse } from "@leksis/types";
 import en from "../src/i18n/locales/en.json";
 
 const web = fileURLToPath(new URL("..", import.meta.url));
@@ -27,6 +27,10 @@ let refuse: number;
 let may: boolean;
 let brought: ImportCorpusRequest[];
 let reply: Partial<ImportCorpusResponse>;
+let filesSent: ImportCorpusRequest[];
+let filesReply: Partial<ImportTranslationsResponse>;
+let deletions: { path: string; check: boolean }[];
+let deletion: Partial<DeleteCorpusResponse>;
 let sent: AddSentenceRequest[];
 let asked: { verb: string; path: string; word: string | null; session: string | null }[];
 
@@ -41,7 +45,17 @@ function answer(verb: string, path: string, body: unknown, query: URLSearchParam
     const corpus = { key: "starter", plugin: "starter", title: "Starter", version: "1.0.0", languages: ["en", "fr"], sentences: 291, visibility: "public" as const };
     return { errors: [], warnings: [], corpus, replaces: false, written: !(body as ImportCorpusRequest).check, ...reply };
   }
-  if (path === "/corpora/own") return { corpora: [BOOK] };
+  if (path === "/corpora/own") return { corpora: deletions.some((d) => !d.check) ? [] : [BOOK] };
+  if (path === "/corpora/br-book/files") {
+    filesSent.push(body as ImportCorpusRequest);
+    const languages = [{ language: "cy", new: true, added: 120, changed: 0, same: 0, contributed: 0, missing: 2 }];
+    return { errors: [], languages, written: !(body as ImportCorpusRequest).check, ...filesReply };
+  }
+  if (path.endsWith("/delete")) {
+    const { check } = body as { check: boolean };
+    deletions.push({ path, check });
+    return { corpora: ["Ul levr"], plugin: "Ul levr", course: null, sentences: 122, languages: 2, written: 3, votes: 1, comments: 0, usedBy: [], shipped: false, deleted: !check, ...deletion };
+  }
   if (path === "/corpora/br-book/added" && verb === "POST") {
     const { text, translations = {}, page = null } = body as AddSentenceRequest;
     sent.push(body as AddSentenceRequest);
@@ -135,6 +149,7 @@ after(async () => {
 beforeEach(() => {
   [asked, list, removed, sent, refuse] = [[], [], [], [], 0];
   [may, brought, reply] = [true, [], {}];
+  [filesSent, filesReply, deletions, deletion] = [[], {}, [], {}];
   session(CONNECTED);
 });
 
@@ -288,6 +303,50 @@ for (const language of ["en", "fr"] as const) {
     assert.equal(find(say(language, "teach.addPlugin")), undefined);
     await open("/new-plugin", language);
     assert.ok(said().includes(p("notAllowed")) && !main().querySelector("input"));
+  });
+
+  test(`${language}: translations of the whole corpus from a file, checked first`, async () => {
+    const p = (key: string, values?: Record<string, unknown>) => say(language, `translationFiles.${key}`, values);
+    const choose = async (files: Record<string, string>) => {
+      const el = main().querySelector<HTMLInputElement>('input[type="file"]')!;
+      Object.defineProperty(el, "files", { value: Object.entries(files).map(([name, text]) => ({ name, size: text.length, text: async () => text })), configurable: true });
+      await page.act(async () => void el.dispatchEvent(new dom.window.Event("change", { bubbles: true })));
+      await wait();
+    };
+    await open("/teach/br-book", language);
+    assert.ok(said().includes(p("title")));
+    filesReply = { errors: ["cy.jsonl: address 400: the corpus has no such sentence"] };
+    await choose({ "cy.jsonl": "x" });
+    assert.deepEqual(filesSent, [{ files: { "cy.jsonl": "x" }, check: true }]);
+    assert.ok(said().includes("no such sentence") && !find(p("add")));
+    filesReply = {};
+    await choose({ "cy.jsonl": "x" });
+    assert.ok(said().includes(p("new")) && said().includes(p("added_other", { n: 120 })) && said().includes(p("missing_other", { n: 2 })));
+    await press(p("add"));
+    assert.deepEqual(filesSent.at(-1), { files: { "cy.jsonl": "x" }, check: false });
+    assert.ok(asked.some((a) => a.word === `Bearer ${ACCOUNT_METHODS.importTranslations}`));
+    assert.ok(said().includes(p("done")) && !find(p("add")));
+  });
+
+  test(`${language}: a corpus is deleted, once what goes with it was said`, async () => {
+    const p = (key: string, values?: Record<string, unknown>) => say(language, `deleteCorpus.${key}`, values);
+    await open("/teach", language);
+    await press(p("button"));
+    assert.deepEqual(deletions, [{ path: "/corpora/br-book/delete", check: true }]);
+    for (const x of [p("whole", { title: "Ul levr" }), p("sentences_other", { n: 122 }), p("written_other", { n: 3 }), p("stays")]) assert.ok(said().includes(x), x);
+    assert.ok(!said().includes(p("shipped")) && !/ 0 /.test(main().querySelector('[role="alertdialog"]')!.textContent!));
+    await press(say(language, "editor.cancel"));
+    assert.ok(!main().querySelector('[role="alertdialog"]') && deletions.length === 1);
+    deletion = { usedBy: ["Kentelioù"] };
+    await press(p("button"));
+    assert.ok(said().includes("Kentelioù") && !find(p("confirm")), "lessons practise on it");
+    await press(p("close"));
+    deletion = { shipped: true };
+    await press(p("button"));
+    assert.ok(said().includes(p("shipped")));
+    await press(p("confirm"));
+    assert.deepEqual(deletions.at(-1), { path: "/corpora/br-book/delete", check: false });
+    assert.ok(!said().includes("Ul levr"), "it is gone from the list");
   });
 
   test(`${language}: a stranger, and a visitor`, async () => {

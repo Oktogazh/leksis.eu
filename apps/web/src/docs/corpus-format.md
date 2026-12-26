@@ -131,4 +131,26 @@ To add one, open **Add a sentence**: the sentence, its translation if you have o
   or comments" in the list to see only these sentences.
 - To move sentences added here into the files, remove them from the page first: otherwise the corpus has them twice.
 
+### Translations from files
+
+To translate a whole corpus at once, or to complete a language, open **Add translations from files** on the same page and choose one `.jsonl`
+file for each language, named after it: `br.jsonl` for Breton. Its lines are those described above, and `from` may be left out: the text is
+then taken as translated from the language of the corpus. The files are checked first, and the page says what they bring before you accept.
+
+- **A sentence the file does not name keeps the translation it has.** A file may hold only the missing ones.
+- **What people wrote stays.** The file's text is added beside theirs, and the [votes](/docs/votes) decide which one is shown.
+- Sentences added in the app can be translated too, by their address. The sentences themselves, in the language of the corpus, are not changed
+  this way.
+- The languages added here stay when the plugin is added again without them.
+
+### Deleting a corpus
+
+[Teach](/teach) has **Delete** beside each of your corpora and published courses. It first says what goes with it: the sentences and their
+translations, what people wrote, their votes and comments, and the course with its lessons. **This cannot be undone.**
+
+- A plugin whose only corpus is deleted goes with it. One that also has a course stays, until you delete the course.
+- **Levels and points earned in exercises stay**, and so do the records people keep on their own accounts. What they wrote for this corpus is no longer counted.
+- As long as the lessons of a course practise on a corpus, it cannot be deleted alone.
+- The same name can be used again. The new corpus starts without what people had written on the former one.
+
 The corpora written by the lessons of a course are not listed: their sentences are changed in the lesson.

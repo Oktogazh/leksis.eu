@@ -2191,3 +2191,91 @@
 {"address":2392,"text":"This plugin has no sentence to play in this language: {{language}}.","state":"to-verify","label":"learn.pluginEmpty"}
 {"address":2393,"text":"Play all its sentences","state":"to-verify","label":"store.playAll"}
 {"address":2394,"text":"This is your text from before the correction. Keep it if both are right: people vote on each. Or remove it: it is deleted from your account and leaves the corpus, with the votes it got.","state":"to-verify","label":"choosing.correctedAsk"}
+{"address":2395,"text":"Add translations from files","state":"to-verify","label":"translationFiles.title"}
+{"address":2396,"text":"One file brings all the translations in one language: a new language, or one to complete.","state":"to-verify","label":"translationFiles.intro"}
+{"address":2397,"text":"Translation files","state":"to-verify","label":"translationFiles.files"}
+{"address":2398,"text":"One .jsonl file for each language, named after it: br.jsonl for Breton. Nothing is added before you say so.","state":"to-verify","label":"translationFiles.note"}
+{"address":2399,"text":"new language","state":"to-verify","label":"translationFiles.new"}
+{"address":2400,"text":"{{n}} sentence translated","state":"to-verify","label":"translationFiles.added_one"}
+{"address":2401,"text":"{{n}} sentences translated","state":"to-verify","label":"translationFiles.added_other"}
+{"address":2402,"text":"{{n}} translation changed","state":"to-verify","label":"translationFiles.changed_one"}
+{"address":2403,"text":"{{n}} translations changed","state":"to-verify","label":"translationFiles.changed_other"}
+{"address":2404,"text":"{{n}} as it is","state":"to-verify","label":"translationFiles.same_one"}
+{"address":2405,"text":"{{n}} as they are","state":"to-verify","label":"translationFiles.same_other"}
+{"address":2406,"text":"{{n}} still to translate","state":"to-verify","label":"translationFiles.missing_one"}
+{"address":2407,"text":"{{n}} still to translate","state":"to-verify","label":"translationFiles.missing_other"}
+{"address":2408,"text":"People wrote or voted on {{n}} of these sentences: the file’s text is added beside theirs, and the votes decide.","state":"to-verify","label":"translationFiles.contributed_one"}
+{"address":2409,"text":"People wrote or voted on {{n}} of these sentences: the file’s texts are added beside theirs, and the votes decide.","state":"to-verify","label":"translationFiles.contributed_other"}
+{"address":2410,"text":"Add these translations","state":"to-verify","label":"translationFiles.add"}
+{"address":2411,"text":"Done. These translations are there now.","state":"to-verify","label":"translationFiles.done"}
+{"address":2412,"text":"Delete","state":"to-verify","label":"deleteCorpus.button"}
+{"address":2413,"text":"Delete “{{title}}”","state":"to-verify","label":"deleteCorpus.name"}
+{"address":2414,"text":"Delete for good","state":"to-verify","label":"deleteCorpus.confirm"}
+{"address":2415,"text":"Close","state":"to-verify","label":"deleteCorpus.close"}
+{"address":2416,"text":"Delete the plugin “{{title}}”? This cannot be undone. These go with it:","state":"to-verify","label":"deleteCorpus.whole"}
+{"address":2417,"text":"Delete the corpus “{{title}}”? This cannot be undone. These go with it:","state":"to-verify","label":"deleteCorpus.corpusOnly"}
+{"address":2418,"text":"its course, with {{n}} lesson","state":"to-verify","label":"deleteCorpus.lessons_one"}
+{"address":2419,"text":"its course, with {{n}} lessons","state":"to-verify","label":"deleteCorpus.lessons_other"}
+{"address":2420,"text":"{{n}} sentence","state":"to-verify","label":"deleteCorpus.sentences_one"}
+{"address":2421,"text":"{{n}} sentences","state":"to-verify","label":"deleteCorpus.sentences_other"}
+{"address":2422,"text":"its texts in {{n}} language","state":"to-verify","label":"deleteCorpus.languages_one"}
+{"address":2423,"text":"its texts in {{n}} languages","state":"to-verify","label":"deleteCorpus.languages_other"}
+{"address":2424,"text":"{{n}} text written by people in the app","state":"to-verify","label":"deleteCorpus.written_one"}
+{"address":2425,"text":"{{n}} texts written by people in the app","state":"to-verify","label":"deleteCorpus.written_other"}
+{"address":2426,"text":"{{n}} vote","state":"to-verify","label":"deleteCorpus.votes_one"}
+{"address":2427,"text":"{{n}} votes","state":"to-verify","label":"deleteCorpus.votes_other"}
+{"address":2428,"text":"{{n}} comment","state":"to-verify","label":"deleteCorpus.comments_one"}
+{"address":2429,"text":"{{n}} comments","state":"to-verify","label":"deleteCorpus.comments_other"}
+{"address":2430,"text":"{{n}} person follows this course and will lose it.","state":"to-verify","label":"deleteCorpus.learners_one"}
+{"address":2431,"text":"{{n}} people follow this course and will lose it.","state":"to-verify","label":"deleteCorpus.learners_other"}
+{"address":2432,"text":"Levels and points earned in exercises stay. You can use the same name again.","state":"to-verify","label":"deleteCorpus.stays"}
+{"address":2433,"text":"This one comes with Leksis itself: the next version of the site will bring it back.","state":"to-verify","label":"deleteCorpus.shipped"}
+{"address":2434,"text":"It cannot be deleted: lessons practise on its sentences, in {{courses}}. Change these lessons first.","state":"to-verify","label":"deleteCorpus.used"}
+{"address":2435,"text":"{{n}} sentences translated","state":"to-verify","label":"translationFiles.added_zero","tags":["plural:zero"]}
+{"address":2436,"text":"{{n}} sentences translated","state":"to-verify","label":"translationFiles.added_two","tags":["plural:two"]}
+{"address":2437,"text":"{{n}} sentences translated","state":"to-verify","label":"translationFiles.added_few","tags":["plural:few"]}
+{"address":2438,"text":"{{n}} sentences translated","state":"to-verify","label":"translationFiles.added_many","tags":["plural:many"]}
+{"address":2439,"text":"{{n}} translations changed","state":"to-verify","label":"translationFiles.changed_zero","tags":["plural:zero"]}
+{"address":2440,"text":"{{n}} translations changed","state":"to-verify","label":"translationFiles.changed_two","tags":["plural:two"]}
+{"address":2441,"text":"{{n}} translations changed","state":"to-verify","label":"translationFiles.changed_few","tags":["plural:few"]}
+{"address":2442,"text":"{{n}} translations changed","state":"to-verify","label":"translationFiles.changed_many","tags":["plural:many"]}
+{"address":2443,"text":"{{n}} as they are","state":"to-verify","label":"translationFiles.same_zero","tags":["plural:zero"]}
+{"address":2444,"text":"{{n}} as they are","state":"to-verify","label":"translationFiles.same_two","tags":["plural:two"]}
+{"address":2445,"text":"{{n}} as they are","state":"to-verify","label":"translationFiles.same_few","tags":["plural:few"]}
+{"address":2446,"text":"{{n}} as they are","state":"to-verify","label":"translationFiles.same_many","tags":["plural:many"]}
+{"address":2447,"text":"{{n}} still to translate","state":"to-verify","label":"translationFiles.missing_zero","tags":["plural:zero"]}
+{"address":2448,"text":"{{n}} still to translate","state":"to-verify","label":"translationFiles.missing_two","tags":["plural:two"]}
+{"address":2449,"text":"{{n}} still to translate","state":"to-verify","label":"translationFiles.missing_few","tags":["plural:few"]}
+{"address":2450,"text":"{{n}} still to translate","state":"to-verify","label":"translationFiles.missing_many","tags":["plural:many"]}
+{"address":2451,"text":"People wrote or voted on {{n}} of these sentences: the file’s texts are added beside theirs, and the votes decide.","state":"to-verify","label":"translationFiles.contributed_zero","tags":["plural:zero"]}
+{"address":2452,"text":"People wrote or voted on {{n}} of these sentences: the file’s texts are added beside theirs, and the votes decide.","state":"to-verify","label":"translationFiles.contributed_two","tags":["plural:two"]}
+{"address":2453,"text":"People wrote or voted on {{n}} of these sentences: the file’s texts are added beside theirs, and the votes decide.","state":"to-verify","label":"translationFiles.contributed_few","tags":["plural:few"]}
+{"address":2454,"text":"People wrote or voted on {{n}} of these sentences: the file’s texts are added beside theirs, and the votes decide.","state":"to-verify","label":"translationFiles.contributed_many","tags":["plural:many"]}
+{"address":2455,"text":"its course, with {{n}} lessons","state":"to-verify","label":"deleteCorpus.lessons_zero","tags":["plural:zero"]}
+{"address":2456,"text":"its course, with {{n}} lessons","state":"to-verify","label":"deleteCorpus.lessons_two","tags":["plural:two"]}
+{"address":2457,"text":"its course, with {{n}} lessons","state":"to-verify","label":"deleteCorpus.lessons_few","tags":["plural:few"]}
+{"address":2458,"text":"its course, with {{n}} lessons","state":"to-verify","label":"deleteCorpus.lessons_many","tags":["plural:many"]}
+{"address":2459,"text":"{{n}} sentences","state":"to-verify","label":"deleteCorpus.sentences_zero","tags":["plural:zero"]}
+{"address":2460,"text":"{{n}} sentences","state":"to-verify","label":"deleteCorpus.sentences_two","tags":["plural:two"]}
+{"address":2461,"text":"{{n}} sentences","state":"to-verify","label":"deleteCorpus.sentences_few","tags":["plural:few"]}
+{"address":2462,"text":"{{n}} sentences","state":"to-verify","label":"deleteCorpus.sentences_many","tags":["plural:many"]}
+{"address":2463,"text":"its texts in {{n}} languages","state":"to-verify","label":"deleteCorpus.languages_zero","tags":["plural:zero"]}
+{"address":2464,"text":"its texts in {{n}} languages","state":"to-verify","label":"deleteCorpus.languages_two","tags":["plural:two"]}
+{"address":2465,"text":"its texts in {{n}} languages","state":"to-verify","label":"deleteCorpus.languages_few","tags":["plural:few"]}
+{"address":2466,"text":"its texts in {{n}} languages","state":"to-verify","label":"deleteCorpus.languages_many","tags":["plural:many"]}
+{"address":2467,"text":"{{n}} texts written by people in the app","state":"to-verify","label":"deleteCorpus.written_zero","tags":["plural:zero"]}
+{"address":2468,"text":"{{n}} texts written by people in the app","state":"to-verify","label":"deleteCorpus.written_two","tags":["plural:two"]}
+{"address":2469,"text":"{{n}} texts written by people in the app","state":"to-verify","label":"deleteCorpus.written_few","tags":["plural:few"]}
+{"address":2470,"text":"{{n}} texts written by people in the app","state":"to-verify","label":"deleteCorpus.written_many","tags":["plural:many"]}
+{"address":2471,"text":"{{n}} votes","state":"to-verify","label":"deleteCorpus.votes_zero","tags":["plural:zero"]}
+{"address":2472,"text":"{{n}} votes","state":"to-verify","label":"deleteCorpus.votes_two","tags":["plural:two"]}
+{"address":2473,"text":"{{n}} votes","state":"to-verify","label":"deleteCorpus.votes_few","tags":["plural:few"]}
+{"address":2474,"text":"{{n}} votes","state":"to-verify","label":"deleteCorpus.votes_many","tags":["plural:many"]}
+{"address":2475,"text":"{{n}} comments","state":"to-verify","label":"deleteCorpus.comments_zero","tags":["plural:zero"]}
+{"address":2476,"text":"{{n}} comments","state":"to-verify","label":"deleteCorpus.comments_two","tags":["plural:two"]}
+{"address":2477,"text":"{{n}} comments","state":"to-verify","label":"deleteCorpus.comments_few","tags":["plural:few"]}
+{"address":2478,"text":"{{n}} comments","state":"to-verify","label":"deleteCorpus.comments_many","tags":["plural:many"]}
+{"address":2479,"text":"{{n}} people follow this course and will lose it.","state":"to-verify","label":"deleteCorpus.learners_zero","tags":["plural:zero"]}
+{"address":2480,"text":"{{n}} people follow this course and will lose it.","state":"to-verify","label":"deleteCorpus.learners_two","tags":["plural:two"]}
+{"address":2481,"text":"{{n}} people follow this course and will lose it.","state":"to-verify","label":"deleteCorpus.learners_few","tags":["plural:few"]}
+{"address":2482,"text":"{{n}} people follow this course and will lose it.","state":"to-verify","label":"deleteCorpus.learners_many","tags":["plural:many"]}

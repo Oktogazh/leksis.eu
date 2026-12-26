@@ -2042,3 +2042,55 @@
 {"address":2392,"text":"Cette extension n’a aucune phrase à jouer dans cette langue : {{language}}.","from":"en","sourceHash":"1f760f1041","state":"to-verify"}
 {"address":2393,"text":"Jouer avec toutes ses phrases","from":"en","sourceHash":"f3b89d0e2f","state":"to-verify"}
 {"address":2394,"text":"Voici votre texte d’avant la correction. Gardez-le si les deux sont justes : on vote pour chacun. Ou supprimez-le : il est effacé de votre compte et quitte le corpus, avec les votes qu’il a reçus.","from":"en","sourceHash":"5909423cc2","state":"to-verify"}
+{"address":2395,"text":"Ajouter des traductions depuis des fichiers","from":"en","sourceHash":"eb498a119c","state":"to-verify"}
+{"address":2396,"text":"Un fichier apporte toutes les traductions dans une langue : une nouvelle langue, ou une langue à compléter.","from":"en","sourceHash":"9d08a5d392","state":"to-verify"}
+{"address":2397,"text":"Fichiers de traduction","from":"en","sourceHash":"e71a88c91c","state":"to-verify"}
+{"address":2398,"text":"Un fichier .jsonl par langue, qui porte son nom : br.jsonl pour le breton. Rien n’est ajouté avant votre accord.","from":"en","sourceHash":"eda5270437","state":"to-verify"}
+{"address":2399,"text":"nouvelle langue","from":"en","sourceHash":"d2bd65f7d6","state":"to-verify"}
+{"address":2400,"text":"{{n}} phrase traduite","from":"en","sourceHash":"0b41400fe0","state":"to-verify"}
+{"address":2401,"text":"{{n}} phrases traduites","from":"en","sourceHash":"6eb1b26fa3","state":"to-verify"}
+{"address":2402,"text":"{{n}} traduction changée","from":"en","sourceHash":"929d05b2f8","state":"to-verify"}
+{"address":2403,"text":"{{n}} traductions changées","from":"en","sourceHash":"5f302fd73c","state":"to-verify"}
+{"address":2404,"text":"{{n}} inchangée","from":"en","sourceHash":"ffb9620880","state":"to-verify"}
+{"address":2405,"text":"{{n}} inchangées","from":"en","sourceHash":"d07983b216","state":"to-verify"}
+{"address":2406,"text":"{{n}} encore à traduire","from":"en","sourceHash":"66b6d54876","state":"to-verify"}
+{"address":2407,"text":"{{n}} encore à traduire","from":"en","sourceHash":"66b6d54876","state":"to-verify"}
+{"address":2408,"text":"Des personnes ont écrit ou voté sur {{n}} de ces phrases : le texte du fichier s’ajoute au leur, et les votes décident.","from":"en","sourceHash":"98090b2829","state":"to-verify"}
+{"address":2409,"text":"Des personnes ont écrit ou voté sur {{n}} de ces phrases : les textes du fichier s’ajoutent aux leurs, et les votes décident.","from":"en","sourceHash":"c2de836158","state":"to-verify"}
+{"address":2410,"text":"Ajouter ces traductions","from":"en","sourceHash":"fc703b3f08","state":"to-verify"}
+{"address":2411,"text":"C’est fait. Ces traductions sont maintenant en place.","from":"en","sourceHash":"52cdf9a06a","state":"to-verify"}
+{"address":2412,"text":"Supprimer","from":"en","sourceHash":"e2d0a54968","state":"to-verify"}
+{"address":2413,"text":"Supprimer « {{title}} »","from":"en","sourceHash":"146260850f","state":"to-verify"}
+{"address":2414,"text":"Supprimer pour de bon","from":"en","sourceHash":"1c92e637ec","state":"to-verify"}
+{"address":2415,"text":"Fermer","from":"en","sourceHash":"7d9eb7acb1","state":"to-verify"}
+{"address":2416,"text":"Supprimer l’extension « {{title}} » ? On ne peut pas revenir en arrière. Voici ce qui part avec elle :","from":"en","sourceHash":"7c4c2b588d","state":"to-verify"}
+{"address":2417,"text":"Supprimer le corpus « {{title}} » ? On ne peut pas revenir en arrière. Voici ce qui part avec lui :","from":"en","sourceHash":"832bc6e552","state":"to-verify"}
+{"address":2418,"text":"son cours, avec {{n}} leçon","from":"en","sourceHash":"2e62535f1c","state":"to-verify"}
+{"address":2419,"text":"son cours, avec {{n}} leçons","from":"en","sourceHash":"329354e464","state":"to-verify"}
+{"address":2420,"text":"{{n}} phrase","from":"en","sourceHash":"26553ccaef","state":"to-verify"}
+{"address":2421,"text":"{{n}} phrases","from":"en","sourceHash":"bc11a15563","state":"to-verify"}
+{"address":2422,"text":"ses textes dans {{n}} langue","from":"en","sourceHash":"b7a2240a22","state":"to-verify"}
+{"address":2423,"text":"ses textes dans {{n}} langues","from":"en","sourceHash":"bd89429e02","state":"to-verify"}
+{"address":2424,"text":"{{n}} texte écrit dans l’application","from":"en","sourceHash":"999f27914d","state":"to-verify"}
+{"address":2425,"text":"{{n}} textes écrits dans l’application","from":"en","sourceHash":"9349ad1224","state":"to-verify"}
+{"address":2426,"text":"{{n}} vote","from":"en","sourceHash":"b440de5def","state":"to-verify"}
+{"address":2427,"text":"{{n}} votes","from":"en","sourceHash":"6e51430d45","state":"to-verify"}
+{"address":2428,"text":"{{n}} commentaire","from":"en","sourceHash":"c721a5e80c","state":"to-verify"}
+{"address":2429,"text":"{{n}} commentaires","from":"en","sourceHash":"d2b3504d4c","state":"to-verify"}
+{"address":2430,"text":"{{n}} personne suit ce cours et ne l’aura plus.","from":"en","sourceHash":"220e16584d","state":"to-verify"}
+{"address":2431,"text":"{{n}} personnes suivent ce cours et ne l’auront plus.","from":"en","sourceHash":"9b84e3ce5c","state":"to-verify"}
+{"address":2432,"text":"Les niveaux et les points gagnés dans les exercices restent. Vous pourrez reprendre le même nom.","from":"en","sourceHash":"e218cbeed4","state":"to-verify"}
+{"address":2433,"text":"Il vient avec Leksis : la prochaine version du site le remettra.","from":"en","sourceHash":"da9012743f","state":"to-verify"}
+{"address":2434,"text":"On ne peut pas le supprimer : des leçons font pratiquer ses phrases, dans {{courses}}. Changez d’abord ces leçons.","from":"en","sourceHash":"ba281bc55c","state":"to-verify"}
+{"address":2438,"text":"{{n}} phrases traduites","from":"en","sourceHash":"6eb1b26fa3","state":"to-verify"}
+{"address":2442,"text":"{{n}} traductions changées","from":"en","sourceHash":"5f302fd73c","state":"to-verify"}
+{"address":2446,"text":"{{n}} inchangées","from":"en","sourceHash":"d07983b216","state":"to-verify"}
+{"address":2450,"text":"{{n}} encore à traduire","from":"en","sourceHash":"66b6d54876","state":"to-verify"}
+{"address":2454,"text":"Des personnes ont écrit ou voté sur {{n}} de ces phrases : les textes du fichier s’ajoutent aux leurs, et les votes décident.","from":"en","sourceHash":"c2de836158","state":"to-verify"}
+{"address":2458,"text":"son cours, avec {{n}} leçons","from":"en","sourceHash":"329354e464","state":"to-verify"}
+{"address":2462,"text":"{{n}} phrases","from":"en","sourceHash":"bc11a15563","state":"to-verify"}
+{"address":2466,"text":"ses textes dans {{n}} langues","from":"en","sourceHash":"bd89429e02","state":"to-verify"}
+{"address":2470,"text":"{{n}} textes écrits dans l’application","from":"en","sourceHash":"9349ad1224","state":"to-verify"}
+{"address":2474,"text":"{{n}} votes","from":"en","sourceHash":"6e51430d45","state":"to-verify"}
+{"address":2478,"text":"{{n}} commentaires","from":"en","sourceHash":"d2b3504d4c","state":"to-verify"}
+{"address":2482,"text":"{{n}} personnes suivent ce cours et ne l’auront plus.","from":"en","sourceHash":"9b84e3ce5c","state":"to-verify"}

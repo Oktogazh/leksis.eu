@@ -54,10 +54,10 @@ export const direct = (db: Database): Query => async <T>(q: ReturnType<typeof aq
 
 const WRITTEN = ["contributions", "segments", "translations", "editions", "corpora", "exercises"];
 
-/** One change of the contributions at a time. Conflicts with other writers start it again. */
-export async function change<T>(db: Database, f: (query: Query) => Promise<T>): Promise<T> {
+/** One change of the contributions at a time. Conflicts with other writers start it again. `also`: other collections it writes. */
+export async function change<T>(db: Database, f: (query: Query) => Promise<T>, also: readonly string[] = []): Promise<T> {
   for (let i = 0; ; i++) {
-    const trx = await db.beginTransaction({ exclusive: ["sentenceVersions"], write: WRITTEN, read: ["plugins"] }, { lockTimeout: 60 });
+    const trx = await db.beginTransaction({ exclusive: ["sentenceVersions"], write: [...WRITTEN, ...also], read: also.includes("plugins") ? [] : ["plugins"] }, { lockTimeout: 60 });
     try {
       const result = await f(async <R>(q: ReturnType<typeof aql>) => {
         const cursor = await trx.step(() => db.query(q));
@@ -441,7 +441,7 @@ export async function openEdition(query: Query, corpus: string, language: string
  * still a hint. When that text comes back, so does its state. Lines of the files only: those people wrote on are worked out
  * again from their records.
  */
-async function carryOver(query: Query, corpus: string, language: string, addresses: number[]): Promise<void> {
+export async function carryOver(query: Query, corpus: string, language: string, addresses: number[]): Promise<void> {
   const list = addresses.map(String);
   const shown = await shownTexts(query, corpus, [language], addresses);
   const same = Object.fromEntries(addresses.map((a) => [String(a), [...(shown.get(`${language}:${a}`)?.same ?? [])].map((x) => `segments/${segmentKey(corpus, language, a, x)}`)]));

@@ -19,7 +19,9 @@ import {
   type AddSentenceResponse,
   type ContributionsResponse,
   type EditView,
+  type DeleteCorpusRequest,
   type HideCommentRequest,
+  type ImportTranslationsRequest,
   IMPORT_MAX_BYTES,
   type ImportCorpusRequest,
   type OwnCorporaResponse,
@@ -34,7 +36,9 @@ import { AccountError, type AccountVerifier } from "../account/verify";
 import { clientIp, Limiter } from "../learning/routes";
 import { logError } from "../log";
 import { AddedError, addSentence, editSentences, ownCorpora, putSentenceBack, removeSentence } from "../corpus/added";
-import { bringCorpus } from "../corpus/bring";
+import { bringCorpus, oneImport } from "../corpus/bring";
+import { deleteCorpora } from "../corpus/delete";
+import { bringTranslations } from "../corpus/translations";
 import { Uploaders } from "../corpus/uploaders";
 import { LearnError } from "../learning/service";
 import { getComments, hideComment } from "./comments";
@@ -187,6 +191,27 @@ export function contributionRoutes(db: Database, accounts: AccountVerifier, uplo
   app.post("/:corpus/added", small, async (c) => {
     const { did, corpus } = await owned(c, ACCOUNT_METHODS.addSentence);
     return c.json({ address: await addSentence(db, did, corpus, await body<AddSentenceRequest>(c)) } satisfies AddSentenceResponse, 201);
+  });
+  // Translations for a corpus that is there, and the end of a corpus or a plugin (ADR-0046).
+  app.post("/:corpus/files", async (c, next) => {
+    c.set("own" as never, (await owned(c, ACCOUNT_METHODS.importTranslations)) as never);
+    await next();
+  }, bodyLimit({ maxSize: IMPORT_MAX_BYTES, onError: (c) => c.json({ error: "too long" }, 413) }), async (c) => {
+    const { did, corpus } = c.get("own" as never) as Awaited<ReturnType<typeof owned>>;
+    return c.json(await oneImport(async () => bringTranslations(db, did, corpus, await body<ImportTranslationsRequest>(c))));
+  });
+  app.post("/:corpus/delete", small, async (c) => {
+    const { did, corpus } = await owned(c, ACCOUNT_METHODS.deleteCorpus);
+    const { check } = await body<DeleteCorpusRequest>(c);
+    const [plugin] = await direct(db)<string>(aql`RETURN DOCUMENT("corpora", ${corpus.key}).plugin`);
+    return c.json(await oneImport(() => deleteCorpora(db, did, plugin!, corpus.key, check !== false)));
+  });
+  app.post("/plugins/:plugin/delete", small, async (c) => {
+    const did = await caller(c, ACCOUNT_METHODS.deleteCorpus);
+    const plugin = c.req.param("plugin");
+    if (!KEY.test(plugin)) throw new RouteError(400, "invalid plugin key");
+    const { check } = await body<DeleteCorpusRequest>(c);
+    return c.json(await oneImport(() => deleteCorpora(db, did, plugin, null, check !== false)));
   });
   // Its sentences as its owner sees them, taken out and put back (ADR-0041).
   app.get("/:corpus/edit", async (c) => {

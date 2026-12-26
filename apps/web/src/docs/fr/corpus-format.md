@@ -129,4 +129,27 @@ Pour en ajouter une, ouvrez **Ajouter une phrase** : la phrase, sa traduction s
   « Avec des votes, des versions ou des commentaires » dans la liste pour ne voir que ces phrases.
 - Pour mettre dans les fichiers des phrases ajoutées ici, retirez-les d’abord de la page : sinon le corpus les a deux fois.
 
+### Des traductions depuis des fichiers
+
+Pour traduire tout un corpus d’un coup, ou compléter une langue, ouvrez **Ajouter des traductions depuis des fichiers** sur la même page et choisissez un
+fichier `.jsonl` par langue, qui porte son nom : `br.jsonl` pour le breton. Ses lignes sont celles décrites plus haut, et `from` peut être laissé de
+côté : le texte est alors tenu pour traduit de la langue du corpus. Les fichiers sont d’abord vérifiés, et la page dit ce qu’ils apportent avant votre accord.
+
+- **Une phrase que le fichier ne donne pas garde sa traduction.** Un fichier peut ne contenir que celles qui manquent.
+- **Ce que des personnes ont écrit reste.** Le texte du fichier s’ajoute au leur, et les [votes](/docs/votes) décident lequel est montré.
+- Les phrases ajoutées dans l’application peuvent être traduites aussi, par leur adresse. Les phrases elles-mêmes, dans la langue du corpus, ne se
+  changent pas ainsi.
+- Les langues ajoutées ici restent quand on ajoute de nouveau l’extension sans elles.
+
+### Supprimer un corpus
+
+[Enseigner](/teach) a **Supprimer** à côté de chacun de vos corpus et de vos cours publiés. La page dit d’abord ce qui part avec : les phrases et leurs
+traductions, ce que des personnes ont écrit, leurs votes et leurs commentaires, et le cours avec ses leçons. **On ne peut pas revenir en arrière.**
+
+- Une extension dont on supprime le seul corpus part avec lui. Si elle a aussi un cours, elle reste tant que vous ne supprimez pas le cours.
+- **Les niveaux et les points gagnés dans les exercices restent**, comme les données que chacun garde sur son propre compte. Ce qui a été écrit pour ce
+  corpus n’est plus compté.
+- Tant que les leçons d’un cours font pratiquer un corpus, on ne peut pas le supprimer seul.
+- Le même nom peut resservir. Le nouveau corpus commence sans ce que des personnes avaient écrit sur l’ancien.
+
 Les corpus qu’écrivent les leçons d’un cours n’y sont pas : leurs phrases se changent dans la leçon.

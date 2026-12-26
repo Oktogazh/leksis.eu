@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { cleanSegmentText, isContributionLanguage, normalizeLanguageTag, PAGE_MAX_LENGTH, SEGMENT_MAX_GRAPHEMES, segmentTextProblem, EDIT_VIEWS, type EditSentence, type EditSentencesResponse, type EditView, type OwnCorpus, type SentencePeople } from "@leksis/types";
 import { useSession } from "../auth/SessionProvider";
 import { CARD, Confirm, Field, FIELD, NotOpened, PRIMARY, QUIET, SECONDARY } from "../components/editor/parts";
+import { TranslationFiles } from "../components/editor/TranslationFiles";
 import { BackLink } from "../components/BackLink";
 import { Link } from "../components/Link";
 import { addSentence, fetchEditSentences, putSentenceBack, removeSentence } from "../lib/corpus-client";
@@ -66,6 +67,10 @@ export function AddSentencesPage({ corpus }: { corpus: string }) {
           <details className="mt-5">
             <summary className="cursor-pointer text-xl font-semibold text-content">{t("addSentences.add")}</summary>
             <SentenceForm corpus={found.corpus} onAdded={load} />
+          </details>
+          <details className="mt-3">
+            <summary className="cursor-pointer text-xl font-semibold text-content">{t("translationFiles.title")}</summary>
+            <TranslationFiles corpus={found.corpus} onWritten={load} />
           </details>
           <SentenceList
             found={found} view={view} failure={failure} onView={setView} onSearch={setSearch} onMore={() => load(found.sentences.length)}

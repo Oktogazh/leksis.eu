@@ -207,7 +207,7 @@ async function importBatches(db: Database, collection: string, docs: object[]): 
  * changes nothing. Only this corpus's sentences, and only those the files grade. Masks still at
  * the start follow, whatever an interrupted run left behind; a mask that was played keeps its rating.
  */
-async function syncDifficulties(db: Database, segments: SegmentDoc[]): Promise<{ changed: number; reseeded: number }> {
+export async function syncDifficulties(db: Database, segments: SegmentDoc[]): Promise<{ changed: number; reseeded: number }> {
   const graded = segments.filter((s) => s.difficulty !== undefined);
   if (!graded.length) return { changed: 0, reseeded: 0 };
   const want = Object.fromEntries(graded.map((s) => [s._key, s.difficulty!]));

@@ -9,7 +9,7 @@ import { Secp256k1Keypair } from "@atproto/crypto";
 import { createServiceJwt } from "@atproto/xrpc-server";
 import {
   ACCOUNT_METHODS, commentRecord, LEKSIS_COMMENT_COLLECTION, LEKSIS_SEGMENT_COLLECTION, LEKSIS_SERVICE_DID, LEKSIS_VOTE_COLLECTION, segmentRecord, voteKey, voteRecord,
-  type AccountMethod, type EditSentencesResponse, type AddSentenceResponse, type OwnCorporaResponse, type CommentsResponse, type ContributionsResponse, type CorpusLine, type CorpusManifest, type CorpusViewResponse, type CourseContent, type EditionDoc, type ImportCorpusResponse, type InterfaceResponse,
+  type AccountMethod, type EditSentencesResponse, type AddSentenceResponse, type DeleteCorpusResponse, type ImportTranslationsResponse, type OwnCorporaResponse, type CommentsResponse, type ContributionsResponse, type CorpusLine, type CorpusManifest, type CorpusViewResponse, type CourseContent, type EditionDoc, type ImportCorpusResponse, type InterfaceResponse,
   type JudgeResponse, type SentenceLanguagesResponse, type SentenceResponse, type SentencesResponse, type SentenceRef, type VoteSide, type WorkResponse, type WriteResponse, type WrittenResponse,
 } from "@leksis/types";
 import { aql, Database } from "arangojs";
@@ -864,6 +864,117 @@ test("contributions, from the firehose to the reader", { skip: !process.env.CONT
     await db.query(aql`UPDATE "brought" WITH { ownerDID: ${ANA} } IN plugins`);
     assert.equal((await send({ files: files(), check: false })).status, 409);
     for (const c of ["segments", "editions", "translations", "corpora", "plugins"]) await db.query(aql`FOR x IN ${db.collection(c)} FILTER x.origin.corpus == "brought" OR x.corpus == "brought" OR x._key == "brought" REMOVE x IN ${db.collection(c)}`);
+  });
+
+  await t.test("translations brought to a corpus from files, then the corpus deleted, and its plugin", async () => {
+    const jsonl = (l: object[]) => l.map((x) => JSON.stringify(x)).join("\n");
+    const ask = async <T>(method: AccountMethod, path: string, body: unknown, who: string | null = OWNER) => {
+      const r = await app.request(path, { method: "POST", headers: { "content-type": "application/json", ...(who && { authorization: await word(who, method) }) }, body: JSON.stringify(body) });
+      return { status: r.status, json: (await r.json()) as T };
+    };
+    const files = (f: Record<string, string>, check = false, who: string | null = OWNER, corpus = "more") => ask<ImportTranslationsResponse>(ACCOUNT_METHODS.importTranslations, `/corpora/${corpus}/files`, { files: f, check }, who);
+    const base = (): LoadedCorpus => ({
+      manifest: manifest("more", ["en", "fr", "cy"]),
+      lines: new Map([["en", lines(["A cat.", "A cow.", "A pig."])], ["fr", lines(["Un chat.", "Une vache."], "en")], ["cy", lines(["Cath."], "fr")]]),
+    });
+    await load(base());
+    const br = { "br.jsonl": jsonl([{ address: 1, text: "Ur c’hazh.", from: "en", state: "translated" }, { address: 2, text: "Ur vuoc’h.", state: "to-verify" }]) };
+
+    assert.deepEqual([(await files(br, true, null)).status, (await files(br, true, ANA)).status, (await files(br, true, OWNER, "none")).status, (await files(br, true, OWNER, "leksis-interface")).status, (await files({}, true)).status], [401, 403, 404, 403, 400]);
+    const one = { language: "br", new: true, added: 2, changed: 0, same: 0, contributed: 0, missing: 1 };
+    assert.deepEqual((await files(br, true)).json, { errors: [], languages: [one], written: false });
+    assert.equal((await ask(ACCOUNT_METHODS.importTranslations, "/corpora/more/files", { files: br })).status, 200);
+    assert.equal(await db.collection("editions").documentExists("more:br"), false, "nothing without check: false");
+    const wrong: [Record<string, string>, RegExp][] = [
+      [{ "breton file.jsonl": "" }, /name the file after its language/], [{ "en.jsonl": br["br.jsonl"] }, /the sentences themselves/], [{ "br.jsonl": "" }, /empty/], [{ "br.jsonl": "{" }, /not valid JSON/],
+      [{ "br.jsonl": jsonl([{ address: 9, text: "x" }]) }, /address/], [{ "br.jsonl": jsonl([{ address: 1, text: "x" }, { address: 1, text: "y" }]) }, /repeated/],
+      [{ "br.jsonl": jsonl([{ address: 3, text: "x", from: "fr" }]) }, /"from" fr has no text there/], [{ "br.jsonl": jsonl([{ address: 1, text: " x" }]) }, /whitespace/], [{ "br.jsonl": "null" }, /not a JSON object/],
+    ];
+    for (const [f, message] of wrong) {
+      const { status: code, json } = await files(f);
+      assert.equal(code, 200);
+      assert.deepEqual([json.written, message.test(json.errors[0] ?? "")], [false, true], `${message}: ${json.errors[0]}`);
+    }
+
+    // Written: a new language, counted, linked, played, and kept by an import that does not have it.
+    assert.deepEqual((await files(br)).json, { errors: [], languages: [one], written: true });
+    const counts = async () => (await edition("br", "more")).counts;
+    assert.deepEqual(await counts(), { translated: 1, toVerify: 1, toTranslate: 1 });
+    const cat = await sentence("br", 1, "&with=fr", "more");
+    assert.deepEqual([cat.text, cat.source?.text], ["Ur c’hazh.", "A cat."]);
+    assert.ok((await new LearningService(db).next(learner, "br", "en"))?.hint?.text);
+    const all = async () => canonical(await Promise.all(["editions", "segments", "translations"].map(async (c) =>
+      (await db.query(aql`FOR x IN ${db.collection(c)} FILTER x.corpus == "more" OR x.origin.corpus == "more" SORT x._key RETURN UNSET(x, "_rev", "_id", "updatedAt", "createdAt", "completion")`)).all())));
+    const before = await all();
+    await files(br);
+    assert.equal(await all(), before, "the same file again changes nothing");
+    await load(base());
+    assert.equal(await all(), before, "nor does the plugin again");
+
+    // Somebody wrote in it: their text stays, the file's goes beside it. A file with some sentences leaves the others alone.
+    await write(ANA, "br", "Kazh.", ref("more", 1, "en", "A cat."));
+    await vote(BOB, "br", "Kazh.", ref("more", 1, "en", "A cat."));
+    assert.equal((await sentence("br", 1, "", "more")).text, "Kazh.");
+    const next = { "br.jsonl": jsonl([{ address: 1, text: "Ur c’hazh bihan." }, { address: 3, text: "Ur pemoc’h." }]) };
+    assert.deepEqual((await files(next, true)).json.languages, [{ language: "br", new: false, added: 1, changed: 1, same: 0, contributed: 1, missing: 0 }]);
+    await files(next);
+    const written = await sentence("br", 1, "", "more");
+    assert.deepEqual([written.text, written.versions.some((v) => v.text === "Ur c’hazh bihan.")], ["Kazh.", true]);
+    assert.deepEqual([(await sentence("br", 2, "", "more")).text, (await sentence("br", 3, "", "more")).text], ["Ur vuoc’h.", "Ur pemoc’h."]);
+    // A text changed: what was translated from it is to verify again, until it comes back.
+    const welsh = async () => (await edition("cy", "more")).rows["1"]!.state;
+    assert.equal(await welsh(), "translated");
+    await files({ "fr.jsonl": jsonl([{ address: 1, text: "Le chat.", from: "en" }]) });
+    assert.deepEqual([(await sentence("fr", 1, "", "more")).text, await welsh()], ["Le chat.", "to-verify"]);
+    await files({ "fr.jsonl": jsonl([{ address: 1, text: "Un chat.", from: "en" }]) });
+    assert.deepEqual([(await sentence("fr", 1, "", "more")).text, await welsh()], ["Un chat.", "translated"]);
+    // Two at once, one made from the other.
+    await files({ "ga.jsonl": jsonl([{ address: 1, text: "Cat.", from: "gd" }]), "gd.jsonl": jsonl([{ address: 1, text: "Cat beag.", from: "en" }]) });
+    assert.equal((await edition("ga", "more")).rows["1"]!.from, "gd");
+
+    // ---- deleted
+    const drop = (path: string, check: boolean, who: string | null = OWNER) => ask<DeleteCorpusResponse & { error?: string }>(ACCOUNT_METHODS.deleteCorpus, `/corpora/${path}/delete`, { check }, who);
+    const uri = `at://${CAT}/${LEKSIS_COMMENT_COLLECTION}/gone`;
+    await send({ did: CAT, uri, record: commentRecord({ language: "br", about: ref("more", 1, "en", "A cat."), text: "Hm.", at: new Date(clock) }) });
+    assert.deepEqual([(await drop("more", false, null)).status, (await drop("more", false, ANA)).status, (await drop("plugins/p-more", false, ANA)).status, (await drop("none", false)).status, (await drop("plugins/none", false)).status, (await drop("leksis-interface", false)).status, (await drop("plugins/p-leksis-interface", false)).status],
+      [401, 403, 403, 404, 404, 403, 403]);
+    // A course that stays practises on it.
+    await db.query(aql`INSERT { _key: "p-inv", lessons: [{ key: "les" }] } INTO courses`);
+    await db.query(aql`INSERT { _key: "les", plugin: "p-inv", practice: { corpus: "more", addresses: [1] } } INTO lessons`);
+    assert.deepEqual([(await drop("more", true)).json.usedBy, (await drop("more", false)).status], [["inv"], 409]);
+    await db.query(aql`REMOVE "les" IN lessons`);
+    await db.query(aql`REMOVE "p-inv" IN courses`);
+
+    const [exercise] = (await (await db.query(aql`FOR s IN segments FILTER s.origin.corpus == "more" AND s.current == true LIMIT 1 INSERT { _key: CONCAT("s:", s._key) } INTO exercises OPTIONS { overwriteMode: "ignore" } RETURN CONCAT("s:", s._key)`)).all()) as string[];
+    const rest = async () => canonical(await Promise.all(["editions", "segments", "sentenceVersions", "contributions", "corpora", "plugins"].map(async (c) =>
+      (await db.query(aql`FOR x IN ${db.collection(c)} FILTER x.corpus != "more" AND x.origin.corpus != "more" AND x._key NOT IN ["more", "p-more"] AND x.record.renders.corpus != "more" AND x.refused == null SORT x._key RETURN x`)).all())));
+    const others = await rest();
+    const figures = { corpora: ["more"], plugin: "more", course: null, sentences: 3, languages: 6, written: 1, votes: 1, comments: 1, usedBy: [], shipped: false };
+    assert.deepEqual((await drop("more", true)).json, { ...figures, deleted: false });
+    assert.equal((await app.request("/corpora/more")).status, 200);
+    assert.deepEqual((await drop("more", false)).json, { ...figures, deleted: true });
+    assert.deepEqual([(await app.request("/corpora/more")).status, (await app.request("/corpora/plugins/p-more")).status, await db.collection("exercises").documentExists(exercise!)], [404, 404, false]);
+    for (const c of ["editions", "segments", "translations", "sentenceVersions", "contributions", "comments", "corpora", "plugins"])
+      assert.deepEqual(await (await db.query(aql`FOR x IN ${db.collection(c)} FILTER x.corpus == "more" OR x.origin.corpus == "more" OR x._key IN ["more", "p-more"] OR x.record.renders.corpus == "more" RETURN x._key`)).all(), [], c);
+    assert.equal(await rest(), others, "the other corpora are as they were");
+    assert.equal(await ingestContribution(db, { ...events.at(-2)!, at: (clock += step), cid: "again" }), "unknown-sentence", "a record heard again brings nothing back");
+
+    // The same name again: a new corpus, without what was written on the former one.
+    await load(base());
+    assert.deepEqual([(await sentence("fr", 1, "", "more")).text, (await edition("en", "more")).counts.translated, (await get<CorpusViewResponse>("/corpora/more?language=en")).corpus.languages], ["Un chat.", 3, ["cy", "en", "fr"]]);
+    // Two corpora in a plugin: one goes, the plugin stays; then the whole plugin, with its course.
+    const second = base();
+    await load({ ...second, manifest: { ...second.manifest, id: "more-2", plugin: second.manifest.plugin } });
+    assert.deepEqual([(await drop("more-2", true)).json.plugin, (await drop("more-2", false)).json.deleted], [null, true]);
+    assert.deepEqual(((await db.collection("plugins").document("p-more")) as { corpora: string[] }).corpora, ["more"]);
+    await db.query(aql`INSERT { _key: "p-more", lessons: [{ key: "l1" }] } INTO courses`);
+    await db.query(aql`INSERT { _key: "l1", plugin: "p-more", practice: { corpus: "more", addresses: [1] } } INTO lessons`);
+    await db.query(aql`INSERT { plugin: "p-more", revision: 1 } INTO courseRevisions`);
+    assert.equal((await drop("more", false)).status, 409, "its own course practises on it");
+    const whole = (await drop("plugins/p-more", false)).json;
+    assert.deepEqual([whole.course, whole.corpora, whole.plugin, whole.deleted], [{ lessons: 1, learners: 0 }, ["more"], "more", true]);
+    for (const c of ["courses", "lessons", "courseRevisions", "courseDrafts"]) assert.equal((await db.collection(c).count()).count, 0, c);
+    assert.equal(await rest(), others);
   });
 
   await t.test("sentences its owner adds, takes out and puts back in the app, all left alone by an import", async () => {

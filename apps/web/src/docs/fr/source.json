@@ -37,7 +37,9 @@
       "## `<tag>.jsonl`": "6f43c8cd6e",
       "## Validation": "b5387aac43",
       "## What the importer writes": "5fd23d5037",
-      "## Editing a corpus in the app": "8f9cc27de4"
+      "## Editing a corpus in the app": "4d95117434",
+      "### Translations from files": "70064caabf",
+      "### Deleting a corpus": "36a47c4255"
     },
     "courses": {
       "# Learning with a course": "98970a57f1",
@@ -162,7 +164,7 @@
     "plugins": {
       "# Making a plugin": "8577bea12f",
       "## Building a plugin": "f96bb3258f",
-      "## Loading a plugin": "0f8e3dc7d1",
+      "## Loading a plugin": "e708e940e1",
       "## Public and private plugins": "740305c57e",
       "## Selling a plugin (later)": "ed199a0bde"
     },

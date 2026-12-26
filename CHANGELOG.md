@@ -4,6 +4,18 @@ All notable changes to Leksis. Each section is one loop — a unit of work, not 
 unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
+*The section below is v0.56.0, released on 26 December 2026.*
+
+## Translations from a file, and deleting a corpus (v0.56.0)
+
+ADR-0046, amends ADR-0022 §11, ADR-0041 and ADR-0042.
+
+- **A whole language in one file.** The page of a corpus, in Teach, has "Add translations from files": one `.jsonl` for each language, named after it. The page says what a file
+  brings (new, changed, still missing) before anything is written. What people wrote stays beside it.
+- **A corpus can be deleted**, and a plugin with its course, from Teach. What goes with it is counted first; it cannot be undone. Levels and points stay, and the name can be used again.
+- A learner whose course was deleted no longer sees it in Learn.
+- `POST /corpora/:corpus/files`, `POST /corpora/:corpus/delete`, `POST /corpora/plugins/:plugin/delete`.
+
 *The section below is v0.55.0, released on 26 December 2026.*
 
 ## Playing one plugin (v0.55.0)

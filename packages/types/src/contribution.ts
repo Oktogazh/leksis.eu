@@ -653,3 +653,55 @@ export interface ImportCorpusResponse {
   replaces: boolean;
   written: boolean;
 }
+
+/** POST /corpora/:corpus/files: translations of a corpus that is there, by name: `br.jsonl` for Breton (ADR-0046). */
+export interface ImportTranslationsRequest {
+  files: Record<string, string>;
+  /** `true`: say what they hold and what is wrong, write nothing. */
+  check: boolean;
+}
+export interface ImportedLanguage {
+  language: string;
+  /** The corpus did not have it. */
+  new: boolean;
+  /** Sentences that had no translation. */
+  added: number;
+  /** Those whose text the file changes. */
+  changed: number;
+  same: number;
+  /** Among them, those people wrote or voted on: the file's text goes beside theirs. */
+  contributed: number;
+  /** Sentences of the corpus the file leaves without a translation. */
+  missing: number;
+}
+export interface ImportTranslationsResponse {
+  /** What is wrong, as in `ImportCorpusResponse`. */
+  errors: string[];
+  languages: ImportedLanguage[];
+  written: boolean;
+}
+
+/** POST /corpora/:corpus/delete, and POST /corpora/plugins/:plugin/delete (ADR-0046). */
+export interface DeleteCorpusRequest {
+  /** `true`: say what goes, delete nothing. */
+  check: boolean;
+}
+export interface DeleteCorpusResponse {
+  /** The titles of what goes. */
+  corpora: string[];
+  /** The plugin goes too: null when it stays, with its other corpora or its course. */
+  plugin: string | null;
+  /** Its published course, when it goes too. */
+  course: { lessons: number; learners: number } | null;
+  sentences: number;
+  languages: number;
+  /** Texts, votes and comments of people on these sentences. */
+  written: number;
+  votes: number;
+  comments: number;
+  /** Courses that stay and practise on these sentences: as long as there is one, nothing can be deleted. */
+  usedBy: string[];
+  /** It is one of those that come with Leksis: the next version brings it back. */
+  shipped: boolean;
+  deleted: boolean;
+}
