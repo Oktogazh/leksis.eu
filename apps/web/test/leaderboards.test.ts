@@ -232,9 +232,8 @@ for (const language of LANGUAGES) {
   });
 
   test(`${language}: the menu, the list, the period and a language more`, async () => {
-    await open("/progress", language);
-    await click(button(say(language, "nav.leaderboards")));
-    assert.equal(at(), "/leaderboards");
+    await open("/leaderboards", language);
+    assert.equal(main().querySelector("a[href='/progress']"), null, "not a page of Progress");
     assert.equal(doc().title, `${say(language, "nav.leaderboards")} · Leksis`);
     const select = main().querySelector("select")!;
     assert.deepEqual([...select.options].map((o) => o.textContent), LEADERBOARDS.map((l) => say(language, `boards.lists.${l}`)));
@@ -249,7 +248,7 @@ for (const language of LANGUAGES) {
     assert.equal(at(), "/leaderboards?l=ar&list=votes&period=all");
     await click(button(say(language, "boards.otherLanguage")));
     assert.ok(main().querySelector("input"), "the search of languages");
-    await click(main().querySelector("a[href='/progress']")!);
-    assert.equal(at(), "/progress");
+    await open("/progress", language);
+    assert.equal(main().querySelector("a[href^='/leaderboards']"), null, "nor Progress a way to them");
   });
 }

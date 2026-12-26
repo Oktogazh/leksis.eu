@@ -4,12 +4,11 @@ import { errorText } from "../lib/data-texts";
 import type { LearnerView } from "@leksis/types";
 import { DeleteData } from "../components/DeleteData";
 import { PracticeSection } from "../components/Practice";
-import { Link } from "../components/Link";
 import { RatingHistory } from "../components/RatingHistory";
 import { useLanguageName } from "../lib/language-names";
 import { fetchMe, localState, onLocalChange, playedLanguages, setHidden } from "../lib/learn-client";
 import { layoutRadar, LINE_HEIGHT, radarAngle } from "../lib/radar-layout";
-import { leaderboardsPath, navigateTo, progressPath } from "../lib/routes";
+import { navigateTo, progressPath } from "../lib/routes";
 import { useWidth } from "../lib/use-width";
 import { usePageTitle } from "../lib/page-title";
 
@@ -106,9 +105,6 @@ export function ProgressPage({ language: open }: { language: string | null }) {
   return (
     <main id="main-content" className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6">
       <h1 className="text-3xl font-semibold tracking-tight text-content">{t("progress.title")}</h1>
-      <p className="mt-1 text-sm">
-        <Link href={leaderboardsPath()} className="text-primary hover:underline">{t("nav.leaderboards")}</Link>
-      </p>
       <PracticeSection />
 
       <h2 className="mt-8 text-xl font-semibold tracking-tight text-content">{t("progress.levelsTitle")}</h2>

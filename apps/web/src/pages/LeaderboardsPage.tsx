@@ -5,7 +5,6 @@ import { useLoginPrompt } from "../auth/LoginPrompt";
 import { useSession } from "../auth/SessionProvider";
 import { Chip, PlusChip } from "../components/Chips";
 import { LanguageChooser } from "../components/LanguageChooser";
-import { Link } from "../components/Link";
 import { Segments } from "../components/Segments";
 import { SentenceAuthor } from "../components/SentenceAuthor";
 import { KNOWN_LANGUAGES } from "../lib/language-list";
@@ -14,7 +13,7 @@ import { fetchBoard, fetchOwnPlaces } from "../lib/leaderboards";
 import { localState, onLocalChange } from "../lib/learn-client";
 import { useOwnLanguages } from "../lib/own-languages";
 import { usePageTitle } from "../lib/page-title";
-import { ALL_LANGUAGES, leaderboardsPath, navigateTo, progressPath, type LeaderboardsSection } from "../lib/routes";
+import { ALL_LANGUAGES, leaderboardsPath, navigateTo, type LeaderboardsSection } from "../lib/routes";
 
 /** What was read, and for which question: an answer to another one is never shown. */
 type Read<T> = { of: string; is: T | "failed" };
@@ -84,17 +83,9 @@ export function LeaderboardsPage({ section }: { section: LeaderboardsSection }) 
   const place = places === "failed" || places === undefined ? undefined : (places?.places[list] ?? null);
 
   return (
-    <main id="main-content" className="mx-auto w-full max-w-2xl flex-1 px-4 py-3 sm:px-6 sm:py-6">
-      <div className="mb-4 flex items-center gap-2">
-        <Link href={progressPath()} className="flex h-10 w-10 shrink-0 items-center rounded-lg focus:outline-none focus-visible:ring-2">
-          <span aria-hidden className="text-2xl leading-none text-primary rtl:-scale-x-100">‹</span>
-          <span className="sr-only">{t("nav.progress")}</span>
-        </Link>
-        <h1 className="min-w-0 flex-1 break-words text-center text-lg font-semibold text-content">{t("nav.leaderboards")}</h1>
-        {/* As wide as the way back, so that the title is in the middle. */}
-        <span aria-hidden className="w-10 shrink" />
-      </div>
-
+    <main id="main-content" className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6">
+      <h1 className="mb-4 text-3xl font-semibold tracking-tight text-content">{t("nav.leaderboards")}</h1>
+      <div className="max-w-2xl">
       <ul aria-label={t("translating.languages")} className="mb-3 flex flex-wrap items-center gap-2">
         {[...new Set([...before, ...own, ...(language ? [language] : [])])].map((l) => (
           <li key={l} className="min-w-0 max-w-full">
@@ -160,6 +151,7 @@ export function LeaderboardsPage({ section }: { section: LeaderboardsSection }) 
         )}
       </section>
       {places === "failed" && shown !== "failed" && <Failed text={t("boards.ownFailed")} again={again} />}
+      </div>
     </main>
   );
 }
