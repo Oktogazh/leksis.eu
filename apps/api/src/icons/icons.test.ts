@@ -17,8 +17,8 @@ function pixels(png: Buffer): { size: number; at: (x: number, y: number) => numb
   return { size, at: (x, y) => [...raw.subarray(y * line + 1 + x * 4, y * line + 5 + x * 4)] };
 }
 
-test("the logo has a gradient, white letters, and nothing in its round corners", () => {
-  const { size, at } = pixels(logoPng(200));
+test("the logo has a gradient, white letters, and nothing in its round corners", async () => {
+  const { size, at } = pixels(await logoPng(200));
   assert.equal(size, 200);
   assert.equal(at(2, 2)[3], 0, "round, top left");
   assert.equal(at(197, 197)[3], 0, "round, bottom right");
@@ -28,18 +28,18 @@ test("the logo has a gradient, white letters, and nothing in its round corners",
   assert.ok(top[2]! > bottom[2]! + 40 && top[1]! > bottom[1]! + 40, `${top} then ${bottom}`);
 });
 
-test("on a home screen the logo stands on white", () => {
-  const { at } = pixels(logoPng(180, 195, 0.61));
+test("on a home screen the logo stands on white", async () => {
+  const { at } = pixels(await logoPng(180, 195, 0.61));
   assert.deepEqual(at(0, 0), [255, 255, 255, 255]);
   const [r, g, b] = at(110, 50);
   assert.ok(g! > r! + 60 && b! > r! + 40, `lagoon: ${[r, g, b]}`);
 });
 
-test("the files of apps/web/public are these, in blue", () => {
+test("the files of apps/web/public are these, in blue", async () => {
   const files = { "192.png": "icon-192", "512.png": "icon-512", "maskable-512.png": "icon-maskable-512", "apple-180.png": "apple-touch-icon" };
   for (const [name, { size, ground }] of Object.entries(LOGO_FILES)) {
     const file = readFileSync(new URL(`../../../web/public/icons/${files[name as keyof typeof files]}.png`, import.meta.url));
-    const [is, should] = [pixels(file), pixels(logoPng(size, undefined, ground))];
+    const [is, should] = [pixels(file), pixels(await logoPng(size, undefined, ground))];
     for (const [x, y] of [[0.5, 0.3], [0.35, 0.5], [0.02, 0.02], [0.6, 0.75]] as const) assert.deepEqual(is.at(Math.floor(size * x), Math.floor(size * y)), should.at(Math.floor(size * x), Math.floor(size * y)), name);
   }
 });
@@ -56,4 +56,13 @@ test("only the colours and the files that exist are drawn", async () => {
   assert.equal(start_url, "/");
   for (const { src } of icons) assert.ok(Object.hasOwn(LOGO_FILES, src), src);
   for (const path of [`/${MAIN_HUES[0] - 1}/192.png`, `/${MAIN_HUES[1] + 1}/192.png`, "/195.5/192.png", "/x/192.png", "/195/toString", "/195/193.png"]) assert.equal((await get(path)).status, 404, path);
+});
+
+test("another colour takes little of the time of the thread that answers everybody", async () => {
+  await logoPng(512, 200);
+  const started = performance.now();
+  const png = logoPng(512, 201);
+  const held = performance.now() - started;
+  await png;
+  assert.ok(held < 100, `${held.toFixed(0)} ms`);
 });

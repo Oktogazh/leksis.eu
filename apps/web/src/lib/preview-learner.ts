@@ -63,7 +63,7 @@ export function previewLearner(agent: Agent, course: CourseView, revision?: numb
       await settled();
       const l = await asAccount<LessonView>(agent, M.editorPreviewLesson, "GET", address(plugin, `/lessons/${encodeURIComponent(lesson)}`, revision));
       const language = l.course.textLanguages[0]!;
-      return { lesson: { ...named(l, language), previous: l.previous && named(l.previous, language), next: l.next && named(l.next, language) }, asOwner: false };
+      return { lesson: { ...named(l, language), previous: l.previous && named(l.previous, language), next: l.next && named(l.next, language) }, toAll: true, asOwner: false };
     },
     courseState: () => place,
     setCourseAdded: async (_plugin, added) => {

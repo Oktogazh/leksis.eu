@@ -6,10 +6,11 @@ import { appManifest, isMainHue, LOGO_FILES } from "@leksis/types";
 import { logoPng } from "./png";
 
 const KEPT = 200;
-const drawn = new Map<string, Uint8Array<ArrayBuffer>>();
+/** Asked for twice at once, one is drawn once. */
+const drawn = new Map<string, Promise<Uint8Array<ArrayBuffer>>>();
 
 export const iconRoutes = new Hono();
-iconRoutes.get("/:main/:file", (c) => {
+iconRoutes.get("/:main/:file", async (c) => {
   const [main, file] = [Number(c.req.param("main")), c.req.param("file")];
   const wanted = Object.hasOwn(LOGO_FILES, file) ? LOGO_FILES[file] : undefined;
   if (!isMainHue(main) || (!wanted && file !== "manifest.json")) return c.json({ error: "not found" }, 404);
@@ -18,9 +19,9 @@ iconRoutes.get("/:main/:file", (c) => {
   const key = `${main}/${file}`;
   let png = drawn.get(key);
   if (!png) {
-    png = new Uint8Array(logoPng(wanted.size, main, wanted.ground));
+    png = logoPng(wanted.size, main, wanted.ground).then((bytes) => new Uint8Array(bytes));
     if (drawn.size >= KEPT) drawn.delete(drawn.keys().next().value!);
     drawn.set(key, png);
   }
-  return c.body(png, 200, { "Content-Type": "image/png" });
+  return c.body(await png, 200, { "Content-Type": "image/png" });
 });

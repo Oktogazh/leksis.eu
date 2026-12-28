@@ -11,6 +11,8 @@
  * Shadows stay short: none reaches further than the empty space around what casts it, so the next block, the edge of a
  * row that scrolls or the edge of the screen never cuts one. The row of languages has 4 pixels on a phone.
  *
+ * The ring of the keyboard focus is a shadow as well (Tailwind's `ring`): what can have the focus writes it before its own.
+ *
  * The frame of the masked word has two round corners and two nearly sharp ones, and so has what is chosen.
  */
 
@@ -53,16 +55,20 @@ html[data-look="daylight"] {
   & .look-switch { isolation: isolate; border-radius: 17px 6px; background: var(--track); border-color: var(--track-edge); }
   & .look-switch > span { position: relative; }
   & .look-switch a { border-radius: 14px 4px; transition: color 0.2s; }
-  & .look-switch a[aria-current] { background: none; color: var(--thumb-ink); }
-  & .look-switch > span:has(> a[aria-current])::before {
-    content: ""; position: absolute; z-index: -1; inset: 0; border-radius: 14px 4px; background: var(--thumb); box-shadow: var(--thumb-shadow); pointer-events: none;
+  & .look-switch a[aria-current] { background: var(--thumb); color: var(--thumb-ink); }
+  /* A browser without :has() keeps the shape on the link, and it does not glide. */
+  @supports selector(:has(a)) {
+    & .look-switch a[aria-current] { background: none; }
+    & .look-switch > span:has(> a[aria-current])::before {
+      content: ""; position: absolute; z-index: -1; inset: 0; border-radius: 14px 4px; background: var(--thumb); box-shadow: var(--thumb-shadow); pointer-events: none;
+    }
   }
 
   & :is(.w-56.border-r, dialog) [aria-current="page"] { background: var(--row); color: var(--row-ink); border-radius: 14px 4px; }
 
   /* The languages. */
   & :is(button.rounded-full.border:is([aria-pressed], [aria-expanded]), .look-pill) { background: var(--pill); border-color: var(--pill-edge); }
-  & :is(button.rounded-full.border[aria-pressed="true"], .look-pill[aria-current]) { background: var(--on); border-color: var(--on-edge); border-radius: 14px 4px; color: var(--on-ink); box-shadow: var(--on-shadow); }
+  & :is(button.rounded-full.border[aria-pressed="true"], .look-pill[aria-current]) { background: var(--on); border-color: var(--on-edge); border-radius: 14px 4px; color: var(--on-ink); box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--on-shadow); }
 
   /* The exercise, then the other blocks. */
   & main section.rounded-2xl { background: var(--card); border-color: var(--card-edge); box-shadow: var(--card-shadow); }
@@ -70,8 +76,8 @@ html[data-look="daylight"] {
   & main section.rounded-2xl[class*="bg-primary/10"] .text-content-muted { color: var(--word-ink); }
 
   /* What is pressed: the one that goes on, and the others. */
-  & :is(button, a).bg-primary:not([aria-current]), & button[class*="!bg-primary"] { background: var(--go) !important; border-color: var(--go-edge); color: var(--go-ink) !important; box-shadow: var(--go-shadow); }
-  & :is(main, [role="dialog"]) :is(button, a).border.bg-surface:not(.rounded-full, .look-choice, .mix-choice) { background: var(--plain); border-color: var(--plain-edge); box-shadow: var(--plain-shadow); }
+  & :is(button, a).bg-primary:not([aria-current]), & button[class*="!bg-primary"] { background: var(--go) !important; border-color: var(--go-edge); color: var(--go-ink) !important; box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--go-shadow); }
+  & :is(main, [role="dialog"]) :is(button, a).border.bg-surface:not(.rounded-full, .look-choice, .mix-choice) { background: var(--plain); border-color: var(--plain-edge); box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--plain-shadow); }
   & :is(button, a).bg-primary:hover { filter: brightness(1.06); }
   & main :is(button, a):is(.bg-primary, .border.bg-surface):active { transform: translateY(1px); filter: brightness(0.96); }
   & [role="group"].divide-x { background: var(--plain); border-color: var(--plain-edge); }
@@ -93,7 +99,7 @@ html[data-look="daylight"] {
 [data-theme="dark"] [data-look="classic"] { --on: rgb(74 158 255 / 0.1); --on-edge: rgb(74 158 255); --word: rgb(74 158 255 / 0.1); --word-ring: rgb(74 158 255 / 0.4); --word-ink: #7ab7ff; }
 
 .look-choice, .mix-choice { border-color: rgb(var(--color-border)); background: rgb(var(--color-surface)); }
-:is(.look-choice, .mix-choice)[aria-pressed="true"] { border-color: rgb(var(--color-primary)); box-shadow: 0 0 0 1px rgb(var(--color-primary)); }
+:is(.look-choice, .mix-choice)[aria-pressed="true"] { border-color: rgb(var(--color-primary)); box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), 0 0 0 1px rgb(var(--color-primary)); }
 .mini { display: block; padding: 12px; background: var(--page); }
 /* A pill with no room left drops under the edge, whole. */
 .mini-pills { display: flex; flex-wrap: wrap; gap: 5px; height: 23px; margin: -1px -1px 5px; padding: 1px; overflow: hidden; font-size: 11px; line-height: 18px; }

@@ -17,14 +17,14 @@ export function TranslateSettings({ onClose }: { onClose: () => void }) {
   return (
     <Dialog title={t("translating.settings")} onClose={onClose} side>
       <div className="mt-5">
-        <TranslateChoices />
+        <TranslateChoices heading="text-base font-semibold" />
       </div>
     </Dialog>
   );
 }
 
-/** The same choices are on the page of the settings. What is chosen holds at once, and is remembered. */
-export function TranslateChoices() {
+/** The same choices are on the page of the settings, under smaller headings. What is chosen holds at once, and is remembered. */
+export function TranslateChoices({ heading: size = "text-sm font-medium" }: { heading?: string }) {
   const { t } = useTranslation();
   const name = useLanguageName();
   const { difficulty, order } = useSyncExternalStore(onTranslationsChange, settings);
@@ -35,7 +35,7 @@ export function TranslateChoices() {
     setAdding(false);
     plus.current?.focus({ preventScroll: true });
   }, []);
-  const heading = "mb-2 text-sm font-medium text-content";
+  const heading = `mb-2 text-content ${size}`;
   return (
     <div className="space-y-6">
       <div>

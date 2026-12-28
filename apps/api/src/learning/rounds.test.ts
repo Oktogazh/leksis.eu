@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  ACCOUNT_METHODS, checkGap, chooseGap, gapStart, inRange, isRejected, LEARNER_SESSION_HEADER, learnerTarget, LEARNING_SETTINGS as S, sentenceTarget,
+  ACCOUNT_METHODS, checkGap, chooseGap, gapStart, inRange, isRejected, LEARNER_SESSION_HEADER, learnerTarget, LEARNING_SETTINGS as S, roundTarget, sentenceTarget,
   CONTEST_REASONS, type AttemptDoc, type AttemptResponse, type ContestResponse, type CorpusLine, type LevelRange, type RatingHistoryResponse, type LearnerView, type ExerciseDoc, type LearnerSessionResponse, type NextItemResponse,
 } from "@leksis/types";
 import { aql, Database } from "arangojs";
@@ -152,9 +152,29 @@ test("rounds through the routes, on a small and a large corpus", { skip: !proces
     assert.ok((await drawn("fr-tg", 300)).length === 25, "too few sentences for them: the others are there too");
   });
 
+  await t.test("the first word of the welcome: the same for everybody, never of a sentence taken out of play, and nothing written", async () => {
+    const first = async (language: string) => {
+      const res = await learnRoutes(db, { unlimited: true }).request(`/welcome?language=${language}`);
+      return res.ok ? ((await res.json()) as NextItemResponse) : res.status;
+    };
+    const count = async () => (await (await db.query(aql`RETURN [LENGTH(learners), LENGTH(exercises), LENGTH(attempts)]`)).next()) as number[];
+    const before = await count();
+    const [one, again] = [await first("fr-sn"), await first("fr-sn")];
+    assert.ok(typeof one !== "number");
+    assert.deepEqual([one.item.origin, one.gap.stored], [{ corpus: "easy", address: 1 }, false], "of the corpus that begins at level 0");
+    assert.deepEqual(again, one);
+    assert.equal(await first("fr-tg"), 404, "no such corpus in this language");
+    assert.deepEqual(await count(), before);
+    const key = `s:${one.item.key}`;
+    await db.query(aql`UPSERT { _key: ${key} } INSERT { _key: ${key}, language: "fr-sn", masks: [], excluded: true } UPDATE { excluded: true } IN exercises`);
+    const next = await first("fr-sn");
+    assert.ok(typeof next !== "number");
+    assert.equal(next.item.origin!.address, 2);
+  });
+
   await t.test("a sentence without a gap, rated by its voters near the target, comes first, and its gap starts around that rating", async () => {
     const language = "fr-be";
-    const target = learnerTarget(300);
+    const target = roundTarget(300, 0);
     const suits = Math.round(sentenceTarget(target));
     const voters = { 7: suits + 85, 8: suits + 40, 9: suits + 95 };
     for (const [address, difficulty] of Object.entries(voters))

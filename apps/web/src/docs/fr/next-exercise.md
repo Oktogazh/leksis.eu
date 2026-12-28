@@ -10,8 +10,8 @@ Chaque exercice vise votre **cible**, une difficulté inférieure à votre nivea
 r_\text{cible} = r - {{LEARNING_SETTINGS.targetOffset}}
 ```
 
-Votre tout premier exercice dans une langue vise {{LEARNING_SETTINGS.firstEasier}} points plus bas encore, et cache une lettre, la dernière d’un mot court. Les
-suivants sont facilités aussi, de moins en moins : après {{LEARNING_SETTINGS.firstRounds}} exercices, tout se passe comme ci-dessous.
+Votre tout premier exercice dans une langue vise {{LEARNING_SETTINGS.firstEasier}} points plus bas encore. S’il lui faut un
+nouveau trou, celui-ci cache une lettre, la dernière d’un mot court. Les suivants sont facilités aussi, de moins en moins : après {{LEARNING_SETTINGS.firstRounds}} exercices, tout se passe comme ci-dessous.
 
 Votre **zone** contient tous les trous dont la difficulté $r_\text{trou}$ est à {{LEARNING_SETTINGS.nearMask}} points d’elle au
 plus :

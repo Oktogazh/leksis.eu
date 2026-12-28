@@ -375,6 +375,7 @@ export class LearningService {
     const cursor = await this.db.query(aql`
       FOR s IN segments
         FILTER s.language == ${language} AND s.current == true AND s.origin.corpus IN ${corpora}
+        FILTER DOCUMENT("exercises", CONCAT("s:", s._key)).excluded != true
         SORT s.origin.address, s.origin.corpus LIMIT 1 RETURN s._key`);
     const key = (await cursor.next()) as string | undefined;
     if (!key) return null;

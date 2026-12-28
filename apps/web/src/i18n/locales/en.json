@@ -2364,6 +2364,7 @@
     "interface": "Interface",
     "language": "Language of the app",
     "exercises": "Exercises",
+    "automatic": "Automatic",
     "keyboard": "On-screen keyboard",
     "shown": "Shown",
     "hidden": "Hidden",

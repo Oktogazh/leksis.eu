@@ -55,6 +55,8 @@ let versions = VERSIONS;
 /** The page of a lesson that is closed for whoever asks. */
 let withCourse = false;
 let closedWhy: "account" | "add" | null = null;
+/** The account that asks is the owner of the plugin: nothing is closed to it. */
+let asksAsOwner = false;
 let restored: { status: number; body: unknown } = { status: 200, body: { changed: true } };
 /** A course started in the app and never published. */
 const DRAFT = { ...VIEW, plugin: "p2", pluginTitle: "Cours neuf", published: null, fields: { ...FIELDS, title: { fr: "Cours neuf" }, lessons: [] }, lessons: [], tag: "n1" };
@@ -82,6 +84,7 @@ function answer(path: string): unknown {
   if (path === `/editor/${PLUGIN}/sentences`) return { language: "br", corpora: [] };
   if (path === `/courses/${PLUGIN}`) return COURSE;
   if (path === `/courses/${PLUGIN}/lessons/1`) return lessonView(0);
+  if (path === `/courses/${PLUGIN}/lessons/2`) return { ...lessonView(1), sentences: 2 };
   if (path === `/corpora/plugins/${PLUGIN}`) return { key: PLUGIN, title: "Cours brouillon", summary: "", ownerDID: "did:plc:x", visibility: "public", price: null, course: withCourse ? { teaches: "br", lessons: 2, textLanguages: ["fr"], title: null } : null, corpora: [] };
   if (path === "/corpora/c") {
     return {
@@ -129,7 +132,7 @@ before(async () => {
     if (refused && path.startsWith("/editor/")) return new Response(JSON.stringify({ error: refused.error }), { status: refused.status });
     if (path === `/editor/${PLUGIN}/restore`) return new Response(JSON.stringify(restored.body), { status: restored.status });
     if (path === "/editor" && init?.method === "POST") return new Response(JSON.stringify(started.body), { status: started.status });
-    if (closedWhy && path === `/courses/${PLUGIN}/lessons/2`) {
+    if (closedWhy && path === `/courses/${PLUGIN}/lessons/2` && !(asksAsOwner && new Headers(init?.headers).has("authorization"))) {
       const { text: _t, media: _m, practice: _p, ...lesson } = lessonView(1);
       void [_t, _m, _p];
       return new Response(JSON.stringify({ error: "closed", why: closedWhy, lesson: { ...lesson, title: { fr: "Leçon fermée" }, duration: 120 } }), { status: 403 });
@@ -165,6 +168,7 @@ beforeEach(() => {
   asked = [];
   refused = null;
   closedWhy = null;
+  asksAsOwner = false;
   versions = VERSIONS;
   recorded = null;
   own = { mayStart: true, unpublished: [], published: [] };
@@ -501,6 +505,20 @@ for (const language of ["en", "fr"] as const) {
       delete course.freeLessons;
       withCourse = false;
     }
+  });
+
+  test(`${language}: "I have finished" leads to the sentences of the course, or to the language where they would be refused`, async () => {
+    const finish = async () => {
+      await page.act(async () => [...doc().querySelectorAll<HTMLButtonElement>("main button")].find((b) => b.textContent === say(language, "lesson.finish"))!.click());
+      const reached = dom.window.location.pathname + dom.window.location.search;
+      dom.window.localStorage.removeItem("leksis.lessons.v1:did:plc:owner");
+      return reached;
+    };
+    await open(`/plugins/${PLUGIN}/lesson/1`, language);
+    assert.equal(await finish(), `/?study=br&course=${PLUGIN}`, "open to everybody, the course not added");
+    [closedWhy, asksAsOwner] = ["add", true];
+    await open(`/plugins/${PLUGIN}/lesson/2`, language);
+    assert.equal(await finish(), "/?study=br", "open to its owner alone");
   });
 
   test(`${language}: only for the owner`, async () => {

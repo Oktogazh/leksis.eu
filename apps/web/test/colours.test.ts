@@ -29,6 +29,13 @@ test("a colour keeps its luminance in every hue", () => {
   }
 });
 
+test("a shadow never takes the place of the ring of the keyboard focus", () => {
+  // Both are a `box-shadow`, and the rules of the look win over Tailwind's.
+  const rules = [...css.matchAll(/([^{};]+)\{([^{}]*box-shadow:[^{}]*)\}/g)].filter(([, selector]) => /button|, a\)|aria-pressed|aria-current\]\)/.test(selector!) && !/::|\.mini/.test(selector!));
+  assert.equal(rules.length, 4, rules.map((r) => r[1]!.trim()).join("\n"));
+  for (const [, selector, body] of rules) assert.match(body!, /box-shadow: var\(--tw-ring-offset-shadow, [^)]+\), var\(--tw-ring-shadow, [^)]+\), /, selector);
+});
+
 test("texts are readable on their grounds", () => {
   for (const [name, v] of [["light", light!], ["dark", { ...light!, ...dark! }]] as const) {
     for (const [ink, ground] of [["--go-ink", "--go"], ["--thumb-ink", "--go"], ["--row-ink", "--row"], ["--on-ink", "--on"], ["--word-ink", "--word"], ["--blue-text", "--card"]] as const) {

@@ -77,18 +77,21 @@ function useSection(): Section {
   return section;
 }
 
-/** Play, or the welcome for somebody who has never played. */
-function Home() {
+/**
+ * Play, or the welcome for somebody who has never played. `linked`: the language of a link, `/#cy`. It is the same page:
+ * what was begun or chosen there stays when the address no longer names a language.
+ */
+function Home({ linked }: { linked: string | null }) {
   const { state, end } = useWelcome();
-  const asked = new URLSearchParams(window.location.search).get("study") !== null;
+  const asked = linked !== null || new URLSearchParams(window.location.search).get("study") !== null;
   if (state === "unknown" && !asked) return <main id="main-content" className="flex-1" />;
-  return state === "yes" && !asked ? <WelcomePage onEnd={end} /> : <PlayPage key="/" course={null} />;
+  return state === "yes" && !asked ? <WelcomePage onEnd={end} /> : <PlayPage key="/" course={null} linked={linked} />;
 }
 
 function SectionPage({ section }: { section: Section }) {
   switch (section.kind) {
     case "play":
-      if (section.course === null && section.plugin === null && section.language === null) return <Home />;
+      if (section.course === null && section.plugin === null) return <Home linked={section.language} />;
       return <PlayPage key={section.course ?? `/${section.plugin ?? ""}`} course={section.course} plugin={section.plugin} linked={section.language} />;
     case "learn":
       return <LearnPage course={section.course} language={section.language} />;

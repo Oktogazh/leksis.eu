@@ -2362,3 +2362,4 @@
 {"address":2569,"text":"It is free. You make it on Bluesky, whose accounts open Leksis too, then you come back here logged in.","state":"to-verify","label":"auth.createNote"}
 {"address":2570,"text":"Bluesky could not be reached. Try again in a moment.","state":"to-verify","label":"auth.errors.createFailed"}
 {"address":2571,"text":"Courses in the languages you practise:","state":"to-verify","label":"course.suggested"}
+{"address":2572,"text":"Automatic","state":"to-verify","label":"settings.automatic"}

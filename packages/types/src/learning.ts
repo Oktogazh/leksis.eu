@@ -277,7 +277,7 @@ export const LEARNING_SETTINGS = {
    */
   targetOffset: 300,
   /**
-   * The very first round in a language aims this much lower still, with the easiest gap of its sentence, and the next ones less and
+   * The very first round in a language aims this much lower still, with the easiest gap of its sentence if it makes one, and the next ones less and
    * less, until this many were played (ADR-0052).
    */
   firstEasier: 100,

@@ -79,7 +79,9 @@ function Exercises() {
   const { hint, keyboard } = useSyncExternalStore(onLocalChange, localState);
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
-  const choose = (language: string) => {
+  // Nothing chosen: the languages of `hintLanguages`, by themselves.
+  const shown = hint === null ? t("settings.automatic") : hint ? name(hint) : t("learn.noHintLanguage");
+  const choose = (language: string | null) => {
     setPreference({ hint: language });
     setOpen(false);
     button.current?.focus({ preventScroll: true });
@@ -87,16 +89,18 @@ function Exercises() {
   return (
     <>
       <SettingsRow name={t("learn.hintIn")}>
-        <button ref={button} type="button" aria-label={`${t("learn.hintIn")}: ${hint ? name(hint) : t("learn.noHintLanguage")}`} aria-expanded={open} onClick={() => setOpen(!open)} className="flex w-full items-center rounded-xl border bg-surface px-3 py-2.5 text-start text-sm text-content hover:border-primary focus:outline-none focus:ring-2">
-          {hint ? name(hint) : t("learn.noHintLanguage")}
+        <button ref={button} type="button" aria-label={`${t("learn.hintIn")}: ${shown}`} aria-expanded={open} onClick={() => setOpen(!open)} className="flex w-full items-center rounded-xl border bg-surface px-3 py-2.5 text-start text-sm text-content hover:border-primary focus:outline-none focus:ring-2">
+          {shown}
           <span aria-hidden className="ms-auto text-xs text-content-subtle">▾</span>
         </button>
       </SettingsRow>
       {open && (
         <LanguageChooser tags={[...(hint ? [hint] : []), ...[...KNOWN_LANGUAGES.keys()].filter((l) => l !== hint)]} button={button} onSelect={choose} onClose={() => setOpen(false)}>
-          <button type="button" aria-pressed={hint === ""} onClick={() => choose("")} className="w-full rounded-lg border px-3 py-2 text-start text-sm text-content hover:border-primary hover:bg-surface-muted">
-            {t("learn.noHintLanguage")}
-          </button>
+          {([[null, t("settings.automatic")], ["", t("learn.noHintLanguage")]] as const).map(([value, text]) => (
+            <button key={text} type="button" aria-pressed={hint === value} onClick={() => choose(value)} className="w-full rounded-lg border px-3 py-2 text-start text-sm text-content hover:border-primary hover:bg-surface-muted">
+              {text}
+            </button>
+          ))}
         </LanguageChooser>
       )}
       {window.matchMedia("(pointer: fine)").matches && (

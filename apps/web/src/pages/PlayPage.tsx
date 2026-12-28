@@ -211,7 +211,11 @@ export function PlayPage({ course, plugin = null, linked = null, welcome }: { co
       setStudy(language);
       // The address says what is played: it is the one an exercise left is found again at.
       if (plugin) window.history.replaceState(null, "", playPluginPath(language, plugin));
-      if (linked && language !== linked) leaveLinkedLanguage();
+      if (linked && language !== linked) {
+        // Known before the address changes: somebody who has never played would be shown the welcome in its place.
+        setPreference({ study: language });
+        leaveLinkedLanguage();
+      }
       return;
     }
     setPreference({ study: language });

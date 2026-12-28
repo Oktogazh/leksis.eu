@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
-import { daysToNextLesson, listenedInFull, mergePlayed, parseTimecode, type ClosedLesson, type LessonSummary, type LessonView, type PlayedRange } from "@leksis/types";
+import { daysToNextLesson, listenedInFull, mergePlayed, parseTimecode, type ClosedLesson, type LessonSummary, type PlayedRange } from "@leksis/types";
 import { useLoginPrompt } from "../auth/LoginPrompt";
 import { useSession } from "../auth/SessionProvider";
 import { BackLink } from "../components/BackLink";
 import { AddCourseButton } from "../components/CourseSection";
 import { LessonPlayer, type LessonPlayerHandle } from "../components/LessonPlayer";
 import { LessonText, timecodesOf, useCourseText } from "../components/LessonText";
-import { closedLesson, courseMinutes, courseTitle, pickLanguage, pickText } from "../lib/course-client";
+import { closedLesson, courseMinutes, courseTitle, pickLanguage, pickText, type FoundLesson } from "../lib/course-client";
 import { Link } from "../components/Link";
 import { ShareButton } from "../components/ShareButton";
 import { errorText } from "../lib/data-texts";
@@ -36,7 +36,7 @@ export function LessonPage({ plugin, lessonId }: { plugin: string; lessonId: str
   const { courseState, fetchLesson, localState, onLocalChange, paths } = useLearner();
   const { me } = useSyncExternalStore(onLocalChange, localState);
   const { added } = courseState(plugin, me);
-  const [found, setFound] = useState<{ lesson: LessonView; asOwner: boolean } | null>(null);
+  const [found, setFound] = useState<FoundLesson | null>(null);
   const [error, setError] = useState<Error | null>(null);
   const [attempt, setAttempt] = useState(0);
 
@@ -63,7 +63,7 @@ export function LessonPage({ plugin, lessonId }: { plugin: string; lessonId: str
   return (
     <main id="main-content" className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 sm:px-6">
       {found ? (
-        <Lesson lesson={found.lesson} asOwner={found.asOwner} />
+        <Lesson {...found} />
       ) : closed ? (
         <Closed closed={closed} added={added} onRetry={() => setAttempt((n) => n + 1)} />
       ) : (
@@ -139,8 +139,7 @@ function Closed({ closed: { lesson, why }, added, onRetry }: { closed: ClosedLes
   );
 }
 
-/** `asOwner`: a private plugin, read by its owner; its course cannot be added. */
-function Lesson({ lesson, asOwner }: { lesson: LessonView; asOwner: boolean }) {
+function Lesson({ lesson, toAll, asOwner }: FoundLesson) {
   const { t, i18n } = useTranslation();
   const { courseState, lessonProgress, localState, noteLesson, onLocalChange, paths, preview, progressChanged, recordLesson, syncLessons } = useLearner();
   const { course, media } = lesson;
@@ -249,8 +248,8 @@ function Lesson({ lesson, asOwner }: { lesson: LessonView; asOwner: boolean }) {
   }, []);
 
   // A finished lesson leads to Play: its sentences and those of the lessons before it, or the language
-  // at large when the lesson has none. The course need not be added: this lesson is open to everybody then.
-  const play = paths.playPath(course.teaches, (added || !asOwner) && (lesson.sentences ?? lesson.practice?.addresses.length) ? plugin : null);
+  // at large when the lesson has none. Without the course added, only the lessons open to everybody are practised (ADR-0052).
+  const play = paths.playPath(course.teaches, (added || toAll) && (lesson.sentences ?? lesson.practice?.addresses.length) ? plugin : null);
   const finish = () => {
     recordLesson(plugin, lesson.id, { finished: true }, length.current);
     send();

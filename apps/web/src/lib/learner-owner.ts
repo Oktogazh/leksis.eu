@@ -18,6 +18,14 @@ try {
 }
 
 export const learnerOwner = (): string | null => owner;
+/** Somebody has logged in on this browser: what stays under their name says so. */
+export function accountWasHere(): boolean {
+  try {
+    return Object.keys(localStorage).some((key) => KEPT.some((base) => key.startsWith(`${base}:`)));
+  } catch {
+    return false;
+  }
+}
 /** Where one of `KEPT` is stored for the learner of this browser. */
 export const learnerKey = (base: (typeof KEPT)[number]): string => (owner ? `${base}:${owner}` : base);
 

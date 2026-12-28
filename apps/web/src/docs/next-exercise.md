@@ -10,8 +10,8 @@ Every round aims at your **target**, a difficulty under your rating $r$:
 r_\text{target} = r - {{LEARNING_SETTINGS.targetOffset}}
 ```
 
-Your very first exercise in a language aims {{LEARNING_SETTINGS.firstEasier}} points lower still, and hides one letter, the last of a short word. The next ones
-are made easier too, less and less: after {{LEARNING_SETTINGS.firstRounds}} of them, everything is as below.
+Your very first exercise in a language aims {{LEARNING_SETTINGS.firstEasier}} points lower still. If it needs a new gap,
+that gap hides one letter, the last of a short word. The next ones are made easier too, less and less: after {{LEARNING_SETTINGS.firstRounds}} of them, everything is as below.
 
 Your **range** is every gap whose difficulty $r_\text{mask}$ is at most {{LEARNING_SETTINGS.nearMask}} points from it:
 

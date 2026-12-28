@@ -124,7 +124,8 @@ let failed = false;
 let expired = false;
 /** The account's server refused the progress record for its size. */
 let tooLarge = false;
-let asked = true;
+/** `PracticeView.had`. */
+let had: boolean | null = false;
 
 // ---- what the pages show -----------------------------------------------------------------------
 
@@ -140,8 +141,8 @@ export interface PracticeView {
   unsaved: boolean;
   /** The latest levels, courses and lessons are not on the account: the record is larger than its server accepts. */
   progressTooLarge: boolean;
-  /** The account's progress was asked for, had or not: what it holds is in this browser's session. Always true without one. */
-  asked: boolean;
+  /** Whether the account held any practice day or progress when it connected; null until its server has said so. False without one. */
+  had: boolean | null;
 }
 
 let snapshot: PracticeView | null = null;
@@ -153,7 +154,7 @@ export function practiceView(): PracticeView {
   const own = did === null ? undefined : s.unsaved[did];
   const days = mergePracticeDays(account?.saved, own, s.unsaved[""]);
   const unsaved = Object.keys({ ...own, ...s.unsaved[""] }).length > 0;
-  snapshot = { days, place: session ? "account" : "browser", failed: failed && unsaved, expired: failed && expired, unsaved, progressTooLarge: tooLarge, asked };
+  snapshot = { days, place: session ? "account" : "browser", failed: failed && unsaved, expired: failed && expired, unsaved, progressTooLarge: tooLarge, had };
   return snapshot;
 }
 
@@ -183,7 +184,7 @@ export const noteLesson = (plugin: string, lesson: string, listened: boolean): v
 /** Called when the connected account changes. Without `exchange`, only the days are saved. `loggedOut`: the last account is gone. */
 export function connectPractice(agent: Agent | null, did: string | null, exchange: ExchangeProgress | null = null, loggedOut = false, link: LinkSession | null = null, decide: DecideSession | null = null): void {
   session = agent && did ? { agent, did, exchange, link, decide } : null;
-  asked = !session;
+  had = session ? null : false;
   known = false;
   failed = false;
   expired = false;
@@ -231,11 +232,16 @@ export function syncPractice(reread = true): Promise<void> {
         const { agent, did, exchange, link, decide } = current;
         try {
           const found = exchange && (await readProgress(agent, did));
+          if (found && had === null && connected()) {
+            had = true;
+            changed();
+          }
           if (reread || !known) await readDays(agent, did);
           if (!connected()) return;
           // Once, on connecting: what is done logged out afterwards, in another tab, is not this account's.
           if (!known) {
             const hasProgress = !!found || Object.keys(read().accounts[did]?.saved ?? {}).length > 0;
+            had = hasProgress;
             takeDays(did, hasProgress);
             decide?.(hasProgress);
           }
@@ -256,7 +262,6 @@ export function syncPractice(reread = true): Promise<void> {
         expired = reasonOf(err) === "expired";
       }
     }
-    if (session === current) asked = true;
     changed();
   });
   queue = run;
