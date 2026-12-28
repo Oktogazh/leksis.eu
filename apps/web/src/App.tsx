@@ -28,6 +28,7 @@ import { VersionsPage } from "./pages/VersionsPage";
 import { CorpusPage } from "./pages/CorpusPage";
 import { TranslatePage } from "./pages/TranslatePage";
 import { DocsPage } from "./pages/DocsPage";
+import { SettingsPage } from "./pages/SettingsPage";
 import { interfaceReady, subscribeInterface } from "./i18n";
 import { fetchLanguages } from "./lib/api";
 import { syncLessons } from "./lib/course-client";
@@ -118,6 +119,8 @@ function SectionPage({ section }: { section: Section }) {
       return <TranslatePage section={section} />;
     case "docs":
       return <DocsPage page={section.page} />;
+    case "settings":
+      return <SettingsPage />;
     case "dictionary":
       return <HomePage />;
   }

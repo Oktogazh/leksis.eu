@@ -193,7 +193,7 @@ for (const language of ["en", "fr"] as const) {
     const [teach, plugins, translate, dictionary, edit] = ["nav.teach", "nav.store", "nav.translate", "nav.dictionary", "editor.title"].map((k) => say(language, k));
     /** Null: a page of the menu. */
     const pages: [address: string, to: string | null, href?: string][] = [
-      ["/", null], ["/translate", null], ["/learn", null], ["/progress", null], ["/leaderboards", null], ["/activity", null], ["/plugins", null], ["/teach", null], ["/docs", null], ["/docs/courses", null], ["/dictionary", null],
+      ["/", null], ["/translate", null], ["/learn", null], ["/progress", null], ["/leaderboards", null], ["/activity", null], ["/plugins", null], ["/teach", null], ["/docs", null], ["/docs/courses", null], ["/dictionary", null], ["/settings", null],
       ["/translate/br/write", translate!, "/translate?l=br"], ["/translate/br/judge", translate!, "/translate?l=br"], ["/translate/br/yours", translate!, "/translate?l=br"],
       [`/plugins/${PLUGIN}`, plugins!, "/plugins"], ["/plugins/none", plugins!, "/plugins"],
       ["/corpus/c", "Cours brouillon", `/plugins/${PLUGIN}`], ["/corpus/c?l=br", "Frazennoù", "/corpus/c"], ["/corpus/none", plugins!, "/plugins"],

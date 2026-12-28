@@ -481,7 +481,7 @@ export function PlayPage({ course, plugin = null, linked = null }: { course: str
                     read as one more sign. */}
                 <span className="inline-block max-w-full [overflow-wrap:anywhere]">
                 {parts.against.before}
-                <span className={parts.framed ? "mx-0.5 rounded-md bg-primary/10 box-decoration-clone px-1 ring-1 ring-primary/40" : ""}>
+                <span className={parts.framed ? "look-word mx-0.5 rounded-md bg-primary/10 box-decoration-clone px-1 ring-1 ring-primary/40" : ""}>
                   <span className={wordLetters}>{parts.wordBefore}{joinBefore && ZWJ}</span>
                   {answering ? (
                     <span className="relative inline-block max-w-full text-primary-hover">

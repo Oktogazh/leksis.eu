@@ -5,7 +5,7 @@ import { useLoginPrompt } from "../auth/LoginPrompt";
 import { useSession } from "../auth/SessionProvider";
 import { currentEntry, mainEntries, MENU_ROW, type MenuEntry } from "../lib/menu";
 import { useExerciseLeft } from "../lib/play-return";
-import { activityPath, DICTIONARY_BASE, docsPath, leaderboardsPath, learnPath, playPath, progressPath, storePath, teachPath, translateHomePath, userPath, type Section } from "../lib/routes";
+import { activityPath, DICTIONARY_BASE, docsPath, leaderboardsPath, learnPath, playPath, progressPath, settingsPath, storePath, teachPath, translateHomePath, userPath, type Section } from "../lib/routes";
 import { useAddedCourses } from "../lib/use-courses";
 import { InterfaceLanguageRow } from "./InterfaceLanguage";
 import { Link } from "./Link";
@@ -25,6 +25,7 @@ const HREF: Record<MenuEntry, string> = {
   teach: teachPath(),
   docs: docsPath(),
   dictionary: DICTIONARY_BASE,
+  settings: settingsPath(),
 };
 
 /** What the menu holds, over the page or beside it. `onFollow`: something was chosen that leaves the menu. */
@@ -62,6 +63,7 @@ function MenuContents({ section, onFollow }: { section: Section; onFollow?: () =
       </nav>
       <InterfaceLanguageRow />
       <ThemeRow />
+      <ul>{entry("settings")}</ul>
       {/* From `sm` up, the account is in the header. */}
       <div className="mt-2 border-t pt-2 sm:hidden">
         {status === "connected" && did !== null && (

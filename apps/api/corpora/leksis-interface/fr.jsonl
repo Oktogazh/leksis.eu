@@ -2126,3 +2126,28 @@
 {"address":2524,"text":"Identifiant du compte","from":"en","sourceHash":"735c573256","state":"to-verify"}
 {"address":2525,"text":"Ajouter","from":"en","sourceHash":"9fd728c66c","state":"to-verify"}
 {"address":2526,"text":"Retirer","from":"en","sourceHash":"c3812fc4ac","state":"to-verify"}
+{"address":2527,"text":"Réglages","from":"en","sourceHash":"74a883a037","state":"to-verify"}
+{"address":2528,"text":"Style","from":"en","sourceHash":"a0de5719f5","state":"to-verify"}
+{"address":2529,"text":"Lumière du jour","from":"en","sourceHash":"30dfa1dd5d","state":"to-verify"}
+{"address":2530,"text":"Classique","from":"en","sourceHash":"ae25d6481f","state":"to-verify"}
+{"address":2531,"text":"Couleurs de Lumière du jour","from":"en","sourceHash":"849fdcecea","state":"to-verify"}
+{"address":2532,"text":"Ciel","from":"en","sourceHash":"b72804afef","state":"to-verify"}
+{"address":2533,"text":"Lagon","from":"en","sourceHash":"d24d90a3e2","state":"to-verify"}
+{"address":2534,"text":"Prairie","from":"en","sourceHash":"02957438a3","state":"to-verify"}
+{"address":2535,"text":"Aube","from":"en","sourceHash":"0dfd8feb99","state":"to-verify"}
+{"address":2536,"text":"Bruyère","from":"en","sourceHash":"ed14016728","state":"to-verify"}
+{"address":2537,"text":"Au choix","from":"en","sourceHash":"494ca78f73","state":"to-verify"}
+{"address":2538,"text":"Couleur principale","from":"en","sourceHash":"d21426ea83","state":"to-verify"}
+{"address":2539,"text":"Couleur de la lumière","from":"en","sourceHash":"20c9987392","state":"to-verify"}
+{"address":2540,"text":"L’icône de Leksis prend aussi ces couleurs. Sur un iPhone, l’icône déjà posée sur l’écran d’accueil ne change pas : ajoutez Leksis de nouveau.","from":"en","sourceHash":"3a5e0d1dfc","state":"to-verify"}
+{"address":2541,"text":"Interface","from":"en","sourceHash":"c26b3ed4ce","state":"to-verify"}
+{"address":2542,"text":"Langue de l’application","from":"en","sourceHash":"52287063fc","state":"to-verify"}
+{"address":2543,"text":"Exercices","from":"en","sourceHash":"988f06b363","state":"to-verify"}
+{"address":2544,"text":"Clavier à l’écran","from":"en","sourceHash":"8dc08a0c77","state":"to-verify"}
+{"address":2545,"text":"Affiché","from":"en","sourceHash":"6ba2a0e0af","state":"to-verify"}
+{"address":2546,"text":"Masqué","from":"en","sourceHash":"7e6fefff0f","state":"to-verify"}
+{"address":2547,"text":"Traduction","from":"en","sourceHash":"6fbd766b1a","state":"to-verify"}
+{"address":2548,"text":"Compte","from":"en","sourceHash":"7e1b0d5641","state":"to-verify"}
+{"address":2549,"text":"Ces réglages suivent votre compte sur tous vos appareils.","from":"en","sourceHash":"ed7c30fb2a","state":"to-verify"}
+{"address":2550,"text":"Votre page","from":"en","sourceHash":"c043c5850a","state":"to-verify"}
+{"address":2551,"text":"Ces réglages restent dans ce navigateur. Connectez-vous pour les retrouver sur vos autres appareils.","from":"en","sourceHash":"9b4e4e24f3","state":"to-verify"}

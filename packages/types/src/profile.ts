@@ -4,6 +4,7 @@
 // doc). The browser reads and writes it directly on the user's own PDS. Types
 // are the contract: the lexicon JSON and this shape move together.
 
+import type { LookColours } from "./colours.js";
 import { isValidLanguageTag, normalizeLanguageTag } from "./bcp47.js";
 
 /** AT Proto collection NSID for profile records. */
@@ -32,6 +33,8 @@ export interface LeksisProfileRecord {
 /** What the person chose in the app, so that no other device asks again (ADR-0033). Only what was chosen is there. */
 export interface ProfileSettings {
   theme?: string;
+  look?: string;
+  colours?: LookColours;
   /** The language practised last. */
   study?: string;
   /** The hint's language; "" for none. */
@@ -62,10 +65,14 @@ export function parseProfileSettings(value: unknown): ProfileSettings {
   const list = <T>(v: unknown, of: (x: unknown) => T | undefined) => (Array.isArray(v) ? [...new Set(v.map(of).filter((x): x is T & {} => x !== undefined))].slice(0, 256) : undefined);
   const present = <T extends object>(o: T): T => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as T;
   const s = object(value);
+  const hue = (v: unknown) => (typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 360 ? v : undefined);
+  const { main, light } = { main: hue(object(s.colours).main), light: hue(object(s.colours).light) };
   const t = object(s.translate);
   const translate = present({ difficulty: text(t.difficulty), order: text(t.order), help: list(t.help, tag), from: tag(t.from), languages: list(t.languages, tag), told: list(t.told, text) });
   return present({
     theme: text(s.theme),
+    look: text(s.look),
+    colours: main !== undefined && light !== undefined ? { main, light } : undefined,
     study: tag(s.study),
     hint: s.hint === "" ? "" : tag(s.hint),
     keyboard: typeof s.keyboard === "boolean" ? s.keyboard : undefined,

@@ -61,6 +61,8 @@ export type Section =
   | TranslateSection
   /** `page` is a docs page slug; null opens the first page. */
   | { kind: "docs"; page: string | null }
+  /** The look, the exercises, Translate, the account (ADR-0051). */
+  | { kind: "settings" }
   | { kind: "dictionary" };
 
 /** The leaderboards (ADR-0030). */
@@ -116,6 +118,7 @@ export function sectionFromLocation(): Section {
   if (head === "new-course" && segments.length === 1) return { kind: "start" };
   if (head === "activity" && segments.length === 1) return { kind: "activity" };
   if (head === "teach" && segments.length === 1) return { kind: "teach" };
+  if (head === "settings" && segments.length === 1) return { kind: "settings" };
   if (head === "teach" && segments.length === 2) return { kind: "add", corpus: decodeURIComponent(second!) };
   if (plugins && segments.length === 1) return { kind: "store" };
   if (head === "progress" && segments.length === 1) {
@@ -218,6 +221,7 @@ export function translatePath(tab: TranslateTab, language: string, corpus: strin
   return `/translate/${encodeURIComponent(language)}/${tab}${query ? `?${query}` : ""}`;
 }
 export const docsPath = (page?: string | null): string => (page ? `/docs/${encodeURIComponent(page)}` : "/docs");
+export const settingsPath = (): string => "/settings";
 export const learnPath = (course?: string | null): string => (course ? `/learn?course=${encodeURIComponent(course)}` : "/learn");
 export const learnLanguagePath = (language: string): string => `/learn?language=${encodeURIComponent(language)}`;
 export const playPath = (language?: string | null, course?: string | null): string =>

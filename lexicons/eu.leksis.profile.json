@@ -39,11 +39,22 @@
       "description": "Only what was chosen is there.",
       "properties": {
         "theme": { "type": "string", "maxLength": 256, "knownValues": ["light", "dark"] },
+        "look": { "type": "string", "maxLength": 256, "knownValues": ["daylight", "classic"] },
+        "colours": { "type": "ref", "ref": "#colours" },
         "study": { "type": "string", "maxLength": 64, "description": "The language practised last, a normalized BCP 47 tag." },
         "hint": { "type": "string", "maxLength": 64, "description": "The language of the hint in exercises. Empty for none." },
         "keyboard": { "type": "boolean", "description": "On a computer, the on-screen keyboard is shown." },
         "ownKeyboards": { "type": "array", "maxLength": 256, "items": { "type": "string", "maxLength": 64 }, "description": "On a touch screen, the languages for which the on-screen keyboard was asked for." },
         "translate": { "type": "ref", "ref": "#translateSettings" }
+      }
+    },
+    "colours": {
+      "type": "object",
+      "description": "The colours of the daylight look: two hues, in degrees of OKLCH.",
+      "required": ["main", "light"],
+      "properties": {
+        "main": { "type": "integer", "minimum": 0, "maximum": 360 },
+        "light": { "type": "integer", "minimum": 0, "maximum": 360, "description": "Of the light behind the page." }
       }
     },
     "translateSettings": {

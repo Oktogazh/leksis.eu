@@ -1,4 +1,4 @@
-// What a person chose in the app follows their account (ADR-0033): the theme, the language practised, the hint, the
+// What a person chose in the app follows their account (ADR-0033): the theme, the look and its colours, the language practised, the hint, the
 // keyboards, and the settings of Translate, in their `eu.leksis.profile` record.
 //
 // On connecting, what the account holds replaces what this browser had; an account that holds nothing takes what was
@@ -8,6 +8,7 @@
 import type { Agent } from "@atproto/api";
 import { LEKSIS_PROFILE_COLLECTION, parseProfileSettings, type ProfileSettings } from "@leksis/types";
 import { chosenTheme, onThemeChange, setTheme } from "../theme/ThemeProvider";
+import { chosenColours, chosenLook, onLookChange, setColours, setLook } from "../theme/look";
 import { localState, onLocalChange, setPreference } from "./learn-client";
 import { changeProfile } from "./profile";
 import { onTranslationsChange, takeTranslateChoices, translateChoices } from "./translations";
@@ -20,10 +21,14 @@ const WAITING_KEY = "leksis.settings.waiting";
 /** What was chosen here. In one order, so that two of them compare as text. */
 export function chosenHere(): ProfileSettings {
   const theme = chosenTheme();
+  const look = chosenLook();
+  const colours = chosenColours();
   const { study, hint, keyboard, ownKeyboards } = localState();
   const translate = translateChoices();
   return parseProfileSettings({
     ...(theme && { theme }),
+    ...(look && { look }),
+    ...(colours && { colours }),
     ...(study && { study }),
     ...(hint !== null && { hint }),
     ...(!keyboard && { keyboard }),
@@ -34,6 +39,8 @@ export function chosenHere(): ProfileSettings {
 
 function show(s: ProfileSettings): void {
   if (s.theme) setTheme(s.theme);
+  if (s.look) setLook(s.look);
+  if (s.colours) setColours(s.colours);
   setPreference({ ...(s.study && { study: s.study }), hint: s.hint ?? null, keyboard: s.keyboard ?? true, ownKeyboards: s.ownKeyboards ?? [] });
   takeTranslateChoices(s.translate ?? {});
 }
@@ -151,6 +158,7 @@ function soon(): void {
   timer = setTimeout(() => void save(), SAVE_AFTER_MS);
 }
 onThemeChange(changed);
+onLookChange(changed);
 onLocalChange(changed);
 onTranslationsChange(changed);
 

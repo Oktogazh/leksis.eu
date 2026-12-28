@@ -28,6 +28,7 @@ import { corpusRoutes } from "./corpus/routes";
 import { ensureCorpusCollections } from "./corpus/schema";
 import { contributionRoutes } from "./contributions/routes";
 import { interfaceRoutes } from "./corpus/interface";
+import { iconRoutes } from "./icons/routes";
 import { courseRoutes } from "./courses/routes";
 import { editorRoutes } from "./courses/editor";
 import { oauthRoutes } from "./oauth/routes";
@@ -344,6 +345,9 @@ app.route("/corpora", corpusRoutes(db));
 
 // The app's own texts, translated.
 app.route("/interface", interfaceRoutes(db));
+
+// The icon of the app in somebody's colours, for the home screen of a phone (ADR-0051).
+app.route("/icons", iconRoutes);
 
 // Courses (ADR-0023): a published course and its lessons. Never a draft.
 app.route("/courses", courseRoutes(db, accounts));

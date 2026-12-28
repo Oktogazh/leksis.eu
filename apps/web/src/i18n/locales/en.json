@@ -1045,7 +1045,8 @@
     "teach": "Teach",
     "privacy": "Terms of use and privacy",
     "activity": "Activity",
-    "back": "← {{page}}"
+    "back": "← {{page}}",
+    "settings": "Settings"
   },
   "share": {
     "button": "Share",
@@ -2336,5 +2337,35 @@
     "account": "Handle of the account",
     "add": "Add",
     "remove": "Remove"
+  },
+  "look": {
+    "label": "Look",
+    "daylight": "Daylight",
+    "classic": "Classic",
+    "colours": "Colours of Daylight",
+    "mixes": {
+      "sky": "Sky",
+      "lagoon": "Lagoon",
+      "meadow": "Meadow",
+      "dawn": "Dawn",
+      "heather": "Heather",
+      "own": "Custom"
+    },
+    "main": "Main colour",
+    "light": "Colour of the light",
+    "icon": "The icon of Leksis takes these colours too. On an iPhone, the icon already on your home screen does not change: add Leksis again."
+  },
+  "settings": {
+    "interface": "Interface",
+    "language": "Language of the app",
+    "exercises": "Exercises",
+    "keyboard": "On-screen keyboard",
+    "shown": "Shown",
+    "hidden": "Hidden",
+    "translation": "Translation",
+    "account": "Account",
+    "follow": "These settings follow your account on every device.",
+    "yourPage": "Your page",
+    "here": "These settings stay in this browser. Log in to find them on your other devices."
   }
 }

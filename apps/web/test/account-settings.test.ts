@@ -13,6 +13,7 @@ const A = await import("../src/lib/account-settings");
 const L = await import("../src/lib/learn-client");
 const T = await import("../src/lib/translations");
 const { setTheme, chosenTheme } = await import("../src/theme/ThemeProvider");
+const { chosenColours, chosenLook, colours, look, setColours, setLook } = await import("../src/theme/look");
 const { putProfile } = await import("../src/lib/profile");
 
 type Value = Record<string, unknown>;
@@ -185,4 +186,24 @@ test("one account's choices waiting never go to another", async () => {
   await settle();
   await A.flushSettings();
   assert.deepEqual([puts, chosenTheme()], [0, "dark"]);
+});
+
+test("the look and its colours follow the account; what is not offered becomes the nearest, or stays out", async () => {
+  assert.deepEqual([look(), colours(), chosenLook(), chosenColours()], ["daylight", { main: 255, light: 255 }, null, null], "before anybody chooses");
+  record = { cid: "x", value: { interfaceLanguage: "en", languages: [], settings: { look: "classic", colours: { main: 40, light: 105 } } } };
+  await connect();
+  assert.deepEqual([look(), colours()], ["classic", { main: 115, light: 105 }]);
+  setLook("daylight");
+  setColours({ main: 195, light: 165 });
+  await A.flushSettings();
+  assert.deepEqual(record.value.settings, { look: "daylight", colours: { main: 195, light: 165 } });
+  setLook("nonsense");
+  assert.equal(look(), "daylight");
+  A.connectSettings(null, null, () => "fr");
+  for (const wrong of [{ main: 195 }, { main: 195.5, light: 10 }, { main: 195, light: 361 }, "blue"]) {
+    record = { cid: "x", value: { interfaceLanguage: "en", languages: [], settings: { colours: wrong } } };
+    await connect();
+    assert.deepEqual(colours(), { main: 195, light: 165 }, JSON.stringify(wrong));
+    A.connectSettings(null, null, () => "fr");
+  }
 });

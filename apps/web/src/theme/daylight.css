@@ -1,0 +1,113 @@
+/*
+ * Daylight, the look everybody gets (ADR-0051). Classic, the one before it, is the app without this file: index.css alone.
+ *
+ * A look is styling only. It adds, moves and hides nothing. Most rules therefore follow the classes components already
+ * have (a card, the button that goes on, the others), so a new page gets the look by being written like the rest.
+ * `look-switch` and `look-word` name the two places that have no such class.
+ *
+ * Every colour is written once, for the first mix (Sky, the blue of index.css). The other mixes turn the hues and keep
+ * the luminance, so a contrast that holds here holds in all of them (colours.ts).
+ *
+ * Shadows stay short: none reaches further than the empty space around what casts it, so the next block, the edge of a
+ * row that scrolls or the edge of the screen never cuts one. The row of languages has 4 pixels on a phone.
+ *
+ * The frame of the masked word has two round corners and two nearly sharp ones, and so has what is chosen.
+ */
+
+[data-look="daylight"] {
+  --main: #1185fe; --main-hover: #0c70dd; --blue-text: #0b62c7; --quiet: 96 101 109;
+  --page: linear-gradient(#ffffff, #ecf5ff 24rem, #e2edfa); --bar: #fffffff2; --side: linear-gradient(#ffffff, #f3f8fe); --line: #e0e9f4;
+  --card: linear-gradient(#ffffff, #f5faff); --card-edge: #d6e4f4; --card-shadow: 0 1px 2px #1160c81a, 0 3px 6px -3px #1160c81f;
+  --track: linear-gradient(#f0f6fd, #ffffff); --track-edge: #d6e4f4;
+  --go: linear-gradient(#2284f2, #0853ac); --go-edge: #0b66cf; --go-ink: #ffffff; --go-shadow: inset 0 1px 0 #ffffff59, 0 1px 2px #0a3c8240;
+  --thumb: var(--go); --thumb-ink: #ffffff; --thumb-shadow: inset 0 1px 0 #ffffff59;
+  --row: linear-gradient(90deg, #cfe5ff, #e9f4ff); --row-ink: #0a4a99;
+  --pill: linear-gradient(#ffffff, #f6faff); --pill-edge: #d6e4f4; --on: linear-gradient(#eaf4ff, #c6e0ff); --on-edge: #7db9fb; --on-ink: #0a0a0a; --on-shadow: 0 1px 2px #1185fe33;
+  --plain: linear-gradient(#ffffff, #edf4fc); --plain-edge: #cfdff1; --plain-shadow: 0 1px 1px #1160c81a;
+  --word: linear-gradient(#f6fbff, #d9ebff); --word-ring: #9ccbfd; --word-shadow: 0 1px 2px #1185fe2e; --word-ink: #0a4a99;
+}
+[data-theme="dark"][data-look="daylight"], [data-theme="dark"] [data-look="daylight"] {
+  --main: #4a9eff; --main-hover: #7ab7ff; --blue-text: #4a9eff; --quiet: 163 166 173;
+  --page: linear-gradient(#17202e, #0f141c 22rem, #0b0d11); --bar: #151b25; --side: linear-gradient(#171e29, #10141b); --line: #273140;
+  --card: linear-gradient(#222b39, #171d27); --card-edge: #303b4c; --card-shadow: inset 0 1px 0 #ffffff0f, 0 2px 4px -1px #00000080;
+  --track: #0f141c; --track-edge: #303b4c;
+  --go: linear-gradient(#8cc4ff, #3f94f5); --go-edge: #3f94f5; --go-ink: #0b0b0c; --go-shadow: inset 0 1px 0 #ffffff66, 0 1px 2px #00000080; --thumb-ink: #0b0b0c; --thumb-shadow: inset 0 1px 0 #ffffff66;
+  --row: linear-gradient(90deg, #28476d, #1c2a3d); --row-ink: #dcecff;
+  --pill: linear-gradient(#1d2532, #161c26); --pill-edge: #303b4c; --on: linear-gradient(#31577f, #223c5b); --on-edge: #4a9eff; --on-ink: #f5f5f5; --on-shadow: 0 1px 2px #00000080;
+  --plain: linear-gradient(#2a3444, #1d2430); --plain-edge: #3a475a; --plain-shadow: 0 1px 1px #00000066;
+  --word: linear-gradient(#2d4666, #213650); --word-ring: #4573a8; --word-shadow: 0 1px 2px #00000080; --word-ink: #cfe5ff;
+}
+
+html[data-look="daylight"] {
+  /* Small text reads on every ground: today's palest grey, and the main colour as a text, are a shade stronger. */
+  --color-content-subtle: var(--quiet);
+  & .text-primary { color: var(--blue-text); }
+
+  & #root > .min-h-screen { background: var(--page); }
+  & header { background: var(--bar); }
+  & :is(header, footer, .w-56.border-r) { border-color: var(--line); }
+  & .w-56.border-r, & dialog { background: var(--side); }
+  & .sticky.bg-canvas { background: var(--bar); }
+
+  /* Play, Translate, Learn: the shape is under the words, and glides from one to the other (glide.ts). */
+  & .look-switch { isolation: isolate; border-radius: 17px 6px; background: var(--track); border-color: var(--track-edge); }
+  & .look-switch > span { position: relative; }
+  & .look-switch a { border-radius: 14px 4px; transition: color 0.2s; }
+  & .look-switch a[aria-current] { background: none; color: var(--thumb-ink); }
+  & .look-switch > span:has(> a[aria-current])::before {
+    content: ""; position: absolute; z-index: -1; inset: 0; border-radius: 14px 4px; background: var(--thumb); box-shadow: var(--thumb-shadow); pointer-events: none;
+  }
+
+  & :is(.w-56.border-r, dialog) [aria-current="page"] { background: var(--row); color: var(--row-ink); border-radius: 14px 4px; }
+
+  /* The languages. */
+  & button.rounded-full.border:is([aria-pressed], [aria-expanded]) { background: var(--pill); border-color: var(--pill-edge); }
+  & button.rounded-full.border[aria-pressed="true"] { background: var(--on); border-color: var(--on-edge); border-radius: 14px 4px; color: var(--on-ink); box-shadow: var(--on-shadow); }
+
+  /* The exercise, then the other blocks. */
+  & main section.rounded-2xl { background: var(--card); border-color: var(--card-edge); box-shadow: var(--card-shadow); }
+  & main section.rounded-2xl[class*="bg-primary/10"] { background: var(--word); border-color: var(--word-ring); }
+  & main section.rounded-2xl[class*="bg-primary/10"] .text-content-muted { color: var(--word-ink); }
+
+  /* What is pressed: the one that goes on, and the others. */
+  & :is(button, a).bg-primary:not([aria-current]), & button[class*="!bg-primary"] { background: var(--go) !important; border-color: var(--go-edge); color: var(--go-ink) !important; box-shadow: var(--go-shadow); }
+  & :is(main, [role="dialog"]) :is(button, a).border.bg-surface:not(.rounded-full, .look-choice, .mix-choice) { background: var(--plain); border-color: var(--plain-edge); box-shadow: var(--plain-shadow); }
+  & :is(button, a).bg-primary:hover { filter: brightness(1.06); }
+  & main :is(button, a):is(.bg-primary, .border.bg-surface):active { transform: translateY(1px); filter: brightness(0.96); }
+  & [role="group"].divide-x { background: var(--plain); border-color: var(--plain-edge); }
+  & [role="group"].divide-x [aria-pressed="true"] { background: var(--row); color: var(--row-ink); }
+
+  & .look-word { background: var(--word); box-shadow: 0 0 0 1px var(--word-ring), var(--word-shadow); border-radius: 0.42em 0.12em; padding-block: 0.02em 0.08em; }
+  & .look-word .text-primary-hover { color: var(--word-ink); }
+  & .look-word mark { border-radius: 0.34em 0.1em; }
+  &[data-theme="dark"] .look-word del { color: #ffa6a6; }
+}
+
+/* ---- the settings: a small drawing of each look, and the colours --------------------------------------------- */
+
+[data-look="classic"] {
+  --page: rgb(var(--color-canvas)); --card: rgb(var(--color-surface)); --card-edge: rgb(var(--color-border)); --card-shadow: none;
+  --pill: rgb(var(--color-surface)); --pill-edge: rgb(var(--color-border)); --on: rgb(17 133 254 / 0.1); --on-edge: rgb(17 133 254); --on-ink: rgb(var(--color-content)); --on-shadow: none;
+  --word: rgb(17 133 254 / 0.1); --word-ring: rgb(17 133 254 / 0.4); --word-shadow: 0 0 #0000; --word-ink: #0c70dd;
+}
+[data-theme="dark"] [data-look="classic"] { --on: rgb(74 158 255 / 0.1); --on-edge: rgb(74 158 255); --word: rgb(74 158 255 / 0.1); --word-ring: rgb(74 158 255 / 0.4); --word-ink: #7ab7ff; }
+
+.look-choice, .mix-choice { border-color: rgb(var(--color-border)); background: rgb(var(--color-surface)); }
+:is(.look-choice, .mix-choice)[aria-pressed="true"] { border-color: rgb(var(--color-primary)); box-shadow: 0 0 0 1px rgb(var(--color-primary)); }
+.mini { display: block; padding: 12px; background: var(--page); }
+/* A pill with no room left drops under the edge, whole. */
+.mini-pills { display: flex; flex-wrap: wrap; gap: 5px; height: 23px; margin: -1px -1px 5px; padding: 1px; overflow: hidden; font-size: 11px; line-height: 18px; }
+.mini-pills > * { padding: 0 8px; border: 1px solid; border-radius: 99px; font-style: normal; font-weight: 500; }
+.mini-pills > i { background: var(--on); border-color: var(--on-edge); color: var(--on-ink); box-shadow: var(--on-shadow); }
+.mini-pills > b { background: var(--pill); border-color: var(--pill-edge); color: rgb(var(--color-content-muted)); }
+.mini-card { display: block; padding: 7px 11px; border: 1px solid var(--card-edge); border-radius: 10px; background: var(--card); box-shadow: var(--card-shadow); font: 19px/1.6 ui-serif, Georgia, Cambria, "Times New Roman", serif; }
+.mini-word { display: inline-block; padding: 0 4px; border-radius: 6px; background: var(--word); box-shadow: 0 0 0 1px var(--word-ring), var(--word-shadow); color: var(--word-ink); line-height: 1.3; }
+.mini-word i { display: inline-block; width: 0.42em; height: 2px; margin-inline: 0.07em; background: rgb(var(--color-content)); vertical-align: -0.2em; }
+.mini[data-look="daylight"] .mini-pills > i { border-radius: 8px 2px; }
+.mini[data-look="daylight"] .mini-word { border-radius: 0.42em 0.12em; }
+
+.mix-chip { display: block; height: 30px; border-radius: 12px 4px; background: linear-gradient(100deg, var(--mix-light), var(--mix-main)); }
+.mix-slider { direction: ltr; -webkit-appearance: none; appearance: none; width: 100%; height: 14px; margin: 15px 0; border-radius: 10px 4px; background: var(--hues); cursor: pointer; }
+.mix-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 26px; height: 26px; border: 3px solid #fff; border-radius: 11px 4px; background: var(--here); box-shadow: 0 0 0 1px #0000004d, 0 1px 2px #0003; }
+.mix-slider::-moz-range-thumb { box-sizing: border-box; width: 26px; height: 26px; border: 3px solid #fff; border-radius: 11px 4px; background: var(--here); box-shadow: 0 0 0 1px #0000004d, 0 1px 2px #0003; }
+.mix-slider:focus-visible { outline: 2px solid rgb(var(--color-ring)); outline-offset: 5px; }

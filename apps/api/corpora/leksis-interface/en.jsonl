@@ -2317,3 +2317,28 @@
 {"address":2524,"text":"Handle of the account","state":"to-verify","label":"pluginPeople.account"}
 {"address":2525,"text":"Add","state":"to-verify","label":"pluginPeople.add"}
 {"address":2526,"text":"Remove","state":"to-verify","label":"pluginPeople.remove"}
+{"address":2527,"text":"Settings","state":"to-verify","label":"nav.settings"}
+{"address":2528,"text":"Look","state":"to-verify","label":"look.label"}
+{"address":2529,"text":"Daylight","state":"to-verify","label":"look.daylight"}
+{"address":2530,"text":"Classic","state":"to-verify","label":"look.classic"}
+{"address":2531,"text":"Colours of Daylight","state":"to-verify","label":"look.colours"}
+{"address":2532,"text":"Sky","state":"to-verify","label":"look.mixes.sky"}
+{"address":2533,"text":"Lagoon","state":"to-verify","label":"look.mixes.lagoon"}
+{"address":2534,"text":"Meadow","state":"to-verify","label":"look.mixes.meadow"}
+{"address":2535,"text":"Dawn","state":"to-verify","label":"look.mixes.dawn"}
+{"address":2536,"text":"Heather","state":"to-verify","label":"look.mixes.heather"}
+{"address":2537,"text":"Custom","state":"to-verify","label":"look.mixes.own"}
+{"address":2538,"text":"Main colour","state":"to-verify","label":"look.main"}
+{"address":2539,"text":"Colour of the light","state":"to-verify","label":"look.light"}
+{"address":2540,"text":"The icon of Leksis takes these colours too. On an iPhone, the icon already on your home screen does not change: add Leksis again.","state":"to-verify","label":"look.icon"}
+{"address":2541,"text":"Interface","state":"to-verify","label":"settings.interface"}
+{"address":2542,"text":"Language of the app","state":"to-verify","label":"settings.language"}
+{"address":2543,"text":"Exercises","state":"to-verify","label":"settings.exercises"}
+{"address":2544,"text":"On-screen keyboard","state":"to-verify","label":"settings.keyboard"}
+{"address":2545,"text":"Shown","state":"to-verify","label":"settings.shown"}
+{"address":2546,"text":"Hidden","state":"to-verify","label":"settings.hidden"}
+{"address":2547,"text":"Translation","state":"to-verify","label":"settings.translation"}
+{"address":2548,"text":"Account","state":"to-verify","label":"settings.account"}
+{"address":2549,"text":"These settings follow your account on every device.","state":"to-verify","label":"settings.follow"}
+{"address":2550,"text":"Your page","state":"to-verify","label":"settings.yourPage"}
+{"address":2551,"text":"These settings stay in this browser. Log in to find them on your other devices.","state":"to-verify","label":"settings.here"}

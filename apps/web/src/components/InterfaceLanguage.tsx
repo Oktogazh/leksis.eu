@@ -20,7 +20,7 @@ function useOffered(): (InterfaceLanguage & { label: string })[] {
  * The interface language, in the menu: one tap, logged in or not. The choice goes where this
  * person's settings are: their profile if they have one, this browser otherwise.
  */
-export function InterfaceLanguageRow() {
+export function InterfaceLanguageRow({ named = false }: { /** What it is, is written beside it. */ named?: boolean }) {
   const { t, i18n } = useTranslation();
   const { status, reconnecting, profile, saveProfile } = useSession();
   const offered = useOffered();
@@ -42,7 +42,7 @@ export function InterfaceLanguageRow() {
   return (
     <>
       <div className={`${MENU_ROW} text-content focus-within:ring-2 hover:bg-surface-muted`}>
-        <span aria-hidden="true">{t("nav.interface", { language: current })}</span>
+        <span aria-hidden="true">{named ? current : t("nav.interface", { language: current })}</span>
         <span aria-hidden="true" className="ml-auto text-xs text-content-subtle">▾</span>
         {/* The device's own list of choices, laid over the row. */}
         <select

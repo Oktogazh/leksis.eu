@@ -2,6 +2,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { appManifest, logoSvg } from "@leksis/types";
 import embedded from "../src/auth/client-metadata.json";
 
 const file = (path: string) => new URL(`../${path}`, import.meta.url);
@@ -26,6 +27,13 @@ test("the manifest names icons that exist, at the size it says", () => {
     else assert.ok(existsSync(file(`public${icon.src}`)));
   }
   assert.ok(manifest.icons.some((i: { purpose?: string }) => i.purpose === "maskable"));
+});
+
+test("the files are the blue logo, and the manifest the one the API gives in another colour", () => {
+  assert.equal(readFileSync(file("public/icons/icon.svg"), "utf-8").trim(), logoSvg());
+  const { icons, ...rest } = json("public/manifest.json");
+  const png = icons.filter((i: { type: string }) => i.type === "image/png");
+  assert.deepEqual({ ...rest, icons: png }, appManifest({ small: "/icons/icon-192.png", large: "/icons/icon-512.png", maskable: "/icons/icon-maskable-512.png" }));
 });
 
 test("the page points at files that exist", () => {

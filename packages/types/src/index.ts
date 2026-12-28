@@ -65,3 +65,5 @@ export * from "./leaderboard.js";
 export * from "./account.js";
 export * from "./course-editor.js";
 export * from "./activity.js";
+export * from "./colours.js";
+export * from "./logo.js";

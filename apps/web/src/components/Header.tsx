@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useSession } from "../auth/SessionProvider";
 import { useLoginPrompt } from "../auth/LoginPrompt";
@@ -6,6 +7,7 @@ import { useNotices } from "../lib/notices";
 import { useExerciseLeft } from "../lib/play-return";
 import { learnPath, playPath, translateHomePath, type Section } from "../lib/routes";
 import { useAddedCourses } from "../lib/use-courses";
+import { glide } from "../theme/glide";
 import { AccountMenu } from "./AccountMenu";
 import { Brand } from "./Brand";
 import { Link } from "./Link";
@@ -62,9 +64,16 @@ function Switch({ section }: { section: Section }) {
   const { exercise } = useExerciseLeft();
   const current = currentEntry(section, added);
   const notices = useNotices(t);
+  const nav = useRef<HTMLElement>(null);
+  const before = useRef<Element | null>(null);
+  useLayoutEffect(() => {
+    const now = nav.current?.querySelector("[aria-current]")?.parentElement ?? null;
+    if (now && before.current?.isConnected && now !== before.current) glide(before.current, now);
+    before.current = now;
+  }, [current]);
   const href = { play: exercise?.path ?? playPath(), translate: translateHomePath(), learn: learnPath() };
   return (
-    <nav aria-label={t("nav.switch")} className="flex min-w-0 rounded-full border p-0.5 text-sm">
+    <nav ref={nav} aria-label={t("nav.switch")} className="look-switch flex min-w-0 rounded-full border p-0.5 text-sm">
       {mainEntries(added.length > 0).map((key) => (
         <span key={key} className="relative flex min-w-0">
           <Link
