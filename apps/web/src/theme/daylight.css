@@ -46,10 +46,16 @@ html[data-look="daylight"] {
   & .text-primary { color: var(--blue-text); }
 
   & #root > .min-h-screen { background: var(--page); }
-  & header { background: var(--bar); }
+  & header.bg-surface { background: var(--bar); }
   & :is(header, footer, .w-56.border-r) { border-color: var(--line); }
   & .w-56.border-r, & dialog { background: var(--side); }
+  /* What stays in view while the page scrolls (the player, the bar that saves): narrower than the page on a computer, where a
+     white of its own would cut the light. The bar that saves has small text: it keeps a veil, in the tone of the page. */
   & .sticky.bg-canvas { background: var(--bar); }
+  @media (min-width: 640px) {
+    & .sticky.bg-canvas { background: none; backdrop-filter: blur(14px); }
+    & .sticky.bg-canvas.border-t { background: color-mix(in srgb, var(--line) 80%, transparent); }
+  }
 
   /* Play, Translate, Learn: the shape is under the words, and glides from one to the other (glide.ts). */
   & .look-switch { isolation: isolate; border-radius: 17px 6px; background: var(--track); border-color: var(--track-edge); }
