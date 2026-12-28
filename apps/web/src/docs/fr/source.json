@@ -154,14 +154,12 @@
       "## Who knows what": "6e096b5563"
     },
     "philosophy": {
-      "# What Leksis is": "aba06d3d1b",
-      "## Learning first": "37e3775222",
-      "## What Leksis measures, and why": "e991a60002",
-      "## One scale, across languages and across methods": "c6557a5e87",
-      "## Learners and teachers are the same people": "91368203cf",
-      "## The dictionary": "3aa131c4f4",
-      "## What is published, and what is not": "15952b67e2",
-      "## What evaluates stays open, what teaches may be private": "8d558bda6f"
+      "# What Leksis is": "63c556e2bd",
+      "## What omnilingual means": "81691b038a",
+      "## People first": "7140725c30",
+      "## Everybody contributes, the best have the last word": "1eaddda712",
+      "## And AI?": "8a1a585acc",
+      "## What our dictionary adds to Wiktionary": "bdb47a5d76"
     },
     "plugins": {
       "# Making a plugin": "8577bea12f",
@@ -182,7 +180,7 @@
       "## Using Leksis": "546c5c56a6"
     },
     "rating": {
-      "# Your level": "b4d8efa84d",
+      "# Your level": "73d219c45e",
       "## Players and games": "5a91349f40",
       "## How a round is scored": "efa7e8b51f",
       "## Glicko-2, step by step": "6861a31a67",

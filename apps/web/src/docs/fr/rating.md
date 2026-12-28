@@ -3,6 +3,10 @@
 Votre niveau dans une langue est un nombre. Tout le monde commence à {{GLICKO2.learnerRating}}. Trouver un trou le fait monter, le manquer le fait baisser, et une surprise le
 fait bouger plus qu’un résultat attendu. Il bouge vite au début, puis de moins en moins à mesure que Leksis vous connaît mieux.
 
+Il dit une seule chose : à quel point vous connaissez les mots d’une langue, dans de vraies phrases. [Les trous sont faits](/docs/gaps) pour que
+deviner serve peu. Chaque langue est mesurée de la même façon, et vos niveaux peuvent donc se comparer : [Progrès](/progress) les montre tous sur un
+seul graphique.
+
 Le reste de cette page est le calcul exact, pour les curieux. Si vous voulez seulement jouer, vous pouvez vous arrêter ici.
 
 Leksis mesure les personnes et les exercices avec **Glicko-2** (Mark Glickman, *Example of the Glicko-2

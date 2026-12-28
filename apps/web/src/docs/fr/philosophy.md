@@ -1,100 +1,56 @@
 # Ce qu’est Leksis
 
-Leksis est un dictionnaire et une application d’apprentissage pour les langues qui ont peu de moyens :
-peu de manuels, peu d’enseignants, peu de gens qui écrivent des logiciels pour elles. Le projet repose
-sur une idée : **les personnes qui apprennent une langue peuvent devenir celles qui l’enrichissent.**
+Leksis est un projet **omnilingue** : un endroit pour apprendre, documenter et enrichir n’importe quelle langue, en commençant par celles qui ont le moins.
 
-## Apprendre d’abord
+## Ce que veut dire omnilingue
 
-On vient sur Leksis pour apprendre. Vous faites de courts exercices à trous (« cloze » en anglais) tirés
-de vraies phrases : quelques lettres d’un mot sont cachées, et vous tapez ce qui manque. Si vous ne trouvez pas,
-vous avez un deuxième essai, avec une traduction de la phrase dans une langue que vous connaissez.
+Il existe des milliers de langues. La plupart n’ont ni dictionnaire complet, ni manuels, ni école où l’on enseigne dans cette langue. Les technologies
+des langues partent en général de l’anglais, s’adaptent aux autres grandes langues et arrivent aux petites en dernier. On demande alors à ceux qui
+les parlent de traduire les textes dont la machine a besoin.
 
-Chaque réponse fait deux choses à la fois :
+Nous partons de l’autre bout : de quoi ont besoin les personnes qui parlent ou apprennent cette langue ? Souvent, de ce que l’anglais a depuis des
+siècles : un dictionnaire, une grammaire, des leçons. C’est donc cela que nous construisons, de la même façon pour chaque langue.
 
-- elle **mesure votre niveau** dans la langue que vous étudiez, qui monte ou qui descend ;
-- elle **mesure l’exercice** : on apprend à quel point le trou que vous venez de jouer est difficile, et
-  s’il fait appel à des connaissances ou seulement à la chance.
+## Les personnes d’abord
 
-En jouant, on règle donc les exercices pour les personnes suivantes. Personne n’a besoin de noter les
-phrases à la main. Le principe est expliqué dans [Le calcul du niveau](/docs/rating).
+Leksis aide des personnes à apprendre, et ces personnes aident Leksis à décrire leur langue. Par exemple :
 
-## Ce que Leksis mesure, et pourquoi
+1. Vous [pratiquez avec de vraies phrases](/docs/first-exercise), et votre niveau se précise.
+2. Vous [écrivez, traduisez ou corrigez des phrases](/docs/translating), et d’autres les jugent.
+3. Des linguistes et des enseignants peuvent s’en servir pour écrire une grammaire ou [un cours](/docs/courses).
+4. Plus de personnes apprennent, et plus de personnes peuvent contribuer.
 
-Leksis mesure une seule chose : **à quel point vous connaissez le vocabulaire d’une langue**, en contexte.
-Ce choix n’est pas arbitraire. Les recherches sur l’acquisition des langues montrent régulièrement que la
-connaissance du vocabulaire est l’un des meilleurs indices du niveau général : en lecture et à l’oral, en
-écriture et en conversation. L’aisance elle-même ne s’observe pas directement : c’est un *trait latent*.
-Comprendre et produire le bon mot, dans une vraie phrase, en est une trace que l’on peut observer, de
-nombreuses fois et à peu de frais. Chaque trou que vous remplissez est une de ces observations, et votre
-niveau est l’estimation à laquelle elles aboutissent.
+## Tout le monde contribue, les meilleurs ont le dernier mot
 
-Cela ne vaut que si un trou fait appel à la langue et non à la chance. Un trou que l’on peut remplir en
-devinant, ou que plusieurs mots différents rempliraient aussi bien, ne dit rien de votre niveau. Tout,
-dans la façon de faire les trous, cherche donc à écarter la devinette :
+Dans les projets ouverts à tous, ceux qui ont le plus de temps ne sont pas toujours ceux qui connaissent le mieux la langue. Une langue peut finir
+décrite d’une façon que ceux qui la parlent ne reconnaissent pas.
 
-- un trou laisse toujours visible au moins une lettre du mot, et montre combien de lettres manquent ;
-- dans une écriture sans espaces entre les mots (japonais, chinois, thaï…), où le texte ne montre pas où
-  un mot finit, un trou ne cache qu’**un seul caractère**. C’est déjà difficile : ces écritures comptent
-  des milliers de caractères, ou de longues séries de syllabes, si bien qu’une réponse au hasard est
-  presque toujours fausse et que deviner ne mène à rien à la longue. L’exercice reste ainsi équitable
-  d’une écriture à l’autre ;
-- les trous que l’on ne trouve qu’une fois la traduction affichée, et ceux que l’on signale, sont
-  écartés : ils mesurent l’art de deviner, pas la langue (voir
-  [les réglages](/docs/gaps)).
+Sur Leksis, tout le monde peut contribuer, à tout niveau, même avec l’aide de l’IA. Les votes décident ensuite de la version affichée, et
+[plus le niveau que vous avez montré dans les exercices est haut, plus votre vote pèse](/docs/votes).
 
-## Une seule échelle, pour toutes les langues et toutes les méthodes
+Un score ne suffit pas à parler une langue. Pour cela, allez rencontrer des personnes qui la parlent, puis revenez avec ce que vous avez appris.
 
-Comme chaque langue est mesurée de la même façon, par des trous tirés selon les mêmes règles et évalués
-par le même algorithme, les niveaux se comparent d’une langue à l’autre : la page
-[Progrès](/progress) montre vos niveaux dans toutes vos langues sur un seul graphique ;
-cliquez sur une langue pour voir l’évolution de votre niveau. On peut masquer une langue sur cette page et
-dans la rangée de langues au-dessus de l’exercice : rien n’est supprimé, et elle revient quand vous
-l’affichez à nouveau ou que vous répondez à un exercice dans cette langue.
+## Et l’IA ?
 
-C’est la base que Leksis prépare pour les enseignants. Une méthode de langue est un
-[cours](/docs/courses) : des leçons écrites par un enseignant ou un spécialiste, contenues dans une
-[extension](/docs/plugins). Les personnes qui le suivent restent mesurées par les mêmes exercices ouverts
-que tout le monde. Ses résultats sont donc visibles : à quelle vitesse on y progresse, et jusqu’où, par
-rapport à d’autres méthodes pour la même langue. Les méthodes peuvent alors se départager sur des
-résultats prouvés, et chacun choisit celle qui convient à son rythme, plus rapide ou plus lent. Le but
-n’est pas de trouver une recette qui a marché pour une langue et de la copier pour les autres, mais
-d’avoir un cadre unique où chaque méthode, dans chaque langue, peut être mesurée et comparée.
+Nous ne sommes pas dogmatiques sur l’IA. Nous sommes dogmatiques sur la diversité des langues. L’IA est peut-être le plus grand changement dans notre
+façon de traiter l’information depuis l’imprimerie, et elle a été construite surtout sur l’anglais. Pour défendre une langue, il faut comprendre ce que
+l’IA peut faire pour elle et contre elle.
 
-## Apprendre et enseigner : les mêmes personnes
+| | Pour une langue | Contre elle |
+|---|---|---|
+| **Aujourd’hui** | Des brouillons d’exercices et de traductions, que ceux qui la parlent peuvent corriger | Des mots et une grammaire inventés, écrits avec assurance |
+| **Demain** | L’occasion : des dictionnaires, des leçons et des correcteurs à la portée de petites communautés | Le risque : de faux textes remplissent le web et servent à entraîner les machines suivantes, et l’on ne demande plus rien à ceux qui parlent la langue |
 
-Vos capacités se voient d’abord à votre niveau dans les exercices. Les mêmes personnes proposent des
-traductions et votent sur celles des autres, et [le vote de celles qui ont prouvé leur niveau compte
-davantage](/docs/votes). Les définitions et les enregistrements suivront. Leksis ne sépare pas les
-« élèves » des « experts » : tout le monde peut passer des uns aux autres.
+Les phrases que nous avons fait rédiger par une machine pour Leksis sont marquées « à vérifier », pour que ceux qui parlent la langue les jugent et les
+améliorent.
 
-## Le dictionnaire
+## Ce que notre dictionnaire apporte de plus que le Wiktionnaire
 
-Le dictionnaire par lequel Leksis a commencé est conservé, à l’adresse [/dictionary](/dictionary), et
-vient après l’apprentissage dans le menu. Ses entrées sont des fiches que leurs auteurs publient sur leur
-propre serveur [AT Protocol](https://atproto.com) : une contribution appartient donc à son auteur, pas à
-Leksis. Les entrées du dictionnaire deviendront aussi des exercices : on peut cacher une partie d’une
-vedette comme d’un mot dans une phrase.
+Le Wiktionnaire est bien plus grand que [notre dictionnaire](/dictionary). Le nôtre est construit autrement :
 
-## Ce qui est publié, et ce qui ne l’est pas
-
-On se connecte avec un compte AT Protocol. Vos réponses ne sont **publiées** nulle part : elles restent
-dans la base de données de Leksis. Sans compte, là où vous en êtes (votre niveau dans chaque langue, vos cours, vos leçons terminées, vos
-jours de pratique) reste dans votre navigateur et dans cette base, sans aucun nom. Avec un compte, vos progrès y sont enregistrés, vous
-suivent sur vos autres appareils et sont **publics**, comme tout ce qui se trouve sur un compte AT Protocol. Votre place dans les
-[classements](/docs/leaderboards), vos traductions, vos votes, vos commentaires et vos entrées du dictionnaire le sont aussi. Le
-propriétaire d’un cours [voit où en sont ses apprenants](/docs/courses#what-the-owner-of-a-course-sees).
-[Conditions d’utilisation et vie privée](/docs/privacy) dit tout au même endroit, et comment le supprimer.
-
-Les corpus (de grands ensembles de phrases, comme FLORES-200 ou une Bible) ne sont pas non plus publiés
-sous forme de fiches : ils sont bien trop lourds. Ils sont importés dans Leksis sous forme
-d’[extensions](/docs/plugins), dans le [format des corpus](/docs/corpus-format).
-
-## Ce qui évalue reste ouvert, ce qui enseigne peut être privé
-
-Les corpus sont présentés sous forme d’extensions, un peu comme une bibliothèque de modules. La plupart
-sont publics. L’extension d’un enseignant pourra un jour être privée et payante : ses leçons et ses médias
-appartiennent à leur auteur. Mais ses phrases servent quand même à tout le monde, au hasard, dans les
-exercices ordinaires, car un exercice qui mesure un niveau doit être ouvert à tous. On ne peut ni
-parcourir une extension privée, ni y choisir ses phrases une à une ; on peut toujours les rencontrer par
-hasard.
+| | Wiktionnaire | Leksis |
+|---|---|---|
+| Les mots d’une langue | Décrits à nouveau dans chaque édition, dans la langue de cette édition | Décrits une seule fois, dans la langue elle-même |
+| Les traductions | Des listes, sur les pages de chaque édition | Des liens entre les sens, communs à toutes les langues |
+| Les tableaux de formes | Des modèles et des modules, écrits en code | Des règles que tout le monde peut modifier dans l’application |
+| Les contributions | Sur les serveurs de Wikimedia | Sur votre propre compte |

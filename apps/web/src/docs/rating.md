@@ -3,6 +3,9 @@
 Your level in a language is a number. Everyone starts at {{GLICKO2.learnerRating}}. Finding a gap raises it, missing one lowers it, and a surprise moves it
 more than a result one could expect. It moves fast at first, then less and less as Leksis knows you better.
 
+It says one thing: how well you know the words of a language, inside real sentences. [Gaps are made](/docs/gaps) so that guessing is of little
+use. Every language is measured in the same way, so your levels can be compared: [Progress](/progress) shows them all on one chart.
+
 The rest of this page is the exact calculation, for the curious. If you only want to play, you can stop here.
 
 Leksis rates learners and exercises with **Glicko-2** (Mark Glickman, *Example of the Glicko-2

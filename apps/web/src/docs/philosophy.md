@@ -1,100 +1,54 @@
 # What Leksis is
 
-Leksis is a dictionary and a language-learning app for languages that have few resources:
-few textbooks, few teachers, few people writing software for them. It is built on one idea:
-**the people who learn a language can become the people who extend it.**
+Leksis is an **omnilingual** project: a place to learn, document and enrich any language, starting with those that have the least.
 
-## Learning first
+## What omnilingual means
 
-You come to Leksis to learn. You play short gap-filling exercises ("cloze") drawn from real
-sentences: some letters of one word are hidden, and you type what is missing. If you do not find it, you get
-a second try, with a translation of the sentence in a language you know.
+There are thousands of languages. Most have no complete dictionary, no textbooks and no school that teaches in them. Language technology usually
+starts from English, is adapted to other big languages, and reaches the small ones last. It then asks their speakers to translate the texts that
+the machine needs.
 
-Every answer does two things at once:
+We start from the other end: what do the people who speak or learn this language need? Often it is what English has had for centuries: a
+dictionary, a grammar, lessons. So that is what we build, in the same way for every language.
 
-- it **rates you**: your level in the language you study goes up or down;
-- it **rates the exercise**: the gap you just played learns how hard it is, and whether it
-  tests knowledge at all or only luck.
+## People first
 
-So by playing, learners calibrate the exercises for the next learners. Nobody has to grade
-the sentences by hand. How that works is explained in [The rating algorithm](/docs/rating).
+Leksis helps people learn, and people help Leksis describe their language. For example:
 
-## What Leksis measures, and why
+1. You [practise with real sentences](/docs/first-exercise), and your level becomes known.
+2. You [write, translate or correct sentences](/docs/translating), and others judge them.
+3. Linguists and teachers can use this material to write a grammar or [a course](/docs/courses).
+4. More people learn, and more of them can contribute.
 
-Leksis measures one thing: **how well you know a language's vocabulary**, in context. That is
-not an arbitrary choice. Research on language acquisition consistently finds vocabulary
-knowledge to be one of the best predictors of proficiency as a whole: of reading and listening,
-of writing and speaking. Fluency itself cannot be observed directly; it is a *latent trait*.
-Understanding and producing the right word, in a real sentence, is a trace of it that can be
-observed, many times, cheaply. Each gap you fill is one such observation, and your rating is
-the estimate they add up to.
+## Everybody contributes, the best have the last word
 
-That only holds if a gap tests the language and not luck. A gap that can be filled by guessing,
-or that several different words would fill equally well, says nothing about your level. So
-everything about how gaps are made aims to remove guessing:
+In projects open to all, those who have the most time are not always those who know the language best. A language can end up described in a way
+its own speakers do not recognise.
 
-- a gap always leaves at least one letter of its word visible, and shows how many letters are
-  missing;
-- in a script written without spaces between words (Japanese, Chinese, Thai…), where the text
-  does not show where a word ends, a gap hides **one character** only. One character is already
-  hard: those writing systems have thousands of characters, or long syllable inventories, so a
-  random guess is almost always wrong, and a guesser's results stay poor in the long run. This
-  keeps the exercise fair from one writing system to another;
-- gaps that are found only once the translation is shown, and gaps learners report, are
-  dropped: they measure guessing, not the language (see
-  [the settings](/docs/gaps)).
+On Leksis, anyone can contribute, at any level, even with the help of AI. Votes then decide which version is shown, and
+[the higher the level you have shown in the exercises, the more your vote weighs](/docs/votes).
 
-## One scale, across languages and across methods
+A score does not make you fluent. For that, go and meet people who speak the language, then come back with what you have learned.
 
-Because every language is measured the same way, by gaps drawn under the same rules and rated by
-the same algorithm, a rating means comparable things from one language to another: the
-[Progress](/progress) page shows your levels in all your languages on one chart;
-click a language to see how your rating evolved. A language can be hidden from that page and from
-the row of languages above the exercise: nothing is deleted, and it comes back when you show it
-again or answer an exercise in it.
+## And AI?
 
-This is the ground Leksis is building for teachers. A language method is a
-[course](/docs/courses): lessons written by a teacher or an expert, carried by a
-[plugin](/docs/plugins). Learners who follow it keep being measured by the same open exercises as everyone else,
-so its results can be seen: how fast its learners progress, and how far, compared with other
-methods for the same language. Methods can then compete on proven results, each learner choosing
-one that suits their own pace, faster or slower. The aim is not to find one recipe that worked
-for one language and copy it to the others, but to have one framework in which every method, in
-every language, can be measured and compared.
+We are not dogmatic about AI. We are dogmatic about language diversity. AI may be the biggest change in how information is handled since the
+printing press, and it was built mostly on English. To defend a language, we need to understand what AI can do for it and against it.
 
-## Learners and teachers are the same people
+| | For a language | Against it |
+|---|---|---|
+| **Today** | Drafts of exercises and translations that speakers can correct | Invented words and grammar, written with confidence |
+| **Tomorrow** | The opportunity: dictionaries, lessons and spelling tools within reach of small communities | The risk: false text fills the web and trains the next machines, and people stop asking speakers |
 
-Ability is shown first by your rating in the exercises. The same people propose
-translations and vote on each other's, and [the votes of people who have proven their level count for
-more](/docs/votes). Definitions and recordings will follow. Leksis does not split its users into
-"students" and "experts": anyone may climb from one to the other.
+The sentences that we had a machine draft for Leksis are marked “to verify”, for speakers to judge and to write better.
 
-## The dictionary
+## What our dictionary adds to Wiktionary
 
-The dictionary Leksis started as is kept, under [/dictionary](/dictionary), and comes after
-learning in the menu. Its entries are records their authors publish on their
-own [AT Protocol](https://atproto.com) server, so a contribution belongs to its author, not to
-Leksis. Dictionary entries will become exercises too: a headword can be hidden like a word in a
-sentence.
+Wiktionary is far larger than [our dictionary](/dictionary). Ours is built in another way:
 
-## What is published, and what is not
-
-The AT Protocol account is the login. Your answers are **not** published anywhere: they stay in
-Leksis's own database. Without an account, where you stand (your level in each language, your courses, your finished lessons, your
-practice days) stays in your browser and in that database, under no name. With one, it is saved on your account, follows you to your
-other devices, and is **public**, like everything on an AT Protocol account. So are your place in the
-[leaderboards](/docs/leaderboards), your translations, votes and comments, and your entries in the dictionary. The owner of a
-course [sees how far its learners are](/docs/courses#what-the-owner-of-a-course-sees).
-[Terms of use and privacy](/docs/privacy) says it all in one place, and how to delete it.
-
-Corpora (large collections of sentences, such as FLORES-200 or a Bible) are not published as
-records either: they are far too heavy. They are imported into Leksis as
-[plugins](/docs/plugins), in the [corpus format](/docs/corpus-format).
-
-## What evaluates stays open, what teaches may be private
-
-Corpora come packaged as plugins, a little like a library of extensions. Most are
-public. A teacher's plugin may one day be private and paid: its lessons and media belong to its
-author. But its sentences still serve everyone, at random, inside normal play, because an
-exercise that measures a learner's level must be open to all. A private plugin cannot be
-browsed or chosen sentence by sentence; it can still be met by chance.
+| | Wiktionary | Leksis |
+|---|---|---|
+| Words of a language | Described again in each edition, in the language of that edition | Described once, in the language itself |
+| Translations | Lists, on the pages of each edition | Links between meanings, shared by all languages |
+| Tables of forms | Templates and modules, written in code | Rules that anyone can edit in the app |
+| Contributions | On Wikimedia’s servers | On your own account |
