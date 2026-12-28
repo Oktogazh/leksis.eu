@@ -12,7 +12,9 @@ built on the AT Protocol and ArangoDB. See [leksis.eu](https://leksis.eu).
 > drawn from corpora packaged as plugins (FLORES-200 first) — so that learners
 > become the dictionary's contributors. The dictionary below is kept, nothing
 > deleted, and lives under `/dictionary`; its loops pause meanwhile. The
-> learning app is live since v0.31.0.
+> learning app is live since v0.31.0. Newest: a look of its own with colours one
+> chooses ([ADR-0051](docs/adr/0051-daylight-its-colours-and-the-icon.md)) and a
+> welcome for newcomers ([ADR-0052](docs/adr/0052-the-welcome-and-the-first-steps.md)).
 >
 > Content loops 1–5 are live (languages, entries, definitions, tree-shaped
 > definitions with a grammatical-tag worklist, and **translations as a graph of

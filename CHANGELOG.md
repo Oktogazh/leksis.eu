@@ -4,6 +4,22 @@ All notable changes to Leksis. Each section is one loop — a unit of work, not 
 unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
+*The section below is v0.59.0, released on 28 December 2026.*
+
+## A new look, a welcome, and one's own colours (v0.59.0)
+
+ADR-0051 and ADR-0052, amend ADR-0023, ADR-0028, ADR-0033 and ADR-0039.
+
+- **Daylight, the new look**: light gradients, short shadows, and the shape of the masked word on what is chosen. Nothing was added, moved or hidden. The former look, Classic, is one tap away.
+- **Choose your colours**: five mixes, or your own. Everything stays as readable. **The new logo follows them**, in the tab and on the home screen of a phone.
+- **Settings**, one page in the menu: interface, exercises, translation, account. The look and the colours follow the account.
+- **A welcome for who has never played**: choose your languages, complete one very easy word in each, and see your level go from 0 to 300.
+- **The first five exercises in a language are easier.**
+- **Learn appears as soon as a course teaches a language you practise**, and shows it. Finishing a lesson open to everybody leads to its sentences, without adding the course.
+- **"Create an account"** in the login window: made on Bluesky, then back to Leksis, logged in.
+- **"What Leksis is"**, the first page of the docs, is shorter and says what omnilingual means, in English and in French.
+- `GET /learn/welcome`, `GET /icons/:hue/:file`; `eu.leksis.profile` holds `look` and `colours`.
+
 *The section below is v0.58.0, released on 26 December 2026.*
 
 ## Levels of a corpus, and who edits it (v0.58.0)

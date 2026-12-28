@@ -1,6 +1,7 @@
 # ADR-0039 — Free lessons, and learners who are accounts
 
 - **Status:** **Accepted** on 2026-12-26.
+- **Amended by:** [ADR-0052](0052-the-welcome-and-the-first-steps.md) (the lessons open to everybody are practised without adding the course).
 - **Date:** 2026-12-26
 - **Deciders:** Alan Kersaudy (`docs/plan/next-run.md`, sections 8 and 9, and his answers of the same day). What is marked *default* was chosen in the build.
 - **Amends:** ADR-0023 (every lesson is open to everybody); ADR-0031 §9 to §11 and ADR-0032 §1 (learners with a number); ADR-0035 §2 (who is a person).

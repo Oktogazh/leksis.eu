@@ -5,7 +5,7 @@
 - **Amended by:** [ADR-0024](0024-progress-follows-the-account.md) (decision 14 and the default on what
   is added: levels, courses and finished lessons follow the account);
   [ADR-0025](0025-verified-accounts-and-the-course-editor.md) (a corpus import keeps a plugin title set
-  in the app).
+  in the app); [ADR-0052](0052-the-welcome-and-the-first-steps.md) (who sees Learn, and what practising a lesson takes).
 - **Date:** 2026-12-22
 - **Deciders:** Alan Kersaudy
 - **Amends:** ADR-0022 decisions 9 (play is never chosen by plugin) and 18 (no progress records on
