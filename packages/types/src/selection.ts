@@ -9,6 +9,12 @@ import { checkGap, gapsByWord, pickGap, type DrawnGap } from "./segmentation.js"
 /** The difficulty of the gaps for a learner rated `r`. Only the choice uses it: points are counted from `r`. */
 export const learnerTarget = (r: number): number => r - LEARNING_SETTINGS.targetOffset;
 
+/** How much easier a round is made for somebody who has played `plays` in the language: from 1, the very first, to 0 (ADR-0052). */
+export const easeOf = (plays: number): number => Math.max(0, LEARNING_SETTINGS.firstRounds - plays) / LEARNING_SETTINGS.firstRounds;
+
+/** The target of their next round. */
+export const roundTarget = (r: number, plays: number): number => learnerTarget(r) - LEARNING_SETTINGS.firstEasier * easeOf(plays);
+
 /** The difficulty of the sentences of a corpus made for these levels, when nothing rates them: what suits the middle of the range (ADR-0050). */
 export const rangeDifficulty = ({ from, to }: LevelRange): number => Math.round(learnerTarget((from + to) / 2));
 
@@ -78,6 +84,7 @@ export type ChosenGap<M> = { far: number } & ({ mask: M } | { gap: MaskProposal 
  *     with the level (`pickGap`); names hardly ever.
  *  3. When the sentence is far from the learner's level, the closest stored gap if it is closer. One played lately, or
  *     reserved, comes back only when nothing else is left.
+ * `ease`: how much more often than usual a new gap is the easiest one (`easeOf`).
  * Null when the sentence has nothing to play.
  */
 export function chooseGap<M extends StoredMask>(
@@ -87,6 +94,7 @@ export function chooseGap<M extends StoredMask>(
   lately: readonly string[] = [],
   rng: () => number = Math.random,
   reserved: readonly string[] = [],
+  ease = 0,
 ): ChosenGap<M> | null {
   const { text, language, difficulty } = item;
   const far = (m: M) => Math.abs(m.rating.r - target);
@@ -112,15 +120,15 @@ export function chooseGap<M extends StoredMask>(
   const words = all.map((w) => w.filter((d) => !lately.includes(id(d))));
   const away = sentenceFar(difficulty, target);
   const lean = leanOf(target);
-  const drawn = pickGap(words.map((w) => w.filter((d) => !reserved.includes(id(d)))), rng, lean);
+  const drawn = pickGap(words.map((w) => w.filter((d) => !reserved.includes(id(d)))), rng, lean, ease);
   if (drawn && !(free[0] && away > LEARNING_SETTINGS.nearSentence && far(free[0]) <= away)) return { gap: drawn.gap, far: away };
   const left = free[0] ?? unplayed[0];
   if (left) return { mask: left, far: far(left) };
-  const again = pickGap(words, rng, lean);
+  const again = pickGap(words, rng, lean, ease);
   if (again) return { gap: again.gap, far: away };
   const old = live.find((m) => !reserved.includes(m.id)) ?? live[0];
   if (old) return { mask: old, far: far(old) };
   // All of them played lately, and none kept (found with the translation): one comes back.
-  const back = pickGap(all.map((w) => w.filter((d) => !reserved.includes(id(d)))), rng, lean) ?? pickGap(all, rng, lean);
+  const back = pickGap(all.map((w) => w.filter((d) => !reserved.includes(id(d)))), rng, lean, ease) ?? pickGap(all, rng, lean, ease);
   return back && { gap: back.gap, far: away };
 }

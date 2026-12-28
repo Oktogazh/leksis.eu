@@ -1,11 +1,11 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 
 /** How long the number takes to reach a new level, and the points to leave. The second is also in index.css. */
 const COUNT_MS = 700;
 const FLOAT_MS = 1200;
 const still = () => typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export interface Move {
+interface Move {
   /** Another one each time: the points start again. */
   id: number;
   points: number;
@@ -51,7 +51,7 @@ export function Level({ value, onMove }: { value: number; onMove?: (points: numb
 }
 
 /** The points of a round, green and up when they are won, red and down when they are lost. The answer says them in words. */
-export function MovedPoints({ move, onEnd }: { move: Move; onEnd: () => void }) {
+function MovedPoints({ move, onEnd }: { move: Move; onEnd: () => void }) {
   const end = useRef(onEnd);
   end.current = onEnd;
   useEffect(() => {
@@ -70,4 +70,16 @@ export function MovedPoints({ move, onEnd }: { move: Move; onEnd: () => void }) 
       {Math.abs(move.points)}
     </span>
   );
+}
+
+/** The points of the levels in a row that scrolls, and would cut them: they are drawn over it, in `block`, where the number is. */
+export function useMoves(block: RefObject<HTMLElement>): { points: ReactNode; moved: (points: number, from: HTMLElement) => void } {
+  const [move, setMove] = useState<Move | null>(null);
+  return {
+    points: move && <MovedPoints key={move.id} move={move} onEnd={() => setMove(null)} />,
+    moved: (points, from) => {
+      const [a, b] = [from.getBoundingClientRect(), block.current!.getBoundingClientRect()];
+      setMove((m) => ({ id: (m?.id ?? 0) + 1, points, left: a.left - b.left + a.width / 2, top: a.top - b.top }));
+    },
+  };
 }

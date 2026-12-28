@@ -1,6 +1,8 @@
 # Votre premier exercice
 
-Ouvrez [Jouer](/play), choisissez une langue avec le plus, et répondez. Il ne faut ni compte ni cours.
+Ouvrez [Jouer](/play). Il ne faut ni compte ni cours. À votre première visite, vous choisissez une ou plusieurs langues, puis vous complétez le
+premier mot d’une phrase dans chacune : le même pour tout le monde, et très facile, puisqu’il est écrit en entier au-dessus. Votre niveau passe de 0
+à {{GLICKO2.learnerRating}}, et les vrais exercices commencent. Une langue sans cette phrase y va directement. Le plus ajoute une langue plus tard.
 
 Une phrase s’affiche avec un trou dans l’un de ses mots. Chaque tiret est une lettre qui manque. Tapez ce qui manque.
 

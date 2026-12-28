@@ -59,6 +59,20 @@ export function onSettingsApplied(f: () => void): () => void {
   return () => appliedListeners.delete(f);
 }
 
+/** Whether the account was asked what it holds: always true without one, and after a failure. */
+let asked = true;
+const readListeners = new Set<() => void>();
+export const settingsRead = (): boolean => asked;
+export function onSettingsRead(f: () => void): () => void {
+  readListeners.add(f);
+  return () => readListeners.delete(f);
+}
+function setAsked(to: boolean): void {
+  if (asked === to) return;
+  asked = to;
+  readListeners.forEach((f) => f());
+}
+
 /** Each setting by its name, those of Translate too (`translate.from`); null for one taken back. */
 type Choices = Record<string, unknown>;
 const APART = "translate.";
@@ -105,6 +119,7 @@ export function connectSettings(agent: Agent | null, did: string | null, interfa
   clearTimeout(timer);
   saved = null;
   session = agent && did ? { agent, did, interfaceLanguage } : null;
+  setAsked(!session);
   if (!session) return;
   shown = choicesOf(chosenHere());
   void read();
@@ -120,7 +135,10 @@ async function read(): Promise<void> {
     });
   } catch (err) {
     console.warn("settings not read from the account:", err);
-    if (session === current) timer = setTimeout(() => void read(), RETRY_MS);
+    if (session === current) {
+      timer = setTimeout(() => void read(), RETRY_MS);
+      setAsked(true);
+    }
     return;
   }
   if (session !== current) return;
@@ -132,6 +150,7 @@ async function read(): Promise<void> {
     applying = false;
     appliedListeners.forEach((f) => f());
   }
+  setAsked(true);
   saved = held ? choicesOf(held) : {};
   shown = choicesOf(chosenHere());
   // What this browser adds to it: the late choices, or all of them for an account without any.

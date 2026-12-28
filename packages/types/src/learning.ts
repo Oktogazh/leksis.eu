@@ -277,6 +277,12 @@ export const LEARNING_SETTINGS = {
    */
   targetOffset: 300,
   /**
+   * The very first round in a language aims this much lower still, with the easiest gap of its sentence, and the next ones less and
+   * less, until this many were played (ADR-0052).
+   */
+  firstEasier: 100,
+  firstRounds: 5,
+  /**
    * A new gap leans to a hard or an easy choice this share of the time, for its word, its letters and its place (`pickGap`). At
    * level 0 it is always the easy one; the hard one is likelier as the level rises, and the only one from `leanFull` points on.
    */

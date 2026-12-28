@@ -72,6 +72,7 @@ before(async () => {
   dom = new JSDOM("<!doctype html><div id=root></div>", { url: "https://leksis.test/", pretendToBeVisual: true });
   const w = dom.window;
   w.scrollTo = (() => undefined) as typeof w.scrollTo;
+  w.Element.prototype.scrollTo = (() => undefined) as typeof w.Element.prototype.scrollTo;
   w.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof w.matchMedia;
   const globals = {
     window: w, document: w.document, navigator: w.navigator, localStorage: w.localStorage, sessionStorage: w.sessionStorage, PopStateEvent: w.PopStateEvent,
@@ -183,7 +184,8 @@ for (const language of LANGUAGES) {
 
   test(`${language}: just logged in, one's row takes its place once the session is linked`, async () => {
     linked = false;
-    await open("/", language);
+    // Play, and not the welcome of somebody who has never played.
+    await open("/?study=br", language);
     await open("/leaderboards?l=br&list=gap&period=week", language);
     await wait(200);
     assert.ok(linked);

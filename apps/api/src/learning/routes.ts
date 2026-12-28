@@ -70,6 +70,15 @@ export function languageParam(v: string | undefined, name: string): string {
   return tag;
 }
 
+/** The language of the translation wanted, or several in order (GET /learn/next). */
+function hintsOf(c: Context): string | string[] | undefined {
+  const hintRaw = c.req.query("hint");
+  const hint = hintRaw ? languageParam(hintRaw, "hint") : undefined;
+  const elseRaw = c.req.query("hintElse");
+  const others = elseRaw === undefined ? undefined : elseRaw.split(",").filter(Boolean).slice(0, 20).map((t) => languageParam(t, "hintElse"));
+  return hint && others ? [hint, ...others] : hint;
+}
+
 export function learnRoutes(db: Database, opts: { unlimited?: boolean; accounts?: AccountVerifier } = {}): Hono {
   const app = new Hono();
   const S = new LearningService(db);
@@ -155,13 +164,16 @@ export function learnRoutes(db: Database, opts: { unlimited?: boolean; accounts?
   app.get("/next", async (c) => {
     const l = await learner(c);
     const language = languageParam(c.req.query("language"), "language");
-    const hintRaw = c.req.query("hint");
-    const hint = hintRaw ? languageParam(hintRaw, "hint") : undefined;
-    const elseRaw = c.req.query("hintElse");
-    const others = elseRaw === undefined ? undefined : elseRaw.split(",").filter(Boolean).slice(0, 20).map((t) => languageParam(t, "hintElse"));
-    const next = await S.next(l, language, hint && others ? [hint, ...others] : hint, { course: c.req.query("course") || undefined, plugin: c.req.query("plugin") || undefined, ahead: c.req.query("ahead") === "1" });
+    const next = await S.next(l, language, hintsOf(c), { course: c.req.query("course") || undefined, plugin: c.req.query("plugin") || undefined, ahead: c.req.query("ahead") === "1" });
     if (!next) return c.json({ error: c.req.query("plugin") ? "no playable item of this plugin in this language" : "no playable item in this language" }, 404);
     return c.json(next);
+  });
+
+  // Before anything is played: no session.
+  app.get("/welcome", async (c) => {
+    const first = await S.welcome(languageParam(c.req.query("language"), "language"), hintsOf(c));
+    if (!first) return c.json({ error: "no first sentence in this language" }, 404);
+    return c.json(first);
   });
 
   app.post("/attempts", async (c) => {

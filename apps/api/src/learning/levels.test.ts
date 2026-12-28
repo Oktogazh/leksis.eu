@@ -4,7 +4,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chooseGap, gapsByWord, gapStart, inRange, learnerTarget, LEARNING_SETTINGS as S, leanOf, pickGap, sentenceTarget } from "@leksis/types";
+import { chooseGap, easeOf, gapsByWord, gapStart, inRange, learnerTarget, LEARNING_SETTINGS as S, leanOf, pickGap, roundTarget, sentenceTarget } from "@leksis/types";
 import { above, freshSentence, knownSentence, mean, mulberry, newPlayer, play, TEXTS, type Player, type Round, type SimSentence } from "./simulation";
 
 const RUNS = Number(process.env.SIM_RUNS ?? 12);
@@ -54,6 +54,27 @@ test("the word, the letters hidden and the place lean with the level, each on it
     if (level >= 1000) assert.ok(n.hardest / N > 1 / 8, "all three at their hardest: 1 time in 8 at least");
     t.diagnostic(`level ${level}: longest word ${Math.round((100 * n.long) / N)} %, all letters but one ${Math.round((100 * n.most) / n.of9)} %, one letter ${Math.round((100 * n.one) / n.of9)} %`);
   }
+});
+
+test("the first rounds in a language aim lower, less and less", () => {
+  const under = [0, 1, 2, 3, 4, 5, 6, 500].map((plays) => learnerTarget(300) - roundTarget(300, plays));
+  assert.deepEqual(under, [100, 80, 60, 40, 20, 0, 0, 0]);
+});
+
+test("the very first gap is the easiest of its sentence; those of the next rounds are, less and less often", () => {
+  const words = gapsByWord("un maison merveille", "fr");
+  const share = (plays: number) => {
+    const rng = mulberry(5);
+    let easiest = 0;
+    for (let i = 0; i < 5_000; i++) {
+      const d = pickGap(words, rng, leanOf(roundTarget(300, plays)), easeOf(plays))!;
+      if (d.letters === 2 && d.hidden === 1 && d.gap.end === 2) easiest++;
+    }
+    return easiest / 5_000;
+  };
+  const shares = [0, 1, 2, 3, 4, 5].map(share);
+  assert.equal(shares[0], 1);
+  for (let i = 1; i < shares.length; i++) assert.ok(shares[i]! < shares[i - 1]!, `round ${i + 1}: ${shares}`);
 });
 
 test("every gap stays possible at every level, and the sentence keeps the exercise at it", () => {

@@ -22,6 +22,8 @@ export interface Drawn {
 /** Who draws: the difficulty they aim at, and what they were given lately. */
 export interface Draw {
   target: number;
+  /** How much easier than usual the gap is to be (`easeOf`). */
+  ease?: number;
   /** Exercise keys of the sentences not to give, oldest first. */
   recent: string[];
   /** The masks they played lately (`latelyKey`). */
@@ -67,7 +69,7 @@ export type DrawnRound = Drawn & { gap: ChosenGap<Mask> };
  * else is playing gives a new one: this is how gaps multiply where many people play (ADR-0047).
  */
 export async function drawSentence(from: Sentences, d: Draw, rng: () => number = Math.random): Promise<DrawnRound | null> {
-  const chosen = ({ item, exercise }: Drawn) => chooseGap(item, exercise?.masks ?? [], d.target, latelyIn(d, item), rng, of(item, d.reserved ?? []));
+  const chosen = ({ item, exercise }: Drawn) => chooseGap(item, exercise?.masks ?? [], d.target, latelyIn(d, item), rng, of(item, d.reserved ?? []), d.ease);
   const known = from.known(d);
   const { nearMask, nearSentence } = LEARNING_SETTINGS;
   for (const s of [known, from.rated(d), from.open(d)]) {

@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
+import { useEffect, useRef, useSyncExternalStore, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
+import { newLearnerRating } from "@leksis/glicko";
 import { useLanguageName } from "../lib/language-names";
 import { fetchMe, localState, onLocalChange, playedLanguages } from "../lib/learn-client";
-import { Level, MovedPoints, type Move } from "./LevelMoves";
+import { Level, useMoves } from "./LevelMoves";
 
 /**
  * The languages already practised, each with its rating, the most recent first: one click to
@@ -25,16 +26,11 @@ export function LanguageBar({ current, onSelect, picker, only, among, scored = f
 }) {
   const { t } = useTranslation();
   const name = useLanguageName();
-  const { me, secret, ratings } = useSyncExternalStore(onLocalChange, localState);
+  const { me, secret, ratings, chosen = [] } = useSyncExternalStore(onLocalChange, localState);
   const list = useRef<HTMLUListElement>(null);
   const active = useRef<HTMLLIElement>(null);
   const nav = useRef<HTMLElement>(null);
-  const [move, setMove] = useState<Move | null>(null);
-  /** The row scrolls, and would cut the points: they are drawn over it, where the number is. */
-  const moved = (points: number, from: HTMLElement) => {
-    const [a, b] = [from.getBoundingClientRect(), nav.current!.getBoundingClientRect()];
-    setMove((m) => ({ id: (m?.id ?? 0) + 1, points, left: a.left - b.left + a.width / 2, top: a.top - b.top }));
-  };
+  const { points, moved } = useMoves(nav);
 
   useEffect(() => {
     // The view kept in this browser is shown until then, and offline. Without a session there is
@@ -47,6 +43,8 @@ export function LanguageBar({ current, onSelect, picker, only, among, scored = f
   const rows = only ? [...all.filter((x) => only.includes(x.language)), ...only.filter((l) => !all.some((x) => x.language === l)).map((language) => ({ language, level: undefined }))] : all;
   // Its level is known once a first exercise has come.
   if (picker && current && !rows.some((x) => x.language === current)) rows.unshift({ language: current, level: ratings[current]?.r });
+  // Those of the welcome wait at the end, where everybody begins.
+  if (picker && !among) for (const language of chosen) if (!rows.some((x) => x.language === language) && !(me?.hidden ?? []).includes(language)) rows.push({ language, level: ratings[language]?.r ?? newLearnerRating().r });
   const order = rows.map((x) => x.language).join(" ");
 
   useEffect(() => {
@@ -58,7 +56,7 @@ export function LanguageBar({ current, onSelect, picker, only, among, scored = f
   if (!picker && rows.length < (only ? 2 : 1)) return null;
   return (
     <nav ref={nav} aria-label={t("learn.barLabel")} className={picker ? "relative mb-3 flex items-start gap-1.5" : "mb-5"}>
-      {move && <MovedPoints key={move.id} move={move} onEnd={() => setMove(null)} />}
+      {points}
       {picker && (
         <button
           ref={picker.button}

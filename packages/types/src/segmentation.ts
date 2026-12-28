@@ -188,14 +188,23 @@ export function gapsByWord(text: string, language: string): DrawnGap[][] {
   return out;
 }
 
+/** The gap of the welcome (ADR-0052): the last letters of the first word, two of them when it has five or more. Null: no word can hold a gap. */
+export function firstGap(text: string, language: string): DrawnGap["gap"] | null {
+  const word = gapsByWord(text, language)[0];
+  if (!word) return null;
+  const hidden = word[0]!.letters >= 5 ? 2 : 1;
+  return word.filter((g) => g.hidden === hidden).at(-1)!.gap;
+}
+
 /**
  * One of these gaps, by three separate draws: the word, how many of its letters are hidden, and where. Each leans with `lean`, from
  * 0 to 1 (`leanOf`): half of the time any choice may come, all alike; the other half gives the hardest one (the longest word, all
  * letters but one, the beginning) with the chance `lean`, and otherwise the easiest (the shortest word, one letter, the end). So no
- * choice is ever certain, and none is ever excluded. Null: no leaning at all. A word that looks like a name is `nameWeight` times
+ * choice is ever certain, and none is ever excluded, but for the first rounds: `ease`, from 0 to 1, gives the easiest that much more
+ * often, and always at 1. `lean` null: no leaning at all. A word that looks like a name is `nameWeight` times
  * as likely as another in the first half, and comes in the second only when there is no other.
  */
-export function pickGap(words: readonly (readonly DrawnGap[])[], rng: () => number = Math.random, lean: number | null = null): DrawnGap | null {
+export function pickGap(words: readonly (readonly DrawnGap[])[], rng: () => number = Math.random, lean: number | null = null, ease = 0): DrawnGap | null {
   const able = words.filter((w) => w.length > 0);
   if (!able.length) return null;
   const weighted = <T>(xs: readonly T[], weight: (x: T) => number): T => {
@@ -204,10 +213,10 @@ export function pickGap(words: readonly (readonly DrawnGap[])[], rng: () => numb
   };
   /** `hardness`: what the leaning looks at, the hardest highest. `weight`: when it does not lean; 0 to 1. */
   const draw = <T>(xs: readonly T[], hardness: (x: T) => number, weight: (x: T) => number = () => 1): T => {
-    if (lean === null || rng() >= LEARNING_SETTINGS.leanShare) return weighted(xs, weight);
+    if (lean === null || rng() >= LEARNING_SETTINGS.leanShare + (1 - LEARNING_SETTINGS.leanShare) * ease) return weighted(xs, weight);
     const usual = xs.filter((x) => weight(x) === 1);
     const among = usual.length ? usual : xs;
-    const wanted = rng() < lean ? Math.max(...among.map(hardness)) : Math.min(...among.map(hardness));
+    const wanted = rng() < lean * (1 - ease) ? Math.max(...among.map(hardness)) : Math.min(...among.map(hardness));
     return weighted(among.filter((x) => hardness(x) === wanted), () => 1);
   };
   const word = draw(able, (w) => w[0]!.letters, (w) => (w[0]!.name ? LEARNING_SETTINGS.nameWeight : 1));

@@ -1,6 +1,8 @@
 # Your first exercise
 
-Open [Play](/play), choose a language with the plus, and answer. You need no account and no course.
+Open [Play](/play). You need no account and no course. On your first visit you choose one or several languages, then complete the first word of a
+sentence in each: the same for everybody, and very easy, since it is written in full above. Your level goes from 0 to {{GLICKO2.learnerRating}}, and the
+real exercises begin. A language without such a sentence goes straight to them. The plus adds a language later.
 
 A sentence shows with a gap in one of its words. Each dash stands for one missing letter. Type what is missing.
 

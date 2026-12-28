@@ -6,6 +6,7 @@ import { after, before, beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { JSDOM } from "jsdom";
 import { build } from "vite";
+import en from "../src/i18n/locales/en.json";
 import { learnerTarget } from "@leksis/types";
 import { foreignLetters } from "../src/lib/alphabet";
 import { phoneSystem } from "../src/lib/device";
@@ -116,6 +117,16 @@ const answers = (path: string, body: string | undefined): unknown => {
   if (path === "/learn/sessions") return { learner: "l1", secret: "s1" };
   if (path === "/learn/me") return { learner: "l1", did: null, known: [], hidden: [], languages: played, courses: {} };
   if (path === "/corpora/plugins/ti") return { key: "ti", title: "Ti ar brezhoneg", visibility: "public", corpora: [{ key: "ti", languages: ["br", "fr"], sourceLanguage: "br" }] };
+  if (path === "/corpora/plugins") return { plugins: [{ key: "ti", title: "Ti ar brezhoneg", visibility: "public", corpora: [], course: { teaches: "br", lessons: 7 } }, { key: "own", visibility: "private", corpora: [], course: { teaches: "fr", lessons: 1 } }] };
+  if (path.startsWith("/learn/welcome?")) {
+    const language = new URLSearchParams(path.split("?")[1]).get("language")!;
+    const first = { br: ["Demat, penaos emañ kont ganit?", 3, 5, "at"], uk: ["Привіт, як справи?", 4, 6, "іт"] }[language] as [string, number, number, string] | undefined;
+    return first && {
+      item: { kind: "segment", key: `w-${language}`, language, text: first[0], origin: { corpus: "starter-pack", address: 1 }, difficulty: 20 },
+      gap: { ...mask, id: `word-part:${first[1]}-${first[2]}`, start: first[1], end: first[2], answers: [first[3]], stored: false },
+      hint: { language: "fr", text: "Bonjour, comment vas-tu ?" }, learner: { rating: rating(300), plays: 0 },
+    };
+  }
   if (path.startsWith("/learn/next")) {
     nexts.push(path);
     return nothing ? undefined : {
@@ -160,6 +171,7 @@ const answers = (path: string, body: string | undefined): unknown => {
 
 type Page = {
   PlayPage: unknown;
+  WelcomePage: unknown;
   LoginPromptProvider: unknown;
   forgetExercise: () => void;
   createElement: (type: unknown, props: unknown) => unknown;
@@ -198,7 +210,7 @@ before(async () => {
   // Vite compiles the page, as for the app; the account is nobody's.
   const ENTRY = "virtual:play";
   const virtual: Record<string, string> = {
-    [ENTRY]: `export { PlayPage } from "/src/pages/PlayPage.tsx"; export { LoginPromptProvider } from "/src/auth/LoginPrompt.tsx"; export { default as i18n } from "/src/i18n/index.ts"; export { forgetExercise } from "/src/lib/play-return.ts";
+    [ENTRY]: `export { PlayPage } from "/src/pages/PlayPage.tsx"; export { WelcomePage } from "/src/pages/WelcomePage.tsx"; export { LoginPromptProvider } from "/src/auth/LoginPrompt.tsx"; export { default as i18n } from "/src/i18n/index.ts"; export { forgetExercise } from "/src/lib/play-return.ts";
       export { act, createElement } from "react"; export { createRoot } from "react-dom/client";`,
     session: `export const useSession = () => ({ status: "disconnected", did: null, agent: null, profile: null });`,
   };
@@ -947,3 +959,64 @@ test("a link to a language opens it; one with nothing to play says so and offers
   assert.equal(JSON.parse(dom.window.localStorage.getItem("leksis.learn.v1")!).study, "br");
   dom.window.history.replaceState(null, "", "/?study=br");
 });
+
+for (const language of ["en", "fr"] as const) {
+  const w = (key: string) => (language === "fr" ? french[`welcome.${key}`]! : (en.welcome as Record<string, string>)[key]!).replace("{{level}}", "300");
+  let ended: string[][] = [];
+  const welcome = async () => {
+    await open(language);
+    ended = [];
+    await page.act(async () => root!.render(page.createElement(page.LoginPromptProvider, { children: page.createElement(page.WelcomePage, { onEnd: (chosen: string[]) => ended.push(chosen) }) })));
+    await wait();
+  };
+  const labelled = (name: string) => [...$("main")!.querySelectorAll<HTMLButtonElement>("button")].find((b) => b.textContent!.trim() === name || b.textContent!.trim().startsWith(`${name} `))!;
+  const levels = () => [...$("main")!.querySelectorAll("ul li")].slice(0, 2).map((li) => li.textContent);
+  const settled = () => wait(1500);
+
+  test(`${language}: the welcome: languages, one word in each that has one, from 0 to 300, then Play`, async () => {
+    await welcome();
+    assert.ok(text().includes(w("which")));
+    assert.ok(labelled(w("start")).disabled, "a language first");
+    const chips = [...$("main")!.querySelectorAll("button[aria-pressed]")];
+    assert.deepEqual(chips.map((b) => b.textContent), ["Brezhoneg"], "with a course, and a public one");
+    await click(labelled("Brezhoneg"));
+    for (const tag of ["uk", "fr"]) await click([...$("main")!.querySelectorAll<HTMLButtonElement>("ul button")].find((b) => b.textContent!.endsWith(tag))!);
+    assert.equal($("main")!.querySelectorAll("button[aria-pressed=true]").length, 3);
+    await click(labelled(w("start")));
+
+    // French has no such sentence: Play is enough.
+    assert.deepEqual(levels(), ["Brezhoneg0", "Українська0"]);
+    assert.ok(text().includes("Demat, penaos emañ kont ganit?") && text().includes(w("complete")));
+    await type("zz");
+    await enter();
+    assert.deepEqual(levels(), ["Brezhoneg0", "Українська0"], "missed: again");
+    assert.ok(!text().includes(SAID[language].halfPoints));
+    await type("at");
+    await enter();
+    await settled();
+    assert.deepEqual(levels(), ["Brezhoneg300", "Українська0"]);
+    assert.ok(text().includes(w("begins")) && text().includes(w("nextLanguage")));
+    await click(buttons()[0]!);
+    assert.ok(text().includes("Привіт, як справи?"));
+    await type("іт");
+    await enter();
+    await settled();
+    assert.deepEqual(levels(), ["Brezhoneg300", "Українська300"]);
+    assert.ok(text().includes(w("ready")));
+    assert.deepEqual(ended, []);
+    await click($("form p[lang=uk] button")!);
+    assert.deepEqual(ended, [["br", "uk", "fr"]]);
+    assert.equal(sent.length, 0, "nothing was sent");
+    assert.equal(nexts.length, 1, "nor drawn, but for the page opened before");
+  });
+
+  test(`${language}: without a first word in any of them, and for later, one goes to Play at once`, async () => {
+    await welcome();
+    await click([...$("main")!.querySelectorAll<HTMLButtonElement>("ul button")].find((b) => b.textContent!.endsWith("fr"))!);
+    await click(labelled(w("start")));
+    assert.deepEqual(ended, [["fr"]]);
+    await welcome();
+    await click(labelled(w("later")));
+    assert.deepEqual(ended, [[]]);
+  });
+}

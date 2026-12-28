@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent, type MouseEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent, type MouseEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 import type { PlayableLanguage, PluginSummary } from "@leksis/types";
@@ -60,7 +60,7 @@ const CLOSED: Record<number, "notAdded" | "noLessonDone" | "noSentence"> = { 403
  * `linked`: the language of a link sent to somebody, `/#cy`. Nothing to play in it is said, never replaced by
  * another language.
  */
-export function PlayPage({ course, plugin = null, linked = null }: { course: string | null; plugin?: string | null; linked?: string | null }) {
+export function PlayPage({ course, plugin = null, linked = null, welcome }: { course: string | null; plugin?: string | null; linked?: string | null; /** Above the exercise, in the welcome, where nothing counts (pages/WelcomePage.tsx). */ welcome?: ReactNode }) {
   const { t, i18n } = useTranslation();
   const { preview, paths, answer, fetchCourse, fillReserve, knownCourse, localState, nextRound, noteRound, onLocalChange, setPreference, syncLessons } = useLearner();
   /** Null until the list has come. */
@@ -410,6 +410,7 @@ export function PlayPage({ course, plugin = null, linked = null }: { course: str
     <main id="main-content" className="mx-auto w-full max-w-3xl flex-1 px-4 py-3 sm:px-6 sm:py-6">
       <h1 className="sr-only">{t("nav.play")}</h1>
       {!preview && <LanguageBar scored={busy || result !== null} current={study} onSelect={choose} among={plugin ? choices : undefined} picker={{ open: picking === "study", onToggle: () => (picking === "study" ? closePicker() : setPicking("study")), button: plus }} />}
+      {welcome}
       {/* Where the sentences come from, said before the first one: never another plugin's until one leaves it. */}
       {(course || plugin) && source && (
         <div className="mb-3 flex items-center gap-3 rounded-xl border border-primary/40 bg-primary/10 px-3 py-2 text-sm">
@@ -572,7 +573,7 @@ export function PlayPage({ course, plugin = null, linked = null }: { course: str
               {phase === "done" && result && (
                 <p className={result.verdict === "correct" ? "font-medium text-primary" : "font-medium text-danger"}>
                   {result.verdict === "correct"
-                    ? helped
+                    ? helped && !welcome
                       ? t(helpedSkip ? "learn.draw" : "learn.half")
                       : t("learn.correct")
                     : missed
@@ -584,7 +585,7 @@ export function PlayPage({ course, plugin = null, linked = null }: { course: str
               {(helped || phase === "done") && (
                 <div className="space-y-1">
                   {round.hint && <p lang={round.hint.language} dir={textDirection(round.hint.language)} className="text-content">{round.hint.text}</p>}
-                  {helped && answering && <p className="text-xs text-content-subtle">{t(helpedSkip ? "learn.hintCost" : "learn.hintHalf")}</p>}
+                  {helped && answering && !welcome && <p className="text-xs text-content-subtle">{t(helpedSkip ? "learn.hintCost" : "learn.hintHalf")}</p>}
                   <p className="flex flex-wrap items-baseline gap-x-2 text-sm text-content-muted">
                     <button
                       ref={hintButton}

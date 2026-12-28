@@ -16,7 +16,9 @@ import {
 import {
   HISTORY_POINTS,
   isValidLanguageTag,
-  learnerTarget,
+  easeOf,
+  firstGap,
+  roundTarget,
   CONTEST_REASONS,
   LEARNING_SETTINGS,
   UNFINISHED,
@@ -364,6 +366,24 @@ export class LearningService {
   }
 
   /**
+   * The welcome (ADR-0052): the first sentence of a corpus that begins at level 0, with letters missing from its first word. The same
+   * for everybody, and nothing is written: whoever answers has not begun. Null when the language has no such corpus.
+   */
+  async welcome(language: string, hintLanguage: string | string[] | undefined): Promise<NextItemResponse | null> {
+    const corpora = [...(await this.playableCorpora())].filter(([, c]) => c.levels?.from === 0).map(([k]) => k);
+    const cursor = await this.db.query(aql`
+      FOR s IN segments
+        FILTER s.language == ${language} AND s.current == true AND s.origin.corpus IN ${corpora}
+        SORT s.origin.address, s.origin.corpus LIMIT 1 RETURN s._key`);
+    const key = (await cursor.next()) as string | undefined;
+    if (!key) return null;
+    const item = await this.item({ kind: "segment", key });
+    const gap = firstGap(item.text, language);
+    if (!gap) return null;
+    return { item, gap: playedGap(item, { gap, far: 0 }), hint: await this.hint(item, hintLanguage), learner: { rating: newLearnerRating(), plays: 0 }, spelling: spellingOf(language) };
+  }
+
+  /**
    * An exercise on the sentences of lessons not published yet, for someone new to the language: what
    * the owner of a course sees in its preview (ADR-0025). It writes nothing.
    */
@@ -400,7 +420,7 @@ export class LearningService {
       ? lastOf(st.recent.filter((k) => pool.includes(k)), pool.length - 1)
       // A segment's key begins with its corpus: what was played elsewhere does not count against a plugin.
       : lastOf(only ? st.recent.filter((k) => [...only.keys()].some((c) => k.startsWith(`s:${c}.`))) : st.recent, recentLimit(await sentences.count()));
-    const found = await drawSentence(sentences, { target: learnerTarget(st.rating.r), recent, ...others }, rng);
+    const found = await drawSentence(sentences, { target: roundTarget(st.rating.r, st.plays), ease: easeOf(st.plays), recent, ...others }, rng);
     if (!found) return null;
     const { item, gap } = found;
     return {

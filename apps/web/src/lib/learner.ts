@@ -37,7 +37,7 @@ export interface Learner {
   noteRound: typeof practice.noteRound;
 }
 
-const real: Learner = {
+export const realLearner: Learner = {
   ...courses,
   ...play,
   ...practice,
@@ -48,6 +48,6 @@ const real: Learner = {
   },
 };
 
-const LearnerContext = createContext<Learner>(real);
+const LearnerContext = createContext<Learner>(realLearner);
 export const LearnerProvider = LearnerContext.Provider;
 export const useLearner = (): Learner => useContext(LearnerContext);

@@ -2367,5 +2367,22 @@
     "follow": "These settings follow your account on every device.",
     "yourPage": "Your page",
     "here": "These settings stay in this browser. Log in to find them on your other devices."
+  },
+  "welcome": {
+    "title": "Welcome to Leksis",
+    "which": "Which languages do you want to practise?",
+    "several": "One, or several. You can add others at any time.",
+    "chosen": "Languages chosen",
+    "withCourse": "With a course",
+    "all": "All languages",
+    "noList": "The list of languages could not be loaded. Check your connection.",
+    "start": "Start",
+    "later": "Not now",
+    "account": "You already have an account?",
+    "first": "Your first sentence",
+    "complete": "Letters are missing from its first word below. Write them.",
+    "begins": "{{level}}: this is where everybody begins.",
+    "nextLanguage": "A right answer raises your level, a wrong one lowers it. Now the next language.",
+    "ready": "A right answer raises your level, a wrong one lowers it. Now the real exercises."
   }
 }

@@ -29,6 +29,8 @@ import { CorpusPage } from "./pages/CorpusPage";
 import { TranslatePage } from "./pages/TranslatePage";
 import { DocsPage } from "./pages/DocsPage";
 import { SettingsPage } from "./pages/SettingsPage";
+import { WelcomePage } from "./pages/WelcomePage";
+import { useWelcome } from "./lib/welcome";
 import { interfaceReady, subscribeInterface } from "./i18n";
 import { fetchLanguages } from "./lib/api";
 import { syncLessons } from "./lib/course-client";
@@ -75,9 +77,18 @@ function useSection(): Section {
   return section;
 }
 
+/** Play, or the welcome for somebody who has never played. */
+function Home() {
+  const { state, end } = useWelcome();
+  const asked = new URLSearchParams(window.location.search).get("study") !== null;
+  if (state === "unknown" && !asked) return <main id="main-content" className="flex-1" />;
+  return state === "yes" && !asked ? <WelcomePage onEnd={end} /> : <PlayPage key="/" course={null} />;
+}
+
 function SectionPage({ section }: { section: Section }) {
   switch (section.kind) {
     case "play":
+      if (section.course === null && section.plugin === null && section.language === null) return <Home />;
       return <PlayPage key={section.course ?? `/${section.plugin ?? ""}`} course={section.course} plugin={section.plugin} linked={section.language} />;
     case "learn":
       return <LearnPage course={section.course} language={section.language} />;

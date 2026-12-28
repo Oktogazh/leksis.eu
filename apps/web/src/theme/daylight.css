@@ -3,7 +3,7 @@
  *
  * A look is styling only. It adds, moves and hides nothing. Most rules therefore follow the classes components already
  * have (a card, the button that goes on, the others), so a new page gets the look by being written like the rest.
- * `look-switch` and `look-word` name the two places that have no such class.
+ * `look-switch`, `look-word` and `look-pill` name the places that have no such class.
  *
  * Every colour is written once, for the first mix (Sky, the blue of index.css). The other mixes turn the hues and keep
  * the luminance, so a contrast that holds here holds in all of them (colours.ts).
@@ -61,8 +61,8 @@ html[data-look="daylight"] {
   & :is(.w-56.border-r, dialog) [aria-current="page"] { background: var(--row); color: var(--row-ink); border-radius: 14px 4px; }
 
   /* The languages. */
-  & button.rounded-full.border:is([aria-pressed], [aria-expanded]) { background: var(--pill); border-color: var(--pill-edge); }
-  & button.rounded-full.border[aria-pressed="true"] { background: var(--on); border-color: var(--on-edge); border-radius: 14px 4px; color: var(--on-ink); box-shadow: var(--on-shadow); }
+  & :is(button.rounded-full.border:is([aria-pressed], [aria-expanded]), .look-pill) { background: var(--pill); border-color: var(--pill-edge); }
+  & :is(button.rounded-full.border[aria-pressed="true"], .look-pill[aria-current]) { background: var(--on); border-color: var(--on-edge); border-radius: 14px 4px; color: var(--on-ink); box-shadow: var(--on-shadow); }
 
   /* The exercise, then the other blocks. */
   & main section.rounded-2xl { background: var(--card); border-color: var(--card-edge); box-shadow: var(--card-shadow); }

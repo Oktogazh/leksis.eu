@@ -108,7 +108,7 @@ test("every fixed error of the API on these pages is translated, or known to get
     "log in to do this", "not an account", "unknown account", "malformed token", "jwt expired", "the token lives too long", "this token was already used", "rate limited",
     // The page has its own words for them.
     "the course was changed elsewhere", "the lesson was changed elsewhere", "this corpus is closed to changes", "translate a first sentence in the languages you added before adding another",
-    "no playable item in this language",
+    "no playable item in this language", "no first sentence in this language",
   ]);
   const known = new Set<string>(Object.values(en.serverErrors.known));
   const files = ["account/verify", "contributions/routes", "corpus/bring", "corpus/routes", "courses/editor", "courses/progress", "courses/routes", "learning/routes", "rate-limit"];

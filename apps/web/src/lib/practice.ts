@@ -124,6 +124,7 @@ let failed = false;
 let expired = false;
 /** The account's server refused the progress record for its size. */
 let tooLarge = false;
+let asked = true;
 
 // ---- what the pages show -----------------------------------------------------------------------
 
@@ -139,6 +140,8 @@ export interface PracticeView {
   unsaved: boolean;
   /** The latest levels, courses and lessons are not on the account: the record is larger than its server accepts. */
   progressTooLarge: boolean;
+  /** The account's progress was asked for, had or not: what it holds is in this browser's session. Always true without one. */
+  asked: boolean;
 }
 
 let snapshot: PracticeView | null = null;
@@ -150,7 +153,7 @@ export function practiceView(): PracticeView {
   const own = did === null ? undefined : s.unsaved[did];
   const days = mergePracticeDays(account?.saved, own, s.unsaved[""]);
   const unsaved = Object.keys({ ...own, ...s.unsaved[""] }).length > 0;
-  snapshot = { days, place: session ? "account" : "browser", failed: failed && unsaved, expired: failed && expired, unsaved, progressTooLarge: tooLarge };
+  snapshot = { days, place: session ? "account" : "browser", failed: failed && unsaved, expired: failed && expired, unsaved, progressTooLarge: tooLarge, asked };
   return snapshot;
 }
 
@@ -180,6 +183,7 @@ export const noteLesson = (plugin: string, lesson: string, listened: boolean): v
 /** Called when the connected account changes. Without `exchange`, only the days are saved. `loggedOut`: the last account is gone. */
 export function connectPractice(agent: Agent | null, did: string | null, exchange: ExchangeProgress | null = null, loggedOut = false, link: LinkSession | null = null, decide: DecideSession | null = null): void {
   session = agent && did ? { agent, did, exchange, link, decide } : null;
+  asked = !session;
   known = false;
   failed = false;
   expired = false;
@@ -252,6 +256,7 @@ export function syncPractice(reread = true): Promise<void> {
         expired = reasonOf(err) === "expired";
       }
     }
+    if (session === current) asked = true;
     changed();
   });
   queue = run;

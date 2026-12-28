@@ -82,6 +82,8 @@ export interface LocalState {
   /** The learner as the server last gave them, brought up to date by each answer. */
   me: LearnerView | null;
   study: string | null;
+  /** Chosen in the welcome (ADR-0052): in the row of Play before they are played. */
+  chosen?: string[];
   /** The hint's language chosen by hand; "" for none, null when nothing was chosen. */
   hint: string | null;
   /** On a computer, our own keyboard is shown. */
@@ -128,7 +130,7 @@ export function onLocalChange(f: () => void): () => void {
   return () => listeners.delete(f);
 }
 export const localState = (): Readonly<LocalState> => S;
-export function setPreference(p: Partial<Pick<LocalState, "study" | "hint" | "keyboard" | "ownKeyboards">>): void {
+export function setPreference(p: Partial<Pick<LocalState, "study" | "chosen" | "hint" | "keyboard" | "ownKeyboards">>): void {
   S = { ...S, ...p };
   save();
 }
@@ -159,8 +161,8 @@ export function decideLearner(hasProgress: boolean): void {
   const did = learnerOwner();
   if (hasProgress && did) {
     removeLearner(did);
-    const { study, hint, keyboard, ownKeyboards, spellings } = S;
-    S = { ...empty(), study, hint, keyboard, ownKeyboards, spellings };
+    const { study, chosen, hint, keyboard, ownKeyboards, spellings } = S;
+    S = { ...empty(), study, chosen, hint, keyboard, ownKeyboards, spellings };
     // Answers to calls made with the former session are about nobody here.
     dropped++;
   } else S = kept;
@@ -369,6 +371,25 @@ export interface RoundSource {
 /** The key of the offline reserve: a course keeps its own, and so does a plugin. No language tag or plugin holds a slash. */
 const reserveKey = ({ language, course, plugin }: RoundSource) => (course ? `${language}/${course}` : plugin ? `${language}//${plugin}` : language);
 
+function askHints(q: URLSearchParams, [hint, ...others]: readonly string[]): string | null {
+  if (!hint) return null;
+  q.set("hint", hint);
+  q.set("hintElse", others.join(","));
+  return hint;
+}
+
+/** The first round of the welcome, which nobody plays for points; null when the language has none. */
+export async function fetchWelcome(language: string, hints: readonly string[]): Promise<Round | null> {
+  const q = new URLSearchParams({ language });
+  const hint = askHints(q, hints);
+  try {
+    return await roundFrom(() => raw<NextItemResponse>("GET", `/learn/welcome?${q}`, undefined, false), hint);
+  } catch (err) {
+    if (err instanceof HttpError && err.status === 404) return null;
+    throw err;
+  }
+}
+
 /** `hints`: the languages of the translation, the first wanted most (`hintLanguages`). */
 async function fetchRound({ language, course, plugin }: RoundSource, hints: readonly string[], ahead = false): Promise<Round> {
   const q = new URLSearchParams({ language });
@@ -376,11 +397,7 @@ async function fetchRound({ language, course, plugin }: RoundSource, hints: read
   else if (plugin) q.set("plugin", plugin);
   // Kept for later: nothing is reserved for it.
   if (ahead) q.set("ahead", "1");
-  const [hint = null, ...others] = hints;
-  if (hint) {
-    q.set("hint", hint);
-    q.set("hintElse", others.join(","));
-  }
+  const hint = askHints(q, hints);
   return roundFrom(async () => {
     const next = await http<NextItemResponse>("GET", `/learn/next?${q}`);
     if (next.spelling) S = { ...S, spellings: { ...S.spellings, [next.item.language]: next.spelling } };

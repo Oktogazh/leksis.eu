@@ -2342,3 +2342,18 @@
 {"address":2549,"text":"These settings follow your account on every device.","state":"to-verify","label":"settings.follow"}
 {"address":2550,"text":"Your page","state":"to-verify","label":"settings.yourPage"}
 {"address":2551,"text":"These settings stay in this browser. Log in to find them on your other devices.","state":"to-verify","label":"settings.here"}
+{"address":2552,"text":"Welcome to Leksis","state":"to-verify","label":"welcome.title"}
+{"address":2553,"text":"Which languages do you want to practise?","state":"to-verify","label":"welcome.which"}
+{"address":2554,"text":"One, or several. You can add others at any time.","state":"to-verify","label":"welcome.several"}
+{"address":2555,"text":"Languages chosen","state":"to-verify","label":"welcome.chosen"}
+{"address":2556,"text":"With a course","state":"to-verify","label":"welcome.withCourse"}
+{"address":2557,"text":"All languages","state":"to-verify","label":"welcome.all"}
+{"address":2558,"text":"The list of languages could not be loaded. Check your connection.","state":"to-verify","label":"welcome.noList"}
+{"address":2559,"text":"Start","state":"to-verify","label":"welcome.start"}
+{"address":2560,"text":"Not now","state":"to-verify","label":"welcome.later"}
+{"address":2561,"text":"You already have an account?","state":"to-verify","label":"welcome.account"}
+{"address":2562,"text":"Your first sentence","state":"to-verify","label":"welcome.first"}
+{"address":2563,"text":"Letters are missing from its first word below. Write them.","state":"to-verify","label":"welcome.complete"}
+{"address":2564,"text":"{{level}}: this is where everybody begins.","state":"to-verify","label":"welcome.begins"}
+{"address":2565,"text":"A right answer raises your level, a wrong one lowers it. Now the next language.","state":"to-verify","label":"welcome.nextLanguage"}
+{"address":2566,"text":"A right answer raises your level, a wrong one lowers it. Now the real exercises.","state":"to-verify","label":"welcome.ready"}
