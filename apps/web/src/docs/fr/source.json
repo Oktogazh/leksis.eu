@@ -2,7 +2,7 @@
   "state": "to-verify",
   "pages": {
     "account": {
-      "# Your progress on your account": "b22ece5039",
+      "# Your progress on your account": "6cc4b6070f",
       "## A language you hide": "73525cbc69"
     },
     "api": {
@@ -42,8 +42,8 @@
       "### Deleting a corpus": "36a47c4255"
     },
     "courses": {
-      "# Learning with a course": "98970a57f1",
-      "## Adding a course": "6774caf10a",
+      "# Learning with a course": "3c29539f2b",
+      "## Adding a course": "035dcd7648",
       "### What the owner of a course sees": "4693717675",
       "### Any order, any pace": "3074c11749",
       "## Following a lesson": "87ecf5bee5",
@@ -168,7 +168,7 @@
       "## Building a plugin": "f96bb3258f",
       "## Loading a plugin": "ab964bd6a9",
       "## Letting others edit it, or a bot": "5a8a8c6627",
-      "## Public and private plugins": "bf22323f43",
+      "## Public and private plugins": "181d1a3674",
       "## Selling a plugin (later)": "ed199a0bde"
     },
     "privacy": {
@@ -176,7 +176,7 @@
       "## With an account": "7db8152ab2",
       "## If you follow a course": "9b3afdf180",
       "## Without an account": "df252093f2",
-      "## What your browser keeps, and whom it talks to": "a70f2ab16f",
+      "## What your browser keeps, and whom it talks to": "d4de28808b",
       "## Deleting everything": "61b4ce579c",
       "## Asking a question": "081ecd55e5",
       "## Using Leksis": "546c5c56a6"

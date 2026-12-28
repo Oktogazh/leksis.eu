@@ -6,6 +6,7 @@ import { currentEntry, mainEntries } from "../lib/menu";
 import { useNotices } from "../lib/notices";
 import { useExerciseLeft } from "../lib/play-return";
 import { learnPath, playPath, translateHomePath, type Section } from "../lib/routes";
+import { useLearnShown } from "../lib/open-courses";
 import { useAddedCourses } from "../lib/use-courses";
 import { glide } from "../theme/glide";
 import { AccountMenu } from "./AccountMenu";
@@ -57,12 +58,13 @@ export function Header({ section }: { section: Section }) {
   );
 }
 
-/** A red dot on the ones where something waits (lib/notices.ts). Learn is for people who have a plugin with lessons. Play leads back to the exercise one left to correct it. */
+/** A red dot on the ones where something waits (lib/notices.ts). Play leads back to the exercise one left to correct it. */
 function Switch({ section }: { section: Section }) {
   const { t } = useTranslation();
   const added = useAddedCourses();
+  const learn = useLearnShown();
   const { exercise } = useExerciseLeft();
-  const current = currentEntry(section, added);
+  const current = currentEntry(section, added, learn);
   const notices = useNotices(t);
   const nav = useRef<HTMLElement>(null);
   const before = useRef<Element | null>(null);
@@ -74,7 +76,7 @@ function Switch({ section }: { section: Section }) {
   const href = { play: exercise?.path ?? playPath(), translate: translateHomePath(), learn: learnPath() };
   return (
     <nav ref={nav} aria-label={t("nav.switch")} className="look-switch flex min-w-0 rounded-full border p-0.5 text-sm">
-      {mainEntries(added.length > 0).map((key) => (
+      {mainEntries(learn).map((key) => (
         <span key={key} className="relative flex min-w-0">
           <Link
             href={href[key]}

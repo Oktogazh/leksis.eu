@@ -46,6 +46,12 @@ export async function courseGate(db: Database, plugin: string): Promise<{ privat
   return p && { private: p.private };
 }
 
+/** The lessons everybody may read, without adding the course nor an account. */
+export async function openToAll(db: Database, plugin: string): Promise<string[]> {
+  const p = await published(db, plugin);
+  return p && !p.private ? p.lessons.slice(0, p.course.freeLessons).map((l) => l.id) : [];
+}
+
 /** What a learner's progress in a lesson is counted against. Whether they may read it is not asked: they may have. */
 export async function lessonLength(db: Database, plugin: string, lesson: string): Promise<{ duration: number | null } | "private" | null> {
   const p = await published(db, plugin);

@@ -2,6 +2,9 @@
 
 Sans compte, vos progrès sont liés au navigateur que vous utilisez.
 
+**Pour en avoir un**, appuyez sur **Se connecter**, puis sur **Créer un compte**. Vous le créez sur Bluesky, gratuitement : vous y choisissez son nom et son
+mot de passe, puis vous revenez sur Leksis avec ce compte. Un compte de tout autre serveur du même réseau, l’AT Protocol, convient aussi.
+
 Une fois que vous êtes connecté, vos niveaux, vos cours, vos leçons terminées et vos jours de pratique sont enregistrés sur votre compte
 et vous suivent sur vos autres appareils.
 

@@ -103,7 +103,7 @@ Normal play draws from every corpus that has the language you study, except one 
 **Play this plugin**, on the page of a public plugin, gives the sentences of that plugin and no others. A band at the top of Play
 says so, with the plugin's name, until you choose **Play everything**. You can change language there, among those of the plugin.
 
-A learner who added a course can also practise the sentences of the lessons they finished, and those only.
+A learner can also practise the sentences of the lessons they finished in a course, and those only.
 
 The page of a public corpus shows its languages, how complete each one is, and its sentences.
 

@@ -104,7 +104,7 @@ Les exercices ordinaires puisent dans tous les corpus qui ont la langue que vous
 bandeau en haut de Jouer le dit, avec le nom de l’extension, jusqu’à ce que vous choisissiez **Tout jouer**. On peut y changer
 de langue, parmi celles de l’extension.
 
-Une fois un cours ajouté, on peut aussi pratiquer les phrases des leçons que l’on a terminées, et seulement celles-là.
+On peut aussi pratiquer les phrases des leçons que l’on a terminées dans un cours, et seulement celles-là.
 
 La page d’un corpus public montre ses langues, l’avancement de chacune, et ses phrases.
 

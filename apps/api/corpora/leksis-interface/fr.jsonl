@@ -2166,3 +2166,8 @@
 {"address":2564,"text":"{{level}} : c’est là que tout le monde commence.","from":"en","sourceHash":"ca38c52721","state":"to-verify"}
 {"address":2565,"text":"Une bonne réponse fait monter votre niveau, une mauvaise le fait baisser. Passons à la langue suivante.","from":"en","sourceHash":"cf450a4b9c","state":"to-verify"}
 {"address":2566,"text":"Une bonne réponse fait monter votre niveau, une mauvaise le fait baisser. Passons aux vrais exercices.","from":"en","sourceHash":"32dac4cb4e","state":"to-verify"}
+{"address":2567,"text":"Pas encore de compte ?","from":"en","sourceHash":"7316cc510f","state":"to-verify"}
+{"address":2568,"text":"Créer un compte","from":"en","sourceHash":"86033f75a4","state":"to-verify"}
+{"address":2569,"text":"C’est gratuit. Vous le créez sur Bluesky, dont les comptes ouvrent aussi Leksis, puis vous revenez ici avec ce compte.","from":"en","sourceHash":"2b29505710","state":"to-verify"}
+{"address":2570,"text":"Bluesky est injoignable. Réessayez dans un instant.","from":"en","sourceHash":"bc36cac694","state":"to-verify"}
+{"address":2571,"text":"Des cours dans les langues que vous pratiquez :","from":"en","sourceHash":"4fc66c4476","state":"to-verify"}

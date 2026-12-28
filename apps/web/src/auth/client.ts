@@ -20,6 +20,9 @@ export const OAUTH_SCOPE = "atproto transition:generic";
 // Public resolver used to turn a handle/DID into its PDS + auth server.
 const HANDLE_RESOLVER = "https://bsky.social";
 
+/** Where "Create an account" leads: open to everybody, unlike pds.leksis.eu, whose accounts are made by its operator only (ADR-0025). */
+export const SIGN_UP_SERVER = "https://bsky.social";
+
 const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
 /**

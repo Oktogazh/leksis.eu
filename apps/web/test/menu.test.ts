@@ -13,7 +13,7 @@ function sectionOf(address: string) {
   return sectionFromLocation();
 }
 
-test("Learn is in the menu only with a plugin that has lessons", () => {
+test("Learn is in the menu with a course added, or one to add in a language they practise", () => {
   assert.deepEqual(mainEntries(true), ["play", "translate", "learn"]);
   assert.deepEqual(mainEntries(false), ["play", "translate"]);
 });
@@ -71,6 +71,8 @@ test("the addresses, old and new, and the entry each belongs to", () => {
   assert.equal(entry(lessonPath("br-fluens", "kentel-1"), ["br-fluens"]), "learn");
   assert.equal(entry(lessonPath("br-fluens", "kentel-1")), "store");
   assert.equal(entry("/learn", ["br-fluens"]), "learn");
+  assert.equal(entry("/learn"), "store");
+  assert.equal(currentEntry(sectionOf("/learn"), [], true), "learn", "a course to add");
 });
 
 test("an address made from a title", () => {

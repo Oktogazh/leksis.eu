@@ -706,6 +706,35 @@ test("the routes: owner only, conflicts, publication, imports kept off", { skip:
     await db.query(aql`FOR l IN learners FILTER l.courses["qtr-long"] != null REMOVE l IN learners`);
   });
 
+  await t.test("practising a course: without adding it, the finished lessons that are open to everybody, and no other", async () => {
+    const [first, second] = course.lessons;
+    const open = (freeLessons: number, version: string) => publishCourse(db, { ...course, plugin: "qtr-open", version, chapters: undefined, freeLessons, lessons: [first!, { ...second!, practice: { corpus: "lxc-learning", addresses: [4] } }] } as CourseContent, { by: OWNER, source: "app", now });
+    assert.equal((await open(1, "1.0.0")).status, "published");
+    const learn = learnRoutes(db, { unlimited: true, accounts });
+    const from = { "x-forwarded-for": "o" };
+    const { secret } = (await (await learn.request("/sessions", { method: "POST", headers: from })).json()) as { secret: string };
+    const headers = { ...from, "x-learner-session": secret, "content-type": "application/json" };
+    const finish = async (id: string) => assert.equal((await learn.request(`/me/courses/qtr-open/lessons/${id}`, { method: "PUT", headers, body: JSON.stringify({ finished: true }) })).status, 200);
+    const draw = async () => {
+      const r = await learn.request("/next?language=qtp&course=qtr-open", { headers });
+      return [r.status, r.status === 200 ? ((await r.json()) as NextItemResponse).item.origin!.address : null] as const;
+    };
+    assert.deepEqual(await draw(), [403, null], "nothing finished");
+    await finish("2");
+    assert.deepEqual(await draw(), [403, null], "a lesson that takes an account");
+    await finish("1");
+    const seen = new Set<number>();
+    for (let i = 0; i < 12; i++) {
+      const [status, address] = await draw();
+      assert.equal(status, 200);
+      seen.add(address!);
+    }
+    assert.ok([...seen].every((a) => [1, 2, 3].includes(a)), [...seen].join());
+    assert.equal((await open(0, "1.0.1")).status, "published");
+    assert.deepEqual(await draw(), [403, null], "no lesson is open any more");
+    await db.query(aql`FOR l IN learners FILTER l.courses["qtr-open"] != null REMOVE l IN learners`);
+  });
+
   await t.test("starting a course: who may, which address, nobody else sees it, deleted or published", async () => {
     const START = { plugin: "qtr-first", title: " First steps ", teaches: "qtr", textLanguages: ["en", "fr"] };
     const start = (b: unknown = START, as: string | null = OWNER) => call(as, M.editorStart, "POST", "/editor", b);

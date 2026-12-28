@@ -56,7 +56,7 @@ import {
   type RatingHistoryResponse,
   type RatingPoint,
 } from "@leksis/types";
-import { courseGate, practicePool, practiceSegments } from "../courses/read";
+import { courseGate, openToAll, practicePool, practiceSegments } from "../courses/read";
 import { contestOutcome, contestReason, SENTENCE_KEPT } from "./contest";
 import { type Playable, databaseSentences, drawSentence, latelyKey, ownRating, withDrafts, playedLately, recentLimit } from "./draw";
 import { thinHistory } from "./history";
@@ -293,11 +293,12 @@ export class LearningService {
 
   // ---------------------------------------------------------------- next item
 
-  /** The exercise keys of the sentences of the lessons this learner has done in a course they added. */
+  /** The exercise keys of the sentences of the lessons this learner has done in a course: all of them once it is added, else those of the lessons open to everybody. */
   private async coursePool(l: LearnerDoc, plugin: string, language: string): Promise<string[]> {
     const course = ownEntry(l.courses, plugin);
-    if (!course?.addedAt) throw new LearnError(403, "add this course to practise its lessons");
-    const done = Object.keys(course.lessons).filter((id) => course.lessons[id]!.doneAt !== null);
+    const open = course?.addedAt ? null : await openToAll(this.db, plugin);
+    const done = Object.entries(course?.lessons ?? {}).filter(([id, p]) => p.doneAt !== null && (!open || open.includes(id))).map(([id]) => id);
+    if (open && !done.length) throw new LearnError(403, "add this course to practise its lessons");
     if (!done.length) throw new LearnError(409, "no lesson of this course is finished yet");
     const found = await practicePool(this.db, plugin, done, [...(await this.playableCorpora()).keys()]);
     if (!found) throw new LearnError(404, "course not found");

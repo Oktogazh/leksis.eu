@@ -23,6 +23,9 @@
     "handlePlaceholder": "alice.bsky.social",
     "logIn": "Log in",
     "connecting": "Redirecting to your PDS…",
+    "noAccount": "No account yet?",
+    "create": "Create an account",
+    "createNote": "It is free. You make it on Bluesky, whose accounts open Leksis too, then you come back here logged in.",
     "reconnecting": "Reconnecting…",
     "disconnect": "Log out",
     "promptTitle": "Connect your account",
@@ -40,7 +43,8 @@
     "reasonCognate": "A cognate is an assertion you publish and stand behind. Connect an account to add one.",
     "errors": {
       "handleRequired": "Enter your handle to continue.",
-      "signInFailed": "We couldn't reach that handle's server. Check the handle and try again."
+      "signInFailed": "We couldn't reach that handle's server. Check the handle and try again.",
+      "createFailed": "Bluesky could not be reached. Try again in a moment."
     },
     "public": "Once logged in, your account name, your levels and what you do on Leksis are public.",
     "takeOver": "What you did here without an account joins it if it has no progress on Leksis yet. Otherwise it is dropped."
@@ -1439,6 +1443,7 @@
     "finished": "finished",
     "yours": "Your courses",
     "none": "You have no lessons yet. Add a course in Plugins: its lessons will be here.",
+    "suggested": "Courses in the languages you practise:",
     "noneIn": "You have no lessons in this language yet: {{language}}.",
     "isNext": "Lesson {{n}} is next"
   },

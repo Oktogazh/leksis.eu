@@ -2,18 +2,19 @@
 
 Un **cours** est une série de leçons écrites par un enseignant : un texte à lire, souvent un
 enregistrement à écouter, et des phrases à pratiquer. Les premières leçons de
-chacun sont ouvertes à tous ; les autres, et le suivi du cours dans [Apprendre](/learn), demandent un compte gratuit. Les cours sont en tête de liste dans [Extensions](/plugins).
+chacun sont ouvertes à tous ; les autres, et le suivi du cours dans [Apprendre](/learn), demandent un compte gratuit. Les cours sont en tête de liste dans [Extensions](/plugins),
+et [Apprendre](/learn) montre ceux qui enseignent une langue que vous pratiquez.
 
 ## Ajouter un cours
 
 Ouvrez un cours dans Extensions et appuyez sur **Ajouter ce cours**. Trois choses se passent alors :
 
-- **Apprendre** apparaît dans le menu et en haut de l’écran, après **Jouer** et **Traduire**, avec les leçons
+- **Apprendre**, dans le menu et en haut de l’écran, après **Jouer** et **Traduire**, montre ses leçons
   et celle qui est à suivre ;
-- vous pouvez pratiquer les phrases des leçons que vous terminez ;
+- toutes ses leçons s’ouvrent, et vous pouvez pratiquer les phrases de celles que vous terminez ;
 - sa langue devient celle dans laquelle vous jouez.
 
-Vous pouvez aussi lire ses leçons sans l’ajouter. **Retirer le cours**, sur la page du cours, l’enlève
+Vous pouvez aussi lire les leçons ouvertes à tous, et pratiquer leurs phrases, sans l’ajouter. **Retirer le cours**, sur la page du cours, l’enlève
 d’[Apprendre](/learn). Les leçons terminées comptent toujours, et vous les retrouvez si vous ajoutez à
 nouveau ce cours.
 

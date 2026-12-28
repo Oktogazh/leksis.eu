@@ -21,7 +21,7 @@ interface SignInFormProps {
  */
 export function SignInForm({ autoFocus = false }: SignInFormProps) {
   const { t } = useTranslation();
-  const { signIn } = useSession();
+  const { signIn, createAccount } = useSession();
   /** Something was practised here without an account. */
   const [takeOver] = useState(() => Object.values(practiceView().days).some((d) => d.rounds > 0 || d.lessons.length > 0));
   const [handle, setHandle] = useState("");
@@ -41,6 +41,18 @@ export function SignInForm({ autoFocus = false }: SignInFormProps) {
     } catch (err) {
       console.error(err);
       setError(t("auth.errors.signInFailed"));
+      setSubmitting(false);
+    }
+  }
+
+  async function onCreate() {
+    setError(null);
+    setSubmitting(true);
+    try {
+      await createAccount();
+    } catch (err) {
+      console.error(err);
+      setError(t("auth.errors.createFailed"));
       setSubmitting(false);
     }
   }
@@ -72,6 +84,14 @@ export function SignInForm({ autoFocus = false }: SignInFormProps) {
           {submitting ? t("auth.connecting") : t("auth.logIn")}
         </button>
       </form>
+
+      <p className="mt-3 text-sm text-content-muted">
+        {t("auth.noAccount")}{" "}
+        <button type="button" onClick={() => void onCreate()} disabled={submitting} className="font-medium text-primary hover:underline focus:outline-none focus-visible:ring-2 disabled:opacity-60">
+          {t("auth.create")}
+        </button>
+        <span className="mt-0.5 block">{t("auth.createNote")}</span>
+      </p>
 
       {/* In another tab: the page behind, and what brought them here, stay as they are. */}
       <p className="mt-3 text-sm text-content-muted">

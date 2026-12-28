@@ -172,6 +172,7 @@ const answers = (path: string, body: string | undefined): unknown => {
 type Page = {
   PlayPage: unknown;
   WelcomePage: unknown;
+  LearnPage: unknown;
   LoginPromptProvider: unknown;
   forgetExercise: () => void;
   createElement: (type: unknown, props: unknown) => unknown;
@@ -210,9 +211,9 @@ before(async () => {
   // Vite compiles the page, as for the app; the account is nobody's.
   const ENTRY = "virtual:play";
   const virtual: Record<string, string> = {
-    [ENTRY]: `export { PlayPage } from "/src/pages/PlayPage.tsx"; export { WelcomePage } from "/src/pages/WelcomePage.tsx"; export { LoginPromptProvider } from "/src/auth/LoginPrompt.tsx"; export { default as i18n } from "/src/i18n/index.ts"; export { forgetExercise } from "/src/lib/play-return.ts";
+    [ENTRY]: `export { PlayPage } from "/src/pages/PlayPage.tsx"; export { WelcomePage } from "/src/pages/WelcomePage.tsx"; export { LearnPage } from "/src/pages/LearnPage.tsx"; export { LoginPromptProvider } from "/src/auth/LoginPrompt.tsx"; export { default as i18n } from "/src/i18n/index.ts"; export { forgetExercise } from "/src/lib/play-return.ts";
       export { act, createElement } from "react"; export { createRoot } from "react-dom/client";`,
-    session: `export const useSession = () => ({ status: "disconnected", did: null, agent: null, profile: null });`,
+    session: `export const useSession = () => ({ status: "disconnected", did: null, agent: null, profile: null, createAccount: async () => void (globalThis.accountsAsked = (globalThis.accountsAsked ?? 0) + 1) });`,
   };
   await build({
     root: web, configFile: false, logLevel: "error",
@@ -1018,5 +1019,25 @@ for (const language of ["en", "fr"] as const) {
     await welcome();
     await click(labelled(w("later")));
     assert.deepEqual(ended, [[]]);
+  });
+
+  test(`${language}: Learn shows the public courses of the languages one practises; the login window can lead to a new account`, async () => {
+    const d = (key: string) => (language === "fr" ? french[key]! : (key.split(".").reduce<unknown>((o, k) => (o as Record<string, unknown>)[k], en) as string));
+    const show = async (view: unknown, props: object) => {
+      await page.act(async () => root!.render(page.createElement(page.LoginPromptProvider, { children: page.createElement(view, props) })));
+      await wait();
+    };
+    await open(language);
+    await show(page.LearnPage, { course: null, language: null });
+    assert.ok(text().includes(d("course.suggested")));
+    assert.deepEqual([...$("main")!.querySelectorAll("li a")].map((a) => a.getAttribute("href")), ["/plugins/ti"], "neither a private one nor another language's");
+    await show(page.LearnPage, { course: null, language: "uk" });
+    assert.ok(!text().includes(d("course.suggested")), "none teaches it");
+
+    await show(page.WelcomePage, { onEnd: () => undefined });
+    await click(labelled(d("auth.logIn")));
+    const create = [...dom.window.document.querySelectorAll<HTMLButtonElement>("[role=dialog] button")].find((b) => b.textContent === d("auth.create"))!;
+    await click(create);
+    assert.equal((globalThis as { accountsAsked?: number }).accountsAsked, language === "en" ? 1 : 2);
   });
 }

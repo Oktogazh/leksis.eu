@@ -2,6 +2,9 @@
 
 Without an account, your progress is tied to the browser you use.
 
+**To get one**, press **Log in**, then **Create an account**. You make it on Bluesky, for free: you choose its name and its password there, and
+come back to Leksis logged in. An account on any other server of the same network, the AT Protocol, works as well.
+
 Once you log in, your levels, courses, finished lessons and practice days are saved on your account and follow you to your other
 devices.
 

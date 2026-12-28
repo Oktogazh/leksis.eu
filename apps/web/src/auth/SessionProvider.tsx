@@ -12,7 +12,7 @@ import { Agent } from "@atproto/api";
 import type { BrowserOAuthClient } from "@atproto/oauth-client-browser";
 import type { LeksisProfileRecord } from "@leksis/types";
 import i18n, { applyInterfaceLanguage } from "../i18n";
-import { getOAuthClient, resetOAuthClient } from "./client";
+import { getOAuthClient, resetOAuthClient, SIGN_UP_SERVER } from "./client";
 import { clearDevSession, devSignIn, initDevSession } from "./dev-session";
 import { forgetAccount, isMissing, keepStorage, rememberAccount, rememberedAccount, restoreAccount } from "./restore";
 import { comeBack, noteReturn } from "./return-to";
@@ -51,6 +51,8 @@ interface SessionContextValue {
   saveProfile: (record: LeksisProfileRecord) => Promise<void>;
   /** Begin login: resolves the handle and redirects to the user's PDS. */
   signIn: (handle: string) => Promise<void>;
+  /** Create an account on a server open to everybody, and come back logged in with it. */
+  createAccount: () => Promise<void>;
   /** Revoke the session and return to the disconnected state. */
   signOut: () => Promise<void>;
 }
@@ -225,23 +227,23 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setStatus("disconnected");
   }
 
-  const signIn = useCallback(async (input: string) => {
+  /** To the login of an account's server, or to its page for creating one; `leave` redirects the whole page. */
+  const leaveTo = useCallback(async (leave: (client: BrowserOAuthClient) => Promise<unknown>) => {
     noteReturn();
     if (devSignIn()) return;
     // The former account must not open while they log in, perhaps to another one.
     const restoring = rememberedAccount() !== null && sessionRef.current === null;
     stopRestoring.current();
     try {
-      const client = await getOAuthClient();
-      const cleaned = input.trim().replace(/^@/, "");
-      // Redirects the whole page to the user's PDS; on success nothing after this
-      // line runs. It only returns/throws when the handle can't be resolved.
-      await client.signIn(cleaned, { ui_locales: i18n.language });
+      // On success nothing after this line runs. It only returns/throws when the server can't be found or reached.
+      await leave(await getOAuthClient());
     } catch (err) {
       if (restoring) restore();
       throw err;
     }
   }, []);
+  const signIn = useCallback((input: string) => leaveTo((client) => client.signIn(input.trim().replace(/^@/, ""), { ui_locales: i18n.language })), [leaveTo]);
+  const createAccount = useCallback(() => leaveTo((client) => client.signIn(SIGN_UP_SERVER, { prompt: "create", ui_locales: i18n.language })), [leaveTo]);
 
   /**
    * Save the reader's settings wherever this reader keeps them: their PDS when
@@ -288,8 +290,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<SessionContextValue>(
-    () => ({ status, loggedOut, reconnecting, did, handle, agent, profile, saveProfile, signIn, signOut }),
-    [status, loggedOut, reconnecting, did, handle, agent, profile, saveProfile, signIn, signOut],
+    () => ({ status, loggedOut, reconnecting, did, handle, agent, profile, saveProfile, signIn, createAccount, signOut }),
+    [status, loggedOut, reconnecting, did, handle, agent, profile, saveProfile, signIn, createAccount, signOut],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

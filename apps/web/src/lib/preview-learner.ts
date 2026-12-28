@@ -3,10 +3,10 @@
 // written: not in this browser, not on the server, not on the account.
 
 import type { Agent } from "@atproto/api";
-import { ACCOUNT_METHODS as M, LEARNING_SETTINGS, type CourseView, type LessonSummary, type LessonView, type NextItemResponse, type PreviewExerciseRequest } from "@leksis/types";
+import { ACCOUNT_METHODS as M, LEARNING_SETTINGS, ownEntry, type CourseView, type LessonSummary, type LessonView, type NextItemResponse, type PreviewExerciseRequest } from "@leksis/types";
 import i18n from "../i18n";
 import { asAccount } from "./account";
-import { progressAfter, type CourseState, type LocalProgress } from "./course-client";
+import { openLessons, progressAfter, type CourseState, type LocalProgress } from "./course-client";
 import { settled } from "./draft-sync";
 import { empty, HttpError, localState, localVerdict, roundFrom, type LocalState } from "./learn-client";
 import type { Learner } from "./learner";
@@ -87,9 +87,9 @@ export function previewLearner(agent: Agent, course: CourseView, revision?: numb
     progressChanged: () => undefined,
 
     nextRound: (_source, hints) => {
-      const done = Object.keys(place.done);
       // As GET /learn/next says it.
-      if (!place.added) return Promise.reject(new HttpError(403, "add this course to practise its lessons"));
+      const done = course.lessons.slice(0, openLessons(course, { connected: true, added: place.added })).map((l) => l.id).filter((id) => ownEntry(place.done, id) !== undefined);
+      if (!place.added && !done.length) return Promise.reject(new HttpError(403, "add this course to practise its lessons"));
       if (!done.length) return Promise.reject(new HttpError(409, "no lesson of this course is finished yet"));
       return roundFrom(async () => {
         const next = await asAccount<NextItemResponse>(agent, M.editorPreviewNext, "POST", address(plugin, "/next", revision), { lessons: done, seen, hints: hints.slice(0, 20) } satisfies PreviewExerciseRequest);

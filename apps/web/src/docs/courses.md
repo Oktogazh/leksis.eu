@@ -3,18 +3,18 @@
 A **course** is a series of lessons written by a teacher: a text to read, often a recording to hear,
 and sentences to practise. The first lessons of each are open to everyone; the rest, and
 following the course from [Learn](/learn), take a free account. Courses are listed first in
-[Plugins](/plugins).
+[Plugins](/plugins), and [Learn](/learn) shows those that teach a language you practise.
 
 ## Adding a course
 
 Open a course in Plugins and press **Add this course**. Three things follow:
 
-- **Learn** appears in the menu and at the top of the screen, after **Play** and **Translate**, with the lessons and the
+- **Learn**, in the menu and at the top of the screen, after **Play** and **Translate**, shows its lessons and the
   one to take next;
-- you can practise the sentences of the lessons you finish;
+- all its lessons open, and you can practise the sentences of those you finish;
 - its language becomes the one you play in.
 
-You can also read its lessons without adding it. **Remove course**, on the course's
+You can also read the lessons open to everyone, and practise their sentences, without adding it. **Remove course**, on the course's
 page, takes it off [Learn](/learn). The lessons you finished stay counted, and you find them again if you
 add it back.
 

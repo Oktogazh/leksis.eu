@@ -2357,3 +2357,8 @@
 {"address":2564,"text":"{{level}}: this is where everybody begins.","state":"to-verify","label":"welcome.begins"}
 {"address":2565,"text":"A right answer raises your level, a wrong one lowers it. Now the next language.","state":"to-verify","label":"welcome.nextLanguage"}
 {"address":2566,"text":"A right answer raises your level, a wrong one lowers it. Now the real exercises.","state":"to-verify","label":"welcome.ready"}
+{"address":2567,"text":"No account yet?","state":"to-verify","label":"auth.noAccount"}
+{"address":2568,"text":"Create an account","state":"to-verify","label":"auth.create"}
+{"address":2569,"text":"It is free. You make it on Bluesky, whose accounts open Leksis too, then you come back here logged in.","state":"to-verify","label":"auth.createNote"}
+{"address":2570,"text":"Bluesky could not be reached. Try again in a moment.","state":"to-verify","label":"auth.errors.createFailed"}
+{"address":2571,"text":"Courses in the languages you practise:","state":"to-verify","label":"course.suggested"}

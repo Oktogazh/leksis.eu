@@ -11,9 +11,11 @@ import { ShareButton } from "../components/ShareButton";
 import { courseMinutes, courseTitle, openLessons, pickLanguage, pickText, syncLessons } from "../lib/course-client";
 import { lessonGroups } from "../lib/chapters";
 import { chooseCourse, coursePlace } from "../lib/course-place";
+import { dataText } from "../lib/data-texts";
 import { useLanguageName } from "../lib/language-names";
 import { fetchMe, localState, setPreference } from "../lib/learn-client";
 import { useLearner } from "../lib/learner";
+import { useSuggestedCourses } from "../lib/open-courses";
 import { learnLanguagePath, learnPath, navigateTo, pluginPath, storePath } from "../lib/routes";
 import { usePageTitle } from "../lib/page-title";
 import { useCourses } from "../lib/use-courses";
@@ -30,6 +32,7 @@ export function LearnPage({ course: asked, language }: { course: string | null; 
   const course = shown === null ? undefined : find(shown);
   const error = courses.find((c) => c.plugin === shown)?.error;
   const waiting = shown === null ? courses.some((c) => !c.course && !c.error) : !course && !error;
+  const suggested = useSuggestedCourses().filter((c) => !language || c.teaches === language);
   usePageTitle(course && courseTitle(course, i18n.language), t("nav.learn"));
 
   useEffect(() => {
@@ -70,10 +73,25 @@ export function LearnPage({ course: asked, language }: { course: string | null; 
           <h1 className="text-2xl font-semibold tracking-tight text-content">{t("nav.learn")}</h1>
           {error ? (
             <p role="alert" className="text-danger">{t("course.loadError", { message: error })}</p>
+          ) : suggested.length ? (
+            <>
+              <p className="text-content">{t("course.suggested")}</p>
+              <ul className="space-y-2">
+                {suggested.map((c) => (
+                  <li key={c.plugin} className="flex items-center gap-4 rounded-2xl border border-primary/40 bg-primary/10 px-4 py-3">
+                    <div className="min-w-0 flex-1">
+                      <h2 className="font-medium text-content">{dataText(c.title)}</h2>
+                      <p className="text-sm text-content-muted"><bdi>{name(c.teaches)}</bdi> · {t("store.course", { count: c.lessons })}</p>
+                    </div>
+                    <Link href={pluginPath(c.plugin)} className={PRIMARY}>{t("course.see")}</Link>
+                  </li>
+                ))}
+              </ul>
+            </>
           ) : (
             <p className="text-content">{courses.length && language ? t("course.noneIn", { language: name(language) }) : t("course.none")}</p>
           )}
-          <Link href={storePath()} className={`${PRIMARY} inline-block`}>
+          <Link href={storePath()} className={suggested.length && !error ? "inline-block rounded-lg border px-4 py-2 text-sm text-content hover:border-primary" : `${PRIMARY} inline-block`}>
             {t("nav.store")}
           </Link>
         </div>

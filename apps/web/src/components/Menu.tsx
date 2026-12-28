@@ -6,6 +6,7 @@ import { useSession } from "../auth/SessionProvider";
 import { currentEntry, mainEntries, MENU_ROW, type MenuEntry } from "../lib/menu";
 import { useExerciseLeft } from "../lib/play-return";
 import { activityPath, DICTIONARY_BASE, docsPath, leaderboardsPath, learnPath, playPath, progressPath, settingsPath, storePath, teachPath, translateHomePath, userPath, type Section } from "../lib/routes";
+import { useLearnShown } from "../lib/open-courses";
 import { useAddedCourses } from "../lib/use-courses";
 import { InterfaceLanguageRow } from "./InterfaceLanguage";
 import { Link } from "./Link";
@@ -34,7 +35,8 @@ function MenuContents({ section, onFollow }: { section: Section; onFollow?: () =
   const { status, reconnecting, did, handle, signOut } = useSession();
   const { requestLogin } = useLoginPrompt();
   const added = useAddedCourses();
-  const current = currentEntry(section, added);
+  const learn = useLearnShown();
+  const current = currentEntry(section, added, learn);
   const { exercise } = useExerciseLeft();
 
   const entry = (key: MenuEntry) => (
@@ -57,7 +59,7 @@ function MenuContents({ section, onFollow }: { section: Section; onFollow?: () =
   return (
     <>
       <nav aria-label={t("nav.label")}>
-        <ul>{mainEntries(added.length > 0).map(entry)}</ul>
+        <ul>{mainEntries(learn).map(entry)}</ul>
         <ul className="mt-2 border-t pt-2">{OTHER.map(entry)}</ul>
         <ul className="mt-2 border-t pt-2">{entry("dictionary")}</ul>
       </nav>
