@@ -17,13 +17,17 @@ function pixels(png: Buffer): { size: number; at: (x: number, y: number) => numb
   return { size, at: (x, y) => [...raw.subarray(y * line + 1 + x * 4, y * line + 5 + x * 4)] };
 }
 
-test("the logo has a gradient, white letters, and nothing in its round corners", async () => {
+test("the logo is lit from the top left, with white letters, and nothing in its round corners", async () => {
   const { size, at } = pixels(await logoPng(200));
   assert.equal(size, 200);
   assert.equal(at(2, 2)[3], 0, "round, top left");
   assert.equal(at(197, 197)[3], 0, "round, bottom right");
   assert.equal(at(190, 10)[3], 255, "nearly sharp, top right");
-  assert.deepEqual(at(50, 80), [255, 255, 255, 255], "the L");
+  assert.deepEqual(at(50, 80), [255, 255, 255, 255], "the L, where it is flat");
+  const sum = ([r, g, b]: number[]) => r! + g! + b!;
+  assert.ok(sum(at(66, 80)) < 765 - 10, "its side away from the light");
+  assert.ok(sum(at(50, 20)) > sum(at(150, 20)) + 40, "the light on the shape");
+  assert.ok(sum(at(71, 100)) < sum(at(110, 100)) - 20, "the shadow of the L");
   const [top, bottom] = [at(120, 4), at(80, 196)];
   assert.ok(top[2]! > bottom[2]! + 40 && top[1]! > bottom[1]! + 40, `${top} then ${bottom}`);
 });
@@ -54,7 +58,10 @@ test("only the colours and the files that exist are drawn", async () => {
   assert.equal(manifest.headers.get("content-type"), "application/manifest+json");
   const { icons, start_url } = (await manifest.json()) as { icons: { src: string }[]; start_url: string };
   assert.equal(start_url, "/");
-  for (const { src } of icons) assert.ok(Object.hasOwn(LOGO_FILES, src), src);
+  for (const { src } of icons) {
+    assert.ok(Object.hasOwn(LOGO_FILES, src.split("?")[0]!), src);
+    assert.equal((await get(`/195/${src}`)).status, 200, src);
+  }
   for (const path of [`/${MAIN_HUES[0] - 1}/192.png`, `/${MAIN_HUES[1] + 1}/192.png`, "/195.5/192.png", "/x/192.png", "/195/toString", "/195/193.png"]) assert.equal((await get(path)).status, 404, path);
 });
 

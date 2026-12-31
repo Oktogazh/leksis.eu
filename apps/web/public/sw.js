@@ -20,7 +20,7 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     words().then(({ title, body, path }) =>
       Promise.all([
-        self.registration.showNotification(title, { body, tag: "lesson", icon: "/icons/icon-192.png", data: { path } }),
+        self.registration.showNotification(title, { body, tag: "lesson", icon: "/icons/icon-192.png?v=2", data: { path } }),
         self.navigator.setAppBadge?.(1).catch(() => undefined),
       ]),
     ),

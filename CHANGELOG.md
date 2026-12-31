@@ -4,6 +4,15 @@ All notable changes to Leksis. Each section is one loop — a unit of work, not 
 unit of time: the content loops grow the dictionary outward, the grammar loops
 (the morphology arc) grow the entry deeper, and the two interleave.
 
+*The section below is v0.59.1, released on 31 December 2026.*
+
+## The logo in relief (v0.59.1)
+
+Amends ADR-0051.
+
+- **The logo is puffed, like a cushion lit from the top left**: its shape, the L and the dash. The outline and the colours are the same, and it still follows the colours chosen.
+- Its files have new addresses, so that a browser shows it at once. The icon is a PNG everywhere: `icon.svg` is gone.
+
 *The section below is v0.59.0, released on 28 December 2026.*
 
 ## A new look, a welcome, and one's own colours (v0.59.0)

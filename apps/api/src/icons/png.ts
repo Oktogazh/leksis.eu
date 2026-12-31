@@ -1,22 +1,12 @@
-// Draws the logo as a PNG. Few shapes and one gradient: no image library is needed.
+// Draws the logo as a PNG. Few shapes and one light: no image library is needed. The light is in light.ts.
 
 import { promisify } from "node:util";
 import { deflate } from "node:zlib";
-import { LOGO_CORNERS, LOGO_LETTERS, logoColours } from "@leksis/types";
+import { logoColours } from "@leksis/types";
+import { COLOURS, inLetters, inLogo, recipeAt } from "./light";
 
 /** Each pixel is looked at in this many places across and down. */
 const FINE = 4;
-
-const inLogo = (x: number, y: number): boolean => {
-  if (x < 0 || y < 0 || x > 100 || y > 100) return false;
-  const [round, sharp] = LOGO_CORNERS;
-  // The corner the point is in, if any: how far it is from the centre of that corner's circle.
-  for (const [r, dx, dy] of [[round, round - x, round - y], [sharp, x - (100 - sharp), sharp - y], [round, x - (100 - round), y - (100 - round)], [sharp, sharp - x, y - (100 - sharp)]] as const) {
-    if (dx > 0 && dy > 0) return dx * dx + dy * dy <= r * r;
-  }
-  return true;
-};
-const inLetters = (x: number, y: number): boolean => LOGO_LETTERS.some(([a, b, w, h]) => x >= a && x < a + w && y >= b && y < b + h);
 
 function chunk(type: string, data: Buffer): Buffer {
   const body = Buffer.concat([Buffer.from(type, "latin1"), data]);
@@ -31,35 +21,45 @@ function chunk(type: string, data: Buffer): Buffer {
   return Buffer.concat([length, body, check]);
 }
 
-/** For each pixel, how many of the places looked at are in the logo, then how many in its letters. */
-function look(size: number, share: number): Uint8Array {
+/** For each pixel, how much of it is the logo, then how much of each colour there is in that. */
+const PARTS = COLOURS + 1;
+function look(size: number, share: number): Float32Array {
   const scale = 100 / (size * share);
   const edge = (size * (1 - share)) / 2;
-  const counts = new Uint8Array(size * size * 2);
+  const parts = new Float32Array(size * size * PARTS);
+  const recipe = new Float64Array(COLOURS);
   for (let py = 0; py < size; py++) {
     for (let px = 0; px < size; px++) {
-      const at = (i: number): number => {
-        const x = (px + ((i % FINE) + 0.5) / FINE - edge) * scale;
-        const y = (py + (Math.floor(i / FINE) + 0.5) / FINE - edge) * scale;
-        return !inLogo(x, y) ? 0 : inLetters(x, y) ? 2 : 1;
-      };
-      // Its four corners say the same nearly everywhere: only an edge needs all the places.
-      const first = at(0);
-      const plain = at(FINE - 1) === first && at(FINE * (FINE - 1)) === first && at(FINE * FINE - 1) === first;
-      let [seen, white] = [0, 0];
-      for (let i = 0; i < FINE * FINE; i++) {
-        const what = plain ? first : at(i);
-        if (what) seen++;
-        if (what === 2) white++;
+      const x = (i: number): number => (px + ((i % FINE) + 0.5) / FINE - edge) * scale;
+      const y = (i: number): number => (py + (Math.floor(i / FINE) + 0.5) / FINE - edge) * scale;
+      const what = (i: number): number => (!inLogo(x(i), y(i)) ? 0 : inLetters(x(i), y(i)) ? 2 : 1);
+      // Its four corners say the same nearly everywhere: only an edge, or a small icon, needs all the places.
+      const first = what(0);
+      const plain = what(FINE - 1) === first && what(FINE * (FINE - 1)) === first && what(FINE * FINE - 1) === first;
+      if (plain && !first) continue;
+      recipe.fill(0);
+      let seen = 0;
+      if (plain && scale < 0.6) {
+        recipeAt((px + 0.5 - edge) * scale, (py + 0.5 - edge) * scale, first === 2, recipe);
+        seen = 1;
+      } else {
+        for (let i = 0; i < FINE * FINE; i++) {
+          const here = plain ? first : what(i);
+          if (!here) continue;
+          recipeAt(x(i), y(i), here === 2, recipe);
+          seen++;
+        }
       }
-      counts.set([seen, white], (py * size + px) * 2);
+      const at = (py * size + px) * PARTS;
+      parts[at] = plain ? 1 : seen / (FINE * FINE);
+      if (seen) for (let k = 0; k < COLOURS; k++) parts[at + 1 + k] = recipe[k]! / seen;
     }
   }
-  return counts;
+  return parts;
 }
 /** Nearly all the work, and the same whatever the colours: done once for each file. */
-const looked = new Map<string, Uint8Array>();
-function shapeOf(size: number, share: number): Uint8Array {
+const looked = new Map<string, Float32Array>();
+function shapeOf(size: number, share: number): Float32Array {
   const key = `${size}/${share}`;
   const shape = looked.get(key) ?? look(size, share);
   looked.set(key, shape);
@@ -70,7 +70,8 @@ const compress = promisify(deflate);
 
 /** `ground`: on white, the logo that share of the width. Without it, nothing is behind the logo. */
 export async function logoPng(size: number, main?: number, ground?: number): Promise<Buffer> {
-  const [top, bottom] = logoColours(main).map((hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))) as [number[], number[]];
+  // Red, green and blue of each colour, one after the other.
+  const colours = Float64Array.from([...logoColours(main), "#ffffff"].flatMap((hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))));
   const share = ground ?? 1;
   const shape = shapeOf(size, share);
   const line = 1 + size * 4;
@@ -79,16 +80,18 @@ export async function logoPng(size: number, main?: number, ground?: number): Pro
     const row = py * line;
     // Each line is written as its difference with the one above: far smaller once compressed.
     pixels[row] = 2;
-    const down = Math.min(1, Math.max(0, (py + 0.5 - (size * (1 - share)) / 2) / (size * share)));
-    const colour = [0, 1, 2].map((k) => top[k]! + (bottom[k]! - top[k]!) * down);
     for (let px = 0; px < size; px++) {
-      const [seen, white] = [shape[(py * size + px) * 2]!, shape[(py * size + px) * 2 + 1]!];
-      const cover = seen / (FINE * FINE);
-      const letters = seen ? white / seen : 0;
+      const from = (py * size + px) * PARTS;
+      const cover = shape[from]!;
       const at = row + 1 + px * 4;
+      if (!cover) {
+        if (ground) pixels.fill(255, at, at + 4);
+        continue;
+      }
       for (let k = 0; k < 3; k++) {
-        const logo = colour[k]! * (1 - letters) + 255 * letters;
-        pixels[at + k] = Math.round(ground ? logo * cover + 255 * (1 - cover) : seen ? logo : 0);
+        let logo = 0;
+        for (let i = 0; i < COLOURS; i++) logo += shape[from + 1 + i]! * colours[i * 3 + k]!;
+        pixels[at + k] = Math.round(ground ? logo * cover + 255 * (1 - cover) : logo);
       }
       pixels[at + 3] = ground ? 255 : Math.round(255 * cover);
     }
@@ -99,6 +102,6 @@ export async function logoPng(size: number, main?: number, ground?: number): Pro
   header.writeUInt32BE(size, 4);
   header.set([8, 6, 0, 0, 0], 8);
   // Away from the thread that answers everybody.
-  const data = await compress(pixels, { level: 9 });
+  const data = await compress(pixels, { level: 6 });
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", header), chunk("IDAT", data), chunk("IEND", Buffer.alloc(0))]);
 }
